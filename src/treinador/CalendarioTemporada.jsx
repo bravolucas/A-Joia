@@ -20,7 +20,7 @@ function Placar({j,clube,nomeLiga}){
 /** Dados do calendário do treinador para o painel. */
 export function dadosCalendarioTecnico(t,nomeLiga){
  const p=t.temporadaPausada;
- return {ano:t.ano,clube:t.clube,nomeLiga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
+ return {ano:t.ano,clube:t.clube,nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
   recentes:(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano),totalJogos:p?.calendario?.filter(x=>!x.folga).length,mundo:p?.mundo};
 }
 export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,modoJogador=false}){

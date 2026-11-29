@@ -105,3 +105,17 @@ test('save europeu legado: calendário é reaberto na etapa correta e o fechamen
  assert.equal(avancarCalendarioJogador(incompleto,{modo:'ate',data:Infinity}),incompleto);
  assert.throws(()=>fecharTemporada(c,incompleto),/resultados pendentes/);
 });
+
+test('último compromisso do Real Madrid é preservado ao recarregar antes da rodada 38',()=>{
+ let {c,card}=temporada('Real Madrid');
+ const alvo=card.ligaPropria.rodadas.at(-1).data;
+ for(let i=0;i<40&&card.ligaPropria.indice<37;i++)card=avancarCalendarioJogador(resolverPausas(card),{modo:'ate',data:alvo});
+ assert.equal(card.ligaPropria.indice,37);
+ card=JSON.parse(JSON.stringify(card));
+ const anterior=card.calendarioLigasExternas.ligas.espanha.classificacao.find(t=>t.nome==='Real Madrid');
+ assert.equal(anterior.jogos,37);
+ for(let i=0;i<60&&proximoCompromissoJogador(card);i++)card=avancarCalendarioJogador(resolverPausas(card),{modo:'ate',data:Infinity});
+ assert.equal(card.ligaPropria.concluida,true);
+ assert.equal(card.classificacoesMundo.espanha.classificacao.find(t=>t.nome==='Real Madrid').jogos,38);
+ assert.equal(fecharTemporada(c,card).c.temporadas.length,1);
+});

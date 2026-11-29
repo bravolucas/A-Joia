@@ -46,7 +46,7 @@ test('simular até uma data não para no caminho e devolve o jogo naquele dia',(
  assert.ok(ligas.length>5&&ligas.some(l=>l.classificacao[0].jogos>0));
 });
 
-for(const [clube,pais,liga] of [['Flamengo','Brasil','brasileirao'],['Arsenal','Inglaterra','inglaterra']])
+for(const [clube,pais,liga] of [['Flamengo','Brasil','brasileirao'],['Arsenal','Inglaterra','inglaterra'],['Real Madrid','Espanha','espanha']])
 test(`temporada inteira pelo calendário fecha liga, copas e mundo (${clube})`,()=>{
  let c=carreira(clube,pais,liga);
  c=T.avancarCalendarioTecnico(c,{modo:'ate',data:Infinity},()=>.4);
@@ -55,6 +55,8 @@ test(`temporada inteira pelo calendário fecha liga, copas e mundo (${clube})`,(
  assert.equal(t.copasEmJogo,null);
  assert.equal(t.temporadaPausada,null);
  assert.equal(a.jogos,a.confrontos.filter(j=>!j.folga).length);
+ assert.equal(a.jogos,38);
+ assert.equal(t.ano,2031);
  assert.ok(a.torneios.length>0);
  assert.ok(a.torneios.every(x=>x.faseUsuario&&x.faseUsuario!=='Em disputa'),a.torneios.map(x=>x.faseUsuario).join());
  for(const x of a.torneios.filter(x=>x.campeao===clube))assert.ok(a.titulosConquistados.includes(x.nome));

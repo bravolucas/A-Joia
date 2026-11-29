@@ -2729,12 +2729,12 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   function setEstado(valor){
     const aplicar=async()=>{
       const proximo=typeof valor==='function'?valor(estadoAtual.current):valor;
-      if(proximo===estadoAtual.current)return;
+      if(proximo===estadoAtual.current)return true;
       SALVANDO(true);
       try{
         if(proximo.etapa==='criacao')apagarRapido();else await salvarRapidoConfirmado(proximo);
-        estadoAtual.current=proximo;alterarEstado(proximo);ERRO_SAVE(null);
-      }catch(erro){ERRO_SAVE(erro.message||'Não foi possível salvar o progresso. Tente novamente.');}
+        estadoAtual.current=proximo;alterarEstado(proximo);ERRO_SAVE(null);return true;
+      }catch(erro){ERRO_SAVE(erro.message||'Não foi possível salvar o progresso. Tente novamente.');return false;}
       finally{SALVANDO(false);}
     };
     filaDeEstados.current=filaDeEstados.current.then(aplicar,aplicar);
@@ -2775,14 +2775,16 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const criar = (dados) => { const cc = criarJogador(dados); cc.museuId = criarIdMuseu(); setEstado({ etapa: "evento", c: cc, evento: sortearEvento(cc, { somente: "base" }), resultado: null, fila: false }); };
 
   // depois da temporada: estouros visuais e o caminho até a próxima ação
-  const aposFechar = (antes, f) => {
+  const aposFechar = async (antes, f) => {
     const chave=`${f.c.museuId||f.c.codigo}:${f.card.ano}`;if(fechou.current===chave)return;fechou.current=chave;
+    // A trava definitiva só vale depois de confirmar a gravação do fechamento.
+    const salvo=await setEstado({etapa:"fechamento",c:f.c,card:f.card,ultimo:f.card,auto:false});
+    if(!salvo){if(fechou.current===chave)fechou.current=null;return;}
     if(f.card.jornada?.memorias?.some(m=>m.id==='primeiro:convocacao'||m.id==='primeiro:estreia-selecao'))setApresentacaoSelecao({c:f.c,estreia:f.card.jornada.memorias.some(m=>m.id==='primeiro:estreia-selecao')});
     if (f.card.ovrDepois > (antes.picoOvr || 0) && antes.temporadas.length > 0) setRecorde(Date.now());
     if (f.card.ovrDepois >= 90 && f.card.ovrDepois > (antes.picoOvr || 0)) setTimeout(() => festejar("estrelas", ["#FB923C", "#FFFFFF", "#EBC557"]), 2600);
     if (f.card.titulos.length) vibrar([30, 60, 30]);
     if(antes.emprestimo&&!f.c.emprestimo){const m=f.c.jornada?.ultimaMudanca;setApresentacao({c:f.c,mudanca:m,clube:clubeDe(f.c.clubeNome),curto:true,deOnde:clubeDe(m?.de),contrato:f.c.contrato,valor:0});}
-    setEstado({etapa:"fechamento",c:f.c,card:f.card,ultimo:f.card,auto:false});
   };
   const posTemporada = (cc, k) => {
     const forcada = aposentadoriaForcada(cc);
@@ -2804,7 +2806,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const jogar = (cartaId = null) => {
     const base = cartaId ? escolherPretemporada(c, cartaId) : c;
     const r = jogarTemporada(base,{copasInterativas:true}), c2=r.c, k=r.card;
-    if(k.calendarioCopas){seguirAgendaJogador(c2,k);return;}
+    if(k.calendarioCopas||proximoCompromissoJogador(k)){seguirAgendaJogador(c2,k);return;}
     if(k.estadualEmJogo){setEstadualAberto(true);setEstado({etapa:"estadual",c:c2,card:k,ultimo:estado.ultimo,auto:false});return;}
     if (k.pendente) setEstado({ etapa: "momento", c: c2, card: k, ultimo: estado.ultimo });
     else if (copaPendente(k)) setEstado({ etapa: "copa", c: c2, card: k, ultimo: estado.ultimo });
@@ -2812,11 +2814,18 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   };
   const seguirAgendaJogador=(atleta,k)=>{
     const p=k.calendarioCopas;
-    if(!p&&!proximoCompromissoJogador(k)){aposFechar(c,fecharTemporada(atleta,k));return;}
+    if(!p&&!proximoCompromissoJogador(k)){try{aposFechar(c,fecharTemporada(atleta,k));}catch(erro){ERRO_SAVE(erro.message||'Não foi possível encerrar a temporada.');}return;}
     const etapa=etapaAgendaJogador(k);
     setEstadualAberto(true);setEstado({etapa,c:atleta,card:k,ultimo:estado.ultimo,auto:false});
   };
-  const acaoCalendarioJogador=acao=>{const k=avancarCalendarioJogador(card,acao);if(k!==card||!proximoCompromissoJogador(k))seguirAgendaJogador(c,k);};
+  const acaoCalendarioJogador=acao=>{
+    if(salvando)return;
+    try{
+      const k=avancarCalendarioJogador(card,acao),prox=proximoCompromissoJogador(k);
+      if(k!==card||!prox||['momento','selecao'].includes(prox.tipo)){seguirAgendaJogador(c,k);return;}
+      if(acao.modo!=='ate'||prox.data<acao.data)ERRO_SAVE('Não foi possível avançar este compromisso. Seu progresso foi preservado; tente novamente.');
+    }catch(erro){ERRO_SAVE(erro.message||'Não foi possível simular o calendário. Seu progresso foi preservado.');}
+  };
   const responderCopaJogador=(chave,opcao)=>{const k=escolherCopaJogador(card,chave,opcao);if(k!==card)seguirAgendaJogador(c,k);};
   const responderEstadual=(chave,opcao)=>{
     if(card.calendarioCopas){responderCopaJogador(chave,opcao);return;}
@@ -3031,7 +3040,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
           </section>
         )}
         {etapa === "negociacao" && estado.neg && <TelaNegociacao c={c} n={estado.neg} onAjustar={ajustarNeg} onAssinar={assinar} onSair={sairNeg} />}
-        {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className="max-w-xl mx-auto rp-painel p-4"><CalendarioTemporada modoJogador dados={dadosCalendarioJogador(card)} ocupado={false} onAcao={acaoCalendarioJogador} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
+        {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className="max-w-xl mx-auto rp-painel p-4"><CalendarioTemporada modoJogador dados={dadosCalendarioJogador(card)} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && !estadualAberto && <section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">Copa de seleções</h2><p className="my-3 text-sm">O sorteio, o chaveamento e suas estratégias estão salvos.</p><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>Retomar Copa do Mundo →</button></section>}
         {etapa === "copa" && (!card?.copaCompartilhada||card.copa.fim) && card?.copa && <TelaCopa key={`${card.copa.etapa}:${card.copa.fase}:${card.copa.jogos.length}`} c={c} card={card} jogadaSalva={estado.copaJogada} onRegistrar={jogada=>setEstado(st=>({...st,copaJogada:jogada,auto:false}))} onAvancar={avancarCopa} />}

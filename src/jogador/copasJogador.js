@@ -278,6 +278,6 @@ export function avancarCalendarioJogador(card,acao={}){
 export function dadosCalendarioJogador(card){
  const equipes=new Map((card.calendarioLigasExternas?.equipes||[]).map(x=>[x.nome,x]));
  const comAdv=r=>r&&r.tipo==='liga'?{...r,adversario:{nome:r.adversario,casa:r.casa,forca:equipes.get(r.adversario)?.elenco}}:r;
- return {ano:card.ano,clube:card.clube,nomeLiga:card.ligaNome,proximo:comAdv(proximoCompromissoJogador(card)),agenda:agendaLigaJogador(card).map(comAdv),
+ return {ano:card.ano,clube:card.clube,nomeLiga:card.ligaNome,ligaId:card.ligaPropria?.liga,proximo:comAdv(proximoCompromissoJogador(card)),agenda:agendaLigaJogador(card).map(comAdv),
   tabela:tabelaLigaJogador(card),recentes:card.calendarioRecentes||[],totalJogos:card.ligaPropria?.rodadas.length,mundo:card.calendarioLigasExternas};
 }

@@ -2728,10 +2728,10 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const estadoAtual=useRef(estado),filaDeEstados=useRef(Promise.resolve());
   function setEstado(valor){
     const aplicar=async()=>{
-      const proximo=typeof valor==='function'?valor(estadoAtual.current):valor;
-      if(proximo===estadoAtual.current)return true;
-      SALVANDO(true);
       try{
+        const proximo=typeof valor==='function'?valor(estadoAtual.current):valor;
+        if(proximo===estadoAtual.current)return true;
+        SALVANDO(true);
         if(proximo.etapa==='criacao')apagarRapido();else await salvarRapidoConfirmado(proximo);
         estadoAtual.current=proximo;alterarEstado(proximo);ERRO_SAVE(null);return true;
       }catch(erro){ERRO_SAVE(erro.message||'Não foi possível salvar o progresso. Tente novamente.');return false;}

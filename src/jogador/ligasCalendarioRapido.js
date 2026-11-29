@@ -46,7 +46,7 @@ export function rodadasDoClube(estado, clube, liga) {
   const total = Math.max(0, 2 * (participantes.length + participantes.length % 2 - 1));
   const periodo = estado.periodos?.[liga] ?? {inicio: 1.5, fim: 12.05};
   // A rodada r entra no avanço quando o progresso da liga alcança r/total.
-  const data = r => periodo.inicio + (r / total) * (periodo.fim - periodo.inicio);
+  const data = r => r === total ? periodo.fim : periodo.inicio + (r / total) * (periodo.fim - periodo.inicio);
   return jogos.filter(j => j.casa === clube || j.fora === clube)
     .map(j => ({rodada: j.rodada, data: data(j.rodada), casa: j.casa === clube, adversario: j.casa === clube ? j.fora : j.casa}));
 }

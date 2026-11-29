@@ -134,7 +134,10 @@ export function atualizarFluxoCopasJogador(estado){
  const {c,card,etapa}=estado||{};
  // Saves antigos podem ter a tabela final gravada sem a confirmação da liga.
  if(c&&card&&['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa)){
-  const recuperado=recuperarLigaJogador(card);
+  let recuperado=recuperarLigaJogador(card);
+  // Um save pode ter sido interrompido em uma rodada exclusiva da IA.
+  const compromisso=proximoCompromissoJogador(recuperado);
+  if(compromisso?.tipo==='copa'&&rodadaAutomaticaCopa(compromisso.campanha))recuperado=sincronizarCard(recuperado);
   const etapaCorreta=etapaAgendaJogador(recuperado)||(recuperado.ligaPropria?'calendario':null);
   if(recuperado!==card||etapaCorreta&&etapaCorreta!==etapa){
    return {...estado,card:recuperado,etapa:etapaCorreta||etapa,auto:false};
@@ -240,6 +243,10 @@ function passoJogador(card,estrategia){
   return {card:sincronizarCard(k),jogou:true,data:prox.data,tipo:'liga'};
  }
  if(prox.tipo==='momento'||prox.tipo==='selecao')return null;
+ if(prox.tipo==='copa'&&rodadaAutomaticaCopa(prox.campanha)){
+  const k=sincronizarCard(card);
+  return k===card?null:{card:k,jogou:false,data:prox.data,tipo:'copa'};
+ }
  if(prox.tipo==='marco')return {card:concluirEventoJogador(card),jogou:false,data:prox.data,tipo:'marco'};
  const d=prox.decisao,opcao=!d?'continuar':d.penaltis?'canto':(estrategia&&!ESTRATEGIAS_LIGA_JOGADOR.has(estrategia)?estrategia:'controlar');
  let k=escolherCopaJogador(card,prox.chave,opcao);if(k===card)return null;

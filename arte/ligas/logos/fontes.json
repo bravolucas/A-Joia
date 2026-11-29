@@ -198,5 +198,15 @@
     "credito": "Own work",
     "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
     "sha256": "7b440c3a447b61e405a5865cec01dba2a4046426ffedd9eaa56844d1ba54ab8c"
+  },
+  "alemanha2": {
+    "nome": "Bundesliga2.png",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Bundesliga2.png",
+    "autor": "Liga de Fútbol de Alemania",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "Liga de Fútbol de Alemania",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "a73b107a5b91481f9ed0c6404bf9f5bb22e23b45c1457439ddbbd115627a7b9f"
   }
 }

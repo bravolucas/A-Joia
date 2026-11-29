@@ -10,9 +10,20 @@ import {rotuloDia} from '../competicoes/calendarioCopas.js';
 import './CopaEscolha.css';
 
 import {temaLiga} from '../competicoes/temasLigas.js';
+import {imagemLogoLiga} from '../competicoes/logosLigas.js';
 import './PartidaLiga.css';
 export {temaLiga} from '../competicoes/temasLigas.js';
 
+// Preserve a local emblem even offline. A missing or delayed remote asset
+// cannot block a tactical decision or the saved match result.
+function EmblemaLiga({id,nome}){
+ const src=imagemLogoLiga(id);
+ const [estado,setEstado]=useState('carregando');
+ return <span className="liga-emblema" data-emblema={estado}>
+  {(!src||estado!=='pronto')&&<TacaCompeticao nome={nome} tipo="liga" size={62}/>}
+  {src&&estado!=='erro'&&<img className="liga-emblema-img" src={src} alt={`Marca da competição ${nome}`} referrerPolicy="no-referrer" decoding="async" onLoad={()=>setEstado('pronto')} onError={()=>setEstado('erro')}/>}
+ </span>;
+}
 function FundoLiga({tema}){
  const {motivo,sigla}=tema;
  return <div className="liga-identidade" aria-hidden="true">
@@ -50,7 +61,7 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
  return <JanelaTreinador titulo={`Liga em jogo · ${nomeLiga}`} onFechar={()=>{if(!ocupado&&!animar)onFechar();}} classe={`cce-modal cce-liga-${tema.id}`}>
   <div className="cce-corpo liga-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo,'--liga-sec':tema.secundaria}} data-tema={tema.id} data-motivo={tema.motivo} aria-busy={animar}>
    <CenaFotografica className="cce-foto" cena={tema.cena}/><FundoLiga tema={tema}/>
-   <div className="cce-topo"><TacaCompeticao nome={nomeLiga} tipo="liga" size={62}/><div><small>MODO RÁPIDO · {modoJogador?'JOGADOR':'TREINADOR'} · TEMPORADA {ano}</small><h2><LinkEntidade tipo="competicao" nome={nomeLiga}/></h2><p>Rodada {rodada}{Number.isFinite(data)?` · ${rotuloDia(data,ano)}`:''}</p></div></div>
+   <div className="cce-topo"><EmblemaLiga key={tema.id} id={tema.id} nome={nomeLiga}/><div><small>MODO RÁPIDO · {modoJogador?'JOGADOR':'TREINADOR'} · TEMPORADA {ano}</small><h2><LinkEntidade tipo="competicao" nome={nomeLiga}/></h2><p>Rodada {rodada}{Number.isFinite(data)?` · ${rotuloDia(data,ano)}`:''}</p></div></div>
    <div className={animar?'cce-conteudo cce-oculto':'cce-conteudo'}>
    {!resultado&&<><div className="cce-confronto">{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={48}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'}</span></div></React.Fragment>)}</div>
    <div className="cce-pressao">QUAL VAI SER A SUA LEITURA DO JOGO?</div><p className="cce-situacao">Escolha a estratégia para os 90 minutos.</p>

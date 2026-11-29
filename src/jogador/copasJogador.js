@@ -135,8 +135,9 @@ export function atualizarFluxoCopasJogador(estado){
  // Saves antigos podem ter a tabela final gravada sem a confirmação da liga.
  if(c&&card&&['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa)){
   const recuperado=recuperarLigaJogador(card);
-  if(recuperado!==card||(!card.calendarioCopas&&card.ligaPropria)){
-   return {...estado,card:recuperado,etapa:etapaAgendaJogador(recuperado)||'calendario',auto:false};
+  const etapaCorreta=etapaAgendaJogador(recuperado)||(recuperado.ligaPropria?'calendario':null);
+  if(recuperado!==card||etapaCorreta&&etapaCorreta!==etapa){
+   return {...estado,card:recuperado,etapa:etapaCorreta||etapa,auto:false};
   }
  }
  if(!c||!card||card.calendarioCopas||Object.hasOwn(card,'calendarioCopas')||!['estadual','momento','copa'].includes(etapa)||(c.temporadas||[]).some(a=>a.ano===card.ano))return estado;
@@ -207,8 +208,8 @@ function concluirLigaPropria(card){
 // Reaproveite exclusivamente resultados já gravados; nunca sorteie novamente.
 export function recuperarLigaJogador(card){
  const l=card?.ligaPropria;
- if(!l||l.concluida||card.calendarioLigasExternas)return card;
- const ed=card.classificacoesMundo?.[l.liga];
+ if(!l||l.concluida||card.calendarioLigasExternas&&l.indice<l.rodadas.length)return card;
+ const ed=card.calendarioLigasExternas?.ligas?.[l.liga]||card.classificacoesMundo?.[l.liga];
  const jogos=ed&&jogosDaEdicao(ed);
  if(!jogos||!l.rodadas.every(r=>jogos.some(j=>j.rodada===r.rodada&&(j.casa===card.clube||j.fora===card.clube))))return card;
  return concluirLigaPropria({...card,ligaPropria:{...l,indice:l.rodadas.length}});
@@ -225,6 +226,8 @@ function passoJogador(card,estrategia){
   const avancado=avancarCalendarioLigasRapido({...cal,estrategias},prox.data);
   let k={...card,calendarioLigasExternas:avancado,ligaPropria:{...l,indice:l.indice+1}};
   const ed=avancado.ligas[l.liga],jogo=ed&&jogosDaEdicao(ed).find(j=>j.rodada===prox.rodada&&(j.casa===card.clube||j.fora===card.clube));
+  // Não consuma a rodada se a partida não foi realmente registrada.
+  if(!jogo)return null;
   if(jogo){
    const doTime=jogo.casa===card.clube?jogo.golsCasa:jogo.golsFora,contra=jogo.casa===card.clube?jogo.golsFora:jogo.golsCasa;
    const usados={...(card.copaLances||{}),...(card.ligaLances?{_liga:card.ligaLances}:{})};
@@ -261,6 +264,7 @@ export function avancarCalendarioJogador(card,acao={}){
   if(!passo)break;
   atual=passo.card;if(passo.jogou)jogou=true;
  }
+ if(!proximoCompromissoJogador(atual)&&!atual.calendarioCopas&&atual.ligaPropria?.concluida&&atual.calendarioLigasExternas)atual=sincronizarData(atual);
  return atual;
 }
 /** Dados do calendário do atleta para o painel compartilhado com o treinador. */

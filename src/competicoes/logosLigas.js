@@ -17,7 +17,7 @@ export const ARQUIVOS_LOGOS_LIGAS=Object.freeze({
   "italia": "Serie A Made in Italy logo.svg",
   "italia2": "Logo-LNPB.png",
   "alemanha": "Bundesliga logo.svg",
-  "alemanha2": "2. Fußball-Bundesliga Logo.png",
+  "alemanha2": "Bundesliga2.png",
   "franca": "Logo Ligue 1 McDonald's 2024.svg",
   "franca2": "Logo Ligue 2 BKT 2024.svg",
   "portugal": "Liga Portugal Betclic logo.svg",

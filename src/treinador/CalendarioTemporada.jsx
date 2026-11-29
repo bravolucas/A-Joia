@@ -10,10 +10,11 @@ import './CalendarioTemporada.css';
    Jogar a próxima partida escolhendo a estratégia, pular a próxima (estratégia padrão)
    ou simular até uma data sem paradas, como no Football Manager. */
 const ROTULO_RESULTADO={V:'V',E:'E',D:'D'};
-function Placar({j,clube}){
+function Placar({j,clube,nomeLiga}){
  const meu=j.casa===clube?'casa':'fora';
- return <li className={`cal-recente cal-${j.resultado||'E'}`}><small>{rotuloDia(j.data,j.ano)} · {j.competicao==='liga'?`Liga · rodada ${j.rodada}`:<LinkEntidade tipo="competicao" nome={j.competicao}/>}</small>
+ return <li className={`cal-recente cal-${j.resultado||'E'}`}><small>{rotuloDia(j.data,j.ano)} · {j.competicao==='liga'?`${nomeLiga||"Liga"} · rodada ${j.rodada}`:<LinkEntidade tipo="competicao" nome={j.competicao}/>}</small>
   <span><b className={meu==='casa'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.casa}/></b> <strong>{j.golsCasa} × {j.golsFora}</strong> <b className={meu==='fora'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.fora}/></b></span>
+  {j.lances&&<small style={{gridColumn:'1/-1'}}>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}
   <i aria-label={j.resultado==='V'?'Vitória':j.resultado==='D'?'Derrota':'Empate'}>{ROTULO_RESULTADO[j.resultado]||'E'}</i></li>;
 }
 /** Dados do calendário do treinador para o painel. */
@@ -22,7 +23,7 @@ export function dadosCalendarioTecnico(t,nomeLiga){
  return {ano:t.ano,clube:t.clube,nomeLiga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
   recentes:(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano),totalJogos:p?.calendario?.filter(x=>!x.folga).length,mundo:p?.mundo};
 }
-export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,modoJogador=false}){
+export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,modoJogador=false}){
  const {ano,clube,nomeLiga,proximo:prox,agenda=[],tabela=[],recentes=[],totalJogos,mundo}=dados;
  const t={ano,clube};
  const [verTodas,setVerTodas]=useState(false);
@@ -49,7 +50,8 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,mo
    {d&&<div className="ct-season-preview"><Escudo nome={d.adversario} size={48}/><div><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(prox.campanha.tipo)?'selecao':'clube'} nome={d.adversario}/></strong><span>{d.penaltis?'Decisão nos pênaltis':d.casa?'Em casa':'Fora de casa'} · Força {Math.round(d.forcaAdv)}</span></div></div>}
    {prox.tipo==='copa'&&!d&&<p className="cal-folga">Resultado da partida de copa registrado.</p>}
    {['momento','selecao','marco'].includes(prox.tipo)&&<p className="cal-folga">{prox.tipo==='momento'?'Um lance decisivo espera por você.':prox.tipo==='selecao'?'Compromisso com a seleção.':prox.marco?.titulo||'Marco do calendário.'}</p>}
-   {adv&&!adv.folga&&<><p className="cal-instrucao">{modoJogador?'Jogar a partida: escolha como o time vai encarar o jogo.':'Jogar a partida: escolha a estratégia.'}</p><div className="ct-decisions cal-estrategias">{INTERVENCOES_TECNICO.map(op=><button key={op.id} disabled={ocupado} onClick={()=>acao({modo:'jogar',estrategia:op.id})}><strong>{op.nome}</strong><span>{op.descricao}</span></button>)}</div></>}
+   {adv&&!adv.folga&&onAbrirLiga&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirLiga}>Jogar partida <span aria-hidden="true">→</span></button>}
+   {adv&&!adv.folga&&!onAbrirLiga&&<><p className="cal-instrucao">{modoJogador?'Jogar a partida: escolha como o time vai encarar o jogo.':'Jogar a partida: escolha a estratégia.'}</p><div className="ct-decisions cal-estrategias">{INTERVENCOES_TECNICO.map(op=><button key={op.id} disabled={ocupado} onClick={()=>acao({modo:'jogar',estrategia:op.id})}><strong>{op.nome}</strong><span>{op.descricao}</span></button>)}</div></>}
    {prox.tipo!=='liga'&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirCopa}>{prox.tipo==='copa'?(d?'Jogar e escolher a estratégia':'Ver resultado e continuar'):'Abrir'}<span aria-hidden="true">→</span></button>}
    <div className="cal-pulos">
     <button type="button" disabled={ocupado} onClick={()=>acao({modo:'pular'})}>{adv?.folga?'Avançar a rodada':'Pular próxima partida'}<small>Estratégia padrão</small></button>
@@ -74,7 +76,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,mo
    <p className="cal-nota">As partidas de copa entram no calendário assim que o sorteio e a fase anterior definem a data.</p>
   </details>
 
-  {recentes.length>0&&<section className="cal-bloco" aria-label="Últimos resultados"><h3>Últimos resultados</h3><ol className="cal-recentes">{recentes.slice(0,5).map((j,i)=><Placar key={i} j={j} clube={t.clube}/>)}</ol></section>}
+  {recentes.length>0&&<section className="cal-bloco" aria-label="Últimos resultados"><h3>Últimos resultados</h3><ol className="cal-recentes">{recentes.slice(0,5).map((j,i)=><Placar key={i} j={j} clube={t.clube} nomeLiga={nomeLiga}/>)}</ol></section>}
 
   {tabela.length>0&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{nomeLiga}</h3><table className="cal-tabela"><thead><tr><th>#</th><th>Clube</th><th>J</th><th>SG</th><th>Pts</th></tr></thead><tbody>
    {tabela.filter((x,i)=>i<6||x.meuClube).map(x=><tr key={x.nome} className={x.meuClube?'cal-eu':''}><td>{x.posicao}</td><td><LinkEntidade tipo="clube" nome={x.nome}/></td><td>{x.jogos}</td><td>{x.saldoGols??(x.golsPro??0)-(x.golsContra??0)}</td><td><b>{x.pontos}</b></td></tr>)}

@@ -309,9 +309,12 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
     if (simulando) return;
     setErroSimulacao(null);
     setSimulando(true);
-    temporizador.current = setTimeout(() => {
-      try { acao(); }
-      catch { setErroSimulacao('Não foi possível concluir a temporada. Tente novamente.'); }
+    temporizador.current = setTimeout(async () => {
+      try {
+        const ok=await acao();
+        if(ok===false)setErroSimulacao('Não foi possível gravar a simulação. O progresso anterior foi preservado. Tente novamente.');
+      }
+      catch(erro) { setErroSimulacao(erro.message||'Não foi possível concluir a temporada. Tente novamente.'); }
       finally { setSimulando(false); }
     }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
   };

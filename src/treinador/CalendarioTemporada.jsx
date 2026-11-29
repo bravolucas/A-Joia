@@ -57,6 +57,8 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,mo
    </div>
   </div>}
 
+  {!prox&&modoJogador&&<button className="ct-primary" disabled={ocupado} onClick={()=>acao({modo:'ate',data:Infinity})}>Finalizar temporada<span aria-hidden="true">→</span></button>}
+
   <details className="cal-lista" open>
    <summary>Calendário · simular até uma data</summary>
    <p className="cal-instrucao">Escolha um dia: tudo antes dele é simulado com a estratégia padrão, sem paradas, e o jogo volta a você nesse dia.</p>

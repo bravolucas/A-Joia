@@ -17,6 +17,7 @@ import {contextoAgenda} from '../competicoes/calendarioCopas.js';
 import {atualizarFluxoCopasJogador,etapaAgendaJogador,registrarLanceLegadoJogador,chaveCopaJogador,escolherCopaJogador,concluirEventoJogador,avancarCalendarioJogador,dadosCalendarioJogador,proximoCompromissoJogador} from './copasJogador.js';
 import CalendarioTemporada from '../treinador/CalendarioTemporada.jsx';
 import CopaEscolha,{MarcoLiga} from '../treinador/CopaEscolha.jsx';
+import PartidaLiga from '../treinador/PartidaLiga.jsx';
 import {iniciarCopaCompartilhada,escolherCopaCompartilhada,chaveCopaCompartilhada} from './copaSelecaoCompartilhada.js';
 import {chaveEstadualJogador,escolherEstadualJogador} from './estadualJogador.js';
 import {resolverCopaEscolhaTecnico} from '../treinador/tecnico.js';
@@ -2712,10 +2713,11 @@ function AutoAvanco({ c, ms, onAgora, onPausar }) {
 export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: comecarDoZero = false }) {
   // fluxo: criação → oferta de base → treino → lances/Copa → fechamento salvo → próxima ação
   //        → (traço) → (coletiva) → decisão/mercado nos anos de decisão; nos outros, a temporada rola sozinha
-  const [estado, alterarEstado] = useState(() => atualizarFluxoCopasJogador((comecarDoZero ? null : carregarRapido()) || { etapa: "criacao" }));
+  const [estado, alterarEstado] = useState(() => {const salvo=(comecarDoZero ? null : carregarRapido()) || { etapa: "criacao" };return salvo.resultadoLiga&&salvo.card?salvo:atualizarFluxoCopasJogador(salvo);});
   const [estanteAberta, setEstanteAberta] = useState(false);
   const [solicitacaoMuseuFinal,setSolicitacaoMuseuFinal]=useState(0);
   const [estadualAberto,setEstadualAberto]=useState(true);
+  const [ligaAberta,setLigaAberta]=useState(false);
   const [apresentacao, setApresentacao] = useState(null);
   const [apresentacaoSelecao,setApresentacaoSelecao]=useState(null);
   const [patrimonioAberto, setPatrimonioAberto] = useState(false);
@@ -2819,9 +2821,14 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
     setEstadualAberto(true);setEstado({etapa,c:atleta,card:k,ultimo:estado.ultimo,auto:false});
   };
   const acaoCalendarioJogador=acao=>{
-    if(salvando)return;
+    if(salvando||estado.resultadoLiga)return;
     try{
+      const antes=proximoCompromissoJogador(card);
       const k=avancarCalendarioJogador(card,acao),prox=proximoCompromissoJogador(k);
+      if(acao.modo==='jogar'&&antes?.tipo==='liga'&&k.ligaPropria?.indice>card.ligaPropria.indice){
+        const j=k.calendarioRecentes?.find(x=>x.competicao==='liga'&&x.rodada===antes.rodada&&x.ano===card.ano);
+        if(j)return setEstado({...estado,etapa:'calendario',card:k,resultadoLiga:j,auto:false});
+      }
       if(k!==card||!prox||['momento','selecao'].includes(prox.tipo)){seguirAgendaJogador(c,k);return;}
       if(acao.modo!=='ate'||prox.data<acao.data)ERRO_SAVE('Não foi possível avançar este compromisso. Seu progresso foi preservado; tente novamente.');
     }catch(erro){ERRO_SAVE(erro.message||'Não foi possível simular o calendário. Seu progresso foi preservado.');}
@@ -2977,7 +2984,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const receberPlano=id=>{const novo=definirPlanoEspaco(c,id);setEstado(st=>({...st,c:novo,auto:false}));setApresentacao(v=>v?{...v,c:novo}:v);};
 
   // pausas automáticas: qualquer gaveta ou cena aberta segura o relógio
-  const pausado = salvando || chegadaPendente || !!gaveta || estanteAberta || patrimonioAberto || !!apresentacao || !!popup || ["fechamento","bolaOuro","estadual","copasClubes","calendarioLiga"].includes(etapa) || !!apresentacaoSelecao;
+  const pausado = ligaAberta || !!estado.resultadoLiga || salvando || chegadaPendente || !!gaveta || estanteAberta || patrimonioAberto || !!apresentacao || !!popup || ["fechamento","bolaOuro","estadual","copasClubes","calendarioLiga"].includes(etapa) || !!apresentacaoSelecao;
   const ESPERA_AUTO = 1900;
   const espera = estado.manchete ? 4600 : 2800;
   useEffect(() => {
@@ -3040,7 +3047,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
           </section>
         )}
         {etapa === "negociacao" && estado.neg && <TelaNegociacao c={c} n={estado.neg} onAjustar={ajustarNeg} onAssinar={assinar} onSair={sairNeg} />}
-        {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className="max-w-xl mx-auto rp-painel p-4"><CalendarioTemporada modoJogador dados={dadosCalendarioJogador(card)} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
+        {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className="max-w-xl mx-auto rp-painel p-4"><CalendarioTemporada modoJogador dados={dadosCalendarioJogador(card)} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirLiga={()=>setLigaAberta(true)} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && !estadualAberto && <section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">Copa de seleções</h2><p className="my-3 text-sm">O sorteio, o chaveamento e suas estratégias estão salvos.</p><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>Retomar Copa do Mundo →</button></section>}
         {etapa === "copa" && (!card?.copaCompartilhada||card.copa.fim) && card?.copa && <TelaCopa key={`${card.copa.etapa}:${card.copa.fase}:${card.copa.jogos.length}`} c={c} card={card} jogadaSalva={estado.copaJogada} onRegistrar={jogada=>setEstado(st=>({...st,copaJogada:jogada,auto:false}))} onAvancar={avancarCopa} />}
@@ -3102,6 +3109,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
           <TelaResumo c={c} card={ultimo} gaveta onRever={() => { setGaveta(null); setEstado((st) => ({ etapa: "fechamento", c: st.c, card: ultimo, retorno: st,auto:false })); }} />
         </Gaveta>
       )}
+      {card?.ligaPropria&&(estado.resultadoLiga||(ligaAberta&&proximoCompromissoJogador(card)?.tipo==='liga'))&&<PartidaLiga key={estado.resultadoLiga?`resultado-${estado.resultadoLiga.ano}-${estado.resultadoLiga.rodada}`:'pre-jogo'} dados={dadosCalendarioJogador(card)} resultado={estado.resultadoLiga} ocupado={salvando} onEscolher={estrategia=>acaoCalendarioJogador({modo:'jogar',estrategia})} onFechar={()=>{setLigaAberta(false);if(estado.resultadoLiga)seguirAgendaJogador(c,card);}}/>}
       {etapa==='calendarioLiga'&&card?.calendarioCopas?.pausa&&estadualAberto&&<MarcoLiga agenda={card.calendarioCopas} temporada={card} ligasExternas={<LigasEmDisputa estado={card.calendarioLigasExternas}/>} onContinuar={()=>responderCopaJogador(chaveCopaJogador(card),'continuar')} onMinimizar={()=>setEstadualAberto(false)}/>}
       {etapa==='copasClubes'&&card?.calendarioCopas&&estadualAberto&&<CopaEscolha modoJogador calendario={contextoAgenda(card.calendarioCopas)} campanha={card.calendarioCopas.campeonatos[card.calendarioCopas.indice]} chave={chaveCopaJogador(card)} onEscolher={responderCopaJogador} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
       {etapa==='estadual'&&card?.estadualEmJogo&&estadualAberto&&<CopaEscolha modoJogador calendario={contextoAgenda(card.calendarioCopas)} campanha={card.estadualEmJogo} chave={card.calendarioCopas?chaveCopaJogador(card):chaveEstadualJogador(card)} onEscolher={responderEstadual} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}

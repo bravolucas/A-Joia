@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarJogador,jogarTemporada,fecharTemporada,aplicarMomento} from '../src/jogador/rapido.js';
-import {proximoCompromissoJogador,avancarCalendarioJogador,concluirEventoJogador,etapaAgendaJogador} from '../src/jogador/copasJogador.js';
+import {recuperarLigaJogador,proximoCompromissoJogador,avancarCalendarioJogador,concluirEventoJogador,etapaAgendaJogador} from '../src/jogador/copasJogador.js';
 
 function temporada(clube='Flamengo'){
  const c=criarJogador({nome:'Calendário do atleta',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,ritmo:'normal',codigo:'CAL-ATLETA-'+clube});
@@ -66,4 +66,30 @@ test('fim da liga define posição e título pela tabela jogada, e a temporada f
  assert.equal(card.titulos.some(t=>t.tipo==='liga'),card.posLiga===1);
  const f=fecharTemporada(c,card);
  assert.equal(f.c.temporadas.at(-1).posLiga,card.posLiga);
+});
+
+test('Real Madrid: última rodada precede o marco europeu e a temporada encerra',()=>{
+ let {c,card}=temporada('Real Madrid');
+ assert.equal(card.ligaPropria.rodadas.length,38);
+ assert.equal(card.ligaPropria.rodadas.at(-1).data,5.8);
+ for(let i=0;i<60&&proximoCompromissoJogador(card);i++){
+  card=avancarCalendarioJogador(resolverPausas(card),{modo:'ate',data:Infinity});
+  card=JSON.parse(JSON.stringify(card));
+ }
+ assert.equal(proximoCompromissoJogador(card),null);
+ assert.equal(card.calendarioCopas,null);
+ assert.equal(card.ligaPropria.concluida,true);
+ const tabela=card.classificacoesMundo.espanha.classificacao;
+ assert.equal(tabela.find(x=>x.nome==='Real Madrid').jogos,38);
+ assert.equal(card.posLiga,tabela.findIndex(x=>x.nome==='Real Madrid')+1);
+ const fechado=fecharTemporada(c,card);
+ assert.equal(fechado.c.ano,c.ano+1);
+ assert.equal(fecharTemporada(fechado.c,card).c.temporadas.length,fechado.c.temporadas.length);
+ const legado={...card,ligaPropria:{...card.ligaPropria,indice:37,concluida:false}};
+ delete legado.calendarioLigasExternas;
+ const reparado=recuperarLigaJogador(legado);
+ assert.equal(reparado.ligaPropria.indice,38);
+ assert.equal(reparado.ligaPropria.concluida,true);
+ assert.deepEqual(reparado.classificacoesMundo.espanha.classificacao,tabela);
+ assert.equal(recuperarLigaJogador(reparado),reparado);
 });

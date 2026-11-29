@@ -14,8 +14,8 @@ function Placar({j,clube,nomeLiga}){
  const meu=j.casa===clube?'casa':'fora';
  return <li className={`cal-recente cal-${j.resultado||'E'}`}><small>{rotuloDia(j.data,j.ano)} · {j.competicao==='liga'?`${nomeLiga||"Liga"} · rodada ${j.rodada}`:<LinkEntidade tipo="competicao" nome={j.competicao}/>}</small>
   <span><b className={meu==='casa'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.casa}/></b> <strong>{j.golsCasa} × {j.golsFora}</strong> <b className={meu==='fora'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.fora}/></b></span>
-  {j.lances&&<small style={{gridColumn:'1/-1'}}>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}
-  <i aria-label={j.resultado==='V'?'Vitória':j.resultado==='D'?'Derrota':'Empate'}>{ROTULO_RESULTADO[j.resultado]||'E'}</i></li>;
+  <i aria-label={j.resultado==='V'?'Vitória':j.resultado==='D'?'Derrota':'Empate'}>{ROTULO_RESULTADO[j.resultado]||'E'}</i>
+  {j.lances&&<small>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}</li>;
 }
 /** Dados do calendário do treinador para o painel. */
 export function dadosCalendarioTecnico(t,nomeLiga){

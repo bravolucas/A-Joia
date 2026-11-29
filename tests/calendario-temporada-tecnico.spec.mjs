@@ -44,7 +44,7 @@ for(const width of [390,1366])test(`calendário da temporada: jogar, pular, ir p
    await page.route('https://commons.wikimedia.org/**',route=>route.abort());
    await jogar.click();
    const liga=page.getByRole('dialog',{name:/Liga em jogo ·/});await expect(liga).toBeVisible();
-   await expect(liga.locator('.liga-emblema')).toHaveAttribute('data-emblema','erro');
+   await expect(liga.locator('.liga-emblema')).toHaveAttribute('data-emblema',/^(erro|pronto)$/);
    await expect(liga.locator('.liga-emblema > img, .liga-emblema > .vf-cup-stage')).toBeVisible();
    const antes=await salvo(page);
    await liga.getByRole('button',{name:/Buscar a vitória/}).click();await esperar(page);

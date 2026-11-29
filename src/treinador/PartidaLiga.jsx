@@ -11,13 +11,15 @@ import './CopaEscolha.css';
 
 import {temaLiga} from '../competicoes/temasLigas.js';
 import {imagemLogoLiga} from '../competicoes/logosLigas.js';
+const logosLocais=import.meta.glob('../../arte/ligas/logos/*.png',{eager:true,query:'?url',import:'default'});
 import './PartidaLiga.css';
 export {temaLiga} from '../competicoes/temasLigas.js';
 
 // Preserve a local emblem even offline. A missing or delayed remote asset
 // cannot block a tactical decision or the saved match result.
 function EmblemaLiga({id,nome}){
- const src=imagemLogoLiga(id);
+ const local=logosLocais[`../../arte/ligas/logos/${id}.png`];
+ const src=local||imagemLogoLiga(id);
  const [estado,setEstado]=useState('carregando');
  return <span className="liga-emblema" data-emblema={estado}>
   {(!src||estado!=='pronto')&&<TacaCompeticao nome={nome} tipo="liga" size={62}/>}

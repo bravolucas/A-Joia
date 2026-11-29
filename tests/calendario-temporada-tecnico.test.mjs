@@ -72,3 +72,30 @@ test('pedido de demissão no meio do calendário registra a temporada interrompi
  assert.equal(d.tecnico.temporadas.at(-1).interrompida,true);
  assert.equal(d.tecnico.temporadas.at(-1).jogos,5);
 });
+
+test('resultado de liga jogada é persistido e bloqueia avanço até confirmação, inclusive após recarregar',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');
+ for(let i=0;i<80;i++){
+  const p=T.proximoCompromissoTecnico(c.tecnico);
+  if(p?.tipo==='liga'&&!p.adversario.folga)break;
+  c=T.avancarCalendarioTecnico(c,{modo:'pular'},()=>.4);
+ }
+ const antes=T.proximoCompromissoTecnico(c.tecnico);
+ assert.equal(antes.tipo,'liga');
+ const indice=c.tecnico.temporadaPausada.indice;
+ c=T.avancarCalendarioTecnico(c,{modo:'jogar',estrategia:'atacar',apresentarResultado:true},()=>.4);
+ assert.equal(c.tecnico.temporadaPausada.indice,indice+1);
+ const pendente=c.tecnico.resultadoLigaPendente;
+ assert.equal(pendente.dados.ligaId,'espanha');
+ assert.equal(pendente.resultado.rodada,antes.rodada);
+ assert.equal(pendente.resultado.estrategia,'atacar');
+ c=JSON.parse(JSON.stringify(c));
+ assert.deepEqual(c.tecnico.resultadoLigaPendente,pendente);
+ assert.strictEqual(T.avancarCalendarioTecnico(c,{modo:'pular'},()=>.4),c);
+ assert.strictEqual(T.avancarCalendarioTecnico(c,{modo:'ate',data:Infinity},()=>.4),c);
+ const confirmado=T.avancarCalendarioTecnico(c,{modo:'confirmarResultadoLiga'});
+ assert.equal(confirmado.tecnico.resultadoLigaPendente,undefined);
+ assert.equal(confirmado.tecnico.temporadaPausada.indice,indice+1);
+ assert.deepEqual(confirmado.tecnico.calendarioRecentes,c.tecnico.calendarioRecentes);
+ assert.strictEqual(T.avancarCalendarioTecnico(confirmado,{modo:'confirmarResultadoLiga'}),confirmado);
+});

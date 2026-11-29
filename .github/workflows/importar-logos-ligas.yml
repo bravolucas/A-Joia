@@ -1,0 +1,52 @@
+name: Importar marcas das ligas para revisão
+
+# Não publica nem altera a main. Produz uma branch de imagens para revisão.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/importar-logos-ligas.yml'
+      - 'scripts/sincronizar-logos-ligas.mjs'
+      - 'src/competicoes/logosLigas.js'
+
+permissions:
+  contents: write
+
+jobs:
+  importar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Importar miniaturas com créditos
+        id: importar
+        continue-on-error: true
+        run: node scripts/sincronizar-logos-ligas.mjs
+      - name: Preservar arquivos e relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logos-ligas-para-revisao
+          path: arte/ligas/logos/
+          retention-days: 14
+      - name: Criar branch exclusiva para revisão
+        if: always()
+        shell: bash
+        run: |
+          git add -- arte/ligas/logos/
+          if git diff --cached --quiet; then
+            echo "Nenhuma imagem nova importada."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "assets: importar marcas de ligas com créditos para revisão"
+          git push origin "HEAD:refs/heads/assets/ligas-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Sinalizar importação incompleta
+        if: steps.importar.outcome == 'failure'
+        run: exit 1

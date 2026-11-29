@@ -9,24 +9,26 @@ import {TEMPO_PRE_RESULTADO_COPA} from './narrativaCopa.js';
 import {rotuloDia} from '../competicoes/calendarioCopas.js';
 import './CopaEscolha.css';
 
-// Identidade de transmissão de cada campeonato, sobre a base azul do jogo.
-const TEMAS=[
- [/Brasileir/i,'brasileirao','#e1cf83','#102d49','faixas'],
- [/Premier League|Championship/i,'inglaterra','#c6a1ff','#241b49','linhas'],
- [/La\s*Liga/i,'espanha','#ff8f8b','#35203b','faixas'],
- [/Serie [AB] \(Itália\)|^Serie A$/i,'italia','#8ecaff','#132a4d','linhas'],
- [/Bundesliga/i,'alemanha','#ff9696','#352234','faixas'],
- [/Ligue [12]/i,'franca','#c8ee89','#142b48','linhas'],
- [/Liga Portugal/i,'portugal','#e5be87','#202a42','faixas'],
- [/Eredivisie/i,'holanda','#ffb276','#263049','linhas'],
- [/Süper Lig/i,'turquia','#f6a1a1','#28243e','faixas'],
- [/Liga Profesional/i,'argentina','#a8ddff','#132e52','faixas'],
- [/Saudita/i,'arabia','#8de0c4','#102d45','orbita'],
- [/MLS/i,'mls','#b9c9ff','#182644','linhas']
-];
-export function temaLiga(nome=''){
- const t=TEMAS.find(([re])=>re.test(nome));
- return t?{id:t[1],cor:t[2],fundo:t[3],motivo:t[4]}:{id:'liga',cor:'#99c7ff',fundo:'#152b4b',motivo:'linhas'};
+import {temaLiga} from '../competicoes/temasLigas.js';
+import './PartidaLiga.css';
+export {temaLiga} from '../competicoes/temasLigas.js';
+
+function FundoLiga({tema}){
+ const {motivo,sigla}=tema;
+ return <div className="liga-identidade" aria-hidden="true">
+  <svg viewBox="0 0 900 650" preserveAspectRatio="xMidYMid slice" className="liga-grafismo">
+   {motivo==='orbitas'&&[100,160,220,280,340].map((r,i)=><circle key={r} cx="720" cy="180" r={r} fill="none" stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth={i%2?12:3}/>)}
+   {motivo==='ondas'&&[0,1,2,3,4].map(i=><path key={i} d={`M-80 ${i*72+120} Q 250 ${i*72-160} 480 ${i*72+120} T 1000 ${i*72+120}`} stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth={i%2?18:4} fill="none"/>)}
+   {motivo==='cortes'&&[0,1,2,3].map(i=><path key={i} d={`M ${350+i*130} -100 l 130 0 -370 750 -130 0 Z`} fill={i%2?'var(--liga-sec)':'var(--cce-cor)'}/>)}
+   {motivo==='prismas'&&[0,1,2,3].map(i=><path key={i} d={`M ${i*210} 650 L ${i*210+220} 40 L ${i*210+435} 650 Z`} fill="none" stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth="20"/>)}
+   {motivo==='escudos'&&[0,1,2].map(i=><path key={i} d={`M ${485+i*70} 30 h 270 v 235 q 0 95 -135 170 q -135 -75 -135 -170 Z`} fill="none" stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth="8"/>)}
+   {motivo==='raios'&&[0,1,2].map(i=><path key={i} d={`M ${400+i*140} -40 l -140 350 130 -25 -130 370 380 -460 -150 30 130 -265 Z`} fill={i%2?'var(--liga-sec)':'var(--cce-cor)'}/>)}
+   {motivo==='grade'&&[0,1,2,3,4,5,6].map(i=><g key={i} stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth="3" fill="none"><path d={`M ${i*150} 0 V650 M0 ${i*110} H900`}/><circle cx={i*150} cy={i*110} r="35"/></g>)}
+   {motivo==='losangos'&&[0,1,2,3,4].map(i=><path key={i} d={`M ${i*210} 0 l 250 325 -250 325 -250 -325 Z`} fill="none" stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth="16"/>)}
+   {motivo==='faixas'&&[0,1,2,3,4].map(i=><path key={i} d={`M ${i*220-120} 0 l 130 0 260 650 -130 0 Z`} fill={i%2?'var(--liga-sec)':'var(--cce-cor)'}/>)}
+  </svg>
+  <span className="liga-marca-dagua">{sigla}</span>
+ </div>;
 }
 function Participacao({l}){
  if(!l)return <p className="cce-info">Participação não registrada neste jogo.</p>;
@@ -37,7 +39,7 @@ function Participacao({l}){
  </div>;
 }
 export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar}){
- const {clube,nomeLiga,ano,proximo:p}=dados,tema=temaLiga(nomeLiga);
+ const {clube,nomeLiga,ano,proximo:p}=dados,tema=temaLiga(nomeLiga,dados.ligaId);
  const adv=p?.adversario,mandante=resultado?.casa||(adv?.casa?clube:adv?.nome),visitante=resultado?.fora||(adv?.casa?adv?.nome:clube);
  const rodada=resultado?.rodada??p?.rodada,data=resultado?.data??p?.data;
  const [animar,setAnimar]=useState(()=>!!resultado&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -46,8 +48,8 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
  const escolher=async id=>{if(ocupado||lock.current)return;lock.current=true;try{await onEscolher(id);}finally{lock.current=false;}};
  const titulo=resultado?.resultado==='V'?'VITÓRIA!':resultado?.resultado==='D'?'DERROTA':'EMPATE';
  return <JanelaTreinador titulo={`Liga em jogo · ${nomeLiga}`} onFechar={()=>{if(!ocupado&&!animar)onFechar();}} classe={`cce-modal cce-liga-${tema.id}`}>
-  <div className="cce-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo}} data-tema={tema.id} data-motivo={tema.motivo} aria-busy={animar}>
-   <CenaFotografica className="cce-foto" cena="copa-tunel"/><div className="cce-ambiente" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+  <div className="cce-corpo liga-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo,'--liga-sec':tema.secundaria}} data-tema={tema.id} data-motivo={tema.motivo} aria-busy={animar}>
+   <CenaFotografica className="cce-foto" cena={tema.cena}/><FundoLiga tema={tema}/>
    <div className="cce-topo"><TacaCompeticao nome={nomeLiga} tipo="liga" size={62}/><div><small>MODO RÁPIDO · JOGADOR · TEMPORADA {ano}</small><h2><LinkEntidade tipo="competicao" nome={nomeLiga}/></h2><p>Rodada {rodada}{Number.isFinite(data)?` · ${rotuloDia(data,ano)}`:''}</p></div></div>
    <div className={animar?'cce-conteudo cce-oculto':'cce-conteudo'}>
    {!resultado&&<><div className="cce-confronto">{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={48}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'}</span></div></React.Fragment>)}</div>

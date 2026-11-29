@@ -43,7 +43,7 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
  const [animar,setAnimar]=useState(()=>!!resultado&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  const lock=useRef(false);
  useEffect(()=>{if(!animar)return;const t=setTimeout(()=>setAnimar(false),TEMPO_PRE_RESULTADO_COPA);return()=>clearTimeout(t);},[animar]);
- const escolher=id=>{if(ocupado||lock.current)return;lock.current=true;onEscolher(id);};
+ const escolher=async id=>{if(ocupado||lock.current)return;lock.current=true;try{await onEscolher(id);}finally{lock.current=false;}};
  const titulo=resultado?.resultado==='V'?'VITÓRIA!':resultado?.resultado==='D'?'DERROTA':'EMPATE';
  return <JanelaTreinador titulo={`Liga em jogo · ${nomeLiga}`} onFechar={()=>{if(!ocupado&&!animar)onFechar();}} classe={`cce-modal cce-liga-${tema.id}`}>
   <div className="cce-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo}} data-tema={tema.id} data-motivo={tema.motivo} aria-busy={animar}>

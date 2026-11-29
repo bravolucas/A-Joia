@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarJogador,jogarTemporada,fecharTemporada,aplicarMomento} from '../src/jogador/rapido.js';
-import {recuperarLigaJogador,proximoCompromissoJogador,avancarCalendarioJogador,concluirEventoJogador,etapaAgendaJogador} from '../src/jogador/copasJogador.js';
+import {atualizarFluxoCopasJogador,recuperarLigaJogador,proximoCompromissoJogador,avancarCalendarioJogador,concluirEventoJogador,etapaAgendaJogador} from '../src/jogador/copasJogador.js';
 
 function temporada(clube='Flamengo'){
  const c=criarJogador({nome:'Calendário do atleta',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,ritmo:'normal',codigo:'CAL-ATLETA-'+clube});
@@ -92,4 +92,16 @@ test('Real Madrid: última rodada precede o marco europeu e a temporada encerra'
  assert.equal(reparado.ligaPropria.concluida,true);
  assert.deepEqual(reparado.classificacoesMundo.espanha.classificacao,tabela);
  assert.equal(recuperarLigaJogador(reparado),reparado);
+});
+
+test('save europeu legado: calendário é reaberto na etapa correta e o fechamento incompleto é recusado',()=>{
+ const c={ano:2027,temporadas:[]};
+ const clube='Real Madrid',liga='espanha';
+ const card={ano:2027,clube,ligaPropria:{liga,nome:'La Liga',indice:0,rodadas:[{rodada:38,data:5.800000000000001,adversario:'Barcelona'}]},calendarioCopas:{ano:2027,clube,pausa:{tipo:'liga',id:'fim'},dataAtual:5.8},titulos:[],destaques:[]};
+ assert.equal(proximoCompromissoJogador(card).tipo,'liga');
+ const recuperado=atualizarFluxoCopasJogador({c,card,etapa:'calendarioLiga',auto:false});
+ assert.equal(recuperado.etapa,'calendario');
+ const incompleto={...card,calendarioCopas:null};
+ assert.equal(avancarCalendarioJogador(incompleto,{modo:'ate',data:Infinity}),incompleto);
+ assert.throws(()=>fecharTemporada(c,incompleto),/resultados pendentes/);
 });

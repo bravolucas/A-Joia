@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LIGAS} from '../src/dados/data.js';
 import {temaLiga} from '../src/competicoes/temasLigas.js';
+import {ARQUIVOS_LOGOS_LIGAS,fonteLogoLiga,imagemLogoLiga} from '../src/competicoes/logosLigas.js';
 
 test('todas as ligas cadastradas possuem identidade visual distinta e imagem de fundo',()=>{
  const ids=new Set();
@@ -22,4 +23,18 @@ test('primeira e segunda divisões não compartilham a mesma identidade',()=>{
  assert.equal(temaLiga('LaLiga EA Sports Hypermotion').id,'espanha2');
  assert.equal(temaLiga('La Liga 2').id,'espanha2');
  assert.equal(temaLiga('Liga desconhecida').id,'liga');
+});
+
+test('marcas das ligas reais possuem referência própria; agrupamento genérico utiliza fallback',()=>{
+ const ids=Object.keys(LIGAS).filter(id=>id!=='sulamericano');
+ assert.equal(Object.keys(ARQUIVOS_LOGOS_LIGAS).length,ids.length);
+ const fontes=new Set();
+ for(const id of ids){
+  const src=imagemLogoLiga(id),fonte=fonteLogoLiga(id);
+  assert.ok(src?.startsWith('https://commons.wikimedia.org/wiki/Special:FilePath/'),id);
+  assert.ok(fonte?.startsWith('https://commons.wikimedia.org/wiki/File:'),id);
+  assert.ok(!fontes.has(fonte),id);fontes.add(fonte);
+ }
+ assert.equal(imagemLogoLiga('sulamericano'),null);
+ assert.equal(imagemLogoLiga('desconhecida'),null);
 });

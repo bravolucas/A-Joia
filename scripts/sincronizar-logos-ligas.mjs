@@ -22,7 +22,7 @@ async function obter(url,max){
 function pngValido(b){
  return b.length>=45&&b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))&&b.toString('ascii',12,16)==='IHDR'&&b.readUInt32BE(16)>0&&b.readUInt32BE(16)<=2048&&b.readUInt32BE(20)>0&&b.readUInt32BE(20)<=2048&&b.subarray(-8,-4).toString('ascii')==='IEND';
 }
-const permitida=s=>/^(public domain|cc0|cc by(?:-sa)?)(?:\b|$)/i.test(s);
+const permitida=s=>/^(public domain|cc0(?: 1\.0)?|cc by(?:-sa)?(?: [0-9.]+)?)$/i.test(s);
 for(const [id,nome] of Object.entries(ARQUIVOS_LOGOS_LIGAS)){
  const arquivo=new URL(id+'.png',dir);
  try{const b=await readFile(arquivo);if(pngValido(b)&&fontes[id]?.sha256===hash(b)&&fontes[id]?.nome===nome){console.log(id+': preservado');continue;}}catch(e){if(e.code!=='ENOENT')throw e;}
@@ -43,6 +43,10 @@ for(const [id,nome] of Object.entries(ARQUIVOS_LOGOS_LIGAS)){
  await new Promise(r=>setTimeout(r,1000));
 }
 await writeFile(registro,JSON.stringify(fontes,null,2)+'\n');
-const faltantes=Object.keys(ARQUIVOS_LOGOS_LIGAS).filter(id=>fontes[id]?.nome!==ARQUIVOS_LOGOS_LIGAS[id]);
+const faltantes=[];
+for(const [id,nome] of Object.entries(ARQUIVOS_LOGOS_LIGAS)){
+ try{const b=await readFile(new URL(id+'.png',dir));if(!pngValido(b)||fontes[id]?.nome!==nome||fontes[id]?.sha256!==hash(b))faltantes.push(id);}
+ catch{faltantes.push(id);}
+}
 console.log('Com créditos: '+(Object.keys(ARQUIVOS_LOGOS_LIGAS).length-faltantes.length)+'/'+Object.keys(ARQUIVOS_LOGOS_LIGAS).length+'; pendentes: '+faltantes.join(', '));
 if(faltantes.length)process.exitCode=1;

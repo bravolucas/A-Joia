@@ -39,8 +39,25 @@ for(const width of [390,1366])test(`calendário da temporada: jogar, pular, ir p
 
  // Jogar com estratégia na liga (ou abrir a copa, quando ela vem antes).
  for(let i=0;i<6;i++){
-  const estrategia=cal.getByRole('button',{name:/Buscar a vitória/});
-  if(await estrategia.count()){await estrategia.click();await esperar(page);break;}
+  const jogar=cal.getByRole('button',{name:'Jogar partida',exact:true});
+  if(await jogar.count()){
+   await jogar.click();
+   const liga=page.getByRole('dialog',{name:/Liga em jogo ·/});await expect(liga).toBeVisible();
+   const antes=await salvo(page);
+   await liga.getByRole('button',{name:/Buscar a vitória/}).click();await esperar(page);
+   await expect(liga.getByRole('status')).toBeVisible();
+   await expect(liga.getByLabel('Desempenho da equipe')).toBeVisible();
+   const depois=await salvo(page),pendente=depois.tecnico.resultadoLigaPendente;
+   expect(pendente.resultado.estrategia).toBe('atacar');
+   expect(depois.tecnico.temporadaPausada.indice).toBe(antes.tecnico.temporadaPausada.indice+1);
+   await page.reload();await page.getByRole('button',{name:/Continuar · Treinador do calendário/}).click();
+   await expect(liga.getByRole('status')).toBeVisible();
+   expect((await salvo(page)).tecnico.resultadoLigaPendente).toEqual(pendente);
+   await liga.getByRole('button',{name:/Continuar temporada/}).click();await esperar(page);
+   await expect(liga).toHaveCount(0);
+   expect((await salvo(page)).tecnico.resultadoLigaPendente).toBeUndefined();
+   break;
+  }
   await cal.getByRole('button',{name:/Jogar e escolher a estratégia|Ver resultado e continuar/}).click();
   const copa=page.getByRole('dialog',{name:/Copa em jogo ·/});await expect(copa).toBeVisible();
   const seguir=copa.getByRole('button',{name:/Continuar campanha|Concluir campanha|Ir para jogo de volta/});

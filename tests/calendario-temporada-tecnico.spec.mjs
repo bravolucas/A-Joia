@@ -1,7 +1,8 @@
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import { test, expect } from '@playwright/test';
-import { criarJogador, aposentar } from '../src/jogador/rapido.js';
+import { criarJogador, aposentar, jogarTemporada, aplicarMomento } from '../src/jogador/rapido.js';
 import { iniciarCarreiraTecnico } from '../src/treinador/tecnico.js';
+import { avancarCalendarioJogador, concluirEventoJogador, proximoCompromissoJogador } from '../src/jogador/copasJogador.js';
 test.setTimeout(120000);
 test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setItem('a-joia:pular-sorteios','1'));});
 
@@ -75,5 +76,41 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
  const depois=(await lerSave(page,'ajoia_rapido_v1')).card;expect(depois.calendarioRecentes[0].estrategia).toBe('atacar');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:`/tmp/calendario-jogador-${width}.png`,fullPage:true});
+ expect(erros).toEqual([]);
+});
+
+test('Real Madrid: save legado com 38 resultados permite finalizar e recarregar sem duplicação',async({page})=>{
+ test.setTimeout(180000);
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ const atleta=criarJogador({nome:'Real Madrid encerramento',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,codigo:'CAL-REAL-RECUPERACAO'});
+ atleta.clubeNome='Real Madrid';atleta.flags.baseEscolhida=true;atleta.desafioAno=atleta.ano;
+ const r=jogarTemporada(atleta,{copasInterativas:true});let card=r.card;
+ for(let i=0;i<80&&proximoCompromissoJogador(card);i++){
+  const p=proximoCompromissoJogador(card);
+  if(p.tipo==='momento')card=concluirEventoJogador(aplicarMomento(card,true));
+  else if(p.tipo==='selecao')card=concluirEventoJogador({...card,copa:{...card.copa,fim:true}});
+  else card=avancarCalendarioJogador(card,{modo:'ate',data:Infinity});
+ }
+ expect(card.ligaPropria.concluida).toBe(true);
+ expect(card.calendarioCopas).toBeNull();
+ const tabela=card.classificacoesMundo.espanha.classificacao;
+ expect(tabela.find(t=>t.nome==='Real Madrid').jogos).toBe(38);
+ // Reproduz o estado legado que deixava o atleta sem ação disponível.
+ card={...card,ligaPropria:{...card.ligaPropria,indice:37,concluida:false}};
+ delete card.calendarioLigasExternas;
+ await page.goto('http://127.0.0.1:4173/A-Joia/');
+ await instalarSave(page,{v:1,etapa:'calendarioLiga',c:r.c,card,auto:false},'ajoia_rapido_v1');
+ await page.reload();
+ await page.getByRole('button',{name:/Continuar · Real Madrid encerramento/}).click();
+ await page.getByRole('button',{name:'Finalizar temporada',exact:true}).click();
+ await expect.poll(async()=>(await lerSave(page,'ajoia_rapido_v1')).c.temporadas.length,{timeout:90000}).toBe(1);
+ const fim=await lerSave(page,'ajoia_rapido_v1');
+ expect(fim.c.ano).toBe(r.c.ano+1);
+ expect(fim.c.temporadas[0].clube).toBe('Real Madrid');
+ expect(fim.card.posLiga).toBe(tabela.findIndex(t=>t.nome==='Real Madrid')+1);
+ await page.reload();
+ await page.getByRole('button',{name:/Continuar · Real Madrid encerramento/}).click();
+ expect((await lerSave(page,'ajoia_rapido_v1')).c.temporadas.length).toBe(1);
  expect(erros).toEqual([]);
 });

@@ -1,0 +1,202 @@
+{
+  "brasileirao": {
+    "nome": "Campeonato Brasileiro Série A logo (2026).svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Campeonato_Brasileiro_S%C3%A9rie_A_logo_(2026).svg",
+    "autor": "Confederação Brasileira de Futebol",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "https://logos.fandom.com/wiki/Brasileir%C3%A3o",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "1b5dde50eb3ca6622c0b56f61ae112896faeccad36f76bdb4dc1b785b2bf09d2"
+  },
+  "serieB": {
+    "nome": "Campeonato Brasileiro Série B logo (2025).svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Campeonato_Brasileiro_S%C3%A9rie_B_logo_(2025).svg",
+    "autor": "Confederação Brasileira de Futebol",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "Adapted from: https://upload.wikimedia.org/wikipedia/pt/f/f3/Campeonato_Brasileiro_de_Futebol_S%C3%A9rie_B_2024.png ; while changing the sponsor below to match the logo found at: https://logos.fandom.com/wiki/Campeonato_Brasileiro_S%C3%A9rie_B .",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "50088f3e22d3bf54fb1fe1276b3cfd50426e15e804927fc48105dbde04b22b57"
+  },
+  "serieC": {
+    "nome": "Campeonato Brasileiro Série C logo (2022).svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Campeonato_Brasileiro_S%C3%A9rie_C_logo_(2022).svg",
+    "autor": "Confederação Brasileira de Futebol",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "https://logos.fandom.com/wiki/Campeonato_Brasileiro_S%C3%A9rie_C",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "982207b8c31aee4f153b960f898c78c30e3b1082dad3dc11d4291a7e372b72b9"
+  },
+  "serieD": {
+    "nome": "Campeonato Brasileiro Série D logo (2022).svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Campeonato_Brasileiro_S%C3%A9rie_D_logo_(2022).svg",
+    "autor": "Confederação Brasileira de Futebol",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "Converted to SVG from https://logos.fandom.com/wiki/Campeonato_Brasileiro_S%C3%A9rie_D",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "0025c0b60fc9199e8df302da72ead18ff59c498745068c7de8ce0e0c58e04b5e"
+  },
+  "inglaterra": {
+    "nome": "Premier League.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Premier_League.svg",
+    "autor": "Premier League",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "English Wikipedia, without the copyrighted depiction of a lion",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "457dd082d4626923a7192dc928dc177e3575193857782c2e9c596a81e336259d"
+  },
+  "inglaterra2": {
+    "nome": "EFL Championship Wordmark.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:EFL_Championship_Wordmark.svg",
+    "autor": "The Football League Limited",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "The Football League Limited",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "04270cafd6785706ed8a6c4dae8aaa940e666c47fe38aa350ccdf3b2f86589c0"
+  },
+  "espanha": {
+    "nome": "LaLiga EA Sports 2023 Vertical Logo.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:LaLiga_EA_Sports_2023_Vertical_Logo.svg",
+    "autor": "LaLiga",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "https://bartv.es/",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "ff377ce54e4db02371314c6fc646363c599710a0653e973a855022f7ff0dc9d3"
+  },
+  "espanha2": {
+    "nome": "LaLiga Hypermotion 2023 Vertical Logo.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:LaLiga_Hypermotion_2023_Vertical_Logo.svg",
+    "autor": "LaLiga",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "https://bartv.es/",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "8d8597f97e065a83c23e8440e5fc6f284501ced838939689c05f871c368057f2"
+  },
+  "italia": {
+    "nome": "Serie A Made in Italy logo.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Serie_A_Made_in_Italy_logo.svg",
+    "autor": "LEGA NAZIONALE PROFESSIONISTI SERIE A | P. IVA",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "https://www.beinsports.com/en-my/football/serie-a/news",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "73ce0e34b705db5db4e06805e5667431fd6411a3bdd90fda4a540a8334024f10"
+  },
+  "italia2": {
+    "nome": "Logo-LNPB.png",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Logo-LNPB.png",
+    "autor": "Lega Nazionale Professionisti Serie B",
+    "licenca": "CC BY-SA 4.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credito": "https://www.legab.it/seriebkt",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "c26f35fcb62d71f47cb144eb23d1510f5628c19fbbfb4fdfd8eaedc641c87f84"
+  },
+  "alemanha": {
+    "nome": "Bundesliga logo.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Bundesliga_logo.svg",
+    "autor": "DFL Deutsche Fußball Liga GmbH",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "DFL Deutsche Fußball Liga GmbH - extracted from PDF",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "adb33f4adb0292008b60224906079cfb7b1036d5ce990b1489fe83dd1c0eb7f8"
+  },
+  "franca": {
+    "nome": "Logo Ligue 1 McDonald's 2024.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Logo_Ligue_1_McDonald's_2024.svg",
+    "autor": "LFP France",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "Image source from Fandom",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "702f2a68e707c774b8259c5a6471098f0f9808ca8f666a47a20c180385cf31e4"
+  },
+  "franca2": {
+    "nome": "Logo Ligue 2 BKT 2024.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Logo_Ligue_2_BKT_2024.svg",
+    "autor": "LFP",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "https://logos.fandom.com/wiki/Ligue_2",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "450de949ee2465c082fbae38175f8582b63d39ef156b17009d1c751062ed52a2"
+  },
+  "portugal": {
+    "nome": "Liga Portugal Betclic logo.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Liga_Portugal_Betclic_logo.svg",
+    "autor": "Primeira Liga",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "Anuário do Futebol Profissional Português 8a edição Época 2023-24 (Extracted from page 27)",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "d5c02164bbbd05fe84efc29a1eb30d30ebacc9a812fd5f69ba3f428f3e748158"
+  },
+  "portugal2": {
+    "nome": "Liga Portugal Meu Super logo.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Liga_Portugal_Meu_Super_logo.svg",
+    "autor": "Liga Portugal 2",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "Anuário do Futebol Profissional Português 8a edição Época 2023-24 (Extracted from page 27)",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "fbce8b4437a02b40cd98191147b583eb5b0ea6c4196565e610ae03f337147cac"
+  },
+  "holanda": {
+    "nome": "VriendenLoterij Eredivisie Logo.png",
+    "fonte": "https://commons.wikimedia.org/wiki/File:VriendenLoterij_Eredivisie_Logo.png",
+    "autor": "Eredivisie",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "Own work",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "c307f8486d968acb8f830e9ddcc12adaee1e0a90f4c06647c11afb936d562525"
+  },
+  "turquia": {
+    "nome": "Trendyol Süper Lig logo dikey.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Trendyol_S%C3%BCper_Lig_logo_dikey.svg",
+    "autor": "TFF",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "Turkish Football Federation logos page &amp; Süper Lig vertical logo",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "17740084ed64652fcdee49f22d1d8b9084a4a4f838dfa68ca6bdc337ac184a16"
+  },
+  "argentina": {
+    "nome": "Liga Profesional de Fútbol (Argentina) wordmark.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Liga_Profesional_de_F%C3%BAtbol_(Argentina)_wordmark.svg",
+    "autor": "Liga Profesional de Fútbol",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "Adapted from this source .",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "fe2b883345e367fc0bb4b1452fb3e19a265576bb058d3f0a244f2e667b5a572b"
+  },
+  "arabia": {
+    "nome": "Saudi Pro League Logo.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Saudi_Pro_League_Logo.svg",
+    "autor": "Saudi Pro League",
+    "licenca": "Public domain",
+    "licencaUrl": "",
+    "credito": "https://spl.com.sa/en",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "a91be7e827fcd44b0db66fba09e341529de2e0b70f2e6efd6a91e47e68f5d714"
+  },
+  "mls": {
+    "nome": "MLS Official Logo.svg",
+    "fonte": "https://commons.wikimedia.org/wiki/File:MLS_Official_Logo.svg",
+    "autor": "Reid1313",
+    "licenca": "CC BY-SA 4.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credito": "Own work",
+    "transformacao": "Miniatura PNG de até 330 px de largura fornecida pelo Wikimedia Commons",
+    "sha256": "7b440c3a447b61e405a5865cec01dba2a4046426ffedd9eaa56844d1ba54ab8c"
+  }
+}

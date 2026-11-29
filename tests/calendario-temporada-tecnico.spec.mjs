@@ -66,14 +66,25 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
  for(let i=0;i<40;i++){
   await page.waitForTimeout(500);const d=page.getByRole('dialog');
   if(await d.count()){const seguir=d.getByRole('button',{name:/Continuar campanha|Concluir campanha|Ir para jogo de volta|Continuar temporada/});if(await seguir.count())await seguir.click();else if(await d.locator('.cce-opcoes button').count())await d.locator('.cce-opcoes button').first().click();else await d.getByRole('button',{name:'Fechar janela'}).click();continue;}
-  if(await cal.getByRole('button',{name:/Buscar a vitória/}).count())break;
+  if(await cal.getByRole('button',{name:'Jogar partida',exact:true}).count())break;
   await cal.getByRole('button',{name:/Pular próxima partida/}).click();
  }
- await expect(cal.getByRole('button',{name:/Buscar a vitória/})).toBeVisible();
+ await expect(cal.getByRole('button',{name:'Jogar partida',exact:true})).toBeVisible();
  const antes=(await lerSave(page,'ajoia_rapido_v1')).card;
- await cal.getByRole('button',{name:/Buscar a vitória/}).click();
+ await cal.getByRole('button',{name:'Jogar partida',exact:true}).click();
+ const liga=page.getByRole('dialog',{name:/Liga em jogo ·/});await expect(liga).toBeVisible();
+ await liga.getByRole('button',{name:/Buscar a vitória/}).click();
  await expect.poll(async()=>(await lerSave(page,'ajoia_rapido_v1')).card.ligaPropria.indice).toBe(antes.ligaPropria.indice+1);
  const depois=(await lerSave(page,'ajoia_rapido_v1')).card;expect(depois.calendarioRecentes[0].estrategia).toBe('atacar');
+ await expect(liga.getByRole('status')).toBeVisible();
+ await expect(liga.getByLabel('Sua participação na partida')).toBeVisible();
+ expect(depois.calendarioRecentes[0].lances).toBeDefined();
+ const pendente=(await lerSave(page,'ajoia_rapido_v1')).resultadoLiga;expect(pendente).toEqual(depois.calendarioRecentes[0]);
+ await page.reload();await page.getByRole('button',{name:/Continuar · Atleta do calendário/}).click();
+ await expect(liga.getByRole('status')).toBeVisible();
+ expect((await lerSave(page,'ajoia_rapido_v1')).card.ligaPropria.indice).toBe(antes.ligaPropria.indice+1);
+ await page.screenshot({path:`/tmp/partida-liga-${width}.png`});
+ await liga.getByRole('button',{name:/Continuar temporada/}).click();await expect(liga).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:`/tmp/calendario-jogador-${width}.png`,fullPage:true});
  expect(erros).toEqual([]);

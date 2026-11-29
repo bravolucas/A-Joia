@@ -9,3 +9,10 @@
 .liga-corpo .cce-cinematica{background:radial-gradient(ellipse at 80% 15%,color-mix(in srgb,var(--liga-sec) 27%,var(--cce-fundo)),#080c13 75%)}
 .liga-corpo .cce-placar{background:linear-gradient(110deg,color-mix(in srgb,var(--cce-fundo) 78%,#08111a),#080f20 70%);border-top:2px solid var(--cce-cor);border-bottom:2px solid var(--liga-sec);padding:15px 10px;border-radius:12px;gap:clamp(10px,4vw,24px)}
 @media(max-width:600px){.liga-corpo .cce-topo{padding-bottom:8px}.liga-corpo .cce-placar{padding:10px 6px}.liga-grafismo{opacity:.12}}
+
+/* Keep the same geometry for remote badges and the local trophy fallback. */
+.liga-emblema{position:relative;flex:0 0 86px;width:86px;height:86px;display:grid;place-items:center;overflow:hidden;border-radius:14px}
+.liga-emblema-img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;padding:9px;object-fit:contain;background:#f5f7fb;opacity:0;border:1px solid #ffffff55;border-radius:14px;pointer-events:none}
+.liga-emblema[data-emblema="pronto"] .liga-emblema-img{opacity:1}
+@media(max-width:600px){.liga-emblema{flex-basis:62px;width:62px;height:62px;border-radius:10px}.liga-emblema-img{padding:6px;border-radius:10px}}
+@media(max-height:650px){.liga-emblema{flex-basis:48px;width:48px;height:48px}.liga-emblema>.vf-cup-stage,.liga-emblema>img:not(.liga-emblema-img){max-width:100%;max-height:100%}}

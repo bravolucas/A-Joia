@@ -40,3 +40,20 @@
 .resumo-partida-duelo li.resumo-partida-destaque .resumo-evento-texto span{color:#fff!important;font-weight:700}
 .resumo-partida-duelo .resumo-partida-placar{font-size:11px;color:#dce5ef}
 @media(max-width:420px){.resumo-partida-duelo .resumo-partida-lista li{grid-template-columns:minmax(0,1fr) 29px minmax(0,1fr);padding:4px;gap:3px}.resumo-duelo-cabecalho{grid-template-columns:minmax(0,1fr) 29px minmax(0,1fr)}.resumo-partida-duelo .resumo-partida-lista li>.resumo-evento{padding:5px;grid-template-columns:12px minmax(0,1fr);gap:3px}.resumo-partida-duelo li .resumo-evento-texto strong{font-size:10px}}
+
+/* Visible event meaning and team identity on every chronology, including old saves. */
+.resumo-partida-duelo .resumo-evento-texto .resumo-descricao-evento{color:var(--time-legivel,#dce9ff);font-weight:600;text-align:inherit}
+.resumo-partida-duelo li[data-lado="fora"] .resumo-evento-texto{text-align:right}
+.resumo-partida-duelo li[data-lado="fora"]>.resumo-evento{grid-template-columns:minmax(0,1fr) 16px}
+.resumo-partida-duelo li[data-lado="fora"] .resumo-partida-icone{grid-column:2;grid-row:1}
+.resumo-partida-duelo li[data-lado="fora"] .resumo-evento-texto{grid-column:1;grid-row:1}
+.resumo-partida-lista li{--evento-cor:#bdcde0}
+.resumo-partida-lista li[data-evento="gol"]{--evento-cor:#71e6a8}
+.resumo-partida-lista li[data-evento="amarelo"],.resumo-partida-lista li[data-evento="var"]{--evento-cor:#ffdf70}
+.resumo-partida-lista li[data-evento="vermelho"],.resumo-partida-lista li[data-evento="lesao"]{--evento-cor:#ff8e99}
+.resumo-partida-lista li[data-evento="defesa"],.resumo-partida-lista li[data-evento="entrada"],.resumo-partida-lista li[data-evento="substituicao"]{--evento-cor:#8bc9ff}
+.resumo-partida-lista li[data-evento="chance"],.resumo-partida-lista li[data-evento="chute"],.resumo-partida-lista li[data-evento="falta"]{--evento-cor:#ffc591}
+.resumo-partida-lista li .resumo-evento-texto .resumo-tipo-evento{color:var(--evento-cor)!important;font-weight:750;text-transform:uppercase;font-size:10px}
+.resumo-partida-duelo li[data-evento="gol"] .resumo-partida-placar{color:#71e6a8;font-weight:800}
+.resumo-partida-duelo li.resumo-partida-destaque .resumo-evento-texto .resumo-descricao-evento{color:var(--time-legivel,#edf2f8)!important}
+@media(max-width:420px){.resumo-partida-duelo li[data-lado="fora"]>.resumo-evento{grid-template-columns:minmax(0,1fr) 12px}}

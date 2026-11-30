@@ -40,9 +40,46 @@ export function resumoPartida(j,usuario,lances){
  if(Array.isArray(c)&&c.filter(x=>x.tipo==='gol'&&x.lado==='casa').length===j.golsCasa&&c.filter(x=>x.tipo==='gol'&&x.lado==='fora').length===j.golsFora)
   return {eventos:c,completo:true};
  const lado=j.casa===usuario?'casa':j.fora===usuario?'fora':null;
- const eventos=lado?(lances?.eventos||[]).filter(e=>['gol','assistencia'].includes(e.tipo)&&minutoValido(e.minuto)).slice(0,j[lado==='casa'?'golsCasa':'golsFora']).map(e=>({tipo:'gol',lado,time:usuario,minuto:e.minuto,participacao:e.tipo})):[];
- const semMinuto=['casa','fora'].map(l=>({time:j[l],quantidade:j[l==='casa'?'golsCasa':'golsFora']-eventos.filter(e=>e.lado===l).length})).filter(x=>x.quantidade>0);
+ const eventos=Array.isArray(c)?c.filter(e=>e.tipo!=='gol'||['casa','fora'].includes(e.lado)):lado?(lances?.eventos||[]).filter(e=>['gol','assistencia'].includes(e.tipo)&&minutoValido(e.minuto)).slice(0,j[lado==='casa'?'golsCasa':'golsFora']).map(e=>({tipo:'gol',lado,time:usuario,minuto:e.minuto,participacao:e.tipo})):[];
+ const semMinuto=['casa','fora'].map(l=>({time:j[l],quantidade:j[l==='casa'?'golsCasa':'golsFora']-eventos.filter(e=>e.tipo==='gol'&&e.lado===l).length})).filter(x=>x.quantidade>0);
  eventos.sort((a,b)=>a.minuto-b.minuto);
- if(semMinuto.length===0){let golsCasa=0,golsFora=0;return {eventos:eventos.map(e=>{if(e.lado==='casa')golsCasa++;else golsFora++;return {...e,golsCasa,golsFora};}),completo:true};}
+ if(semMinuto.length===0){let golsCasa=0,golsFora=0;return {eventos:eventos.map(e=>{if(e.tipo==='gol'){if(e.lado==='casa')golsCasa++;else golsFora++;}return {...e,golsCasa,golsFora};}),completo:true};}
  return {eventos,semMinuto,completo:false};
+}
+
+// Full career: use the actual engine feed, including non-scoring events. An
+// annulled goal is never counted. Cards attached to an opponent's goal have
+// their own row and belong to the user's team.
+export function cronologiaAoVivo(j,usuario,feed=[]){
+ if(!valido(j)||![j.casa,j.fora].includes(usuario))return null;
+ const meu=j.casa===usuario?'casa':'fora',adv=meu==='casa'?'fora':'casa';
+ const lista=[];
+ const incluir=(e,tipo,lado,participacao=null,descricao=null)=>lista.push({tipo,lado,time:lado?j[lado]:null,minuto:e.minuto,participacao,descricao});
+ for(const e of feed){
+  if(!minutoValido(e?.minuto))continue;
+  const lado=e.meuTime===true?meu:e.meuTime===false?adv:e.meu||e.assist?meu:null;
+  if(e.tipo==='gol'&&lado)incluir(e,'gol',lado,lado===meu?(e.meu?'gol':e.assist?'assistencia':null):null);
+  else if(e.tipo==='var')incluir(e,'var',lado,e.meu||e.assist?'var':null,'Gol anulado pelo VAR');
+  else if(e.tipo==='substituicao')incluir(e,'substituicao',e.meu?meu:lado,e.meu?'substituicao':null,e.meu?'Você saiu de campo':'Substituição');
+  else if(e.tipo==='lesao')incluir(e,'lesao',e.meu?meu:lado,e.meu?'lesao':null,e.texto||'Lesão');
+  else if(e.tipo==='defesa')incluir(e,'defesa',e.meu?meu:lado,e.meu?'defesa':null,e.texto||'Defesa');
+  else if(['chance','chute','falta','lance'].includes(e.tipo))incluir(e,e.tipo,lado,e.meu?'lance':null,e.texto||e.tipo);
+  if(e.cartao||e.tipo==='cartao')incluir(e,e.vermelho?'vermelho':'amarelo',meu,'cartao',e.segundoAmarelo?'Segundo amarelo · expulsão':e.vermelho?'Seu cartão vermelho':'Seu cartão amarelo');
+ }
+ lista.sort((a,b)=>a.minuto-b.minuto);
+ let golsCasa=0,golsFora=0;
+ return lista.map(e=>{if(e.tipo==='gol'){if(e.lado==='casa')golsCasa++;else golsFora++;}return {...e,golsCasa,golsFora};});
+}
+export function fichaAoVivo(j,usuario,feed,estatisticas={}){
+ const cronologia=cronologiaAoVivo(j,usuario,feed);
+ if(!cronologia)return null;
+ return {...estatisticas,cronologia,eventos:cronologia.filter(e=>e.tipo==='gol'&&['gol','assistencia'].includes(e.participacao)).map(e=>({tipo:e.participacao,minuto:e.minuto}))};
+}
+export function resumoFichaCompleta(j,usuario){
+ if(!j||!usuario||!j.adversario)return null;
+ const casa=j.casa!==false;
+ const jogo={casa:casa?usuario:j.adversario,fora:casa?j.adversario:usuario,golsCasa:casa?j.golsMeu:j.golsAdv,golsFora:casa?j.golsAdv:j.golsMeu};
+ if(!valido(jogo))return null;
+ const lances=j.lances|| (Array.isArray(j.eventos)&&j.eventos.length?fichaAoVivo(jogo,usuario,j.eventos,{jogou:!j.suspenso,gols:j.golsMinha||0,assist:j.assistMinha||0,minutos:j.minutos,titular:j.titular}):null);
+ return {jogo,usuario,lances};
 }

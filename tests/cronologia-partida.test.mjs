@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {criarCronologiaPartida,comCronologiaPartida,resumoPartida} from '../src/comum/cronologiaPartida.js';
+import {criarCronologiaPartida,comCronologiaPartida,resumoPartida,cronologiaAoVivo,fichaAoVivo,resumoFichaCompleta} from '../src/comum/cronologiaPartida.js';
 const j={casa:'Real Madrid',fora:'Barcelona',golsCasa:2,golsFora:2};
 const l={jogou:true,titular:true,minutos:90,gols:1,assist:1,eventos:[{tipo:'assistencia',minuto:22},{tipo:'gol',minuto:88}]};
 test('2x2: todos os quatro gols, mesma assistência e gol aos minutos registrados',()=>{
@@ -34,3 +34,18 @@ test('save antigo não inventa minutos; novo save conserva cronologia',()=>{
 });
 
 test('save legado com todos os gols individuais conhecidos também mostra a progressão do placar',()=>{const jogo={...j,golsFora:0};const r=resumoPartida(jogo,j.casa,l);assert.equal(r.completo,true);assert.deepEqual(r.eventos.map(e=>[e.golsCasa,e.golsFora]),[[1,0],[2,0]]);});
+
+test('modo completo: eventos reais, gols anulados e cartão junto de gol adversário',()=>{
+ const feed=[{tipo:'gol',minuto:22,meuTime:true,assist:true},{tipo:'gol',minuto:35,meuTime:false,cartao:true,vermelho:false},{tipo:'var',minuto:44,meuTime:true,meu:true},{tipo:'defesa',minuto:51,meu:true},{tipo:'gol',minuto:67,meuTime:false},{tipo:'gol',minuto:88,meuTime:true,meu:true}];
+ const r=fichaAoVivo(j,j.casa,feed,{jogou:true,titular:true,minutos:90,gols:1,assist:1});
+ assert.deepEqual(r.cronologia.filter(e=>e.tipo==='gol').map(e=>[e.minuto,e.golsCasa,e.golsFora]),[[22,1,0],[35,1,1],[67,1,2],[88,2,2]]);
+ assert.equal(r.cronologia.find(e=>e.tipo==='amarelo').time,j.casa);
+ assert.equal(r.cronologia.find(e=>e.tipo==='var').golsCasa,1);
+ assert.equal(resumoPartida(j,j.casa,r).completo,true);
+ assert.deepEqual(r.eventos,[{tipo:'assistencia',minuto:22},{tipo:'gol',minuto:88}]);
+ assert.equal(feed.length,6);
+ const fora=resumoFichaCompleta({adversario:j.casa,casa:false,golsMeu:2,golsAdv:2,eventos:[{tipo:'gol',minuto:12,meuTime:true,meu:true},{tipo:'substituicao',minuto:65,meu:true}]},j.fora);
+ assert.equal(fora.lances.cronologia[0].lado,'fora');
+ assert.equal(fora.lances.cronologia[1].tipo,'substituicao');
+ assert.equal(resumoPartida(fora.jogo,fora.usuario,fora.lances).completo,false);
+});

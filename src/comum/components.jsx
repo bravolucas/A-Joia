@@ -1,3 +1,5 @@
+import ResumoPartida from './ResumoPartida.jsx';
+import {resumoFichaCompleta} from './cronologiaPartida.js';
 import ApresentacaoOficial from './ApresentacaoOficial.jsx';
 import PersonagemCinematico from './PersonagemCinematico.jsx';
 import {posePremiacao} from './posesCinematicas.js';
@@ -840,6 +842,7 @@ export function FichaPartida({ jogo, clubeNome, posicao, onClose }) {
   const adv = CLUBES.find((x) => x.nome === jogo.adversario);
   const meu = CLUBES.find((x) => x.nome === clubeNome);
   const melhorEmCampo = (jogo.nota ?? 0) >= 8;
+  const resumo=resumoFichaCompleta(jogo,clubeNome);
   return (
     <Card className="border-2" accent={`linear-gradient(90deg,${cor},#18181b)`}>
       <div className="text-[10px] uppercase tracking-widest mb-3" style={{ color: cor }}>
@@ -893,14 +896,7 @@ export function FichaPartida({ jogo, clubeNome, posicao, onClose }) {
         {jogo.competicao && <div className="flex justify-between"><span className="text-zinc-500">Competição</span><span>{jogo.competicao === "liga" ? "Liga nacional" : jogo.competicao}</span></div>}
         <div className="flex justify-between"><span className="text-zinc-500">Sua participação</span><span>{(jogo.golsMinha || 0) + (jogo.assistMinha || 0) > 0 ? `${jogo.golsMinha || 0}G ${jogo.assistMinha || 0}A` : "sem participação direta"}</span></div>
       </div>
-      {jogo.eventos?.length > 0 && (
-        <div className="grid gap-1 text-[11px] border-t border-zinc-800 pt-2.5 mt-2.5 max-h-40 overflow-y-auto">
-          <div className="text-[9px] text-zinc-600 uppercase tracking-widest mb-0.5">Como o jogo aconteceu</div>
-          {jogo.eventos.map((e, i) => (
-            <div key={i} className={e.tipo === "gol" && e.meu ? "text-amber-400 font-bold" : e.tipo === "cartao" ? "text-yellow-400" : "text-zinc-500"}>{e.texto}</div>
-          ))}
-        </div>
-      )}
+      {resumo&&<ResumoPartida {...resumo} mostrarParticipacao={false}/>}
       {onClose && <div className="mt-3"><Button variant="ghost" onClick={onClose}>Fechar</Button></div>}
     </Card>
 

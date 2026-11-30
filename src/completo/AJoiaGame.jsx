@@ -1,3 +1,5 @@
+import ResumoPartida from '../comum/ResumoPartida.jsx';
+import {fichaAoVivo} from '../comum/cronologiaPartida.js';
 import CenaViceFinal from '../treinador/CenaViceFinal.jsx';
 import SeletorAparencia from '../comum/SeletorAparencia.jsx';
 import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
@@ -3103,6 +3105,10 @@ function resolverTemporada(c, extraStats) {
 
     const golsMinha = eventos.filter((e) => e.tipo === "gol" && e.meu).length;
     const assistMinha = eventos.filter((e) => e.tipo === "gol" && e.assist).length;
+    const equipeResumo=ehJogoDeSelecao?nacDe(c.nacionalidade)?.label:c.clube.nome;
+    const jogoResumo={casa:ctx.souCasa?equipeResumo:ctx.adversario,fora:ctx.souCasa?ctx.adversario:equipeResumo,golsCasa:ctx.souCasa?estado.golsMeu:estado.golsAdv,golsFora:ctx.souCasa?estado.golsAdv:estado.golsMeu};
+    const minutoSaida=eventos.find(e=>e.tipo==='substituicao'&&e.meu)?.minuto;
+    const lances=fichaAoVivo(jogoResumo,equipeResumo,eventos,{jogou:true,titular:true,minutos:minutoSaida??90,gols:golsMinha,assist:assistMinha});
     const resultado = estado.golsMeu > estado.golsAdv ? "V" : estado.golsMeu === estado.golsAdv ? "E" : "D";
     const cartaoEvento = eventos.find((e) => e.cartao);
     const vermelho = !!cartaoEvento?.vermelho;
@@ -3144,7 +3150,7 @@ function resolverTemporada(c, extraStats) {
         fora: ctx.souCasa ? ctx.adversario : (ehJogoDeSelecao ? nacDe(c.nacionalidade).label : c.clube.nome),
         golsCasa: ctx.souCasa ? estado.golsMeu : estado.golsAdv,
         golsFora: ctx.souCasa ? estado.golsAdv : estado.golsMeu,
-        gols: golsMinha, assist: assistMinha, nota, ...ctx.copa.estatisticasGoleiro,
+        gols: golsMinha, assist: assistMinha, nota, lances, ...ctx.copa.estatisticasGoleiro,
       }];
       setCompeticaoCtx(atual=>atual?{...atual,c,card:ctx.copa.card}:atual);
       setPartidaAoVivo(null);
@@ -3153,6 +3159,7 @@ function resolverTemporada(c, extraStats) {
       else if (ctx.copa.tipo === "selecaoSequencia") concluirSequenciaSelecao(c, ctx, resultado, golsMinha, assistMinha);
       else if (ctx.copa.tipo === "continentalClube") concluirPartidaContinentalClube(c, ctx, { resultado, golsMeu: estado.golsMeu, golsAdv: estado.golsAdv }, golsMinha, assistMinha);
       else concluirPartidaMataMata(c, ctx, { resultado, golsMeu: estado.golsMeu, golsAdv: estado.golsAdv }, golsMinha, assistMinha);
+      setCompeticaoResultado(atual=>atual?{...atual,resumoAoVivo:{jogo:jogoResumo,usuario:equipeResumo,lances}}:atual);
       return;
     }
 
@@ -3171,7 +3178,7 @@ function resolverTemporada(c, extraStats) {
       casa: ctx.souCasa, competicao: "liga", classico: ctx.classico, postura: post,
       amarelo, vermelho, segundoAmarelo,
       suspensaoGerada: susp.suspendeu, motivoSuspensao: susp.motivo,
-      nota: clamp(nota - (vermelho ? 1.2 : 0), 4.5, 10), eventos,
+      nota: clamp(nota - (vermelho ? 1.2 : 0), 4.5, 10), eventos, lances,
     };
 
     logHist(c, `${resultado === "V" ? "✅" : resultado === "E" ? "➖" : "❌"} ${resultado === "V" ? "Venceu" : resultado === "E" ? "Empatou com" : "Perdeu para"} o ${ctx.adversario} por ${Math.max(estado.golsMeu, estado.golsAdv)}x${Math.min(estado.golsMeu, estado.golsAdv)}${golsMinha ? ` — ${golsMinha} gol(s) seu(s)` : ""}${assistMinha ? `, ${assistMinha} assistência(s)` : ""}.`);
@@ -4823,6 +4830,7 @@ function resolverTemporada(c, extraStats) {
                         <div className="mt-3 pt-2.5 border-t border-white/10">
                           {ta ? (<>
                             <div className="text-xs text-zinc-400">Último jogo: {carreira.temporadaAndamento.ultimoResultado ? `${carreira.temporadaAndamento.ultimoResultado.golsMeu}x${carreira.temporadaAndamento.ultimoResultado.golsAdv} x ${carreira.temporadaAndamento.ultimoResultado.adversario}` : "—"}</div>
+                            {carreira.temporadaAndamento.ultimoResultado&&<button type="button" className="text-[11px] text-sky-300 underline mt-1" onClick={()=>setFichaJogo(carreira.temporadaAndamento.ultimoResultado)}>Ver resumo da última partida</button>}
                             {carreira.temporadaAndamento.ultimoResultado && (carreira.temporadaAndamento.ultimoResultado.golsMinha > 0 || carreira.temporadaAndamento.ultimoResultado.assistMinha > 0) && (
                               <div className="text-[10px] text-emerald-400 mt-0.5">{carreira.temporadaAndamento.ultimoResultado.golsMinha > 0 ? `⚽${carreira.temporadaAndamento.ultimoResultado.golsMinha} ` : ""}{carreira.temporadaAndamento.ultimoResultado.assistMinha > 0 ? `🎯${carreira.temporadaAndamento.ultimoResultado.assistMinha}` : ""}</div>
                             )}
@@ -5813,6 +5821,7 @@ function resolverTemporada(c, extraStats) {
                           <div className={`display font-bold text-lg leading-tight mb-2 ${competicaoResultado.venceu ? "text-amber-400" : "text-zinc-400"}`}>{competicaoResultado.titulo}</div>
                           <p className="text-xs text-zinc-400 mb-3">{competicaoResultado.texto}</p>
 
+                          {competicaoResultado.resumoAoVivo&&<ResumoPartida {...competicaoResultado.resumoAoVivo} penaltis={competicaoResultado.penaltisVice}/>}
                           <Button onClick={avancarFilaCompeticoes}>Continuar</Button>
                         </div>
                       </Card>
@@ -5821,7 +5830,8 @@ function resolverTemporada(c, extraStats) {
                         <div className="text-3xl mb-2">{competicaoResultado.icone}</div>
                         <div className="text-[10px] text-emerald-400 uppercase tracking-widest mb-2">{competicaoResultado.titulo}</div>
                         <p className="text-sm mb-4">{competicaoResultado.texto}</p>
-                        <Button onClick={avancarFilaCompeticoes}>Continuar</Button>
+                        {competicaoResultado.resumoAoVivo&&<ResumoPartida {...competicaoResultado.resumoAoVivo} penaltis={competicaoResultado.penaltisVice}/>}
+                          <Button onClick={avancarFilaCompeticoes}>Continuar</Button>
                       </Card>
                     )}
                   </PopupOverlay>

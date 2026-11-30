@@ -105,7 +105,7 @@
   text-align: center;
 }
 .cce-resultado .cce-placar-final {
-  --pos-jogo-imagem: url('../../arte/cenarios/pos-jogo-copa.webp');
+  --pos-jogo-imagem: var(--placar-imagem-personalizada, url('../../arte/cenarios/pos-jogo-copa.webp'));
   --pos-jogo-foco: 43%;
   grid-template-rows: auto 1fr;
   row-gap: 8px;

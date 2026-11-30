@@ -1,3 +1,4 @@
+import PlacarFinal from './PlacarFinal.jsx';
 import {CartasEstrategia,Revelacao} from './CartasEstrategia.jsx';
 import ResumoPartida,{ParticipacaoPartida} from '../comum/ResumoPartida.jsx';
 import SimulacaoCopa from './SimulacaoCopa.jsx';
@@ -51,12 +52,7 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
 
    {r&&!r.penaltisPendentes&&<div className={`cce-resultado ${disputaNova&&!serieRevelada?'cce-empatou':r.jogoIda?(partidaVencida?'cce-venceu':r.empate?'cce-empatou':'cce-perdeu'):r.venceu?'cce-venceu':r.empate?'cce-empatou':'cce-perdeu'}`} role="status">
 
-    <div className="cce-placar cce-placar-final placar-pos-jogo" aria-label="Placar final">
-     <small>{r.jogoIda?'JOGO DE IDA · ENCERRADO':r.jogo.agregado?'JOGO DE VOLTA · ENCERRADO':'FIM DE JOGO'}</small>
-     <div><Escudo estado={c.estado} nome={jogoExibido.casa} size={48}/><span>{jogoExibido.casa}</span></div>
-     <strong>{jogoExibido.golsCasa}<i>:</i>{jogoExibido.golsFora}</strong>
-     <div><Escudo estado={c.estado} nome={jogoExibido.fora} size={48}/><span>{jogoExibido.fora}</span></div>
-    </div>
+    <PlacarFinal jogo={jogoExibido} estado={c.estado} rotulo={r.jogoIda?'JOGO DE IDA · ENCERRADO':r.jogo.agregado?'JOGO DE VOLTA · ENCERRADO':'FIM DE JOGO'}/>
     {modoJogador&&(!disputaNova||serieRevelada)&&<ParticipacaoPartida lances={r.lancesJogador}/>}
     <h3>{disputaNova&&!serieRevelada?'DECISÃO NOS PÊNALTIS':r.jogoIda?(partidaVencida?'VITÓRIA NA IDA!':r.empate?'EMPATE NA IDA':'DERROTA NA IDA'):r.jogo.penaltis?r.venceu?(c.campeao===c.usuario?'CAMPEÃO NOS PÊNALTIS!':'PASSOU NOS PÊNALTIS!'):c.vice===c.usuario?'VICE-CAMPEÃO NOS PÊNALTIS':'ELIMINADO NOS PÊNALTIS':r.jogo.agregado?r.venceu?(c.campeao===c.usuario?'CAMPEÃO!':'CLASSIFICADO!'):c.vice===c.usuario?'VICE-CAMPEÃO':'ELIMINADO':r.venceu?c.campeao===c.usuario?'CAMPEÃO!':'VITÓRIA!':c.vice===c.usuario?'VICE-CAMPEÃO':r.empate?'EMPATE':'DERROTA'}</h3>
     {(jogoExibido.prorrogacao||r.jogo.penaltis)&&<p>{[jogoExibido.prorrogacao&&'Após a prorrogação',r.jogo.penaltis&&'Decisão nos pênaltis'].filter(Boolean).join(' · ')}</p>}

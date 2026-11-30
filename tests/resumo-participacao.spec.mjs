@@ -95,3 +95,31 @@ for (const [width, height] of [[320,568],[1280,800]]) {
     });
   }
 }
+
+for (const [width, height] of [[320,568],[1280,800]]) {
+  test(`liga e copa usam a mesma composição do pós-jogo em ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height});
+    const medir = async tela => {
+      await page.goto(`${url}?estado=titular&tela=${tela}`);
+      const placar = page.getByLabel('Placar final');
+      await expect(placar).toBeVisible();
+      return placar.evaluate(el => {
+        const arredondar = n => Math.round(n);
+        const area = el.getBoundingClientRect();
+        const ficha = el.nextElementSibling.getBoundingClientRect();
+        const estilo = getComputedStyle(el);
+        return {
+          largura:arredondar(area.width), altura:arredondar(area.height),
+          alinhamento:arredondar(area.left-ficha.left),
+          espacoAteFicha:arredondar(ficha.top-area.bottom),
+          tipografia:getComputedStyle(el.querySelector(':scope > strong')).fontSize,
+          colunas:estilo.gridTemplateColumns,
+        };
+      });
+    };
+    const copa = await medir('copa');
+    const liga = await medir('liga');
+    expect(liga).toEqual(copa);
+    expect(liga.alinhamento).toBe(0);
+  });
+}

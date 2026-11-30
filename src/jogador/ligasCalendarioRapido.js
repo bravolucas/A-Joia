@@ -1,7 +1,7 @@
 import {prepararDecisoesLigas} from './decisoesLigasRapidas.js';
 import {prepararPartidasLigasRapidas} from './escalacoesLigasRapido.js';
 import {regiaoDaLiga} from '../competicoes/regrasCopasRapidas.js';
-import {simularClassificacoesMundoTecnico,simularLigaMundo,simularPlacarDeLiga} from '../treinador/classificacoesMundoTecnico.js';
+import {simularClassificacoesMundoTecnico,simularLigaMundo,simularPlacarDeLiga,chancesLiga} from '../treinador/classificacoesMundoTecnico.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {compactarJogos, jogosDaEdicao} from '../simulacao/mundoVivo.js';
 
@@ -53,6 +53,7 @@ export function rodadasDoClube(estado, clube, liga) {
 
 export function avancarCalendarioLigasRapido(estado, data) {
   const ligas = {...estado.ligas};
+  const chancesUsuario={...(estado.chancesUsuario||{})};
   const memoria = Object.fromEntries(Object.entries(estado.memoria ?? {}).map(([id, dados]) => [id, {...dados}]));
   const {tecnicos, elencos, decisoes, iniciarRodada} = prepararDecisoesLigas(estado, memoria);
   const partidas = prepararPartidasLigasRapidas(elencos, estado.seed, {}, tecnicos, memoria);
@@ -61,7 +62,9 @@ export function avancarCalendarioLigasRapido(estado, data) {
     ? (casa, fora, rodada, formaCasa, formaFora, sorteio) => {
         if (casa.nome !== estado.usuario && fora.nome !== estado.usuario) return partidas.disputar(casa, fora, rodada, formaCasa, formaFora, sorteio);
         const ajustar = time => time.nome === estado.usuario ? comEstrategia(time, estado.estrategias?.[rodada]) : time;
-        return simularPlacarDeLiga(ajustar(casa), ajustar(fora), formaCasa, formaFora, sorteio);
+        const a=ajustar(casa),b=ajustar(fora);
+        chancesUsuario[rodada]=chancesLiga(a,b,formaCasa,formaFora,estado.usuario);
+        return simularPlacarDeLiga(a,b,formaCasa,formaFora,sorteio);
       }
     : partidas.disputar;
   const noticias = [];
@@ -102,7 +105,7 @@ export function avancarCalendarioLigasRapido(estado, data) {
       ligas[liga] = {...edicao, progresso, jogos, ...(decisoes[liga]?.length?{decisoes:decisoes[liga]}:{})};
     }
   }
-  return {...estado, ligas, memoria, elencos, tecnicos, decisoes,
+  return {...estado, ligas, memoria, elencos, tecnicos, decisoes,...(estado.usuario?{chancesUsuario}:{}),
     noticias: noticias.length ? noticias.sort((a,b) => b.prioridade - a.prioridade).slice(0,3) : estado.noticias ?? []};
 }
 

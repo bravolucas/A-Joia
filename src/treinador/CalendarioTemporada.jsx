@@ -1,8 +1,9 @@
+import ResumoPartida from '../comum/ResumoPartida.jsx';
 import React,{useMemo,useState} from 'react';
 import {Escudo} from './uiTreinador.jsx';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import {rotuloDia,rotuloData} from '../competicoes/calendarioCopas.js';
-import {INTERVENCOES_TECNICO,proximoCompromissoTecnico,agendaCalendarioTecnico,tabelaCalendarioTecnico} from './tecnico.js';
+import {INTERVENCOES_TECNICO,proximoCompromissoTecnico,agendaCalendarioTecnico,tabelaCalendarioTecnico,forcaClubeTecnico} from './tecnico.js';
 import {LIGAS} from '../dados/data.js';
 import './CalendarioTemporada.css';
 
@@ -15,12 +16,12 @@ function Placar({j,clube,nomeLiga}){
  return <li className={`cal-recente cal-${j.resultado||'E'}`}><small>{rotuloDia(j.data,j.ano)} · {j.competicao==='liga'?`${nomeLiga||"Liga"} · rodada ${j.rodada}`:<LinkEntidade tipo="competicao" nome={j.competicao}/>}</small>
   <span><b className={meu==='casa'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.casa}/></b> <strong>{j.golsCasa} × {j.golsFora}</strong> <b className={meu==='fora'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.fora}/></b></span>
   <i aria-label={j.resultado==='V'?'Vitória':j.resultado==='D'?'Derrota':'Empate'}>{ROTULO_RESULTADO[j.resultado]||'E'}</i>
-  {j.lances&&<small>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}</li>;
+  {j.lances&&<small>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}{j.lances&&<details className="cal-resumo-partida" style={{gridColumn:'1/-1'}}><summary>Ver resumo da partida</summary><ResumoPartida jogo={j} usuario={clube} lances={j.lances} penaltis={j.penaltis} vencedor={j.vencedor}/></details>}</li>;
 }
 /** Dados do calendário do treinador para o painel. */
 export function dadosCalendarioTecnico(t,nomeLiga){
  const p=t.temporadaPausada;
- return {ano:t.ano,clube:t.clube,nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
+ return {ano:t.ano,clube:t.clube,forca:forcaClubeTecnico(t),nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
   recentes:(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano),totalJogos:p?.calendario?.filter(x=>!x.folga).length,mundo:p?.mundo};
 }
 export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,modoJogador=false}){
@@ -50,7 +51,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
    {d&&<div className="ct-season-preview"><Escudo nome={d.adversario} size={48}/><div><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(prox.campanha.tipo)?'selecao':'clube'} nome={d.adversario}/></strong><span>{d.penaltis?'Decisão nos pênaltis':d.casa?'Em casa':'Fora de casa'} · Força {Math.round(d.forcaAdv)}</span></div></div>}
    {prox.tipo==='copa'&&!d&&<p className="cal-folga">Resultado da partida de copa registrado.</p>}
    {['momento','selecao','marco'].includes(prox.tipo)&&<p className="cal-folga">{prox.tipo==='momento'?'Um lance decisivo espera por você.':prox.tipo==='selecao'?'Compromisso com a seleção.':prox.marco?.titulo||'Marco do calendário.'}</p>}
-   {adv&&!adv.folga&&onAbrirLiga&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirLiga}>Jogar partida <span aria-hidden="true">→</span></button>}
+   {adv&&!adv.folga&&onAbrirLiga&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirLiga}>Retomar partida <span aria-hidden="true">→</span></button>}
    {adv&&!adv.folga&&!onAbrirLiga&&<><p className="cal-instrucao">{modoJogador?'Jogar a partida: escolha como o time vai encarar o jogo.':'Jogar a partida: escolha a estratégia.'}</p><div className="ct-decisions cal-estrategias">{INTERVENCOES_TECNICO.map(op=><button key={op.id} disabled={ocupado} onClick={()=>acao({modo:'jogar',estrategia:op.id})}><strong>{op.nome}</strong><span>{op.descricao}</span></button>)}</div></>}
    {prox.tipo!=='liga'&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirCopa}>{prox.tipo==='copa'?(d?'Jogar e escolher a estratégia':'Ver resultado e continuar'):'Abrir'}<span aria-hidden="true">→</span></button>}
    <div className="cal-pulos">

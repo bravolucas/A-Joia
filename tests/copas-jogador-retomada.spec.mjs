@@ -15,6 +15,7 @@ for(const ritmo of ['normal','expresso','intenso'])for(const width of [320,1366]
  for(let i=0;i<90;i++){
   await aguardarSave(page);
   const d=page.getByRole('dialog');if(await page.getByRole('dialog',{name:'Calendário · Brasileirão'}).count())liga=true;
+  if(await page.getByRole('dialog',{name:/Liga em jogo ·/}).count())liga=true;
   // Calendário contínuo: rodadas do Brasileirão entre os jogos de copa.
   const hub=page.getByRole('region',{name:'Calendário da temporada'});
   if(!(await d.count())&&await hub.count()){liga=true;await hub.getByRole('button',{name:/Pular próxima partida|Avançar a rodada/}).click();continue;}

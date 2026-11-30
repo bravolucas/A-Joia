@@ -50,6 +50,13 @@ for(const caso of [
  const salvo=antes.card.calendarioCopas.campeonatos[0];
  expect(salvo.vice).toBe(caso.clube);
  expect(salvo.resultado.jogo).toEqual(r.resultado.jogo);
+ const j=salvo.resultado.jogoExibido||salvo.resultado.jogo;
+ const lances=salvo.resultado.lancesJogador,cronologia=lances.cronologia;
+ expect(cronologia.filter(e=>e.tipo==='gol'&&e.lado==='casa')).toHaveLength(j.golsCasa);
+ expect(cronologia.filter(e=>e.tipo==='gol'&&e.lado==='fora')).toHaveLength(j.golsFora);
+ const resumo=d.getByLabel('Resumo da partida');
+ await expect(resumo).toHaveAttribute('data-cronologia','completa');
+ await expect(resumo.locator('[data-evento="gol"]')).toHaveCount(j.golsCasa+j.golsFora);
  await expect(d.getByRole('button',{name:'Concluir campanha'})).toBeEnabled();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await cena.scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/vice-final-'+caso.width+'.png'});

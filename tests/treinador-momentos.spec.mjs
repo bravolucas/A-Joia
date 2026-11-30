@@ -41,6 +41,7 @@ for (const width of [390, 1366]) {
       const c=await salvo(page),t=c.tecnico,p=t.temporadaPausada,agenda=t.copasEmJogo;
       const liga=p.datas[p.indice],copa=agenda?.dataAtual??Infinity,proxima=Math.min(liga,copa);
       expect(proxima).toBeGreaterThanOrEqual(data);data=proxima;vistos.add(liga<=copa?'liga':agenda.campeonatos[agenda.indice]?.tipo||'marco');
+      const partida=page.getByRole('dialog',{name:/Liga em jogo ·/});if(await partida.count())await partida.getByRole('button',{name:'Fechar janela'}).click();
       await hub.getByRole('button',{name:/Pular próxima partida|Avançar a rodada/}).click();
     }
     expect(vistos.has('liga')).toBe(true);expect(vistos.has('estadual')).toBe(true);

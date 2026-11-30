@@ -30,3 +30,5 @@
 @keyframes sctEntra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sct-bola,.sct-entrou,.sct-adversarios li,.sct-confrontos li{animation:none}}
 @media (max-width:600px){.sct-grupos{grid-template-columns:repeat(2,minmax(0,1fr))}.sct-rodape button{flex:1}}
+
+.sct-acoes-topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #ffffff25;border-radius:12px;background:#101a2b;box-shadow:0 4px 12px #0005}.sct-acoes-topo button{margin:0;min-height:42px;width:auto;flex:0 1 auto;padding:8px 16px;border-radius:10px}.sct-acoes-topo small{font-size:11px;color:#b3c5e0;text-align:right}@media(max-width:420px){.sct-acoes-topo button{padding:8px 10px}.sct-acoes-topo small{font-size:10px}}

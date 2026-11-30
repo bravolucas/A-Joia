@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarJogador,jogarTemporada,fecharTemporada,aplicarMomento} from '../src/jogador/rapido.js';
-import {atualizarFluxoCopasJogador,recuperarLigaJogador,proximoCompromissoJogador,avancarCalendarioJogador,concluirEventoJogador,etapaAgendaJogador} from '../src/jogador/copasJogador.js';
+import {atualizarFluxoCopasJogador,recuperarLigaJogador,proximoCompromissoJogador,avancarCalendarioJogador,concluirEventoJogador,etapaAgendaJogador,escolherCopaJogador} from '../src/jogador/copasJogador.js';
 
-function temporada(clube='Flamengo'){
- const c=criarJogador({nome:'Calendário do atleta',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,ritmo:'normal',codigo:'CAL-ATLETA-'+clube});
+function temporada(clube='Flamengo',simulacaoLiga='jogo-a-jogo'){
+ const c=criarJogador({nome:'Calendário do atleta',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,ritmo:'normal',simulacaoLiga,codigo:'CAL-ATLETA-'+clube});
  c.clubeNome=clube;c.flags.baseEscolhida=true;
  return jogarTemporada(c,{copasInterativas:true});
 }
@@ -118,4 +118,31 @@ test('último compromisso do Real Madrid é preservado ao recarregar antes da ro
  assert.equal(card.ligaPropria.concluida,true);
  assert.equal(card.classificacoesMundo.espanha.classificacao.find(t=>t.nome==='Real Madrid').jogos,38);
  assert.equal(fecharTemporada(c,card).c.temporadas.length,1);
+});
+
+test('principais jogos: calendário do atleta avança apenas rodadas comuns e preserva copas e jogos importantes',()=>{
+ let {c,card}=temporada('Real Madrid','principais');
+ assert.equal(c.simulacaoLiga,'principais');assert.equal(card.ligaPropria.simulacaoLiga,'principais');
+ let automaticas=0,importantes=0,copas=0;
+ for(let i=0;i<250&&proximoCompromissoJogador(card);i++){
+  card=resolverPausas(card);const p=proximoCompromissoJogador(card);if(!p)break;
+  const indice=card.ligaPropria.indice;
+  const novo=avancarCalendarioJogador(card,{modo:'principais'});
+  if(p.tipo==='liga'&&p.automatica){
+   assert.ok(novo.ligaPropria.indice>indice);automaticas+=novo.ligaPropria.indice-indice;
+   const proximo=proximoCompromissoJogador(novo);assert.ok(!proximo||proximo.tipo!=='liga'||!proximo.automatica);
+   card=novo;
+  }else{
+   assert.equal(novo.ligaPropria.indice,indice);
+   if(p.tipo==='liga'){assert.ok(p.motivoImportancia);importantes++;}
+   if(p.tipo==='copa'){copas++;assert.equal(proximoCompromissoJogador(novo)?.chave,p.chave);}
+   card=p.tipo==='liga'?avancarCalendarioJogador(novo,{modo:'jogar',estrategia:'manter'}):p.tipo==='marco'?concluirEventoJogador(novo):escolherCopaJogador(novo,p.chave,p.decisao?(p.decisao.penaltis?'canto':'controlar'):'continuar');
+  }
+  if(i===7)card=JSON.parse(JSON.stringify(card));
+ }
+ assert.ok(automaticas>0&&importantes>0&&copas>0);
+ assert.equal(card.ligaPropria.indice,38);assert.equal(card.ligaPropria.concluida,true);
+ assert.equal(card.classificacoesMundo.espanha.classificacao.find(t=>t.nome==='Real Madrid').jogos,38);
+ assert.equal(automaticas+importantes,38);
+ assert.equal(fecharTemporada(c,card).c.ano,c.ano+1);
 });

@@ -32,6 +32,10 @@ export default function SorteioCopa({campanha:c,sorteio:s,onConcluir}){
  const revelados=lista.slice(0,n),atual=!terminou?lista[n]:null;
  const concluir=()=>{marcarSorteioVisto(c,s);onConcluir?.();};
  return <section className="sct" aria-label={s.titulo}>
+  <div className="sct-acoes-topo" role="group" aria-label="Controles do sorteio">
+   {!terminou?<button type="button" className="ct-secondary" onClick={()=>setN(lista.length)}>Pular sorteio</button>:<button type="button" className="ct-primary" onClick={concluir}>Continuar</button>}
+   <small aria-live="polite">{terminou?'Sorteio concluído':`${n} de ${lista.length} revelados`}</small>
+  </div>
   <header className="sct-topo"><small>{c.nome} · {c.ano}</small><h3>{s.titulo}</h3>
    <p>{s.tipo==='grupos'?c.tipo==='copaMundo'?'Potes e confederações: uma seleção por confederação por grupo, com até duas europeias.':'Potes pelo ranking do torneio. Clubes do mesmo país não caem no mesmo grupo.':s.tipo==='liga'?c.regulamento==='paulista-a1'?'Três adversários do próprio pote, dois de cada pote adjacente e um do pote oposto. Quatro jogos em casa e quatro fora.':'Dois adversários de cada pote, sem rivais do mesmo país. Metade dos jogos em casa.':s.sementes?'Os cabeças de chave esperam o vencedor de cada confronto nas oitavas.':'Confrontos sorteados. A chave segue até a final.'}</p></header>
   <div className="sct-urna" aria-live="polite">{atual?<><i className="sct-bola" key={n}/><span>{s.tipo==='confrontos'?`Confronto ${n+1}`:s.tipo==='liga'?`Pote ${atual.pote}`:`Pote ${atual.pote+1}`}</span></>:<span>Sorteio concluído</span>}</div>
@@ -41,6 +45,6 @@ export default function SorteioCopa({campanha:c,sorteio:s,onConcluir}){
   {s.tipo==='confrontos'&&<ol className="sct-confrontos">{revelados.map(({par,i})=><li key={i}>
    <span className={par.includes(c.usuario)?'sct-meu':''}><Escudo nome={par[0]} size={20}/>{par[0]||'—'}<i>×</i>{par[1]?<><Escudo nome={par[1]} size={20}/>{par[1]}</>:'avança direto'}</span>
    {s.sementes?.[i]&&<small>Vencedor enfrenta {s.sementes[i]}</small>}</li>)}</ol>}
-  <footer className="sct-rodape">{!terminou&&<button className="ct-secondary" onClick={()=>setN(lista.length)}>Pular sorteio</button>}<button className="ct-primary" disabled={!terminou} onClick={concluir}>{terminou?'Continuar':'Sorteando…'}</button></footer>
+
  </section>;
 }

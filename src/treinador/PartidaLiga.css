@@ -21,3 +21,20 @@
 .liga-corpo .cce-topo{border-bottom:0;padding-bottom:0}.liga-corpo .cce-opcoes button{background:linear-gradient(145deg,color-mix(in srgb,var(--cce-fundo) 40%,#101a25),#08111af0);border-top-color:#ffffff22}.liga-corpo .cce-opcoes button:hover{border-color:var(--cce-cor)}.liga-corpo .cce-placar{background:none;border:0;padding:0;gap:clamp(10px,4vw,24px)}.liga-corpo>.cce-foto{opacity:.34}.liga-corpo>.cce-ambiente{opacity:.2}.liga-corpo .cce-revelacao{border-color:color-mix(in srgb,var(--cce-cor) 28%,transparent)}
 
 .liga-corpo .liga-forca{display:inline-flex;align-items:baseline;gap:5px;border:1px solid color-mix(in srgb,var(--cce-cor) 35%,transparent);border-radius:7px;background:#080e19a8;padding:3px 8px;color:#bfcddd;font-size:10px}.liga-corpo .liga-forca strong{font-size:15px;color:var(--cce-cor);font-variant-numeric:tabular-nums}.liga-forcas-resultado{display:flex;justify-content:space-between;gap:12px;max-width:280px;margin:4px auto;color:#bfcddd;font-size:11px}@media(max-height:650px) and (max-width:600px){.liga-corpo .liga-forca{padding:2px 5px;font-size:9px}.liga-corpo .liga-forca strong{font-size:12px}.liga-corpo .cce-confronto>div{gap:3px}}
+
+.liga-time-placar[data-lado="casa"]{--time-cor:var(--casa-cor);--time-legivel:var(--casa-legivel)}
+.liga-time-placar[data-lado="fora"]{--time-cor:var(--fora-cor);--time-legivel:var(--fora-legivel)}
+.liga-corpo .cce-resultado .cce-placar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:8px}
+.liga-time-placar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px;border-radius:10px;border-top:3px solid var(--time-legivel);background:color-mix(in srgb,var(--time-cor) 24%,#101722)}
+.liga-time-placar[data-lado="fora"]{border-top-style:double}
+.liga-time-placar>strong{font-size:13px;line-height:1.2;color:var(--time-legivel);overflow-wrap:anywhere}
+.liga-corpo .liga-time-placar>small{font-size:9px;letter-spacing:.08em;color:#d0d7e0}
+.liga-corpo .cce-placar>strong{align-self:center}
+.liga-corpo .liga-forca[data-lado="casa"]{--time-legivel:var(--casa-legivel)}
+.liga-corpo .liga-forca[data-lado="fora"]{--time-legivel:var(--fora-legivel)}
+.liga-corpo .liga-forca strong{color:var(--time-legivel)}
+.liga-forcas-resultado>span:first-child{color:var(--casa-legivel)}.liga-forcas-resultado>span:last-child{color:var(--fora-legivel)}
+
+.liga-mini-tabela{display:grid;grid-template-columns:minmax(82px,.65fr) minmax(0,1.35fr);gap:10px;align-items:center;margin:10px 0;padding:9px 10px;border:1px solid #ffffff20;border-radius:11px;background:#101722e8;color:#e3eaf3}
+.liga-mini-posicao{display:grid;gap:3px;min-width:0}.liga-mini-posicao>strong{font-size:25px;line-height:1;color:#f5f8fc;font-variant-numeric:tabular-nums}.liga-mini-posicao>strong span{font-size:11px;font-weight:500}.liga-mini-posicao small{font-size:9px;color:#c0cddd}.liga-mini-tabela table{width:100%;font-size:11px;border-collapse:collapse;table-layout:auto}.liga-mini-tabela th,.liga-mini-tabela td{padding:3px 5px;text-align:left;overflow-wrap:anywhere}.liga-mini-tabela th{font-size:9px;color:#aebdd0}.liga-mini-tabela tr[data-meu="true"]{background:#ffffff15;outline:1px solid #ffffff35}.liga-mini-tabela td:last-child,.liga-mini-tabela th:last-child{text-align:right}.liga-mini-tabela td:nth-child(2){width:100%}
+@media(max-width:420px){.liga-mini-tabela{gap:5px;padding:7px;grid-template-columns:74px minmax(0,1fr)}.liga-mini-tabela td,.liga-mini-tabela th{padding:3px}.liga-mini-posicao>strong{font-size:20px}.liga-mini-tabela table{font-size:10px}}

@@ -11,3 +11,32 @@
 .cal-recente .resumo-partida{grid-column:1/-1;max-width:none;margin:8px 0 0}.cal-recente .resumo-partida-lista li{display:grid;grid-template-columns:35px 22px minmax(0,1fr) auto}
 
 .resumo-partida-lista li[data-evento="amarelo"] .resumo-partida-icone{color:#f5ce65}.resumo-partida-lista li[data-evento="vermelho"] .resumo-partida-icone{color:#ff7474}.resumo-partida-lista li[data-evento="var"]>div span{color:#f5ce65}.resumo-partida-lista li[data-evento="lance"]>div span{color:#95a5ba}.resumo-partida-lista{max-height:350px;overflow-y:auto;overscroll-behavior:contain}.resumo-partida-lista li>div span{overflow-wrap:anywhere}
+
+.resumo-partida-individual{border-top:0;border-bottom:1px solid #92a9cc25}.resumo-partida{margin:10px auto 14px}.resumo-partida-individual>small{margin-bottom:5px}
+
+/* Chronology remains one ordered list; pitch sides are spatially independent. */
+.resumo-partida-lista li{grid-template-columns:35px minmax(0,1fr)}
+.resumo-partida-lista li>.resumo-evento{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:6px}
+.resumo-evento-texto{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.cal-recente .resumo-partida-lista li{grid-template-columns:35px minmax(0,1fr)}
+.resumo-partida-duelo{max-width:720px;background:#101722}
+.resumo-duelo-cabecalho{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:center;padding:8px;gap:4px;border-bottom:1px solid #ffffff20}
+.resumo-duelo-cabecalho>div{display:grid;gap:4px;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.resumo-duelo-cabecalho>span{text-align:center;color:#a3aebf}
+.resumo-partida-duelo [data-lado="casa"]{--time-cor:var(--casa-cor);--time-legivel:var(--casa-legivel)}
+.resumo-partida-duelo [data-lado="fora"]{--time-cor:var(--fora-cor);--time-legivel:var(--fora-legivel)}
+.resumo-duelo-cabecalho>div{background:color-mix(in srgb,var(--time-cor) 22%,#101722);border-top:3px solid var(--time-legivel);color:var(--time-legivel)}
+.resumo-duelo-cabecalho>div[data-lado="fora"]{text-align:right;border-top-style:double}
+.resumo-duelo-cabecalho small{font-size:9px;letter-spacing:.1em;color:#d0d7e0}
+.resumo-partida-duelo .resumo-partida-lista li{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:4px;padding:5px 8px;background:transparent;border-left:0;align-items:center}
+.resumo-partida-duelo .resumo-partida-lista li time{grid-column:2;grid-row:1;text-align:center;color:#d0d7e0;font-size:11px}
+.resumo-partida-duelo .resumo-partida-lista li>.resumo-evento{grid-row:1;grid-template-columns:16px minmax(0,1fr);padding:7px;gap:5px;border-radius:7px;background:color-mix(in srgb,var(--time-cor,#8391a5) 16%,#101722);border:1px solid #ffffff12;min-width:0}
+.resumo-partida-duelo li[data-lado="casa"]>.resumo-evento{grid-column:1;border-left:3px solid var(--time-legivel)}
+.resumo-partida-duelo li[data-lado="fora"]>.resumo-evento{grid-column:3;border-right:3px double var(--time-legivel)}
+.resumo-partida-duelo li[data-lado="neutro"]>.resumo-evento{grid-column:1/-1;grid-row:2;background:#ffffff08}
+.resumo-partida-duelo li .resumo-evento-texto strong{color:var(--time-legivel,#edf2f8);font-size:12px}
+.resumo-partida-duelo li .resumo-evento-texto span{color:#e1e7f0;font-size:11px}
+.resumo-partida-duelo li.resumo-partida-destaque>.resumo-evento{outline:1px solid var(--time-legivel,#edf2f8)}
+.resumo-partida-duelo li.resumo-partida-destaque .resumo-evento-texto span{color:#fff!important;font-weight:700}
+.resumo-partida-duelo .resumo-partida-placar{font-size:11px;color:#dce5ef}
+@media(max-width:420px){.resumo-partida-duelo .resumo-partida-lista li{grid-template-columns:minmax(0,1fr) 29px minmax(0,1fr);padding:4px;gap:3px}.resumo-duelo-cabecalho{grid-template-columns:minmax(0,1fr) 29px minmax(0,1fr)}.resumo-partida-duelo .resumo-partida-lista li>.resumo-evento{padding:5px;grid-template-columns:12px minmax(0,1fr);gap:3px}.resumo-partida-duelo li .resumo-evento-texto strong{font-size:10px}}

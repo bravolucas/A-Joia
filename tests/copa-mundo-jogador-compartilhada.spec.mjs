@@ -51,4 +51,13 @@ test('Copa 48 mostra sorteio de doze grupos, cartas táticas e salva resultado s
  expect(segundo.card.copaCompartilhada.rodada).toBe(1);
  expect(segundo.card.copaCompartilhada.resultado).toBeNull();
  await expect(page.locator('.cce-modal .cce-opcoes button')).toHaveCount(3);
+ for(let rodada=2;rodada<=3;rodada++){
+  await modal.locator('.cce-opcoes button').first().click();
+  await expect(modal.locator('.cce-resultado')).toBeVisible();
+  const salvo=await lerSave(page,'ajoia_rapido_v1');
+  expect(salvo.card.copaCompartilhada.jogosUsuario).toHaveLength(rodada);
+  expect(new Set(salvo.card.copaCompartilhada.jogosUsuario.map(j=>j.casa===salvo.card.copaCompartilhada.usuario?j.fora:j.casa)).size).toBe(rodada);
+  await modal.locator('.cce-rodape button').click();
+  await expect(modal.locator('.cce-resultado')).toHaveCount(0);
+ }
 });

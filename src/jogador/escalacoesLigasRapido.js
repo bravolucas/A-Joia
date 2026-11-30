@@ -1,3 +1,4 @@
+import {gerarLancesAoJogar} from '../simulacao/lancesMundo.js';
 import {ESTILOS, formacaoTecnico} from './decisoesLigasRapidas.js';
 import {setorJogador} from '../simulacao/forcaEquipe.js';
 import {simularPlacarDeLiga} from '../treinador/classificacoesMundoTecnico.js';
@@ -102,7 +103,11 @@ export function prepararPartidasLigasRapidas(elencos, seed, anteriores = {}, tec
     const saldo = placar.golsCasa - placar.golsFora;
     if (a) registrar(a.ficha, memoria, saldo, rodadaCasa, rng, disciplina);
     if (b) registrar(b.ficha, memoria, -saldo, rodadaFora, rng, disciplina);
-    return a || b ? {...placar, sumula: [a?.ficha ?? null, b?.ficha ?? null]} : placar;
+    if(!a&&!b)return placar;
+    const detalheRng=geradorTecnico(`${seed}|${casa.nome}|${fora.nome}|${rodadaCasa}|${disciplina||'liga'}|lances`);
+    const lancesAtletas=[a?gerarLancesAoJogar(a.ficha,elencos[casa.nome],placar.golsCasa,placar.golsFora,detalheRng):null,
+      b?gerarLancesAoJogar(b.ficha,elencos[fora.nome],placar.golsFora,placar.golsCasa,detalheRng):null];
+    return {...placar,sumula:[a?.ficha??null,b?.ficha??null],...(lancesAtletas.some(Boolean)?{lancesAtletas}:{})};
   };
   const disputar = (casa, fora, rodada, formaCasa, formaFora, sorteio) =>
     jogar(casa, fora, rodada, rodada, (a,b) => simularPlacarDeLiga(a,b,formaCasa,formaFora,sorteio));

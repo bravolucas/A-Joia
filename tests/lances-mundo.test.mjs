@@ -18,3 +18,18 @@ test('gols e assistências partilhados por jogo são exatamente os mesmos do his
  assert.deepEqual(jogosDaEdicao(ed,{incluirSumulas:false}),jogosDaEdicao({jogos:ed.jogos}));
  const outra=estatisticasDasPartidas(mundo,antes,card,'teste',{arquivarLances:true});assert.deepEqual(outra.lancesTemporada,novo.lancesTemporada);
 });
+
+import {completarDetalhesLances,melhorEmCampo,atuacaoDoAtleta} from '../src/simulacao/lancesMundo.js';
+test('minutagem respeita substituições e preserva autoria, notas e melhor em campo',()=>{
+ const d={ids:['a','b','c'],gols:[['a','b'],['c','b'],['a','c']],goleiro:null};
+ const ficha={minutos:['a',60,'b',90,'c',30],titulares:2};
+ completarDetalhesLances(d,ficha,3,0,()=>.5);
+ assert.equal(d.gols.length,3);
+ assert.ok(d.gols.find(g=>g[0]==='a'&&g[1]==='b')[2]<=60);
+ assert.ok(d.gols.find(g=>g[0]==='c')[2]>=61);
+ assert.equal(d.gols.find(g=>g[0]==='a'&&g[1]==='c')[2],null);
+ assert.equal(atuacaoDoAtleta(d,'a').gols,2);
+ assert.equal(atuacaoDoAtleta(d,'c').minutos,30);
+ assert.ok(d.notas.every(n=>n>=3&&n<=10));
+ assert.ok(melhorEmCampo({lancesAtletas:[d,null]}));
+});

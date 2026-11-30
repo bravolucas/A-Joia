@@ -1,4 +1,4 @@
-import {chaveLances,compactarLances} from './lancesMundo.js';
+import {chaveLances,compactarLances,completarDetalhesLances} from './lancesMundo.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {LIGAS} from '../dados/data.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
@@ -73,7 +73,11 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
      if(detalhes)detalhes.gols.push([idAutor,assist]);
     }
    }
-   if(lados?.some(Boolean))registros.push([chaveLances(jogo),lados]);
+   if(lados?.some(Boolean)){
+    const detalheRng=geradorTecnico(`${seed}|${card.ano}|${comp.nome}|${chaveLances(jogo)}|${registros.length}|detalhes`);
+    lados.forEach((d,i)=>{if(d)completarDetalhesLances(d,jogo.sumula?.[i],i?jogo.golsFora:jogo.golsCasa,i?jogo.golsCasa:jogo.golsFora,detalheRng);});
+    registros.push([chaveLances(jogo),lados]);
+   }
   }
   if(registros.length)arquivo[comp.nome]=compactarLances(registros);
  }

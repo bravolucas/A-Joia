@@ -1,3 +1,4 @@
+import {ordenarLigaUefa,herdarSementeUefa} from '../competicoes/regulamentoUefa.js';
 import {perfilAdversario,ajustePlanoAdversario} from '../competicoes/perfilAdversario.js';
 import {idaEVolta} from '../competicoes/formatoMataMata.js';
 import {golsEsperados,probabilidadesPlacar,sortearPlacar,sortearProrrogacao,temProrrogacao} from '../competicoes/motorPartida.js';
@@ -71,6 +72,7 @@ export function criarCampanhaCopa({nome,tipo='continental',usuario,forcaUsuario,
  const sedes=tipo==='copaMundo'?[eu,...outros].filter(t=>sedesDaCopa(ano).includes(t.nac)).map(t=>t.nome):[],primeiros=[...sedes,...detentor];
  if(formato==='liga'){
   // Fase de liga da UEFA: 36 clubes em potes pelo coeficiente; Champions e Europa com 4 potes (8 jogos), Conference com 6 potes (6 jogos).
+  if(ano>=2027&&/^(Champions League|Europa League|Conference League)$/i.test(nome)){c.regulamentoUefa=1;c.coeficientesUefa=ranking;}
   const conference=/Conference/i.test(nome),times=[eu,...selecionarParticipantes(outros,35,rng)],potes=montarPotes(times,conference?6:4,{ranking,primeiros});
   const {rodadas}=sortearFaseLiga(potes,{rng,pais:restricaoSorteio(tipo).pais,porPote:conference?1:2});
   c.formato='liga';c.times=times;c.participantes=times.length;c.calendario=rodadas;c.totalRodadas=rodadas.length;
@@ -108,10 +110,10 @@ function avancarLiga(c,jogoUsuario,partidaIA){
    }));
   }
  }
- c.jogosLiga.push(...(c.agendaIA?jogos.map(j=>({...j,rodada:c.rodada+1})):jogos));for(const j of jogos)if([j.casa,j.fora].includes(c.usuario))c.jogosUsuario.push({...j,fase:c.fase==='liga'?'Fase de liga':'Fase de grupos',rodada:c.rodada+1});c.rodada++;c.classificacao=tabela(c.times,c.jogosLiga,c.usuario);
+ c.jogosLiga.push(...(c.agendaIA?jogos.map(j=>({...j,rodada:c.rodada+1})):jogos));for(const j of jogos)if([j.casa,j.fora].includes(c.usuario))c.jogosUsuario.push({...j,fase:c.fase==='liga'?'Fase de liga':'Fase de grupos',rodada:c.rodada+1});c.rodada++;c.classificacao=tabela(c.times,c.jogosLiga,c.usuario);if(c.regulamentoUefa&&c.fase==='liga')c.classificacao=ordenarLigaUefa(c.classificacao,c.jogosLiga,c.coeficientesUefa);
 }
 /** Classificação geral do mata-mata: define quem decide em casa (melhor campanha manda o jogo de volta). */
-const posicaoGeral=(c,nome)=>{const i=c.ranqueGeral?.indexOf(nome)??-1;return i<0?Infinity:i;};
+const posicaoGeral=(c,nome)=>{if(c.regulamentoUefa&&Number.isFinite(c.sementesHerdadas?.[nome]))return c.sementesHerdadas[nome];const i=c.ranqueGeral?.indexOf(nome)??-1;return i<0?Infinity:i;};
 const ordenarCampanha=lista=>[...lista].sort((a,b)=>b.pontos-a.pontos||b.saldoGols-a.saldoGols||b.golsPro-a.golsPro||a.nome.localeCompare(b.nome));
 function simularOutrosGrupos(c){
  const rng=geradorTecnico(`${c.seed}|outros-grupos`),m=campoNeutro(c)?0:1,umTurno=['selecao32','mundial32','copa48','selecaoGrupos'].includes(c.formato),grupos=[];
@@ -229,6 +231,7 @@ function continuarChave(c,lista,rng,{playoff=false}={}){
   const tamanho=playoff?32:2**Math.ceil(Math.log2(vivos.length)),fase=playoff?'Playoff de acesso às oitavas':nomeFase(c,tamanho);
   const ordem=ordemDaFase(c,vivos,rng),r=jogarFase(rng,c,ordem,{tamanho,fase});
   c.fases.push({fase,jogos:r.jogos});
+  herdarSementeUefa(c,r.jogos,fase);
   if(tamanho===2){const j=r.jogos[0];if(j)c.vice=j.vencedor===j.casa?j.fora:j.casa;}
   vivos=r.vencedores;c.ordemChave=chaveFixa(c)?vivos:null;playoff=false;
  }
@@ -331,6 +334,7 @@ export function avancarCopaAutomatica(c,partidaIA){
  const {jogos,vencedores}=disputarQuadroIA(novo,pares,partidaIA);
  const fase=playoff?'Playoff de acesso às oitavas':nomeFase(novo,novo.tamanho);
  novo.fases.push({fase,jogos:jogos.map(j=>({...j,fase}))});
+ herdarSementeUefa(novo,jogos,fase);
  delete novo.idaIA;delete novo.pendenteIA;
  if(novo.tamanho===2&&jogos[0]){
   const {casa,fora,vencedor}=jogos[0];novo.vice=vencedor===casa?fora:casa;
@@ -388,7 +392,7 @@ function registrarMata(c,jogo,partidaIA){
  }
  if(!jogos.some(j=>j===jogo||[j.casa,j.fora].includes(c.usuario))){jogos.unshift({...jogo,fase});vencedores.unshift(jogo.vencedor);}
  delete c.idaIA;delete c.quadroIAPronto;
- c.fases.push({fase,jogos});c.jogosUsuario.push({...jogo,fase});
+ c.fases.push({fase,jogos});herdarSementeUefa(c,jogos,fase);c.jogosUsuario.push({...jogo,fase});
  c.eliminados.push(jogo.vencedor===jogo.casa?jogo.fora:jogo.casa);
  const proximos=c.playoff?entrarSementes(c,vencedores):vencedores;
  c.sobreviventes=proximos;c.ordemChave=chaveFixa(c)?proximos:null;

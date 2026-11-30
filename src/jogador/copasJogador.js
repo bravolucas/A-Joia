@@ -1,3 +1,4 @@
+import {comCronologiaPartida} from '../comum/cronologiaPartida.js';
 import {avancarCalendarioLigasRapido,finalizarCalendarioLigasRapido,prepararPartidasDeCopa} from './ligasCalendarioRapido.js';
 import {jogosDaEdicao} from '../simulacao/mundoVivo.js';
 import {clubesDoMundo} from '../simulacao/mundoVivo.js';
@@ -22,9 +23,9 @@ const PESO_ASSIST={MEI:.3,PE:.24,PD:.24,ME:.22,MD:.22,MC:.2,SA:.2,ATA:.14,LD:.12
 export function lancesJogadorCopa(card,campanha,chave){
  const r=campanha?.resultado;if(!r?.jogo||r.penaltisPendentes)return null;
  const rng=geradorTecnico(`${card.ano}|${chave}|lances-jogador`),j=r.jogoExibido||r.jogo,doTime=j.casa===campanha.usuario?j.golsCasa:j.golsFora;
- const usados=Object.values(card.copaLances||{}).reduce((s,x)=>({gols:s.gols+x.gols,assist:s.assist+x.assist}),{gols:0,assist:0});
+ const usados=Object.values(card.copaLances||{}).reduce((s,x)=>({gols:s.gols+(x.gols||0),assist:s.assist+(x.assist||0)}),{gols:0,assist:0});
  const share=Number.isFinite(card.share)?card.share:.7;
- if(rng()>Math.min(.98,share+.08))return {jogou:false,minutos:0,eventos:[]};
+ if(rng()>Math.min(.98,share+.08))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[]},chave);
  const titular=rng()<share,minutos=titular?90:15+Math.floor(rng()*30),fracao=minutos/90;
  const taxa=card.jogos>0?Math.min(1.2,(card.gols||0)/card.jogos):0,taxaA=card.jogos>0?Math.min(1.2,(card.assist||0)/card.jogos):0;
  const pg=Math.min(.85,Math.max(PESO_GOL[card.posicao]??.1,taxa/1.6))*fracao,pa=Math.min(.7,Math.max(PESO_ASSIST[card.posicao]??.1,taxaA/1.6))*fracao;
@@ -37,7 +38,7 @@ export function lancesJogadorCopa(card,campanha,chave){
  const inicio=titular?1:91-minutos;
  for(const e of eventos)e.minuto=inicio+Math.floor(rng()*(90-inicio+1));
  eventos.sort((a,b)=>a.minuto-b.minuto);
- return {jogou:true,titular,minutos,gols,assist,eventos};
+ return comCronologiaPartida(j,campanha.usuario,{jogou:true,titular,minutos,gols,assist,eventos},chave);
 }
 export function prepararCopasJogador(c,card){
  if(card.calendarioCopas||(c.temporadas||[]).some(a=>a.ano===card.ano))return card;

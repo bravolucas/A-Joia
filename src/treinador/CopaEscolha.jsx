@@ -1,3 +1,4 @@
+import ResumoPartida from '../comum/ResumoPartida.jsx';
 import SimulacaoCopa from './SimulacaoCopa.jsx';
 import CenaViceFinal from './CenaViceFinal.jsx';
 import {deveMostrarViceFinal} from './cenaViceFinal.js';
@@ -16,12 +17,6 @@ import LinkEntidade from '../historia/LinkEntidade.jsx';
 import SorteioCopa,{sorteioPendente} from './SorteioCopa.jsx';
 const pct=n=>`${Math.round(n*100)}%`;
 function Trajeto({tipo}){return <svg className="cce-trajeto" viewBox="0 0 72 38" fill="none" aria-hidden="true"><path d="M1 36H71M16 36V19H56V36M30 36V28H42V36" stroke="currentColor" opacity=".22"/>{tipo===0?<><path d="M25 30L20 10M47 30L52 10M36 26V5" stroke="currentColor" strokeWidth="2"/><path d="M31 10L36 5L41 10" stroke="currentColor" strokeWidth="2"/></>:tipo===1?<><path d="M22 23Q36 4 50 23Q36 38 22 23Z" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3"/><circle cx="36" cy="12" r="3" fill="currentColor"/></>:<><path d="M17 31L30 21L43 26L58 7" stroke="currentColor" strokeWidth="2"/><path d="M49 8L58 7L59 16" stroke="currentColor" strokeWidth="2"/></>}</svg>;}
-/** Seus lances na partida, abaixo do placar (modo jogador). */
-function LancesJogador({lances:l}){
- if(!l.jogou)return <p className="cce-lances cce-lances-fora">Você não entrou em campo nesta partida.</p>;
- return <div className="cce-lances" aria-label="Seus lances na partida"><small>{l.titular?'Titular · 90 minutos':`Entrou no segundo tempo · ${l.minutos} minutos`}</small>
-  {l.eventos.length?<ul>{l.eventos.map((e,i)=><li key={i}><b>{e.minuto}'</b> {e.tipo==='gol'?'⚽ Seu gol':'🎯 Sua assistência'}</li>)}</ul>:<p>Sem gols ou assistências nesta partida.</p>}</div>;
-}
 export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinimizar,modoJogador=false,calendario}){
  const d=decisaoCopa(c),r=c.resultado,penaltis=d?.penaltis,disputaPenaltis=!!(d?.penaltis||r?.jogo?.penaltis),final=d?.final||r?.final,tema=temaCopa(c);
  const jogoExibido=r?.jogoExibido||r?.jogo,partidaVencida=jogoExibido?.vencedor===c.usuario;
@@ -60,7 +55,7 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
     {r.jogoIda&&<p className="cce-info">A vaga ainda está em disputa. A volta terá outra tela e uma nova escolha tática.</p>}
     {r.jogo.partidas?.length===2&&<div className="cce-ida-volta" aria-label="Resultados e placar agregado">{r.jogo.partidas.map(p=><span key={p.etapa}>{p.etapa}: {p.casa} {p.golsCasa} × {p.golsFora} {p.fora}</span>)}<strong>Agregado · {r.jogo.casa} {r.jogo.golsCasa} × {r.jogo.golsFora} {r.jogo.fora}</strong></div>}
     {!revelando&&deveMostrarViceFinal(c,modoJogador)&&<CenaViceFinal key={`${c.nome}-${c.ano}-${c.etapa}`} campanha={c}/>}
-    {modoJogador&&r.lancesJogador&&<LancesJogador lances={r.lancesJogador}/>}
+    {modoJogador&&<ResumoPartida jogo={jogoExibido} usuario={c.usuario} lances={r.lancesJogador} penaltis={!!r.jogo.penaltis} vencedor={r.jogo.vencedor}/>}
     <small>{r.jogoIda?'Primeiro jogo registrado. O confronto só será definido após a volta.':c.fase==='fim'?c.faseUsuario:'Resultado registrado. A campanha continua.'}</small>
    </div>}
    {!r&&c.fase==='fim'&&<div className="cce-resultado"><h3>Campanha encerrada</h3><p>{c.faseUsuario}</p></div>}

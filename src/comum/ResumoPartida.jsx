@@ -1,0 +1,21 @@
+import React from 'react';
+import {resumoPartida} from './cronologiaPartida.js';
+import './ResumoPartida.css';
+
+export default function ResumoPartida({jogo,usuario,lances,penaltis=false,vencedor,mostrarParticipacao=true}){
+ const resumo=resumoPartida(jogo,usuario,lances);
+ if(!resumo)return null;
+ const {eventos,semMinuto,completo}=resumo;
+ return <section className="resumo-partida" aria-label="Resumo da partida" data-cronologia={completo?'completa':'parcial'}>
+  <header className="resumo-partida-topo"><strong>LANCES DA PARTIDA</strong><small>{jogo.casa} · {jogo.fora}</small></header>
+  {eventos.length===0&&jogo.golsCasa+jogo.golsFora===0&&<p className="resumo-partida-vazio">Nenhum gol na partida.</p>}
+  <ol className="resumo-partida-lista">{eventos.map((e,i)=><li key={i} data-evento={e.tipo} data-lado={e.lado} data-participacao={e.participacao||'nenhuma'} className={e.participacao?'resumo-partida-destaque':''}>
+   <time>{e.minuto}'</time><span aria-hidden="true" className="resumo-partida-icone">{e.tipo==='entrada'?'↗':'⚽'}</span>
+   <div><strong>{e.time}</strong><span>{e.tipo==='entrada'?'Você entrou em campo':e.participacao==='gol'?'Seu gol':e.participacao==='assistencia'?'Gol · com sua assistência':'Gol'}</span></div>
+   {completo&&e.tipo==='gol'&&<b className="resumo-partida-placar" aria-label={`Placar ${e.golsCasa} a ${e.golsFora}`}>{e.golsCasa} × {e.golsFora}</b>}
+  </li>)}</ol>
+  {!!semMinuto?.length&&<div className="resumo-partida-legado"><small>Gols sem minuto registrado (partida anterior)</small>{semMinuto.map(e=><p key={e.time}>{e.time}: {e.quantidade} {e.quantidade===1?'gol':'gols'}</p>)}</div>}
+  {penaltis&&<div className="resumo-partida-penaltis"><strong>Decisão nos pênaltis</strong><span>{vencedor?`${vencedor} venceu a disputa.`:'Disputa de pênaltis.'} Não altera o placar dos gols da partida.</span></div>}
+  {mostrarParticipacao&&<div className="resumo-partida-individual" aria-label="Sua participação na partida"><small>{!lances?'Participação não registrada':!lances.jogou?'Você não entrou em campo':lances.titular?'Titular':`Entrou no segundo tempo · ${lances.minutos} minutos`}</small>{lances&&<div><span><b>{lances.minutos||0}</b>Minutos</span><span><b>{lances.gols||0}</b>Gols</span><span><b>{lances.assist||0}</b>Assistências</span></div>}</div>}
+ </section>;
+}

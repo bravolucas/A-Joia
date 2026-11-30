@@ -14,6 +14,24 @@ function carreira(){
 }
 const salvo=page=>lerSave(page,'ajoia_rapido_v1').then(s=>s.c);
 async function esperar(page){await page.locator('.ct-simulating').waitFor({state:'detached',timeout:20000});}
+async function minimizarLiga(page){
+ const d=page.getByRole('dialog',{name:/Liga em jogo ·/});
+ if(await d.count())await d.getByRole('button',{name:'Fechar janela'}).click();
+}
+async function conferirPreJogoLiga(liga){
+ await expect(liga).toBeVisible();
+ await expect(liga.locator('.cce-opcoes button')).toHaveCount(3);
+ await expect(liga.locator('.liga-forca')).toHaveCount(2);
+ for(const f of await liga.locator('.liga-forca').all())await expect(f).toHaveText(/Força\s+\d+/);
+ await expect(liga.locator('.cce-revelacao')).toHaveCount(0);
+}
+function conferirProbabilidades(jogo){
+ const p=jogo.probabilidades;expect(p).toBeDefined();
+ expect(p.vitoria+p.empate+p.derrota).toBeCloseTo(1,10);
+ expect(Object.values(p).every(x=>x>=0&&x<=1)).toBe(true);
+ expect(Number.isFinite(jogo.forcaCasa)&&Number.isFinite(jogo.forcaFora)).toBe(true);
+}
+
 
 for(const width of [390,1366])test(`calendário da temporada: jogar, pular, ir para um dia e fim em ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});
@@ -28,22 +46,25 @@ for(const width of [390,1366])test(`calendário da temporada: jogar, pular, ir p
  const largura=await page.evaluate(()=>document.documentElement.scrollWidth);expect(largura).toBeLessThanOrEqual(width);
  await page.screenshot({path:`/tmp/calendario-tecnico-${width}.png`,fullPage:true});
 
- // Pular a próxima partida joga um único compromisso.
+ // Pular continua disponível apenas no calendário secundário.
+ await minimizarLiga(page);
  await cal.getByRole('button',{name:/Pular próxima partida|Avançar a rodada/}).click();await esperar(page);
  expect((await salvo(page)).tecnico.calendarioRecentes.length).toBe(1);
 
  // Ir para um dia mais à frente: simula sem paradas e volta no dia escolhido.
+ await minimizarLiga(page);
  const dias=cal.getByRole('button',{name:/^Simular até /});
  await dias.nth(4).click();await esperar(page);
  const meio=await salvo(page);expect(meio.tecnico.fase).toBe('calendario');expect(meio.tecnico.calendarioRecentes.length).toBeGreaterThan(2);
 
  // Jogar com estratégia na liga (ou abrir a copa, quando ela vem antes).
  for(let i=0;i<6;i++){
-  const jogar=cal.getByRole('button',{name:'Jogar partida',exact:true});
-  if(await jogar.count()){
+  const liga=page.getByRole('dialog',{name:/Liga em jogo ·/});
+  const retomar=cal.getByRole('button',{name:'Retomar partida',exact:true});
+  if(await liga.count()||await retomar.count()){
    await page.route('https://commons.wikimedia.org/**',route=>route.abort());
-   await jogar.click();
-   const liga=page.getByRole('dialog',{name:/Liga em jogo ·/});await expect(liga).toBeVisible();
+   if(!(await liga.count()))await retomar.click();
+   await conferirPreJogoLiga(liga);
    await expect(liga.locator('.liga-emblema')).toHaveAttribute('data-emblema',/^(erro|pronto)$/);
    await expect(liga.locator('.liga-emblema > img, .liga-emblema > .vf-cup-stage')).toBeVisible();
    const antes=await salvo(page);
@@ -51,14 +72,15 @@ for(const width of [390,1366])test(`calendário da temporada: jogar, pular, ir p
    await expect(liga.getByRole('status')).toBeVisible();
    await expect(liga.getByLabel('Desempenho da equipe')).toBeVisible();
    const depois=await salvo(page),pendente=depois.tecnico.resultadoLigaPendente;
-   expect(pendente.resultado.estrategia).toBe('atacar');
+   expect(pendente.resultado.estrategia).toBe('atacar');conferirProbabilidades(pendente.resultado);
+   await expect(liga.locator('.cce-revelacao:visible')).toContainText('vitória');
    expect(depois.tecnico.temporadaPausada.indice).toBe(antes.tecnico.temporadaPausada.indice+1);
    await page.reload();await page.getByRole('button',{name:/Continuar · Treinador do calendário/}).click();
    await expect(liga.getByRole('status')).toBeVisible();
    expect((await salvo(page)).tecnico.resultadoLigaPendente).toEqual(pendente);
    await liga.getByRole('button',{name:/Continuar temporada/}).click();await esperar(page);
-   await expect(liga).toHaveCount(0);
-   expect((await salvo(page)).tecnico.resultadoLigaPendente).toBeUndefined();
+   await expect.poll(async()=>(await salvo(page)).tecnico.resultadoLigaPendente).toBeUndefined();
+   await minimizarLiga(page);
    break;
   }
   await cal.getByRole('button',{name:/Jogar e escolher a estratégia|Ver resultado e continuar/}).click();
@@ -70,6 +92,7 @@ for(const width of [390,1366])test(`calendário da temporada: jogar, pular, ir p
  }
  await page.screenshot({path:`/tmp/calendario-tecnico-meio-${width}.png`,fullPage:true});
 
+ await minimizarLiga(page);
  await cal.getByRole('button',{name:/Simular até o fim da temporada/}).click();await esperar(page);
  await expect.poll(async()=>(await salvo(page)).tecnico.temporadas.length).toBe(1);
  const fim=await salvo(page);expect(fim.tecnico.fase).toBe('resultado');expect(fim.tecnico.temporadas[0].jogos).toBe(38);
@@ -85,14 +108,13 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
  const cal=page.getByRole('region',{name:'Calendário da temporada'});
  for(let i=0;i<40;i++){
   await page.waitForTimeout(500);const d=page.getByRole('dialog');
+  if(await page.getByRole('dialog',{name:/Liga em jogo ·/}).count())break;
   if(await d.count()){const seguir=d.getByRole('button',{name:/Continuar campanha|Concluir campanha|Ir para jogo de volta|Continuar temporada/});if(await seguir.count())await seguir.click();else if(await d.locator('.cce-opcoes button').count())await d.locator('.cce-opcoes button').first().click();else await d.getByRole('button',{name:'Fechar janela'}).click();continue;}
-  if(await cal.getByRole('button',{name:'Jogar partida',exact:true}).count())break;
+  if(await cal.getByRole('button',{name:'Retomar partida',exact:true}).count()){await cal.getByRole('button',{name:'Retomar partida',exact:true}).click();break;}
   await cal.getByRole('button',{name:/Pular próxima partida/}).click();
  }
- await expect(cal.getByRole('button',{name:'Jogar partida',exact:true})).toBeVisible();
+ const liga=page.getByRole('dialog',{name:/Liga em jogo ·/});await conferirPreJogoLiga(liga);
  const antes=(await lerSave(page,'ajoia_rapido_v1')).card;
- await cal.getByRole('button',{name:'Jogar partida',exact:true}).click();
- const liga=page.getByRole('dialog',{name:/Liga em jogo ·/});await expect(liga).toBeVisible();
  await liga.getByRole('button',{name:/Buscar a vitória/}).click();
  await expect.poll(async()=>(await lerSave(page,'ajoia_rapido_v1')).card.ligaPropria.indice).toBe(antes.ligaPropria.indice+1);
  const depois=(await lerSave(page,'ajoia_rapido_v1')).card;expect(depois.calendarioRecentes[0].estrategia).toBe('atacar');
@@ -100,6 +122,7 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
  await expect(liga.getByLabel('Sua participação na partida')).toBeVisible();
  expect(depois.calendarioRecentes[0].lances).toBeDefined();
  const partida=depois.calendarioRecentes[0],cronologia=partida.lances.cronologia;
+ conferirProbabilidades(partida);await expect(liga.locator('.cce-revelacao:visible')).toContainText('vitória');
  expect(cronologia.filter(e=>e.tipo==='gol'&&e.lado==='casa')).toHaveLength(partida.golsCasa);
  expect(cronologia.filter(e=>e.tipo==='gol'&&e.lado==='fora')).toHaveLength(partida.golsFora);
  const resumo=liga.getByLabel('Resumo da partida');
@@ -112,7 +135,7 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
  expect((await lerSave(page,'ajoia_rapido_v1')).card.ligaPropria.indice).toBe(antes.ligaPropria.indice+1);
  await expect(resumo.locator('.resumo-partida-lista')).toHaveText(antesReload);
  await page.screenshot({path:`/tmp/partida-liga-${width}.png`});
- await liga.getByRole('button',{name:/Continuar temporada/}).click();await expect(liga).toHaveCount(0);
+ await liga.getByRole('button',{name:/Continuar temporada/}).click();await expect.poll(async()=>(await lerSave(page,'ajoia_rapido_v1')).resultadoLiga).toBeUndefined();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:`/tmp/calendario-jogador-${width}.png`,fullPage:true});
  expect(erros).toEqual([]);

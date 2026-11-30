@@ -46,7 +46,7 @@ jobs:
         run: |
           GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
           npx wait-on http://127.0.0.1:4173/A-Joia/
-          npx playwright test tests/copa-mundo-jogador-compartilhada.spec.mjs tests/copa-grupos.spec.mjs tests/penaltis-arte.spec.mjs --reporter=line
+          npx playwright test tests/copa-mundo-jogador-compartilhada.spec.mjs tests/copa-grupos.spec.mjs tests/penaltis-arte.spec.mjs --workers=1 --reporter=line
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

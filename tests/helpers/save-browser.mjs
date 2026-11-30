@@ -14,12 +14,15 @@ export async function aguardarSave(page){
  await page.waitForTimeout(30);
  await page.locator('.mv-salvando').waitFor({state:'hidden'});
 }
-export async function lerSave(page,chave='ajoia_rapido_v1'){
+export async function lerSave(page,chave='ajoia_rapido_v1',projecao=null){
  await aguardarSave(page);
- return page.evaluate(async chave=>{
+ return page.evaluate(async ({chave,projecao})=>{
   // Hash large archives inside the browser: equality assertions still detect
   // any change without transporting thousands of records through the test protocol.
   const resumir=async save=>{
+   // Narrow assertions can read the actual persisted cup without transporting the
+   // entire player universe or hashing unrelated archives on every round.
+   if(projecao==='copa-grupos'&&save)return {etapa:save.etapa,c:{temporadas:(save.c?.temporadas||[]).map(t=>({ano:t.ano}))},card:{copa:save.card?.copa},...(save.copaJogada?{copaJogada:{card:{copa:save.copaJogada.card?.copa},res:save.copaJogada.res}}:{})};
    const digest=async valor=>{const bytes=new TextEncoder().encode(JSON.stringify(valor)),hash=await crypto.subtle.digest('SHA-256',bytes);return {arquivoSHA256:[...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('')};};
    for(const c of [save?.c,save?.carreira,save])if(c){
     if(c.mundo)c.mundo=await digest(c.mundo);
@@ -33,7 +36,8 @@ export async function lerSave(page,chave='ajoia_rapido_v1'){
   const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('ajoia-carreiras',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
   // O arquivo histórico pode estar em registro próprio (chave::c.universo).
   const hidratar=async(db,s)=>{for(const r of [s?.c,s?.carreira,s?.ativo?.c,s])for(const d of [r,r?.tecnico])if(d?.universo?.arquivoSeparado)d.universo=await new Promise(ok=>{const q=db.transaction('saves').objectStore('saves').get(d.universo.arquivoSeparado);q.onsuccess=()=>ok(q.result);});return s;};
-  const save=await hidratar(db,await new Promise((resolve,reject)=>{const tx=db.transaction('saves','readonly'),r=tx.objectStore('saves').get(chave);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);}));
+  const bruto=await new Promise((resolve,reject)=>{const tx=db.transaction('saves','readonly'),r=tx.objectStore('saves').get(chave);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+  const save=projecao==='copa-grupos'?bruto:await hidratar(db,bruto);
   db.close();return resumir(save);
- },chave);
+ },{chave,projecao});
 }

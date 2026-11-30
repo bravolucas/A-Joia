@@ -26,14 +26,19 @@ export const ARQUIVOS_LOGOS_LIGAS=Object.freeze({
   "turquia": "Trendyol Süper Lig logo dikey.svg",
   "argentina": "Liga Profesional de Fútbol (Argentina) wordmark.svg",
   "arabia": "Saudi Pro League Logo.svg",
-  "mls": "MLS Official Logo.svg"
+  "mls": "MLS crest logo RGB.svg"
 });
+// The Commons filename "MLS Official Logo.svg" is actually a rainbow flag.
+// Verified visually: ESPN's league image is the red/white/navy MLS crest.
+export const LOGOS_EXTERNOS_VERIFICADOS=Object.freeze({mls:{imagem:'https://a.espncdn.com/i/leaguelogos/soccer/500/19.png',fonte:'https://www.mlssoccer.com/media-resources/'}});
 const caminho=id=>ARQUIVOS_LOGOS_LIGAS[id]?encodeURIComponent(ARQUIVOS_LOGOS_LIGAS[id].replaceAll(' ','_')):null;
 export function fonteLogoLiga(id){
+ if(LOGOS_EXTERNOS_VERIFICADOS[id])return LOGOS_EXTERNOS_VERIFICADOS[id].fonte;
  const nome=caminho(id);
  return nome?'https://commons.wikimedia.org/wiki/File:'+nome:null;
 }
 export function imagemLogoLiga(id){
+ if(LOGOS_EXTERNOS_VERIFICADOS[id])return LOGOS_EXTERNOS_VERIFICADOS[id].imagem;
  const nome=caminho(id);
  return nome?'https://commons.wikimedia.org/wiki/Special:FilePath/'+nome+'?width=240':null;
 }

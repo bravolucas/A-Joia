@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
 import {LIGAS} from '../src/dados/data.js';
 import {temaLiga} from '../src/competicoes/temasLigas.js';
 import {ARQUIVOS_LOGOS_LIGAS,fonteLogoLiga,imagemLogoLiga} from '../src/competicoes/logosLigas.js';
@@ -31,10 +32,17 @@ test('marcas das ligas reais possuem referência própria; agrupamento genérico
  const fontes=new Set();
  for(const id of ids){
   const src=imagemLogoLiga(id),fonte=fonteLogoLiga(id);
-  assert.ok(src?.startsWith('https://commons.wikimedia.org/wiki/Special:FilePath/'),id);
-  assert.ok(fonte?.startsWith('https://commons.wikimedia.org/wiki/File:'),id);
+  if(id==='mls'){assert.equal(src,'https://a.espncdn.com/i/leaguelogos/soccer/500/19.png');assert.equal(fonte,'https://www.mlssoccer.com/media-resources/');}
+  else {assert.ok(src?.startsWith('https://commons.wikimedia.org/wiki/Special:FilePath/'),id);assert.ok(fonte?.startsWith('https://commons.wikimedia.org/wiki/File:'),id);}
   assert.ok(!fontes.has(fonte),id);fontes.add(fonte);
  }
  assert.equal(imagemLogoLiga('sulamericano'),null);
  assert.equal(imagemLogoLiga('desconhecida'),null);
+});
+
+test('MLS usa o escudo verificado e nunca a bandeira incorreta do acervo antigo',()=>{
+ assert.notEqual(ARQUIVOS_LOGOS_LIGAS.mls,'MLS Official Logo.svg');
+ assert.equal(imagemLogoLiga('mls'),'https://a.espncdn.com/i/leaguelogos/soccer/500/19.png');
+ assert.equal(existsSync(new URL('../arte/ligas/logos/mls.png',import.meta.url)),false);
+ assert.equal(JSON.parse(readFileSync(new URL('../arte/ligas/logos/fontes.json',import.meta.url),'utf8')).mls,undefined);
 });

@@ -277,6 +277,14 @@ export function simularMundo(c,a,{preservarTorneios=false}={}){
  const clubes=clubesDoMundo(c,clubesParaCopas(c.tecnico?.ligasMundo||c.ligas)),vagas=(c.vagasInternacionaisAno===a.ano?c.vagasInternacionaisClubes:null)||(Array.isArray(c.tecnico?.temporadas)?c.tecnico.temporadas.find(t=>t.ano===a.ano-1)?.vagasInternacionaisProxima:null)||calcularVagasRapidas({ano:a.ano-1,ligasMundo:c.tecnico?.ligasMundo||c.ligas,seed:'mundo'}),out=[];
  a.torneiosMundo??=[];
  const conhecidos=new Map((a.torneios||[]).map(t=>[nomeCanonico(t.nome),t]));
+ // Legacy quick-player seasons have a completed domestic cup summary but no full campaign.
+ // Preserve its winner/runner-up and never simulate that edition again.
+ const copa=a.copaNac;
+ if(copa?.nome&&copa.campeao&&!copa.finalPendente&&!conhecidos.has(nomeCanonico(copa.nome))){
+  const t={nome:copa.nome,tipo:'copa',ano:a.ano,campeao:copa.campeao,vice:copa.vice||null,faseUsuario:copa.fase,jogosUsuario:copa.jogos||[],historicoIncompleto:true};
+  a.torneios=[...(a.torneios||[]),t];conhecidos.set(nomeCanonico(t.nome),t);
+  a.torneiosMundo=a.torneiosMundo.filter(x=>nomeCanonico(x.nome)!==nomeCanonico(t.nome));
+ }
  // A saved external edition is also authoritative on subsequent calls.
  for(const t of a.torneiosMundo)if(!conhecidos.has(nomeCanonico(t.nome))&&t.campeao&&!t.finalPendente)out.push({ano:a.ano,nome:t.nome,tipo:t.tipo,clube:t.campeao});
  const preservar=(nome)=>conhecidos.has(nomeCanonico(nome))||(a.torneiosMundo||[]).some(t=>nomeCanonico(t.nome)===nomeCanonico(nome))||preservarTorneios&&((a.competicoesPreservadas||[]).some(n=>nomeCanonico(n)===nomeCanonico(nome))||[a.copaNacional,a.continental,a.mundial].some(t=>t?.nome&&nomeCanonico(t.nome)===nomeCanonico(nome)));

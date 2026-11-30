@@ -51,3 +51,10 @@ test('save já encerrado: remove campeão contraditório sem inventar vencedor n
  assert.equal(JSON.stringify(c),antes);assert.equal(r.titulos.continental,1);assert.equal(r.lista.length,1);assert.equal(r.historiaFutebol.titulos.length,1);assert.equal(r.temporadas[0].titulos.length,0);
  assert.equal(r.universo.edicoes[0].campeao,null);assert.equal(r.universo.edicoes[0].historicoIncompleto,true);assert.equal(jogosDaEdicao(r.universo.edicoes[0])[0].golsFora,2);assert.equal(r.universo.edicoes[1],certo);assert.equal(corrigirEliminacoesPreLegadas(r),r);
 });
+
+test('resumo legado de copa nacional preserva campeão e vice no fechamento mundial',()=>{
+ const card={ano:2026,clube:'Confiança',copaNac:{nome:'Copa do Brasil',fase:'Vice-campeão',campeao:'Flamengo',vice:'Confiança'},torneiosMundo:[{nome:'Copa do Brasil',campeao:'Palmeiras',vice:'Santos'}],classificacoesMundo:{}};
+ const c={codigo:'vice-legado',vagasInternacionaisAno:2026,vagasInternacionaisClubes:{}};
+ simularMundo(c,card);const copa=torneiosDaEdicao(card).filter(x=>x.nome==='Copa do Brasil');assert.equal(copa.length,1);assert.equal(copa[0].campeao,'Flamengo');assert.equal(copa[0].vice,'Confiança');assert.equal(copa[0].historicoIncompleto,true);
+ const antes=JSON.stringify(copa[0]);simularMundo(c,card);assert.equal(JSON.stringify(torneiosDaEdicao(card).find(x=>x.nome==='Copa do Brasil')),antes);
+});

@@ -286,6 +286,10 @@ function passoJogador(card,estrategia){
  * Para em desafios e jogos da seleção, que têm tela própria.
  */
 export function avancarCalendarioJogador(card,acao={}){
+ if(acao.modo==='ritmoLiga'){
+  if(!card.ligaPropria||!['principais','jogo-a-jogo'].includes(acao.ritmo))return card;
+  return {...card,ligaPropria:{...card.ligaPropria,simulacaoLiga:acao.ritmo}};
+ }
  let atual=recuperarLigaJogador(card),jogou=false;const modo=acao.modo||'pular';
  for(let guarda=0;guarda<4000;guarda++){
   const prox=proximoCompromissoJogador(atual);

@@ -1619,6 +1619,11 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
   const {resultadoLigaPendente,...tecnico}=t;const novo={...c,tecnico};return t.simulacaoLiga==='principais'?avancarCalendarioTecnico(novo,{modo:'principais'},rng):novo;
  }
  if(t.resultadoLigaPendente)return c;
+ if(acao.modo==='ritmoLiga'){
+  if(!['principais','jogo-a-jogo'].includes(acao.ritmo))return c;
+  const novo={...c,simulacaoLiga:acao.ritmo,tecnico:{...t,simulacaoLiga:acao.ritmo}};
+  return acao.ritmo==='principais'?avancarCalendarioTecnico(novo,{modo:'principais'},rng):novo;
+ }
  const antes=acao.apresentarResultado&&acao.modo==='jogar'?proximoCompromissoTecnico(t):null;
  let atual=c,ultimaData=null,jogou=false;const modo=acao.modo||'pular';
  for(let guarda=0;guarda<4000;guarda++){

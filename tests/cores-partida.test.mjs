@@ -14,13 +14,13 @@ test('liga e copa usam lados separados e descrições com cores',()=>{
  assert.match(ler('treinador/PartidaLiga.jsx'),/separarTimes/);
  assert.match(ler('treinador/CopaEscolha.jsx'),/separarTimes/);
  const css=ler('comum/ResumoPartida.css');
- assert.match(css,/data-lado="casa"\]>.resumo-evento\{grid-column:1/);
- assert.match(css,/data-lado="fora"\]>.resumo-evento\{grid-column:3/);
+ assert.match(css,/data-lado="casa"\]\s*>\s*\.resumo-evento\s*\{\s*grid-column:\s*1/);
+ assert.match(css,/data-lado="fora"\]\s*>\s*\.resumo-evento\s*\{\s*grid-column:\s*3/);
 });
 
 test('tipos e descrições dos eventos recebem cores e lados espelhados',()=>{
  const css=readFileSync(new URL('../src/comum/ResumoPartida.css',import.meta.url),'utf8');
- assert.match(css,/resumo-descricao-evento\{color:var\(--time-legivel/);
- assert.match(css,/resumo-tipo-evento\{color:var\(--evento-cor/);
+ assert.match(css,/resumo-descricao-evento\s*\{\s*color:\s*var\(--time-legivel/);
+ assert.match(css,/resumo-tipo-evento\s*\{\s*color:\s*var\(--evento-cor/);
  for(const tipo of ['gol','amarelo','vermelho','var','defesa','lesao','substituicao'])assert.ok(css.includes('data-evento="'+tipo+'"'));
 });

@@ -25,8 +25,9 @@ test('liga jogo a jogo não tem atraso; principais jogos e copas têm animação
 
 test('placar final aparece antes da minitabela e não se repete no resultado',()=>{
  const liga=ler('treinador/PartidaLiga.jsx');
- assert.ok(liga.indexOf('aria-label="Placar final"')<liga.indexOf('<MiniClassificacao dados='));
- assert.equal((liga.match(/className="cce-placar"/g)||[]).length,1);
+ assert.ok(liga.indexOf('<PlacarFinal jogo=')<liga.indexOf('{resultado&&<MiniClassificacao dados='));
+ assert.equal((liga.match(/<PlacarFinal /g)||[]).length,1);
+ assert.match(ler('treinador/CopaEscolha.jsx'),/<PlacarFinal jogo=/);
 });
 test('calendário mostra as duas opções de ritmo mesmo em saves existentes',()=>{
  const s=ler('treinador/CalendarioTemporada.jsx');

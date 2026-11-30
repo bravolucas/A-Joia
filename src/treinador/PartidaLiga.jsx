@@ -1,5 +1,6 @@
+import PlacarFinal from './PlacarFinal.jsx';
 import {CartasEstrategia,Revelacao} from './CartasEstrategia.jsx';
-import ResumoPartida from '../comum/ResumoPartida.jsx';
+import ResumoPartida,{ParticipacaoPartida} from '../comum/ResumoPartida.jsx';
 import {miniClassificacaoLiga} from './miniClassificacaoLiga.js';
 import {coresDaPartida} from '../comum/coresPartida.js';
 import SimulacaoCopa from './SimulacaoCopa.jsx';
@@ -34,23 +35,6 @@ function EmblemaLiga({id,nome}){
   {src&&estado!=='erro'&&<img className="liga-emblema-img" src={src} alt={`Marca da competição ${nome}`} referrerPolicy="no-referrer" decoding="async" onLoad={()=>setEstado('pronto')} onError={()=>setEstado('erro')}/>}
  </span>;
 }
-function FundoLiga({tema}){
- const {motivo,sigla}=tema;
- return <div className="liga-identidade" aria-hidden="true">
-  <svg viewBox="0 0 900 650" preserveAspectRatio="xMidYMid slice" className="liga-grafismo">
-   {motivo==='orbitas'&&[100,160,220,280,340].map((r,i)=><circle key={r} cx="720" cy="180" r={r} fill="none" stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth={i%2?12:3}/>)}
-   {motivo==='ondas'&&[0,1,2,3,4].map(i=><path key={i} d={`M-80 ${i*72+120} Q 250 ${i*72-160} 480 ${i*72+120} T 1000 ${i*72+120}`} stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth={i%2?18:4} fill="none"/>)}
-   {motivo==='cortes'&&[0,1,2,3].map(i=><path key={i} d={`M ${350+i*130} -100 l 130 0 -370 750 -130 0 Z`} fill={i%2?'var(--liga-sec)':'var(--cce-cor)'}/>)}
-   {motivo==='prismas'&&[0,1,2,3].map(i=><path key={i} d={`M ${i*210} 650 L ${i*210+220} 40 L ${i*210+435} 650 Z`} fill="none" stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth="20"/>)}
-   {motivo==='escudos'&&[0,1,2].map(i=><path key={i} d={`M ${485+i*70} 30 h 270 v 235 q 0 95 -135 170 q -135 -75 -135 -170 Z`} fill="none" stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth="8"/>)}
-   {motivo==='raios'&&[0,1,2].map(i=><path key={i} d={`M ${400+i*140} -40 l -140 350 130 -25 -130 370 380 -460 -150 30 130 -265 Z`} fill={i%2?'var(--liga-sec)':'var(--cce-cor)'}/>)}
-   {motivo==='grade'&&[0,1,2,3,4,5,6].map(i=><g key={i} stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth="3" fill="none"><path d={`M ${i*150} 0 V650 M0 ${i*110} H900`}/><circle cx={i*150} cy={i*110} r="35"/></g>)}
-   {motivo==='losangos'&&[0,1,2,3,4].map(i=><path key={i} d={`M ${i*210} 0 l 250 325 -250 325 -250 -325 Z`} fill="none" stroke={i%2?'var(--liga-sec)':'var(--cce-cor)'} strokeWidth="16"/>)}
-   {motivo==='faixas'&&[0,1,2,3,4].map(i=><path key={i} d={`M ${i*220-120} 0 l 130 0 260 650 -130 0 Z`} fill={i%2?'var(--liga-sec)':'var(--cce-cor)'}/>)}
-  </svg>
-  <span className="liga-marca-dagua">{sigla}</span>
- </div>;
-}
 function MiniClassificacao({dados,resultado}){
  const resumo=miniClassificacaoLiga(dados.tabela,dados.clube);
  if(!resumo)return null;
@@ -81,12 +65,11 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
  const escolher=async id=>{if(ocupado||lock.current)return;lock.current=true;try{await onEscolher(id);}finally{lock.current=false;}};
  const titulo=playoff?.confronto?(playoff.confronto.classificado===clube?'ACESSO CONQUISTADO!':'ACESSO NÃO CONQUISTADO'):resultado?.resultado==='V'?'VITÓRIA!':resultado?.resultado==='D'?'DERROTA':'EMPATE';
  return <JanelaTreinador titulo={`Liga em jogo · ${nomeLiga}`} onFechar={()=>{if(!ocupado&&!animar)onFechar();}} classe={`cce-modal cce-liga-${tema.id}`}>
-  <div className="cce-corpo liga-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo,'--liga-sec':tema.secundaria,...coresDaPartida(mandante,visitante,resultado?.corCasa,resultado?.corFora)}} data-tema={tema.id} data-motivo={tema.motivo} aria-busy={ocupado||animar}>
-   <CenaFotografica className="cce-foto" cena={tema.cena}/><FundoLiga tema={tema}/><div className="cce-ambiente" aria-hidden="true"><i/><i/><i/><i/><i/></div>
-   <div className="cce-topo"><EmblemaLiga key={tema.id} id={tema.id} nome={nomeLiga}/><div><small>MODO RÁPIDO · {modoJogador?'JOGADOR':'TREINADOR'} · TEMPORADA {ano}</small><h2><LinkEntidade tipo="competicao" nome={nomeLiga}/></h2><p>{rotuloPartida}{Number.isFinite(data)?` · ${rotuloDia(data,ano)}`:''}</p></div></div>
-   <div className="cce-agenda"><span>Calendário da temporada</span><b>{Number.isFinite(data)?rotuloDia(data,ano):`Rodada ${rodada}`}</b><span>{playoff?rotuloPartida:`Rodada ${rodada}${dados.totalJogos||p?.total?` de ${dados.totalJogos||p.total}`:''}`}</span></div>
-   {resultado&&!animar&&<div className="liga-placar-topo" aria-label="Placar final"><small>FIM DE JOGO · {rotuloPartida}</small><div className="cce-placar"><div className="liga-time-placar" data-lado="casa"><Escudo nome={mandante} size={48}/><small>MANDANTE</small><strong>{mandante}</strong></div><strong>{resultado.golsCasa}<i>:</i>{resultado.golsFora}</strong><div className="liga-time-placar" data-lado="fora"><Escudo nome={visitante} size={48}/><small>VISITANTE</small><strong>{visitante}</strong></div></div></div>}
-   <MiniClassificacao dados={dados} resultado={resultado}/>
+  <div className="cce-corpo liga-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo,...coresDaPartida(mandante,visitante,resultado?.corCasa,resultado?.corFora)}} data-tema={tema.id} data-motivo={tema.motivo} data-pos-jogo={!!resultado&&!animar} aria-busy={ocupado||animar}>
+   <CenaFotografica className="cce-foto" cena={tema.cena}/><div className="cce-ambiente" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+   <div className="cce-topo"><EmblemaLiga key={tema.id} id={tema.id} nome={nomeLiga}/><div><small>TEMPORADA {ano} · MODO RÁPIDO · {modoJogador?'JOGADOR':'TREINADOR'}</small><h2><LinkEntidade tipo="competicao" nome={nomeLiga}/></h2><p>{rotuloPartida}{Number.isFinite(data)?` · ${rotuloDia(data,ano)}`:''}</p></div></div>
+   {!resultado&&<div className="cce-agenda"><span>Calendário da temporada</span><b>{Number.isFinite(data)?rotuloDia(data,ano):`Rodada ${rodada}`}</b><span>{playoff?rotuloPartida:`Rodada ${rodada}${dados.totalJogos||p?.total?` de ${dados.totalJogos||p.total}`:''}`}</span></div>}
+   {!resultado&&<MiniClassificacao dados={dados}/>}
    {playoff&&<div className="cce-pressao"><strong>{playoff.melhorCampanha}</strong> tem a vantagem do empate em pontos e saldo. {playoff.ida&&<p>Ida: {playoff.ida.casa} {playoff.ida.golsCasa} × {playoff.ida.golsFora} {playoff.ida.fora}</p>}{playoff.confronto&&<p>Agregado: {playoff.confronto.melhorCampanha} {playoff.confronto.agregado[playoff.confronto.melhorCampanha]} × {playoff.confronto.agregado[playoff.confronto.adversario]} {playoff.confronto.adversario}</p>}</div>}
    {(resultado?.motivoImportancia||!resultado&&dados.proximo?.motivoImportancia)&&<p className="cce-pressao">JOGO IMPORTANTE · {resultado?.motivoImportancia||dados.proximo?.motivoImportancia}</p>}
    <div className={animar?"cce-conteudo cce-oculto":"cce-conteudo"}>
@@ -95,7 +78,11 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
    <CartasEstrategia opcoes={cartas} ocupado={ocupado} onEscolher={escolher}/></>}
 
 
-   {resultado&&<div className={`cce-resultado ${resultado.resultado==='V'?'cce-venceu':resultado.resultado==='D'?'cce-perdeu':'cce-empatou'}`} role="status"><h3>{titulo}</h3>{forcas.every(Number.isFinite)&&<div className="liga-forcas-resultado"><span>Força {Math.round(forcaCasa)}</span><span>Força {Math.round(forcaFora)}</span></div>}{modoJogador&&!playoff?<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances} separarTimes/>:<div className="cce-lances" aria-label="Desempenho da equipe"><small>DESEMPENHO DA EQUIPE</small><p><strong>{resultado.resultado==='V'?3:resultado.resultado==='E'?1:0} ponto(s) conquistado(s)</strong></p><p>{resultado.casa===clube?resultado.golsCasa:resultado.golsFora} gols marcados · {resultado.casa===clube?resultado.golsFora:resultado.golsCasa} sofridos</p><small>Estratégia: {INTERVENCOES_TECNICO.find(op=>op.id===resultado.estrategia)?.nome||'Manter o plano'}</small>{(resultado.lances?.cronologia||resultado.cronologia)&&<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances||{cronologia:resultado.cronologia}} mostrarParticipacao={false} separarTimes/>}</div>}<small>Resultado registrado. A temporada continua.</small></div>}
+   {resultado&&<div className={`cce-resultado ${resultado.resultado==='V'?'cce-venceu':resultado.resultado==='D'?'cce-perdeu':'cce-empatou'}`} role="status">
+    <PlacarFinal jogo={resultado} rotulo="FIM DE JOGO"/>
+    {modoJogador&&!playoff&&<ParticipacaoPartida lances={resultado.lances}/>}
+    <h3>{titulo}</h3>{forcas.every(Number.isFinite)&&<div className="liga-forcas-resultado"><span>Força {Math.round(forcaCasa)}</span><span>Força {Math.round(forcaFora)}</span></div>}{modoJogador&&!playoff?<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances} mostrarParticipacao={false} separarTimes/>:<div className="cce-lances" aria-label="Desempenho da equipe"><small>DESEMPENHO DA EQUIPE</small><p><strong>{resultado.resultado==='V'?3:resultado.resultado==='E'?1:0} ponto(s) conquistado(s)</strong></p><p>{resultado.casa===clube?resultado.golsCasa:resultado.golsFora} gols marcados · {resultado.casa===clube?resultado.golsFora:resultado.golsCasa} sofridos</p><small>Estratégia: {INTERVENCOES_TECNICO.find(op=>op.id===resultado.estrategia)?.nome||'Manter o plano'}</small>{(resultado.lances?.cronologia||resultado.cronologia)&&<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances||{cronologia:resultado.cronologia}} mostrarParticipacao={false} separarTimes/>}</div>}<small>Resultado registrado. A temporada continua.</small></div>}
+   {resultado&&<MiniClassificacao dados={dados} resultado={resultado}/>}
    {resultado&&<Revelacao dados={revelacao}/>}
    </div>
    {animar&&resultado&&<div className="cce-cinematica cce-partida-inteira" aria-live="polite"><SimulacaoCopa reduzirMovimento={reduzir} plano={resultado.estrategia==='atacar'?'vertical':resultado.estrategia==='proteger'?'apoio':'entrelinhas'} resultado={{jogo:resultado}} usuario={clube}/><Revelacao dados={revelacao}/></div>}

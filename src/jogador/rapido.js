@@ -14,7 +14,7 @@ import {avaliarClubeNoMundo} from '../simulacao/forcaEquipe.js';
 import {forcasDoMundo,clubesDoMundo,registrarMundoVivo,resumirTabelas} from '../simulacao/mundoVivo.js';
 import {AJUSTE_FORTALEZA,corrigirEquilibrioClubes} from '../dados/equilibrioClubes.js';
 import {primeiraFaseContinental} from '../competicoes/fasesSelecoes.js';
-import {normalizarTitulosCopas,normalizarCampeaoLiga,corrigirCampeoesLiga,registrarAnoHistoria,registrarEstatisticasCompeticoes,registrarAtletasObservados,simularDefesas,novosMarcosIndividuais} from '../historia/historiaFutebol.js';
+import {corrigirEliminacoesPreLegadas,normalizarTitulosCopas,normalizarCampeaoLiga,corrigirCampeoesLiga,registrarAnoHistoria,registrarEstatisticasCompeticoes,registrarAtletasObservados,simularDefesas,novosMarcosIndividuais} from '../historia/historiaFutebol.js';
 import {ITENS_PESSOAIS} from './itensPessoais.js';
 import {iniciarCamisas,aposentarDonoCamisa,prepararCamisaSelecao,sincronizarCamisasSelecao} from './camisasCarreira.js';
 import {estatisticasDecisao} from './decisaoDeJogo.js';
@@ -4302,11 +4302,14 @@ export function carregarRapido() {
     s.c.ligas = s.c.ligas || {};
     sincronizarLigas(s.c);
     s.c=corrigirCampeoesLiga(s.c);
+    // A falha histórica conhecida não deve bloquear a abertura do save.
+    try { s.c=corrigirEliminacoesPreLegadas(s.c); }
+    catch (erro) { console.warn('Reparo de eliminação continental não aplicado; carreira preservada.',erro); }
     // Reparo de histórico é opcional: um save antigo nunca pode deixar de abrir
     // só porque a reconstrução de uma edição da Copa encontrou dados incompletos.
     try { s.c=completarHistoricoCopasMundo(s.c); }
     catch (erro) { console.warn('Não foi possível completar o histórico de Copas; carreira preservada.',erro); }
-    if(s.card)s.card=normalizarCampeaoLiga(s.card);
+    if(s.card)s.card=normalizarTitulosCopas(normalizarCampeaoLiga(s.card));
     return s;
   } catch { return null; }
 }

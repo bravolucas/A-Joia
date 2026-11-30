@@ -38,3 +38,16 @@ test('fechamento do mundo preserva competição já registrada, mesmo na API pad
  const antes=JSON.stringify(oficial);simularMundo(c,card);assert.equal(JSON.stringify(card.torneios[0]),antes);assert.ok(!card.torneiosMundo.some(t=>t.nome==='Libertadores'));
  const quant=card.torneiosMundo.length;simularMundo(c,card);assert.equal(card.torneiosMundo.length,quant);
 });
+
+import {corrigirEliminacoesPreLegadas} from '../src/historia/historiaFutebol.js';
+import {compactarJogos,jogosDaEdicao} from '../src/simulacao/mundoVivo.js';
+test('save já encerrado: remove campeão contraditório sem inventar vencedor nem apagar a pré',()=>{
+ const pre={casa:'Corinthians',fora:'Cerro Porteño',golsCasa:0,golsFora:2,vencedor:'Cerro Porteño',fase:'Pré-classificação continental'};
+ const a={ano:2026,clube:'Corinthians',torneios:[{nome:'Libertadores',tipo:'continental',campeao:null,faseUsuario:'Eliminado na pré-classificação',fases:[{fase:pre.fase,jogos:[pre]}]}],titulos:[{nome:'Libertadores',tipo:'continental'}]};
+ const e={ano:2026,nome:'Libertadores',tipo:'continental',campeao:'Corinthians',jogos:compactarJogos([{casa:'Corinthians',fora:'Palmeiras',golsCasa:3,golsFora:0,fase:'Final'}])};
+ const certo={ano:2027,nome:'Libertadores',tipo:'continental',campeao:'Corinthians'};
+ const c={temporadas:[a],titulos:{continental:2},lista:[{ano:2026,nome:'Libertadores',clube:'Corinthians',tipo:'continental'},{...certo,clube:'Corinthians'}],historiaFutebol:{titulos:[{ano:2026,nome:'Libertadores',clube:'Corinthians'}, {...certo,clube:'Corinthians'}]},universo:{edicoes:[e,certo]}};
+ const antes=JSON.stringify(c),r=corrigirEliminacoesPreLegadas(c);
+ assert.equal(JSON.stringify(c),antes);assert.equal(r.titulos.continental,1);assert.equal(r.lista.length,1);assert.equal(r.historiaFutebol.titulos.length,1);assert.equal(r.temporadas[0].titulos.length,0);
+ assert.equal(r.universo.edicoes[0].campeao,null);assert.equal(r.universo.edicoes[0].historicoIncompleto,true);assert.equal(jogosDaEdicao(r.universo.edicoes[0])[0].golsFora,2);assert.equal(r.universo.edicoes[1],certo);assert.equal(corrigirEliminacoesPreLegadas(r),r);
+});

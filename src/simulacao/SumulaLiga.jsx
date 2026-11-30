@@ -1,3 +1,4 @@
+import {coresDaPartida} from '../comum/coresPartida.js';
 import {melhorEmCampo} from './lancesMundo.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 function AtletaDoLance({id,atletas}){
@@ -6,8 +7,8 @@ function AtletaDoLance({id,atletas}){
 }
 export function GolsDaPartida({jogo,atletas}){
  if(!jogo.lancesAtletas)return null;
- return <div className="col-span-full grid grid-cols-2 gap-2 text-xs" aria-label="Autores dos gols">
-  {jogo.lancesAtletas.map((ficha,lado)=><div key={lado} className={lado?'text-right':''}>
+ return <div className="col-span-full grid grid-cols-2 gap-2 text-xs" style={coresDaPartida(jogo.casa,jogo.fora)} aria-label="Autores dos gols">
+  {jogo.lancesAtletas.map((ficha,lado)=><div key={lado} className={lado?'text-right':''} style={{borderTop:`3px ${lado?'double':'solid'} var(--${lado?'fora':'casa'}-legivel)`,paddingTop:5,minWidth:0}}><small style={{color:`var(--${lado?'fora':'casa'}-legivel)`}}>{lado?'VISITANTE':'MANDANTE'}</small>
    {ficha?.gols.map(([autor,assist,minuto],i)=><div key={i}>⚽ {minuto!=null&&`${minuto}' `}<AtletaDoLance id={autor} atletas={atletas}/>{assist&&<small> · passe: <AtletaDoLance id={assist} atletas={atletas}/></small>}</div>)}
    {!ficha&&(lado?jogo.golsFora:jogo.golsCasa)>0&&<small>Autores não registrados</small>}
   </div>)}

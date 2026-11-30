@@ -21,3 +21,16 @@
 .liga-corpo .cce-topo{border-bottom:0;padding-bottom:0}.liga-corpo .cce-opcoes button{background:linear-gradient(145deg,color-mix(in srgb,var(--cce-fundo) 40%,#101a25),#08111af0);border-top-color:#ffffff22}.liga-corpo .cce-opcoes button:hover{border-color:var(--cce-cor)}.liga-corpo .cce-placar{background:none;border:0;padding:0;gap:clamp(10px,4vw,24px)}.liga-corpo>.cce-foto{opacity:.34}.liga-corpo>.cce-ambiente{opacity:.2}.liga-corpo .cce-revelacao{border-color:color-mix(in srgb,var(--cce-cor) 28%,transparent)}
 
 .liga-corpo .liga-forca{display:inline-flex;align-items:baseline;gap:5px;border:1px solid color-mix(in srgb,var(--cce-cor) 35%,transparent);border-radius:7px;background:#080e19a8;padding:3px 8px;color:#bfcddd;font-size:10px}.liga-corpo .liga-forca strong{font-size:15px;color:var(--cce-cor);font-variant-numeric:tabular-nums}.liga-forcas-resultado{display:flex;justify-content:space-between;gap:12px;max-width:280px;margin:4px auto;color:#bfcddd;font-size:11px}@media(max-height:650px) and (max-width:600px){.liga-corpo .liga-forca{padding:2px 5px;font-size:9px}.liga-corpo .liga-forca strong{font-size:12px}.liga-corpo .cce-confronto>div{gap:3px}}
+
+.liga-time-placar[data-lado="casa"]{--time-cor:var(--casa-cor);--time-legivel:var(--casa-legivel)}
+.liga-time-placar[data-lado="fora"]{--time-cor:var(--fora-cor);--time-legivel:var(--fora-legivel)}
+.liga-corpo .cce-resultado .cce-placar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:8px}
+.liga-time-placar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px;border-radius:10px;border-top:3px solid var(--time-legivel);background:color-mix(in srgb,var(--time-cor) 24%,#101722)}
+.liga-time-placar[data-lado="fora"]{border-top-style:double}
+.liga-time-placar>strong{font-size:13px;line-height:1.2;color:var(--time-legivel);overflow-wrap:anywhere}
+.liga-corpo .liga-time-placar>small{font-size:9px;letter-spacing:.08em;color:#d0d7e0}
+.liga-corpo .cce-placar>strong{align-self:center}
+.liga-corpo .liga-forca[data-lado="casa"]{--time-legivel:var(--casa-legivel)}
+.liga-corpo .liga-forca[data-lado="fora"]{--time-legivel:var(--fora-legivel)}
+.liga-corpo .liga-forca strong{color:var(--time-legivel)}
+.liga-forcas-resultado>span:first-child{color:var(--casa-legivel)}.liga-forcas-resultado>span:last-child{color:var(--fora-legivel)}

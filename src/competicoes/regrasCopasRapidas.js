@@ -10,24 +10,28 @@ export const clubesParaCopas=ligas=>CLUBES.map(c=>({...c,liga:ligas?.[c.nome]||c
 const copaCanonica=nome=>({'Copa do Rei':'Copa del Rey','Copa da França':'Coupe de France','Copa da Turquia':'Türkiye Kupası'}[nome]||nome);
 const copasMundoCache=new Map();
 export function copaNacionalMundo(nome,pais,clubes,ano){
- const chave=`${ano}|${pais}`;if(copasMundoCache.has(chave))return copasMundoCache.get(chave);
- const pool=clubes.filter(c=>c.pais===pais),eu=pool[0];if(!eu||pool.length<2)return null;
- const camp=simularCampanhaCopa({nome,tipo:'copa',usuario:eu.nome,forcaUsuario:eu.forca,ano,clubes:pool,formato:'mata',seed:`mundo|${chave}|${nome}`});
- const resultado={nome,campeao:camp.campeao,vice:camp.vice};copasMundoCache.set(chave,resultado);return resultado;
+ const pool=clubes.filter(c=>c.pais===pais),eu=pool[0];
+ const chave=JSON.stringify([ano,pais,nome,pool.map(c=>[c.nome,c.forca,c.elenco])]);if(copasMundoCache.has(chave))return copasMundoCache.get(chave);if(!eu||pool.length<2)return null;
+ const camp=simularCampanhaCopa({nome,tipo:'copa',usuario:eu.nome,forcaUsuario:eu.forca,ano,clubes:pool,formato:'mata',seed:`mundo|${ano}|${pais}|${nome}`});
+ const resultado={nome,campeao:camp.campeao,vice:camp.vice};if(copasMundoCache.size>=256)copasMundoCache.clear();copasMundoCache.set(chave,resultado);return resultado;
 }
 function viceDe(t){if(t?.vice)return t.vice;const j=t?.fases?.at(-1)?.jogos?.find(j=>!j.bye&&j.vencedor&&[j.casa,j.fora].includes(t.campeao));return j?(j.casa===t.campeao?j.fora:j.casa):null;}
 /** Snapshot by club and year. Qualification survives a change of employee or manager. */
 export function calcularVagasRapidas({ano,classificacoesMundo={},torneios=[],ligasMundo={},seed='mundo',extrasPorLiga={}}){
  const clubes=clubesParaCopas(ligasMundo),resultado={};
+ const atuais=torneios.filter(t=>t&&(t.ano==null||t.ano===ano));
+ const chaveTorneio=t=>idContinental(t.nome)||copaCanonica(t.nome);
+ const edicoes=new Map();for(const t of atuais){const k=chaveTorneio(t),a=edicoes.get(k);if(!a||!t.finalPendente&&t.campeao)edicoes.set(k,t);}
+ torneios=[...edicoes.values()];
  for(const liga of [...new Set(clubes.map(c=>c.liga))].filter(l=>l===primeiraLiga(l))){
   const rng=geradorTecnico(`${seed}|${ano}|${liga}|tabela-anterior`),reais=classificacoesMundo[liga]?.classificacao;
   const tabela=reais?.length?reais:clubes.filter(c=>c.liga===liga).map(c=>({...c,nota:c.forca+(rng()+rng()-1)*8})).sort((a,b)=>b.nota-a.nota);
   const pais=PAIS_LIGA_COPAS[liga],nacional=torneios.find(t=>copaCanonica(t.nome)===COPAS_NACIONAIS[liga]||(liga==='mls'&&t.nome==='US Open Cup'))||(COPAS_NACIONAIS[liga]?copaNacionalMundo(COPAS_NACIONAIS[liga],pais,clubes,ano):null);
   const doPais=nome=>clubes.find(c=>c.nome===nome)?.pais===pais;
-  const continentais=torneios.filter(t=>['champions','libertadores','sulamericana'].includes(idContinental(t.nome))&&doPais(t.campeao)).map(t=>t.campeao);
-  const campeaoEuropa=torneios.find(t=>idContinental(t.nome)==='europa'&&doPais(t.campeao))?.campeao;
-  const campeaoConference=torneios.find(t=>idContinental(t.nome)==='conference'&&doPais(t.campeao))?.campeao;
-  Object.assign(resultado,vagasInternacionais({liga,tabela,ano,campeaoCopa:nacional?.campeao,viceCopa:viceDe(nacional),campeoesContinentais:continentais,campeaoEuropa,campeaoConference,vagasExtrasChampions:extrasPorLiga[liga]||0}));
+  const continentais=torneios.filter(t=>!t.finalPendente&&['champions','libertadores','sulamericana'].includes(idContinental(t.nome))&&doPais(t.campeao)).map(t=>t.campeao);
+  const campeaoEuropa=torneios.find(t=>!t.finalPendente&&idContinental(t.nome)==='europa'&&doPais(t.campeao))?.campeao;
+  const campeaoConference=torneios.find(t=>!t.finalPendente&&idContinental(t.nome)==='conference'&&doPais(t.campeao))?.campeao;
+  Object.assign(resultado,vagasInternacionais({liga,tabela,ano,campeaoCopa:nacional?.finalPendente?null:nacional?.campeao,viceCopa:nacional?.finalPendente?null:viceDe(nacional),campeoesContinentais:continentais,campeaoEuropa,campeaoConference,vagasExtrasChampions:extrasPorLiga[liga]||0}));
  }
  // As oito federações vizinhas têm classificação própria, sem liga doméstica jogável.
  for(const c of clubes.filter(c=>c.liga==='sulamericano'))delete resultado[c.nome];
@@ -48,7 +52,7 @@ export function vagaJogador(c,clube){
  if(c.vagasInternacionaisAno===c.ano)return null;
  const anteriores=(c.temporadas||[]).filter(t=>t.ano===c.ano-1&&t.clube===clube.nome),ultima=anteriores.at(-1);
  if(ultima){const torneios=[...(ultima.copaNac?[{nome:ultima.copaNac.nome,campeao:ultima.copaNac.fase==='Campeão'?ultima.clube:ultima.copaNac.campeao,vice:ultima.copaNac.fase==='Vice-campeão'?ultima.clube:ultima.copaNac.vice}]:[]),...(ultima.titulos||[]).filter(x=>x.tipo==='continental').map(x=>({nome:x.nome,campeao:ultima.clube}))];
-  return calcularVagasRapidas({ano:c.ano-1,classificacoesMundo:classificacoesHistoricas(ultima,c.ligas),torneios,ligasMundo:c.ligas})[clube.nome]||null;
+  return calcularVagasRapidas({ano:c.ano-1,classificacoesMundo:classificacoesHistoricas(ultima,c.ligas),torneios:[...torneios,...(ultima.torneiosMundo||[]),...(ultima.torneios||[])],ligasMundo:c.ligas})[clube.nome]||null;
  }
  return calcularVagasRapidas({ano:c.ano-1,ligasMundo:c.ligas})[clube.nome]||null;
 }

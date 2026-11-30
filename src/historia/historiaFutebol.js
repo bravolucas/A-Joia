@@ -16,7 +16,8 @@ import {jogosDaCampanha} from '../competicoes/jogosCampanha.js';
 import {simularClassificacoesMundoTecnico} from '../treinador/classificacoesMundoTecnico.js';
 import {anoRegistroTemporada,CLUBES,LIGAS,NACIONALIDADES,ESTADUAIS,PALMARES_HISTORICO,nomeDosTitulos,palmaresInicialDe} from '../dados/data.js';
 import {clubesParaCopas,copaNacionalMundo,COPAS_NACIONAIS,calcularVagasRapidas,nomeVaga} from '../competicoes/regrasCopasRapidas.js';
-import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
+import {ampliarParticipantesInternacionais,clubeInternacional} from '../competicoes/clubesInternacionais.js';
+import {terceirosLibertadores,inscritosLibertadores} from '../competicoes/repescagensPersistentes.js';
 import {simularCampanhaCopa} from '../treinador/copasEscolha.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 const clubeCanonico=nome=>({'Atlético Madrid':'Atlético de Madrid','Bayer Leverkusen':'Leverkusen'}[nome]||nome);
@@ -290,8 +291,16 @@ export function simularMundo(c,a,{preservarTorneios=false}={}){
   out.push({ano:a.ano,nome,tipo:'copa',clube:camp.campeao});
  }
  for(const comp of ['champions','europa','conference','libertadores','sulamericana','asia','concacaf']){
-  const pool=clubes.filter(x=>vagas[x.nome]?.competicao===comp&&(!preservarTorneios||x.nome!==a.clube));pool.splice(0,pool.length,...ampliarParticipantesInternacionais(pool,comp,a.ano,clubes));if(pool.length<2)continue;
-  const nome=nomeVaga(comp);if(preservar(nome))continue;const camp=simularCampanhaCopa({nome,tipo:'continental',usuario:pool[0].nome,forcaUsuario:pool[0].forca,clubes:pool,ano:a.ano,formato:['champions','europa','conference'].includes(comp)?'liga':'grupos',seed:`${c.codigo}|${a.ano}|historia|${nome}`});
+  const nome=nomeVaga(comp);if(preservar(nome))continue;
+  let pool=ampliarParticipantesInternacionais(clubes.filter(x=>vagas[x.nome]?.competicao===comp&&(!preservarTorneios||x.nome!==a.clube)),comp,a.ano,clubes);
+  let repescagem=[];
+  if(comp==='sulamericana'){
+   const lib=[...(a.torneios||[]),...(a.torneiosMundo||[])].find(t=>nomeCanonico(t.nome)==='Libertadores');
+   const inscritos=inscritosLibertadores(lib);pool=pool.filter(x=>!inscritos.has(x.nome));
+   repescagem=terceirosLibertadores(lib,a.ano).map(nome=>clubes.find(x=>x.nome===nome)||clubeInternacional(nome)||{nome,forca:lib?.forcas?.[nome]??60});
+  }
+  if(pool.length<2)continue;
+  const camp=simularCampanhaCopa({nome,tipo:'continental',usuario:pool[0].nome,forcaUsuario:pool[0].forca,clubes:pool,ano:a.ano,formato:['champions','europa','conference'].includes(comp)?'liga':'grupos',repescagem,repescagemReal:comp==='sulamericana',seed:`${c.codigo}|${a.ano}|historia|${nome}`});
   a.torneiosMundo.push(camp);
   out.push({ano:a.ano,nome,tipo:'continental',clube:camp.campeao});
  }

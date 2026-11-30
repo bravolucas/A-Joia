@@ -1,3 +1,4 @@
+import {torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
 import {participacaoNasSumulas} from '../simulacao/planejamentoLigasRapidas.js';
 import {podarCentral, registroCentral} from '../simulacao/transferenciasMundo.js';
@@ -14,7 +15,7 @@ import {avaliarClubeNoMundo} from '../simulacao/forcaEquipe.js';
 import {forcasDoMundo,clubesDoMundo,registrarMundoVivo,resumirTabelas} from '../simulacao/mundoVivo.js';
 import {AJUSTE_FORTALEZA,corrigirEquilibrioClubes} from '../dados/equilibrioClubes.js';
 import {primeiraFaseContinental} from '../competicoes/fasesSelecoes.js';
-import {normalizarCampeaoLiga,corrigirCampeoesLiga,registrarAnoHistoria,registrarEstatisticasCompeticoes,registrarAtletasObservados,simularDefesas,novosMarcosIndividuais} from '../historia/historiaFutebol.js';
+import {corrigirEliminacoesPreLegadas,normalizarTitulosCopas,normalizarCampeaoLiga,corrigirCampeoesLiga,registrarAnoHistoria,registrarEstatisticasCompeticoes,registrarAtletasObservados,simularDefesas,novosMarcosIndividuais} from '../historia/historiaFutebol.js';
 import {ITENS_PESSOAIS} from './itensPessoais.js';
 import {iniciarCamisas,aposentarDonoCamisa,prepararCamisaSelecao,sincronizarCamisasSelecao} from './camisasCarreira.js';
 import {estatisticasDecisao} from './decisaoDeJogo.js';
@@ -1997,7 +1998,7 @@ export function fecharTemporada(c0, card0) { const concluida=(c0.temporadas||[])
 function fecharTemporadaBase(c0, card0) {
   const antes = c0;
   const c = clone(c0);
-  const card = clone(card0);
+  const card = normalizarTitulosCopas(clone(card0));
   if(card.calendarioLigasExternas){
     Object.assign(card.classificacoesMundo,finalizarCalendarioLigasRapido(card.calendarioLigasExternas));
     delete card.calendarioLigasExternas;
@@ -2181,7 +2182,7 @@ function fecharTemporadaBase(c0, card0) {
 
   // vaga continental para o ano seguinte (só conta se você continuar no clube)
   const torneiosVagas=[...(card.copaNac?[{nome:card.copaNac.nome,campeao:card.copaNac.fase==='Campeão'?card.clube:card.copaNac.campeao,vice:card.copaNac.fase==='Vice-campeão'?card.clube:card.copaNac.vice}]:[]),...card.titulos.filter(t=>t.tipo==='continental').map(t=>({nome:t.nome,campeao:card.clube}))];
-  const torneiosRegistrados=[...new Map([...(card.torneiosMundo||[]),...(card.torneios||[]),...torneiosVagas].map(t=>[t.nome,t])).values()];
+  const torneiosRegistrados=torneiosDaEdicao({torneiosMundo:torneiosVagas,torneios:torneiosDaEdicao(card)});
   c.vagasInternacionaisClubes=calcularVagasRapidas({ano:card.ano,classificacoesMundo:{...(card.classificacoesMundo||{}),[card.ligaId]:{classificacao:(card.tabelaLiga||[]).map(nome=>({nome}))}},torneios:torneiosRegistrados,ligasMundo:antes.ligas});
   c.vagasInternacionaisAno=card.ano+1;
   card.vagaProximaTemporada=c.vagasInternacionaisClubes[card.clube]||null;
@@ -4302,11 +4303,14 @@ export function carregarRapido() {
     s.c.ligas = s.c.ligas || {};
     sincronizarLigas(s.c);
     s.c=corrigirCampeoesLiga(s.c);
+    // A falha histórica conhecida não deve bloquear a abertura do save.
+    try { s.c=corrigirEliminacoesPreLegadas(s.c); }
+    catch (erro) { console.warn('Reparo de eliminação continental não aplicado; carreira preservada.',erro); }
     // Reparo de histórico é opcional: um save antigo nunca pode deixar de abrir
     // só porque a reconstrução de uma edição da Copa encontrou dados incompletos.
     try { s.c=completarHistoricoCopasMundo(s.c); }
     catch (erro) { console.warn('Não foi possível completar o histórico de Copas; carreira preservada.',erro); }
-    if(s.card)s.card=normalizarCampeaoLiga(s.card);
+    if(s.card)s.card=normalizarTitulosCopas(normalizarCampeaoLiga(s.card));
     return s;
   } catch { return null; }
 }

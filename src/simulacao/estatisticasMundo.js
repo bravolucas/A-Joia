@@ -1,4 +1,4 @@
-import {jogosDaCampanha} from '../competicoes/jogosCampanha.js';
+import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {LIGAS} from '../dados/data.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {setorJogador} from './forcaEquipe.js';
@@ -26,7 +26,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
  const emprestados=new Set(Object.values(card.classificacoesMundo||{}).flatMap(t=>
   (t.decisoes||[]).filter(e=>e.tipo==='emprestimo').map(e=>String(e.atleta))));
  const competicoes=Object.entries(card.classificacoesMundo||{}).map(([liga,t])=>({nome:LIGAS[liga]?.nome||liga,jogos:t.jogos||[]}));
- for(const t of [...(card.torneiosMundo||[]),...(card.torneios||[])])competicoes.push({nome:t.nome,tipo:t.tipo,jogos:jogosDaCampanha(t)});
+ for(const t of torneiosDaEdicao(card))competicoes.push({nome:t.nome,tipo:t.tipo,jogos:jogosDaCampanha(t)});
  const cobertos=new Set(competicoes.flatMap(t=>t.jogos.flatMap(j=>[j.casa,j.fora])));
  const legados=new Set(clubesLegados);
  const usuario=participacoesUsuario(card);

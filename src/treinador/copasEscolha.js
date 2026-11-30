@@ -1,3 +1,6 @@
+import {paulistaoA1,potesPaulista,calendarioPaulista,ordenarPaulista,paresPaulista} from '../competicoes/paulista.js';
+import {desempatarGrupoCopa48} from '../competicoes/regulamentoCopa48.js';
+import {ordenarLigaUefa,herdarSementeUefa} from '../competicoes/regulamentoUefa.js';
 import {perfilAdversario,ajustePlanoAdversario} from '../competicoes/perfilAdversario.js';
 import {idaEVolta} from '../competicoes/formatoMataMata.js';
 import {golsEsperados,probabilidadesPlacar,sortearPlacar,sortearProrrogacao,temProrrogacao} from '../competicoes/motorPartida.js';
@@ -60,17 +63,20 @@ const nomes=lista=>lista.map(t=>t.nome);
 /** Restrição de país no sorteio: torneios de seleções e Mundial usam confederações (UEFA pode ter dois por grupo). */
 const restricaoSorteio=tipo=>({pais:t=>paisDoSorteio(t,tipo),limitePais:p=>['copaMundo','mundial'].includes(tipo)&&p==='UEFA'?2:1});
 const rankingDaCopa=(nome,ano,historico)=>({ranking:coeficientesClubes(historico,{competicao:nome,ano}),primeiros:[detentorDoTitulo(historico,nome,ano)].filter(Boolean)});
-export function criarCampanhaCopa({nome,tipo='continental',usuario,forcaUsuario,clubes,ano,formato='grupos',entrada='principal',seed,estado,interativoEstadual=false,historico=[],repescagem=[],agendaIA=false}){
+export function criarCampanhaCopa({nome,tipo='continental',usuario,forcaUsuario,clubes,ano,formato='grupos',entrada='principal',seed,estado,interativoEstadual=false,historico=[],repescagem=[],repescagemReal=false,agendaIA=false}){
  const rng=geradorTecnico(seed||`${ano}|${nome}|${usuario}`),eu={...(clubes.find(c=>c.nome===usuario)||{nome:usuario}),forca:forcaUsuario},outros=embaralhar(clubes.filter(c=>c.nome!==usuario),rng);
  const extras=repescagem.filter(x=>x.nome!==usuario&&!clubes.some(c=>c.nome===x.nome));
- const c={nome,tipo,ano,usuario,selecao:null,seed:seed||`${ano}|${nome}|${usuario}`,forcaUsuario,forcas:Object.fromEntries([eu,...outros,...extras].map(c=>[c.nome,nivel(c)])),pool:[eu,...outros],fases:[],grupos:[],jogosUsuario:[],campeao:null,vice:null,faseUsuario:'Em disputa',etapa:0,rodada:0,resultado:null,eliminados:[],estado:estado||null,sorteios:[]};
+ const c={nome,tipo,ano,regrasMataMataVersao:1,usuario,selecao:null,seed:seed||`${ano}|${nome}|${usuario}`,forcaUsuario,forcas:Object.fromEntries([eu,...outros,...extras].map(c=>[c.nome,nivel(c)])),pool:[eu,...outros],fases:[],grupos:[],jogosUsuario:[],campeao:null,vice:null,faseUsuario:'Em disputa',etapa:0,rodada:0,resultado:null,eliminados:[],estado:estado||null,sorteios:[]};
  if(agendaIA)c.agendaIA=true;
  if(extras.length)c.repescagem=nomes(extras);
+ if(repescagemReal)c.repescagemReal=true;
  const {ranking,primeiros:detentor}=rankingDaCopa(nome,ano,historico);
+ if(formato==='copa48'&&ano>=2026){c.regulamentoCopa48=1;c.rankingSelecoes=Object.fromEntries([eu,...outros].map(t=>[t.nome,t.rankingFifaPontos??nivel(t)]));}
  // Copa do Mundo: países-sede abrem o pote 1, ao lado dos melhores do ranking.
  const sedes=tipo==='copaMundo'?[eu,...outros].filter(t=>sedesDaCopa(ano).includes(t.nac)).map(t=>t.nome):[],primeiros=[...sedes,...detentor];
  if(formato==='liga'){
   // Fase de liga da UEFA: 36 clubes em potes pelo coeficiente; Champions e Europa com 4 potes (8 jogos), Conference com 6 potes (6 jogos).
+  if(ano>=2027&&/^(Champions League|Europa League|Conference League)$/i.test(nome)){c.regulamentoUefa=1;c.coeficientesUefa=ranking;}
   const conference=/Conference/i.test(nome),times=[eu,...selecionarParticipantes(outros,35,rng)],potes=montarPotes(times,conference?6:4,{ranking,primeiros});
   const {rodadas}=sortearFaseLiga(potes,{rng,pais:restricaoSorteio(tipo).pais,porPote:conference?1:2});
   c.formato='liga';c.times=times;c.participantes=times.length;c.calendario=rodadas;c.totalRodadas=rodadas.length;
@@ -80,11 +86,21 @@ export function criarCampanhaCopa({nome,tipo='continental',usuario,forcaUsuario,
  }else if(['grupos','selecao32','copa48','selecaoGrupos'].includes(formato)){
   // Grupos de quatro sorteados em potes pelo ranking, sem dois clubes do mesmo país no grupo (quando possível).
   const nGrupos=formato==='copa48'?12:formato==='selecaoGrupos'?Math.max(1,Math.min(6,Math.floor((outros.length+1)/4))):Math.max(1,Math.min(8,Math.floor((outros.length+1)/4))),times=[eu,...selecionarParticipantes(outros,Math.max(0,nGrupos*4-1),rng)];
-  const potes=montarPotes(times,Math.min(4,times.length),{ranking,primeiros}),{grupos}=sortearGrupos(potes,{rng,...restricaoSorteio(tipo)});
+  const potes=montarPotes(times,Math.min(4,times.length),{ranking:c.regulamentoCopa48?c.rankingSelecoes:ranking,primeiros:c.regulamentoCopa48?sedes:primeiros});
+  const fixos=c.regulamentoCopa48&&ano===2026?Object.fromEntries(times.filter(t=>['MEX','CAN','EUA'].includes(t.nac)).map(t=>[t.nome,({MEX:0,CAN:1,EUA:3})[t.nac]])):{};
+  const {grupos}=sortearGrupos(potes,{rng,...restricaoSorteio(tipo),fixos});
   c.gruposSorteados=grupos.map((g,i)=>({letra:LETRAS[i],times:nomes(g)}));
   const meu=c.gruposSorteados.find(g=>g.times.includes(usuario));
   c.letraGrupo=meu.letra;c.formato=formato;c.times=meu.times.map(n=>times.find(t=>t.nome===n));c.participantes=times.length;c.totalRodadas=['selecao32','copa48','selecaoGrupos'].includes(formato)?3:6;c.calendario=calendario(c.times,c.totalRodadas);c.manual=c.calendario.flatMap((js,i)=>js.some(j=>j.casa===usuario||j.fora===usuario)?[i]:[]);c.jogosLiga=[];c.fase='grupos';
   (c.sorteios??=[]).push({id:'grupos',titulo:'Sorteio da fase de grupos',tipo:'grupos',potes:potes.map(nomes),grupos:c.gruposSorteados});
+ }else if(formato==='estadual'&&estado==='SP'&&ano>=2026&&c.pool.length>=16){
+  c.formato='estadual';c.regulamento='paulista-a1';
+  const anterior=historico.filter(h=>h.nome===nome&&h.ano<ano).sort((a,b)=>b.ano-a.ano)[0]?.classificacao||[];
+  const potes=potesPaulista(c.pool,usuario,ano,rng,anterior);
+  c.times=potes.flat();c.pool=c.times;c.participantes=16;c.calendario=calendarioPaulista(potes,rng);c.totalRodadas=8;
+  c.potes=potes.map(nomes);c.manual=interativoEstadual?[0,7]:[];c.jogosLiga=[];c.fase='grupos';
+  const adversarios=c.calendario.flat().filter(j=>[j.casa,j.fora].includes(usuario)).map(j=>{const rival=j.casa===usuario?j.fora:j.casa;return {nome:rival,pote:potes.findIndex(p=>p.some(t=>t.nome===rival))+1,casa:j.casa===usuario};});
+  c.sorteios.push({id:'paulista',titulo:'Sorteio da primeira fase',tipo:'liga',potes:c.potes,adversarios});
  }else if(formato==='estadual'){
   c.formato='estadual';c.times=[eu,...outros.slice(0,7)];c.totalRodadas=c.times.length%2?c.times.length:c.times.length-1;c.calendario=calendario(c.times,c.totalRodadas);const rodadasComUsuario=c.calendario.map((js,i)=>js.some(j=>j.casa===usuario||j.fora===usuario)?i:null).filter(i=>i!==null);c.manual=interativoEstadual?[...new Set([rodadasComUsuario[0],rodadasComUsuario.at(-1)])]:[];c.jogosLiga=[];c.fase='grupos';
  }else{
@@ -93,12 +109,13 @@ export function criarCampanhaCopa({nome,tipo='continental',usuario,forcaUsuario,
  if(entrada==='pre'&&['grupos','liga'].includes(formato)){c.entradaPendente=true;c.faseAposPre=c.fase;c.fase='mata';c.tamanho=2;c.preContinental=true;}
  return preparar(c);
 }
+const tabelaCopa=(c,times,jogos)=>{const t=tabela(times,jogos,c.usuario);return c.regulamentoCopa48?desempatarGrupoCopa48(t,jogos,c.rankingSelecoes):t;};
 function avancarLiga(c,jogoUsuario,partidaIA){
  const rodada=c.calendario[c.rodada],rng=geradorTecnico(`${c.seed}|liga|${c.rodada}`),jogos=rodada.map(j=>{if(jogoUsuario&&[j.casa,j.fora].includes(c.usuario))return jogoUsuario;const a={nome:j.casa,forca:c.forcas[j.casa]},b={nome:j.fora,forca:c.forcas[j.fora]},simular=(x,y)=>partida(x,y,rng,null,false,null,campoNeutro(c)?0:1);return partidaIA?partidaIA(a,b,simular):simular(a,b);});
  if(c.agendaIA&&c.gruposSorteados){
   c.jogosOutrosGrupos??={};
   for(const {letra,times} of c.gruposSorteados){
-   if(times.includes(c.usuario))continue;
+   if(letra===c.letraGrupo||times.includes(c.usuario))continue;
    const rngGrupo=geradorTecnico(`${c.seed}|${letra}|${c.rodada}`);
    const rodadaGrupo=calendario(times.map(nome=>({nome})),c.totalRodadas)[c.rodada];
    (c.jogosOutrosGrupos[letra]??=[]).push(...rodadaGrupo.map(({casa,fora})=>{
@@ -108,21 +125,21 @@ function avancarLiga(c,jogoUsuario,partidaIA){
    }));
   }
  }
- c.jogosLiga.push(...(c.agendaIA?jogos.map(j=>({...j,rodada:c.rodada+1})):jogos));for(const j of jogos)if([j.casa,j.fora].includes(c.usuario))c.jogosUsuario.push({...j,fase:c.fase==='liga'?'Fase de liga':'Fase de grupos',rodada:c.rodada+1});c.rodada++;c.classificacao=tabela(c.times,c.jogosLiga,c.usuario);
+ c.jogosLiga.push(...(c.agendaIA?jogos.map(j=>({...j,rodada:c.rodada+1})):jogos));for(const j of jogos)if([j.casa,j.fora].includes(c.usuario))c.jogosUsuario.push({...j,fase:paulistaoA1(c)?'Primeira fase':c.fase==='liga'?'Fase de liga':'Fase de grupos',rodada:c.rodada+1});c.rodada++;c.classificacao=tabelaCopa(c,c.times,c.jogosLiga);if(paulistaoA1(c))c.classificacao=ordenarPaulista(c.classificacao,c.seed);if(c.regulamentoUefa&&c.fase==='liga')c.classificacao=ordenarLigaUefa(c.classificacao,c.jogosLiga,c.coeficientesUefa);
 }
 /** Classificação geral do mata-mata: define quem decide em casa (melhor campanha manda o jogo de volta). */
-const posicaoGeral=(c,nome)=>{const i=c.ranqueGeral?.indexOf(nome)??-1;return i<0?Infinity:i;};
+const posicaoGeral=(c,nome)=>{if(c.regulamentoUefa&&Number.isFinite(c.sementesHerdadas?.[nome]))return c.sementesHerdadas[nome];const i=c.ranqueGeral?.indexOf(nome)??-1;return i<0?Infinity:i;};
 const ordenarCampanha=lista=>[...lista].sort((a,b)=>b.pontos-a.pontos||b.saldoGols-a.saldoGols||b.golsPro-a.golsPro||a.nome.localeCompare(b.nome));
 function simularOutrosGrupos(c){
  const rng=geradorTecnico(`${c.seed}|outros-grupos`),m=campoNeutro(c)?0:1,umTurno=['selecao32','mundial32','copa48','selecaoGrupos'].includes(c.formato),grupos=[];
  // Saves anteriores ao sorteio: os demais grupos saem da lista de participantes, em blocos de quatro.
  const sorteados=c.gruposSorteados||(()=>{const resto=c.pool.filter(x=>!c.times.some(t=>t.nome===x.nome)),lista=[{letra:'A',times:nomes(c.times)}];for(let i=0;i<resto.length;i+=4)lista.push({letra:LETRAS[lista.length],times:nomes(resto.slice(i,i+4))});return lista;})();
  for(const g of sorteados){
-  if(g.times.includes(c.usuario)){grupos.push({grupo:`Grupo ${g.letra}`,meuGrupo:true,jogos:c.jogosLiga,classificacao:c.classificacao});continue;}
+  if(g.letra===c.letraGrupo||g.times.includes(c.usuario)){grupos.push({grupo:`Grupo ${g.letra}`,meuGrupo:g.times.includes(c.usuario),jogos:c.jogosLiga,classificacao:c.classificacao});continue;}
   const times=g.times.map(nome=>({nome,forca:c.forcas[nome]})),js=c.jogosOutrosGrupos?.[g.letra]||[];
-  if(js.length){grupos.push({grupo:`Grupo ${g.letra}`,jogos:js,classificacao:tabela(times,js,c.usuario)});continue;}
+  if(js.length){grupos.push({grupo:`Grupo ${g.letra}`,jogos:js,classificacao:tabelaCopa(c,times,js)});continue;}
   for(let a=0;a<times.length;a++)for(let b=a+1;b<times.length;b++){js.push(partida(times[a],times[b],rng,null,false,null,m));if(!umTurno)js.push(partida(times[b],times[a],rng,null,false,null,m));}
-  grupos.push({grupo:`Grupo ${g.letra}`,jogos:js,classificacao:tabela(times,js,c.usuario)});
+  grupos.push({grupo:`Grupo ${g.letra}`,jogos:js,classificacao:tabelaCopa(c,times,js)});
  }
  return grupos;
 }
@@ -131,7 +148,10 @@ function concluirLiga(c){
  if(c.formato==='estadual'){
   c.grupos=[{grupo:'Classificação estadual',jogos:c.jogosLiga,classificacao:c.classificacao}];
   c.ranqueGeral=c.classificacao.map(x=>x.nome);
-  c.candidatosMata=c.classificacao.slice(0,4).map(x=>x.nome);if(pos>4){c.faseUsuario='Eliminado na classificação estadual';concluirSemUsuario(c,c.candidatosMata);return;}c.tamanho=4;c.fase='mata';c.adversario=null;return;
+  const limite=paulistaoA1(c)?8:4;
+  c.candidatosMata=c.classificacao.slice(0,limite).map(x=>x.nome);
+  if(paulistaoA1(c)){c.rebaixados=c.classificacao.slice(-2).map(x=>x.nome);c.sobreviventes=[...c.candidatosMata];}
+  if(pos>limite){c.faseUsuario='Eliminado na classificação estadual';concluirSemUsuario(c,c.candidatosMata);return;}c.tamanho=limite;c.fase='mata';c.adversario=null;return;
  }
  if(c.formato==='liga'){
   c.grupos=[{grupo:'Tabela única',jogos:c.jogosLiga,classificacao:c.classificacao}];
@@ -139,7 +159,7 @@ function concluirLiga(c){
   const rng=geradorTecnico(`${c.seed}|sorteio-mata`),{playoff,sementes}=chaveUefa(c.classificacao,rng);
   (c.sorteios??=[]).push({id:'playoff',titulo:'Sorteio do playoff e das oitavas',tipo:'confrontos',confrontos:playoff,sementes});
   c.reservados=[];
-  if(pos>24){c.faseUsuario=`Eliminado na fase de liga · ${pos}º`;c.sementesOitavas=sementes;concluirSemUsuario(c,playoff.flat(),{playoff:true});return;}
+  if(pos>24){if(!c.eliminadoPre)c.faseUsuario=`Eliminado na fase de liga · ${pos}º`;c.sementesOitavas=sementes;concluirSemUsuario(c,playoff.flat(),{playoff:true});return;}
   c.candidatosMata=c.classificacao.slice(0,24).map(x=>x.nome);c.tamanho=pos<=8?16:32;c.playoff=pos>8;c.faseUsuario=pos<=8?'Classificação direta às oitavas':'Playoff · 9º ao 24º';
   if(pos<=8){
    // O playoff dos outros clubes acontece antes das oitavas do usuário.
@@ -158,7 +178,7 @@ function concluirLiga(c){
   let ordem,titulo='Sorteio das oitavas de final',terceirosOk=[];
   if(c.formato==='copa48'&&c.grupos.length===12){
    // 48 seleções: dois primeiros e os oito melhores terceiros, no chaveamento oficial.
-   terceirosOk=melhoresTerceiros(c.grupos);c.eliminados=c.eliminados.filter(n=>!terceirosOk.includes(n));
+   terceirosOk=melhoresTerceiros(c.grupos,8,c.rankingSelecoes);c.eliminados=c.eliminados.filter(n=>!terceirosOk.includes(n));
    c.ranqueGeral=[...c.ranqueGeral,...ordenarCampanha(terceiros.filter(x=>terceirosOk.includes(x.nome))).map(x=>x.nome)];
    ordem=chaveCopa48(c.grupos,terceirosOk);titulo='Chaveamento dos 16 avos de final';
   }else if(c.formato==='selecaoGrupos'){
@@ -168,18 +188,19 @@ function concluirLiga(c){
    const vivos=g===1?[c.grupos[0].classificacao[0],c.grupos[0].classificacao[1]].filter(Boolean):[...ordenarCampanha(lideres),...ordenarCampanha(segundos.slice(0,Math.min(segundos.length,alvo-g))),...ordenarCampanha(terceiros.filter(x=>terceirosOk.includes(x.nome)))];
    c.ranqueGeral=vivos.map(x=>x.nome);c.eliminados.push(...segundos.map(x=>x.nome).filter(n=>!c.ranqueGeral.includes(n)));ordem=chaveSelecoes(c.ranqueGeral,n=>grupoDe[n]);titulo='Chaveamento do mata-mata';c.tamanhoMata=alvo;
   }else if(fifa&&c.grupos.length===8)ordem=chaveGruposFifa(c.grupos).flat(),titulo='Chaveamento das oitavas de final';
-  else if(sula&&lideres.length===8&&segundos.length===8){
+  else if(sula&&lideres.length===8&&segundos.length===8&&(!c.repescagemReal||((c.repescagem||[]).filter(n=>!c.eliminados.includes(n)&&!grupoDe[n]).length===8))){
    // Sul-Americana: segundos colocados enfrentam os terceiros da Libertadores no playoff; os líderes esperam nas oitavas.
-   const vindos=(c.repescagem||[]).filter(n=>!c.eliminados.includes(n)&&!grupoDe[n]),terceirosLib=selecionarParticipantes(vindos.map(nome=>({nome,forca:c.forcas[nome]})),8,rng).map(x=>x.nome);
+   const vindos=(c.repescagem||[]).filter(n=>!c.eliminados.includes(n)&&!grupoDe[n]),terceirosLib=c.repescagemReal?[...vindos]:selecionarParticipantes(vindos.map(nome=>({nome,forca:c.forcas[nome]})),8,rng).map(x=>x.nome);
    const rivais=terceirosLib.length===8?terceirosLib:terceiros.map(x=>x.nome).slice(0,8);
    const pares=embaralharSorteio(segundos.map(x=>x.nome),rng).map((s,i)=>[rivais[i],s]);
+   if(c.repescagemReal)c.classificadosRepescagem=[...rivais];
    c.sementesOitavas=embaralharSorteio(lideres.map(x=>x.nome),rng);c.ranqueGeral=[...c.ranqueGeral,...rivais];
    ordem=pares.flat();titulo='Sorteio do playoff e das oitavas';c.playoffSula=true;
   }else ordem=sortearOitavasConmebol(lideres.map(x=>x.nome),segundos.map(x=>x.nome),{rng,grupoDe:n=>grupoDe[n]}).flat();
   (c.sorteios??=[]).push({id:'mata',titulo,tipo:'confrontos',confrontos:Array.from({length:Math.ceil(ordem.length/2)},(_,i)=>[ordem[2*i],ordem[2*i+1]??null]),...(c.sementesOitavas?{sementes:c.sementesOitavas}:{})});
   c.ordemChave=ordem;
   const segue=c.formato==='selecaoGrupos'?c.ranqueGeral.includes(c.usuario):pos<=2||terceirosOk.includes(c.usuario);
-  if(!segue){c.faseUsuario=`${pos}º na fase de grupos`;c.repescagemSulamericana=pos===3&&/Libertadores/i.test(c.nome);concluirSemUsuario(c,ordem,{playoff:!!c.playoffSula});return;}
+  if(!segue){if(!c.eliminadoPre)c.faseUsuario=`${pos}º na fase de grupos`;c.repescagemSulamericana=!c.eliminadoPre&&pos===3&&/Libertadores/i.test(c.nome);concluirSemUsuario(c,ordem,{playoff:!!c.playoffSula});return;}
   c.candidatosMata=ordem;c.sobreviventes=ordem;
   c.tamanho=c.tamanhoMata?c.tamanhoMata:c.formato==='copa48'?32:c.playoffSula&&pos===2?32:16;c.playoff=!!c.playoffSula&&c.tamanho===32;
   if(c.playoffSula&&pos===1){
@@ -193,9 +214,20 @@ function concluirLiga(c){
 }
 /** Copas nacionais sorteiam cada fase; nas demais, a chave sorteada vale até a final. */
 const chaveFixa=c=>c.tipo!=='copa';
+// Penal shoot-outs never turn a drawn match into a win in the cumulative table.
+function rankingPaulista(c){
+ const jogos=[...(c.jogosLiga||[]),...(c.fases||[]).flatMap(f=>f.jogos||[])].flatMap(j=>j.partidas||[j]).map(j=>({...j,vencedor:j.golsCasa>j.golsFora?j.casa:j.golsFora>j.golsCasa?j.fora:null}));
+ return ordenarPaulista(tabela(c.times,jogos,c.usuario),c.seed).map(x=>x.nome);
+}
+const melhorPaulista=(c,a,b)=>rankingPaulista(c).indexOf(a)<rankingPaulista(c).indexOf(b);
+function ordenarMandantes(c,a,b){
+ if(paulistaoA1(c)){const melhor=melhorPaulista(c,a,b),ida=idaVoltaNaFase(c);return (ida?melhor:!melhor)?[b,a]:[a,b];}
+ return c.ranqueGeral&&posicaoGeral(c,a)<posicaoGeral(c,b)?[b,a]:[a,b];
+}
 /** Ordem dos confrontos de uma fase (pares vizinhos): chave do regulamento ou sorteio da fase. */
 function ordemDaFase(c,lista,rng){
  const vivos=new Set(lista);
+ if(paulistaoA1(c))return paresPaulista(rankingPaulista(c).filter(n=>vivos.has(n)));
  if(c.ordemChave?.length){const ordem=c.ordemChave.filter(n=>vivos.has(n));if(ordem.length===vivos.size)return ordem;}
  if(c.tipo==='estadual'&&c.ranqueGeral&&lista.length===4){const o=[...lista].sort((a,b)=>posicaoGeral(c,a)-posicaoGeral(c,b));return [o[3],o[0],o[2],o[1]];}
  // Copa do Brasil antes das oitavas: pote dos mais fortes contra o dos demais; das oitavas em diante, sorteio livre.
@@ -207,7 +239,7 @@ function jogarFase(rng,c,ordem,{tamanho,fase}){
  const jogos=[],vencedores=[];
  for(let i=0;i<ordem.length;i+=2){
   let a=ordem[i],b=ordem[i+1];if(!b){vencedores.push(a);continue;}
-  if(c.ranqueGeral&&posicaoGeral(c,a)<posicaoGeral(c,b))[a,b]=[b,a];
+  [a,b]=ordenarMandantes({...c,tamanho},a,b);
   const j=jogoDaChave({...c,tamanho},{nome:a,forca:c.forcas[a]},{nome:b,forca:c.forcas[b]},rng);
   jogos.push({...j,fase});vencedores.push(j.vencedor);c.eliminados.push(j.vencedor===a?b:a);
  }
@@ -219,6 +251,17 @@ function entrarSementes(c,vivos){
  const r=vivos.flatMap((v,k)=>[v,c.sementesOitavas[k]]);c.sementesOitavas=null;return r;
 }
 /** O torneio continua com os classificados reais, fase a fase, até o campeão. */
+/** Third-place playoff uses the actual semifinal losers, never a new draw.
+ * The first implementation is automatic, even if the user is involved. */
+function disputarBronzeCopa48(c,jogos){
+ if(!c.regulamentoCopa48||jogos.length!==2||c.fases.some(f=>f.fase==='Disputa do terceiro lugar'))return;
+ const [a,b]=jogos.map(j=>j.vencedor===j.casa?j.fora:j.casa);
+ if(!a||!b||a===b)return;
+ const rng=geradorTecnico(c.seed+'|bronze'),fase='Disputa do terceiro lugar';
+ const j={...jogoEliminatorio({nome:a,forca:c.forcas[a]},{nome:b,forca:c.forcas[b]},rng,{nome:c.nome,tipo:c.tipo,neutro:true}),fase,numeroFifa:103};
+ c.fases.push({fase,jogos:[j]});c.terceiro=j.vencedor;c.quarto=j.vencedor===a?b:a;
+ if([a,b].includes(c.usuario)){c.jogosUsuario.push(j);c.faseUsuario=c.terceiro===c.usuario?'3º lugar':'4º lugar';}
+}
 function continuarChave(c,lista,rng,{playoff=false}={}){
  if(c.agendaIA){agendarFaseIA(c,lista,playoff);return;}
  let vivos=[...lista];
@@ -229,6 +272,8 @@ function continuarChave(c,lista,rng,{playoff=false}={}){
   const tamanho=playoff?32:2**Math.ceil(Math.log2(vivos.length)),fase=playoff?'Playoff de acesso às oitavas':nomeFase(c,tamanho);
   const ordem=ordemDaFase(c,vivos,rng),r=jogarFase(rng,c,ordem,{tamanho,fase});
   c.fases.push({fase,jogos:r.jogos});
+  herdarSementeUefa(c,r.jogos,fase);
+  if(tamanho===4)disputarBronzeCopa48(c,r.jogos);
   if(tamanho===2){const j=r.jogos[0];if(j)c.vice=j.vencedor===j.casa?j.fora:j.casa;}
   vivos=r.vencedores;c.ordemChave=chaveFixa(c)?vivos:null;playoff=false;
  }
@@ -248,9 +293,9 @@ export function decisaoCopa(c){
  const grupo=['liga','grupos'].includes(c.fase),j=grupo?c.calendario[c.rodada]?.find(j=>[j.casa,j.fora].includes(c.usuario)):null,adv=grupo?(j.casa===c.usuario?j.fora:j.casa):c.adversario?.nome;
  const perna=!grupo&&idaVoltaNaFase(c)?(c.pernaIda?'volta':'ida'):null;
  // Melhor campanha (ou, sem classificação geral, o mais forte) decide em casa.
- const decideEmCasa=c.ranqueGeral?posicaoGeral(c,c.usuario)<=posicaoGeral(c,adv):c.forcaUsuario>=c.forcas[adv];
- const casa=grupo?j.casa===c.usuario:perna==='ida'?!decideEmCasa:perna==='volta'?decideEmCasa:true;
- return {chave:`${c.seed}|${c.etapa}|${c.rodada}|${c.resultado?.penaltisPendentes?'penaltis':perna||'jogo'}`,fase:c.roteiroMundial?(c.roteiroMundial.length===1?'Final':c.roteiroMundial.length===3?'Derby das Américas':'Copa Challenger'):grupo?`${c.fase==='liga'?'Fase de liga':'Fase de grupos'} · jogo ${c.rodada+1}/${c.totalRodadas}`:c.preContinental?'Pré-classificação continental':c.playoff&&c.tamanho===32?'Playoff de acesso às oitavas':nomeFase(c,c.tamanho),adversario:adv,perfilAdversario:perfilAdversario(adv,c.ano),forcaUsuario:c.forcaUsuario,forcaAdv:c.forcas[adv],final:!grupo&&c.tamanho===2&&!c.preContinental,grupo,penaltis:!!c.resultado?.penaltisPendentes,casa,perna,idaAnterior:c.pernaIda||null,mando:campoNeutro(c,!grupo&&c.tamanho===2&&!c.preContinental&&!perna)||c.roteiroMundial?0:casa?1:-1};
+ const decideEmCasa=paulistaoA1(c)?melhorPaulista(c,c.usuario,adv):c.ranqueGeral?posicaoGeral(c,c.usuario)<=posicaoGeral(c,adv):c.forcaUsuario>=c.forcas[adv];
+ const casa=grupo?j.casa===c.usuario:perna==='ida'?!decideEmCasa:perna==='volta'?decideEmCasa:paulistaoA1(c)?decideEmCasa:true;
+ return {chave:`${c.seed}|${c.etapa}|${c.rodada}|${c.resultado?.penaltisPendentes?'penaltis':perna||'jogo'}`,fase:c.roteiroMundial?(c.roteiroMundial.length===1?'Final':c.roteiroMundial.length===3?'Derby das Américas':'Copa Challenger'):grupo?`${paulistaoA1(c)?'Primeira fase':c.fase==='liga'?'Fase de liga':'Fase de grupos'} · jogo ${c.rodada+1}/${c.totalRodadas}`:c.preContinental?'Pré-classificação continental':c.playoff&&c.tamanho===32?'Playoff de acesso às oitavas':nomeFase(c,c.tamanho),adversario:adv,perfilAdversario:perfilAdversario(adv,c.ano),forcaUsuario:c.forcaUsuario,forcaAdv:c.forcas[adv],final:!grupo&&c.tamanho===2&&!c.preContinental,grupo,penaltis:!!c.resultado?.penaltisPendentes,casa,perna,idaAnterior:c.pernaIda||null,mando:campoNeutro(c,!grupo&&c.tamanho===2&&!c.preContinental&&!perna)||c.roteiroMundial?0:casa?1:-1};
 }
 // All clubs play their side of the bracket. Later opponents are survivors, never fresh draws.
 export function jogoEliminatorio(a,b,rng,ctx={}){
@@ -260,12 +305,12 @@ export function jogoEliminatorio(a,b,rng,ctx={}){
  return j;
 }
 /** Esta fase do mata-mata é disputada em ida e volta? (regra por competição) */
-export const idaVoltaNaFase=c=>!!c&&!c.roteiroMundial&&idaEVolta({nome:c.nome,tipo:c.tipo,tamanho:c.tamanho,preliminar:!!c.preContinental});
+export const idaVoltaNaFase=c=>!!c&&!c.roteiroMundial&&idaEVolta({nome:c.nome,tipo:c.tipo,tamanho:c.tamanho,preliminar:!!c.preContinental,ano:c.regrasMataMataVersao?c.ano:undefined});
 /** Sede neutra: torneios de seleções, Mundial e finais em jogo único. */
-export const campoNeutro=(c,final=false)=>['mundial','copaMundo','continentalSelecao'].includes(c?.tipo)||/mundial|intercontinental/i.test(c?.nome||'')||(final&&!idaVoltaNaFase(c));
+export const campoNeutro=(c,final=false)=>['mundial','copaMundo','continentalSelecao'].includes(c?.tipo)||/mundial|intercontinental/i.test(c?.nome||'')||(c?.regrasMataMataVersao&&c.ano>=2026&&c.fase==='mata'&&c.tamanho<=8&&/champions asi|afc champions/i.test(c.nome))||(final&&!paulistaoA1(c)&&!idaVoltaNaFase(c));
 function jogoDaChave(c,a,b,rng){
  const final=c.tamanho===2&&!c.preContinental;
- if(!idaVoltaNaFase(c))return jogoEliminatorio(a,b,rng,{nome:c.nome,tipo:c.tipo,final,neutro:campoNeutro(c,final)});
+ if(!idaVoltaNaFase(c))return jogoEliminatorio(a,b,rng,{nome:c.nome,tipo:c.tipo,ano:c.regrasMataMataVersao?c.ano:undefined,final,neutro:campoNeutro(c,final)});
  const ida=partida(a,b,rng);
  return fecharDuelo(c,a,b,rng,ida);
 }
@@ -273,7 +318,7 @@ function fecharDuelo(c,a,b,rng,ida,partidaIA){
  const simularVolta=(x,y)=>{
   const volta=partida(x,y,rng);
   const empate=ida.golsCasa+volta.golsFora===ida.golsFora+volta.golsCasa;
-  return empate&&temProrrogacao({nome:c.nome,tipo:c.tipo,final:c.tamanho===2&&!c.preContinental,idaVolta:true})
+  return empate&&temProrrogacao({nome:c.nome,tipo:c.tipo,ano:c.regrasMataMataVersao?c.ano:undefined,final:c.tamanho===2&&!c.preContinental,idaVolta:true})
    ?prorrogar(volta,x,y,rng):volta;
  };
  const volta=partidaIA?partidaIA(b,a,simularVolta):simularVolta(b,a);
@@ -300,7 +345,7 @@ function disputarQuadroIA(c,pares,partidaIA,{ida=false}={}){
  const jogos=[],vencedores=[];
  for(let [a,b] of pares){
   if(!a||!b){if(a||b)vencedores.push(a||b);continue;}
-  if(c.ranqueGeral&&posicaoGeral(c,a)<posicaoGeral(c,b))[a,b]=[b,a];
+  [a,b]=ordenarMandantes(c,a,b);
   const casa={nome:a,forca:c.forcas[a]},fora={nome:b,forca:c.forcas[b]};
   let j;
   if(ida){
@@ -331,6 +376,8 @@ export function avancarCopaAutomatica(c,partidaIA){
  const {jogos,vencedores}=disputarQuadroIA(novo,pares,partidaIA);
  const fase=playoff?'Playoff de acesso às oitavas':nomeFase(novo,novo.tamanho);
  novo.fases.push({fase,jogos:jogos.map(j=>({...j,fase}))});
+ herdarSementeUefa(novo,jogos,fase);
+ if(novo.tamanho===4)disputarBronzeCopa48(novo,jogos);
  delete novo.idaIA;delete novo.pendenteIA;
  if(novo.tamanho===2&&jogos[0]){
   const {casa,fora,vencedor}=jogos[0];novo.vice=vencedor===casa?fora:casa;
@@ -356,7 +403,7 @@ function prepararChave(c){
   let outros=c.pool.filter(x=>x.nome!==c.usuario&&!c.eliminados.includes(x.nome)&&(!c.candidatosMata||c.candidatosMata.includes(x.nome))&&(!c.estado||x.estado===c.estado));
   // Strong national entrants join at the round of 16; early rounds retain the lower tiers.
   if(c.tipo==='copa'&&c.tamanho>16){c.reservados=outros.filter(x=>nivel(x)>=80).map(x=>x.nome);outros=outros.filter(x=>nivel(x)<80);}
-  if(c.preContinental)outros=outros.filter(x=>nivel(x)<82);
+  if(c.preContinental){const principais=new Set(c.gruposSorteados?.flatMap(g=>g.times)||c.times?.map(t=>t.nome)||[]);const reservas=outros.filter(x=>!principais.has(x.nome));const elegiveis=reservas.length?reservas:outros;outros=elegiveis.filter(x=>nivel(x)<82);if(!outros.length)outros=elegiveis;}
   outros=reduzirQuadro(outros,Math.max(1,c.tamanho-1),rng);
   c.sobreviventes=[c.usuario,...outros.map(x=>x.nome)];c.ordemChave=null;
  }
@@ -374,6 +421,34 @@ function prepararChave(c){
  const nome=meu?.find(n=>n&&n!==c.usuario);c.adversario=c.pool.find(x=>x.nome===nome)||(nome?{nome,forca:c.forcas[nome]}:null);
  if(!c.adversario){c.fase='fim';c.faseUsuario='Sem adversário elegível';}
 }
+/** Preserve the preliminary score and remove its loser from every subsequent fixture.
+ * The user identity never changes. An eliminated user's remaining rounds belong to IA. */
+function resolverEntradaContinental(c,jogo){
+ const vencedor=jogo.vencedor,perdedor=jogo.casa===vencedor?jogo.fora:jogo.casa;
+ const inscritos=new Set(c.gruposSorteados?.flatMap(g=>g.times)||c.times?.map(t=>t.nome)||[]);
+ const reserva=!inscritos.has(vencedor)?vencedor:c.pool.find(t=>!inscritos.has(t.nome)&&!c.eliminados.includes(t.nome)&&t.nome!==perdedor)?.nome;
+ const substituir=lista=>lista.flatMap(n=>n!==perdedor?[n]:reserva?[reserva]:[]);
+ if(inscritos.has(perdedor)){
+  if(c.gruposSorteados){
+   c.gruposSorteados=c.gruposSorteados.map(g=>({...g,times:substituir(g.times)}));
+   const g=c.gruposSorteados.find(g=>g.letra===c.letraGrupo);
+   c.times=g.times.map(nome=>c.pool.find(t=>t.nome===nome)||{nome,forca:c.forcas[nome]});
+   c.calendario=calendario(c.times,c.totalRodadas);
+  }else{
+   c.times=substituir(c.times.map(t=>t.nome)).map(nome=>c.pool.find(t=>t.nome===nome)||{nome,forca:c.forcas[nome]});
+   c.calendario=c.calendario.map(rod=>rod.flatMap(j=>{
+    if(![j.casa,j.fora].includes(perdedor))return [j];
+    return reserva?[{casa:j.casa===perdedor?reserva:j.casa,fora:j.fora===perdedor?reserva:j.fora}]:[];
+   }));
+  }
+  c.participantes=c.gruposSorteados?c.gruposSorteados.reduce((n,g)=>n+g.times.length,0):c.times.length;
+  // The original draw is retained as history; the playable draw reflects the confirmed qualifier.
+  c.sorteios=(c.sorteios||[]).map(s=>s.tipo==='grupos'?{...s,grupos:c.gruposSorteados,potes:s.potes.map(substituir)}:s.tipo==='liga'?{...s,potes:s.potes.map(substituir),adversarios:s.adversarios.flatMap(a=>a.nome!==perdedor?[a]:reserva?[{...a,nome:reserva}]:[])}:s);
+ }
+ c.preContinental=false;c.entradaPendente=false;c.fase=c.faseAposPre;c.adversario=null;c.sobreviventes=null;c.ordemChave=null;c.quadroMata=null;c.tamanho=null;
+ if(perdedor===c.usuario){c.eliminadoPre=true;c.faseUsuario='Eliminado na pré-classificação';c.manual=[];c.repescagemSulamericana=false;}
+ else c.manual=c.calendario.flatMap((rod,i)=>rod.some(j=>[j.casa,j.fora].includes(c.usuario))?[i]:[]);
+}
 function registrarMata(c,jogo,partidaIA){
  if(c.roteiroMundial){const final=c.roteiroMundial.length===1,fase=final?'Final':c.roteiroMundial.length===3?'Derby das Américas':'Copa Challenger';c.fases.push({fase,jogos:[{...jogo,fase}]});c.jogosUsuario.push({...jogo,fase});if(jogo.vencedor!==c.usuario||final){c.fase='fim';c.campeao=final?jogo.vencedor:c.roteiroMundial.at(-1);c.vice=final?(jogo.vencedor===c.usuario?c.adversario.nome:c.usuario):null;c.faseUsuario=final?(c.campeao===c.usuario?'Campeão':'Vice-campeão'):`Eliminado: ${fase}`;}else{c.roteiroMundial.shift();c.tamanho=2**c.roteiroMundial.length;c.adversario=null;}return;}
  const fase=c.preContinental?'Pré-classificação continental':c.playoff&&c.tamanho===32?'Playoff de acesso às oitavas':nomeFase(c,c.tamanho);
@@ -381,22 +456,24 @@ function registrarMata(c,jogo,partidaIA){
  for(const par of c.quadroMata||[]){
   if(par.includes(c.usuario)){jogos.push({...jogo,fase});vencedores.push(jogo.vencedor);continue;}
   let [a,b]=par;if(!a||!b){vencedores.push(a||b);continue;}
-  if(c.ranqueGeral&&posicaoGeral(c,a)<posicaoGeral(c,b))[a,b]=[b,a];
+  [a,b]=ordenarMandantes(c,a,b);
   const casa={nome:a,forca:c.forcas[a]},fora={nome:b,forca:c.forcas[b]},simular=(x,y)=>jogoDaChave(c,x,y,rng);
   const pronto=c.quadroIAPronto?.find(p=>p.casa===a&&p.fora===b);
   const j=pronto??(partidaIA&&!idaVoltaNaFase(c)?partidaIA(casa,fora,simular):simular(casa,fora));jogos.push({...j,fase});vencedores.push(j.vencedor);if(!pronto)c.eliminados.push(j.vencedor===a?b:a);
  }
  if(!jogos.some(j=>j===jogo||[j.casa,j.fora].includes(c.usuario))){jogos.unshift({...jogo,fase});vencedores.unshift(jogo.vencedor);}
  delete c.idaIA;delete c.quadroIAPronto;
- c.fases.push({fase,jogos});c.jogosUsuario.push({...jogo,fase});
+ c.fases.push({fase,jogos});herdarSementeUefa(c,jogos,fase);c.jogosUsuario.push({...jogo,fase});
  c.eliminados.push(jogo.vencedor===jogo.casa?jogo.fora:jogo.casa);
  const proximos=c.playoff?entrarSementes(c,vencedores):vencedores;
  c.sobreviventes=proximos;c.ordemChave=chaveFixa(c)?proximos:null;
- if(c.preContinental){c.ordemChave=null;if(jogo.vencedor===c.usuario){c.preContinental=false;c.fase=c.faseAposPre;c.adversario=null;c.sobreviventes=null;}else{c.fase='fim';c.faseUsuario='Eliminado na pré-classificação';}return;}
+ if(c.preContinental){resolverEntradaContinental(c,jogo);return;}
  if(c.tamanho===2){c.campeao=jogo.vencedor;c.vice=jogo.vencedor===jogo.casa?jogo.fora:jogo.casa;c.faseUsuario=c.campeao===c.usuario?'Campeão':'Vice-campeão';c.fase='fim';return;}
+ if(c.tamanho===4&&jogo.vencedor===c.usuario)disputarBronzeCopa48(c,jogos);
  c.tamanho/=2;c.adversario=null;c.playoff=false;
  if(jogo.vencedor!==c.usuario){
   c.faseUsuario=`Eliminado: ${fase.toLowerCase()}`;
+  if(fase==='Semifinal')disputarBronzeCopa48(c,jogos);
   // A chave real continua, inclusive com clubes fortes que entram depois das primeiras fases nacionais.
   continuarChave(c,proximos,rng);
  }
@@ -430,7 +507,7 @@ export function escolherCopa(c,chave,opcao,partidaIA){
  }
  if(d.perna==='volta'){
   const ida=novo.pernaIda,golsDe=(p,time)=>p.casa===time?p.golsCasa:p.golsFora;
-  if(golsDe(ida,novo.usuario)+golsDe(j,novo.usuario)===golsDe(ida,d.adversario)+golsDe(j,d.adversario)&&temProrrogacao({nome:novo.nome,tipo:novo.tipo,final:d.final,idaVolta:true}))j=decidir(prorrogar(j,eu,rival,rng,d.mando));
+  if(golsDe(ida,novo.usuario)+golsDe(j,novo.usuario)===golsDe(ida,d.adversario)+golsDe(j,d.adversario)&&temProrrogacao({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:true}))j=decidir(prorrogar(j,eu,rival,rng,d.mando));
   if(novo.agendaIA&&novo.idaIA){
    const pares=novo.quadroMata.filter(par=>!par.includes(novo.usuario));
    novo.quadroIAPronto=disputarQuadroIA(novo,pares,partidaIA).jogos;
@@ -443,7 +520,7 @@ export function escolherCopa(c,chave,opcao,partidaIA){
   if(novo.resultado.penaltisPendentes)return novo;
   delete novo.pernaIda;registrarMata(novo,agregado);novo.etapa++;return novo;
  }
- if(!d.grupo&&!j.vencedor&&temProrrogacao({nome:novo.nome,tipo:novo.tipo,final:d.final,idaVolta:false}))j=decidir(prorrogar(j,eu,rival,rng,d.mando));
+ if(!d.grupo&&!j.vencedor&&temProrrogacao({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:false}))j=decidir(prorrogar(j,eu,rival,rng,d.mando));
  novo.resultado={jogo:j,escolha:opcao,revelacao,penaltisPendentes:!d.grupo&&!j.vencedor,venceu:j.vencedor===novo.usuario,empate:!j.vencedor,fase:d.fase,final:d.final};
  if(novo.resultado.penaltisPendentes)return novo;
  if(d.grupo)avancarLiga(novo,j,partidaIA);else registrarMata(novo,j,partidaIA);novo.etapa++;return novo;
@@ -467,7 +544,7 @@ export function registrarPlacarCopa(c,chave,jogo) {
  return novo;
 }
 export function continuarCopa(c){if(c?.fase==='fim'&&!c.resultado)return {...c};if(!c?.resultado||c.resultado.penaltisPendentes)return c;return preparar({...structuredClone(c),resultado:null});}
-export function simularCampanhaCopa(opcoes){let c=criarCampanhaCopa(opcoes);for(let i=0;c.fase!=='fim'&&i<80;i++){const d=decisaoCopa(c);c=d?escolherCopa(c,d.chave,d.penaltis?'canto':'controlar'):continuarCopa(c);}return c;}
+export function simularCampanhaCopa(opcoes){let c=criarCampanhaCopa(opcoes);for(let i=0;(c.fase!=='fim'||c.resultado)&&i<240;i++){if(rodadaAutomaticaCopa(c)){c=avancarCopaAutomatica(c);continue;}const d=decisaoCopa(c);c=d?escolherCopa(c,d.chave,d.penaltis?'canto':'controlar'):continuarCopa(c);}return c;}
 
 /** Keep full public results; discard draw and animation state from historical seasons. */
-export function resumoCampanhaCopa(c){return {nome:c.nome,tipo:c.tipo,ano:c.ano,...(c.selecao?{selecao:c.selecao}:{}),participantes:c.participantes||c.pool?.length||0,campeao:c.campeao,vice:c.vice,faseUsuario:c.faseUsuario,formato:c.formato,grupos:c.grupos||[],classificacao:c.classificacao||[],fases:c.fases||[],jogosUsuario:c.jogosUsuario||[],...(c.repescagemSulamericana?{repescagemSulamericana:true}:{})};}
+export function resumoCampanhaCopa(c){return {nome:c.nome,tipo:c.tipo,ano:c.ano,...(c.selecao?{selecao:c.selecao}:{}),participantes:c.participantes||c.pool?.length||0,...(paulistaoA1(c)?{regulamento:c.regulamento,rebaixados:c.rebaixados||[]}:{}),campeao:c.campeao,vice:c.vice,...(c.terceiro?{terceiro:c.terceiro,quarto:c.quarto}:{}),faseUsuario:c.faseUsuario,formato:c.formato,grupos:c.grupos||[],classificacao:c.classificacao||[],fases:c.fases||[],jogosUsuario:c.jogosUsuario||[],...(c.repescagemSulamericana?{repescagemSulamericana:true}:{}),...(c.repescagemReal?{repescagemReal:true,classificadosRepescagem:c.classificadosRepescagem||[],repescagemIncompleta:!c.classificadosRepescagem?.length}:{})};}

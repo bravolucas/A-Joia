@@ -11,11 +11,13 @@ import {totalConferenceHistoricas} from '../dados/conferenceHistorica.js';
 import {totalCopaBrasilHistoricas} from '../dados/copaBrasilHistorica.js';
 import {HISTORICO_COPA_INTERCONTINENTAL,HISTORICO_MUNDIAL_CLUBES_FIFA,HISTORICO_COPA_INTERCONTINENTAL_FIFA} from '../dados/mundiaisHistoricos.js';
 import {simularEstaduaisMundo} from '../simulacao/estaduaisMundo.js';
-import {clubesDoMundo} from '../simulacao/mundoVivo.js';
+import {clubesDoMundo,compactarJogos,jogosDaEdicao} from '../simulacao/mundoVivo.js';
+import {jogosDaCampanha} from '../competicoes/jogosCampanha.js';
 import {simularClassificacoesMundoTecnico} from '../treinador/classificacoesMundoTecnico.js';
 import {anoRegistroTemporada,CLUBES,LIGAS,NACIONALIDADES,ESTADUAIS,PALMARES_HISTORICO,nomeDosTitulos,palmaresInicialDe} from '../dados/data.js';
 import {clubesParaCopas,copaNacionalMundo,COPAS_NACIONAIS,calcularVagasRapidas,nomeVaga} from '../competicoes/regrasCopasRapidas.js';
-import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
+import {ampliarParticipantesInternacionais,clubeInternacional} from '../competicoes/clubesInternacionais.js';
+import {terceirosLibertadores,inscritosLibertadores} from '../competicoes/repescagensPersistentes.js';
 import {simularCampanhaCopa} from '../treinador/copasEscolha.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 const clubeCanonico=nome=>({'Atlético Madrid':'Atlético de Madrid','Bayer Leverkusen':'Leverkusen'}[nome]||nome);
@@ -172,16 +174,23 @@ function eventosTemporada(c,a,treinador=false){
  a={...a,ano:anoRegistroTemporada(c,a)??undefined};
  const out=[],clube=a.clube||c.clube?.nome||c.clubeNome,nomes=nomeDosTitulos(a.ligaId||a.liga||CLUBES.find(x=>x.nome===clube)?.liga);
  if(a.tipoEquipe==='selecao')return out;
- for(const t of a.torneios||[])if(t.campeao&&!t.finalPendente)out.push({ano:a.ano,nome:t.nome,tipo:t.tipo,clube:t.campeao,voce:t.campeao===clube});
- for(const t of a.titulos||[])if(typeof t==='object'&&!['bolaOuro','botaOuro','copaMundo','continentalSelecao','premio'].includes(t.tipo))out.push({ano:a.ano,nome:t.nome,tipo:t.tipo,clube,voce:true});
- for(const valor of [...(a.titulosConquistados||[]),...(a.titulosLista||[])]){const limpo=nomeCanonico(valor),nome=limpo==='Copa Nacional'?nomes.copa:limpo;if(!/Copa do Mundo|Eurocopa|Copa América|Bola de Ouro|Bota de Ouro/i.test(nome))out.push({ano:a.ano,nome,clube,voce:true});}
+ for(const t of a.torneios||[])if(t.campeao&&!t.finalPendente&&!tituloCopaInvalido(a,t.nome,t.campeao))out.push({ano:a.ano,nome:t.nome,tipo:t.tipo,clube:t.campeao,voce:t.campeao===clube});
+ for(const t of a.titulos||[])if(typeof t==='object'&&!tituloCopaInvalido(a,t.nome,clube)&&!['bolaOuro','botaOuro','copaMundo','continentalSelecao','premio'].includes(t.tipo))out.push({ano:a.ano,nome:t.nome,tipo:t.tipo,clube,voce:true});
+ for(const valor of [...(a.titulosConquistados||[]),...(a.titulosLista||[])]){const limpo=nomeCanonico(valor),nome=limpo==='Copa Nacional'?nomes.copa:limpo;if(!tituloCopaInvalido(a,nome,clube)&&!/Copa do Mundo|Eurocopa|Copa América|Bola de Ouro|Bota de Ouro/i.test(nome))out.push({ano:a.ano,nome,clube,voce:true});}
  const vencedor=vencedorLigaRegistrado(a,treinador);if(vencedor)out.push({ano:a.ano,nome:a.ligaNome||LIGAS[a.ligaId||a.liga]?.nome||nomes.liga,clube:vencedor,tipo:'liga',voce:clubeCanonico(clube)===vencedor});
- for(const [campo,tipo]of [['copaNacional','copa'],['continental','continental'],['mundial','mundial'],['estadual','estadual']])if(a[campo]?.titulo)out.push({ano:a.ano,nome:a[campo].nome||nomes[tipo]||(tipo==='estadual'?ESTADUAIS[CLUBES.find(cl=>cl.nome===clube)?.estado]:null),clube,tipo,voce:true});
+ for(const [campo,tipo]of [['copaNacional','copa'],['continental','continental'],['mundial','mundial'],['estadual','estadual']])if(a[campo]?.titulo&&!tituloCopaInvalido(a,a[campo].nome||nomes[tipo],clube))out.push({ano:a.ano,nome:a[campo].nome||nomes[tipo]||(tipo==='estadual'?ESTADUAIS[CLUBES.find(cl=>cl.nome===clube)?.estado]:null),clube,tipo,voce:true});
  for(const [liga,t]of Object.entries(a.classificacoesMundo||{})){const campeao=t.edicaoSerieC?.campeao||t.classificacao?.[0]?.nome;if(campeao)out.push({ano:a.ano,nome:LIGAS[liga]?.nome||liga,tipo:'liga',clube:campeao,voce:campeao===clube});}
  return out;
 }
 /** Um título legado da liga não pode contrariar a posição efetiva do clube na edição. */
+function tituloCopaInvalido(a,nome,clube){
+ const t=(a.torneios||[]).find(t=>nomeCanonico(t.nome)===nomeCanonico(nome));
+ if(!t)return false;
+ const eliminado=clubeCanonico(clube)===clubeCanonico(typeof a.clube==='string'?a.clube:a.clube?.nome)&&/eliminad|\d+º na fase de grupos/i.test(t.faseUsuario||'');
+ return eliminado||!!t.campeao&&clubeCanonico(t.campeao)!==clubeCanonico(clube);
+}
 function tituloLigaLegadoInvalido(c,e,temporadas=c.temporadas||[]){
+ if([...(temporadas||[]),...(c.tecnico?.temporadas||[])].some(a=>a?.ano===e?.ano&&a&&tituloCopaInvalido(a,e.nome,e.clube)))return true;
  if(!e?.clube||!e?.nome||!Number.isFinite(e.ano))return false;
  return [...(temporadas||[]),...(c.tecnico?.temporadas||[])].some(a=>{
   if(!a||a.ano!==e.ano)return false;
@@ -212,10 +221,73 @@ export function corrigirCampeoesLiga(c){
  if(!legado&&(!corrigidos||corrigidos.length===titulos.length))return c;
  return {...normalizado,...(corrigidos?{historiaFutebol:{...c.historiaFutebol,titulos:corrigidos}}:{})};
 }
+/** Remove only contradicted personal club titles before awards, reputation and access are calculated. */
+export function normalizarTitulosCopas(a){
+ if(!a?.torneios?.length)return a;
+ const clube=typeof a.clube==='string'?a.clube:a.clube?.nome;
+ const titulos=(a.titulos||[]).filter(t=>typeof t!=='object'||!tituloCopaInvalido(a,t.nome,clube));
+ return titulos.length===(a.titulos||[]).length?a:{...a,titulos};
+}
+/** Repair only contradictions proven by a saved preliminary defeat. Never
+ * invent a past champion or re-play an already closed season on loading. */
+export function corrigirEliminacoesPreLegadas(c){
+ if(!Array.isArray(c?.temporadas))return c;
+ const provas=new Map(),retirados=new Map();
+ const temporadas=c.temporadas.map(a=>{
+  const clube=typeof a?.clube==='string'?a.clube:a?.clube?.nome;
+  if(!clube)return a;
+  let nova=a;
+  for(const t of a.torneios||[]){
+   if(!/eliminado na pré-classificação/i.test(t.faseUsuario||''))continue;
+   const pre=(t.fases||[]).filter(f=>/pré-classificação continental/i.test(f.fase||'')).flatMap(f=>f.jogos||[]);
+   if(!pre.some(j=>[j.casa,j.fora].includes(clube)&&j.vencedor&&j.vencedor!==clube))continue;
+   const id=idEdicao(a.ano,t.nome),completo=!!t.campeao&&t.campeao!==clube&&(t.fases||[]).some(f=>f.fase==='Final'&&f.jogos?.some(j=>j.vencedor===t.campeao));
+   provas.set(id,{a,t,clube,completo});
+   const titulos=(nova.titulos||[]).filter(x=>typeof x!=='object'||idEdicao(a.ano,x.nome)!==id);
+   for(const x of nova.titulos||[])if(typeof x==='object'&&idEdicao(a.ano,x.nome)===id)retirados.set(id,x.tipo);
+   if(titulos.length!==(nova.titulos||[]).length)nova={...nova,titulos};
+  }
+  return nova;
+ });
+ if(!provas.size)return c;
+ const invalido=e=>{const p=provas.get(idEdicao(e.ano,e.nome));return p&&(!p.completo||clubeCanonico(e.clube)!==clubeCanonico(p.t.campeao));};
+ const lista=(c.lista||[]).filter(e=>!invalido(e));
+ const titulos={...c.titulos};
+ for(const e of c.lista||[])if(invalido(e)&&!retirados.has(idEdicao(e.ano,e.nome)))retirados.set(idEdicao(e.ano,e.nome),e.tipo);
+ for(const tipo of retirados.values())if(Number.isFinite(titulos[tipo]))titulos[tipo]=Math.max(0,titulos[tipo]-1);
+ const antigos=c.universo?.edicoes||[];
+ let mudouArquivo=false;
+ const edicoes=antigos.map(e=>{
+  const p=provas.get(idEdicao(e.ano,e.nome));if(!p)return e;
+  const oficiais=jogosDaCampanha(p.t),jogos=jogosDaEdicao(e,{incluirSumulas:false});
+  const chaveJogo=j=>JSON.stringify([j.casa,j.fora,j.golsCasa,j.golsFora]);
+  const chaves=new Set(oficiais.map(chaveJogo));
+  const voltou=jogos.some(j=>[j.casa,j.fora].includes(p.clube)&&!chaves.has(chaveJogo(j)));
+  if(!voltou&&e.campeao!==p.clube&&(!p.completo||e.campeao===p.t.campeao))return e;
+  mudouArquivo=true;
+  return {...e,campeao:p.completo?p.t.campeao:null,vice:p.completo?p.t.vice:null,classificacao:p.t.classificacao||[],grupos:(p.t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),jogos:compactarJogos(oficiais,{arquivarSumulas:true}),...(p.completo?{}:{historicoIncompleto:true,motivoHistoricoIncompleto:'Resultados posteriores à eliminação não são confiáveis'})};
+ });
+ const historicos=(c.historiaFutebol?.titulos||[]).filter(e=>!invalido(e));
+ for(const [id,p] of provas)if(p.completo&&!historicos.some(e=>idEdicao(e.ano,e.nome)===id))historicos.push({ano:p.a.ano,nome:nomeCanonico(p.t.nome),tipo:p.t.tipo,clube:p.t.campeao});
+ const mudou=temporadas.some((a,i)=>a!==c.temporadas[i])||lista.length!==(c.lista||[]).length||historicos.length!==(c.historiaFutebol?.titulos||[]).length||mudouArquivo||historicos.some((e,i)=>e!==c.historiaFutebol?.titulos?.[i]);
+ if(!mudou)return c;
+ return {...c,temporadas,lista,titulos,...(c.historiaFutebol?{historiaFutebol:{...c.historiaFutebol,titulos:historicos}}:{}),...(mudouArquivo?{universo:{...c.universo,edicoes}}:{})};
+}
 export function simularMundo(c,a,{preservarTorneios=false}={}){
  const clubes=clubesDoMundo(c,clubesParaCopas(c.tecnico?.ligasMundo||c.ligas)),vagas=(c.vagasInternacionaisAno===a.ano?c.vagasInternacionaisClubes:null)||(Array.isArray(c.tecnico?.temporadas)?c.tecnico.temporadas.find(t=>t.ano===a.ano-1)?.vagasInternacionaisProxima:null)||calcularVagasRapidas({ano:a.ano-1,ligasMundo:c.tecnico?.ligasMundo||c.ligas,seed:'mundo'}),out=[];
+ a.torneiosMundo??=[];
  const conhecidos=new Map((a.torneios||[]).map(t=>[nomeCanonico(t.nome),t]));
- const preservar=(nome)=>preservarTorneios&&((a.competicoesPreservadas||[]).some(n=>nomeCanonico(n)===nomeCanonico(nome))||conhecidos.has(nomeCanonico(nome))||[a.copaNacional,a.continental,a.mundial].some(t=>t?.nome&&nomeCanonico(t.nome)===nomeCanonico(nome)));
+ // Legacy quick-player seasons have a completed domestic cup summary but no full campaign.
+ // Preserve its winner/runner-up and never simulate that edition again.
+ const copa=a.copaNac;
+ if(copa?.nome&&copa.campeao&&!copa.finalPendente&&!conhecidos.has(nomeCanonico(copa.nome))){
+  const t={nome:copa.nome,tipo:'copa',ano:a.ano,campeao:copa.campeao,vice:copa.vice||null,faseUsuario:copa.fase,jogosUsuario:copa.jogos||[],historicoIncompleto:true};
+  a.torneios=[...(a.torneios||[]),t];conhecidos.set(nomeCanonico(t.nome),t);
+  a.torneiosMundo=a.torneiosMundo.filter(x=>nomeCanonico(x.nome)!==nomeCanonico(t.nome));
+ }
+ // A saved external edition is also authoritative on subsequent calls.
+ for(const t of a.torneiosMundo)if(!conhecidos.has(nomeCanonico(t.nome))&&t.campeao&&!t.finalPendente)out.push({ano:a.ano,nome:t.nome,tipo:t.tipo,clube:t.campeao});
+ const preservar=(nome)=>conhecidos.has(nomeCanonico(nome))||(a.torneiosMundo||[]).some(t=>nomeCanonico(t.nome)===nomeCanonico(nome))||preservarTorneios&&((a.competicoesPreservadas||[]).some(n=>nomeCanonico(n)===nomeCanonico(nome))||[a.copaNacional,a.continental,a.mundial].some(t=>t?.nome&&nomeCanonico(t.nome)===nomeCanonico(nome)));
  for(const [liga,nome]of Object.entries(COPAS_NACIONAIS)){
   const pool=clubes.filter(x=>x.pais===clubes.find(c=>c.liga===liga)?.pais);if(pool.length<2)continue;
   const rng=geradorTecnico(`mundo|${a.ano}|${liga}|tabela-anterior`),tabela=a.classificacoesMundo?.[liga]?.classificacao||(a.ligaId===liga&&a.tabelaLiga?.length?a.tabelaLiga.map(nome=>({nome})):null);
@@ -227,8 +299,16 @@ export function simularMundo(c,a,{preservarTorneios=false}={}){
   out.push({ano:a.ano,nome,tipo:'copa',clube:camp.campeao});
  }
  for(const comp of ['champions','europa','conference','libertadores','sulamericana','asia','concacaf']){
-  const pool=clubes.filter(x=>vagas[x.nome]?.competicao===comp&&(!preservarTorneios||x.nome!==a.clube));pool.splice(0,pool.length,...ampliarParticipantesInternacionais(pool,comp,a.ano,clubes));if(pool.length<2)continue;
-  const nome=nomeVaga(comp);if(preservar(nome))continue;const camp=simularCampanhaCopa({nome,tipo:'continental',usuario:pool[0].nome,forcaUsuario:pool[0].forca,clubes:pool,ano:a.ano,formato:['champions','europa','conference'].includes(comp)?'liga':'grupos',seed:`${c.codigo}|${a.ano}|historia|${nome}`});
+  const nome=nomeVaga(comp);if(preservar(nome))continue;
+  let pool=ampliarParticipantesInternacionais(clubes.filter(x=>vagas[x.nome]?.competicao===comp&&(!preservarTorneios||x.nome!==a.clube)),comp,a.ano,clubes);
+  let repescagem=[];
+  if(comp==='sulamericana'){
+   const lib=[...(a.torneios||[]),...(a.torneiosMundo||[])].find(t=>nomeCanonico(t.nome)==='Libertadores');
+   const inscritos=inscritosLibertadores(lib);pool=pool.filter(x=>!inscritos.has(x.nome));
+   repescagem=terceirosLibertadores(lib,a.ano).map(nome=>clubes.find(x=>x.nome===nome)||clubeInternacional(nome)||{nome,forca:lib?.forcas?.[nome]??60});
+  }
+  if(pool.length<2)continue;
+  const camp=simularCampanhaCopa({nome,tipo:'continental',usuario:pool[0].nome,forcaUsuario:pool[0].forca,clubes:pool,ano:a.ano,formato:['champions','europa','conference'].includes(comp)?'liga':'grupos',repescagem,repescagemReal:comp==='sulamericana',seed:`${c.codigo}|${a.ano}|historia|${nome}`});
   a.torneiosMundo.push(camp);
   out.push({ano:a.ano,nome,tipo:'continental',clube:camp.campeao});
  }
@@ -242,11 +322,12 @@ export function registrarAnoHistoria(c,a,{modo='rapido'}={}){
  const anteriores=[...mapa.values()];
  if(modo==='rapido'){
   if(!a.classificacoesMundo)a.classificacoesMundo=simularClassificacoesMundoTecnico({clubes:clubesDoMundo(c).filter(x=>x.liga==='serieC'||!LIGAS[x.liga]?.naoJogavel),ligasMundo:c.tecnico?.ligasMundo||c.ligas,ano:a.ano,rng:geradorTecnico(`${c.codigo}|${a.ano}|ligas-arquivo`)});
-  a.torneiosMundo=[];
+  a.torneiosMundo=(a.torneiosMundo||[]).filter(t=>!(a.torneios||[]).some(x=>nomeCanonico(x.nome)===nomeCanonico(t.nome)));
   for(const e of simularMundo(c,a))inserir(mapa,e);
  }
  else for(const t of c.campeoesDaTemporada||[])inserir(mapa,{ano:a.ano,nome:t.nome||nomeDosTitulos(t.liga||CLUBES.find(x=>x.nome===t.clube)?.liga)[t.tipo],...t});
- for(const e of anteriores)inserir(mapa,e);
+ for(const e of anteriores)if(e.ano!==a.ano||!tituloCopaInvalido(a,e.nome,e.clube))inserir(mapa,e);
+ for(const [id,e] of mapa)if(e.ano===a.ano&&tituloCopaInvalido(a,e.nome,e.clube))mapa.delete(id);
  for(const e of eventosTemporada(c,a))inserir(mapa,e);
  const novos=[...mapa.values()].filter(e=>e.ano===a.ano&&e.voce&&acervoInicial(e.clube).tacas.some(t=>chave(t.nome)===chave(e.nome)&&t.historicoConhecido&&t.inicial===0)&&!anteriores.some(t=>t.clube===e.clube&&chave(t.nome)===chave(e.nome)&&t.ano<e.ano));
  a.feitosHistoricos=novos.map(e=>({id:`primeiro|${e.clube}|${chave(e.nome)}`,titulo:`A primeira ${e.nome} do ${e.clube}`,texto:`Você participou do primeiro título desta competição no acervo do clube.`,ano:a.ano,clube:e.clube,nome:e.nome}));

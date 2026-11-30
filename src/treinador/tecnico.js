@@ -1,3 +1,4 @@
+import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {prepararGestaoTecnico} from './mercadoTecnico.js';
 import {manchetesDoTecnico} from '../jogador/manchetesJogador.js';
@@ -1177,6 +1178,12 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     ? { ...x, jogos: jogosDisputados, pontos, vitorias, empates, derrotas, golsPro, golsContra, saldoGols: golsPro - golsContra }
     : x), partidasLiga, ligaAtual);
   const posicao = classificacao.find(x => x.meuClube)?.posicao || classificacao.length;
+  // The regular table is fixed. Promotion is not computed until both playoff legs exist.
+  if(modoCalendario&&ligaAtual==='serieB'&&posicao>=3&&posicao<=6&&!pausa?.playoffsSerieB&&classificacao.every(x=>x.jogos===38)){
+    const forcas=Object.fromEntries(classificacao.map(x=>[x.nome,x.nome===t.clube?forcaClubeTecnico(t):t.forcasMundo?.[x.nome]??CLUBES_CONVITES_TECNICO.find(y=>y.nome===x.nome)?.elenco??55]));
+    const playoff=pausa?.playoffSerieBPendente||iniciarPlayoffInterativoSerieB(classificacao,t.clube,forcas,`${c.codigo||c.nome}|${t.ano}|treinador`);
+    if(playoff)return {...c,tecnico:{...t,fase:'calendario',copasEmJogo:copasCalendario,temporadaPausada:{tipo:'calendario',ano:t.ano,clube:t.clube,indice:calendario.length,calendario,datas:datasCalendario,confrontos,partidasLiga,classificacao,vitorias,empates,derrotas,golsPro,golsContra,mundo:mundoCalendario,playoffSerieBPendente:playoff,...(classico?{classico}:{})}}};
+  }
   let campeao = posicao === 1;
   const objetivo = objetivoTecnico({ ...t, liga: ligaAtual });
   const vinculoAtual = vinculoAtivoTecnico(t,t.clube);
@@ -1189,6 +1196,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
   if (ligaAtual === 'serieC' && classificacoesMundo.serieC?.edicaoSerieC) {
     campeao = classificacoesMundo.serieC.edicaoSerieC.campeao === t.clube;
   }
+  if(pausa?.playoffsSerieB&&classificacoesMundo.serieB)classificacoesMundo.serieB={...classificacoesMundo.serieB,playoffs:pausa.playoffsSerieB};
   const progressaoMundo = atualizarLigasMundoDaTemporada({ ...t, liga: ligaAtual }, ligaAtual, classificacoesMundo, rng);
   // O acesso do técnico é definido pelos confrontos efetivos, não pela posição 3º/4º.
   const movimentoReal = progressaoMundo.movimentos.find(m => m.clube === t.clube && m.de === ligaAtual);
@@ -1537,6 +1545,8 @@ export function proximoCompromissoTecnico(t){
   if(agenda.pausa)copa={tipo:'marco',data:agenda.dataAtual,marco:agenda.pausa,chave:chaveCopaTecnico(t)};
   else{const campanha=agenda.campeonatos[agenda.indice];if(campanha)copa={tipo:'copa',data:agenda.dataAtual,campanha,decisao:decisaoCopa(campanha),chave:chaveCopaTecnico(t)};}
  }
+ const playoff=proximoPlayoffSerieB(p?.playoffSerieBPendente);
+ if(!liga&&playoff&&(!copa||playoff.data<=copa.data))return {...playoff,adversario:{nome:playoff.adversario,casa:playoff.casa,forca:p.playoffSerieBPendente.forcas[playoff.adversario]}};
  if(liga&&t.simulacaoLiga==='principais'){liga.motivoImportancia=importanciaLiga({...liga,clube:t.clube,tabela:tabelaCalendarioTecnico(t),forca:forcaClubeTecnico(t),forcaAdv:liga.adversario?.forca,ligaId:t.liga});liga.automatica=!liga.motivoImportancia;}
  if(liga&&(!copa||liga.data<=copa.data))return liga;
  return copa;
@@ -1566,6 +1576,17 @@ function registrarRecenteTecnico(c,jogo){
 /** Um passo do calendário. Devolve {c, jogou, data, tipo} ou null. */
 function passoCalendarioTecnico(c,estrategia,rng){
  const t=c.tecnico,prox=proximoCompromissoTecnico(t);if(!prox)return null;
+ if(prox.tipo==='playoff'){
+  const p=t.temporadaPausada,pendente=p.playoffSerieBPendente;
+  const passo=avancarPlayoffSerieB(pendente,prox.chave,ESTRATEGIAS_LIGA.has(estrategia)?estrategia:'manter');
+  if(!passo)return null;
+  const j=passo.jogo,pro=prox.casa?j.golsCasa:j.golsFora,contra=prox.casa?j.golsFora:j.golsCasa;
+  const confronto=passo.resultadoFinal?.confrontos[pendente.chave];
+  let novo={...c,tecnico:{...t,temporadaPausada:{...p,playoffSerieBPendente:passo.estado,...(passo.resultadoFinal?{playoffsSerieB:passo.resultadoFinal}:{})}}};
+  if(passo.resultadoFinal)novo=simularTemporadaTecnico(novo,rng,{calendario:true,pararNaRodada:p.indice});
+  novo=registrarRecenteTecnico(novo,{...j,ano:t.ano,data:prox.data,rodada:prox.rodada,competicao:'Playoffs da Série B',resultado:pro>contra?'V':pro<contra?'D':'E',forcaCasa:pendente.forcas[j.casa]??55,forcaFora:pendente.forcas[j.fora]??55,motivoImportancia:prox.motivoImportancia,playoff:{fase:prox.fase,melhorCampanha:prox.melhorCampanha,ida:prox.ida,confronto:confronto||null}});
+  return {c:novo,jogou:true,data:prox.data,tipo:'playoff'};
+ }
  if(prox.tipo==='liga'){
   const p=t.temporadaPausada,escolha=!prox.adversario.folga&&ESTRATEGIAS_LIGA.has(estrategia)&&estrategia!=='manter'?estrategia:undefined;
   let novo=simularTemporadaTecnico({...c,tecnico:{...t,temporadaPausada:{...p,escolha}}},rng,{calendario:true,pararNaRodada:p.indice+1});
@@ -1612,9 +1633,9 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
   atual=passo.c;ultimaData=passo.data;if(modo==='principais')atual=avancarMundoTecnico(atual,ultimaData);if(passo.jogou)jogou=true;
  }
  if(ultimaData!=null)atual=avancarMundoTecnico(atual,ultimaData);
- if(antes?.tipo==='liga'&&!antes.adversario?.folga&&jogou){
-  const resultado=atual.tecnico.calendarioRecentes?.find(j=>j.competicao==='liga'&&j.ano===t.ano&&j.rodada===antes.rodada);
-  if(resultado)atual={...atual,tecnico:{...atual.tecnico,resultadoLigaPendente:{resultado:{...resultado,...(antes.motivoImportancia?{motivoImportancia:antes.motivoImportancia}:{})},dados:{ano:t.ano,clube:t.clube,ligaId:t.liga,nomeLiga:competicaoTemporadaTecnico({clube:t.clube,liga:t.liga}),tabela:tabelaCalendarioTecnico(atual.tecnico),totalJogos:atual.tecnico.temporadaPausada?.calendario?.filter(x=>!x.folga).length},estrategia:acao.estrategia}}};
+ if(['liga','playoff'].includes(antes?.tipo)&&!antes.adversario?.folga&&jogou){
+  const resultado=atual.tecnico.calendarioRecentes?.find(j=>j.competicao===(antes.tipo==='playoff'?'Playoffs da Série B':'liga')&&j.ano===t.ano&&j.rodada===antes.rodada);
+  if(resultado)atual={...atual,tecnico:{...atual.tecnico,resultadoLigaPendente:{resultado:{...resultado,...(antes.motivoImportancia?{motivoImportancia:antes.motivoImportancia}:{})},dados:{ano:t.ano,clube:t.clube,ligaId:t.liga,nomeLiga:competicaoTemporadaTecnico({clube:t.clube,liga:t.liga}),tabela:atual.tecnico.temporadaPausada?tabelaCalendarioTecnico(atual.tecnico):(atual.tecnico.temporadas.at(-1)?.classificacao||[]),totalJogos:t.temporadaPausada?.calendario?.filter(x=>!x.folga).length??38},estrategia:acao.estrategia}}};
  }
  return atual;
 }

@@ -17,7 +17,7 @@ test('controle do sorteio fica antes dos grupos e está fixado durante a rolagem
 });
 test('liga jogo a jogo não tem atraso; principais jogos e copas têm animação',()=>{
  const liga=ler('treinador/PartidaLiga.jsx');
- assert.match(liga,/const cinematica=dados.simulacaoLiga==='principais'&&!!resultado/);
+ assert.match(liga,/const cinematica=\(dados.simulacaoLiga==='principais'\|\|!!playoff\)&&!!resultado/);
  assert.match(liga,/useState\(\(\)=>cinematica&&!reduzir\)/);
  assert.match(ler('treinador/CopaEscolha.jsx'),/<SimulacaoCopa/);
  assert.match(ler('treinador/CopaEscolha.jsx'),/TEMPO_PRE_RESULTADO_COPA/);

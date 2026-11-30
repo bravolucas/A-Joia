@@ -1,3 +1,4 @@
+import CenaViceFinal from '../treinador/CenaViceFinal.jsx';
 import SeletorAparencia from '../comum/SeletorAparencia.jsx';
 import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
 import {avaliarClubeNoMundo} from '../simulacao/forcaEquipe.js';
@@ -1383,7 +1384,7 @@ function concluirPartidaContinentalClube(c, ctx, resultado, golsMinha, assistMin
   if (faseIdx >= fases.length) {
     card.continental = { nome: nomeCompeticao, resultado: passou ? "CAMPEÃO" : "Vice", titulo: passou, adversario, placar: placarFinal };
     setCarreira(c);
-    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarFinal} contra o ${adversario}. ${passou ? "Você é CAMPEÃO CONTINENTAL!" : "Perdeu a decisão."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao });
+    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarFinal} contra o ${adversario}. ${passou ? "Você é CAMPEÃO CONTINENTAL!" : "Perdeu a decisão."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao, viceFinal: !passou, penaltisVice: !passou && totalMeu === totalAdv });
     return;
   }
   if (!passou) {
@@ -1417,7 +1418,7 @@ function concluirCopaPersistente(c,ctx,resultado,golsMinha,assistMinha){
   }else{
     const titulo=r.resumo.campeao===c.clube.nome;
     card[campo]={nome:nomeCompeticao,resultado:r.resumo.faseUsuario,titulo,adversario:ctx.adversario,placar:`${resultado.golsMeu}-${resultado.golsAdv}`};
-    setCompeticaoResultado({titulo:`${nomeCompeticao} encerrada`,texto:`${r.resumo.faseUsuario}. Campeão: ${r.resumo.campeao}. Os resultados da edição ficam no arquivo do mundo.`,icone:titulo?'🏆':'🏟️',epico:true,venceu:titulo,nomeCompeticao});
+    setCompeticaoResultado({titulo:`${nomeCompeticao} encerrada`,texto:`${r.resumo.faseUsuario}. Campeão: ${r.resumo.campeao}. Os resultados da edição ficam no arquivo do mundo.`,icone:titulo?'🏆':'🏟️',epico:true,venceu:titulo,nomeCompeticao,viceFinal:!titulo&&r.resumo.vice===c.clube.nome&&!!r.resumo.campeao,penaltisVice:!!r.resumo.jogosUsuario?.at(-1)?.penaltis,tipoViceFinal:tipo});
   }
   setCarreira(c);
 }
@@ -1452,7 +1453,7 @@ function concluirPartidaMataMata(c, ctx, resultado, golsMinha, assistMinha) {
   if (ehFinal) {
     card[campo] = { nome: nomeCompeticao, resultado: passou ? "CAMPEÃO" : "Vice", titulo: passou, adversario, placar: placarFinal };
     setCarreira(c);
-    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarFinal} contra o ${adversario}. ${passou ? "Você decidiu o título nos momentos finais!" : "Perdeu a final por pouco."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao });
+    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarFinal} contra o ${adversario}. ${passou ? "Você decidiu o título nos momentos finais!" : "Perdeu a final por pouco."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao, viceFinal: !passou, penaltisVice: !passou && totalMeu === totalAdv });
     return;
   }
   if (!passou) {
@@ -1528,7 +1529,7 @@ function concluirPartidaCopaDoMundo(c, ctx, resultado, golsMinha, assistMinha) {
     card.copaResultado = passou ? { resultado: "CAMPEÃO DO MUNDO", titulo: true, adversario, placar: placarTxt } : { resultado: "Vice-campeão do Mundo", titulo: false, adversario, placar: placarTxt };
     logHist(c, `Copa do Mundo — Final x ${adversario}: ${passou ? "vitória" : "derrota"} por ${placarTxt}${passou ? " — CAMPEÃO DO MUNDO!" : ""}.`);
     setCarreira(c);
-    setCompeticaoResultado({ titulo: passou ? "🏆 FINAL DA COPA DO MUNDO — CAMPEÃO!" : "Final da Copa do Mundo — Vice", texto: `${passou ? "Vitória" : "Derrota"} por ${placarTxt} contra ${adversario}. ${passou ? `Glória eterna! ${nac.label} é CAMPEÃ DO MUNDO com você em campo!` : "Perdeu a final. Vice-campeão do mundo."}`, icone: passou ? "🏆" : "🥈", epico: true, venceu: passou, nomeCompeticao: "Copa do Mundo" });
+    setCompeticaoResultado({ titulo: passou ? "🏆 FINAL DA COPA DO MUNDO — CAMPEÃO!" : "Final da Copa do Mundo — Vice", texto: `${passou ? "Vitória" : "Derrota"} por ${placarTxt} contra ${adversario}. ${passou ? `Glória eterna! ${nac.label} é CAMPEÃ DO MUNDO com você em campo!` : "Perdeu a final. Vice-campeão do mundo."}`, icone: passou ? "🏆" : "🥈", epico: true, venceu: passou, nomeCompeticao: "Copa do Mundo", viceFinal: !passou, viceFinal: !passou });
     return;
   }
 
@@ -1671,7 +1672,7 @@ function concluirPartidaContinentalSelecao(c, ctx, resultado, golsMinha, assistM
     card.continentalSelecaoResultado = { nome: nomeCompeticao, resultado: passou ? "CAMPEÃO" : "Vice", titulo: passou, adversario, placar: placarTxt };
     logHist(c, `${nomeCompeticao} — Final x ${adversario}: ${passou ? "vitória" : "derrota"} por ${placarTxt}${passou ? " — CAMPEÃO!" : ""}.`);
     setCarreira(c);
-    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarTxt} contra ${adversario}. ${passou ? `${nac.label} é campeã com você em campo!` : "Perdeu a final."}`, icone: passou ? "🏆" : "🥈", epico: true, venceu: passou, nomeCompeticao });
+    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarTxt} contra ${adversario}. ${passou ? `${nac.label} é campeã com você em campo!` : "Perdeu a final."}`, icone: passou ? "🏆" : "🥈", epico: true, venceu: passou, nomeCompeticao, viceFinal: !passou });
     return;
   }
   const passou = resultado.resultado === "V" || (resultado.resultado === "E" && Math.random() < 0.5);
@@ -1905,7 +1906,7 @@ function resolverTemporada(c, extraStats) {
       }
       const nomeEstagio = info.estagio === "final" ? "Final" : info.estagio === "quartas" ? "Quartas de Final" : "Semifinal";
       logHist(c, `${info.nome} — ${nomeEstagio} x ${info.adversario}: ${decisaoOk ? "vitória" : "derrota"} por ${placar}.`);
-      setCompeticaoResultado({ titulo: `${info.nome} — ${nomeEstagio}`, texto: `${decisaoOk ? "Vitória" : "Derrota"} por ${placar} contra o ${info.adversario}. ${decisaoOk ? "Grande decisão sua na hora certa!" : "Não foi dessa vez."}`, icone: decisaoOk ? "🏆" : "😔", epico: info.estagio === "final", venceu: decisaoOk, nomeCompeticao: info.nome });
+      setCompeticaoResultado({ titulo: `${info.nome} — ${nomeEstagio}`, texto: `${decisaoOk ? "Vitória" : "Derrota"} por ${placar} contra o ${info.adversario}. ${decisaoOk ? "Grande decisão sua na hora certa!" : "Não foi dessa vez."}`, icone: decisaoOk ? "🏆" : "😔", epico: info.estagio === "final", venceu: decisaoOk, viceFinal: info.estagio === 'final' && !decisaoOk, nomeCompeticao: info.nome });
     } else if (item.tipo === "ligaTitulo") {
       if (card.posLiga === 2 && decisaoOk) { card.posLiga = 1; card.campeaoLiga = true; }
       else if (card.posLiga === 1 && !decisaoOk) { card.posLiga = 2; card.campeaoLiga = false; }
@@ -2023,7 +2024,7 @@ function resolverTemporada(c, extraStats) {
     if (faseIdx >= fases.length) {
       card[campo] = { nome: nomeCompeticao, resultado: passou ? "CAMPEÃO" : "Vice", titulo: passou, adversario, placar };
       logHist(c, `${nomeCompeticao} — Final x ${adversario}: ${passou ? "vitória" : "derrota"} por ${placar}${passou ? " — CAMPEÃO!" : ""}.`);
-      setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placar} contra o ${adversario}. ${passou ? "Você decidiu o título nos momentos finais!" : "Perdeu a final por pouco."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao });
+      setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placar} contra o ${adversario}. ${passou ? "Você decidiu o título nos momentos finais!" : "Perdeu a final por pouco."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao, viceFinal: !passou });
       setCompeticaoCtx({ c, card });
       return;
     }
@@ -5799,14 +5800,14 @@ function resolverTemporada(c, extraStats) {
                   <PopupOverlay>
                     {competicaoResultado.epico ? (
                       <Card padded={false} className={`overflow-hidden text-center ${competicaoResultado.venceu ? "border-amber-400/60" : "border-zinc-600/60"}`}>
-                        <div className="relative h-24" style={{
+                        {competicaoResultado.viceFinal ? <CenaViceFinal campanha={{nome:competicaoResultado.nomeCompeticao,tipo:competicaoResultado.tipoViceFinal,resultado:{jogo:{penaltis:competicaoResultado.penaltisVice}}}}/> : <div className="relative h-24" style={{
                           background: competicaoResultado.venceu
                             ? `radial-gradient(circle at 20% 30%, rgba(255,210,110,0.4) 0%, transparent 8%), radial-gradient(circle at 55% 55%, rgba(255,255,255,0.3) 0%, transparent 6%), radial-gradient(circle at 80% 30%, rgba(255,210,110,0.35) 0%, transparent 7%), linear-gradient(180deg, #3a2a08 0%, #1a1306 100%)`
                             : `linear-gradient(180deg, #232527 0%, #131415 100%)`,
                         }}>
                           <div className="absolute inset-0 flex items-center justify-center text-4xl">{competicaoResultado.icone}</div>
                           {competicaoResultado.venceu && <div className="absolute inset-0 shimmer-bg pointer-events-none" />}
-                        </div>
+                        </div>}
                         <div className="p-5">
                           <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-sport mb-1">📰 Edição especial · {competicaoResultado.nomeCompeticao}</div>
                           <div className={`display font-bold text-lg leading-tight mb-2 ${competicaoResultado.venceu ? "text-amber-400" : "text-zinc-400"}`}>{competicaoResultado.titulo}</div>

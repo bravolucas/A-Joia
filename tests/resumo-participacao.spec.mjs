@@ -67,6 +67,16 @@ for (const [width, height] of [[320,568],[1280,800]]) {
       await page.goto(`${url}?estado=ausente&tela=${tela}`);
       const janela = page.getByRole('dialog', {name:nome});
       const participacao = janela.getByRole('region', {name:'Sua participação na partida'});
+      const arte = janela.locator(placar);
+      await expect(arte).toHaveCSS('background-image', new RegExp(`pos-jogo-${tela}`));
+      expect(await arte.evaluate(async el => {
+        const url = getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+        if (!url) return false;
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        return img.naturalWidth > 0;
+      })).toBe(true);
       await expect(participacao).toHaveCount(1);
       await expect(participacao.getByText('Não jogou', {exact:true})).toBeVisible();
       await expect(participacao.getByText(/^(?:0\s*minutos|minutos\s*0)$/i)).toBeVisible();

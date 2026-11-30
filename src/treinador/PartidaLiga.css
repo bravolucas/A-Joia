@@ -49,3 +49,23 @@
   .liga-mini-tabela th:first-child,
   .liga-mini-tabela th:nth-last-child(-n+2) { white-space: nowrap; }
 }
+
+
+.liga-placar-topo {
+  --pos-jogo-imagem: url('../../arte/cenarios/pos-jogo-liga.webp');
+  --pos-jogo-foco: 36%;
+}
+.liga-corpo[data-pos-jogo="true"] .liga-grafismo { opacity: .05; }
+.liga-placar-topo .liga-time-placar {
+  border-top: 0;
+  background: none;
+  text-shadow: 0 1px 8px #080f1a;
+}
+.liga-placar-topo .liga-time-placar > strong { color: #edf4ff; }
+.liga-corpo .liga-placar-topo .liga-time-placar > small { color: #dbe5f3; }
+
+.liga-mini-tabela td:first-child,
+.liga-mini-tabela td:nth-last-child(-n+2) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

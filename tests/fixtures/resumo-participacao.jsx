@@ -7,7 +7,7 @@ import '../../src/treinador/CarreiraTecnico.css';
 import '../../src/index.css';
 import '../../src/comum/efeitos/Diamante.css';
 
-const jogo = {casa: 'Athletico Paranaense', fora: 'Corinthians', golsCasa: 1, golsFora: 1};
+const jogo = {casa: 'Athletico-PR', fora: 'Corinthians', golsCasa: 1, golsFora: 1};
 const cronologia = [
   {tipo: 'gol', lado: 'casa', minuto: 24, time: jogo.casa, golsCasa: 1, golsFora: 0},
   {tipo: 'gol', lado: 'fora', minuto: 78, time: jogo.fora, golsCasa: 1, golsFora: 1},

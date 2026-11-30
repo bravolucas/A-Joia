@@ -104,3 +104,7 @@ O impacto da bola e da rede é sintetizado por Web Audio em `som.js`, sem amostr
 ## Bola em 3D
 
 - [Zdog](https://github.com/metafizzy/zdog) 1.1.3, de David DeSandro — licença MIT. Usado em `src/comum/Bola3D.jsx`.
+
+## Cenários do pós-jogo
+
+`cenarios/pos-jogo-liga.webp` e `cenarios/pos-jogo-copa.webp` são imagens originais geradas para o A JOIA. Mostram um estádio noturno e um túnel de acesso ao campo, sem clubes ou marcas reais. O jogo compõe as fotografias com o placar e a participação. As imagens foram convertidas para WebP a 1200 × 800 px.

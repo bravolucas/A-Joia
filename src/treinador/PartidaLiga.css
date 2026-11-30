@@ -40,3 +40,12 @@
 @media(max-width:420px){.liga-mini-tabela{gap:5px;padding:7px;grid-template-columns:74px minmax(0,1fr)}.liga-mini-tabela td,.liga-mini-tabela th{padding:3px}.liga-mini-posicao>strong{font-size:20px}.liga-mini-tabela table{font-size:10px}}
 
 .liga-placar-topo{position:relative;z-index:1;padding:12px;border:1px solid #ffffff22;border-radius:14px;background:#0b1424ed;text-align:center}.liga-placar-topo>small{font-size:10px;letter-spacing:.12em;color:#b7cbe7}.liga-corpo .liga-placar-topo .cce-placar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:8px;margin:8px 0 0}.liga-placar-topo .cce-placar>strong{font-size:clamp(32px,8vw,54px);font-variant-numeric:tabular-nums;color:#fff}.liga-placar-topo .cce-placar i{font-style:normal;color:#a4b7d2}
+
+@media (max-width: 420px) {
+  .liga-placar-topo { padding: 8px; }
+  .liga-corpo .liga-placar-topo .cce-placar { gap: 5px; }
+  .liga-placar-topo .liga-time-placar { padding: 6px 3px; }
+  .liga-placar-topo .liga-time-placar > strong { font-size: 12px; }
+  .liga-mini-tabela th:first-child,
+  .liga-mini-tabela th:nth-last-child(-n+2) { white-space: nowrap; }
+}

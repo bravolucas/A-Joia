@@ -45,6 +45,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
   <header className="cal-topo"><div><small>CALENDÁRIO · TEMPORADA {t.ano}{dados.simulacaoLiga==='principais'?' · PRINCIPAIS JOGOS':''}</small><h2>{prox?rotuloDia(prox.data,t.ano):'Temporada encerrada'}</h2></div>
    {minha&&<div className="cal-situacao"><strong>{minha.posicao}º</strong><span>{minha.pontos} pts · {minha.jogos}{totalJogos?`/${totalJogos}`:''} jogos</span></div>}</header>
 
+  <section className="cal-ritmo" aria-label="Ritmo da simulação"><h3>Como simular a temporada?</h3><div role="group" aria-label="Simulação das ligas">{[["jogo-a-jogo","Jogo a jogo","Decida em todas as rodadas"],["principais","Jogos importantes","Clássicos e jogos decisivos; copas interativas"]].map(([id,titulo,desc])=><button type="button" key={id} disabled={ocupado} aria-pressed={(dados.simulacaoLiga||"jogo-a-jogo")===id} onClick={()=>acao({modo:"ritmoLiga",ritmo:id})}><strong>{titulo}</strong><small>{desc}</small></button>)}</div><p>Você pode alterar o ritmo durante a carreira, sem perder os resultados já registrados.</p></section>
   {prox&&<div className="cal-proximo" aria-label="Próximo compromisso">
    <small>PRÓXIMO COMPROMISSO · {prox.tipo==='playoff'?`Playoffs da Série B · jogo de ${prox.fase}`:prox.tipo==='liga'?`${nomeLiga} · rodada ${prox.rodada}${prox.total?` de ${prox.total}`:''}`:prox.tipo==='copa'?<><LinkEntidade tipo="competicao" nome={prox.campanha.nome}/>{d?` · ${d.fase}`:''}</>:prox.marco?.titulo}</small>
    {adv&&(adv.folga?<p className="cal-folga">Rodada de folga: o {clube} não joga.</p>
@@ -59,6 +60,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
    {!['liga','playoff'].includes(prox.tipo)&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirCopa}>{prox.tipo==='copa'?(d?'Jogar e escolher a estratégia':'Ver resultado e continuar'):'Abrir'}<span aria-hidden="true">→</span></button>}
    <div className="cal-pulos">
     <button type="button" disabled={ocupado} onClick={()=>acao({modo:'pular'})}>{adv?.folga?'Avançar a rodada':'Pular próxima partida'}<small>Estratégia padrão</small></button>
+    <button type="button" disabled={ocupado} onClick={()=>acao({modo:"ritmoLiga",ritmo:"principais"})}>Simular jogos importantes<small>Para nas decisões e copas</small></button>
     <button type="button" disabled={ocupado} onClick={()=>acao({modo:'ate',data:Infinity})}>Simular até o fim da temporada<small>Sem paradas</small></button>
    </div>
   </div>}

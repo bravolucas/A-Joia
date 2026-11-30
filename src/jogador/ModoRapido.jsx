@@ -2848,6 +2848,11 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const acaoCalendarioJogador=acao=>{
     if(salvando||estado.resultadoLiga)return;
     try{
+      if(acao.modo==='ritmoLiga'){
+        const k=avancarCalendarioJogador(card,acao);if(k===card)return;
+        autoLigaRef.current=null;setLigaMinimizada(null);
+        seguirAgendaJogador({...c,simulacaoLiga:acao.ritmo},k);return;
+      }
       const antes=proximoCompromissoJogador(card);
       const k=avancarCalendarioJogador(card,acao),prox=proximoCompromissoJogador(k);
       if(acao.modo==='jogar'&&(antes?.tipo==='playoff'&&k!==card||antes?.tipo==='liga'&&k.ligaPropria?.indice>card.ligaPropria.indice)){

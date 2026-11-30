@@ -1611,7 +1611,7 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  if(ultimaData!=null)atual=avancarMundoTecnico(atual,ultimaData);
  if(antes?.tipo==='liga'&&!antes.adversario?.folga&&jogou){
   const resultado=atual.tecnico.calendarioRecentes?.find(j=>j.competicao==='liga'&&j.ano===t.ano&&j.rodada===antes.rodada);
-  if(resultado)atual={...atual,tecnico:{...atual.tecnico,resultadoLigaPendente:{resultado,dados:{ano:t.ano,clube:t.clube,ligaId:t.liga,nomeLiga:competicaoTemporadaTecnico({clube:t.clube,liga:t.liga})},estrategia:acao.estrategia}}};
+  if(resultado)atual={...atual,tecnico:{...atual.tecnico,resultadoLigaPendente:{resultado,dados:{ano:t.ano,clube:t.clube,ligaId:t.liga,nomeLiga:competicaoTemporadaTecnico({clube:t.clube,liga:t.liga}),tabela:tabelaCalendarioTecnico(atual.tecnico),totalJogos:atual.tecnico.temporadaPausada?.calendario?.filter(x=>!x.folga).length},estrategia:acao.estrategia}}};
  }
  return atual;
 }

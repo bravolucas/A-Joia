@@ -34,3 +34,7 @@
 .liga-corpo .liga-forca[data-lado="fora"]{--time-legivel:var(--fora-legivel)}
 .liga-corpo .liga-forca strong{color:var(--time-legivel)}
 .liga-forcas-resultado>span:first-child{color:var(--casa-legivel)}.liga-forcas-resultado>span:last-child{color:var(--fora-legivel)}
+
+.liga-mini-tabela{display:grid;grid-template-columns:minmax(82px,.65fr) minmax(0,1.35fr);gap:10px;align-items:center;margin:10px 0;padding:9px 10px;border:1px solid #ffffff20;border-radius:11px;background:#101722e8;color:#e3eaf3}
+.liga-mini-posicao{display:grid;gap:3px;min-width:0}.liga-mini-posicao>strong{font-size:25px;line-height:1;color:#f5f8fc;font-variant-numeric:tabular-nums}.liga-mini-posicao>strong span{font-size:11px;font-weight:500}.liga-mini-posicao small{font-size:9px;color:#c0cddd}.liga-mini-tabela table{width:100%;font-size:11px;border-collapse:collapse;table-layout:auto}.liga-mini-tabela th,.liga-mini-tabela td{padding:3px 5px;text-align:left;overflow-wrap:anywhere}.liga-mini-tabela th{font-size:9px;color:#aebdd0}.liga-mini-tabela tr[data-meu="true"]{background:#ffffff15;outline:1px solid #ffffff35}.liga-mini-tabela td:last-child,.liga-mini-tabela th:last-child{text-align:right}.liga-mini-tabela td:nth-child(2){width:100%}
+@media(max-width:420px){.liga-mini-tabela{gap:5px;padding:7px;grid-template-columns:74px minmax(0,1fr)}.liga-mini-tabela td,.liga-mini-tabela th{padding:3px}.liga-mini-posicao>strong{font-size:20px}.liga-mini-tabela table{font-size:10px}}

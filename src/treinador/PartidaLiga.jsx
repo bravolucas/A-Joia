@@ -1,5 +1,6 @@
 import {CartasEstrategia,Revelacao} from './CartasEstrategia.jsx';
 import ResumoPartida from '../comum/ResumoPartida.jsx';
+import {miniClassificacaoLiga} from './miniClassificacaoLiga.js';
 import {coresDaPartida} from '../comum/coresPartida.js';
 import React,{useRef,useState} from 'react';
 import {JanelaTreinador,Escudo} from './uiTreinador.jsx';
@@ -48,6 +49,15 @@ function FundoLiga({tema}){
   <span className="liga-marca-dagua">{sigla}</span>
  </div>;
 }
+function MiniClassificacao({dados,resultado}){
+ const resumo=miniClassificacaoLiga(dados.tabela,dados.clube);
+ if(!resumo)return null;
+ const {minha,linhas}=resumo;
+ return <section className="liga-mini-tabela" aria-label="Classificação atual da liga">
+  <div className="liga-mini-posicao"><small>{resultado?'APÓS A RODADA':'ANTES DA PARTIDA'}</small><strong>{minha.posicao}º <span>lugar</span></strong><small>{minha.pontos} pts · {minha.jogos}{dados.totalJogos?`/${dados.totalJogos}`:''} jogos</small></div>
+  <table><thead><tr><th>#</th><th>Clube</th><th>J</th><th>Pts</th></tr></thead><tbody>{linhas.map(l=><tr key={l.nome} data-meu={l===minha}><td>{l.posicao}º</td><td><LinkEntidade tipo="clube" nome={l.nome}/></td><td>{l.jogos}</td><td><b>{l.pontos}</b></td></tr>)}</tbody></table>
+ </section>;
+}
 export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar,modoJogador=true}){
  const {clube,nomeLiga,ano,proximo:p}=dados,tema=temaLiga(nomeLiga,dados.ligaId);
  const adv=typeof p?.adversario==='string'?{nome:p.adversario,casa:p.casa}:p?.adversario,mandante=resultado?.casa||(adv?.casa?clube:adv?.nome),visitante=resultado?.fora||(adv?.casa?adv?.nome:clube);
@@ -66,7 +76,8 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
   <div className="cce-corpo liga-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo,'--liga-sec':tema.secundaria,...coresDaPartida(mandante,visitante,resultado?.corCasa,resultado?.corFora)}} data-tema={tema.id} data-motivo={tema.motivo} aria-busy={ocupado}>
    <CenaFotografica className="cce-foto" cena={tema.cena}/><FundoLiga tema={tema}/><div className="cce-ambiente" aria-hidden="true"><i/><i/><i/><i/><i/></div>
    <div className="cce-topo"><EmblemaLiga key={tema.id} id={tema.id} nome={nomeLiga}/><div><small>MODO RÁPIDO · {modoJogador?'JOGADOR':'TREINADOR'} · TEMPORADA {ano}</small><h2><LinkEntidade tipo="competicao" nome={nomeLiga}/></h2><p>Rodada {rodada}{Number.isFinite(data)?` · ${rotuloDia(data,ano)}`:''}</p></div></div>
-   <div className="cce-agenda"><span>Calendário da temporada</span><b>{Number.isFinite(data)?rotuloDia(data,ano):`Rodada ${rodada}`}</b><span>Rodada {rodada}{p?.total?` de ${p.total}`:''}</span></div>
+   <div className="cce-agenda"><span>Calendário da temporada</span><b>{Number.isFinite(data)?rotuloDia(data,ano):`Rodada ${rodada}`}</b><span>Rodada {rodada}{dados.totalJogos||p?.total?` de ${dados.totalJogos||p.total}`:''}</span></div>
+   <MiniClassificacao dados={dados} resultado={resultado}/>
    <div className="cce-conteudo">
    {!resultado&&<><div className="cce-confronto">{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={48}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'}</span><span className="liga-forca" data-lado={i===0?'casa':'fora'} aria-label={`Força de ${n}`}>Força <strong>{Number.isFinite(forcas[i])?Math.round(forcas[i]):'—'}</strong></span></div></React.Fragment>)}</div>
    <div className="cce-pressao cce-contexto-generico">QUAL VAI SER A SUA LEITURA DO JOGO?</div><p className="cce-situacao">Como encarar esta rodada? <span>As chances aparecem depois.</span></p>

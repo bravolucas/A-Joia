@@ -22,7 +22,7 @@ test('fase de liga: 2 rivais por pote, sem rival do mesmo país, no máximo 2 do
    const jogos=c.calendario.flat().filter(j=>[j.casa,j.fora].includes(t.nome)),rivais=jogos.map(j=>j.casa===t.nome?j.fora:j.casa);
    assert.equal(jogos.length,8);assert.equal(new Set(rivais).size,8);
    assert.equal(jogos.filter(j=>j.casa===t.nome).length,4,'metade em casa');
-   for(let p=0;p<4;p++)assert.equal(rivais.filter(r=>pote(r)===p).length,2,`${t.nome}: dois do pote ${p+1}`);
+   for(let p=0;p<4;p++){assert.equal(rivais.filter(r=>pote(r)===p).length,2,`${t.nome}: dois do pote ${p+1}`);assert.equal(jogos.filter(j=>j.casa===t.nome&&pote(j.fora)===p).length,1);assert.equal(jogos.filter(j=>j.fora===t.nome&&pote(j.casa)===p).length,1);}
    assert.ok(rivais.every(r=>pais(r)!==pais(t.nome)),'nunca do mesmo país');
    const porPais={};for(const r of rivais)porPais[pais(r)]=(porPais[pais(r)]||0)+1;assert.ok(Object.values(porPais).every(n=>n<=2));
   }

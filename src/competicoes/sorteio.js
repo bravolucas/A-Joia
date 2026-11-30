@@ -159,7 +159,21 @@ export function sortearFaseLiga(potes, {rng, pais = t => t?.pais, porPote = 2, m
     for (let r = 0; r < 25 && !adj; r++) adj = montar(respeitar, limite);
     if (adj) break;
   }
-  const jogos = orientarMetadeEmCasa(adj);
+  // Each pair of pots forms a degree-two graph. Orient its cycles separately
+  // so every club has exactly one home and one away fixture against each pot.
+  // Keep the general fallback for incomplete legacy fields.
+  const potesPorTime=new Map(potes.flatMap((p,i)=>p.map(t=>[indice.get(nomeDe(t)),i])));
+  let jogos;
+  if(porPote===2&&potes.every(p=>p.length===potes[0].length)&&adj.every(a=>a.size===2*potes.length)){
+    jogos=[];
+    for(let i=0;i<potes.length;i++)for(let j=i;j<potes.length;j++){
+      const bloco=adj.map((v,a)=>new Set([...v].filter(b=>{
+        const x=potesPorTime.get(a),y=potesPorTime.get(b);
+        return x===i&&y===j||x===j&&y===i;
+      })));
+      jogos.push(...orientarMetadeEmCasa(bloco));
+    }
+  }else jogos=orientarMetadeEmCasa(adj);
   const rodadas = dividirEmRodadas(jogos, n, rng);
   return {rodadas: rodadas.map(r => r.map(([c, f]) => ({casa: nomeDe(times[c]), fora: nomeDe(times[f])})))};
 }

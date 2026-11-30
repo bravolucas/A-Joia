@@ -484,6 +484,7 @@ export function escolherCopa(c,chave,opcao,partidaIA){
  const ordem=/^penalti-ordem-([1-5])$/.exec(opcao),zona=opcao.startsWith('penalti-zona-')?opcao.slice(13):null;
  const interativo=d.penaltis&&(ordem||zona);
  let disputa=null;
+ if(d.penaltis&&c.resultado.disputaPenaltis&&!interativo)return c;
  if(interativo){
   const anterior=c.resultado.disputaPenaltis;
   if(ordem){if(anterior)return c;disputa=avancarDisputa(iniciarDisputa({seed:chave,usuario:c.usuario,adversario:d.adversario,forcaUsuario:d.forcaUsuario,forcaAdv:d.forcaAdv,primeiro:geradorTecnico(chave+'|ordem')()<.5?'usuario':'adversario',ordem:Number(ordem[1])}));}

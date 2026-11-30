@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useEffect,useState} from 'react';
 import {ZONAS_PENALTI} from '../competicoes/disputaPenaltis.js';
 import './DisputaPenaltis.css';
 const nome=z=>z.replace('_',' ').replace('cima','alto').replace('baixo','baixo');
@@ -10,16 +10,19 @@ function Gol({batida,ocupado,onEscolher}){
    <svg viewBox="0 0 300 125" className="dp-goleiro" aria-hidden="true" data-mergulho={batida?.mergulho||'pronto'}>
     <g transform="translate(150 82)"><g className="dp-corpo"><circle cy="-32" r="9" fill="#d7a47e"/><path d="M-12 -23 Q0 -28 12 -23 L16 3 L-16 3Z" fill="#38a5d5"/><path className="dp-bracos" d="M-11 -20 L-28 -9 L-36 -18 M11 -20 L28 -9 L36 -18" fill="none" stroke="#38a5d5" strokeWidth="10" strokeLinecap="round"/><path d="M-36 -18h-4 M36 -18h4" stroke="#fff" strokeWidth="9" strokeLinecap="round"/><path d="M-9 1 L-13 25 L-22 33 M9 1 L13 25 L22 33" fill="none" stroke="#253248" strokeWidth="10" strokeLinecap="round"/></g></g>
    </svg>
-   {ZONAS_PENALTI.map(z=><button type="button" key={z} disabled={ocupado||!!batida} aria-label={'Cobrar '+nome(z)} onClick={()=>onEscolher?.('penalti-zona-'+z)} data-alvo={batida?.alvo===z}>{batida?.alvo===z?'⚽':nome(z)}</button>)}
+   {ZONAS_PENALTI.map(z=><button type="button" key={z} disabled={ocupado||!!batida} aria-label={'Cobrar '+nome(z)} onClick={()=>onEscolher?.('penalti-zona-'+z)} data-alvo={batida?.alvo===z}>{batida?batida.alvo===z&&batida.resultado==='gol'?'⚽':'':nome(z)}</button>)}
   </div>
-  <div className="dp-marca">⚽</div>
+  <div className="dp-marca">{!batida?'⚽':batida.resultado==='fora'?'↗ ⚽':batida.resultado==='defesa'?'🧤':''}</div>
  </div>;
 }
 export default function DisputaPenaltis({disputa:p,usuario,adversario,ocupado,onEscolher}){
  const batida=p?.batidas.find(x=>x.proprio);
+ const [mostrarSerie,setMostrarSerie]=useState(false);
+ useEffect(()=>{if(!batida)return;const reduzir=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;if(reduzir){setMostrarSerie(true);return;}const id=setTimeout(()=>setMostrarSerie(true),1200);return()=>clearTimeout(id);},[batida?.ordem,batida?.alvo,batida?.resultado]);
+ const mostrarPlacar=!batida||mostrarSerie;
  return <section className="dp-painel" aria-label="Disputa de pênaltis">
-  <div className="dp-placar"><strong>{usuario}</strong><b>{p?.placarUsuario??0} : {p?.placarAdversario??0}</b><strong>{adversario}</strong></div>
-  {p&&<div className="dp-sequencia"><Sequencia p={p} lado="usuario" nome={usuario}/><Sequencia p={p} lado="adversario" nome={adversario}/></div>}
-  {!p?<><h3>Em qual ordem você quer cobrar?</h3><div className="dp-ordens">{[1,2,3,4,5].map(n=><button type="button" disabled={ocupado} key={n} onClick={()=>onEscolher('penalti-ordem-'+n)}>{n}º</button>)}</div><p>As cobranças dos outros jogadores serão simuladas. A disputa pode terminar antes da sua vez.</p></>:p.status==='escolher-zona'?<><h3>Sua cobrança · {p.ordem}º pênalti</h3><p>Escolha uma das seis regiões do gol.</p><Gol ocupado={ocupado} onEscolher={onEscolher}/></>:<>{batida?<><Gol batida={batida}/><h3 role="status">{rotulos[batida.resultado]}</h3><p>Sua cobrança: {nome(batida.alvo)} · goleiro: {nome(batida.mergulho)}</p></>:<p>A disputa foi definida antes da sua cobrança.</p>}<strong>{p.vencedor===usuario?'Classificado!':'Eliminado'}</strong><p>Resultado final dos pênaltis · {p.placarUsuario} × {p.placarAdversario}</p></>}
+  <div className="dp-placar"><strong>{usuario}</strong><b>{mostrarPlacar?(p?.placarUsuario??0):'–'} : {mostrarPlacar?(p?.placarAdversario??0):'–'}</b><strong>{adversario}</strong></div>
+  {p&&mostrarPlacar&&<div className="dp-sequencia"><Sequencia p={p} lado="usuario" nome={usuario}/><Sequencia p={p} lado="adversario" nome={adversario}/></div>}
+  {!p?<><h3>Em qual ordem você quer cobrar?</h3><div className="dp-ordens">{[1,2,3,4,5].map(n=><button type="button" disabled={ocupado} key={n} onClick={()=>onEscolher('penalti-ordem-'+n)}>{n}º</button>)}</div><p>As cobranças dos outros jogadores serão simuladas. A disputa pode terminar antes da sua vez.</p></>:p.status==='escolher-zona'?<><h3>Sua cobrança · {p.ordem}º pênalti</h3><p>Escolha uma das seis regiões do gol.</p><Gol ocupado={ocupado} onEscolher={onEscolher}/></>:<>{batida?<><Gol batida={batida}/><h3 role="status">{rotulos[batida.resultado]}</h3><p>Sua cobrança: {nome(batida.alvo)} · goleiro: {nome(batida.mergulho)}</p></>:<p>A disputa foi definida antes da sua cobrança.</p>}{mostrarPlacar&&<><strong>{p.vencedor===usuario?'Classificado!':'Eliminado'}</strong><p>Resultado final dos pênaltis · {p.placarUsuario} × {p.placarAdversario}</p></>}</>}
  </section>;
 }

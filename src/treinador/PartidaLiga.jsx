@@ -55,7 +55,7 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
  const forcaFora=resultado?resultado.forcaFora:visitante===clube?dados.forca:adv?.forca;
  const forcas=[forcaCasa,forcaFora];
  const reduzir=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const [animar,setAnimar]=useState(()=>!!resultado);
+ const [animar,setAnimar]=useState(()=>!!resultado&&!reduzir);
  const revelacao=resultado?.probabilidades?{nome:INTERVENCOES_TECNICO.find(op=>op.id===(resultado.estrategia||'manter'))?.nome||'Manter o plano',probabilidades:resultado.probabilidades}:null;
  const lock=useRef(false);
  useEffect(()=>{if(!animar)return;const t=setTimeout(()=>setAnimar(false),TEMPO_PRE_RESULTADO_COPA);return()=>clearTimeout(t);},[animar]);

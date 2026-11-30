@@ -1,3 +1,4 @@
+import {CartasEstrategia,Revelacao} from './CartasEstrategia.jsx';
 import ResumoPartida from '../comum/ResumoPartida.jsx';
 import SimulacaoCopa from './SimulacaoCopa.jsx';
 import CenaViceFinal from './CenaViceFinal.jsx';
@@ -15,8 +16,6 @@ import {temaCopa} from '../competicoes/temasCopas.js';
 import './CopaEscolha.css';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import SorteioCopa,{sorteioPendente} from './SorteioCopa.jsx';
-const pct=n=>`${Math.round(n*100)}%`;
-function Trajeto({tipo}){return <svg className="cce-trajeto" viewBox="0 0 72 38" fill="none" aria-hidden="true"><path d="M1 36H71M16 36V19H56V36M30 36V28H42V36" stroke="currentColor" opacity=".22"/>{tipo===0?<><path d="M25 30L20 10M47 30L52 10M36 26V5" stroke="currentColor" strokeWidth="2"/><path d="M31 10L36 5L41 10" stroke="currentColor" strokeWidth="2"/></>:tipo===1?<><path d="M22 23Q36 4 50 23Q36 38 22 23Z" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3"/><circle cx="36" cy="12" r="3" fill="currentColor"/></>:<><path d="M17 31L30 21L43 26L58 7" stroke="currentColor" strokeWidth="2"/><path d="M49 8L58 7L59 16" stroke="currentColor" strokeWidth="2"/></>}</svg>;}
 export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinimizar,modoJogador=false,calendario}){
  const d=decisaoCopa(c),r=c.resultado,penaltis=d?.penaltis,disputaPenaltis=!!(d?.penaltis||r?.jogo?.penaltis),final=d?.final||r?.final,tema=temaCopa(c);
  const jogoExibido=r?.jogoExibido||r?.jogo,partidaVencida=jogoExibido?.vencedor===c.usuario;
@@ -41,7 +40,7 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
     {c.fase==='liga'&&<details className="cce-info cce-formato"><summary>Formato · {c.times.length} clubes · {c.totalRodadas} jogos</summary><p>Tabela única · {c.times.length} clubes · {c.totalRodadas} jogos. Duas decisões suas; os demais jogos são simulados. 1º–8º: oitavas. 9º–24º: playoff. 25º em diante: eliminado.</p></details>}
     <div className={`cce-pressao ${final?'cce-final':!penaltis?'cce-contexto-generico':''}`}>{penaltis?'EMPATE · DECISÃO NOS PÊNALTIS':final?'FINAL · PRESSÃO MÁXIMA':'QUAL VAI SER A SUA LEITURA DO JOGO?'}</div>
     <p className="cce-situacao">{escolhasCopa(c,d).titulo} <span>{d.perfilAdversario?`Rival: ${d.perfilAdversario.nome}. `:''}As chances aparecem depois.</span></p>
-    <div className="cce-opcoes">{escolhasCopa(c,d).opcoes.map((op,i)=><button key={op.id} disabled={ocupado||revelando} onClick={()=>escolher(op.id)}><div className="cce-carta-topo"><em>0{i+1}</em><Trajeto tipo={i}/></div><strong>{op.nome}</strong><span>{op.texto}</span><b className="cce-risco">{op.risco}</b><span className="cce-escolher">Aplicar estratégia <span aria-hidden="true">↗</span></span></button>)}</div>
+    <CartasEstrategia opcoes={escolhasCopa(c,d).opcoes} ocupado={ocupado||revelando} onEscolher={escolher}/>
     {penaltis&&<p className="cce-info">{final?'A taça será decidida na marca. A pressão reduz a vantagem do favorito.':'Um empate no mata-mata abre uma disputa própria. A força dos dois times continua contando.'}</p>}
    </>}
    {r?.revelacao&&!r.penaltisPendentes&&<Revelacao dados={r.revelacao}/> }
@@ -65,10 +64,6 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
   </div>
   {!sorteio&&((r&&!r.penaltisPendentes)||(!r&&c.fase==='fim'))&&<footer className="cce-rodape"><button disabled={ocupado||revelando} className="ct-primary" onClick={()=>onEscolher(chave,'continuar')}>{r?.jogoIda?'Ir para jogo de volta':c.fase==='fim'?'Concluir campanha':'Continuar campanha'} <span>→</span></button></footer>}
  </JanelaTreinador>;
-}
-function Revelacao({dados}){
- const p=dados.probabilidades;
- return <div className="cce-revelacao"><small>PLANO ESCOLHIDO · {dados.nome}</small><div>{p.classificacao!=null?<b>{pct(p.classificacao)} <span>para passar / ser campeão</span></b>:<><b>{pct(p.vitoria)} <span>vitória</span></b><b>{pct(p.empate)} <span>empate</span></b><b>{pct(p.derrota)} <span>derrota</span></b></>}</div></div>;
 }
 export function MarcoLiga({agenda,onContinuar,onMinimizar,temporada,ligasExternas}){
  const marco=agenda.pausa,fim=marco.id==='fim',posicao=temporada?.posLiga||temporada?.posicao,campeao=fim&&posicao===1,jogos=temporada?.confrontos?.filter(x=>!x.folga)||[],parcial=jogos.slice(0,Math.floor(jogos.length*marco.fracao)),pontos=parcial.reduce((n,j)=>n+(j.resultado==='V'?3:j.resultado==='E'?1:0),0);

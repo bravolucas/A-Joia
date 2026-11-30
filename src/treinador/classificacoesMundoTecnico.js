@@ -3,7 +3,7 @@ import {ordenarTabelaBrasileira} from '../simulacao/desempateBrasileiro.js';
 import {simularSerieC, regulamentoSerieC} from '../simulacao/serieC.js';
 import {progredirBrasilInferior} from '../simulacao/progressaoBrasilInferior.js';
 
-import {sortearPlacar} from '../competicoes/motorPartida.js';
+import {sortearPlacar,probabilidadesPlacar} from '../competicoes/motorPartida.js';
 
 const limitar = (valor, minimo, maximo) => Math.max(minimo, Math.min(maximo, valor));
 
@@ -59,7 +59,7 @@ function ordenarTabela(linhas, jogos = [], liga = null) {
   return ordenadas.map((linha, indice) => ({ ...linha, posicao: jaClassificada ? linha.posicao : indice + 1 }));
 }
 
-export function simularPlacarDeLiga(casa, fora, formaCasa = 0, formaFora = 0, rng = Math.random) {
+export function golsEsperadosLiga(casa, fora, formaCasa = 0, formaFora = 0) {
   const forcaCasa = Number(casa.elenco ?? casa.forca ?? 50);
   const forcaFora = Number(fora.elenco ?? fora.forca ?? 50);
   const ataqueCasa = casa.ataque ?? forcaCasa;
@@ -67,10 +67,17 @@ export function simularPlacarDeLiga(casa, fora, formaCasa = 0, formaFora = 0, rn
   const ataqueFora = fora.ataque ?? forcaFora;
   const defesaFora = fora.defesa ?? forcaFora;
   const momento = (formaCasa - formaFora) * 0.16;
-  const {golsA, golsB} = sortearPlacar({
+  return {
     a: limitar(1.35 + (ataqueCasa - defesaFora) * 0.035 + momento, 0.25, 3.5),
     b: limitar(1.12 + (ataqueFora - defesaCasa) * 0.03 - momento, 0.2, 3.2),
-  }, rng);
+  };
+}
+export function chancesLiga(casa,fora,formaCasa=0,formaFora=0,usuario=casa.nome){
+ const p=probabilidadesPlacar(golsEsperadosLiga(casa,fora,formaCasa,formaFora));
+ return casa.nome===usuario?p:{vitoria:p.derrota,empate:p.empate,derrota:p.vitoria};
+}
+export function simularPlacarDeLiga(casa,fora,formaCasa=0,formaFora=0,rng=Math.random){
+ const {golsA,golsB}=sortearPlacar(golsEsperadosLiga(casa,fora,formaCasa,formaFora),rng);
   return {golsCasa: golsA, golsFora: golsB};
 }
 

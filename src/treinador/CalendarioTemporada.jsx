@@ -51,11 +51,11 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
    {d&&<div className="ct-season-preview"><Escudo nome={d.adversario} size={48}/><div><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(prox.campanha.tipo)?'selecao':'clube'} nome={d.adversario}/></strong><span>{d.penaltis?'Decisão nos pênaltis':d.casa?'Em casa':'Fora de casa'} · Força {Math.round(d.forcaAdv)}</span></div></div>}
    {prox.tipo==='copa'&&!d&&<p className="cal-folga">Resultado da partida de copa registrado.</p>}
    {['momento','selecao','marco'].includes(prox.tipo)&&<p className="cal-folga">{prox.tipo==='momento'?'Um lance decisivo espera por você.':prox.tipo==='selecao'?'Compromisso com a seleção.':prox.marco?.titulo||'Marco do calendário.'}</p>}
-   {adv&&!adv.folga&&onAbrirLiga&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirLiga}>Jogar partida <span aria-hidden="true">→</span></button>}
+   {adv&&!adv.folga&&onAbrirLiga&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirLiga}>Retomar partida <span aria-hidden="true">→</span></button>}
    {adv&&!adv.folga&&!onAbrirLiga&&<><p className="cal-instrucao">{modoJogador?'Jogar a partida: escolha como o time vai encarar o jogo.':'Jogar a partida: escolha a estratégia.'}</p><div className="ct-decisions cal-estrategias">{INTERVENCOES_TECNICO.map(op=><button key={op.id} disabled={ocupado} onClick={()=>acao({modo:'jogar',estrategia:op.id})}><strong>{op.nome}</strong><span>{op.descricao}</span></button>)}</div></>}
    {prox.tipo!=='liga'&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirCopa}>{prox.tipo==='copa'?(d?'Jogar e escolher a estratégia':'Ver resultado e continuar'):'Abrir'}<span aria-hidden="true">→</span></button>}
    <div className="cal-pulos">
-    <button type="button" disabled={ocupado} onClick={()=>acao({modo:'pular'})}>{adv?.folga?'Avançar a rodada':'Pular próxima partida'}<small>Estratégia padrão</small></button>
+    {(!adv||adv.folga)&&<button type="button" disabled={ocupado} onClick={()=>acao({modo:'pular'})}>{adv?.folga?'Avançar a rodada':'Pular próxima partida'}<small>Estratégia padrão</small></button>}
     <button type="button" disabled={ocupado} onClick={()=>acao({modo:'ate',data:Infinity})}>Simular até o fim da temporada<small>Sem paradas</small></button>
    </div>
   </div>}

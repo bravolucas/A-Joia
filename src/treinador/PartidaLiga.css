@@ -16,3 +16,6 @@
 .liga-emblema[data-emblema="pronto"] .liga-emblema-img{opacity:1}
 @media(max-width:600px){.liga-emblema{flex-basis:62px;width:62px;height:62px;border-radius:10px}.liga-emblema-img{padding:6px;border-radius:10px}}
 @media(max-height:650px){.liga-emblema{flex-basis:48px;width:48px;height:48px}.liga-emblema>.vf-cup-stage,.liga-emblema>img:not(.liga-emblema-img){max-width:100%;max-height:100%}}
+
+/* Shared cup geometry and typography, with only the league's art palette differing. */
+.liga-corpo .cce-topo{border-bottom:0;padding-bottom:0}.liga-corpo .cce-opcoes button{background:linear-gradient(145deg,color-mix(in srgb,var(--cce-fundo) 40%,#101a25),#08111af0);border-top-color:#ffffff22}.liga-corpo .cce-opcoes button:hover{border-color:var(--cce-cor)}.liga-corpo .cce-placar{background:none;border:0;padding:0;gap:clamp(10px,4vw,24px)}.liga-corpo>.cce-foto{opacity:.34}.liga-corpo>.cce-ambiente{opacity:.2}.liga-corpo .cce-revelacao{border-color:color-mix(in srgb,var(--cce-cor) 28%,transparent)}

@@ -1166,7 +1166,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const placar = placarTecnico(resultado, rng, estiloJogo);
     golsPro += placar.pro;
     golsContra += placar.contra;
-    confrontos.push({ ...adversario, estilo: perfilTaticoTecnico(planoJogo).estilo, formacao: perfilTaticoTecnico(planoJogo).formacao, ...(folhaJogo?{escalacao:folhaJogo}:{}), ...(intervencao?{intervencao}:{}), resultado, golsPro: placar.pro, golsContra: placar.contra });
+    confrontos.push({ ...adversario, estilo: perfilTaticoTecnico(planoJogo).estilo, formacao: perfilTaticoTecnico(planoJogo).formacao, ...(folhaJogo?{escalacao:folhaJogo}:{}), ...(intervencao?{intervencao}:{}), ...(modoCalendario?{probabilidades:odds}:{}), resultado, golsPro: placar.pro, golsContra: placar.contra });
     if (pausa?.tipo === 'rival' && rodada === pausa.indice) classico = { rodada: rodada + 1, rival: rivalInicial?.nome, clube: adversario.nome, escolha: pausa.escolha, resultado, golsPro: placar.pro, golsContra: placar.contra };
     classificacao = simularRodadaRivaisTecnico({ ...t, liga: ligaAtual }, classificacao, adversario.nome, resultado, rng, rodada + 1, placar, jogo=>partidasLiga.push(jogo));
   }
@@ -1568,7 +1568,7 @@ function passoCalendarioTecnico(c,estrategia,rng){
   const p=t.temporadaPausada,escolha=!prox.adversario.folga&&ESTRATEGIAS_LIGA.has(estrategia)&&estrategia!=='manter'?estrategia:undefined;
   let novo=simularTemporadaTecnico({...c,tecnico:{...t,temporadaPausada:{...p,escolha}}},rng,{calendario:true,pararNaRodada:p.indice+1});
   const j=novo.tecnico.temporadaPausada?.confrontos?.at(-1)||novo.tecnico.temporadas?.at(-1)?.confrontos?.at(-1);
-  if(!prox.adversario.folga&&j)novo=registrarRecenteTecnico(novo,{ano:t.ano,data:prox.data,competicao:'liga',rodada:prox.rodada,casa:j.casa?t.clube:j.nome,fora:j.casa?j.nome:t.clube,golsCasa:j.casa?j.golsPro:j.golsContra,golsFora:j.casa?j.golsContra:j.golsPro,resultado:j.resultado,...(escolha?{estrategia:escolha}:{})});
+  if(!prox.adversario.folga&&j)novo=registrarRecenteTecnico(novo,{ano:t.ano,data:prox.data,competicao:'liga',rodada:prox.rodada,casa:j.casa?t.clube:j.nome,fora:j.casa?j.nome:t.clube,golsCasa:j.casa?j.golsPro:j.golsContra,golsFora:j.casa?j.golsContra:j.golsPro,resultado:j.resultado,...(escolha?{estrategia:escolha}:{}),...(j.probabilidades?{probabilidades:j.probabilidades}:{})});
   return {c:novo,jogou:!prox.adversario.folga,data:prox.data,tipo:'liga'};
  }
  if(prox.tipo==='marco')return {c:resolverCopaEscolhaTecnico(c,prox.chave,'continuar'),jogou:false,data:prox.data,tipo:'marco'};

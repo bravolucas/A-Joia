@@ -2752,7 +2752,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const fechou=useRef(null);
   const { etapa, c, card, evento, resultado, opcoesTraco, fila } = estado;
   const proximaLiga=card?.ligaPropria&&etapa==='calendario'?proximoCompromissoJogador(card):null;
-  const chaveLiga=proximaLiga?.tipo==='liga'&&!proximaLiga.automatica&&card?.calendarioLigasExternas?`${card.ano}|${card.clube}|${proximaLiga.rodada}`:null;
+  const chaveLiga=(proximaLiga?.tipo==='playoff'||proximaLiga?.tipo==='liga'&&!proximaLiga.automatica&&card?.calendarioLigasExternas)?`${card.ano}|${card.clube}|${proximaLiga.rodada}`:null;
   const ligaAberta=!!chaveLiga&&ligaMinimizada!==chaveLiga;
 
   useEffect(() => {
@@ -2830,8 +2830,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
     try{
       const antes=proximoCompromissoJogador(card);
       const k=avancarCalendarioJogador(card,acao),prox=proximoCompromissoJogador(k);
-      if(acao.modo==='jogar'&&antes?.tipo==='liga'&&k.ligaPropria?.indice>card.ligaPropria.indice){
-        const j=k.calendarioRecentes?.find(x=>x.competicao==='liga'&&x.rodada===antes.rodada&&x.ano===card.ano);
+      if(acao.modo==='jogar'&&(antes?.tipo==='playoff'&&k!==card||antes?.tipo==='liga'&&k.ligaPropria?.indice>card.ligaPropria.indice)){
+        const j=k.calendarioRecentes?.find(x=>x.competicao===(antes.tipo==='playoff'?'Playoffs da Série B':'liga')&&x.rodada===antes.rodada&&x.ano===card.ano);
         if(j)return setEstado({...estado,etapa:'calendario',card:k,resultadoLiga:{...j,...(antes.motivoImportancia?{motivoImportancia:antes.motivoImportancia}:{})},auto:false});
       }
       if(k!==card||!prox||acao.modo==='principais'||['momento','selecao'].includes(prox.tipo)){seguirAgendaJogador(c,k);return;}
@@ -3117,7 +3117,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
           <TelaResumo c={c} card={ultimo} gaveta onRever={() => { setGaveta(null); setEstado((st) => ({ etapa: "fechamento", c: st.c, card: ultimo, retorno: st,auto:false })); }} />
         </Gaveta>
       )}
-      {card?.ligaPropria&&(estado.resultadoLiga||(ligaAberta&&proximoCompromissoJogador(card)?.tipo==='liga'))&&<PartidaLiga key={estado.resultadoLiga?`resultado-${estado.resultadoLiga.ano}-${estado.resultadoLiga.rodada}`:'pre-jogo'} dados={dadosCalendarioJogador(card)} resultado={estado.resultadoLiga} ocupado={salvando} onEscolher={estrategia=>acaoCalendarioJogador({modo:'jogar',estrategia})} onFechar={()=>{if(estado.resultadoLiga){setLigaMinimizada(null);seguirAgendaJogador(c,card);}else setLigaMinimizada(chaveLiga);}}/>}
+      {card?.ligaPropria&&(estado.resultadoLiga||(ligaAberta&&['liga','playoff'].includes(proximoCompromissoJogador(card)?.tipo)))&&<PartidaLiga key={estado.resultadoLiga?`resultado-${estado.resultadoLiga.ano}-${estado.resultadoLiga.rodada}`:'pre-jogo'} dados={dadosCalendarioJogador(card)} resultado={estado.resultadoLiga} ocupado={salvando} onEscolher={estrategia=>acaoCalendarioJogador({modo:'jogar',estrategia})} onFechar={()=>{if(estado.resultadoLiga){setLigaMinimizada(null);seguirAgendaJogador(c,card);}else setLigaMinimizada(chaveLiga);}}/>}
       {etapa==='calendarioLiga'&&card?.calendarioCopas?.pausa&&estadualAberto&&<MarcoLiga agenda={card.calendarioCopas} temporada={card} ligasExternas={<LigasEmDisputa estado={card.calendarioLigasExternas}/>} onContinuar={()=>responderCopaJogador(chaveCopaJogador(card),'continuar')} onMinimizar={()=>setEstadualAberto(false)}/>}
       {etapa==='copasClubes'&&card?.calendarioCopas&&estadualAberto&&<CopaEscolha modoJogador calendario={contextoAgenda(card.calendarioCopas)} campanha={card.calendarioCopas.campeonatos[card.calendarioCopas.indice]} chave={chaveCopaJogador(card)} onEscolher={responderCopaJogador} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
       {etapa==='estadual'&&card?.estadualEmJogo&&estadualAberto&&<CopaEscolha modoJogador calendario={contextoAgenda(card.calendarioCopas)} campanha={card.estadualEmJogo} chave={card.calendarioCopas?chaveCopaJogador(card):chaveEstadualJogador(card)} onEscolher={responderEstadual} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}

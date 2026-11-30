@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarJogador,jogarTemporada,fecharTemporada,aplicarMomento} from '../src/jogador/rapido.js';
-import {atualizarFluxoCopasJogador,recuperarLigaJogador,proximoCompromissoJogador,avancarCalendarioJogador,concluirEventoJogador,etapaAgendaJogador} from '../src/jogador/copasJogador.js';
+import {atualizarFluxoCopasJogador,recuperarLigaJogador,proximoCompromissoJogador,avancarCalendarioJogador,concluirEventoJogador,etapaAgendaJogador,escolherCopaJogador} from '../src/jogador/copasJogador.js';
 
 function temporada(clube='Flamengo',simulacaoLiga='jogo-a-jogo'){
  const c=criarJogador({nome:'Calendário do atleta',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,ritmo:'normal',simulacaoLiga,codigo:'CAL-ATLETA-'+clube});
@@ -136,7 +136,7 @@ test('principais jogos: calendário do atleta avança apenas rodadas comuns e pr
    assert.equal(novo.ligaPropria.indice,indice);
    if(p.tipo==='liga'){assert.ok(p.motivoImportancia);importantes++;}
    if(p.tipo==='copa'){copas++;assert.equal(proximoCompromissoJogador(novo)?.chave,p.chave);}
-   card=avancarCalendarioJogador(novo,p.tipo==='liga'?{modo:'jogar',estrategia:'manter'}:{modo:'pular'});
+   card=p.tipo==='liga'?avancarCalendarioJogador(novo,{modo:'jogar',estrategia:'manter'}):p.tipo==='marco'?concluirEventoJogador(novo):escolherCopaJogador(novo,p.chave,p.decisao?(p.decisao.penaltis?'canto':'controlar'):'continuar');
   }
   if(i===7)card=JSON.parse(JSON.stringify(card));
  }

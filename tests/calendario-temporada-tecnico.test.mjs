@@ -123,7 +123,8 @@ test('principais jogos: treinador não atravessa copa ou decisão de liga, e con
     const confirmado=T.avancarCalendarioTecnico(c,{modo:'confirmarResultadoLiga'},()=>.4);
     automaticas+=(confirmado.tecnico.temporadaPausada?.indice??38)-(c.tecnico.temporadaPausada?.indice??38);
     c=confirmado;
-   }else c=T.avancarCalendarioTecnico(novo,{modo:'pular'},()=>.4);
+   }else if(p.tipo==='copa'||p.tipo==='marco')c=T.resolverCopaEscolhaTecnico(novo,p.chave,p.decisao?(p.decisao.penaltis?'canto':'controlar'):'continuar');
+   else c=T.avancarCalendarioTecnico(novo,{modo:'pular'},()=>.4);
   }
  }
  assert.ok(automaticas>0&&importantes>0&&copas>0);

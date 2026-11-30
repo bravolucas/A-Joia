@@ -1,3 +1,4 @@
+import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
 import {prepararElencoTecnico} from '../treinador/tecnico.js';
 import {negociarElencoTecnico} from '../treinador/mercadoTecnico.js';
@@ -1753,6 +1754,10 @@ function PecaTemporada({ s, anterior, size = 36 }) {
   );
 }
 
+function HistoricoPenaltis({temporadas}){
+ const p=resumoPenaltis(temporadas);if(!p.cobrados)return null;
+ return <details className="mt-4 rounded-xl border border-white/10 bg-[#10223A] p-3"><summary className="cursor-pointer font-semibold text-white">Pênaltis em disputas · {p.convertidos}/{p.cobrados} ({p.aproveitamento}%)</summary><p className="text-xs text-[#9EB5C9] mt-2">{p.defendidos} defendidos · {p.fora} para fora · não contam como gols oficiais.</p><div className="mt-2 grid gap-1">{p.batidas.slice().reverse().map((b,i)=><div key={i} className="flex flex-wrap justify-between gap-2 text-xs text-[#C9D9E8]"><span>{b.ano} · {b.competicao} · {b.adversario}</span><strong>{b.ordem}º · {b.resultado==='gol'?'Convertido':b.resultado==='defesa'?'Defendido':'Para fora'}</strong></div>)}</div></details>;
+}
 function FaixaTemporadas({ c }) {
   const leg = [
     [<BolaDourada size={14} />, "Bola de Ouro"], [<TacaCompeticao tipo="liga" size={12} />, "título"], [<Escudo nome={clubeDaVida(c)} size={14} />, "clube novo"],
@@ -2202,6 +2207,7 @@ function TelaFim({ c, onNova, onSair, onPosCarreira, onComecarTecnico }) {
       <div className="rp-painel p-4">
         <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#9EB5C9] mb-3">Temporada a temporada</div>
         <FaixaTemporadas c={c} />
+        <HistoricoPenaltis temporadas={c.temporadas}/>
         <button onClick={copiar} className="text-[14px] font-bold text-[#9EB5C9] min-h-[40px] mt-1">{copiado ? "Resumo completo copiado!" : "Copiar resumo completo em texto"}</button>
       </div>
 

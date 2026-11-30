@@ -36,3 +36,13 @@ test('integração: mata-mata mantém placar, guarda cobrança e vencedor sem du
  assert.equal(final.jogosUsuario.at(-1).disputaPenaltis.batidas.filter(x=>x.proprio).length,1);
  assert.strictEqual(escolherCopa(final,d.chave,'penalti-zona-meio_cima'),final);
 });
+import {notaCobrador,resumoPenaltis,perfilPenaltiDoCard} from '../src/competicoes/disputaPenaltis.js';
+test('finalização individual é independente da força do time e goleiro vem do elenco',()=>{
+ assert.ok(notaCobrador({finalizacao:95,ovr:80,moral:85})>notaCobrador({finalizacao:45,ovr:80,moral:40}));
+ const card={perfilPenalti:{nome:'Atleta',finalizacao:90},calendarioLigasExternas:{elencos:{B:[{setor:'GOL',id:1,nome:'Goleiro',ovr:82},{setor:'ATA',ovr:99},{setor:'GOL',ovr:70}]}}};
+ assert.equal(perfilPenaltiDoCard(card,'B').goleiroAdv.nome,'Goleiro');
+ const p=avancarDisputa(iniciarDisputa({seed:'individual',usuario:'A',adversario:'B',ordem:1,...perfilPenaltiDoCard(card,'B')}));
+ assert.equal(avancarDisputa(p,'meio_baixo').batidas.find(b=>b.proprio).cobrador,'Atleta');
+ assert.equal(resumoPenaltis([{penaltisIndividuais:[{resultado:'gol'},{resultado:'defesa'},{resultado:'fora'}]}]).aproveitamento,33);
+ assert.equal(resumoPenaltis([{}]).aproveitamento,null);
+});

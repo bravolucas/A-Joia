@@ -1,3 +1,4 @@
+import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 /**
  * Copa de seleções no modo rápido: usa EXATAMENTE o motor das outras copas.
  * A convocação continua sendo um evento da carreira; depois dela a campanha
@@ -41,7 +42,7 @@ export function escolherCopaCompartilhada(card,chave,opcao){
  const d=decisaoCopa(antiga);
  const esperada=d?.chave||`${antiga.seed}|resultado|${antiga.etapa}`;
  if(chave!==esperada)return card;
- let nova=opcao==='continuar'?continuarCopa(antiga):escolherCopa(antiga,chave,opcao);
+ let nova=opcao==='continuar'?continuarCopa(antiga):escolherCopa(antiga,chave,opcao,undefined,perfilPenaltiDoCard(card,d?.adversario));
  if(nova===antiga)return card;
  let atualizado={...card,copaCompartilhada:nova};
  // A partida do jogador também precisa ficar no histórico: o resultado não é

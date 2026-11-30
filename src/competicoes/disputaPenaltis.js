@@ -13,9 +13,9 @@ export function resolverCobranca({alvo,forca=70,goleiro=70,pressao=false,rng}){
  const x=rng(),resultado=x<fora?'fora':x<fora+(1-fora)*defesa?'defesa':'gol';
  return {alvo,mergulho,resultado};
 }
-export function iniciarDisputa({seed,usuario,adversario,forcaUsuario=70,forcaAdv=70,primeiro='usuario',ordem}){
+export function iniciarDisputa({seed,usuario,adversario,forcaUsuario=70,forcaAdv=70,primeiro='usuario',ordem,perfilCobrador=null,goleiroAdv=null}){
  if(!Number.isInteger(ordem)||ordem<1||ordem>5)return null;
- return {versao:1,seed:String(seed),usuario,adversario,forcaUsuario,forcaAdv,primeiro:primeiro==='adversario'?'adversario':'usuario',ordem,batidas:[],placarUsuario:0,placarAdversario:0,status:'em-disputa',vencedor:null};
+ return {versao:1,seed:String(seed),usuario,adversario,forcaUsuario,forcaAdv,perfilCobrador,goleiroAdv,primeiro:primeiro==='adversario'?'adversario':'usuario',ordem,batidas:[],placarUsuario:0,placarAdversario:0,status:'em-disputa',vencedor:null};
 }
 export function situacaoDisputa(p){
  const u=p.batidas.filter(x=>x.lado==='usuario').length,a=p.batidas.length-u;
@@ -33,8 +33,8 @@ function proxima(p){
 }
 function bater(p,alvo,proprio){
  const prox=proxima(p),rng=geradorTecnico(p.seed+'|cobranca|'+p.batidas.length);
- const u=prox.lado==='usuario',forca=u?p.forcaUsuario:p.forcaAdv,goleiro=u?p.forcaAdv:p.forcaUsuario;
- const batida={...prox,...resolverCobranca({alvo:alvo||sortearZona(geradorTecnico(p.seed+'|alvo|'+p.batidas.length)),forca,goleiro,pressao:prox.ordem>=4,rng}),proprio};
+ const u=prox.lado==='usuario',forca=proprio&&p.perfilCobrador?notaCobrador(p.perfilCobrador,p.forcaUsuario):u?p.forcaUsuario:p.forcaAdv,goleiro=u?(p.goleiroAdv?.ovr??p.forcaAdv):p.forcaUsuario;
+ const batida={...prox,...(proprio&&p.perfilCobrador?.nome?{cobrador:p.perfilCobrador.nome}:{}),...resolverCobranca({alvo:alvo||sortearZona(geradorTecnico(p.seed+'|alvo|'+p.batidas.length)),forca,goleiro,pressao:prox.ordem>=4,rng}),proprio};
  const novo={...p,batidas:[...p.batidas,batida],placarUsuario:p.placarUsuario+(u&&batida.resultado==='gol'?1:0),placarAdversario:p.placarAdversario+(!u&&batida.resultado==='gol'?1:0)};
  const vencedor=situacaoDisputa(novo);
  return vencedor?{...novo,status:'concluida',vencedor:vencedor==='usuario'?p.usuario:p.adversario}:novo;
@@ -50,4 +50,21 @@ export function avancarDisputa(p,alvo=null){
   novo=bater(novo,null,false);
  }
  return novo;
+}
+
+/** Use only attributes actually available in the save, with explicit fallbacks. */
+export function notaCobrador(p={},base=70){
+ const n=(v,f)=>Number.isFinite(v)?v:f;
+ const finalizacao=n(p.finalizacao,base),ovr=n(p.ovr,base),moral=n(p.moral,70);
+ return clamp(.72*finalizacao+.28*ovr+(moral-70)*.15,20,99);
+}
+export function perfilPenaltiDoCard(card,adversario){
+ const goleiros=(card?.calendarioLigasExternas?.elencos?.[adversario]||[]).filter(p=>p.setor==='GOL'&&Number.isFinite(p.ovr)).sort((a,b)=>b.ovr-a.ovr);
+ const g=goleiros[0];
+ return {perfilCobrador:card?.perfilPenalti||{ovr:card?.ovr??70},goleiroAdv:g?{id:g.id,nome:g.nome,ovr:g.ovr}:null};
+}
+export function resumoPenaltis(temporadas=[]){
+ const batidas=temporadas.flatMap(t=>t.penaltisIndividuais||[]);
+ const convertidos=batidas.filter(b=>b.resultado==='gol').length,defendidos=batidas.filter(b=>b.resultado==='defesa').length,fora=batidas.filter(b=>b.resultado==='fora').length;
+ return {cobrados:batidas.length,convertidos,defendidos,fora,aproveitamento:batidas.length?Math.round(convertidos/batidas.length*100):null,batidas};
 }

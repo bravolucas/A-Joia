@@ -27,6 +27,10 @@ test('transferência para a Espanha antes da estreia redefine a liga e a chave c
   await page.waitForTimeout(100);
  }
  await page.getByRole('button',{name:'💾 Salvar',exact:true}).click();await page.getByRole('button',{name:'Salvar aqui',exact:true}).first().click();
- const salvo=await lerSave(page,'ajoia_save_1'),c=salvo.carreira,novo=c.temporadaAndamento.cardOriginal;
+ // A gravação do slot manual termina de forma assíncrona no IndexedDB.
+ // Esperar pelo conteúdo persistido, não apenas pelo clique ou indicador visual.
+ let salvo;
+ await expect.poll(async()=>{salvo=await lerSave(page,'ajoia_save_1');return !!salvo?.carreira?.temporadaAndamento?.cardOriginal;},{timeout:20000,message:'O slot manual deve conter a temporada transferida'}).toBe(true);
+ const c=salvo.carreira,novo=c.temporadaAndamento.cardOriginal;
  expect(c.clube.liga).toBe('espanha');expect(novo.campanhasCompletas).toBeUndefined();expect(novo.ligaNome).toBe(LIGAS.espanha.nome);expect(novo.continentalPendente.nome).toBe('Champions League');expect(c.temporadaAndamento.rodadaAtual).toBe(0);expect(erros).toEqual([]);
 });

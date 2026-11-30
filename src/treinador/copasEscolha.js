@@ -1,3 +1,4 @@
+import {iniciarDisputa,avancarDisputa,ZONAS_PENALTI} from '../competicoes/disputaPenaltis.js';
 import {paulistaoA1,potesPaulista,calendarioPaulista,ordenarPaulista,paresPaulista} from '../competicoes/paulista.js';
 import {desempatarGrupoCopa48} from '../competicoes/regulamentoCopa48.js';
 import {ordenarLigaUefa,herdarSementeUefa} from '../competicoes/regulamentoUefa.js';
@@ -480,15 +481,24 @@ function registrarMata(c,jogo,partidaIA){
 }
 export function escolherCopa(c,chave,opcao,partidaIA){
  const d=decisaoCopa(c);if(!d||d.chave!==chave)return c;
- const planos=[...(d.penaltis?PLANOS_PENALTIS:PLANOS_COPA),...escolhasCopa(c,d).opcoes];if(!planos.some(x=>x.id===opcao))throw new Error('Escolha inválida.');
- const plano=planos.find(x=>x.id===opcao),revelacao={nome:plano.nome,probabilidades:d.penaltis?{classificacao:chancePenaltis(d.forcaUsuario,d.forcaAdv,opcao,d.final)}:chancesCopa(d.forcaUsuario,d.forcaAdv,opcao,d.final,d.perfilAdversario,d.mando)};
+ const ordem=/^penalti-ordem-([1-5])$/.exec(opcao),zona=opcao.startsWith('penalti-zona-')?opcao.slice(13):null;
+ const interativo=d.penaltis&&(ordem||zona);
+ let disputa=null;
+ if(interativo){
+  const anterior=c.resultado.disputaPenaltis;
+  if(ordem){if(anterior)return c;disputa=avancarDisputa(iniciarDisputa({seed:chave,usuario:c.usuario,adversario:d.adversario,forcaUsuario:d.forcaUsuario,forcaAdv:d.forcaAdv,primeiro:geradorTecnico(chave+'|ordem')()<.5?'usuario':'adversario',ordem:Number(ordem[1])}));}
+  else {if(!anterior||!ZONAS_PENALTI.includes(zona)||anterior.status!=='escolher-zona')return c;disputa=avancarDisputa(anterior,zona);}
+  if(disputa.status!=='concluida')return {...c,resultado:{...c.resultado,disputaPenaltis:disputa}};
+ }
+ const planos=[...(d.penaltis?PLANOS_PENALTIS:PLANOS_COPA),...escolhasCopa(c,d).opcoes];if(!interativo&&!planos.some(x=>x.id===opcao))throw new Error('Escolha inválida.');
+ const plano=planos.find(x=>x.id===opcao),revelacao=interativo?null:{nome:plano.nome,probabilidades:d.penaltis?{classificacao:chancePenaltis(d.forcaUsuario,d.forcaAdv,opcao,d.final)}:chancesCopa(d.forcaUsuario,d.forcaAdv,opcao,d.final,d.perfilAdversario,d.mando)};
  const novo=structuredClone(c),rng=geradorTecnico(`${chave}|${opcao}`);
  // Campaigns saved before full brackets keep the opponent already shown on screen.
  if(!d.grupo&&!novo.quadroMata&&!novo.roteiroMundial){const outros=reduzirQuadro(novo.pool.filter(x=>x.nome!==novo.usuario&&x.nome!==d.adversario&&!novo.eliminados.includes(x.nome)&&(!novo.candidatosMata||novo.candidatosMata.includes(x.nome))),Math.max(0,novo.tamanho-2),geradorTecnico(`${novo.seed}|migracao-chave`)).sort((a,b)=>nivel(b)-nivel(a));novo.quadroMata=[[novo.usuario,d.adversario]];while(outros.length>1)novo.quadroMata.push([outros.shift().nome,outros.pop().nome]);if(outros.length)novo.quadroMata.push([outros[0].nome,null]);}
 
  if(d.penaltis){
-  const j={...novo.resultado.jogo,penaltis:true,vencedor:rng()<chancePenaltis(d.forcaUsuario,d.forcaAdv,opcao,d.final)?novo.usuario:d.adversario};
-  novo.resultado={...novo.resultado,jogo:j,escolha:opcao,revelacao,penaltisPendentes:false,venceu:j.vencedor===novo.usuario,empate:false,fase:d.fase,final:d.final};
+  const j={...novo.resultado.jogo,penaltis:true,vencedor:disputa?disputa.vencedor:rng()<chancePenaltis(d.forcaUsuario,d.forcaAdv,opcao,d.final)?novo.usuario:d.adversario,...(disputa?{disputaPenaltis:disputa}:{})};
+  novo.resultado={...novo.resultado,jogo:j,escolha:opcao,revelacao,...(disputa?{disputaPenaltis:disputa}:{}),penaltisPendentes:false,venceu:j.vencedor===novo.usuario,empate:false,fase:d.fase,final:d.final};
   delete novo.pernaIda;registrarMata(novo,j,partidaIA);novo.etapa++;return novo;
  }
  const eu={nome:novo.usuario,forca:d.forcaUsuario},rival={nome:d.adversario,forca:d.forcaAdv};

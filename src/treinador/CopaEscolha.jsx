@@ -5,6 +5,7 @@ import CenaViceFinal from './CenaViceFinal.jsx';
 import {deveMostrarViceFinal} from './cenaViceFinal.js';
 import {TEMPO_PRE_RESULTADO_COPA} from './narrativaCopa.js';
 import CenaPenaltis from './CenaPenaltis.jsx';
+import DisputaPenaltis from './DisputaPenaltis.jsx';
 import {escolhasCopa} from './estrategiasCopas.js';
 import CenaFotografica from '../comum/CenaFotografica.jsx';
 import {cenaCopa} from '../comum/direcaoCenas.js';
@@ -37,11 +38,12 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
    {d&&<>
     {d.perna&&!penaltis&&<div className="cce-etapa" aria-label="Etapa do confronto"><span className={d.perna==='ida'?'atual':''}>1 · JOGO DE IDA</span><span className={d.perna==='volta'?'atual':''}>2 · JOGO DE VOLTA</span></div>}
     {d.perna==='volta'&&d.idaAnterior&&!penaltis&&<div className="cce-placar-anterior" aria-label="Resultado do jogo de ida"><small>JOGO DE IDA · RESULTADO CONFIRMADO</small><strong>{d.idaAnterior.casa} {d.idaAnterior.golsCasa} × {d.idaAnterior.golsFora} {d.idaAnterior.fora}</strong><p>Agora é uma nova partida: escolha a estratégia para os 90 minutos da volta.</p></div>}
-    <div className={`cce-confronto ${penaltis?'cce-confronto-penaltis':''}`}>{penaltis&&<CenaPenaltis/>}<div><Escudo estado={c.estado} nome={d.casa?c.usuario:d.adversario} size={44}/><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(c.tipo)?'selecao':'clube'} nome={d.casa?c.usuario:d.adversario}/></strong><span>Mandante · Força {Math.round(d.casa?d.forcaUsuario:d.forcaAdv)}</span></div><b><small>{penaltis?'PÊNALTIS':d.perna==='ida'?'IDA':d.perna==='volta'?'VOLTA':final?'FINAL':'DIA DE COPA'}</small>×</b><div><Escudo estado={c.estado} nome={d.casa?d.adversario:c.usuario} size={44}/><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(c.tipo)?'selecao':'clube'} nome={d.casa?d.adversario:c.usuario}/></strong><span>Visitante · Força {Math.round(d.casa?d.forcaAdv:d.forcaUsuario)}</span></div></div>
+    <div className={`cce-confronto ${penaltis?'cce-confronto-penaltis':''}`}>{penaltis&&!modoJogador&&<CenaPenaltis/>}<div><Escudo estado={c.estado} nome={d.casa?c.usuario:d.adversario} size={44}/><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(c.tipo)?'selecao':'clube'} nome={d.casa?c.usuario:d.adversario}/></strong><span>Mandante · Força {Math.round(d.casa?d.forcaUsuario:d.forcaAdv)}</span></div><b><small>{penaltis?'PÊNALTIS':d.perna==='ida'?'IDA':d.perna==='volta'?'VOLTA':final?'FINAL':'DIA DE COPA'}</small>×</b><div><Escudo estado={c.estado} nome={d.casa?d.adversario:c.usuario} size={44}/><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(c.tipo)?'selecao':'clube'} nome={d.casa?d.adversario:c.usuario}/></strong><span>Visitante · Força {Math.round(d.casa?d.forcaAdv:d.forcaUsuario)}</span></div></div>
     {c.fase==='liga'&&<details className="cce-info cce-formato"><summary>Formato · {c.times.length} clubes · {c.totalRodadas} jogos</summary><p>Tabela única · {c.times.length} clubes · {c.totalRodadas} jogos. Duas decisões suas; os demais jogos são simulados. 1º–8º: oitavas. 9º–24º: playoff. 25º em diante: eliminado.</p></details>}
     <div className={`cce-pressao ${final?'cce-final':!penaltis?'cce-contexto-generico':''}`}>{penaltis?'EMPATE · DECISÃO NOS PÊNALTIS':final?'FINAL · PRESSÃO MÁXIMA':'QUAL VAI SER A SUA LEITURA DO JOGO?'}</div>
+    {penaltis&&modoJogador?<DisputaPenaltis disputa={r?.disputaPenaltis} usuario={c.usuario} adversario={d.adversario} ocupado={ocupado||revelando} onEscolher={op=>onEscolher(chave,op)}/>:<>
     <p className="cce-situacao">{escolhasCopa(c,d).titulo} <span>{d.perfilAdversario?`Rival: ${d.perfilAdversario.nome}. `:''}As chances aparecem depois.</span></p>
-    <CartasEstrategia opcoes={escolhasCopa(c,d).opcoes} ocupado={ocupado||revelando} onEscolher={escolher}/>
+    <CartasEstrategia opcoes={escolhasCopa(c,d).opcoes} ocupado={ocupado||revelando} onEscolher={escolher}/></>}
     {penaltis&&<p className="cce-info">{final?'A taça será decidida na marca. A pressão reduz a vantagem do favorito.':'Um empate no mata-mata abre uma disputa própria. A força dos dois times continua contando.'}</p>}
    </>}
 
@@ -54,7 +56,7 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
     <p>{jogoExibido.casa} <strong>{jogoExibido.golsCasa} × {jogoExibido.golsFora}</strong> {jogoExibido.fora}{jogoExibido.prorrogacao?' · após a prorrogação':''}{r.jogo.penaltis?' · pênaltis no agregado':''}</p>
     {modoJogador&&<ResumoPartida jogo={jogoExibido} usuario={c.usuario} lances={r.lancesJogador} penaltis={!!r.jogo.penaltis} vencedor={r.jogo.vencedor}/>}
     {c.campeao===c.usuario&&!r.jogoIda&&!r.jogo.penaltis&&<TacaCompeticao nome={c.nome} tipo={c.tipo} size={82}/>}
-    {r.jogo.penaltis&&<div className="cce-penalti-fim"><CenaPenaltis lado={c.etapa%2?"esquerda":"direita"} resultado venceu={r.venceu}/></div>}
+    {r.disputaPenaltis?<DisputaPenaltis disputa={r.disputaPenaltis} usuario={c.usuario} adversario={r.disputaPenaltis.adversario}/>:r.jogo.penaltis&&<div className="cce-penalti-fim"><CenaPenaltis lado={c.etapa%2?"esquerda":"direita"} resultado venceu={r.venceu}/></div>}
     {!revelando&&deveMostrarViceFinal(c,modoJogador)&&<CenaViceFinal key={`${c.nome}-${c.ano}-${c.etapa}`} campanha={c}/>}
     {r.jogoIda&&<p className="cce-info">A vaga ainda está em disputa. A volta terá outra tela e uma nova escolha tática.</p>}
     {r.jogo.partidas?.length===2&&<div className="cce-ida-volta" aria-label="Resultados e placar agregado">{r.jogo.partidas.map(p=><span key={p.etapa}>{p.etapa}: {p.casa} {p.golsCasa} × {p.golsFora} {p.fora}</span>)}<strong>Agregado · {r.jogo.casa} {r.jogo.golsCasa} × {r.jogo.golsFora} {r.jogo.fora}</strong></div>}

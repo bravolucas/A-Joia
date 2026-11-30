@@ -12,18 +12,20 @@ test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setIte
 function base(cp){const c=iniciarCarreiraTecnico(aposentar({...criarJogador({nome:'Copa Teste',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',pe:'destro',numero:10,ritmo:'expresso',codigo:'COPA-ESCOLHA'}),idade:40}));c.tecnico={...c.tecnico,clube:cp.usuario,ano:cp.ano+1,fase:'resultado',clubeInicialEscolhido:true,propostasCoerentesVersao:3,elenco:cp.forcaUsuario,temporadas:[{ano:cp.ano,clube:cp.usuario,liga:'brasileirao',posicao:2,pontos:72,vitorias:22,empates:6,derrotas:10,titulosConquistados:[],torneios:[cp]}],copasEmJogo:{ano:cp.ano,clube:cp.usuario,campeonatos:[cp],indice:0}};return c;}
 async function abrir(page,c){await page.goto('http://127.0.0.1:4173/A-Joia/');await instalarSave(page,((c)=>({v:1,etapa:'tecnico',c}))(c),"ajoia_rapido_v1");await page.reload();await page.getByRole('button',{name:/Continuar · Copa Teste/}).click();}
 
-function disputa(venceu){
+function disputa(venceu,legado=false){
  for(let i=0;i<150;i++){
  const cp=criarCampanhaCopa({nome:'Copa do Brasil',tipo:'copa',usuario:'Santos',forcaUsuario:75,clubes:[{nome:'Santos',forca:75},{nome:'Flamengo',forca:75}],ano:2030,formato:'mata',seed:'ARTE-PENAL-'+i});
+ if(legado)delete cp.regrasMataMataVersao;
  const ida=decisaoCopa(cp),parcial=escolherCopa(cp,ida.chave,'controlar');
- if(parcial.resultado.penaltisPendentes)throw Error('Pênaltis não podem ocorrer na ida');
- const paraVolta=continuarCopa(parcial),volta=decisaoCopa(paraVolta),draw=escolherCopa(paraVolta,volta.chave,'controlar');
+ let draw=parcial;
+ if(legado){if(parcial.resultado.penaltisPendentes)throw Error('Pênaltis não podem ocorrer na ida');const paraVolta=continuarCopa(parcial),volta=decisaoCopa(paraVolta);draw=escolherCopa(paraVolta,volta.chave,'controlar');}
+ else if(ida.perna)throw Error('Final atual deve ser jogo único');
  if(!draw.resultado.penaltisPendentes)continue;
  const dp=decisaoCopa(draw),op=escolhasCopa(draw,dp).opcoes[0];if(escolherCopa(draw,dp.chave,op.id).resultado.venceu===venceu)return draw;
  }throw Error('Sem fixture de disputa');
 }
 for(const modo of ['jogador','treinador'])for(const width of [320,1366])for(const venceu of [true,false])test(`arte de pênaltis ${modo} ${width}px ${venceu?'gol':'defesa'}`,async({page})=>{
- await page.setViewportSize({width,height:width===320?568:768});const reduzir=modo==='treinador'&&width===1366&&!venceu;if(reduzir)await page.emulateMedia({reducedMotion:'reduce'});const erros=[];page.on('pageerror',e=>erros.push(e.message));const cp=disputa(venceu);
+ await page.setViewportSize({width,height:width===320?568:768});const reduzir=modo==='treinador'&&width===1366&&!venceu;if(reduzir)await page.emulateMedia({reducedMotion:'reduce'});const erros=[];page.on('pageerror',e=>erros.push(e.message));const cp=disputa(venceu,width===320);
  if(modo==='treinador')await abrir(page,base(cp));
  else{const c=criarJogador({nome:'Copa Teste',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',pe:'destro',numero:9,codigo:'PENAL-ARTE'});c.clubeNome='Santos';const card={...jogarTemporada(c).card,calendarioCopas:criarAgenda([cp],{ano:cp.ano,clube:'Santos'}),titulos:[]};await page.goto('http://127.0.0.1:4173/A-Joia/');await instalarSave(page,((s)=>(s))({v:1,etapa:'copasClubes',c,card}),"ajoia_rapido_v1");await page.reload();await page.getByRole('button',{name:/Continuar · Copa Teste/}).click();}
  const d=page.getByRole('dialog',{name:'Copa em jogo · Copa do Brasil'});await expect(d.locator('[data-penalti-cena="preparacao"]')).toBeVisible();await expect(d.locator('.cce-opcoes button')).toHaveCount(3);

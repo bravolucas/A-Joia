@@ -69,8 +69,12 @@ const CONMEBOL = /libertadores|sul-americana|sudamericana|copa do brasil|copa am
  * - Coupe de France: apenas na final.
  * - UEFA, copas nacionais europeias, Mundial e Copa do Mundo: sempre.
  */
-export function temProrrogacao({nome = '', tipo = '', final = false, idaVolta = false} = {}) {
+export function temProrrogacao({nome = '', tipo = '', final = false, idaVolta = false, ano} = {}) {
   if (tipo === 'estadual') return false;
+  // REC Copa do Brasil 2026, arts. 12 e 22.
+  if (ano>=2026 && /copa do brasil/i.test(nome)) return false;
+  // Coppa Italia 2024–27, itens 3.6–3.8.
+  if (ano>=2026 && /coppa italia|copa da it[aá]lia/i.test(nome)) return final || idaVolta;
   if (CONMEBOL.test(nome)) return final && !idaVolta;
   if (/coupe de france|copa da fran/i.test(nome)) return final;
   return true;

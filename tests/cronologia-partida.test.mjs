@@ -32,3 +32,5 @@ test('save antigo não inventa minutos; novo save conserva cronologia',()=>{
  const novo=JSON.parse(JSON.stringify(comCronologiaPartida(j,j.casa,l,'save')));
  assert.deepEqual(resumoPartida(j,j.casa,novo),{eventos:novo.cronologia,completo:true});
 });
+
+test('save legado com todos os gols individuais conhecidos também mostra a progressão do placar',()=>{const jogo={...j,golsFora:0};const r=resumoPartida(jogo,j.casa,l);assert.equal(r.completo,true);assert.deepEqual(r.eventos.map(e=>[e.golsCasa,e.golsFora]),[[1,0],[2,0]]);});

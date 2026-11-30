@@ -42,5 +42,7 @@ export function resumoPartida(j,usuario,lances){
  const lado=j.casa===usuario?'casa':j.fora===usuario?'fora':null;
  const eventos=lado?(lances?.eventos||[]).filter(e=>['gol','assistencia'].includes(e.tipo)&&minutoValido(e.minuto)).slice(0,j[lado==='casa'?'golsCasa':'golsFora']).map(e=>({tipo:'gol',lado,time:usuario,minuto:e.minuto,participacao:e.tipo})):[];
  const semMinuto=['casa','fora'].map(l=>({time:j[l],quantidade:j[l==='casa'?'golsCasa':'golsFora']-eventos.filter(e=>e.lado===l).length})).filter(x=>x.quantidade>0);
- return {eventos:eventos.sort((a,b)=>a.minuto-b.minuto),semMinuto,completo:semMinuto.length===0};
+ eventos.sort((a,b)=>a.minuto-b.minuto);
+ if(semMinuto.length===0){let golsCasa=0,golsFora=0;return {eventos:eventos.map(e=>{if(e.lado==='casa')golsCasa++;else golsFora++;return {...e,golsCasa,golsFora};}),completo:true};}
+ return {eventos,semMinuto,completo:false};
 }

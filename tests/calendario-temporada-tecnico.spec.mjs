@@ -99,10 +99,18 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
  await expect(liga.getByRole('status')).toBeVisible();
  await expect(liga.getByLabel('Sua participação na partida')).toBeVisible();
  expect(depois.calendarioRecentes[0].lances).toBeDefined();
+ const partida=depois.calendarioRecentes[0],cronologia=partida.lances.cronologia;
+ expect(cronologia.filter(e=>e.tipo==='gol'&&e.lado==='casa')).toHaveLength(partida.golsCasa);
+ expect(cronologia.filter(e=>e.tipo==='gol'&&e.lado==='fora')).toHaveLength(partida.golsFora);
+ const resumo=liga.getByLabel('Resumo da partida');
+ await expect(resumo).toHaveAttribute('data-cronologia','completa');
+ await expect(resumo.locator('[data-evento="gol"]')).toHaveCount(partida.golsCasa+partida.golsFora);
+ const antesReload=await resumo.locator('.resumo-partida-lista').innerText();
  const pendente=(await lerSave(page,'ajoia_rapido_v1')).resultadoLiga;expect(pendente).toEqual(depois.calendarioRecentes[0]);
  await page.reload();await page.getByRole('button',{name:/Continuar · Atleta do calendário/}).click();
  await expect(liga.getByRole('status')).toBeVisible();
  expect((await lerSave(page,'ajoia_rapido_v1')).card.ligaPropria.indice).toBe(antes.ligaPropria.indice+1);
+ await expect(resumo.locator('.resumo-partida-lista')).toHaveText(antesReload);
  await page.screenshot({path:`/tmp/partida-liga-${width}.png`});
  await liga.getByRole('button',{name:/Continuar temporada/}).click();await expect(liga).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

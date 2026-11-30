@@ -99,7 +99,10 @@ export function escolherCopaJogador(card,chave,opcao){
   const lances=lancesJogadorCopa(card,nova,chave);
   if(lances){nova.resultado={...nova.resultado,lancesJogador:lances};
    const atual=card.copaLances?.[nova.nome]||{jogos:0,gols:0,assist:0};
-   card={...card,copaLances:{...card.copaLances,[nova.nome]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)}}};}
+   card={...card,copaLances:{...card.copaLances,[nova.nome]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)}}};
+   const r=nova.resultado,j=r.jogoExibido||r.jogo;
+   card=registrarRecente(card,{ano:card.ano,data:p.dataAtual,competicao:nova.nome,tipoCompeticao:nova.tipo,fase:r.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:r.venceu?'V':r.empate?'E':'D',lances,penaltis:!!r.jogo.penaltis,vencedor:r.jogo.vencedor});
+  }
  }
  return sincronizarCard(registrarProgressoCopa(card,nova,opcao==='continuar'));
 }
@@ -251,10 +254,6 @@ function passoJogador(card,estrategia){
  if(prox.tipo==='marco')return {card:concluirEventoJogador(card),jogou:false,data:prox.data,tipo:'marco'};
  const d=prox.decisao,opcao=!d?'continuar':d.penaltis?'canto':(estrategia&&!ESTRATEGIAS_LIGA_JOGADOR.has(estrategia)?estrategia:'controlar');
  let k=escolherCopaJogador(card,prox.chave,opcao);if(k===card)return null;
- if(d&&!d.penaltis){
-  const cp=k.calendarioCopas?.campeonatos.find(x=>x.seed===prox.campanha.seed),r=cp?.resultado,j=r?.jogoExibido||r?.jogo;
-  if(j)k=registrarRecente(k,{ano:card.ano,data:prox.data,competicao:prox.campanha.nome,tipoCompeticao:prox.campanha.tipo,fase:d.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:r.penaltisPendentes?'E':r.venceu?'V':r.empate?'E':'D',...(r.lancesJogador?{lances:r.lancesJogador}:{})});
- }
  return {card:k,jogou:!!d&&!d.penaltis,data:prox.data,tipo:'copa'};
 }
 /**

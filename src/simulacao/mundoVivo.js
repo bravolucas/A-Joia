@@ -1,4 +1,5 @@
 import LZString from 'lz-string';
+import {indexarLances,retirarLances} from './lancesMundo.js';
 import {CLUBES_REGIONAIS_EXTRAS} from '../competicoes/estaduaisRapidos.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {registrarPartidasDetalhadasUsuario} from './historicoConfrontos.js';
@@ -198,6 +199,12 @@ export function registrarMundoVivo(c,a,{antesMundo}={}){
   if(!a.classificacoesMundo?.[a.ligaId||a.liga]&&(a.classificacao?.length||a.tabelaLiga?.length))u.edicoes.push({ano:a.ano,nome:a.ligaNome||LIGAS[a.ligaId||a.liga]?.nome||a.liga,tipo:'liga',classificacao:a.classificacao||a.tabelaLiga.map((nome,i)=>({nome,posicao:i+1})),jogos:compactarJogos(a.jogosLiga||[]),campeao:a.vencedorLiga||a.classificacao?.[0]?.nome||a.tabelaLiga?.[0]});
   for(const t of torneiosDaEdicao(a))if(t.campeao&&!t.finalPendente)u.edicoes.push({ano:a.ano,nome:t.nome,tipo:t.tipo,campeao:t.campeao,vice:t.vice,classificacao:t.classificacao||[],grupos:(t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),jogos:compactarJogos(jogosTorneio(t),{arquivarSumulas:true})});
   u.edicoes=[...new Map(u.edicoes.map(e=>[`${e.ano}|${e.nome}`,e])).values()];
+  // As mesmas atribuições que alimentaram as estatísticas são arquivadas uma vez.
+  if(c.mundo?.lancesTemporada?.ano===a.ano){
+    const dados=c.mundo.lancesTemporada.competicoes;
+    u.edicoes=u.edicoes.map(e=>e.ano===a.ano&&dados[e.nome]?{...e,lancesAtletas:dados[e.nome]}:e);
+    delete c.mundo.lancesTemporada;
+  }
   // Registrar depois de arquivar os placares: assim o Modo Rápido usa somente
   // partidas finalizadas, com distribuição fixa e identificada por competição.
   u=registrarPartidasDetalhadasUsuario(u,a);
@@ -232,10 +239,12 @@ export function jogosDaEdicao(edicao, {incluirSumulas=true}={}) {
   if(Array.isArray(edicao?.jogos))return edicao.jogos;
   const {nomes=[],partidas=[],sumulas}=edicao?.jogos||{};
   const arquivadas=incluirSumulas&&sumulas ? JSON.parse(LZString.decompressFromUTF16(sumulas)) : null;
+  const lances=incluirSumulas?indexarLances(edicao):null;
   return partidas.map(([a,b,golsCasa,golsFora,rodada,v,penaltis,fase,sumula],i)=>{
     const ficha=incluirSumulas&&(sumula??arquivadas?.[i]);
-    return {casa:nomes[a],fora:nomes[b],golsCasa,golsFora,rodada,vencedor:v==null?null:nomes[v],
+    const jogo={casa:nomes[a],fora:nomes[b],golsCasa,golsFora,rodada,vencedor:v==null?null:nomes[v],
       penaltis:!!penaltis,...(fase?{fase}:{}),...(ficha?{sumula:ficha}:{})};
+    const detalhes=retirarLances(lances,jogo);return detalhes?{...jogo,lancesAtletas:detalhes}:jogo;
   });
 }
 export function resumirTabelas(classificacoes) {

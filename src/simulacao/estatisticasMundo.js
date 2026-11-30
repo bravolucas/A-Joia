@@ -1,3 +1,4 @@
+import {chaveLances,compactarLances} from './lancesMundo.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {LIGAS} from '../dados/data.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
@@ -18,7 +19,7 @@ function escolher(lista,rng,peso){const total=lista.reduce((s,p)=>s+peso(p),0);l
 /** As estatísticas principais dos atletas do mundo vêm dos placares salvos.
  * Os números já conquistados pelo usuário são reservados antes de distribuir
  * os demais gols do clube entre seus companheiros. */
-export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemPartidas=false,clubesLegados=[]}={}){
+export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemPartidas=false,clubesLegados=[],arquivarLances=false}={}){
  if(!mundo?.jogadores||!antes?.jogadores)return mundo;
  const originais=new Map(antes.jogadores.map(p=>[p.id,p]));
  const times=new Map(),linhas=new Map(),clubesPorAtleta=new Map(),posicoes={GOL:1,DEF:4,MEI:3,ATA:3};
@@ -30,12 +31,15 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
  const cobertos=new Set(competicoes.flatMap(t=>t.jogos.flatMap(j=>[j.casa,j.fora])));
  const legados=new Set(clubesLegados);
  const usuario=participacoesUsuario(card);
+ const arquivo={};
  const unicas=[...new Map(competicoes.map(t=>[t.nome,t])).values()];
  for(const comp of unicas){
   const rng=geradorTecnico(`${seed}|${card.ano}|${comp.nome}|estatisticas-principais`);
+  const registros=[];
   const reserva={...(card.porCompeticao||[]).find(t=>t.nome===comp.nome)};
   for(const jogo of comp.jogos){
    if(!Number.isFinite(jogo.golsCasa)||!Number.isFinite(jogo.golsFora))continue;
+   const lados=arquivarLances?[null,null]:null;
    const participacao=usuario.mapa.get(chaveJogo(comp.nome,jogo))?.shift();
    for(const [clube,gols,sofridos,ficha]of [[jogo.casa,jogo.golsCasa,jogo.golsFora,jogo.sumula?.[0]],[jogo.fora,jogo.golsFora,jogo.golsCasa,jogo.sumula?.[1]]]){
     const elenco=(times.get(clube)||[]).filter(p=>comp.tipo!=='copinha'||p.idade<=20);if(!elenco.length)continue;
@@ -49,8 +53,10 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
     const stats=new Map(),classico=ehClassico(jogo.casa,jogo.fora);
     for(const p of participantes){const k=String(p.id);if(emprestados.has(k)){if(!clubesPorAtleta.has(k))clubesPorAtleta.set(k,new Set());clubesPorAtleta.get(k).add(`${comp.nome}|${clube}`);}if(!linhas.has(k))linhas.set(k,new Map());const comps=linhas.get(k);if(!comps.has(comp.nome))comps.set(comp.nome,{nome:comp.nome,...vazio()});const s=comps.get(comp.nome);s.jogos++;if(classico)s.jogosClassicos=(s.jogosClassicos||0)+1;stats.set(k,s);}
     if(!participantes.length)continue;
+    const detalhes=arquivarLances?{ids:participantes.map(p=>String(p.id)),gols:[],goleiro:null}:null;
+    if(detalhes)lados[clube===jogo.casa?0:1]=detalhes;
     const goleiro=participantes.find(p=>p.posicao==='GOL');
-    if(goleiro){const s=stats.get(String(goleiro.id));s.golsSofridos+=sofridos;s.defesas+=Math.floor(1+rng()*6);s.cleanSheets+=sofridos===0?1:0;}
+    if(goleiro){const s=stats.get(String(goleiro.id));s.golsSofridos+=sofridos;const defesas=Math.floor(1+rng()*6);s.defesas+=defesas;s.cleanSheets+=sofridos===0?1:0;if(detalhes)detalhes.goleiro=[String(goleiro.id),defesas,sofridos===0?1:0];}
     const campo=participantes.filter(p=>p.posicao!=='GOL');if(!campo.length)continue;
     const detalhada=usuario.competicoes.has(comp.nome);
     const seusGols=clube===card.clube?Math.min(gols,(detalhada?participacao?.gols:reserva.gols)||0):0;
@@ -59,16 +65,21 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
     for(let gol=0;gol<gols;gol++){
      const autor=gol<seusGols?null:escolher(campo,rng,p=>({ATA:7,MEI:3,DEF:1}[setorJogador(p)]||1)*Math.max(1,p.ovr-30));
      if(autor){const s=stats.get(String(autor.id));s.gols++;if(classico)s.golsClassicos=(s.golsClassicos||0)+1;}
-     if(gol>=seusGols&&gol<seusGols+suasAssist)continue;
+     const idAutor=autor?String(autor.id):'voce';
+     if(gol>=seusGols&&gol<seusGols+suasAssist){if(detalhes)detalhes.gols.push([idAutor,'voce']);continue;}
      const parceiros=campo.filter(p=>p.id!==autor?.id);
-     if(parceiros.length&&rng()<.72){const garcom=escolher(parceiros,rng,p=>({ATA:3,MEI:6,DEF:2}[setorJogador(p)]||1)*Math.max(1,p.ovr-30));stats.get(String(garcom.id)).assist++;}
+     let assist=null;
+     if(parceiros.length&&rng()<.72){const garcom=escolher(parceiros,rng,p=>({ATA:3,MEI:6,DEF:2}[setorJogador(p)]||1)*Math.max(1,p.ovr-30));stats.get(String(garcom.id)).assist++;assist=String(garcom.id);}
+     if(detalhes)detalhes.gols.push([idAutor,assist]);
     }
    }
+   if(lados?.some(Boolean))registros.push([chaveLances(jogo),lados]);
   }
+  if(registros.length)arquivo[comp.nome]=compactarLances(registros);
  }
  const campeoes=card.campeoesCalendarioMundo||[];
  const premiar=j=>creditarTitulosAtleta(j,campeoes,mundo.temporada,clubesPorAtleta.get(String(j.id)));
- return {...mundo,jogadores:mundo.jogadores.map(p=>{
+ return {...mundo,...(arquivarLances?{lancesTemporada:{ano:card.ano,competicoes:arquivo}}:{}),jogadores:mundo.jogadores.map(p=>{
   const original=originais.get(p.id);
   if(original?.aposentado)return p;
   if(legados.has(original?.clubeNome)){const atual={...p,origemEstatisticas:'projecao-legada'};delete atual.porCompeticao;return atual;}

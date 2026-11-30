@@ -2021,7 +2021,7 @@ function fecharTemporadaBase(c0, card0) {
   c.mundo = estatisticasDasPartidas(simularTemporadaMundo(c.mundo,Math.random,{
     clubes:clubesDoMundo(antes),perfis:antes.universo?.clubes,ano:card.ano,
     registrarPremio:false,participacaoRapida:{...participacaoNasSumulas(card.classificacoesMundo,card.torneios),clubeDoAtleta:card.clube},
-  }),antes.mundo,{...card,campeoesCalendarioMundo},c.codigo);
+  }),antes.mundo,{...card,campeoesCalendarioMundo},c.codigo,{arquivarLances:true});
   const emprestimosRapidos = Object.values(card.classificacoesMundo || {}).flatMap(t =>
     (t.decisoes || []).filter(e => e.tipo === 'emprestimo'));
   if (emprestimosRapidos.length) {

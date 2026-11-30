@@ -1,10 +1,17 @@
 export default function SumulaLiga({jogo, atletas}) {
-  if (!jogo.sumula) return null;
-  const nome = id => atletas.get(String(id)) || String(id);
+  if (!jogo.sumula && !jogo.lancesAtletas) return null;
+  const nome = id => atletas.get(String(id)) || (id==='voce'?'Seu jogador':String(id));
   return <details className="col-span-full">
-    <summary className="cursor-pointer">Súmula e escalações</summary>
+    <summary className="cursor-pointer">Súmula, gols e escalações</summary>
+    {jogo.lancesAtletas && <div className="grid gap-2 sm:grid-cols-2">{jogo.lancesAtletas.map((ficha,lado)=>ficha&&<div key={lado}>
+      <strong>{lado===0?jogo.casa:jogo.fora}</strong>
+      <ul>{ficha.gols.map(([autor,assist],i)=><li key={i}>⚽ {nome(autor)}{assist&&<> · assistência: {nome(assist)}</>}</li>)}</ul>
+      {ficha.gols.length===0&&<small>Nenhum gol atribuído</small>}
+      {ficha.goleiro&&<p>🧤 {nome(ficha.goleiro[0])} · {ficha.goleiro[1]} defesas</p>}
+      {!jogo.sumula?.[lado]&&<details><summary>Atletas utilizados ({ficha.ids.length})</summary><ul>{ficha.ids.map(id=><li key={id}>{nome(id)}</li>)}</ul></details>}
+    </div>)}</div>}
     <div className="grid gap-2 sm:grid-cols-2">
-      {jogo.sumula.map((ficha, lado) => {
+      {(jogo.sumula||[]).map((ficha, lado) => {
         if (!ficha) return null;
         const participantes = [];
         for (let i = 0; i < ficha.minutos.length; i += 2) {

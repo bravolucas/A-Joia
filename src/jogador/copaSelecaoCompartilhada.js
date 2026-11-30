@@ -1,3 +1,4 @@
+import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 /**
  * Copa de seleções no modo rápido: usa EXATAMENTE o motor das outras copas.
  * A convocação continua sendo um evento da carreira; depois dela a campanha
@@ -41,12 +42,14 @@ export function escolherCopaCompartilhada(card,chave,opcao){
  const d=decisaoCopa(antiga);
  const esperada=d?.chave||`${antiga.seed}|resultado|${antiga.etapa}`;
  if(chave!==esperada)return card;
- let nova=opcao==='continuar'?continuarCopa(antiga):escolherCopa(antiga,chave,opcao);
+ let nova=opcao==='continuar'?continuarCopa(antiga):escolherCopa(antiga,chave,opcao,undefined,perfilPenaltiDoCard(card,d?.adversario));
  if(nova===antiga)return card;
  let atualizado={...card,copaCompartilhada:nova};
  // A partida do jogador também precisa ficar no histórico: o resultado não é
  // contabilizado de novo ao clicar em Continuar ou ao recarregar o save.
  if(opcao!=='continuar'&&nova.resultado&&!nova.resultado.penaltisPendentes&&(!antiga.resultado||antiga.resultado.penaltisPendentes)){
+  const disputa=nova.resultado.disputaPenaltis,batida=disputa?.batidas.find(x=>x.proprio);
+  if(batida)atualizado.penaltisIndividuais=[...(card.penaltisIndividuais||[]),{ano:card.ano,competicao:nova.nome,fase:nova.resultado.fase,adversario:disputa.adversario,selecao:true,...batida}];
   const lances=lancesJogadorCopa(card,nova,chave);
   if(lances){nova={...nova,resultado:{...nova.resultado,lancesJogador:lances}};
    const anterior=card.copaEstatisticas||{jogos:0,gols:0,assist:0};

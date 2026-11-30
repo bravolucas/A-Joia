@@ -1,0 +1,36 @@
+{
+  "data": "2026-11-30",
+  "observacao": "Escudos provenientes de coleções públicas; versões oficiais mais recentes ainda devem ser conferidas com a FPF. Arquivos locais, sem hotlink.",
+  "escudos": [
+    {
+      "arquivo": "portuguesa.svg",
+      "fonte": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Associação_Portuguesa_de_Desportos.svg",
+      "gitBlobOrigem": "6b9220e141604782b220abb272c0b13ba96e04ef"
+    },
+    {
+      "arquivo": "juventus-sp.svg",
+      "fonte": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Juventus_da_Mooca.svg",
+      "gitBlobOrigem": "1d6d1d56fbb51832d9f0b725fd4b613d084dfbd2"
+    },
+    {
+      "arquivo": "noroeste.svg",
+      "fonte": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Noroeste.svg",
+      "gitBlobOrigem": "a335eae873c40163903189bf5e60928e536da6f2"
+    },
+    {
+      "arquivo": "primavera.svg",
+      "fonte": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Primavera.svg",
+      "gitBlobOrigem": "ca186b07711f92c76053753adb1f149751e7ebce"
+    },
+    {
+      "arquivo": "velo-clube.svg",
+      "fonte": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Velo_Clube.svg",
+      "gitBlobOrigem": "14591f2c3ee9c9afd65cd097ab27167b68257f87"
+    },
+    {
+      "arquivo": "capivariano.png",
+      "fonte": "https://github.com/washingtonos/escudos-futebol-api/blob/main/assets/badges/capivariano.png",
+      "gitBlobOrigem": "672e4ab0d4a2c3a8eb386c8c53ac1936b088c9bb"
+    }
+  ]
+}

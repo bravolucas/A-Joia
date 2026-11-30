@@ -23,3 +23,18 @@ test('histórico não aceita título contraditório de clube eliminado',()=>{
  const c={temporadas:[a],lista:[{ano:2026,nome:'Copa Libertadores',clube:'Corinthians',tipo:'continental'}],historiaFutebol:{titulos:[{ano:2026,nome:'Libertadores',clube:'Corinthians',tipo:'continental'}]}};
  const e=eventosConhecidos(c).filter(t=>t.nome==='Libertadores');assert.equal(e.length,1);assert.equal(e[0].clube,'Palmeiras');
 });
+
+import {torneiosDaEdicao} from '../src/competicoes/jogosCampanha.js';
+import {normalizarTitulosCopas} from '../src/historia/historiaFutebol.js';
+test('uma edição não entra duas vezes nas estatísticas e uma eliminação não dá título',()=>{
+ const oficial={nome:'Libertadores',tipo:'continental',faseUsuario:'Eliminado na pré-classificação',campeao:'Palmeiras'},falso={nome:'Copa Libertadores',tipo:'continental',campeao:'Corinthians'};
+ const card={clube:'Corinthians',ano:2026,torneios:[oficial],torneiosMundo:[falso],titulos:[{nome:'Libertadores',tipo:'continental'},{nome:'Brasileirão',tipo:'liga'}]};
+ assert.deepEqual(torneiosDaEdicao(card),[oficial]);assert.deepEqual(normalizarTitulosCopas(card).titulos,[card.titulos[1]]);
+});
+test('fechamento do mundo preserva competição já registrada, mesmo na API padrão do rápido',()=>{
+ const oficial={nome:'Libertadores',tipo:'continental',faseUsuario:'Eliminado na pré-classificação',campeao:'Palmeiras',fases:[{fase:'Pré-classificação continental',jogos:[{casa:'Corinthians',fora:'Palmeiras',golsCasa:0,golsFora:1,vencedor:'Palmeiras'}]}]};
+ const card={ano:2026,clube:'Corinthians',torneios:[oficial],torneiosMundo:[],classificacoesMundo:{}};
+ const c={codigo:'preservar',vagasInternacionaisAno:2026,vagasInternacionaisClubes:{Corinthians:{competicao:'libertadores'}}};
+ const antes=JSON.stringify(oficial);simularMundo(c,card);assert.equal(JSON.stringify(card.torneios[0]),antes);assert.ok(!card.torneiosMundo.some(t=>t.nome==='Libertadores'));
+ const quant=card.torneiosMundo.length;simularMundo(c,card);assert.equal(card.torneiosMundo.length,quant);
+});

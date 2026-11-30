@@ -7,3 +7,9 @@ export function jogosDaCampanha(campanha) {
     (j.partidas?.length?j.partidas:[j]).map(p=>({...p,fase:p.fase||j.fase||f.fase}))));
   return [...grupos,...mata];
 }
+
+/** One edition, one source of truth. The played campaign wins over any external fallback, even if incomplete. */
+export function torneiosDaEdicao(card){
+ const chave=n=>{const k=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');return ({copalibertadores:'libertadores',uefachampionsleague:'championsleague',uefaeuropaleague:'europaleague',uefaconferenceleague:'conferenceleague',sulamericana:'copasulamericana',copasudamericana:'copasulamericana',copabrasil:'copadobrasil',copadorei:'copadelrey'})[k]||k;};
+ return [...new Map([...(card.torneiosMundo||[]),...(card.torneios||[])].filter(t=>t?.nome).map(t=>[chave(t.nome),t])).values()];
+}

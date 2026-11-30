@@ -1,4 +1,4 @@
-import {chaveLances,compactarLances,completarDetalhesLances} from './lancesMundo.js';
+import {chaveLances,compactarLances,completarDetalhesLances,atuacaoDoAtleta} from './lancesMundo.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {LIGAS} from '../dados/data.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
@@ -41,7 +41,23 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
    if(!Number.isFinite(jogo.golsCasa)||!Number.isFinite(jogo.golsFora))continue;
    const lados=arquivarLances?[null,null]:null;
    const participacao=usuario.mapa.get(chaveJogo(comp.nome,jogo))?.shift();
-   for(const [clube,gols,sofridos,ficha]of [[jogo.casa,jogo.golsCasa,jogo.golsFora,jogo.sumula?.[0]],[jogo.fora,jogo.golsFora,jogo.golsCasa,jogo.sumula?.[1]]]){
+   for(const [clube,gols,sofridos,ficha,lado]of [[jogo.casa,jogo.golsCasa,jogo.golsFora,jogo.sumula?.[0],0],[jogo.fora,jogo.golsFora,jogo.golsCasa,jogo.sumula?.[1],1]]){
+    // A fully simulated AI side is authoritative. Do not assign its goals again.
+    const salvo=jogo.lancesAtletas?.[lado];
+    if(salvo&&!(clube===card.clube&&(card.posicao||usuario.competicoes.has(comp.nome)||(card.porCompeticao||[]).some(t=>t.nome===comp.nome)))){
+     const classico=ehClassico(jogo.casa,jogo.fora);
+     if(lados)lados[lado]=salvo;
+     for(const k of salvo.ids){
+      const id=String(k),atuacao=atuacaoDoAtleta(salvo,id);
+      if(emprestados.has(id)){if(!clubesPorAtleta.has(id))clubesPorAtleta.set(id,new Set());clubesPorAtleta.get(id).add(`${comp.nome}|${clube}`);}
+      if(!linhas.has(id))linhas.set(id,new Map());const comps=linhas.get(id);
+      if(!comps.has(comp.nome))comps.set(comp.nome,{nome:comp.nome,...vazio()});
+      const st=comps.get(comp.nome);st.jogos++;st.gols+=atuacao.gols;st.assist+=atuacao.assistencias;
+      if(atuacao.defesas!=null){st.defesas+=atuacao.defesas;st.cleanSheets+=atuacao.cleanSheets||0;st.golsSofridos+=sofridos;}
+      if(classico){st.jogosClassicos++;st.golsClassicos+=atuacao.gols;}
+     }
+     continue;
+    }
     const elenco=(times.get(clube)||[]).filter(p=>comp.tipo!=='copinha'||p.idade<=20);if(!elenco.length)continue;
     const participantes=[];
     if(ficha){
@@ -75,7 +91,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
    }
    if(lados?.some(Boolean)){
     const detalheRng=geradorTecnico(`${seed}|${card.ano}|${comp.nome}|${chaveLances(jogo)}|${registros.length}|detalhes`);
-    lados.forEach((d,i)=>{if(d)completarDetalhesLances(d,jogo.sumula?.[i],i?jogo.golsFora:jogo.golsCasa,i?jogo.golsCasa:jogo.golsFora,detalheRng);});
+    lados.forEach((d,i)=>{if(d&&d!==jogo.lancesAtletas?.[i])completarDetalhesLances(d,jogo.sumula?.[i],i?jogo.golsFora:jogo.golsCasa,i?jogo.golsCasa:jogo.golsFora,detalheRng);});
     registros.push([chaveLances(jogo),lados]);
    }
   }

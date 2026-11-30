@@ -3,9 +3,10 @@ import LZString from 'lz-string';
 export const chaveLances=j=>JSON.stringify([j.casa,j.fora,j.golsCasa,j.golsFora,j.rodada||j.fase||'']);
 export function compactarLances(registros){return LZString.compressToUTF16(JSON.stringify(registros));}
 export function indexarLances(edicao){
- if(!edicao?.lancesAtletas)return null;
+ const arquivo=edicao?.lancesAtletas||edicao?.jogos?.lancesAtletas;
+ if(!arquivo)return null;
  const mapa=new Map();
- const registros=JSON.parse(LZString.decompressFromUTF16(edicao.lancesAtletas)||'[]');
+ const registros=JSON.parse(LZString.decompressFromUTF16(arquivo)||'[]');
  for(const [chave,lados] of registros){if(!mapa.has(chave))mapa.set(chave,[]);mapa.get(chave).push(lados);}
  return mapa;
 }
@@ -44,4 +45,33 @@ export function completarDetalhesLances(d,ficha,gols,sofridos,rng){
 }
 export function melhorEmCampo(jogo){
  return (jogo.lancesAtletas||[]).flatMap((f,lado)=>f?f.ids.flatMap((id,i)=>Number.isFinite(f.notas?.[i])?[{id,lado,nota:f.notas[i],gols:f.gols.filter(g=>g[0]===id).length,assistencias:f.gols.filter(g=>g[1]===id).length}]:[]):[]).sort((a,b)=>b.nota-a.nota||b.gols-a.gols||b.assistencias-a.assistencias||a.id.localeCompare(b.id))[0]||null;
+}
+
+const sortear=(lista,rng,peso)=>{
+ let n=rng()*lista.reduce((s,p)=>s+peso(p),0);
+ return lista.find(p=>(n-=peso(p))<0)||lista.at(-1);
+};
+/** Generated once, when an AI fixture is played. Choose the minute first,
+ * then only footballers on the pitch. Existing scores are authoritative. */
+export function gerarLancesAoJogar(ficha,elenco,gols,sofridos,rng){
+ if(!ficha?.minutos?.length||!Number.isInteger(gols)||gols<0)return null;
+ const porId=new Map(elenco.map(p=>[String(p.id),p]));
+ const ids=ficha.minutos.filter((_,i)=>i%2===0).map(String).filter(id=>porId.has(id));
+ if(!ids.length)return null;
+ const campo=ids.map(id=>porId.get(id)).filter(p=>p.setor!=='GOL');
+ if(gols&&!campo.length)return null;
+ const d={ids,gols:[],goleiro:null};
+ const intervalos=intervalosDaFicha(ficha,ids);
+ const peso=(p,assist)=>Math.max(1,(p.ovr??50)-30)*((assist?{ATA:3,MEI:6,DEF:2}:{ATA:7,MEI:3,DEF:1})[p.setor]||1);
+ const gk=ids.map(id=>porId.get(id)).find(p=>p.setor==='GOL');
+ if(gk)d.goleiro=[String(gk.id),Math.floor(1+rng()*6),sofridos===0?1:0];
+ for(let i=0;i<gols;i++){
+  const minuto=1+Math.floor(rng()*90);
+  const emCampo=campo.filter(p=>{const [a,b]=intervalos.get(String(p.id));return minuto>=a&&minuto<=b;});
+  if(!emCampo.length)return null;
+  const autor=sortear(emCampo,rng,p=>peso(p,false)),parceiros=emCampo.filter(p=>p.id!==autor.id);
+  const assist=parceiros.length&&rng()<.72?sortear(parceiros,rng,p=>peso(p,true)):null;
+  d.gols.push([String(autor.id),assist?String(assist.id):null,minuto]);
+ }
+ return completarDetalhesLances(d,ficha,gols,sofridos,rng);
 }

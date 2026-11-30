@@ -33,3 +33,25 @@ test('minutagem respeita substituições e preserva autoria, notas e melhor em c
  assert.ok(d.notas.every(n=>n>=3&&n<=10));
  assert.ok(melhorEmCampo({lancesAtletas:[d,null]}));
 });
+
+import {gerarLancesAoJogar,intervalosDaFicha} from '../src/simulacao/lancesMundo.js';
+import {prepararPartidasLigasRapidas} from '../src/jogador/escalacoesLigasRapido.js';
+test('lances de IA surgem ao jogar, sobrevivem à compactação e alimentam a temporada sem resorteio',()=>{
+ const make=(clubeNome)=>['GOL','DEF','DEF','DEF','DEF','MEI','MEI','MEI','ATA','ATA','ATA','ATA'].map((setor,i)=>({id:clubeNome+i,nome:clubeNome+i,clubeNome,setor,posicao:{GOL:'GOL',DEF:'ZAG',MEI:'MC',ATA:'ATA'}[setor],ovr:75+i%3,idade:25,carreira:{}}));
+ const A=make('A'),B=make('B'),jogadores=[...A,...B];
+ const {jogar}=prepararPartidasLigasRapidas({A,B},'ao-vivo');
+ const j={casa:'A',fora:'B',rodada:1,...jogar({nome:'A',forca:70},{nome:'B',forca:70},1,1,()=>({golsCasa:3,golsFora:1}))};
+ assert.equal(j.lancesAtletas[0].gols.length,3);
+ for(const [i,d]of j.lancesAtletas.entries()){
+  const intervalos=intervalosDaFicha(j.sumula[i],d.ids);
+  for(const [g,a,m]of d.gols)for(const id of [g,a].filter(Boolean)){const [ini,fim]=intervalos.get(id);assert.ok(m>=ini&&m<=fim);}
+ }
+ const salvo=jogosDaEdicao({jogos:JSON.parse(JSON.stringify(compactarJogos([j])))})[0];
+ assert.deepEqual(salvo.lancesAtletas,j.lancesAtletas);
+ const card={ano:2026,clube:'Outro',classificacoesMundo:{brasileirao:{jogos:[salvo]}}};
+ const novo=estatisticasDasPartidas({temporada:1,jogadores:structuredClone(jogadores)},{jogadores},card,'outra-semente',{arquivarLances:true});
+ const nome=LIGAS.brasileirao.nome;
+ const arquivo=jogosDaEdicao({jogos:compactarJogos([salvo]),lancesAtletas:novo.lancesTemporada.competicoes[nome]})[0];
+ assert.deepEqual(arquivo.lancesAtletas,j.lancesAtletas);
+ for(const p of novo.jogadores){const d=j.lancesAtletas[p.clubeNome==='A'?0:1];if(!d.ids.includes(p.id))continue;const a=atuacaoDoAtleta(d,p.id);assert.equal(p.gols,a.gols);assert.equal(p.assist,a.assistencias);}
+});

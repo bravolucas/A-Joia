@@ -1,5 +1,5 @@
 import LZString from 'lz-string';
-import {indexarLances,retirarLances} from './lancesMundo.js';
+import {indexarLances,retirarLances,chaveLances,compactarLances} from './lancesMundo.js';
 import {CLUBES_REGIONAIS_EXTRAS} from '../competicoes/estaduaisRapidos.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {registrarPartidasDetalhadasUsuario} from './historicoConfrontos.js';
@@ -202,7 +202,7 @@ export function registrarMundoVivo(c,a,{antesMundo}={}){
   // As mesmas atribuições que alimentaram as estatísticas são arquivadas uma vez.
   if(c.mundo?.lancesTemporada?.ano===a.ano){
     const dados=c.mundo.lancesTemporada.competicoes;
-    u.edicoes=u.edicoes.map(e=>e.ano===a.ano&&dados[e.nome]?{...e,lancesAtletas:dados[e.nome]}:e);
+    u.edicoes=u.edicoes.map(e=>{if(e.ano!==a.ano||!dados[e.nome])return e;const {lancesAtletas,...jogos}=e.jogos||{};return {...e,jogos,lancesAtletas:dados[e.nome]};});
     delete c.mundo.lancesTemporada;
   }
   // Registrar depois de arquivar os placares: assim o Modo Rápido usa somente
@@ -233,7 +233,8 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false}={}) {
   const sumulas=arquivarSumulas&&validos.some(j=>j.sumula)
     ? LZString.compressToUTF16(JSON.stringify(validos.map(j=>j.sumula??null)))
     : null;
-  return {nomes,partidas,...(sumulas?{sumulas}:{})};
+  const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
+  return {nomes,partidas,...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
 }
 export function jogosDaEdicao(edicao, {incluirSumulas=true}={}) {
   if(Array.isArray(edicao?.jogos))return edicao.jogos;

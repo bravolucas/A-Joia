@@ -3,6 +3,7 @@ import {prepararPartidasLigasRapidas} from './escalacoesLigasRapido.js';
 import {regiaoDaLiga} from '../competicoes/regrasCopasRapidas.js';
 import {simularClassificacoesMundoTecnico,simularLigaMundo,simularPlacarDeLiga,chancesLiga} from '../treinador/classificacoesMundoTecnico.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
+import {melhorEmCampo} from '../simulacao/lancesMundo.js';
 import {compactarJogos, jogosDaEdicao} from '../simulacao/mundoVivo.js';
 
 function placaresRegistrados(edicao) {
@@ -90,6 +91,13 @@ export function avancarCalendarioLigasRapido(estado, data) {
         const lider = edicao.classificacao[0];
         if (lider && anterior?.classificacao[0]?.jogos > 0 && lider.nome !== anterior.classificacao[0].nome) {
           noticias.push({liga, texto:`${lider.nome} assumiu a liderança com ${lider.pontos} pontos.`, prioridade:2});
+        }
+        // Headline from actual match events rather than a disconnected annual draw.
+        const heroi=novos.flatMap(j=>{const m=melhorEmCampo(j);return m?[{...m,j}]:[];}).sort((a,b)=>b.gols-a.gols||b.nota-a.nota)[0];
+        if(heroi&&(heroi.gols>=2||heroi.nota>=8.5)){
+          const clube=heroi.lado?heroi.j.fora:heroi.j.casa;
+          const atleta=elencos[clube]?.find(p=>String(p.id)===heroi.id);
+          if(atleta)noticias.push({liga,texto:`${atleta.nome} brilhou pelo ${clube}: ${heroi.gols} gol(s), nota ${heroi.nota.toFixed(1)} na rodada ${heroi.j.rodada}.`,prioridade:2.5});
         }
         const destaque = novos.reduce((a, b) => Math.abs(b.golsCasa - b.golsFora) >= Math.abs(a.golsCasa - a.golsFora) ? b : a);
         if (destaque.golsCasa === destaque.golsFora) {

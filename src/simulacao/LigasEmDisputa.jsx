@@ -1,4 +1,4 @@
-import SumulaLiga from './SumulaLiga.jsx';
+import SumulaLiga,{GolsDaPartida} from './SumulaLiga.jsx';
 import {Fragment,useState} from 'react';
 import {LIGAS} from '../dados/data.js';
 import {jogosDaEdicao} from './mundoVivo.js';
@@ -62,7 +62,7 @@ export default function LigasEmDisputa({estado}) {
               </select>
             </label>}
             <ul>{resultados.map(jogo => (
-              <li key={`${jogo.rodada}-${jogo.casa}`}>{clube && `Rodada ${jogo.rodada} · `}{jogo.casa} {jogo.golsCasa} × {jogo.golsFora} {jogo.fora}<SumulaLiga jogo={jogo} atletas={atletas}/></li>
+              <li key={`${jogo.rodada}-${jogo.casa}`}>{clube && `Rodada ${jogo.rodada} · `}{jogo.casa} {jogo.golsCasa} × {jogo.golsFora} {jogo.fora}<GolsDaPartida jogo={jogo} atletas={atletas}/><SumulaLiga jogo={jogo} atletas={atletas}/></li>
             ))}</ul>
           </> : <p>Aguardando a primeira rodada.</p>}
         </div>

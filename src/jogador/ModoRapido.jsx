@@ -2752,7 +2752,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const fechou=useRef(null);
   const { etapa, c, card, evento, resultado, opcoesTraco, fila } = estado;
   const proximaLiga=card?.ligaPropria&&etapa==='calendario'?proximoCompromissoJogador(card):null;
-  const chaveLiga=proximaLiga?.tipo==='liga'&&card?.calendarioLigasExternas?`${card.ano}|${card.clube}|${proximaLiga.rodada}`:null;
+  const chaveLiga=proximaLiga?.tipo==='liga'&&!proximaLiga.automatica&&card?.calendarioLigasExternas?`${card.ano}|${card.clube}|${proximaLiga.rodada}`:null;
   const ligaAberta=!!chaveLiga&&ligaMinimizada!==chaveLiga;
 
   useEffect(() => {
@@ -2819,6 +2819,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
     else aposFechar(c, fecharTemporada(c2, k));
   };
   const seguirAgendaJogador=(atleta,k)=>{
+    if(k.ligaPropria?.simulacaoLiga==='principais')k=avancarCalendarioJogador(k,{modo:'principais'});
     const p=k.calendarioCopas;
     if(!p&&!proximoCompromissoJogador(k)){try{aposFechar(c,fecharTemporada(atleta,k));}catch(erro){ERRO_SAVE(erro.message||'Não foi possível encerrar a temporada.');}return;}
     const etapa=etapaAgendaJogador(k);
@@ -2833,7 +2834,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
         const j=k.calendarioRecentes?.find(x=>x.competicao==='liga'&&x.rodada===antes.rodada&&x.ano===card.ano);
         if(j)return setEstado({...estado,etapa:'calendario',card:k,resultadoLiga:j,auto:false});
       }
-      if(k!==card||!prox||['momento','selecao'].includes(prox.tipo)){seguirAgendaJogador(c,k);return;}
+      if(k!==card||!prox||acao.modo==='principais'||['momento','selecao'].includes(prox.tipo)){seguirAgendaJogador(c,k);return;}
       if(acao.modo!=='ate'||prox.data<acao.data)ERRO_SAVE('Não foi possível avançar este compromisso. Seu progresso foi preservado; tente novamente.');
     }catch(erro){ERRO_SAVE(erro.message||'Não foi possível simular o calendário. Seu progresso foi preservado.');}
   };

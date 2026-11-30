@@ -78,6 +78,7 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
    <div className="cce-topo"><EmblemaLiga key={tema.id} id={tema.id} nome={nomeLiga}/><div><small>MODO RÁPIDO · {modoJogador?'JOGADOR':'TREINADOR'} · TEMPORADA {ano}</small><h2><LinkEntidade tipo="competicao" nome={nomeLiga}/></h2><p>Rodada {rodada}{Number.isFinite(data)?` · ${rotuloDia(data,ano)}`:''}</p></div></div>
    <div className="cce-agenda"><span>Calendário da temporada</span><b>{Number.isFinite(data)?rotuloDia(data,ano):`Rodada ${rodada}`}</b><span>Rodada {rodada}{dados.totalJogos||p?.total?` de ${dados.totalJogos||p.total}`:''}</span></div>
    <MiniClassificacao dados={dados} resultado={resultado}/>
+   {!resultado&&dados.proximo?.motivoImportancia&&<p className="cce-pressao">JOGO IMPORTANTE · {dados.proximo.motivoImportancia}</p>}
    <div className="cce-conteudo">
    {!resultado&&<><div className="cce-confronto">{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={48}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'}</span><span className="liga-forca" data-lado={i===0?'casa':'fora'} aria-label={`Força de ${n}`}>Força <strong>{Number.isFinite(forcas[i])?Math.round(forcas[i]):'—'}</strong></span></div></React.Fragment>)}</div>
    <div className="cce-pressao cce-contexto-generico">QUAL VAI SER A SUA LEITURA DO JOGO?</div><p className="cce-situacao">Como encarar esta rodada? <span>As chances aparecem depois.</span></p>

@@ -21,7 +21,7 @@ function Placar({j,clube,nomeLiga}){
 /** Dados do calendário do treinador para o painel. */
 export function dadosCalendarioTecnico(t,nomeLiga){
  const p=t.temporadaPausada;
- return {ano:t.ano,clube:t.clube,forca:forcaClubeTecnico(t),nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
+ return {ano:t.ano,clube:t.clube,simulacaoLiga:t.simulacaoLiga||'jogo-a-jogo',forca:forcaClubeTecnico(t),nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
   recentes:(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano),totalJogos:p?.calendario?.filter(x=>!x.folga).length,mundo:p?.mundo};
 }
 export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,modoJogador=false}){
@@ -41,7 +41,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
  const acao=a=>{if(!ocupado)onAcao?.(a);};
  const adv=prox?.tipo==='liga'?(typeof prox.adversario==='string'?{nome:prox.adversario,casa:prox.casa,forca:prox.forca}:prox.adversario):null,d=prox?.tipo==='copa'?prox.decisao:null;
  return <section className="cal-temporada" aria-label="Calendário da temporada">
-  <header className="cal-topo"><div><small>CALENDÁRIO · TEMPORADA {t.ano}</small><h2>{prox?rotuloDia(prox.data,t.ano):'Temporada encerrada'}</h2></div>
+  <header className="cal-topo"><div><small>CALENDÁRIO · TEMPORADA {t.ano}{dados.simulacaoLiga==='principais'?' · PRINCIPAIS JOGOS':''}</small><h2>{prox?rotuloDia(prox.data,t.ano):'Temporada encerrada'}</h2></div>
    {minha&&<div className="cal-situacao"><strong>{minha.posicao}º</strong><span>{minha.pontos} pts · {minha.jogos}{totalJogos?`/${totalJogos}`:''} jogos</span></div>}</header>
 
   {prox&&<div className="cal-proximo" aria-label="Próximo compromisso">
@@ -51,8 +51,10 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
    {d&&<div className="ct-season-preview"><Escudo nome={d.adversario} size={48}/><div><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(prox.campanha.tipo)?'selecao':'clube'} nome={d.adversario}/></strong><span>{d.penaltis?'Decisão nos pênaltis':d.casa?'Em casa':'Fora de casa'} · Força {Math.round(d.forcaAdv)}</span></div></div>}
    {prox.tipo==='copa'&&!d&&<p className="cal-folga">Resultado da partida de copa registrado.</p>}
    {['momento','selecao','marco'].includes(prox.tipo)&&<p className="cal-folga">{prox.tipo==='momento'?'Um lance decisivo espera por você.':prox.tipo==='selecao'?'Compromisso com a seleção.':prox.marco?.titulo||'Marco do calendário.'}</p>}
-   {adv&&!adv.folga&&onAbrirLiga&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirLiga}>Retomar partida <span aria-hidden="true">→</span></button>}
-   {adv&&!adv.folga&&!onAbrirLiga&&<><p className="cal-instrucao">{modoJogador?'Jogar a partida: escolha como o time vai encarar o jogo.':'Jogar a partida: escolha a estratégia.'}</p><div className="ct-decisions cal-estrategias">{INTERVENCOES_TECNICO.map(op=><button key={op.id} disabled={ocupado} onClick={()=>acao({modo:'jogar',estrategia:op.id})}><strong>{op.nome}</strong><span>{op.descricao}</span></button>)}</div></>}
+   {prox.automatica&&<button className="ct-primary" disabled={ocupado} onClick={()=>acao({modo:'principais'})}>Avançar até o próximo jogo importante →</button>}
+   {prox.motivoImportancia&&<p className="cal-instrucao">Jogo importante · {prox.motivoImportancia}</p>}
+   {adv&&!adv.folga&&!prox.automatica&&onAbrirLiga&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirLiga}>Retomar partida <span aria-hidden="true">→</span></button>}
+   {adv&&!adv.folga&&!prox.automatica&&!onAbrirLiga&&<><p className="cal-instrucao">{modoJogador?'Jogar a partida: escolha como o time vai encarar o jogo.':'Jogar a partida: escolha a estratégia.'}</p><div className="ct-decisions cal-estrategias">{INTERVENCOES_TECNICO.map(op=><button key={op.id} disabled={ocupado} onClick={()=>acao({modo:'jogar',estrategia:op.id})}><strong>{op.nome}</strong><span>{op.descricao}</span></button>)}</div></>}
    {prox.tipo!=='liga'&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirCopa}>{prox.tipo==='copa'?(d?'Jogar e escolher a estratégia':'Ver resultado e continuar'):'Abrir'}<span aria-hidden="true">→</span></button>}
    <div className="cal-pulos">
     <button type="button" disabled={ocupado} onClick={()=>acao({modo:'pular'})}>{adv?.folga?'Avançar a rodada':'Pular próxima partida'}<small>Estratégia padrão</small></button>

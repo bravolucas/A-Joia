@@ -1,3 +1,4 @@
+import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {prepararGestaoTecnico} from './mercadoTecnico.js';
 import {manchetesDoTecnico} from '../jogador/manchetesJogador.js';
 import {atualizarProjecaoGestao} from '../simulacao/elencoUnificado.js';
@@ -609,7 +610,7 @@ export function iniciarCarreiraTecnico(c) {
   const afinidadeInicial = opcoesInicio[0]?.afinidade || 0;
   const memoriaJogador = memoriaJogadorTecnico(c);
   return { ...c, tecnico: {
-    idadeInicio: c.idade, idade:c.idade, anoInicio:c.ano, ano: c.ano, vagasInicio:c.vagasInternacionaisClubes||null,vagasInicioAno:c.vagasInternacionaisAno||null, clube: clubeInicial, vinculosJogador, opcoesInicio, clubeInicialEscolhido: false, memoriaJogador,
+    simulacaoLiga:c.simulacaoLiga==='principais'?'principais':'jogo-a-jogo', idadeInicio: c.idade, idade:c.idade, anoInicio:c.ano, ano: c.ano, vagasInicio:c.vagasInternacionaisClubes||null,vagasInicioAno:c.vagasInternacionaisAno||null, clube: clubeInicial, vinculosJogador, opcoesInicio, clubeInicialEscolhido: false, memoriaJogador,
     herancaJogador:{rotulos:legadoNarrativo(c),reputacaoInicial:reputacao,explicacao:'Seu legado de jogador orienta a reputação inicial. Afinidade pode abrir portas, mas o nível esportivo continua limitando os convites.'},
     reputacao, pais: dadosClubeInicial?.pais || 'Brasil', salario: dadosClubeInicial?.salario || 12, versaoSalario: VERSAO_SALARIO_TECNICO, desempregado: false, anosDesempregado: 0, estilo: 'equilibrado', temporadas: [], vitorias: 0, empates: 0,
     derrotas: 0, titulos: 0, elenco: dadosClubeInicial?.elenco || 50, moral: memoriaJogador.auxiliar ? 53 : 50, diretoria: limitar(60 + Math.round(afinidadeInicial * 0.15), 0, 100), torcida: limitar(55 + Math.round(afinidadeInicial * 0.35), 0, 100), decisoes: [], demitido: false, propostas: [], historicoCartas: [], cartas: sortearCartasTecnico({ reputacao, temporadas: [], diretoria: 60, moral: 50 }), fase: 'pretemporada'
@@ -1536,6 +1537,7 @@ export function proximoCompromissoTecnico(t){
   if(agenda.pausa)copa={tipo:'marco',data:agenda.dataAtual,marco:agenda.pausa,chave:chaveCopaTecnico(t)};
   else{const campanha=agenda.campeonatos[agenda.indice];if(campanha)copa={tipo:'copa',data:agenda.dataAtual,campanha,decisao:decisaoCopa(campanha),chave:chaveCopaTecnico(t)};}
  }
+ if(liga&&t.simulacaoLiga==='principais'){liga.motivoImportancia=importanciaLiga({...liga,clube:t.clube,tabela:tabelaCalendarioTecnico(t),forca:forcaClubeTecnico(t),forcaAdv:liga.adversario?.forca,ligaId:t.liga});liga.automatica=!liga.motivoImportancia;}
  if(liga&&(!copa||liga.data<=copa.data))return liga;
  return copa;
 }
@@ -1593,7 +1595,7 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  const t=c.tecnico;
  if(acao.modo==='confirmarResultadoLiga'){
   if(!t.resultadoLigaPendente)return c;
-  const {resultadoLigaPendente,...tecnico}=t;return {...c,tecnico};
+  const {resultadoLigaPendente,...tecnico}=t;const novo={...c,tecnico};return t.simulacaoLiga==='principais'?avancarCalendarioTecnico(novo,{modo:'principais'},rng):novo;
  }
  if(t.resultadoLigaPendente)return c;
  const antes=acao.apresentarResultado&&acao.modo==='jogar'?proximoCompromissoTecnico(t):null;
@@ -1601,12 +1603,13 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  for(let guarda=0;guarda<4000;guarda++){
   const prox=proximoCompromissoTecnico(atual.tecnico);
   if(!prox)break;
+  if(modo==='principais'&&(prox.tipo!=='liga'||!prox.automatica))break;
   if(modo==='ate'&&prox.data>=acao.data)break;
   // Depois de um jogo, só conclui o que pertence a ele (pênaltis, tela de resultado da copa).
-  if(modo!=='ate'&&jogou&&!(prox.tipo==='copa'&&(!prox.decisao||prox.decisao.penaltis)))break;
+  if(modo!=='ate'&&modo!=='principais'&&jogou&&!(prox.tipo==='copa'&&(!prox.decisao||prox.decisao.penaltis)))break;
   const passo=passoCalendarioTecnico(atual,modo==='jogar'&&!jogou?acao.estrategia:null,rng);
   if(!passo)break;
-  atual=passo.c;ultimaData=passo.data;if(passo.jogou)jogou=true;
+  atual=passo.c;ultimaData=passo.data;if(modo==='principais')atual=avancarMundoTecnico(atual,ultimaData);if(passo.jogou)jogou=true;
  }
  if(ultimaData!=null)atual=avancarMundoTecnico(atual,ultimaData);
  if(antes?.tipo==='liga'&&!antes.adversario?.folga&&jogou){

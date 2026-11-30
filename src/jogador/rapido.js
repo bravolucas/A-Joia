@@ -353,7 +353,7 @@ export function estadoMental(m = 65) {
   return { nome: "No limite", icone: "😣", cor: "#E36B5B" };
 }
 
-function criarJogadorBase({ nome, nac, posicao, personalidade, origem, pe, numero, numeroFavorito, clube: clubeEscolhido, ritmo }) {
+function criarJogadorBase({ nome, nac, posicao, personalidade, origem, pe, numero, numeroFavorito, clube: clubeEscolhido, ritmo, simulacaoLiga }) {
   const pos = posicaoDe(posicao);
   const persona = personaDe(personalidade);
   const org = origemDe(origem);
@@ -372,7 +372,7 @@ function criarJogadorBase({ nome, nac, posicao, personalidade, origem, pe, numer
   const clube = (clubeEscolhido && CLUBES.find((x) => x.nome === clubeEscolhido)) || clubeInicial(nac, org?.id === "base");
   const c = {
     v: VERSAO_RAPIDO, nome: nome.trim(), nac, posicao, personalidade: persona.id, origem: org?.id || null,
-    pe: peId, numeroFavorito: clampR(Math.round(+(numeroFavorito??numero)||NUMERO_PADRAO[posicao]||8),1,99), numero: clampR(Math.round(+numero || NUMERO_PADRAO[posicao] || 8), 1, 99), ritmo: ritmoDe(ritmo).id, moral: 70,
+    pe: peId, numeroFavorito: clampR(Math.round(+(numeroFavorito??numero)||NUMERO_PADRAO[posicao]||8),1,99), numero: clampR(Math.round(+numero || NUMERO_PADRAO[posicao] || 8), 1, 99), ritmo: ritmoDe(ritmo).id, simulacaoLiga:simulacaoLiga==='principais'?'principais':'jogo-a-jogo', moral: 70,
     idade: IDADE_INICIAL, ano: ANO_INICIAL, attrs, potencial, foco: "equilibrio",
     clubeNome: clube.nome, primeiroClube: clube.nome, empresario: org?.id === "herdeiro" ? "cauteloso" : "iniciante",
     torcida: { [clube.nome]: 30 }, apelidos: [], tracos: [], tracosEscolhidos: {},
@@ -1196,7 +1196,7 @@ function simularLiga(c, clube, ovr, share, extra, interativo) {
   let ligaPropria = null;
   if (ligaNoCalendario) {
     calendario.usuario = clube.nome; calendario.estrategias = {};
-    ligaPropria = {liga: clube.liga, indice: 0, rodadas: rodadasDoClube(calendario, clube.nome, clube.liga)};
+    ligaPropria = {liga: clube.liga, simulacaoLiga:c.simulacaoLiga==='principais'?'principais':'jogo-a-jogo', indice: 0, rodadas: rodadasDoClube(calendario, clube.nome, clube.liga)};
   }
   const classificacoes = interativo ? (ligaNoCalendario ? {} : mundo) : {...mundo, ...finalizarCalendarioLigasRapido(calendario)};
   const tabela=mundo[clube.liga]?.classificacao||[];

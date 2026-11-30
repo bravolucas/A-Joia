@@ -346,7 +346,7 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
   const emCalendario = t.fase === 'calendario' && t.temporadaPausada?.tipo === 'calendario';
   const acaoCalendario = acao => executar(() => onCalendario?.(acao));
   const dadosLiga=dadosCalendarioTecnico(t,competicaoTemporadaTecnico({clube:t.clube,liga:t.liga}));
-  const chaveLiga=emCalendario&&dadosLiga.proximo?.tipo==='liga'&&!dadosLiga.proximo.adversario?.folga?`${t.ano}|${t.clube}|${dadosLiga.proximo.rodada}`:null;
+  const chaveLiga=emCalendario&&dadosLiga.proximo?.tipo==='liga'&&!dadosLiga.proximo.automatica&&!dadosLiga.proximo.adversario?.folga?`${t.ano}|${t.clube}|${dadosLiga.proximo.rodada}`:null;
   const ligaPedida=!!chaveLiga&&ligaMinimizada!==chaveLiga;
   const faseTemporada = t.fase === 'pretemporada' && !primeira && !encerrada && !t.reuniaoPendente;
   const cartaRapida=cartaPretemporadaRapida(t,1);

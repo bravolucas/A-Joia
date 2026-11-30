@@ -1,5 +1,5 @@
 import {formatarEuro} from './economia.js';
-import SumulaLiga from './SumulaLiga.jsx';
+import SumulaLiga,{GolsDaPartida} from './SumulaLiga.jsx';
 import React,{useId,useMemo,useState} from 'react';
 import {jogosDaEdicao,historicoAtleta} from './mundoVivo.js';
 import {agruparPartidasCompeticao} from './partidasCompeticao.js';
@@ -102,7 +102,7 @@ export function EdicoesCompeticao({c,nome}){
      <ol className="mv-jogos">{partidasVisiveis.map((j,i)=><li key={[grupoPartidas.chave,paginaAtual,i,j.casa,j.fora].join('|')}>
        <small>{j.fase|| (typeof j.rodada==='number'?'Rodada '+j.rodada:typeof j.rodada==='string'?j.rodada:grupoPartidas.rotulo)}</small>
        <span><LinkEntidade tipo="clube" nome={j.casa}/></span><b>{j.golsCasa} × {j.golsFora}</b><span><LinkEntidade tipo="clube" nome={j.fora}/></span>
-       {j.penaltis&&<small>Pênaltis · {j.vencedor}</small>}<SumulaLiga jogo={j} atletas={atletas}/>
+       {j.penaltis&&<small>Pênaltis · {j.vencedor}</small>}<GolsDaPartida jogo={j} atletas={atletas}/><SumulaLiga jogo={j} atletas={atletas}/>
      </li>)}</ol>
      {totalPaginas>1&&<div className="mv-partidas-paginacao">
        <button type="button" disabled={!paginaAtual} onClick={()=>PA(n=>n-1)}>Partidas anteriores</button>

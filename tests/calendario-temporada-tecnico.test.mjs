@@ -99,3 +99,34 @@ test('resultado de liga jogada é persistido e bloqueia avanço até confirmaç�
  assert.deepEqual(confirmado.tecnico.calendarioRecentes,c.tecnico.calendarioRecentes);
  assert.strictEqual(T.avancarCalendarioTecnico(confirmado,{modo:'confirmarResultadoLiga'}),confirmado);
 });
+
+test('principais jogos: treinador não atravessa copa ou decisão de liga, e confirma resultado sem duplicar',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');c.tecnico.simulacaoLiga='principais';
+ let automaticas=0,importantes=0,copas=0;
+ for(let i=0;i<250&&T.proximoCompromissoTecnico(c.tecnico);i++){
+  const p=T.proximoCompromissoTecnico(c.tecnico),indice=c.tecnico.temporadaPausada?.indice??38;
+  const novo=T.avancarCalendarioTecnico(c,{modo:'principais'},()=>.4);
+  if(p.tipo==='liga'&&p.automatica){
+   const depois=novo.tecnico.temporadaPausada?.indice??38;
+   assert.ok(depois>indice);automaticas+=depois-indice;
+   const prox=T.proximoCompromissoTecnico(novo.tecnico);assert.ok(!prox||prox.tipo!=='liga'||!prox.automatica);c=novo;
+  }else{
+   assert.equal(novo.tecnico.temporadaPausada?.indice??38,indice);
+   if(p.tipo==='copa'){copas++;assert.equal(T.proximoCompromissoTecnico(novo.tecnico)?.chave,p.chave);}
+   if(p.tipo==='liga'&&!p.adversario.folga){
+    importantes++;assert.ok(p.motivoImportancia);
+    c=T.avancarCalendarioTecnico(novo,{modo:'jogar',estrategia:'manter',apresentarResultado:true},()=>.4);
+    const pendente=c.tecnico.resultadoLigaPendente;
+    assert.equal(pendente.resultado.motivoImportancia,p.motivoImportancia);
+    c=JSON.parse(JSON.stringify(c));assert.deepEqual(c.tecnico.resultadoLigaPendente,pendente);
+    assert.strictEqual(T.avancarCalendarioTecnico(c,{modo:'principais'},()=>.4),c);
+    const confirmado=T.avancarCalendarioTecnico(c,{modo:'confirmarResultadoLiga'},()=>.4);
+    automaticas+=(confirmado.tecnico.temporadaPausada?.indice??38)-(c.tecnico.temporadaPausada?.indice??38);
+    c=confirmado;
+   }else c=T.avancarCalendarioTecnico(novo,{modo:'pular'},()=>.4);
+  }
+ }
+ assert.ok(automaticas>0&&importantes>0&&copas>0);
+ assert.equal(c.tecnico.fase,'resultado');assert.equal(c.tecnico.temporadas.at(-1).jogos,38);
+ assert.equal(automaticas+importantes,38);
+});

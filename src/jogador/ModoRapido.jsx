@@ -2832,7 +2832,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
       const k=avancarCalendarioJogador(card,acao),prox=proximoCompromissoJogador(k);
       if(acao.modo==='jogar'&&antes?.tipo==='liga'&&k.ligaPropria?.indice>card.ligaPropria.indice){
         const j=k.calendarioRecentes?.find(x=>x.competicao==='liga'&&x.rodada===antes.rodada&&x.ano===card.ano);
-        if(j)return setEstado({...estado,etapa:'calendario',card:k,resultadoLiga:{...j,motivoImportancia:antes.motivoImportancia},auto:false});
+        if(j)return setEstado({...estado,etapa:'calendario',card:k,resultadoLiga:{...j,...(antes.motivoImportancia?{motivoImportancia:antes.motivoImportancia}:{})},auto:false});
       }
       if(k!==card||!prox||acao.modo==='principais'||['momento','selecao'].includes(prox.tipo)){seguirAgendaJogador(c,k);return;}
       if(acao.modo!=='ate'||prox.data<acao.data)ERRO_SAVE('Não foi possível avançar este compromisso. Seu progresso foi preservado; tente novamente.');

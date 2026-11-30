@@ -348,6 +348,9 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
   const dadosLiga=dadosCalendarioTecnico(t,competicaoTemporadaTecnico({clube:t.clube,liga:t.liga}));
   const chaveLiga=emCalendario&&dadosLiga.proximo?.tipo==='liga'&&!dadosLiga.proximo.automatica&&!dadosLiga.proximo.adversario?.folga?`${t.ano}|${t.clube}|${dadosLiga.proximo.rodada}`:null;
   const ligaPedida=!!chaveLiga&&ligaMinimizada!==chaveLiga;
+  const autoLigaRef=useRef(null);
+  const autoLigaChave=emCalendario&&dadosLiga.proximo?.automatica?`${t.ano}|${t.clube}|${dadosLiga.proximo.rodada}`:null;
+  useEffect(()=>{if(!autoLigaChave||simulando||resultadoLiga||autoLigaRef.current===autoLigaChave)return;autoLigaRef.current=autoLigaChave;acaoCalendario({modo:'principais'});},[autoLigaChave,simulando,resultadoLiga]);
   const faseTemporada = t.fase === 'pretemporada' && !primeira && !encerrada && !t.reuniaoPendente;
   const cartaRapida=cartaPretemporadaRapida(t,1);
   const retomando=!!(t.andamento?.rodadas||t.andamento?.jogos);

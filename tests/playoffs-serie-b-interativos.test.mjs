@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB,resolverOuReusarPlayoffsSerieB} from '../src/simulacao/playoffsSerieB.js';
+const tabela=Array.from({length:20},(_,i)=>({nome:'C'+(i+1),posicao:i+1,jogos:38}));
+test('playoff interativo só existe para 3º–6º; ida e volta separadas e persistidas',()=>{
+ assert.equal(iniciarPlayoffInterativoSerieB(tabela,'C2'),null);
+ assert.equal(iniciarPlayoffInterativoSerieB(tabela,'C7'),null);
+ let p=iniciarPlayoffInterativoSerieB(tabela,'C3',{},'save-2026');
+ assert.equal(p.jogos.length,0);
+ const ida=proximoPlayoffSerieB(p);assert.equal(ida.adversario,'C6');assert.equal(ida.casa,false);
+ const a=avancarPlayoffSerieB(p,ida.chave,'atacar');assert.equal(a.resultadoFinal,null);
+ p=JSON.parse(JSON.stringify(a.estado));
+ assert.equal(avancarPlayoffSerieB(p,ida.chave,'atacar'),null);
+ const volta=proximoPlayoffSerieB(p);assert.equal(volta.casa,true);assert.deepEqual(volta.ida,a.jogo);
+ const b=avancarPlayoffSerieB(p,volta.chave,'proteger');
+ assert.equal(proximoPlayoffSerieB(b.estado),null);
+ assert.deepEqual(b.resultadoFinal.confrontos[0].jogos,[a.jogo,b.jogo]);
+ assert.equal(new Set(b.resultadoFinal.promovidos).size,4);
+ assert.equal(resolverOuReusarPlayoffsSerieB(tabela,{},()=>{throw Error('resorteio');},b.resultadoFinal),b.resultadoFinal);
+ assert.deepEqual(avancarPlayoffSerieB(p,volta.chave,'proteger'),b);
+});
+test('estratégia altera resultados sem escolher previamente vencedor',()=>{
+ let diferentes=0;
+ for(let i=0;i<50;i++){const p=iniciarPlayoffInterativoSerieB(tabela,'C5',{},String(i)),k=proximoPlayoffSerieB(p).chave;
+ const a=avancarPlayoffSerieB(p,k,'atacar').jogo,b=avancarPlayoffSerieB(p,k,'proteger').jogo;
+ if(a.golsCasa!==b.golsCasa||a.golsFora!==b.golsFora)diferentes++;}
+ assert.ok(diferentes>0);
+});

@@ -26,3 +26,33 @@ test('estratégia altera resultados sem escolher previamente vencedor',()=>{
  if(a.golsCasa!==b.golsCasa||a.golsFora!==b.golsFora)diferentes++;}
  assert.ok(diferentes>0);
 });
+import {avancarCalendarioJogador,proximoCompromissoJogador} from '../src/jogador/copasJogador.js';
+import * as T from '../src/treinador/tecnico.js';
+test('calendário do jogador para no playoff e salva ida e volta antes da promoção',()=>{
+ const p=iniciarPlayoffInterativoSerieB(tabela,'C3',{},'jogador');
+ let card={ano:2026,clube:'C3',ligaPropria:{liga:'serieB',indice:38,concluida:true,rodadas:[],simulacaoLiga:'principais'},playoffSerieBPendente:p};
+ assert.equal(proximoCompromissoJogador(card).tipo,'playoff');
+ assert.equal(avancarCalendarioJogador(card,{modo:'principais'}),card);
+ card=avancarCalendarioJogador(card,{modo:'jogar',estrategia:'atacar'});
+ assert.equal(card.playoffSerieBPendente.jogos.length,1);assert.equal(card.calendarioRecentes[0].playoff.fase,'ida');
+ card=JSON.parse(JSON.stringify(card));
+ assert.equal(proximoCompromissoJogador(card).fase,'volta');
+ card=avancarCalendarioJogador(card,{modo:'jogar',estrategia:'proteger'});
+ assert.equal(card.playoffSerieBPendente,undefined);assert.equal(card.playoffsSerieB.confrontos[0].jogos.length,2);
+ assert.equal(card.calendarioRecentes[0].playoff.fase,'volta');
+ assert.equal(proximoCompromissoJogador(card),null);
+});
+test('calendário do treinador exige confirmação da ida e preserva partida após recarregar',()=>{
+ const p=iniciarPlayoffInterativoSerieB(tabela,'C3',{},'treinador');
+ const tabelaTec=tabela.map(t=>({...t,pontos:50-t.posicao,meuClube:t.nome==='C3'}));
+ let c={nome:'Teste',ano:2026,tecnico:{ano:2026,clube:'C3',liga:'serieB',simulacaoLiga:'principais',fase:'calendario',temporadas:[],temporadaPausada:{tipo:'calendario',indice:38,calendario:Array.from({length:38},()=>({})),datas:[],confrontos:[],classificacao:tabelaTec,playoffSerieBPendente:p}}};
+ assert.equal(T.proximoCompromissoTecnico(c.tecnico).tipo,'playoff');
+ assert.equal(T.avancarCalendarioTecnico(c,{modo:'principais'}),c);
+ c=T.avancarCalendarioTecnico(c,{modo:'jogar',estrategia:'atacar',apresentarResultado:true});
+ assert.equal(c.tecnico.temporadaPausada.playoffSerieBPendente.jogos.length,1);
+ assert.equal(c.tecnico.resultadoLigaPendente.resultado.playoff.fase,'ida');
+ const salvo=JSON.parse(JSON.stringify(c));assert.deepEqual(salvo.tecnico.resultadoLigaPendente,c.tecnico.resultadoLigaPendente);
+ assert.equal(T.avancarCalendarioTecnico(salvo,{modo:'principais'}),salvo);
+ c=T.avancarCalendarioTecnico(salvo,{modo:'confirmarResultadoLiga'});
+ assert.equal(T.proximoCompromissoTecnico(c.tecnico).fase,'volta');
+});

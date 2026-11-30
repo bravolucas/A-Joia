@@ -1,0 +1,25 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {criarCampanhaCopa,decisaoCopa,escolherCopa,continuarCopa,rodadaAutomaticaCopa,avancarCopaAutomatica,resumoCampanhaCopa} from '../src/treinador/copasEscolha.js';
+import {jogosDaCampanha} from '../src/competicoes/jogosCampanha.js';
+import {simularMundo,eventosConhecidos} from '../src/historia/historiaFutebol.js';
+const clubes=[{nome:'Corinthians',forca:1,pais:'Brasil'},...Array.from({length:39},(_,i)=>({nome:'Rival '+i,forca:80,pais:'País '+(i%10)}))];
+for(const agendaIA of [false,true])test('Corinthians eliminado na pré, restante da Libertadores segue sem ele; agendaIA='+agendaIA,()=>{
+ let c;for(let i=0;i<30;i++){
+  let x=criarCampanhaCopa({nome:'Libertadores',tipo:'continental',usuario:'Corinthians',forcaUsuario:1,clubes,ano:2026,formato:'grupos',entrada:'pre',agendaIA,seed:'corinthians-'+i});
+  for(let k=0;k<4&&!x.eliminadoPre&&x.preContinental;k++){const d=decisaoCopa(x);x=d?escolherCopa(x,d.chave,d.penaltis?'canto':'controlar'):continuarCopa(x);}
+  if(x.eliminadoPre){c=x;break;}
+ }
+ assert.ok(c);const pre=structuredClone(c.fases[0]);assert.equal(pre.fase,'Pré-classificação continental');assert.equal(c.jogosUsuario.length,1);
+ c=JSON.parse(JSON.stringify(c));
+ for(let k=0;k<120&&(c.fase!=='fim'||c.resultado);k++){assert.equal(decisaoCopa(c),null);c=rodadaAutomaticaCopa(c)?avancarCopaAutomatica(c):continuarCopa(c);}
+ assert.equal(c.fase,'fim');assert.ok(c.campeao);assert.notEqual(c.campeao,'Corinthians');assert.notEqual(c.vice,'Corinthians');
+ assert.equal(c.faseUsuario,'Eliminado na pré-classificação');assert.deepEqual(c.fases[0],pre);assert.equal(c.grupos.length,8);assert.equal(c.grupos.flatMap(g=>g.classificacao).length,32);
+ assert.ok(c.grupos.every(g=>g.jogos.length===12&&g.classificacao.every(t=>t.jogos===6)));
+ assert.ok([...c.grupos.flatMap(g=>g.jogos),...c.fases.slice(1).flatMap(f=>f.jogos)].every(j=>![j.casa,j.fora].includes('Corinthians')));
+ assert.equal(c.fases.at(-1).fase,'Final');assert.equal(jogosDaCampanha(resumoCampanhaCopa(c)).filter(j=>[j.casa,j.fora].includes('Corinthians')).length,2);
+});
+test('histórico não aceita título contraditório de clube eliminado',()=>{
+ const a={ano:2026,clube:'Corinthians',torneios:[{nome:'Libertadores',tipo:'continental',faseUsuario:'Eliminado na pré-classificação',campeao:'Palmeiras'}],titulos:[{nome:'Libertadores',tipo:'continental'}]};
+ const c={temporadas:[a],lista:[{ano:2026,nome:'Copa Libertadores',clube:'Corinthians',tipo:'continental'}],historiaFutebol:{titulos:[{ano:2026,nome:'Libertadores',clube:'Corinthians',tipo:'continental'}]}};
+ const e=eventosConhecidos(c).filter(t=>t.nome==='Libertadores');assert.equal(e.length,1);assert.equal(e[0].clube,'Palmeiras');
+});

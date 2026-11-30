@@ -2338,8 +2338,9 @@ function TelaCheia({ rotulo, cor = "#3F3F46", children, botao = "Continuar", onF
       style={{ background: `radial-gradient(130% 55% at 50% 0%, ${cor}55, #0B0B0C 62%), #0B0B0C` }}>
       <div className="janela-estrutura max-w-md mx-auto px-4 pt-6 pb-5 flex flex-col">
         <header className="janela-contexto">{rotulo}</header>
+        {botao==="Pular sorteio"&&<div className="sticky top-0 z-20 py-2 bg-[#0B0B0C] rounded-xl"><button type="button" onClick={onFechar} className="cp-pill cp-branca cp-pular text-[16px] w-full shrink-0">{botao}</button></div>}
         <div className={`janela-conteudo flex-1 flex flex-col gap-3 ${centro ? "justify-center" : ""}`}>{children}</div>
-        <button onClick={onFechar} className={`cp-pill cp-branca text-[16px] w-full mt-5 shrink-0 ${bloqueado ? "cp-pular" : ""}`}>{botao}</button>
+        {botao!=="Pular sorteio"&&<button onClick={onFechar} className={`cp-pill cp-branca text-[16px] w-full mt-5 shrink-0 ${bloqueado ? "cp-pular" : ""}`}>{botao}</button>}
       </div>
     </div>,
     document.body,

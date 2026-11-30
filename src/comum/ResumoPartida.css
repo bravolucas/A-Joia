@@ -11,3 +11,5 @@
 .cal-recente .resumo-partida{grid-column:1/-1;max-width:none;margin:8px 0 0}.cal-recente .resumo-partida-lista li{display:grid;grid-template-columns:35px 22px minmax(0,1fr) auto}
 
 .resumo-partida-lista li[data-evento="amarelo"] .resumo-partida-icone{color:#f5ce65}.resumo-partida-lista li[data-evento="vermelho"] .resumo-partida-icone{color:#ff7474}.resumo-partida-lista li[data-evento="var"]>div span{color:#f5ce65}.resumo-partida-lista li[data-evento="lance"]>div span{color:#95a5ba}.resumo-partida-lista{max-height:350px;overflow-y:auto;overscroll-behavior:contain}.resumo-partida-lista li>div span{overflow-wrap:anywhere}
+
+.resumo-partida-individual{border-top:0;border-bottom:1px solid #92a9cc25}.resumo-partida{margin:10px auto 14px}.resumo-partida-individual>small{margin-bottom:5px}

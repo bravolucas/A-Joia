@@ -1,13 +1,13 @@
 import {CartasEstrategia,Revelacao} from './CartasEstrategia.jsx';
 import ResumoPartida from '../comum/ResumoPartida.jsx';
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useRef,useState} from 'react';
 import {JanelaTreinador,Escudo} from './uiTreinador.jsx';
 import {INTERVENCOES_TECNICO} from './tecnico.js';
 import {TacaCompeticao} from '../comum/trofeus.jsx';
 import CenaFotografica from '../comum/CenaFotografica.jsx';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
-import SimulacaoCopa from './SimulacaoCopa.jsx';
-import {TEMPO_PRE_RESULTADO_COPA} from './narrativaCopa.js';
+
+
 import {rotuloDia} from '../competicoes/calendarioCopas.js';
 import './CopaEscolha.css';
 
@@ -54,28 +54,29 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
  const forcaCasa=resultado?resultado.forcaCasa:mandante===clube?dados.forca:adv?.forca;
  const forcaFora=resultado?resultado.forcaFora:visitante===clube?dados.forca:adv?.forca;
  const forcas=[forcaCasa,forcaFora];
- const reduzir=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const [animar,setAnimar]=useState(()=>!!resultado&&!reduzir);
+
+
  const revelacao=resultado?.probabilidades?{nome:INTERVENCOES_TECNICO.find(op=>op.id===(resultado.estrategia||'manter'))?.nome||'Manter o plano',probabilidades:resultado.probabilidades}:null;
  const lock=useRef(false);
- useEffect(()=>{if(!animar)return;const t=setTimeout(()=>setAnimar(false),TEMPO_PRE_RESULTADO_COPA);return()=>clearTimeout(t);},[animar]);
+
  const escolher=async id=>{if(ocupado||lock.current)return;lock.current=true;try{await onEscolher(id);}finally{lock.current=false;}};
  const titulo=resultado?.resultado==='V'?'VITÓRIA!':resultado?.resultado==='D'?'DERROTA':'EMPATE';
- return <JanelaTreinador titulo={`Liga em jogo · ${nomeLiga}`} onFechar={()=>{if(!ocupado&&!animar)onFechar();}} classe={`cce-modal cce-liga-${tema.id}`}>
-  <div className="cce-corpo liga-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo,'--liga-sec':tema.secundaria}} data-tema={tema.id} data-motivo={tema.motivo} aria-busy={animar}>
+ return <JanelaTreinador titulo={`Liga em jogo · ${nomeLiga}`} onFechar={()=>{if(!ocupado)onFechar();}} classe={`cce-modal cce-liga-${tema.id}`}>
+  <div className="cce-corpo liga-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo,'--liga-sec':tema.secundaria}} data-tema={tema.id} data-motivo={tema.motivo} aria-busy={ocupado}>
    <CenaFotografica className="cce-foto" cena={tema.cena}/><FundoLiga tema={tema}/><div className="cce-ambiente" aria-hidden="true"><i/><i/><i/><i/><i/></div>
    <div className="cce-topo"><EmblemaLiga key={tema.id} id={tema.id} nome={nomeLiga}/><div><small>MODO RÁPIDO · {modoJogador?'JOGADOR':'TREINADOR'} · TEMPORADA {ano}</small><h2><LinkEntidade tipo="competicao" nome={nomeLiga}/></h2><p>Rodada {rodada}{Number.isFinite(data)?` · ${rotuloDia(data,ano)}`:''}</p></div></div>
    <div className="cce-agenda"><span>Calendário da temporada</span><b>{Number.isFinite(data)?rotuloDia(data,ano):`Rodada ${rodada}`}</b><span>Rodada {rodada}{p?.total?` de ${p.total}`:''}</span></div>
-   <div className={animar?'cce-conteudo cce-oculto':'cce-conteudo'}>
+   <div className="cce-conteudo">
    {!resultado&&<><div className="cce-confronto">{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={48}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'}</span><span className="liga-forca" data-lado={i===0?'casa':'fora'} aria-label={`Força de ${n}`}>Força <strong>{Number.isFinite(forcas[i])?Math.round(forcas[i]):'—'}</strong></span></div></React.Fragment>)}</div>
    <div className="cce-pressao cce-contexto-generico">QUAL VAI SER A SUA LEITURA DO JOGO?</div><p className="cce-situacao">Como encarar esta rodada? <span>As chances aparecem depois.</span></p>
    <CartasEstrategia opcoes={cartas} ocupado={ocupado} onEscolher={escolher}/></>}
-   {resultado&&<Revelacao dados={revelacao}/>}
+
 
    {resultado&&<div className={`cce-resultado ${resultado.resultado==='V'?'cce-venceu':resultado.resultado==='D'?'cce-perdeu':'cce-empatou'}`} role="status"><small>FIM DE JOGO · RODADA {rodada}</small><div className="cce-placar"><Escudo nome={mandante} size={48}/><strong>{resultado.golsCasa}<i>:</i>{resultado.golsFora}</strong><Escudo nome={visitante} size={48}/></div><h3>{titulo}</h3>{forcas.every(Number.isFinite)&&<div className="liga-forcas-resultado"><span>Força {Math.round(forcaCasa)}</span><span>Força {Math.round(forcaFora)}</span></div>}<p>{mandante} <strong>{resultado.golsCasa} × {resultado.golsFora}</strong> {visitante}</p>{modoJogador?<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances}/>:<div className="cce-lances" aria-label="Desempenho da equipe"><small>DESEMPENHO DA EQUIPE</small><p><strong>{resultado.resultado==='V'?3:resultado.resultado==='E'?1:0} ponto(s) conquistado(s)</strong></p><p>{resultado.casa===clube?resultado.golsCasa:resultado.golsFora} gols marcados · {resultado.casa===clube?resultado.golsFora:resultado.golsCasa} sofridos</p><small>Estratégia: {INTERVENCOES_TECNICO.find(op=>op.id===resultado.estrategia)?.nome||'Manter o plano'}</small></div>}<small>Resultado registrado. A temporada continua.</small></div>}
+   {resultado&&<Revelacao dados={revelacao}/>}
    </div>
-   {animar&&resultado&&<div className="cce-cinematica cce-partida-inteira" aria-live="polite"><SimulacaoCopa reduzirMovimento={reduzir} plano={resultado.estrategia==='atacar'?'vertical':resultado.estrategia==='proteger'?'apoio':'entrelinhas'} resultado={{jogo:resultado}} usuario={clube}/><Revelacao dados={revelacao}/></div>}
+
   </div>
-  {resultado&&<footer className="cce-rodape"><button className="ct-primary" disabled={ocupado||animar} onClick={onFechar}>Continuar temporada <span>→</span></button></footer>}
+  {resultado&&<footer className="cce-rodape"><button className="ct-primary" disabled={ocupado} onClick={onFechar}>Continuar temporada <span>→</span></button></footer>}
  </JanelaTreinador>;
 }

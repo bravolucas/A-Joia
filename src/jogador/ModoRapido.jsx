@@ -2337,16 +2337,16 @@ function useContagem(de, para, atraso = 350, dur = 900) {
   }, [de, para, atraso, dur]);
   return v;
 }
-function TelaCheia({ rotulo, cor = "#3F3F46", children, botao = "Continuar", onFechar, bloqueado = false, centro = true, classe = "" }) {
+function TelaCheia({ rotulo, cor = "#3F3F46", children, botao = "Continuar", onFechar, bloqueado = false, centro = true, classe = "", ocupado=false }) {
   useEffect(() => bloquearRolagem(document.body), []);
   return createPortal(
     <div className={`cp ${classe} fixed inset-0 z-[70] overflow-y-auto cp-surge janela-tela-cheia`} role="dialog" aria-modal="true" aria-label={rotulo} data-pop=""
       style={{ background: `radial-gradient(130% 55% at 50% 0%, ${cor}55, #0B0B0C 62%), #0B0B0C` }}>
       <div className="janela-estrutura max-w-md mx-auto px-4 pt-6 pb-5 flex flex-col">
         <header className="janela-contexto">{rotulo}</header>
-        {botao==="Pular sorteio"&&<div className="sticky top-0 z-20 py-2 bg-[#0B0B0C] rounded-xl"><button type="button" onClick={onFechar} className="cp-pill cp-branca cp-pular text-[16px] w-full shrink-0">{botao}</button></div>}
+        {botao==="Pular sorteio"&&<div className="sticky top-0 z-20 py-2 bg-[#0B0B0C] rounded-xl"><button type="button" disabled={ocupado} onClick={onFechar} className="cp-pill cp-branca cp-pular text-[16px] w-full shrink-0">{botao}</button></div>}
         <div className={`janela-conteudo flex-1 flex flex-col gap-3 ${centro ? "justify-center" : ""}`}>{children}</div>
-        {botao!=="Pular sorteio"&&<button onClick={onFechar} className={`cp-pill cp-branca text-[16px] w-full mt-5 shrink-0 ${bloqueado ? "cp-pular" : ""}`}>{botao}</button>}
+        {botao!=="Pular sorteio"&&<button disabled={ocupado} onClick={onFechar} className={`cp-pill cp-branca text-[16px] w-full mt-5 shrink-0 ${bloqueado ? "cp-pular" : ""}`}>{botao}</button>}
       </div>
     </div>,
     document.body,
@@ -2560,15 +2560,22 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
   const info = opcoesCopa(c, card);
   const [jogada, setJogada] = useState(jogadaSalva||null); // resultado fica salvo antes de continuar
   const [revelado, setRevelado] = useState(!!jogadaSalva);
+  const [gravando,setGravando]=useState(false);
+  const [avancando,setAvancando]=useState(false);
+  const avancou=useRef(false);
   const escolhaFeita=useRef(!!jogadaSalva);
   const efeitoResultado=useRef(!!jogadaSalva);
   const taca = logoCompeticao(k.nome||"Copa do Mundo");
   useEffect(() => { torcida(1.4, 0.1); }, []);
-  const escolher = (op) => {
-    if(escolhaFeita.current)return;escolhaFeita.current=true;
-    vibrar(15); tocar("clique");
-    const r = {...jogarCopa(c, card, op.id),op};
-    setJogada(r);onRegistrar(r);setRevelado(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false);
+  const escolher = async (op) => {
+    if(escolhaFeita.current)return;escolhaFeita.current=true;setGravando(true);
+    try{
+      vibrar(15);tocar("clique");
+      const r={...jogarCopa(c,card,op.id),op};
+      const ok=await onRegistrar(r);
+      if(ok===false){escolhaFeita.current=false;return;}
+      setJogada(r);setRevelado(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false);
+    }catch{escolhaFeita.current=false;}finally{setGravando(false);}
   };
   const revelar = () => {
     if(efeitoResultado.current)return;
@@ -2579,7 +2586,14 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
     if (v && jogada.card.copa.campeao) { torcida(3, 0.25); festejar("chuva", ["#EBC557", "#FFFFFF", "#9BDEFF"]); }
     else if (v) torcida(1.8, 0.18);
   };
-  const seguir = () => { const novo = jogada.card; setJogada(null); onAvancar(novo); };
+  const seguir=async()=>{
+    if(avancou.current||!jogada)return;avancou.current=true;setAvancando(true);
+    try{
+      // Keep the result mounted until the saved next round replaces this component.
+      // Clearing it here briefly exposed the previous round during IndexedDB writes.
+      await onAvancar(jogada.card);
+    }finally{avancou.current=false;setAvancando(false);}
+  };
   const faseAtual = k.etapa === "convocacao" ? -1 : k.etapa === "grupos" ? 0 : k.fase;
   const chancesDe = (op, r) => k.etapa==="grupos" ? [{p:op.p,d:1,marca:"Vitória"},{p:empateGrupo(op.p),d:0,marca:"Empate"},{p:Math.max(0,1-op.p-empateGrupo(op.p)),d:-1,marca:"Derrota"}].filter(x=>x.p>0) : (op.p >= 1 ? [{ p: 1, d: 1, marca: r.venceu ? "Vitória" : "Vence" }]
     : [{ p: op.p, d: 1, marca: k.etapa === "convocacao" ? "Convocado" : "Vence" }, { p: 1 - op.p, d: -1, marca: k.etapa === "convocacao" ? "Fora" : "Cai" }]);
@@ -2646,10 +2660,10 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
           <p className="text-[14px] text-[#D4D4D8] px-1 mt-1"><TextoComLinks>{info.texto}</TextoComLinks></p>
           <div className="flex flex-col gap-2 mt-2.5">
             {info.opcoes.map((o) => {
-              if (o.p == null) return <button key={o.id} onClick={() => escolher(o)} className="rp-btn rp-ouro display text-[14px] tracking-wide flex items-center justify-center gap-2"><Icone e={o.icone} size={20} /> {o.nome}</button>;
+              if (o.p == null) return <button key={o.id} disabled={gravando||!!jogada} onClick={() => escolher(o)} className="rp-btn rp-ouro display text-[14px] tracking-wide flex items-center justify-center gap-2"><Icone e={o.icone} size={20} /> {o.nome}</button>;
               const f = FAIXA_COPA[o.faixa] || FAIXA_COPA.baixo;
               return (
-                <button key={o.id} onClick={() => escolher(o)} className="text-left rounded-2xl bg-[#1C1C1F] border border-[#2A2A2E] hover:border-[#52525B] px-3 py-2.5 transition-colors" style={o.faixa === "ouro" ? { borderColor: "rgba(235,197,87,.5)", background: "linear-gradient(160deg, rgba(235,197,87,.12), #1C1C1F 70%)" } : undefined}
+                <button key={o.id} disabled={gravando||!!jogada} onClick={() => escolher(o)} className="text-left rounded-2xl bg-[#1C1C1F] border border-[#2A2A2E] hover:border-[#52525B] px-3 py-2.5 transition-colors" style={o.faixa === "ouro" ? { borderColor: "rgba(235,197,87,.5)", background: "linear-gradient(160deg, rgba(235,197,87,.12), #1C1C1F 70%)" } : undefined}
                   aria-label={`${o.nome}: ${Math.round(o.p * 100)}% de chance`}>
                   <div className="flex items-center gap-2.5">
                     <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${f.cor}14`, border: `1px solid ${f.cor}33` }}><Icone e={o.icone} size={22} cor={f.cor} /></span>
@@ -2674,7 +2688,7 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
 
       {/* resultado da escolha */}
       {jogada && (
-        <TelaCheia classe={cenaConvocacao?'cp-resultado-copa cp-convocacao-pop':'cp-resultado-copa'} rotulo={`${k.nome||"Copa do Mundo"} ${k.ano}`} cor={corTela} centro botao={revelado ? "Continuar" : cenaConvocacao ? "Pular cerimônia" : "Pular sorteio"} bloqueado={!revelado} onFechar={() => (revelado ? seguir() : revelar())}>
+        <TelaCheia classe={cenaConvocacao?'cp-resultado-copa cp-convocacao-pop':'cp-resultado-copa'} rotulo={`${k.nome||"Copa do Mundo"} ${k.ano}`} cor={corTela} centro botao={revelado ? "Continuar" : cenaConvocacao ? "Pular cerimônia" : "Pular sorteio"} bloqueado={!revelado} ocupado={avancando||gravando} onFechar={() => (revelado ? seguir() : revelar())}>
           {cenaConvocacao ? <ConvocacaoSelecaoCinema jogador={c} copa={k} resultado={r} revelado={revelado} onRevelar={revelar}/> : <>
           <div className="cp-copa-intro flex flex-col items-center text-center pt-2">
             <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.2em] text-[#A1A1AA]"><Bandeira nac={k.nac} size={16} /> {k.nome||"Copa do Mundo"} {k.ano}</div>
@@ -2869,10 +2883,10 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const avancarCopa = (original) => {
     setEstadualAberto(true);
     const k=original.copa?.convocado&&!original.copa?.fim?iniciarCopaCompartilhada(c,original):original;
-    if(card.calendarioCopas){if(!k.pendente&&!copaPendente(k))seguirAgendaJogador(c,concluirEventoJogador(k));else setEstado({etapa:k.pendente?'momento':'copa',c,card:k,ultimo:estado.ultimo,auto:false});return;}
-    if (k.pendente) setEstado({ etapa: "momento", c, card: k, ultimo: estado.ultimo });
-    else if (copaPendente(k)) setEstado({ etapa: "copa", c, card: k, ultimo: estado.ultimo });
-    else aposFechar(c, fecharTemporada(c, k));
+    if(card.calendarioCopas){if(!k.pendente&&!copaPendente(k))return seguirAgendaJogador(c,concluirEventoJogador(k));return setEstado({etapa:k.pendente?'momento':'copa',c,card:k,ultimo:estado.ultimo,auto:false});}
+    if (k.pendente) return setEstado({ etapa: "momento", c, card: k, ultimo: estado.ultimo });
+    if (copaPendente(k)) return setEstado({ etapa: "copa", c, card: k, ultimo: estado.ultimo });
+    return aposFechar(c, fecharTemporada(c, k));
   };
   const responderCopaSelecao=(chave,opcao)=>{
     const k=escolherCopaCompartilhada(card,chave,opcao);

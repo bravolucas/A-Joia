@@ -131,3 +131,13 @@ test('principais jogos: treinador não atravessa copa ou decisão de liga, e con
  assert.equal(c.tecnico.fase,'resultado');assert.equal(c.tecnico.temporadas.at(-1).jogos,38);
  assert.equal(automaticas+importantes,38);
 });
+
+test('treinador pode alterar ritmo na temporada atual e persistir a opção',()=>{
+ let c=carreira();
+ c=T.avancarCalendarioTecnico(c,{modo:'ritmoLiga',ritmo:'principais'},()=>.4);
+ assert.equal(c.tecnico.simulacaoLiga,'principais');assert.equal(c.simulacaoLiga,'principais');
+ const prox=T.proximoCompromissoTecnico(c.tecnico);assert.ok(!prox?.automatica,'para na próxima decisão');
+ const antes=c.tecnico.calendarioRecentes;
+ c=T.avancarCalendarioTecnico(JSON.parse(JSON.stringify(c)),{modo:'ritmoLiga',ritmo:'jogo-a-jogo'},()=>.4);
+ assert.equal(c.tecnico.simulacaoLiga,'jogo-a-jogo');assert.deepEqual(c.tecnico.calendarioRecentes,antes);
+});

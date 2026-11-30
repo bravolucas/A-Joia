@@ -146,3 +146,14 @@ test('principais jogos: calendário do atleta avança apenas rodadas comuns e pr
  assert.equal(automaticas+importantes,38);
  assert.equal(fecharTemporada(c,card).c.ano,c.ano+1);
 });
+
+test('save existente troca ritmo sem alterar partidas registradas',()=>{
+ let {card}=temporada();
+ const original=JSON.parse(JSON.stringify(card));
+ const novo=avancarCalendarioJogador(card,{modo:'ritmoLiga',ritmo:'principais'});
+ assert.equal(novo.ligaPropria.simulacaoLiga,'principais');
+ assert.equal(novo.ligaPropria.indice,original.ligaPropria.indice);
+ assert.deepEqual(novo.calendarioRecentes,original.calendarioRecentes);
+ const volta=avancarCalendarioJogador(JSON.parse(JSON.stringify(novo)),{modo:'ritmoLiga',ritmo:'jogo-a-jogo'});
+ assert.equal(volta.ligaPropria.simulacaoLiga,'jogo-a-jogo');assert.equal(volta.ligaPropria.indice,original.ligaPropria.indice);
+});

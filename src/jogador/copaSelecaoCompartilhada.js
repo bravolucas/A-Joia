@@ -21,9 +21,9 @@ const selecionar=(c,card)=>{
 export function iniciarCopaCompartilhada(c,card){
  if(!card?.copa?.convocado||card.copa.fim||card.copaCompartilhada||card.copa.jogos?.length||card.copa.etapa!=='grupos')return card;
  const k=card.copa,usuario=k.label;
- const participantes=selecionar(c,card).map(n=>({nome:n.nome||n.label,nac:n.nac||n.id,forca:Number(n.elenco??n.forcaSelecao??n.forca??65)}));
+ const participantes=selecionar(c,card).map(n=>({nome:n.nome||n.label,nac:n.nac||n.id,confederacao:n.confederacao||CONFEDERACAO_POR_NACAO[n.nac||n.id],forca:Number(n.elenco??n.forcaSelecao??n.forca??65)}));
  const jaTem=participantes.some(p=>p.nac===c.nac);
- if(!jaTem)participantes[participantes.length-1]={nome:usuario,nac:c.nac,forca:k.fs};
+ if(!jaTem)participantes[participantes.length-1]={nome:usuario,nac:c.nac,confederacao:CONFEDERACAO_POR_NACAO[c.nac],forca:k.fs};
  const campanha=criarCampanhaCopa({
   nome:k.nome,tipo:k.tipo,usuario,
   forcaUsuario:Math.max(35,Math.min(100,k.fs+(k.titular?Math.max(-2,Math.min(3,(k.ovr-k.fs)*.25)):0))),

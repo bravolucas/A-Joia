@@ -137,5 +137,15 @@ test('Copa do Mundo: 48 seleções pelas cotas, sedes no pote 1, 12 grupos e 16 
  const grupoDe=n=>c.grupos.find(g=>g.classificacao.some(x=>x.nome===n)).grupo;
  assert.ok(r32.jogos.every(j=>grupoDe(j.casa)!==grupoDe(j.fora)),'sem reencontro do grupo nos 16 avos');
  const terceiros=c.grupos.map(g=>g.classificacao[2].nome).filter(n=>vivos.includes(n));assert.equal(terceiros.length,8);
- assert.deepEqual(c.fases.map(f=>f.fase).slice(-5),['16 avos de final','Oitavas de final','Quartas de final','Semifinal','Final']);
+ assert.deepEqual(c.fases.map(f=>f.fase).slice(-6),['16 avos de final','Oitavas de final','Quartas de final','Semifinal','Disputa do terceiro lugar','Final']);
+ assert.equal(c.grupos.reduce((n,g)=>n+g.jogos.length,0)+c.fases.reduce((n,f)=>n+f.jogos.length,0),104);
+ for(const [letra,nome] of [['A','México'],['B','Canadá'],['D','Estados Unidos']])assert.equal(c.sorteios[0].grupos.find(g=>g.letra===letra).times[0],nome);
+ const semi=c.fases.find(f=>f.fase==='Semifinal').jogos,bronze=c.fases.find(f=>f.fase==='Disputa do terceiro lugar').jogos[0];assert.deepEqual([bronze.casa,bronze.fora].sort(),semi.map(j=>j.vencedor===j.casa?j.fora:j.casa).sort());
+});
+
+import {desempatarGrupoCopa48} from '../src/competicoes/regulamentoCopa48.js';
+test('2026: confronto direto precede saldo geral e ranking substitui ordem alfabética',()=>{
+ const tabela=[{nome:'A',pontos:6,saldoGols:9,golsPro:10},{nome:'B',pontos:6,saldoGols:1,golsPro:2},{nome:'C',pontos:0,saldoGols:-10,golsPro:0}];
+ assert.equal(desempatarGrupoCopa48(tabela,[{casa:'B',fora:'A',golsCasa:1,golsFora:0}])[0].nome,'B');
+ const iguais=tabela.slice(0,2).map(t=>({...t,saldoGols:0,golsPro:0}));assert.equal(desempatarGrupoCopa48(iguais,[],{A:10,B:20})[0].nome,'B');
 });

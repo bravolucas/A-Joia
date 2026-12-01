@@ -27,3 +27,30 @@ for(const ritmo of ['normal','expresso','intenso'])for(const width of [320,1366]
 for(const width of [320,1366])test(`retomar jogador antigo atualiza a agenda e mantém resultado já escolhido em ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:768});await page.emulateMedia({reducedMotion:'reduce'});const c=jogador('Mirassol'),r=jogarTemporada(c),card=prepararEstadualJogador(r.c,r.card),d=decisaoCopa(card.estadualEmJogo);card.estadualEmJogo=escolherCopa(card.estadualEmJogo,d.chave,'controlar');await abrir(page,{etapa:'estadual',c:r.c,card});const dialog=page.getByRole('dialog',{name:'Copa em jogo · Campeonato Paulista'});await expect(dialog.getByRole('status')).toBeVisible();const s=await lerSave(page,"ajoia_rapido_v1").then(salvo=>(salvo));expect(s.card.calendarioCopas.migrado).toBe(true);expect(s.card.estadualEmJogo).toEqual(card.estadualEmJogo);expect(s.c.ano).toBe(r.c.ano);await page.reload();await page.getByRole('button',{name:/Continuar · Jogador em campo/}).click();await expect(dialog.getByRole('status')).toBeVisible();expect((await lerSave(page,"ajoia_rapido_v1").then(salvo=>(salvo))).card.estadualEmJogo).toEqual(card.estadualEmJogo);
 });
+
+for(const width of [390,1366])test(`save com clássico avulso retoma competição real sem repetir partidas em ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ const r=jogarTemporada(jogador('Flamengo'),{copasInterativas:true}),card=r.card,p=card.calendarioCopas;
+ expect(p).toBeTruthy();
+ expect(p.eventos.some(e=>e.tipo==='momento'&&e.momento?.tipo==='classico')).toBe(false);
+ const classico={tipo:'classico',titulo:'Clássico avulso de teste',mini:'cabeceio',adversario:{tipo:'clube',nome:'Fluminense'}};
+ const e={id:'classico-avulso-legado',tipo:'momento',momento:classico,data:p.dataAtual};
+ const antigo={...card,pendente:classico,calendarioCopas:{...p,indice:-1,pausa:e,eventos:[...p.eventos,e]}};
+ await abrir(page,{etapa:'momento',c:r.c,card:antigo});
+ await expect.poll(async()=>{const s=await lerSave(page);return s?.card?.calendarioCopas?.eventos?.some(x=>x.id===e.id)??true;},{timeout:30000}).toBe(false);
+ const conferir=async()=>{
+  const s=await lerSave(page);expect(s.etapa).not.toBe('momento');
+  expect(s.c.ano).toBe(r.c.ano);expect(s.c.temporadas).toHaveLength(r.c.temporadas.length);
+  expect(s.card.pendente?.tipo).not.toBe('classico');
+  expect(s.card.ligaPropria?.indice).toBe(card.ligaPropria?.indice);
+  expect(s.card.calendarioRecentes||[]).toEqual(card.calendarioRecentes||[]);
+  expect(s.card.titulos).toEqual(card.titulos);
+  expect(s.card.calendarioCopas?.eventos.some(x=>x.id===e.id)).toBe(false);
+ };
+ await conferir();
+ await expect(page.getByRole('dialog').first()).toBeVisible();
+ await page.reload();await page.getByRole('button',{name:/Continuar · Jogador em campo/}).click();
+ await expect(page.getByRole('dialog').first()).toBeVisible();await conferir();
+ expect(erros).toEqual([]);
+});

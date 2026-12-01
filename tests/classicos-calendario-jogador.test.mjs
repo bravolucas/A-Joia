@@ -44,3 +44,11 @@ test('novo calendário não cria clássico desconectado',()=>{
  assert.match(r,/const rivalClassico = !interativo && emCampo/);
  assert.ok(c.includes("!['continental','copa','mundial','classico'].includes(m.tipo)"));
 });
+
+test('último clássico avulso não consome a próxima rodada real',()=>{
+ const antes=estado({...base,ligaPropria:{indice:0,rodadas:[{rodada:1,data:8,adversario:'Palmeiras'}]},calendarioCopas:{ano:2026,clube:base.clube,campeonatos:[],indice:-1,concluidas:[],vistos:[],eventos:[evento],pausa:evento,dataAtual:7.7}});
+ const depois=limparClassicosAvulsos(antes);
+ assert.equal(depois.etapa,'calendario');assert.equal(depois.card.ligaPropria.indice,0);
+ assert.equal(depois.card.calendarioCopas,null);
+ assert.deepEqual(depois.card.calendarioRecentes,antes.card.calendarioRecentes);
+});

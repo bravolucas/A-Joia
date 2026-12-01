@@ -157,3 +157,26 @@ test('save existente troca ritmo sem alterar partidas registradas',()=>{
  const volta=avancarCalendarioJogador(JSON.parse(JSON.stringify(novo)),{modo:'ritmoLiga',ritmo:'jogo-a-jogo'});
  assert.equal(volta.ligaPropria.simulacaoLiga,'jogo-a-jogo');assert.equal(volta.ligaPropria.indice,original.ligaPropria.indice);
 });
+
+test('agenda europeia residual concluída retorna ao fechamento sem refazer a liga',()=>{
+ const c={ano:2027,temporadas:[]};
+ const card={ano:2027,clube:'Real Madrid',titulos:[],ligaPropria:{liga:'espanha',indice:38,rodadas:[],concluida:true},
+  calendarioCopas:{ano:2027,clube:'Real Madrid',indice:-1,pausa:null,campeonatos:[],concluidas:[],eventos:[{id:'fim',tipo:'liga',data:5.8}],vistos:['fim'],dataAtual:5.8}};
+ const estado=atualizarFluxoCopasJogador({c,card,etapa:'calendario',auto:false});
+ assert.equal(estado.etapa,'retomarTemporada');
+ assert.equal(estado.card.calendarioCopas,null);
+ assert.deepEqual(estado.card.ligaPropria,card.ligaPropria);
+ assert.deepEqual(estado.card.titulos,card.titulos);
+ assert.equal(avancarCalendarioJogador(card,{modo:'ate',data:Infinity}).calendarioCopas,null);
+ assert.equal(card.calendarioCopas.indice,-1);
+});
+test('agenda residual com evento não visto recupera a próxima pausa e não encerra antes da hora',()=>{
+ const c={ano:2027,temporadas:[]};
+ const card={ano:2027,clube:'Real Madrid',titulos:[],ligaPropria:{liga:'espanha',indice:38,rodadas:[],concluida:true},
+  calendarioCopas:{ano:2027,clube:'Real Madrid',indice:-1,pausa:null,campeonatos:[],concluidas:[],eventos:[{id:'fim',tipo:'liga',data:5.8}],vistos:[],dataAtual:5.8}};
+ const estado=atualizarFluxoCopasJogador({c,card,etapa:'calendario',auto:false});
+ assert.equal(estado.etapa,'calendarioLiga');
+ assert.equal(estado.card.calendarioCopas.pausa.id,'fim');
+ assert.equal(proximoCompromissoJogador(estado.card).tipo,'marco');
+ assert.equal(concluirEventoJogador(estado.card).calendarioCopas,null);
+});

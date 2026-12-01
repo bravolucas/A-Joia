@@ -84,7 +84,9 @@ export function registrarMundoVivo(c,a,{antesMundo}={}){
   // Artilheiro de cada clube na temporada (linha do tempo do clube).
   const artilheiros=new Map(),antesPorId=new Map((antesMundo?.jogadores||[]).map(p=>[String(p.id),p]));
   for(const p of c.mundo?.jogadores||[]){
-    const clube=antesPorId.get(String(p.id))?.clubeNome||p.clubeTemporada||p.clubeNome;
+    const anteriorAtleta=antesPorId.get(String(p.id));
+    if(anteriorAtleta?.aposentado||p.aposentado&&!anteriorAtleta&&!(Number.isFinite(c.mundo?.temporada)&&p.temporadaEstatisticas===c.mundo.temporada))continue;
+    const clube=anteriorAtleta?.clubeNome||p.clubeTemporada||p.clubeNome;
     if(!clube||!(p.gols>0))continue;
     const atual=artilheiros.get(clube);if(!atual||p.gols>atual.gols)artilheiros.set(clube,{nome:p.nome,id:p.id,gols:p.gols});
   }

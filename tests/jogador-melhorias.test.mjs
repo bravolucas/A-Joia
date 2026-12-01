@@ -5,6 +5,7 @@ import {TOTAL_CARREIRAS_MELHORIAS} from '../scripts/agregar-jogador-melhorias.mj
 import { anosSeguidosNoClube, ANOS_FIDELIDADE, aplicarMomento, contextoMomento, criarJogador, aposentar, simularCarreiraAutomatica } from '../src/jogador/rapido.js';
 import { extrairConquistasMuseu } from '../src/museu/museu.js';
 import { iniciarCarreiraTecnico, memoriaJogadorTecnico } from '../src/treinador/tecnico.js';
+import { CLASSICOS } from '../src/dados/data.js';
 import { definirRivalTecnico } from '../src/treinador/momentosTecnico.js';
 
 test('fidelidade conta só anos seguidos no mesmo clube, sem empréstimo', () => {
@@ -14,14 +15,14 @@ test('fidelidade conta só anos seguidos no mesmo clube, sem empréstimo', () =>
   assert.equal(ANOS_FIDELIDADE, 4);
 });
 
-test('clássico jogado vira destaque e não mexe em títulos', () => {
-  const card = { titulos: [], destaques: [], pendente: { tipo: 'classico', titulo: 'Clássico contra o Vitória', adversario: { tipo: 'clube', nome: 'Vitória' }, mini: 'penalti' } };
-  const ok = aplicarMomento(card, true);
-  assert.equal(ok.titulos.length, 0);
-  assert.equal(ok.classico.acertou, true);
-  assert.match(ok.destaques.at(-1), /Vitória/);
-  const c = criarJogador({ nome: 'Clássico', nac: 'BRA', posicao: 'ATA', personalidade: 'equilibrado', origem: 'base', pe: 'destro', numero: 9, ritmo: 'normal', codigo: 'CLASSICO' });
-  assert.equal(contextoMomento(c, card.pendente).contexto.fase, 'Clássico');
+test('clássico avulso legado é descartado sem alterar títulos, estatísticas ou destaques', () => {
+  for(const mini of ['penalti','passe','cabeceio','decisao']){
+    const card={titulos:[],destaques:[],gols:8,assist:5,momentos:[],pendente:{tipo:'classico',mini},filaMomentos:[{tipo:'classico',mini:'passe'},{tipo:'continental',mini:'penalti'}]};
+    for(const acertou of [true,false]){
+      const ok=aplicarMomento(card,acertou);
+      assert.deepEqual(ok,{...card,pendente:{tipo:'continental',mini:'penalti'},filaMomentos:[]});
+    }
+  }
 });
 
 // No CI, os índices 0..23 são repartidos por módulo. A verificação GLOBAL
@@ -40,7 +41,9 @@ test('carreiras automáticas: teto suave, clássicos e fidelidade aparecem', () 
     if(i%PARTES!==PARTE-1)continue;
     const c = simularCarreiraAutomatica({ nome: 'T' + i, nac: 'BRA', posicao: ['ATA', 'MEI', 'ZAG', 'GOL'][i % 4], personalidade: 'equilibrado', origem: 'base', pe: 'destro', numero: 10, ritmo: 'normal', codigo: 'MELHORIAS' + i });
     const pico=Math.max(...c.temporadas.map(t=>t.ovr||0));
-    const classicosAtleta=c.temporadas.filter(t => (t.momentos || []).some(m => m.tipo === 'classico')).length;
+    assert.ok(c.temporadas.every(t=>!(t.momentos||[]).some(m=>m.tipo==='classico')),'nenhum clássico avulso na carreira automática');
+    const classicosAtleta=c.temporadas.filter(t=>(t.classificacoesMundo?.[t.ligaId]?.jogos||[]).some(j=>
+      (j.casa===t.clube||j.fora===t.clube)&&CLASSICOS.some(par=>par.includes(j.casa)&&par.includes(j.fora)))).length;
     const fieisAtleta=c.temporadas.filter(t => t.fidelidade).length;
     picos.push(pico);classicos+=classicosAtleta;fieis+=fieisAtleta;
     resultados.push({indice:i,codigo:'MELHORIAS'+i,pico,classicos:classicosAtleta,fieis:fieisAtleta});

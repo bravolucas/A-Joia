@@ -15,3 +15,15 @@
 .dp-bola-animada{animation:dp-chute-cinema .68s cubic-bezier(.16,.67,.35,1) forwards}
 @keyframes dp-chute-cinema{from{transform:translate(320px,272px) scale(1.45)}to{transform:translate(var(--bola-x),var(--bola-y)) scale(.72)}}
 @media(prefers-reduced-motion:reduce){.dp-bola-animada{animation-duration:.001s}}
+
+.dp-textura-bola {
+  filter: drop-shadow(0 2px 2px #071220bd);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.dp-bola-animada { animation: dp-chute-cinema .68s .16s cubic-bezier(.18,.7,.36,1) both; }
+.dp-bola-animada .dp-textura-bola { animation: dp-giro-bola .68s .16s ease-out both; }
+@keyframes dp-giro-bola { to { transform: rotate(260deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .dp-bola-animada, .dp-bola-animada .dp-textura-bola { animation-delay: 0s; animation-duration: .001s; }
+}

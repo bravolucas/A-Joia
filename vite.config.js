@@ -1,11 +1,19 @@
 import { defineConfig } from "vite";
+import { execFileSync } from "node:child_process";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 // base: precisa ser o nome do repositório pro GitHub Pages achar os arquivos
 const base = process.env.GITHUB_PAGES === "true" ? "/A-Joia/" : "/";
+// O checkout do deploy aponta para o SHA aprovado, não necessariamente GITHUB_SHA.
+// Ler HEAD evita identificar o build pelo commit que disparou o workflow de publicação.
+let revisao = "local";
+try {
+  revisao = execFileSync("git", ["rev-parse", "--short=12", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || "local";
+} catch { /* builds sem checkout Git continuam possíveis */ }
 export default defineConfig({
   base,
+  define: { "import.meta.env.VITE_AJOIA_REVISAO": JSON.stringify(revisao) },
   plugins: [
     react(),
     // Mantém o manifesto instalável e migra o worker legado, sem recriar cache de versões antigas.

@@ -384,11 +384,21 @@ export function registrarEstatisticasCompeticoes(c,card){
  if(c.posicao==='GOL')card.defesasDecisivas=(card.momentos||[]).filter(m=>m.acertou&&(m.mini==='defesa'||m.decisaoJogo?.acao==='defender')).length;
 }
 
-export function registrarAtletasObservados(c,card){
+export function registrarAtletasObservados(c,card,mundoAntes){
  const h=c.historiaFutebol;if(!h||h.atletasAno===card.ano)return;
+ const anteriores=new Map((mundoAntes?.jogadores||[]).map(p=>[String(p.id),p]));
  const atletas={...(h.atletas||{})};
  const somar=(id,p)=>{const r=atletas[id]||{id,nome:p.nome,nac:p.nac,clube:p.clubeNome||card.clube,jogos:0,gols:0,assist:0,defesasDecisivas:0,defesas:0};atletas[id]={...r,nome:p.nome,nac:p.nac,clube:p.clubeNome||r.clube,jogos:r.jogos+n(p.jogos),gols:r.gols+n(p.gols),assist:r.assist+n(p.assist),defesasDecisivas:r.defesasDecisivas+n(p.defesasDecisivas),defesas:(r.defesas||0)+n(p.defesas),voce:!!p.voce};};
- for(const p of c.mundo?.jogadores||[])if(!p.aposentado){const linha={...p,ano:card.ano};simularDefesas({...p,codigo:`${c.codigo}|${p.id}`},linha);somar(String(p.id),linha);}
+ for(const p of c.mundo?.jogadores||[]){
+  const anterior=anteriores.get(String(p.id));
+  // Inclua a despedida, não os números congelados de aposentadorias antigas.
+  if(anterior?.aposentado)continue;
+  const temporadaAtual=Number.isFinite(c.mundo?.temporada)&&p.temporadaEstatisticas===c.mundo.temporada;
+  if(p.aposentado&&!anterior&&!temporadaAtual)continue;
+  const linha={...p,ano:card.ano};
+  simularDefesas({...p,codigo:`${c.codigo}|${p.id}`},linha);
+  somar(String(p.id),linha);
+ }
  somar('voce',{nome:c.nome,nac:c.nac,clubeNome:card.clube,...card,voce:true});h.atletas=atletas;h.atletasAno=card.ano;
 }
 export function lideresObservados(c,{nac,metrica='gols'}={}){return Object.values(c.historiaFutebol?.atletas||{}).filter(p=>(!nac||p.nac===nac)&&n(p[metrica])>0).sort((a,b)=>n(b[metrica])-n(a[metrica])||a.nome.localeCompare(b.nome)).slice(0,10);}

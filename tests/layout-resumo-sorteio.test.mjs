@@ -84,3 +84,9 @@ test('classificação expandida mostra estatísticas da tabela salva sem espreme
  assert.match(liga,/completa\?COLUNAS_LIGA:/);assert.match(liga,/Number.isFinite\(valor\)/);
  assert.match(css,/min-width:680px/);assert.match(css,/overflow-x:auto/);
 });
+
+test('ordinal de classificação é um texto único e a leitura não depende de fontes',()=>{
+ const liga=ler('treinador/PartidaLiga.jsx'),css=ler('treinador/PartidaLiga.css');
+ assert.ok(liga.includes('role="cell">{`${l.posicao}º`}</span>'));
+ assert.match(css,/white-space:nowrap!important/);assert.match(css,/writing-mode:horizontal-tb/);
+});

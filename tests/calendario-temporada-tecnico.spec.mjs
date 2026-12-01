@@ -124,20 +124,30 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
  await expect(mini).toBeVisible();
  await expect(mini.getByRole('columnheader')).toHaveCount(4);
  await expect(mini.locator('.liga-mini-linha[data-meu="true"]')).toHaveCount(1);
- const grade=await mini.locator('.liga-mini-grade').evaluate(el=>{
-  const cells=[...el.querySelectorAll('.liga-mini-num, .liga-mini-cabecalho > :first-child, .liga-mini-cabecalho > :last-child')];
-  const semQuebra=cells.every(c=>{const range=document.createRange();range.selectNodeContents(c);return getComputedStyle(c).whiteSpace==='nowrap'&&range.getClientRects().length===1&&range.getBoundingClientRect().width<=c.getBoundingClientRect().width+1;});
-  return {semQuebra,semOverflow:el.scrollWidth<=el.clientWidth+1};
+ const conferirCelulas=async()=>mini.locator('.liga-mini-grade').evaluate(el=>{
+  const cells=[...el.querySelectorAll('.liga-mini-num, .liga-mini-cabecalho > [role="columnheader"]:not(:nth-child(2))')];
+  const problemas=cells.flatMap(c=>{
+   const r=document.createRange();r.selectNodeContents(c);
+   const rects=[...r.getClientRects()].filter(x=>x.width>0&&x.height>0);
+   const box=r.getBoundingClientRect(),limite=c.getBoundingClientRect(),estilo=getComputedStyle(c);
+   // Browsers may report multiple text/font rectangles on ONE line, e.g. 10º.
+   // Reject real vertical wrapping and horizontal overflow, not fragment count.
+   const linhaUnica=rects.length>0&&Math.max(...rects.map(x=>x.top))<Math.min(...rects.map(x=>x.bottom));
+   const cabe=box.left>=limite.left-1&&box.right<=limite.right+1&&box.top>=limite.top-1&&box.bottom<=limite.bottom+1;
+   return estilo.whiteSpace==='nowrap'&&linhaUnica&&cabe?[]:[{texto:c.textContent,nowrap:estilo.whiteSpace,linhaUnica,cabe,largura:limite.width,textoLargura:box.width,fragmentos:rects.length}];
+  });
+  return {problemas,semOverflow:el.scrollWidth<=el.clientWidth+1};
  });
- expect(grade.semQuebra).toBe(true);expect(grade.semOverflow).toBe(true);
+ const grade=await conferirCelulas();
+ expect(grade.problemas).toEqual([]);expect(grade.semOverflow).toBe(true);
  const expandir=mini.locator('.liga-tabela-expandir');
  if(await expandir.count()){
   const quantidade=await mini.locator('[role="rowgroup"] > [role="row"]').count();
   await expandir.click();await expect(expandir).toHaveAttribute('aria-expanded','true');
   expect(await mini.locator('[role="rowgroup"] > [role="row"]').count()).toBeGreaterThan(quantidade);
   await expect(mini.getByRole('columnheader')).toHaveCount(10);
-  const leitura=await mini.locator('.liga-mini-scroll').evaluate(el=>({largura:el.clientWidth,conteudo:el.scrollWidth,semQuebra:[...el.querySelectorAll('.liga-mini-num')].every(c=>{const r=document.createRange();r.selectNodeContents(c);return getComputedStyle(c).whiteSpace==='nowrap'&&r.getBoundingClientRect().width<=c.clientWidth+1;})}));
-  expect(leitura.semQuebra).toBe(true);
+  const expandida=await conferirCelulas();expect(expandida.problemas).toEqual([]);expect(expandida.semOverflow).toBe(true);
+  const leitura=await mini.locator('.liga-mini-scroll').evaluate(el=>({largura:el.clientWidth,conteudo:el.scrollWidth}));
   if(width===390)expect(leitura.conteudo).toBeGreaterThan(leitura.largura);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await expandir.click();await expect(expandir).toHaveAttribute('aria-expanded','false');

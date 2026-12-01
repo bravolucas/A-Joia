@@ -114,3 +114,13 @@
 .liga-tabela-dica{display:none;margin:0;padding:9px 12px;font-size:11px;color:#a9c4e3}
 @media(max-width:800px){.liga-tabela-dica{display:block}}
 @media(max-width:600px){.liga-transmissao .liga-mini-tabela[data-completa="true"] .liga-mini-posicao{gap:8px;flex-wrap:wrap}}
+
+/* Keep numeric cells independent of global typography and ordinal glyph fallback. */
+.liga-transmissao .liga-mini-linha>.liga-mini-num,
+.liga-transmissao .liga-mini-cabecalho>[role="columnheader"]:not(:nth-child(2)){
+ display:block;min-width:0;margin:0;padding:0;white-space:nowrap!important;
+ overflow-wrap:normal!important;word-break:normal!important;writing-mode:horizontal-tb;
+ text-align:center;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ line-height:1.35;
+}
+.liga-transmissao .liga-mini-posicao strong{white-space:nowrap!important;word-break:normal;overflow-wrap:normal}

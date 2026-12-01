@@ -7,7 +7,8 @@ import { ARTE } from "./comum/arte.js";
 const DesafiosHistoricos = lazy(() => import("./desafios/DesafiosHistoricos.jsx"));
 const Museu = lazy(() => import("./museu/Museu.jsx"));
 const AJoiaGame = lazy(() => import("./completo/AJoiaGame.jsx"));
-import ModoRapido, { ESTILO_BASE, BotaoSom } from "./jogador/ModoRapido.jsx";
+const ModoRapido = lazy(() => import("./jogador/ModoRapido.jsx"));
+import { ESTILO_BASE, BotaoSom } from "./comum/EstiloRapido.jsx";
 import { sincronizarMuseuDosSaves } from "./museu/museu.js";
 import { Gema } from "./comum/components.jsx";
 import { carregarRapido, RITMOS, ritmoDe } from "./jogador/rapido.js";
@@ -31,7 +32,7 @@ export default function App() {
       </Suspense>
     );
   }
-  if (modo === "rapido") return <ModoRapido onSair={() => { setModo(null); setNova(false); }} ritmoInicial={ritmo} nova={nova} />;
+  if (modo === "rapido") return <Suspense fallback={<div className="rp flex items-center justify-center min-h-screen" role="status"><style>{ESTILO_BASE}</style><div className="flex flex-col items-center gap-4 text-[#9EB5C9]"><Gema size={72} /><span>Carregando sua carreira…</span></div></div>}><ModoRapido onSair={() => { setModo(null); setNova(false); }} ritmoInicial={ritmo} nova={nova} /></Suspense>;
 
   const emAndamento = salvo && salvo.etapa !== "criacao" && salvo.etapa !== "fim";
   const comecar = (zero) => { setNova(zero); setModo("rapido"); };

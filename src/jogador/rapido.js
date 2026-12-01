@@ -1903,7 +1903,7 @@ export function aplicarMomento(card0, acertou) {
     if(ligaRegistrada?.jogos?.length){
       const jogos=ligaRegistrada.jogos.map(j=>({...j})),ultimo=[...jogos].reverse().find(j=>[j.casa,j.fora].includes(card.clube));
       if(ultimo){const lado=acertou?(ultimo.casa===card.clube?'golsCasa':'golsFora'):(ultimo.casa===card.clube?'golsFora':'golsCasa');ultimo[lado]++;}
-      const classificacao=classificacaoDosJogos(jogos,ligaRegistrada.classificacao.map(t=>t.nome));
+      const classificacao=classificacaoDosJogos(jogos,ligaRegistrada.classificacao.map(t=>t.nome),card.ligaId);
       card.classificacoesMundo={...card.classificacoesMundo,[card.ligaId]:{...ligaRegistrada,jogos,classificacao}};
       card.tabelaLiga=classificacao.map(t=>t.nome);card.posLiga=card.tabelaLiga.indexOf(card.clube)+1;terminaEmCima=card.posLiga<=f;
     }

@@ -1671,9 +1671,7 @@ function jogarTemporadaBase(c0, interativo) {
   const decisaoBruta = emCampo && !card.ligaPropria ? decisaoNaTabela(clube, tab) : null;
   const decisaoLiga = decisaoBruta?.tipo === "liga" && chance(0.5) ? decisaoBruta : null;
   if (decisaoLiga) momentos.push(decisaoLiga);
-  // O calendário jogável contém clássicos reais. O desafio avulso fica apenas no simulador legado sem calendário.
-  const rivalClassico = !interativo && emCampo && !c.emprestimo ? CLASSICOS.find((p) => p.includes(clube.nome))?.find((x) => x !== clube.nome) : null;
-  if (rivalClassico && (somaInv(c, "classicoGarantido") > 0 || chance(0.4))) momentos.push({ tipo: "classico", titulo: `Clássico contra o ${rivalClassico}`, adversario: { tipo: "clube", nome: rivalClassico } });
+  // Clássicos são partidas do calendário, nunca minigames avulsos, inclusive no fluxo automático.
   if (tab.pos === 1 && decisaoLiga?.tipo !== "liga" && !card.ligaPropria) {
     card.titulos.push({ tipo: ehSegundaDivisao(clube.liga) ? "segunda" : "liga", nome: liga.nome });
     card.destaques.push(`Título do ${liga.nome} com ${tab.pontos && tab.pontos[1] != null && tab.pontos[0] - tab.pontos[1] < 3.2 ? "emoção até o fim" : "folga na tabela"}`);
@@ -1872,13 +1870,17 @@ export function aplicarMomento(card0, acertou) {
   const card = clone(card0);
   const m = card.pendente;
   if (!m) return card;
+  if (m.tipo === "classico") {
+    // Save legado: descartar sem gols, fama, torcida ou conquistas fictícias.
+    const fila = (card.filaMomentos || []).filter(x => x?.tipo !== "classico");
+    card.pendente = fila[0] || null;
+    card.filaMomentos = fila.slice(1);
+    return card;
+  }
   const acao = ACAO_MINI[m.mini || "penalti"];
   if (m.tipo === "continental") {
     if (acertou) { card.titulos.push({ tipo: "continental", nome: card.continental.nome }); card.continental.faseNome = "Campeão"; card.destaques.push(`${acao.ok} na final da ${card.continental.nome}`); }
     else { card.continental.faseNome = "Vice-campeão"; card.destaques.push(`${acao.erro} na final da ${card.continental.nome}`); }
-  } else if (m.tipo === "classico") {
-    card.classico = { rival: m.adversario?.nome, acertou };
-    card.destaques.push(acertou ? `⚔️ ${acao.ok} no clássico contra o ${m.adversario?.nome}: a cidade é sua` : `⚔️ ${acao.erro} no clássico contra o ${m.adversario?.nome}. A semana vai ser longa`);
   } else if (m.tipo === "ligaConfirmacao") {
     card.destaques.push(acertou ? `${acao.ok} no jogo da festa do ${m.ligaNome}` : `A festa do ${m.ligaNome} veio sem o seu gol, mas a taça já era de vocês`);
   } else if (m.tipo === "mundial") {

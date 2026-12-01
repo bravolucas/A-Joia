@@ -56,7 +56,7 @@ export default function App() {
             <h1 className="display inicio-marca leading-none mt-4"><TextoRevelado texto="A JOIA" /></h1>
             <p className="text-[17px] font-semibold text-[#F2F5F3] mt-3 leading-snug">Da peneira à Bola de Ouro.</p>
             <p className="text-[15px] text-[#C9D9E8] leading-snug">Cada escolha lapida a sua carreira.</p>
-            <p className="text-[11px] text-[#9EB5C9] mt-2">Versão 2026.11.10 · Azul diamante · História viva</p>
+            <p className="text-[11px] text-[#9EB5C9] mt-2">Revisão <span data-testid="ajoia-revisao">{import.meta.env.VITE_AJOIA_REVISAO || "local"}</span> · Azul diamante · História viva</p>
             <button className="text-[11px] text-[#B3CADB] underline underline-offset-4 mt-1" onClick={()=>window.atualizarAJoia?.()}>Atualizar jogo · manter saves</button>
           </div>
         </section>

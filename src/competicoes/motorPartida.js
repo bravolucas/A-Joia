@@ -34,10 +34,18 @@ function pmf(lambda, max) {
 /** Vitória, empate e derrota de A a partir dos gols esperados. */
 export function probabilidadesPlacar({a, b}) {
   const max = 14, pa = pmf(a, max), pb = pmf(b, max);
-  let vitoria = 0, empate = 0, derrota = 0;
-  for (let i = 0; i <= max; i++) for (let j = 0; j <= max; j++) {
-    const p = pa[i] * pb[j];
-    if (i > j) vitoria += p; else if (i === j) empate += p; else derrota += p;
+  // O sorteador limita os gols a 14: toda a cauda de Poisson cai nessa
+  // última categoria. Assim a chance exibida corresponde ao placar sorteado.
+  pa[max] = Math.max(0, 1 - pa.slice(0, max).reduce((s, p) => s + p, 0));
+  pb[max] = Math.max(0, 1 - pb.slice(0, max).reduce((s, p) => s + p, 0));
+  let vitoria = 0, empate = 0, derrota = 0, acumuladaA = 0, acumuladaB = 0;
+  // Soma acumulada em O(n), sem cruzar todos os 225 pares de placares.
+  for (let i = 0; i <= max; i++) {
+    vitoria += pa[i] * acumuladaB;
+    derrota += pb[i] * acumuladaA;
+    empate += pa[i] * pb[i];
+    acumuladaA += pa[i];
+    acumuladaB += pb[i];
   }
   const total = vitoria + empate + derrota;
   return {vitoria: vitoria / total, empate: empate / total, derrota: derrota / total};

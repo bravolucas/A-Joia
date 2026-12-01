@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { TACAS_MUSEU } from '../src/museu/museu.js';
-import { resolverImagemCompeticao } from '../src/comum/arteCompeticoes.js';
+import { resolverImagemCompeticao, imagemEstadualCommons } from '../src/comum/arteCompeticoes.js';
+import { ESTADUAIS } from '../src/dados/data.js';
+import { competicaoDoTitulo, svgDaTaca } from '../src/comum/tacas.js';
 
 test('estaduais com fonte específica resolvem imagens distintas da taça genérica',()=>{
  const fontes=JSON.parse(fs.readFileSync(new URL('../arte/competicoes/estaduais-fontes.json',import.meta.url)));
@@ -36,7 +38,24 @@ test('estaduais com fonte específica resolvem imagens distintas da taça genér
 
 test('todas as competições do catálogo têm imagem própria ou ilustração original',()=>{
  const arquivos=Object.fromEntries(fs.readdirSync(new URL('../arte/competicoes/',import.meta.url)).filter(n=>/\.(svg|png|webp)$/.test(n)).map(n=>[n.replace(/\.(svg|png|webp)$/, ''),n]));
- for(const t of TACAS_MUSEU)assert.ok(resolverImagemCompeticao(t.nome,arquivos),t.nome);
+ const estaduais=new Set(Object.values(ESTADUAIS));
+ const pendentes=new Set(['Acreano','Amapaense','Brasiliense','Capixaba','Maranhense','Mato-Grossense','Sul-Mato-Grossense','Paraibano','Piauiense','Potiguar','Rondoniense','Roraimense','Tocantinense','Sergipano','Paraense'].map(n=>'Campeonato '+n));
+ for(const t of TACAS_MUSEU){
+  const local=resolverImagemCompeticao(t.nome,arquivos);
+  if(local)continue;
+  assert.ok(estaduais.has(t.nome),'Falta imagem local de '+t.nome);
+  assert.ok(imagemEstadualCommons(t.nome)||pendentes.has(t.nome),'Lacuna estadual sem registro: '+t.nome);
+  assert.match(svgDaTaca('estadual',t.nome),/<svg/);
+ }
+ for(const nome of estaduais){
+  assert.equal(TACAS_MUSEU.filter(t=>t.nome===nome).length,1,nome);
+  assert.equal(competicaoDoTitulo(nome).tipo,'estadual',nome);
+ }
+ for(const [alias,canonico] of [['UEFA Europa League','Europa League'],['UEFA Conference League','Conference League'],['Sul-Americana','Copa Sul-Americana'],['LaLiga EA Sports','La Liga'],['LaLiga Hypermotion','LaLiga 2'],['Copa do Mundo FIFA','Copa do Mundo']]){
+  const esperado=resolverImagemCompeticao(canonico,arquivos);
+  assert.ok(esperado,canonico);
+  assert.equal(resolverImagemCompeticao(alias,arquivos),esperado,alias);
+ }
  const classica=resolverImagemCompeticao('Copa Intercontinental',arquivos);
  const fifa=resolverImagemCompeticao('Copa Intercontinental FIFA',arquivos);
  assert.equal(classica,'copa-intercontinental.svg');

@@ -66,14 +66,22 @@ export default function App() {
         {/* ritmo: três cartões com a linha da carreira (◆ dourado = ano de decisão) */}
         <section className="inicio-ritmo" aria-label="Ritmo da carreira">
           <div className="flex items-baseline justify-between px-1 mb-2">
-            <h2 className="text-[13px] font-bold uppercase tracking-[0.2em] text-[#9EB5C9]">Escolha o seu ritmo</h2>
+            <h2 id="inicio-ritmo-titulo" className="text-[13px] font-bold uppercase tracking-[0.12em] text-[#9EB5C9]">Escolha o seu ritmo</h2>
             <span className="text-[12px] text-[#9EB5C9]"><span className="text-[#EBC557]">◆</span> ano de decisão</span>
           </div>
-          <div className="flex flex-col gap-2" role="radiogroup">
+          <div className="flex flex-col gap-2" role="radiogroup" aria-labelledby="inicio-ritmo-titulo" onKeyDown={e=>{
+              const radios=Array.from(e.currentTarget.querySelectorAll('[role="radio"]'));
+              const indice=RITMOS.findIndex(r=>r.id===ritmo);
+              const proximo=e.key==='Home'?0:e.key==='End'?RITMOS.length-1:
+                ['ArrowRight','ArrowDown'].includes(e.key)?(indice+1)%RITMOS.length:
+                ['ArrowLeft','ArrowUp'].includes(e.key)?(indice+RITMOS.length-1)%RITMOS.length:-1;
+              if(proximo<0)return;
+              e.preventDefault();setRitmo(RITMOS[proximo].id);radios[proximo]?.focus();
+            }}>
             {RITMOS.map((r) => {
               const sel = ritmo === r.id;
               return (
-                <CartaoLuz as="button" key={r.id} role="radio" aria-checked={sel} onClick={() => setRitmo(r.id)}
+                <CartaoLuz as="button" key={r.id} role="radio" aria-checked={sel} tabIndex={sel?0:-1} onClick={() => setRitmo(r.id)}
                   className={`rp-opcao px-3.5 py-3 flex items-center gap-3 ${sel ? "sel" : ""}`}>
                   <span className="w-11 h-11 rounded-xl flex items-center justify-center text-[22px] shrink-0 border" style={{ background: sel ? "rgba(155,222,255,.18)" : "rgba(255,255,255,.04)", borderColor: sel ? "#9BDEFF" : "rgba(255,255,255,.08)" }}><Icone e={r.icone} size={24} cor={sel ? "#9BDEFF" : "#C9D9E8"} /></span>
                   <span className="flex-1 min-w-0">
@@ -103,21 +111,25 @@ export default function App() {
           )}
         </div>
 
-        <button onClick={() => setModo("desafios")} className="rp-painel p-4 text-left"><strong className="block text-[17px] text-[#C6EDFF]">Desafios históricos</strong><span className="block text-sm text-[#A7BDCE]">Missões de uma temporada inspiradas em campanhas marcantes</span></button>
-
-        <button onClick={() => setModo("museu")} className="rp-painel flex items-center gap-3 px-4 py-3.5 text-left hover:border-[#D8B44A]/60 transition-colors" style={{ background: 'linear-gradient(115deg, #D8B44A12, #9BDEFF08)', borderColor: '#D8B44A40' }}>
-          <span className="text-[28px]" aria-hidden="true">🏛️</span>
-          <span className="flex-1"><strong className="block text-[17px] text-[#C6EDFF]">Meu museu</strong><span className="block text-[13px] text-[#A7BDCE]">Entre nas salas e reviva sua carreira</span></span>
-          <span className="text-[#EBC557]" aria-hidden="true">›</span>
+        <button onClick={() => setModo("desafios")} className="rp-painel inicio-destino">
+          <span className="inicio-destino-icone"><Icone e="🏆" size={24} cor="#9BDEFF"/></span>
+          <span className="inicio-destino-texto"><strong>Desafios históricos</strong><small>Missões de uma temporada inspiradas em campanhas marcantes</small></span>
+          <span className="inicio-destino-seta" aria-hidden="true">›</span>
         </button>
 
-        <button onClick={() => setModo("carreira")} className="rp-painel flex items-center gap-3 px-4 py-3.5 text-left hover:border-[#9BDEFF]/60 transition-colors">
+        <button onClick={() => setModo("museu")} className="rp-painel inicio-destino">
+          <span className="inicio-destino-icone" aria-hidden="true"><Icone e="🏛️" size={24} cor="#9BDEFF"/></span>
+          <span className="inicio-destino-texto"><strong>Meu museu</strong><small>Entre nas salas e reviva sua carreira</small></span>
+          <span className="inicio-destino-seta" aria-hidden="true">›</span>
+        </button>
+
+        <button onClick={() => setModo("carreira")} className="rp-painel inicio-destino">
           <span className="w-11 h-11 rounded-xl shrink-0 border border-white/10" style={{ background: `url(${ARTE.estadioNoite}) center/cover` }} aria-hidden="true" />
-          <span className="flex-1 min-w-0">
-            <span className="block text-[16px] font-bold text-[#F2F5F3]">Modo Carreira completo</span>
-            <span className="block text-[14px] text-[#9EB5C9]">Jogo a jogo, com treinos, partidas e mercado</span>
+          <span className="inicio-destino-texto">
+            <strong>Modo Carreira completo</strong>
+            <small>Jogo a jogo, com treinos, partidas e mercado</small>
           </span>
-          <span className="text-[#BCEAFF] text-xl" aria-hidden="true">›</span>
+          <span className="inicio-destino-seta" aria-hidden="true">›</span>
         </button>
 
         <p className="text-[12px] leading-snug text-center text-[#879EB4] mt-1">Nomes de clubes, competições e jogadores reais aparecem só para identificação dentro da simulação. A JOIA não é afiliado, patrocinado nem endossado por eles. Ícones: game-icons.net (CC BY 3.0) · bandeiras: flag-icons (MIT).</p>

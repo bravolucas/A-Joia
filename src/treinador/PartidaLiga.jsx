@@ -39,8 +39,14 @@ function MiniClassificacao({dados,resultado}){
  if(!resumo)return null;
  const {minha,linhas}=resumo;
  return <section className="liga-mini-tabela" aria-label="Classificação atual da liga">
-  <div className="liga-mini-posicao"><small>{resultado?'APÓS A RODADA':'ANTES DA PARTIDA'}</small><strong>{minha.posicao}º <span>lugar</span></strong><small>{minha.pontos} pts · {minha.jogos}{dados.totalJogos?`/${dados.totalJogos}`:''} jogos</small></div>
-  <table><colgroup><col className="liga-col-pos"/><col/><col className="liga-col-jogos"/><col className="liga-col-pontos"/></colgroup><thead><tr><th>#</th><th>Clube</th><th>J</th><th>Pts</th></tr></thead><tbody>{linhas.map(l=><tr key={l.nome} data-meu={l===minha}><td>{l.posicao}º</td><td><LinkEntidade tipo="clube" nome={l.nome}/></td><td>{l.jogos}</td><td><b>{l.pontos}</b></td></tr>)}</tbody></table>
+  <header className="liga-mini-posicao">
+   <div><small>CLASSIFICAÇÃO · {resultado?'APÓS A RODADA':'ANTES DA PARTIDA'}</small><strong>{minha.posicao}º <span>lugar</span></strong></div>
+   <div className="liga-mini-campanha"><span><b>{minha.pontos}</b> pontos</span><span><b>{minha.jogos}{dados.totalJogos?`/${dados.totalJogos}`:''}</b> jogos</span></div>
+  </header>
+  <div className="liga-mini-grade" role="table" aria-label="Posições próximas ao seu clube">
+   <div className="liga-mini-linha liga-mini-cabecalho" role="row"><span role="columnheader">POS.</span><span role="columnheader">CLUBE</span><span role="columnheader">J</span><span role="columnheader">PTS</span></div>
+   <div role="rowgroup">{linhas.map(l=><div className="liga-mini-linha" role="row" key={l.nome} data-meu={l===minha}><span className="liga-mini-num" role="cell">{l.posicao}º</span><span className="liga-mini-clube" role="cell"><Escudo nome={l.nome} size={23}/><LinkEntidade tipo="clube" nome={l.nome}/>{l===minha&&<span className="liga-mini-voce">Seu clube</span>}</span><span className="liga-mini-num" role="cell">{l.jogos}</span><strong className="liga-mini-num" role="cell">{l.pontos}</strong></div>)}</div>
+  </div>
  </section>;
 }
 export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar,modoJogador=true}){

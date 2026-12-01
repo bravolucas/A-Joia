@@ -120,6 +120,17 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
  const depois=(await lerSave(page,'ajoia_rapido_v1')).card;expect(depois.calendarioRecentes[0].estrategia).toBe('atacar');
  await expect(liga.getByRole('status')).toBeVisible();
  await expect(liga.getByLabel('Sua participação na partida')).toBeVisible();
+ const mini=liga.getByRole('region',{name:'Classificação atual da liga'});
+ await expect(mini).toBeVisible();
+ await expect(mini.getByRole('columnheader')).toHaveCount(4);
+ await expect(mini.locator('.liga-mini-linha[data-meu="true"]')).toHaveCount(1);
+ const grade=await mini.locator('.liga-mini-grade').evaluate(el=>{
+  const cells=[...el.querySelectorAll('.liga-mini-num, .liga-mini-cabecalho > :first-child, .liga-mini-cabecalho > :last-child')];
+  const semQuebra=cells.every(c=>{const range=document.createRange();range.selectNodeContents(c);return getComputedStyle(c).whiteSpace==='nowrap'&&range.getClientRects().length===1&&range.getBoundingClientRect().width<=c.getBoundingClientRect().width+1;});
+  return {semQuebra,semOverflow:el.scrollWidth<=el.clientWidth+1};
+ });
+ expect(grade.semQuebra).toBe(true);expect(grade.semOverflow).toBe(true);
+
  expect(depois.calendarioRecentes[0].lances).toBeDefined();
  const partida=depois.calendarioRecentes[0],cronologia=partida.lances.cronologia;
  conferirProbabilidades(partida);await expect(liga.locator('.cce-revelacao:visible')).toContainText('vitória');

@@ -24,20 +24,29 @@
 .liga-participacao .resumo-partida-individual{background:transparent;border:0;padding:8px 12px 12px}
 .liga-participacao .resumo-partida-individual>div{gap:7px}
 .liga-participacao .resumo-partida-individual span{padding:6px 3px;border-radius:8px;background:#ffffff08}
-.liga-mini-tabela{display:grid;grid-template-columns:minmax(90px,.55fr) minmax(0,1.45fr);gap:12px;align-items:center;margin:10px 0;padding:10px;border:1px solid #ffffff20;border-radius:12px;background:#0b1425b8;color:#e3eaf3}
-.liga-mini-posicao{display:grid;gap:3px;min-width:0}
-.liga-mini-posicao>strong{font-size:25px;line-height:1;color:#f5f8fc;font-variant-numeric:tabular-nums}
-.liga-mini-posicao>strong span{font-size:11px;font-weight:500}
-.liga-mini-posicao small{font-size:10px;color:#c0cddd}
-.liga-mini-tabela table{display:table;width:100%;font-size:11px;table-layout:fixed;border-collapse:collapse;min-width:0}
-.liga-mini-tabela .liga-col-pos{width:35px}.liga-mini-tabela .liga-col-jogos{width:34px}.liga-mini-tabela .liga-col-pontos{width:39px}
-.liga-mini-tabela th,.liga-mini-tabela td{display:table-cell;padding:4px 5px;text-align:left;width:auto;min-width:0;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
-.liga-mini-tabela th{font-size:10px;color:#aebdd0}
-.liga-mini-tabela td:nth-child(2),.liga-mini-tabela th:nth-child(2){white-space:normal;overflow-wrap:anywhere}
-.liga-mini-tabela td:nth-child(3),.liga-mini-tabela th:nth-child(3),.liga-mini-tabela td:last-child,.liga-mini-tabela th:last-child{text-align:right}
-.liga-mini-tabela tr[data-meu="true"]{background:#9ac4ff16;outline:1px solid #9ac4ff38}
+.liga-corpo .liga-mini-tabela{display:block;min-width:0;margin:12px 0;padding:0;overflow:hidden;border:1px solid #c0d5ff30;border-radius:14px;background:#0b1525d9;color:#e3eaf3}
+.liga-mini-posicao{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 16px;border-bottom:1px solid #ffffff1a;background:linear-gradient(110deg,#9abfff12,transparent)}
+.liga-mini-posicao>div:first-child{display:grid;gap:5px;min-width:0}
+.liga-mini-posicao small{font-size:10px;font-weight:700;letter-spacing:.07em;color:#b8cce6}
+.liga-mini-posicao strong{font-size:30px;line-height:1.1;color:#f5f8fc;font-variant-numeric:tabular-nums;white-space:nowrap}
+.liga-mini-posicao strong span{font-size:13px;font-weight:500}
+.liga-mini-campanha{display:flex;gap:14px;align-items:center;color:#b9c9de;font-size:11px;white-space:nowrap}
+.liga-mini-campanha span{display:grid;gap:4px;text-align:center}
+.liga-mini-campanha b{font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.liga-mini-grade{display:block;min-width:0}
+.liga-corpo .liga-mini-linha{display:grid;grid-template-columns:52px minmax(0,1fr) 48px 54px;align-items:center;gap:8px;min-width:0;padding:10px 14px;border-bottom:1px solid #ffffff0d}
+.liga-corpo .liga-mini-linha:last-child{border-bottom:0}
+.liga-corpo .liga-mini-cabecalho{padding-block:8px;font-size:10px;letter-spacing:.04em;font-weight:700;color:#9db3cf;background:#ffffff05;border-bottom:1px solid #ffffff1a}
+.liga-mini-linha> :first-child,.liga-mini-linha> :nth-child(3),.liga-mini-linha> :last-child{text-align:center;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.liga-mini-num{font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}
+.liga-mini-clube{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.liga-mini-clube>img{flex-shrink:0}
+.liga-mini-voce{font-size:9px;font-weight:700;color:#a9d0ff;white-space:nowrap}
+.liga-corpo .liga-mini-linha[data-meu="true"]{background:#80b6ff19;box-shadow:inset 3px 0 #91c3ff;color:#fff}
+.liga-mini-linha[data-meu="true"] .liga-mini-num{color:#b9dcff;font-weight:800}
+@media(max-width:600px){.liga-mini-posicao{padding:11px 10px}.liga-mini-posicao strong{font-size:25px}.liga-mini-campanha{gap:10px}.liga-corpo .liga-mini-linha{grid-template-columns:39px minmax(0,1fr) 29px 37px;gap:5px;padding:8px 7px}.liga-mini-clube{font-size:12px;gap:4px}.liga-mini-num{font-size:13px}}
 .cce-tabela.liga-classificacao-previa>summary{border-top:1px solid #ffffff18;padding-top:9px}
 .liga-corpo .cce-conteudo>.cce-resultado{padding:0 0 12px}
-@media(max-width:600px){.liga-emblema{flex-basis:45px;width:45px;height:54px}.liga-corpo .liga-placar-topo{padding:14px 0 10px}.liga-time-placar>strong{font-size:14px}.liga-time-placar img{max-width:44px;max-height:44px}.liga-mini-tabela{grid-template-columns:1fr;gap:8px}.liga-mini-posicao{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}.liga-mini-tabela .liga-col-pos,.liga-mini-tabela .liga-col-jogos{width:30px}.liga-mini-tabela .liga-col-pontos{width:34px}}
+@media(max-width:600px){.liga-emblema{flex-basis:45px;width:45px;height:54px}.liga-corpo .liga-placar-topo{padding:14px 0 10px}.liga-time-placar>strong{font-size:14px}.liga-time-placar img{max-width:44px;max-height:44px}}
 @media(max-height:650px){.liga-emblema{flex-basis:38px;width:38px;height:45px}.liga-emblema>.vf-cup-stage,.liga-emblema>img:not(.liga-emblema-img){max-width:100%;max-height:100%}.liga-corpo .liga-placar-topo{padding:10px 0}.liga-time-placar img{max-width:38px;max-height:38px}.liga-corpo .liga-placar-topo h3{margin-top:8px}.liga-participacao .resumo-partida-individual{padding-block:6px 8px}}
 @media(prefers-reduced-motion:reduce){.liga-corpo .liga-placar-topo{animation:none}}

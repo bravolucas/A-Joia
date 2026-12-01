@@ -50,7 +50,7 @@ test('liga mostra participação individual imediatamente após o placar e antes
  assert.match(liga,/resultado&&!animar&&modoJogador&&!playoff&&<section className="liga-participacao"/);
  assert.match(liga,/<ResumoPartida jogo=\{resultado\} usuario=\{clube\} lances=\{resultado.lances\} mostrarParticipacao=\{false\}/);
  const css=ler('treinador/PartidaLiga.css');
- assert.match(css,/table-layout:fixed/);assert.match(css,/white-space:nowrap/);
+ assert.match(css,/grid-template-columns:52px minmax\(0,1fr\) 48px 54px/);assert.match(css,/white-space:nowrap/);
 });
 
 test('liga herda composição fotográfica e escolhas táticas das copas',()=>{
@@ -63,4 +63,11 @@ test('liga herda composição fotográfica e escolhas táticas das copas',()=>{
  assert.doesNotMatch(css,/\.liga-corpo \.cce-opcoes button/);
  assert.ok(liga.indexOf('<CartasEstrategia opcoes=')<liga.indexOf('Ver classificação antes da rodada'));
  assert.ok(liga.indexOf('<ParticipacaoJogador lances={resultado.lances}/>')<liga.indexOf('<MiniClassificacao dados='));
+});
+
+test('classificação usa grade isolada dos estilos globais de table',()=>{
+ const liga=ler('treinador/PartidaLiga.jsx'),css=ler('treinador/PartidaLiga.css');
+ const mini=liga.slice(liga.indexOf('function MiniClassificacao'),liga.indexOf('export default function PartidaLiga'));
+ assert.doesNotMatch(mini,/<table[ >]/);assert.match(mini,/role="table"/);assert.match(mini,/data-meu=\{l===minha\}/);
+ assert.match(css,/grid-template-columns:39px minmax\(0,1fr\) 29px 37px/);
 });

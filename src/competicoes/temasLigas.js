@@ -10,7 +10,7 @@ import {LIGAS} from '../dados/data.js';
 import {slugCompeticao} from '../comum/arteCompeticoes.js';
 // [cor principal, contraste, fundo, motivo, foto do acervo local, assinatura curta]
 const dados={
- brasileirao:['#c8ff00','#5439ed','#18144d','losangos','copa-regional','SÉRIE A'],
+ brasileirao:['#d8ee91','#5c82e3','#101e42','losangos','copa-tunel','SÉRIE A'],
  serieB:['#ffe44c','#1762ed','#102b62','escudos','torcida','SÉRIE B'],
  serieC:['#f4b844','#26a9dd','#18334c','faixas','copa-regional','SÉRIE C'],
  serieD:['#a8d9ff','#e1b641','#18334d','grade','porDoSol','SÉRIE D'],

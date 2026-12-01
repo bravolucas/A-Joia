@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {iniciarDisputa,avancarDisputa,ZONAS_PENALTI,situacaoDisputa} from '../src/competicoes/disputaPenaltis.js';
+import {resolverCobranca,iniciarDisputa,avancarDisputa,ZONAS_PENALTI,situacaoDisputa} from '../src/competicoes/disputaPenaltis.js';
 test('ordem, seis alvos, encerramento antecipado e morte súbita, sem segunda cobrança do usuário',()=>{
  let pulou=0,morte=0;
  for(let i=0;i<200;i++)for(let ordem=1;ordem<=5;ordem++){
@@ -45,4 +45,10 @@ test('finalização individual é independente da força do time e goleiro vem d
  assert.equal(avancarDisputa(p,'meio_baixo').batidas.find(b=>b.proprio).cobrador,'Atleta');
  assert.equal(resumoPenaltis([{penaltisIndividuais:[{resultado:'gol'},{resultado:'defesa'},{resultado:'fora'}]}]).aproveitamento,33);
  assert.equal(resumoPenaltis([{}]).aproveitamento,null);
+});
+test('defesa exige a mesma direção e altura da cobrança',()=>{
+ for(const [leitura, resultado] of [[.02,'gol'],[.7,'gol'],[.45,'defesa']]){
+  const valores=[leitura,.08];
+  assert.equal(resolverCobranca({alvo:'esquerda_baixo',rng:()=>valores.shift()}).resultado,resultado);
+ }
 });

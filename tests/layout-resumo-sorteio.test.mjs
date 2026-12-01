@@ -32,3 +32,13 @@ test('calendário mostra as duas opções de ritmo mesmo em saves existentes',()
  const s=ler('treinador/CalendarioTemporada.jsx');
  assert.match(s,/Como simular a temporada/);assert.match(s,/Jogos importantes/);assert.match(s,/Simular jogos importantes/);assert.match(s,/modo:"ritmoLiga",ritmo:id/);
 });
+
+test('placar identifica a força de cada lado e preserva a força nos playoffs',()=>{
+ const liga=ler('treinador/PartidaLiga.jsx');
+ const placar=liga.slice(liga.indexOf('aria-label="Placar final"'),liga.indexOf('<MiniClassificacao dados='));
+ assert.match(liga,/nome:p\.adversario,casa:p\.casa,forca:p\.forca/);
+ assert.match(placar,/data-lado="casa" aria-label=\{\x60Força de \$\{mandante\}\x60\}/);
+ assert.match(placar,/data-lado="fora" aria-label=\{\x60Força de \$\{visitante\}\x60\}/);
+ assert.ok(placar.includes('Math.round(forcaCasa)')&&placar.includes('Math.round(forcaFora)'));
+ assert.ok(liga.indexOf('aria-label="Placar final"')<liga.indexOf('className="cce-agenda"'));
+});

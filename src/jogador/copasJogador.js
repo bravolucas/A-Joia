@@ -63,6 +63,15 @@ export function prepararCopasJogador(c,card){
  if(card.ligaPropria){const vistos=p.eventos.filter(e=>e.tipo==='liga'&&e.id!=='fim').map(e=>e.id);p=selecionarAgenda({...p,vistos:[...p.vistos,...vistos],pausa:null});}
  return sincronizarCard({...card,titulos:(card.titulos||[]).filter(t=>!['estadual','copa','continental','mundial'].includes(t.tipo)),destaques:(card.destaques||[]).filter(x=>!/^Vice-campeão da |Perdeu a final do Mundial/.test(x)),continental:null,copaNac:null,mundialRes:null,pendente:null,filaMomentos:[],calendarioCopas:p,torneios:[],estadual:regional?{nome:regional.nome,estado:regional.estado,fase:'Em disputa'}:null});
 }
+// Recover only agendas whose saved lists explicitly confirm what remains.
+// Never fabricate a finished tournament from an absent or malformed list.
+export function recuperarAgendaEncerrada(card){
+ const p=card?.calendarioCopas;
+ if(!p||p.pausa||!Array.isArray(p.campeonatos)||!Array.isArray(p.concluidas)||!Array.isArray(p.eventos)||!Array.isArray(p.vistos)||!Number.isFinite(p.dataAtual))return card;
+ if(p.campeonatos[p.indice]&&!p.concluidas.includes(p.indice))return card;
+ const proxima=selecionarAgenda(p);
+ return sincronizarCard({...card,calendarioCopas:proxima});
+}
 function sincronizarCard(card){
  for(;;){
   card=sincronizarData(card);
@@ -78,7 +87,7 @@ function sincronizarCard(card){
  }
 }
 function sincronizarData(card){
- const p=card.calendarioCopas,cp=p?.campeonatos[p.indice];
+ const p=card.calendarioCopas,cp=p?.campeonatos?.[p.indice];
  const novo={...card,estadualEmJogo:cp?.tipo==='estadual'?cp:null,...(p?.pausa?.tipo==='momento'?{pendente:p.pausa.momento,filaMomentos:[]}: {})};
  if(card.calendarioLigasExternas){
   if(p){const rodada=proximaRodadaPropria(card),limite=rodada?Math.min(p.dataAtual,rodada.data-1e-6):p.dataAtual;novo.calendarioLigasExternas=avancarCalendarioLigasRapido(card.calendarioLigasExternas,limite);}
@@ -169,11 +178,11 @@ export function atualizarFluxoCopasJogador(estado){
  const {c,card,etapa}=estado||{};
  // Saves antigos podem ter a tabela final gravada sem a confirmação da liga.
  if(c&&card&&['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa)){
-  let recuperado=recuperarLigaJogador(card);
+  let recuperado=recuperarAgendaEncerrada(recuperarLigaJogador(card));
   // Um save pode ter sido interrompido em uma rodada exclusiva da IA.
   const compromisso=proximoCompromissoJogador(recuperado);
   if(compromisso?.tipo==='copa'&&rodadaAutomaticaCopa(compromisso.campanha))recuperado=sincronizarCard(recuperado);
-  const etapaCorreta=etapaAgendaJogador(recuperado)||(recuperado.ligaPropria?'calendario':null);
+  const etapaCorreta=etapaAgendaJogador(recuperado)||(recuperado.ligaPropria?.concluida&&!proximoCompromissoJogador(recuperado)&&!recuperado.calendarioCopas?'retomarTemporada':recuperado.ligaPropria?'calendario':null);
   if(recuperado!==card||etapaCorreta&&etapaCorreta!==etapa){
    return {...estado,card:recuperado,etapa:etapaCorreta||etapa,auto:false};
   }
@@ -197,7 +206,7 @@ export function atualizarFluxoCopasJogador(estado){
  const k=sincronizarCard({...card,calendarioCopas:proxima,pendente:null,filaMomentos:[]});
  return {...estado,card:k,etapa:etapaAgendaJogador(k),auto:false};
 }
-export function etapaAgendaJogador(card){const p=card.calendarioCopas;if(['liga','playoff'].includes(proximoCompromissoJogador(card)?.tipo))return 'calendario';if(!p)return null;return p.pausa?.tipo==='momento'?'momento':p.pausa?.tipo==='selecao'?'copa':p.pausa?'calendarioLiga':p.campeonatos[p.indice].tipo==='estadual'?'estadual':'copasClubes';}
+export function etapaAgendaJogador(card){const p=card.calendarioCopas;if(['liga','playoff'].includes(proximoCompromissoJogador(card)?.tipo))return 'calendario';if(!p)return null;return p.pausa?.tipo==='momento'?'momento':p.pausa?.tipo==='selecao'?'copa':p.pausa?'calendarioLiga':p.campeonatos?.[p.indice]?.tipo==='estadual'?'estadual':p.campeonatos?.[p.indice]?'copasClubes':'retomarTemporada';}
 export function registrarLanceLegadoJogador(card,momento){
  const p=card.calendarioCopas;if(!p?.migrado||momento?.tipo!=='continental')return card;
  const titulo=card.titulos.find(t=>t.tipo==='continental'&&eCampeaoPrincipal({nome:t.nome,usuario:card.clube,campeao:card.clube}));
@@ -210,13 +219,13 @@ export function registrarLanceLegadoJogador(card,momento){
    As rodadas da liga do clube do atleta entram nas mesmas datas das copas. Ele joga a
    próxima partida escolhendo a estratégia, pula a próxima (estratégia padrão) ou simula
    até um dia, sem paradas. O resto do mundo anda junto com o calendário. */
-function proximaRodadaPropria(card){const l=card?.ligaPropria;return l&&l.indice<l.rodadas.length?{...l.rodadas[l.indice],indice:l.indice,total:l.rodadas.length}:null;}
+function proximaRodadaPropria(card){const l=card?.ligaPropria;return l&&!l.concluida&&l.indice<l.rodadas.length?{...l.rodadas[l.indice],indice:l.indice,total:l.rodadas.length}:null;}
 export function proximoCompromissoJogador(card){
  const rodada=proximaRodadaPropria(card),p=card?.calendarioCopas;
  let copa=null;
  if(p){
   if(p.pausa)copa={tipo:p.pausa.tipo==='liga'?'marco':p.pausa.tipo==='momento'?'momento':p.pausa.tipo==='selecao'?'selecao':'marco',data:p.dataAtual,marco:p.pausa,chave:chaveCopaJogador(card)};
-  else{const campanha=p.campeonatos[p.indice];if(campanha)copa={tipo:'copa',data:p.dataAtual,campanha,decisao:decisaoCopa(campanha),chave:chaveCopaJogador(card)};}
+  else{const campanha=p.campeonatos?.[p.indice];if(campanha)copa={tipo:'copa',data:p.dataAtual,campanha,decisao:decisaoCopa(campanha),chave:chaveCopaJogador(card)};}
  }
  const playoff=proximoPlayoffSerieB(card?.playoffSerieBPendente);
  if(playoff&&(!copa||playoff.data<=copa.data+1e-9)&&!rodada)return playoff;
@@ -327,7 +336,7 @@ export function avancarCalendarioJogador(card,acao={}){
   if(!card.ligaPropria||!['principais','jogo-a-jogo'].includes(acao.ritmo))return card;
   return {...card,ligaPropria:{...card.ligaPropria,simulacaoLiga:acao.ritmo}};
  }
- let atual=recuperarLigaJogador(card),jogou=false;const modo=acao.modo||'pular';
+ let atual=recuperarAgendaEncerrada(recuperarLigaJogador(card)),jogou=false;const modo=acao.modo||'pular';
  for(let guarda=0;guarda<4000;guarda++){
   const prox=proximoCompromissoJogador(atual);
   if(!prox)break;

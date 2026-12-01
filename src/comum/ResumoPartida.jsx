@@ -5,13 +5,17 @@ import './ResumoPartida.css';
 const TIPOS={gol:'Gol',entrada:'Entrada em campo',substituicao:'Substituição',var:'VAR',amarelo:'Cartão amarelo',vermelho:'Cartão vermelho',lesao:'Lesão',defesa:'Defesa',chance:'Chance',chute:'Chute',falta:'Falta',lance:'Lance'};
 const ICONES={gol:'⚽',entrada:'↗',substituicao:'↔',var:'📺',amarelo:'🟨',vermelho:'🟥',lesao:'✚',defesa:'🛡',chance:'!',chute:'•',falta:'•',lance:'·'};
 
+export function ParticipacaoJogador({lances}){
+ return <div className="resumo-partida-individual" aria-label="Sua participação na partida"><small>{!lances?'Participação não registrada':!lances.jogou?'Você não entrou em campo':lances.titular?'Titular':lances.titular===false&&Number.isFinite(lances.minutos)?`Entrou no segundo tempo · ${lances.minutos} minutos`:'Participação registrada'}</small>{lances&&<div><span><b>{lances.minutos??'—'}</b>Minutos</span><span><b>{lances.gols||0}</b>Gols</span><span><b>{lances.assist||0}</b>Assistências</span></div>}</div>;
+}
+
 export default function ResumoPartida({jogo,usuario,lances,penaltis=false,vencedor,mostrarParticipacao=true,separarTimes=true}){
  const resumo=resumoPartida(jogo,usuario,lances);
  if(!resumo)return null;
  const {eventos,semMinuto,completo}=resumo;
  return <section className={`resumo-partida${separarTimes?' resumo-partida-duelo':''}`} style={separarTimes?coresDaPartida(jogo.casa,jogo.fora,jogo.corCasa,jogo.corFora):undefined} aria-label="Resumo da partida" data-cronologia={completo?'completa':'parcial'}>
   <header className="resumo-partida-topo"><strong>LANCES DA PARTIDA</strong><small>{jogo.casa} · {jogo.fora}</small></header>
-  {mostrarParticipacao&&<div className="resumo-partida-individual" aria-label="Sua participação na partida"><small>{!lances?'Participação não registrada':!lances.jogou?'Você não entrou em campo':lances.titular?'Titular':lances.titular===false&&Number.isFinite(lances.minutos)?`Entrou no segundo tempo · ${lances.minutos} minutos`:'Participação registrada'}</small>{lances&&<div><span><b>{lances.minutos??'—'}</b>Minutos</span><span><b>{lances.gols||0}</b>Gols</span><span><b>{lances.assist||0}</b>Assistências</span></div>}</div>}
+  {mostrarParticipacao&&<ParticipacaoJogador lances={lances}/>}
   {!eventos.some(e=>e.tipo==='gol')&&jogo.golsCasa+jogo.golsFora===0&&<p className="resumo-partida-vazio">Nenhum gol na partida.</p>}
   {separarTimes&&<div className="resumo-duelo-cabecalho"><div data-lado="casa"><small>MANDANTE</small><strong>{jogo.casa}</strong></div><span aria-hidden="true">×</span><div data-lado="fora"><small>VISITANTE</small><strong>{jogo.fora}</strong></div></div>}
   <ol className="resumo-partida-lista">{eventos.map((e,i)=><li key={i} data-evento={e.tipo} data-lado={e.lado||'neutro'} data-participacao={e.participacao||'nenhuma'} className={e.participacao?'resumo-partida-destaque':''}>

@@ -1118,7 +1118,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     if (modoCalendario && rodada >= (opcoes.pararNaRodada ?? 0)) {
       return { ...c, tecnico: { ...t, fase: 'calendario', copasEmJogo: copasCalendario,
         temporadaPausada: { tipo: 'calendario', ano: t.ano, clube: t.clube, indice: rodada, calendario: pausa ? calendario : structuredClone(calendario), datas: datasCalendario,
-          confrontos, partidasLiga, classificacao, vitorias, empates, derrotas, golsPro, golsContra, mundo: mundoCalendario, ...(classico ? { classico } : {}) } } };
+          confrontos, partidasLiga, classificacao, vitorias, empates, derrotas, golsPro, golsContra, mundo: mundoCalendario, ...(pausa?.torneiosCalendario?{torneiosCalendario:pausa.torneiosCalendario}:{}), ...(classico ? { classico } : {}) } } };
     }
     const adversario = calendario[rodada];
     if (adversario.folga) {
@@ -1182,7 +1182,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
   if(modoCalendario&&ligaAtual==='serieB'&&posicao>=3&&posicao<=6&&!pausa?.playoffsSerieB&&classificacao.every(x=>x.jogos===38)){
     const forcas=Object.fromEntries(classificacao.map(x=>[x.nome,x.nome===t.clube?forcaClubeTecnico(t):t.forcasMundo?.[x.nome]??CLUBES_CONVITES_TECNICO.find(y=>y.nome===x.nome)?.elenco??55]));
     const playoff=pausa?.playoffSerieBPendente||iniciarPlayoffInterativoSerieB(classificacao,t.clube,forcas,`${c.codigo||c.nome}|${t.ano}|treinador`);
-    if(playoff)return {...c,tecnico:{...t,fase:'calendario',copasEmJogo:copasCalendario,temporadaPausada:{tipo:'calendario',ano:t.ano,clube:t.clube,indice:calendario.length,calendario,datas:datasCalendario,confrontos,partidasLiga,classificacao,vitorias,empates,derrotas,golsPro,golsContra,mundo:mundoCalendario,playoffSerieBPendente:playoff,...(classico?{classico}:{})}}};
+    if(playoff)return {...c,tecnico:{...t,fase:'calendario',copasEmJogo:copasCalendario,temporadaPausada:{tipo:'calendario',ano:t.ano,clube:t.clube,indice:calendario.length,calendario,datas:datasCalendario,confrontos,partidasLiga,classificacao,vitorias,empates,derrotas,golsPro,golsContra,mundo:mundoCalendario,playoffSerieBPendente:playoff,...(pausa?.torneiosCalendario?{torneiosCalendario:pausa.torneiosCalendario}:{}),...(classico?{classico}:{})}}};
   }
   let campeao = posicao === 1;
   const objetivo = objetivoTecnico({ ...t, liga: ligaAtual });
@@ -1237,6 +1237,9 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
   const bonusTecnico = ((t.moral ?? 50) - 50) * 0.06 + 1;
   const tatica=perfilTaticoTecnico(t,elencoRapido);
   const torneios = [];
+  // No calendário contínuo, o único resultado válido vem da agenda disputada.
+  // Não simule copas paralelas nem consuma sorteios do fluxo legado.
+  if(!modoCalendario){
   const copaNome = copasPorLiga[ligaAtual];
   if (copaNome) torneios.push(simularCopaNacionalTecnico({
     clubes: CLUBES_CONVITES_TECNICO, nomeUsuario: t.clube, pais: t.pais,
@@ -1270,12 +1273,14 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     });
     if (continental) torneios.push(continental);
   }
+  }
   const copasEmJogo=modoCalendario?copasCalendario:t.copasEscolhaHabilitadas?prepararCopasTecnico(t,forcaClubeTecnico(t)):null;
   if(copasEmJogo)torneios.splice(0,torneios.length,...copasEmJogo.campeonatos.map(resumoCampanhaCopa));
+  else if(modoCalendario)torneios.push(...(pausa?.torneiosCalendario||[]));
   else {const estadual=estadualAutomaticoTecnico(t,forcaClubeTecnico(t));if(estadual)torneios.push(estadual);}
   temporada.torneios = torneios;
   // Finais em que o clube chegou viram decisão do treinador na tela; até lá, a taça fica em aberto.
-  const finaisPendentes = opcoes.interativo&&!copasEmJogo ? torneios.filter(x=>x.tipo!=='estadual').map(x => finalDoUsuarioTecnico(x, t.clube)).filter(Boolean).map(f => ({ ...f, ano: t.ano,
+  const finaisPendentes = opcoes.interativo&&!modoCalendario&&!copasEmJogo ? torneios.filter(x=>x.tipo!=='estadual').map(x => finalDoUsuarioTecnico(x, t.clube)).filter(Boolean).map(f => ({ ...f, ano: t.ano,
     forcaUsuario: Math.round(forcaClubeTecnico(t)), forcaAdv: CLUBES_CONVITES_TECNICO.find(x => x.nome === f.adversario)?.elenco ?? 70, dado: rng() })) : [];
   for (const x of torneios) if (finaisPendentes.some(f => f.nome === x.nome)) { x.finalPendente = true; x.faseUsuario = 'Final'; x.campeao = null; }
   temporada.titulosConquistados = [

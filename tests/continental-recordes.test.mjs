@@ -38,3 +38,17 @@ test('metas booleanas do museu também têm progresso explícito e IDs desconhec
 test('recusar capitania impede atribuição automática na mesma temporada',async()=>{
  const{sortearEvento,resolverEvento}=await import('../src/jogador/rapido.js');const c=atleta();c.clubeNome='Santos';c.idade=28;c.ano=2027;c.torcida.Santos=90;c.temporadas=[2024,2025,2026].map(ano=>({ano,clube:'Santos',jogos:30,gols:10,assist:5,nota:7,ovr:75,titulos:[]}));const ev=sortearEvento(c,{somente:'capitao'});const r=resolverEvento(c,ev,'recusar');assert.equal(r.c.jornada.recusaCapitania.ano,2027);let sim=jogarTemporada(r.c);while(sim.card.pendente)sim.card=aplicarMomento(sim.card,true);const f=fecharTemporada(sim.c,sim.card);assert.notEqual(f.c.jornada.capitao?.clube,'Santos');
 });
+
+test('recordes acompanham divisão efetiva do clube após acesso ou rebaixamento',()=>{
+ const c=atleta();
+ const antes={jogadores:[{id:1,clubeNome:'Santos',liga:'brasileirao',aposentado:false},{id:2,clubeNome:'Santos',liga:'brasileirao',aposentado:true}]};
+ c.mundo={jogadores:[{id:1,nome:'Rival',clubeNome:'Milan',liga:'italia',jogos:32,gols:41,assist:10,nota:8},{id:2,nome:'Aposentado antigo',clubeNome:'Santos',jogos:38,gols:100,nota:10}]};
+ const card={ano:2028,clube:'Flamengo',ligaId:'brasileirao',jogos:30,gols:12,assist:5,nota:7,
+  classificacoesMundo:{serieB:{classificacao:[{nome:'Santos'}]},brasileirao:{classificacao:[{nome:'Flamengo'}]}}};
+ atualizarRecordesUniverso(c,card,antes);
+ const b=c.jornada.recordesUniverso;
+ assert.equal(b.ligas['l:serieB'].gols.valor,41);
+ assert.equal(b.ligas['l:brasileirao'].gols.valor,12);
+ assert.equal(b.clubes['c:Santos'].gols.valor,41);
+ assert.equal(b.clubes['c:Milan'],undefined);
+});

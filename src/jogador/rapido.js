@@ -2318,7 +2318,7 @@ function fecharTemporadaBase(c0, card0) {
   card.classificacoesMundo=resumirTabelas(card.classificacoesMundo);delete card.torneiosMundo;
   card.feitosHistoricos=[...(card.feitosHistoricos||[]),...novosMarcosIndividuais(antes,c,card)];
   for(const feito of card.feitosHistoricos||[]){card.destaques.push(feito.titulo);card.marcos.push({...feito,icone:"🏛️"});c.marcos.push({...feito,icone:"🏛️"});}
-  registrarAtletasObservados(c,card);
+  registrarAtletasObservados(c,card,antes.mundo);
   // O empresário volta com as devolutivas ao fim da temporada, inclusive
   // quando o jogador não consulta manualmente o mercado. Não altera os eventos.
   if((c.sondagensEmpresario||[]).some(s=>s.status==='aguardando'&&s.ano<=c.ano)){

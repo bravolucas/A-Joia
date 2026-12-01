@@ -41,7 +41,8 @@ test('bônus usa clássico real vencido com participação e não vale para rese
 test('novo calendário não cria clássico desconectado',()=>{
  const r=readFileSync(new URL('../src/jogador/rapido.js',import.meta.url),'utf8');
  const c=readFileSync(new URL('../src/jogador/copasJogador.js',import.meta.url),'utf8');
- assert.match(r,/const rivalClassico = !interativo && emCampo/);
+ assert.doesNotMatch(r,/momentos\.push\(\{\s*tipo:\s*["']classico["']/);
+ assert.doesNotMatch(r,/const rivalClassico = !interativo/);
  assert.ok(c.includes("!['continental','copa','mundial','classico'].includes(m.tipo)"));
 });
 
@@ -51,4 +52,17 @@ test('último clássico avulso não consome a próxima rodada real',()=>{
  assert.equal(depois.etapa,'calendario');assert.equal(depois.card.ligaPropria.indice,0);
  assert.equal(depois.card.calendarioCopas,null);
  assert.deepEqual(depois.card.calendarioRecentes,antes.card.calendarioRecentes);
+});
+
+test('remove clássico avulso de passe, cabeceio e leitura tática sem tocar nos demais lances',()=>{
+ for(const mini of ['passe','cabeceio','decisao','decisaoDefensiva']){
+  const m={...classico,mini};
+  const antes=estado({...base,pendente:m,filaMomentos:[{...m},{...outro}]});
+  const depois=limparClassicosAvulsos(antes);
+  assert.equal(depois.etapa,'momento');
+  assert.deepEqual(depois.card.pendente,outro);
+  assert.deepEqual(depois.card.filaMomentos,[]);
+  assert.deepEqual(depois.card.calendarioRecentes,antes.card.calendarioRecentes);
+  assert.deepEqual(depois.card.titulos,antes.card.titulos);
+ }
 });

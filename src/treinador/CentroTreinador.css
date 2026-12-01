@@ -116,3 +116,31 @@
 }
 .ctm-mundo-noticias .mv-noticias{padding:0 24px 20px}.ctm-mundo-noticias .mv-noticias li{border-color:#2c3d4d;background:#0f1a26}.ctm-mundo-noticias .mv-noticias li>p{font-size:12px;color:#d6e0ea}
 .mv-noticias ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.mv-noticias li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:9px 11px;border:1px solid #ffffff14;border-radius:11px}.mv-noticias li>span{font-size:17px;line-height:1.2}.mv-noticias li>p{margin:0;line-height:1.45}
+
+/* Shared diamond-blue navigation; green/red remain reserved for sporting results. */
+.ct-manager .ct-primary{background:#9bdeff;color:#082036}
+.ct-manager .ct-primary:hover{background:#bceaff}
+.ct-manager :is(button,summary):focus-visible,.ct-manager .ctm-table-scroll:focus-visible{outline:2px solid #9bdeff;outline-offset:2px}
+.ct-manager .ct-timeline-row{font-variant-numeric:tabular-nums;grid-template-columns:38px minmax(0,1fr) 38px 36px 34px 36px;gap:5px}
+.ct-manager .ct-timeline-heading{height:auto;min-height:26px;letter-spacing:0;font-size:10px}
+.ct-manager .ct-timeline-heading>span{white-space:nowrap}
+.ct-manager .ct-timeline-heading>span:last-child{font-size:9px}
+.ct-manager .ct-age,.ct-manager .ct-season:nth-child(even) .ct-age{background:#163a60}
+.ct-manager .ct-season-button,.ct-manager .ct-season:nth-child(even)>.ct-season-button{background:#172838;border:1px solid #2b4358}
+.ct-manager .ct-season-button:hover,.ct-manager .ct-season-button[aria-expanded=true]{background:#203b54;border-color:#75b9e8}
+.ct-manager .ct-number,.ct-manager .ct-position{white-space:nowrap;min-width:0;font-variant-numeric:tabular-nums}
+.ct-manager .ct-season-club>strong{white-space:normal;overflow-wrap:break-word;line-height:1.3;min-width:0}
+.ct-manager .ct-season-club{gap:4px;flex-wrap:nowrap}
+.ct-manager .ct-standings>div{grid-template-columns:28px minmax(0,1fr) 32px 64px;align-items:center;min-height:34px;font-size:12px;font-variant-numeric:tabular-nums}
+.ct-manager .ct-standings strong{white-space:normal;overflow-wrap:break-word;line-height:1.3}
+.ct-manager .ct-standings>div>span:first-child{white-space:nowrap;text-align:center}
+.ct-manager .ct-standings>div>span:last-child{white-space:normal}
+.ctm-table-scroll .ctm-table th{position:sticky;top:0;z-index:1}
+@media(max-width:480px){
+ .ct-manager .ct-timeline-row{grid-template-columns:28px minmax(0,1fr) 29px 30px 26px 29px;gap:3px}
+ .ct-manager .ct-timeline-heading,.ct-manager .ct-timeline-heading>span:last-child{font-size:8px}
+ .ct-manager .ct-number,.ct-manager .ct-position{font-size:11px}
+ .ct-manager .ct-season-club>strong{font-size:11px}
+ .ct-manager .ct-season-club img{width:18px!important;height:18px!important;flex-shrink:0}
+ .ct-manager .ct-standings>div{grid-template-columns:24px minmax(0,1fr) 28px 50px;font-size:11px}
+}

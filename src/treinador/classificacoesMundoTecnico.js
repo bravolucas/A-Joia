@@ -207,6 +207,7 @@ export function simularClassificacoesMundoTecnico({
       resultado[liga] = {
         liga,
         origem: 'temporada-treinador',
+        jogos: jogosTreinador.map(jogo => ({ ...jogo })),
         classificacao: ordenarTabela(classificacaoTreinador.map(linha => ({
           nome: linha.nome,
           jogos: linha.jogos ?? 0,
@@ -218,7 +219,7 @@ export function simularClassificacoesMundoTecnico({
           golsContra: linha.golsContra ?? 0,
           saldoGols: linha.saldoGols ?? ((linha.golsPro ?? 0) - (linha.golsContra ?? 0)),
           posicao: linha.posicao,
-        }))),
+        })), jogosTreinador, liga),
       };
       continue;
     }
@@ -332,8 +333,8 @@ export function atualizarLigasMundoTecnico({
 }
 
 /** Reavalia a tabela quando um lance jogável altera um placar já registrado. */
-export function classificacaoDosJogos(jogos,nomes){
+export function classificacaoDosJogos(jogos,nomes,liga=null){
  const clubes=nomes.map(nome=>({nome})),tabela=criarTabela(clubes);
  for(const j of jogos)registrarPartida(tabela,{nome:j.casa},{nome:j.fora},j.golsCasa,j.golsFora);
- return ordenarTabela([...tabela.values()]);
+ return ordenarTabela([...tabela.values()], jogos, liga);
 }

@@ -1,6 +1,7 @@
 import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
+import {ehClassico} from '../simulacao/classicos.js';
 import {comCronologiaPartida} from '../comum/cronologiaPartida.js';
 import {avancarCalendarioLigasRapido,finalizarCalendarioLigasRapido,prepararPartidasDeCopa} from './ligasCalendarioRapido.js';
 import {jogosDaEdicao} from '../simulacao/mundoVivo.js';
@@ -54,8 +55,8 @@ export function prepararCopasJogador(c,card){
  if(vaga){const vagas=c.vagasInternacionaisAno===card.ano?c.vagasInternacionaisClubes:calcularVagasRapidas({ano:card.ano-1,ligasMundo:c.ligas}),pool=clubes.filter(x=>x.nome===clube.nome||vagas[x.nome]?.competicao===vaga.competicao);pool.splice(0,pool.length,...ampliarParticipantesInternacionais(pool,vaga.competicao,card.ano,clubesParaCopas(c.ligas)));const repescagem=vaga.competicao==='sulamericana'?ampliarParticipantesInternacionais(clubes.filter(x=>vagas[x.nome]?.competicao==='libertadores'),'libertadores',card.ano,clubesParaCopas(c.ligas)):[];campeonatos.push(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pool,formato:regiao==='europa'?'liga':'grupos',entrada:vaga.entrada,repescagem}));}
  const mundial=criarMundial32({usuario:clube.nome,forcaUsuario:forca,ano:card.ano,historico:c.lista||[],seed:c.codigo,agendaIA:!!card.calendarioLigasExternas?.partilharCopas});if(mundial)campeonatos.push(mundial);
  campeonatos.forEach(cp=>{cp.regiao=regiao;});
- const momentos=[card.pendente,...(card.filaMomentos||[])].filter(m=>m&&!['continental','copa','mundial'].includes(m.tipo));
- const externos=momentos.map(m=>({tipo:'momento',momento:m,data:m.tipo==='selecao'?6.6:m.tipo==='classico'?(regiao==='europa'?1.5:7.7):(regiao==='europa'?5.7:12)})).sort((a,b)=>a.data-b.data).map((x,i)=>({...x,id:`momento-${i}`,momento:{...x.momento,ordem:i+1,total:momentos.length}}));
+ const momentos=[card.pendente,...(card.filaMomentos||[])].filter(m=>m&&!['continental','copa','mundial','classico'].includes(m.tipo));
+ const externos=momentos.map(m=>({tipo:'momento',momento:m,data:m.tipo==='selecao'?6.6:(regiao==='europa'?5.7:12)})).sort((a,b)=>a.data-b.data).map((x,i)=>({...x,id:`momento-${i}`,momento:{...x.momento,ordem:i+1,total:momentos.length}}));
  if(card.copa&&!card.copa.fim)externos.push({id:'copa-selecao',tipo:'selecao',data:6.5});
  let p=criarAgenda(campeonatos,{ano:card.ano,clube:clube.nome,liga:{nome:card.ligaNome,europa:regiao==='europa',brasil:clube.pais==='Brasil'},externos});
  // Liga no calendário: as rodadas já aparecem uma a uma; só o fim do campeonato vira marco.
@@ -138,8 +139,33 @@ function registrarProgressoCopa(card,nova,selecionar){
  return k;
 }
 
-/** Resume older player saves without rerolling played matches or the current minigame. */
+/** Discard only the disconnected derby event; never replay or change a saved match. */
+export function limparClassicosAvulsos(estado){
+ const {c,card,etapa}=estado||{};
+ if(!c||!card||(c.temporadas||[]).some(a=>a.ano===card.ano)||!['estadual','copasClubes','calendarioLiga','calendario','momento','copa','retomarTemporada'].includes(etapa))return estado;
+ const p=card.calendarioCopas, avulso=m=>m?.tipo==='classico', eventoAvulso=e=>e?.tipo==='momento'&&avulso(e.momento);
+ const pendenteAvulso=avulso(card.pendente),pausaAvulsa=eventoAvulso(p?.pausa);
+ const fila=card.filaMomentos||[],restantes=fila.filter(m=>!avulso(m));
+ const eventos=p?.eventos||[],validos=eventos.filter(e=>!eventoAvulso(e));
+ if(!pendenteAvulso&&!pausaAvulsa&&restantes.length===fila.length&&validos.length===eventos.length)return estado;
+ let k={...card,filaMomentos:restantes};
+ if(pendenteAvulso){k.pendente=restantes[0]||null;k.filaMomentos=restantes.slice(1);}
+ if(p){
+  const agenda={...p,eventos:validos};
+  k.calendarioCopas=pausaAvulsa?avancarPausa(agenda):agenda;
+  if(pausaAvulsa){k.pendente=null;k.filaMomentos=[];k=sincronizarCard(k);}
+ }
+ // Preserve a result modal currently being viewed, even if the next event was removed.
+ if(estado.resultadoLiga)return {...estado,card:k};
+ if(pausaAvulsa||pendenteAvulso&&etapa==='momento'){
+  const proxima=etapaAgendaJogador(k)||(k.pendente?'momento':k.copa&&!k.copa.fim?'copa':'retomarTemporada');
+  return {...estado,card:k,etapa:proxima,auto:false};
+ }
+ return {...estado,card:k};
+}
+/** Resume older player saves without rerolling played matches or the current legitimate minigame. */
 export function atualizarFluxoCopasJogador(estado){
+ estado=limparClassicosAvulsos(estado);
  const {c,card,etapa}=estado||{};
  // Saves antigos podem ter a tabela final gravada sem a confirmação da liga.
  if(c&&card&&['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa)){
@@ -161,7 +187,7 @@ export function atualizarFluxoCopasJogador(estado){
  }
  // Earlier versions had already resolved club cups before these screens. Keep those outcomes.
  const campeonatos=p.campeonatos.filter(cp=>cp.tipo!=='mundial');
- const eventos=[card.pendente,...(card.filaMomentos||[])].filter(Boolean).map((momento,i)=>({id:`legado-momento-${i}`,tipo:'momento',momento,data:12.1+i*.001}));
+ const eventos=[card.pendente,...(card.filaMomentos||[])].filter(m=>m&&m.tipo!=='classico').map((momento,i)=>({id:`legado-momento-${i}`,tipo:'momento',momento,data:12.1+i*.001}));
  if(card.copa&&!card.copa.fim)eventos.push({id:'copa-selecao',tipo:'selecao',data:etapa==='copa'?12.09:12.15});
  const agenda={...p,campeonatos,concluidas:campeonatos.map((_,i)=>i),eventos,vistos:[],dataAtual:12.09,indice:-1,pausa:null,migrado:true};
  // If an old cup was already won, its annual world qualification must also survive the update.
@@ -206,7 +232,18 @@ export function tabelaLigaJogador(card){
  const l=card?.ligaPropria,ed=card?.calendarioLigasExternas?.ligas?.[l?.liga]||card?.classificacoesMundo?.[l?.liga];
  return (ed?.classificacao||[]).map((x,i)=>({...x,posicao:x.posicao??i+1,meuClube:x.nome===card.clube}));
 }
-function registrarRecente(card,jogo){return {...card,calendarioRecentes:[jogo,...(card.calendarioRecentes||[])].slice(0,8)};}
+/** Bonus for a real derby victory with minutes played, not a synthetic action. */
+export function classicoDaPartida(card,jogo){
+ const rival=jogo.casa===card.clube?jogo.fora:jogo.fora===card.clube?jogo.casa:null;
+ if(!ehClassico(card.clube,rival)||!jogo.lances?.jogou)return card.classico;
+ const acertou=jogo.resultado==='V';
+ if(card.classico?.acertou&&!acertou)return card.classico;
+ return {rival,acertou,resultado:jogo.resultado,competicao:jogo.competicao,rodada:jogo.rodada,origem:'partida'};
+}
+function registrarRecente(card,jogo){
+ const classico=classicoDaPartida(card,jogo);
+ return {...card,...(classico?{classico}:{}),calendarioRecentes:[jogo,...(card.calendarioRecentes||[])].slice(0,8)};
+}
 function concluirLigaPropria(card){
  const l=card.ligaPropria,ed=card.calendarioLigasExternas?.ligas?.[l.liga]||card.classificacoesMundo?.[l.liga];if(!ed)return card;
  const classificacao=ed.classificacao,ordem=classificacao.map(x=>x.nome),pos=ordem.indexOf(card.clube)+1;

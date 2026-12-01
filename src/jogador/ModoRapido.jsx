@@ -15,7 +15,7 @@ import {definirPlanoEspaco,patamarCarreira} from './projetosCarreira.js';
 import DecisaoDeJogo from './DecisaoDeJogo.jsx';
 import {prepararDecisaoJogo} from './decisaoDeJogo.js';
 import {contextoAgenda} from '../competicoes/calendarioCopas.js';
-import {atualizarFluxoCopasJogador,etapaAgendaJogador,registrarLanceLegadoJogador,chaveCopaJogador,escolherCopaJogador,concluirEventoJogador,avancarCalendarioJogador,dadosCalendarioJogador,proximoCompromissoJogador} from './copasJogador.js';
+import {limparClassicosAvulsos,atualizarFluxoCopasJogador,etapaAgendaJogador,registrarLanceLegadoJogador,chaveCopaJogador,escolherCopaJogador,concluirEventoJogador,avancarCalendarioJogador,dadosCalendarioJogador,proximoCompromissoJogador} from './copasJogador.js';
 import CalendarioTemporada from '../treinador/CalendarioTemporada.jsx';
 import CopaEscolha,{MarcoLiga} from '../treinador/CopaEscolha.jsx';
 import PartidaLiga from '../treinador/PartidaLiga.jsx';
@@ -2734,7 +2734,7 @@ function AutoAvanco({ c, ms, onAgora, onPausar }) {
 export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: comecarDoZero = false }) {
   // fluxo: criação → oferta de base → treino → lances/Copa → fechamento salvo → próxima ação
   //        → (traço) → (coletiva) → decisão/mercado nos anos de decisão; nos outros, a temporada rola sozinha
-  const [estado, alterarEstado] = useState(() => {const salvo=(comecarDoZero ? null : carregarRapido()) || { etapa: "criacao" };return salvo.resultadoLiga&&salvo.card?salvo:atualizarFluxoCopasJogador(salvo);});
+  const [estado, alterarEstado] = useState(() => {const salvo=limparClassicosAvulsos((comecarDoZero ? null : carregarRapido()) || { etapa: "criacao" });return salvo.resultadoLiga&&salvo.card?salvo:atualizarFluxoCopasJogador(salvo);});
   const [estanteAberta, setEstanteAberta] = useState(false);
   const [solicitacaoMuseuFinal,setSolicitacaoMuseuFinal]=useState(0);
   const [estadualAberto,setEstadualAberto]=useState(true);
@@ -2845,6 +2845,11 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
     const etapa=etapaAgendaJogador(k);
     setEstadualAberto(true);setEstado({etapa,c:atleta,card:k,ultimo:estado.ultimo,auto:false});
   };
+  const retomadaSemEvento=useRef(null);
+  useEffect(()=>{
+    if(etapa!=='retomarTemporada'||!c||!card||retomadaSemEvento.current===card)return;
+    retomadaSemEvento.current=card;seguirAgendaJogador(c,card);
+  },[etapa,c,card]);
   const acaoCalendarioJogador=acao=>{
     if(salvando||estado.resultadoLiga)return;
     try{
@@ -3084,7 +3089,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && !estadualAberto && <section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">Copa de seleções</h2><p className="my-3 text-sm">O sorteio, o chaveamento e suas estratégias estão salvos.</p><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>Retomar Copa do Mundo →</button></section>}
         {etapa === "copa" && (!card?.copaCompartilhada||card.copa.fim) && card?.copa && <TelaCopa key={`${card.copa.etapa}:${card.copa.fase}:${card.copa.jogos.length}`} c={c} card={card} jogadaSalva={estado.copaJogada} onRegistrar={jogada=>setEstado(st=>({...st,copaJogada:jogada,auto:false}))} onAvancar={avancarCopa} />}
-        {etapa === "momento" && <TelaMomento key={`${card.ano}:${(card.momentos || []).length}`} c={c} momento={card.pendente} onReacao={tipo=>setEstado(st=>({...st,c:reagirReencontro(st.c,{...st.card.pendente,adversario:contextoMomento(st.c,st.card.pendente).adversario},tipo)}))} onRegistrar={r=>setEstado(st=>({...st,auto:false,card:{...st.card,pendente:{...st.card.pendente,mini:r.mini,decisaoJogo:r,lance:{...(st.card.pendente.lance||{}),disputa:false,minuto:st.card.pendente.lance?.minuto||89,gp:st.card.pendente.lance?.gp||0,gc:st.card.pendente.lance?.gc||0}}}}))} onFim={fimMomento} />}
+        {etapa === "retomarTemporada" && <section className="max-w-xl mx-auto rp-painel p-5"><button className="rp-btn rp-ouro" disabled={salvando} onClick={()=>seguirAgendaJogador(c,card)}>Continuar temporada →</button></section>}
+        {etapa === "momento" && card?.pendente && <TelaMomento key={`${card.ano}:${(card.momentos || []).length}`} c={c} momento={card.pendente} onReacao={tipo=>setEstado(st=>({...st,c:reagirReencontro(st.c,{...st.card.pendente,adversario:contextoMomento(st.c,st.card.pendente).adversario},tipo)}))} onRegistrar={r=>setEstado(st=>({...st,auto:false,card:{...st.card,pendente:{...st.card.pendente,mini:r.mini,decisaoJogo:r,lance:{...(st.card.pendente.lance||{}),disputa:false,minuto:st.card.pendente.lance?.minuto||89,gp:st.card.pendente.lance?.gp||0,gc:st.card.pendente.lance?.gc||0}}}}))} onFim={fimMomento} />}
 
         {etapa === "festa" && <TelaFesta c={c} card={card} onFim={() => { if (estado.retorno) setEstado({ ...estado.retorno, voar: false }); else setEstado({etapa:"fechamento",c,card,ultimo:card,auto:false}); }} />}
         {etapa === "resumo" && <TelaResumo c={c} card={card} voar={!!estado.voar} onPousou={() => setContadorPulsa((x) => x + 1)} onContinuar={continuar} onAposentar={encerrar} onRever={() => setEstado({etapa:"fechamento",c,card,retorno:estado,auto:false})} />}

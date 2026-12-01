@@ -1671,8 +1671,8 @@ function jogarTemporadaBase(c0, interativo) {
   const decisaoBruta = emCampo && !card.ligaPropria ? decisaoNaTabela(clube, tab) : null;
   const decisaoLiga = decisaoBruta?.tipo === "liga" && chance(0.5) ? decisaoBruta : null;
   if (decisaoLiga) momentos.push(decisaoLiga);
-  // Clássico: nem todo ano o lance decisivo cai no seu pé contra o maior rival. Vale mais para a torcida.
-  const rivalClassico = emCampo && !c.emprestimo ? CLASSICOS.find((p) => p.includes(clube.nome))?.find((x) => x !== clube.nome) : null;
+  // O calendário jogável contém clássicos reais. O desafio avulso fica apenas no simulador legado sem calendário.
+  const rivalClassico = !interativo && emCampo && !c.emprestimo ? CLASSICOS.find((p) => p.includes(clube.nome))?.find((x) => x !== clube.nome) : null;
   if (rivalClassico && (somaInv(c, "classicoGarantido") > 0 || chance(0.4))) momentos.push({ tipo: "classico", titulo: `Clássico contra o ${rivalClassico}`, adversario: { tipo: "clube", nome: rivalClassico } });
   if (tab.pos === 1 && decisaoLiga?.tipo !== "liga" && !card.ligaPropria) {
     card.titulos.push({ tipo: ehSegundaDivisao(clube.liga) ? "segunda" : "liga", nome: liga.nome });

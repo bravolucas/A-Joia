@@ -5,7 +5,8 @@ import {TOTAL_CARREIRAS_MELHORIAS} from '../scripts/agregar-jogador-melhorias.mj
 import { anosSeguidosNoClube, ANOS_FIDELIDADE, aplicarMomento, contextoMomento, criarJogador, aposentar, simularCarreiraAutomatica } from '../src/jogador/rapido.js';
 import { extrairConquistasMuseu } from '../src/museu/museu.js';
 import { iniciarCarreiraTecnico, memoriaJogadorTecnico } from '../src/treinador/tecnico.js';
-import { CLASSICOS } from '../src/dados/data.js';
+import { CLASSICOS, LIGAS } from '../src/dados/data.js';
+import { jogosDaEdicao, compactarJogos, resumirTabelas } from '../src/simulacao/mundoVivo.js';
 import { definirRivalTecnico } from '../src/treinador/momentosTecnico.js';
 
 test('fidelidade conta só anos seguidos no mesmo clube, sem empréstimo', () => {
@@ -25,6 +26,29 @@ test('clássico avulso legado é descartado sem alterar títulos, estatísticas 
   }
 });
 
+// Depois de fechar a temporada, os placares permanecem no arquivo compacto
+// do universo. A classificação resumida intencionalmente não contém jogos.
+function contarTemporadasComClassico(c){
+ const edicoes=new Map((c.universo?.edicoes||[]).filter(e=>e.tipo==='liga').map(e=>[JSON.stringify([e.ano,e.nome]),e]));
+ return c.temporadas.filter(t=>{
+  const edicao=edicoes.get(JSON.stringify([t.ano,LIGAS[t.ligaId]?.nome||t.ligaId]));
+  const jogos=edicao?jogosDaEdicao(edicao,{incluirSumulas:false}):t.classificacoesMundo?.[t.ligaId]?.jogos||[];
+  return jogos.some(j=>(j.casa===t.clube||j.fora===t.clube)&&CLASSICOS.some(par=>par.includes(j.casa)&&par.includes(j.fora)));
+ }).length;
+}
+
+test('contagem de clássicos usa placares arquivados e não a tabela resumida',()=>{
+ const [casa,fora]=CLASSICOS[0],ligaId='brasileirao',ano=2030;
+ const jogos=[{casa,fora,rodada:1,golsCasa:2,golsFora:1}];
+ const c={temporadas:[{ano,clube:casa,ligaId,classificacoesMundo:resumirTabelas({[ligaId]:{jogos,classificacao:[]}})}],
+  universo:{edicoes:[{ano,nome:LIGAS[ligaId].nome,tipo:'liga',jogos:compactarJogos(jogos)}]}};
+ assert.equal(c.temporadas[0].classificacoesMundo[ligaId].jogos,undefined);
+ assert.equal(contarTemporadasComClassico(c),1);
+ assert.equal(contarTemporadasComClassico({...c,universo:{edicoes:[]}}),0);
+ assert.equal(contarTemporadasComClassico({...c,temporadas:[{...c.temporadas[0],ano:2031}]}),0);
+ assert.equal(contarTemporadasComClassico({...c,temporadas:[{...c.temporadas[0],clube:'Clube fora do confronto'}]}),0);
+});
+
 // No CI, os índices 0..23 são repartidos por módulo. A verificação GLOBAL
 // original é repetida após juntar os relatórios, nunca substituída por
 // medianas ou limiares de cada partição isolada.
@@ -42,8 +66,7 @@ test('carreiras automáticas: teto suave, clássicos e fidelidade aparecem', () 
     const c = simularCarreiraAutomatica({ nome: 'T' + i, nac: 'BRA', posicao: ['ATA', 'MEI', 'ZAG', 'GOL'][i % 4], personalidade: 'equilibrado', origem: 'base', pe: 'destro', numero: 10, ritmo: 'normal', codigo: 'MELHORIAS' + i });
     const pico=Math.max(...c.temporadas.map(t=>t.ovr||0));
     assert.ok(c.temporadas.every(t=>!(t.momentos||[]).some(m=>m.tipo==='classico')),'nenhum clássico avulso na carreira automática');
-    const classicosAtleta=c.temporadas.filter(t=>(t.classificacoesMundo?.[t.ligaId]?.jogos||[]).some(j=>
-      (j.casa===t.clube||j.fora===t.clube)&&CLASSICOS.some(par=>par.includes(j.casa)&&par.includes(j.fora)))).length;
+    const classicosAtleta=contarTemporadasComClassico(c);
     const fieisAtleta=c.temporadas.filter(t => t.fidelidade).length;
     picos.push(pico);classicos+=classicosAtleta;fieis+=fieisAtleta;
     resultados.push({indice:i,codigo:'MELHORIAS'+i,pico,classicos:classicosAtleta,fieis:fieisAtleta});

@@ -122,6 +122,15 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
  await expect(liga.getByLabel('Sua participação na partida')).toBeVisible();
  const mini=liga.getByRole('region',{name:'Classificação atual da liga'});
  await expect(mini).toBeVisible();
+ // Match broadcast hierarchy: the score and individual performance come
+ // before the timeline, and the standings never interrupt the match report.
+ const ordem=await liga.locator('.liga-corpo').evaluate(el=>{
+  const seletores=['.liga-placar-topo','.liga-participacao','.resumo-partida','.liga-mini-tabela'];
+  const nos=seletores.map(s=>el.querySelector(s));
+  return nos.every(Boolean)&&nos.slice(1).every((n,i)=>!!(nos[i].compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING));
+ });
+ expect(ordem).toBe(true);
+ await expect(mini.locator('.liga-mini-ranking')).not.toHaveCount(0);
  await expect(mini.getByRole('columnheader')).toHaveCount(4);
  await expect(mini.locator('.liga-mini-linha[data-meu="true"]')).toHaveCount(1);
  const conferirCelulas=async()=>mini.locator('.liga-mini-grade').evaluate(el=>{

@@ -53,3 +53,22 @@ test('a segunda temporada não apaga os acumulados dos atletas',()=>{
 test('título da Série B do modo completo não vira um Brasileirão de primeira divisão',()=>{
  const c={temporadas:[{idade:22,clube:'Santos',ligaNome:'Brasileirão Série B',campeaoLiga:true,titulosLista:['Campeão Brasileirão Série B']}]};const g=galeriaClube(c,'Santos');assert.equal(g.tacas.find(t=>t.nome==='Brasileirão').total,8);assert.equal(g.tacas.find(t=>t.nome==='Brasileirão Série B').inicial,1);assert.equal(g.tacas.find(t=>t.nome==='Brasileirão Série B').total,2);assert.equal(g.eventos.length,1);
 });
+
+test('ranking observado soma a despedida uma única vez e ignora aposentados antigos',()=>{
+ const c={nome:'Você',nac:'BRA',historiaFutebol:{desde:2030,atletas:{v:{id:'v',nome:'Veterano',jogos:30,gols:18,assist:3}}},mundo:{temporada:5,jogadores:[
+  {id:'v',nome:'Veterano',nac:'BRA',clubeNome:'Santos',aposentado:true,temporadaEstatisticas:5,jogos:20,gols:12,assist:2},
+  {id:'a',nome:'Antigo',nac:'BRA',clubeNome:'Santos',aposentado:true,temporadaEstatisticas:4,jogos:40,gols:70},
+ ]}};
+ const antes={jogadores:[{id:'v',aposentado:false},{id:'a',aposentado:true}]};
+ const card={ano:2030,clube:'Santos',jogos:30,gols:10,assist:5};
+ registrarAtletasObservados(c,card,antes);
+ assert.equal(c.historiaFutebol.atletas.v.gols,30);
+ assert.equal(c.historiaFutebol.atletas.v.jogos,50);
+ assert.equal(c.historiaFutebol.atletas.a,undefined);
+ registrarAtletasObservados(c,card,antes);
+ assert.equal(c.historiaFutebol.atletas.v.gols,30);
+ c.mundo.temporada++;
+ registrarAtletasObservados(c,{...card,ano:2031},{jogadores:c.mundo.jogadores});
+ assert.equal(c.historiaFutebol.atletas.v.gols,30);
+ assert.equal(c.historiaFutebol.atletas.a,undefined);
+});

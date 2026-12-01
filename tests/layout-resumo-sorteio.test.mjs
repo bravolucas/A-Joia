@@ -61,7 +61,7 @@ test('liga herda composição fotográfica e escolhas táticas das copas',()=>{
  assert.doesNotMatch(liga,/<FundoLiga/);
  assert.doesNotMatch(css,/\.liga-corpo \.cce-confronto\s*\{/);
  assert.doesNotMatch(css,/\.liga-corpo \.cce-opcoes button/);
- assert.ok(liga.indexOf('<CartasEstrategia opcoes=')<liga.indexOf('Ver classificação antes da rodada'));
+ assert.ok(liga.indexOf('<CartasEstrategia opcoes=')<liga.indexOf('className="liga-classificacao-previa"'));
  assert.ok(liga.indexOf('<ParticipacaoJogador lances={resultado.lances}/>')<liga.indexOf('<MiniClassificacao dados='));
 });
 
@@ -70,4 +70,10 @@ test('classificação usa grade isolada dos estilos globais de table',()=>{
  const mini=liga.slice(liga.indexOf('function MiniClassificacao'),liga.indexOf('export default function PartidaLiga'));
  assert.doesNotMatch(mini,/<table[ >]/);assert.match(mini,/role="table"/);assert.match(mini,/data-meu=\{l===minha\}/);
  assert.match(css,/grid-template-columns:39px minmax\(0,1fr\) 29px 37px/);
+});
+
+test('liga oferece classificação completa real e identidade cinematográfica',()=>{
+ const liga=ler('treinador/PartidaLiga.jsx'),css=ler('treinador/PartidaLiga.css');
+ assert.match(liga,/completa\?todas:linhas/);assert.match(liga,/aria-expanded=\{completa\}/);
+ assert.match(liga,/liga-transmissao/);assert.match(liga,/liga-duelo/);assert.match(css,/\.liga-transmissao \.liga-corpo>\.cce-foto\{opacity:\.76/);
 });

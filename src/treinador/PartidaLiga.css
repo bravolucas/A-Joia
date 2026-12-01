@@ -50,3 +50,51 @@
 @media(max-width:600px){.liga-emblema{flex-basis:45px;width:45px;height:54px}.liga-corpo .liga-placar-topo{padding:14px 0 10px}.liga-time-placar>strong{font-size:14px}.liga-time-placar img{max-width:44px;max-height:44px}}
 @media(max-height:650px){.liga-emblema{flex-basis:38px;width:38px;height:45px}.liga-emblema>.vf-cup-stage,.liga-emblema>img:not(.liga-emblema-img){max-width:100%;max-height:100%}.liga-corpo .liga-placar-topo{padding:10px 0}.liga-time-placar img{max-width:38px;max-height:38px}.liga-corpo .liga-placar-topo h3{margin-top:8px}.liga-participacao .resumo-partida-individual{padding-block:6px 8px}}
 @media(prefers-reduced-motion:reduce){.liga-corpo .liga-placar-topo{animation:none}}
+
+/* A JOIA · cinematic broadcast identity. Same working cup components, refined for leagues. */
+.ct-modal.liga-transmissao{width:min(94vw,1060px);border-color:#7baeff36;background:#081323;box-shadow:0 24px 90px #000a}
+.liga-transmissao>.ct-modal-header{background:#081629;border-bottom-color:#6ea9f42b}
+.liga-transmissao .liga-corpo{--liga-brilho:color-mix(in srgb,var(--liga-sec) 65%,#9cceff);background:linear-gradient(155deg,var(--cce-fundo),#071323 90%);padding:24px}
+.liga-transmissao .liga-corpo>.cce-foto{opacity:.76;filter:saturate(.78) contrast(1.08);height:100%;object-position:center 25%}
+.liga-transmissao .liga-corpo>.cce-ambiente{opacity:.68;background:linear-gradient(180deg,#06132430 0%,#07182d25 28%,#071423ca 70%,#071423f5 100%)}
+.liga-transmissao .cce-ambiente i{width:1px;opacity:.65;background:linear-gradient(transparent,var(--liga-brilho),transparent)}
+.liga-luz-cena{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 21%,#70b5ff19,transparent 50%),linear-gradient(0deg,#07132399,transparent 68%)}
+.liga-cabecalho{gap:18px;padding-bottom:14px;border-bottom:1px solid #b2d5ff26}
+.liga-cabecalho h2{font-size:clamp(25px,3.6vw,38px);text-shadow:0 2px 12px #0009}
+.liga-cabecalho small{font-weight:800;color:var(--cce-cor)}
+.liga-cabecalho p{font-size:13px;color:#d2deef}
+.liga-transmissao .liga-emblema{width:76px;height:84px;flex-basis:76px}
+.liga-transmissao .liga-emblema-img{filter:drop-shadow(0 3px 10px #000c)}
+.liga-transmissao .cce-agenda{margin-top:8px;border-top:0;border-bottom-color:#aacdff22}
+.liga-faixa-rodada{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:10px 0 0;padding:9px 14px;border:1px solid #85b9f046;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--cce-cor) 12%,#091a30bd),#0b203d88);font-size:10px;letter-spacing:.08em;font-weight:800;text-transform:uppercase;color:#d9e9fc}
+.liga-faixa-rodada span:first-child{color:var(--cce-cor)}
+.liga-transmissao .liga-duelo{margin:24px 0 22px;min-height:124px;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr)}
+.liga-duelo>div>img,.liga-time-placar>img{filter:drop-shadow(0 6px 13px #000b)}
+.liga-transmissao .liga-duelo>div>strong,.liga-transmissao .liga-time-placar>strong{font-size:clamp(17px,2.5vw,25px);font-weight:800;text-shadow:0 3px 12px #000;overflow-wrap:anywhere}
+.liga-transmissao .liga-duelo>div>span{font-size:12px;color:#d3dfef}
+.liga-transmissao .liga-duelo>b{font-weight:800;font-size:38px;text-shadow:0 0 25px color-mix(in srgb,var(--cce-cor) 45%,transparent)}
+.liga-transmissao .liga-duelo>b small{font-size:9px}
+.liga-transmissao .cce-pressao{color:var(--cce-cor)}
+.liga-transmissao .cce-situacao{color:#f5f8ff}
+.liga-transmissao :where(.cce-opcoes)>button{border:1px solid color-mix(in srgb,var(--liga-brilho) 45%,#ffffff12);background:linear-gradient(145deg,#081a2dea,#071321ed);box-shadow:0 8px 20px #0003;border-radius:14px;transition:background .16s,border-color .16s,transform .16s}
+.liga-transmissao :where(.cce-opcoes)>button:hover,.liga-transmissao :where(.cce-opcoes)>button:focus-visible{border-color:var(--liga-brilho);background:linear-gradient(145deg,#123558f2,#09192bea)}
+.liga-transmissao .cce-trajeto{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--cce-cor) 30%,transparent))}
+.liga-transmissao .cce-opcoes strong{font-size:16px;color:#fff}
+.liga-transmissao .liga-placar-topo{padding-top:18px;padding-bottom:18px}
+.liga-transmissao .liga-placar-topo .cce-placar>strong{font-size:clamp(44px,9vw,76px);text-shadow:0 3px 26px #8dbfff50}
+.liga-transmissao .liga-placar-topo h3{letter-spacing:.04em}
+.liga-transmissao .liga-participacao{background:linear-gradient(145deg,#0e2944c9,#08182ded);border-color:#74b9ff48;box-shadow:0 6px 24px #0003}
+.liga-transmissao .liga-mini-tabela{position:relative;margin:20px 0 12px;background:linear-gradient(140deg,#0c2642e8,#07172bea);border-color:color-mix(in srgb,var(--liga-brilho) 55%,#ffffff15);box-shadow:0 10px 26px #0004}
+.liga-transmissao .liga-mini-posicao{padding:16px 18px;background:linear-gradient(100deg,#2f83d01a,transparent);border-bottom-color:#86b9ff30}
+.liga-transmissao .liga-mini-posicao strong{font-size:clamp(29px,4.8vw,42px);letter-spacing:-.04em}
+.liga-transmissao .liga-mini-campanha b{font-size:23px}
+.liga-transmissao .liga-mini-campanha span{padding-inline:12px;border-left:1px solid #9cc9ff2a}
+.liga-transmissao .liga-mini-linha[data-meu="true"]{background:linear-gradient(90deg,#1765b14d,#13488070);box-shadow:inset 3px 0 #63b6ff,inset 0 0 0 1px #66b4ff40}
+.liga-tabela-expandir{display:flex;align-items:center;justify-content:center;gap:10px;min-height:38px;margin:12px auto;padding:8px 16px;border:1px solid #78baff70;border-radius:999px;background:#0a1b32;color:#f2f8ff;font-size:11px;font-weight:750;cursor:pointer}
+.liga-tabela-expandir:hover,.liga-tabela-expandir:focus-visible{background:#173b62;border-color:#b4daff;outline-offset:2px}
+.liga-transmissao .liga-classificacao-previa{margin-top:14px}
+.liga-transmissao .cce-rodape{background:#081729}
+@media(min-width:760px){.liga-transmissao .liga-mini-tabela{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);align-items:stretch}.liga-transmissao .liga-mini-posicao{flex-direction:column;align-items:flex-start;justify-content:center;gap:16px;border-bottom:0;border-right:1px solid #86b9ff30}.liga-transmissao .liga-mini-campanha span:first-child{border:0;padding-left:0}.liga-tabela-expandir{grid-column:1/-1}.liga-transmissao .liga-mini-grade{padding:8px 10px}}
+@media(max-width:600px){.liga-transmissao .liga-corpo{padding:14px}.liga-transmissao .liga-cabecalho{gap:10px;padding-bottom:8px}.liga-transmissao .liga-emblema{width:48px;height:56px;flex-basis:48px}.liga-transmissao .liga-cabecalho h2{font-size:24px}.liga-transmissao .liga-cabecalho p{font-size:11px}.liga-transmissao .liga-duelo{margin:16px 0;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);min-height:95px}.liga-duelo>div>img,.liga-time-placar>img{max-width:54px;max-height:54px}.liga-transmissao .liga-duelo>div>strong,.liga-transmissao .liga-time-placar>strong{font-size:16px}.liga-transmissao .liga-duelo>div>span{font-size:10px}.liga-transmissao .liga-duelo>b{font-size:28px}.liga-transmissao .liga-duelo>b small{font-size:7px}.liga-transmissao .liga-mini-posicao{padding:12px 10px}.liga-transmissao .liga-mini-posicao strong{font-size:29px}.liga-transmissao .liga-mini-campanha b{font-size:17px}.liga-transmissao .liga-mini-campanha span{padding-inline:5px}.liga-transmissao .cce-opcoes strong{font-size:15px}}
+@media(max-height:650px){.liga-transmissao .liga-corpo{padding:12px 14px}.liga-transmissao .liga-duelo{margin:10px 0;min-height:82px}.liga-transmissao .liga-emblema{width:42px;height:49px;flex-basis:42px}.liga-transmissao .liga-cabecalho h2{font-size:21px}.liga-transmissao .liga-duelo>div>img,.liga-time-placar>img{max-width:45px;max-height:45px}.liga-transmissao .liga-cabecalho{padding-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.liga-transmissao :where(.cce-opcoes)>button{transition:none}}

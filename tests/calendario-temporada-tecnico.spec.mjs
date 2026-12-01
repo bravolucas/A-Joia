@@ -130,6 +130,14 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
   return {semQuebra,semOverflow:el.scrollWidth<=el.clientWidth+1};
  });
  expect(grade.semQuebra).toBe(true);expect(grade.semOverflow).toBe(true);
+ const expandir=mini.locator('.liga-tabela-expandir');
+ if(await expandir.count()){
+  const quantidade=await mini.locator('[role="rowgroup"] > [role="row"]').count();
+  await expandir.click();await expect(expandir).toHaveAttribute('aria-expanded','true');
+  expect(await mini.locator('[role="rowgroup"] > [role="row"]').count()).toBeGreaterThan(quantidade);
+  await expandir.click();await expect(expandir).toHaveAttribute('aria-expanded','false');
+ }
+
 
  expect(depois.calendarioRecentes[0].lances).toBeDefined();
  const partida=depois.calendarioRecentes[0],cronologia=partida.lances.cronologia;

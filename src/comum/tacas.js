@@ -357,9 +357,9 @@ export function competicaoDoTitulo(texto = "") {
   if (/copa do mundo/.test(n)) tipo = "copaMundo";
   else if (/mundial|intercontinental/.test(n)) tipo = "mundial";
   else if (/copa américa|eurocopa|copa ouro|africana|copa da ásia|ofc/.test(n)) tipo = "continentalSelecao";
-  else if (/campeonato (paulista|carioca|mineiro|gaúcho|paranaense|baiano|cearense|pernambucano|catarinense|goiano|paraense|amazonense|alagoano|sergipano)/.test(n)) tipo = "estadual";
+  else if (/campeonato (paulista|carioca|mineiro|gaúcho|paranaense|baiano|cearense|pernambucano|catarinense|goiano|paraense|amazonense|alagoano|sergipano|acreano|amapaense|brasiliense|capixaba|maranhense|mato-grossense|sul-mato-grossense|paraibano|piauiense|potiguar|rondoniense|roraimense|tocantinense)/.test(n)) tipo = "estadual";
   else if (/série b|serie b|championship|laliga 2|bundesliga 2|2\. bundesliga|ligue 2|portugal 2/.test(n)) tipo = "segunda";
-  else if (/libertadores|champions league|sul-americana|concacaf|europa league|conference/.test(n)) tipo = "continental";
+  else if (/libertadores|champions league|champions asiática|sul-americana|sudamericana|concacaf|europa league|conference/.test(n)) tipo = "continental";
   else if (/copa|cup|coppa|pokal|coupe|taça|supercopa|supertaça|shield|trophée|beker|kupasi|kupası/.test(n)) tipo = "copa";
   return { tipo, nome };
 }

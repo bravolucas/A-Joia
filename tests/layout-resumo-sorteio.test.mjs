@@ -42,3 +42,13 @@ test('placar identifica a força de cada lado e preserva a força nos playoffs',
  assert.ok(placar.includes('Math.round(forcaCasa)')&&placar.includes('Math.round(forcaFora)'));
  assert.ok(liga.indexOf('aria-label="Placar final"')<liga.indexOf('className="cce-agenda"'));
 });
+
+test('liga mostra participação individual imediatamente após o placar e antes da classificação',()=>{
+ const liga=ler('treinador/PartidaLiga.jsx');
+ const placar=liga.indexOf('aria-label="Placar final"'), individual=liga.indexOf('<ParticipacaoJogador lances={resultado.lances}/>'), tabela=liga.indexOf('<MiniClassificacao dados=');
+ assert.ok(placar>=0&&individual>placar&&tabela>individual);
+ assert.match(liga,/resultado&&!animar&&modoJogador&&!playoff&&<section className="liga-participacao"/);
+ assert.match(liga,/<ResumoPartida jogo=\{resultado\} usuario=\{clube\} lances=\{resultado.lances\} mostrarParticipacao=\{false\}/);
+ const css=ler('treinador/PartidaLiga.css');
+ assert.match(css,/table-layout:fixed/);assert.match(css,/white-space:nowrap/);
+});

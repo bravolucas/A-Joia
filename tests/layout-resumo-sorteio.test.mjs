@@ -77,3 +77,10 @@ test('liga oferece classificação completa real e identidade cinematográfica',
  assert.match(liga,/completa\?todas:linhas/);assert.match(liga,/aria-expanded=\{completa\}/);
  assert.match(liga,/liga-transmissao/);assert.match(liga,/liga-duelo/);assert.match(css,/\.liga-transmissao \.liga-corpo>\.cce-foto\{opacity:\.76/);
 });
+
+test('classificação expandida mostra estatísticas da tabela salva sem espremer colunas',()=>{
+ const liga=ler('treinador/PartidaLiga.jsx'),css=ler('treinador/PartidaLiga.css');
+ for(const campo of ['jogos','vitorias','empates','derrotas','golsPro','golsContra','saldoGols','pontos'])assert.ok(liga.includes("['"+campo+"'"));
+ assert.match(liga,/completa\?COLUNAS_LIGA:/);assert.match(liga,/Number.isFinite\(valor\)/);
+ assert.match(css,/min-width:680px/);assert.match(css,/overflow-x:auto/);
+});

@@ -135,6 +135,11 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
   const quantidade=await mini.locator('[role="rowgroup"] > [role="row"]').count();
   await expandir.click();await expect(expandir).toHaveAttribute('aria-expanded','true');
   expect(await mini.locator('[role="rowgroup"] > [role="row"]').count()).toBeGreaterThan(quantidade);
+  await expect(mini.getByRole('columnheader')).toHaveCount(10);
+  const leitura=await mini.locator('.liga-mini-scroll').evaluate(el=>({largura:el.clientWidth,conteudo:el.scrollWidth,semQuebra:[...el.querySelectorAll('.liga-mini-num')].every(c=>{const r=document.createRange();r.selectNodeContents(c);return getComputedStyle(c).whiteSpace==='nowrap'&&r.getBoundingClientRect().width<=c.clientWidth+1;})}));
+  expect(leitura.semQuebra).toBe(true);
+  if(width===390)expect(leitura.conteudo).toBeGreaterThan(leitura.largura);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await expandir.click();await expect(expandir).toHaveAttribute('aria-expanded','false');
  }
 

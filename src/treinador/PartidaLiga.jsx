@@ -34,6 +34,13 @@ function EmblemaLiga({id,nome}){
   {src&&estado!=='erro'&&<img className="liga-emblema-img" src={src} alt={`Marca da competição ${nome}`} referrerPolicy="no-referrer" decoding="async" onLoad={()=>setEstado('pronto')} onError={()=>setEstado('erro')}/>}
  </span>;
 }
+const COLUNAS_LIGA=[['jogos','J','Jogos'],['vitorias','V','Vitórias'],['empates','E','Empates'],['derrotas','D','Derrotas'],['golsPro','GP','Gols pró'],['golsContra','GC','Gols contra'],['saldoGols','SG','Saldo de gols'],['pontos','PTS','Pontos']];
+function valorColunaLiga(l,campo){
+ const valor=l[campo];
+ if(Number.isFinite(valor))return valor;
+ if(campo==='saldoGols'&&Number.isFinite(l.golsPro)&&Number.isFinite(l.golsContra))return l.golsPro-l.golsContra;
+ return '—';
+}
 function MiniClassificacao({dados,resultado}){
  const [completa,setCompleta]=useState(false);
  const resumo=miniClassificacaoLiga(dados.tabela,dados.clube);
@@ -41,15 +48,18 @@ function MiniClassificacao({dados,resultado}){
  const {minha,linhas}=resumo;
  const todas=(dados.tabela||[]).filter(x=>x?.nome&&Number.isFinite(x.posicao)).slice().sort((a,b)=>a.posicao-b.posicao);
  const exibidas=completa?todas:linhas;
- return <section className="liga-mini-tabela" aria-label="Classificação atual da liga">
+ const colunas=completa?COLUNAS_LIGA:COLUNAS_LIGA.filter(([c])=>c==='jogos'||c==='pontos');
+ return <section className="liga-mini-tabela" aria-label="Classificação atual da liga" data-completa={completa}>
   <header className="liga-mini-posicao">
-   <div><small>CLASSIFICAÇÃO · {resultado?'APÓS A RODADA':'ANTES DA PARTIDA'}</small><strong>{minha.posicao}º <span>lugar</span></strong></div>
+   <div><small className="liga-classificacao-titulo"><svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M2 11h4v7H2zM8 6h4v12H8zM14 2h4v16h-4z"/></svg> CLASSIFICAÇÃO · {resultado?'APÓS A RODADA':'ANTES DA PARTIDA'}</small><strong>{minha.posicao}º <span>lugar</span></strong></div>
    <div className="liga-mini-campanha"><span><b>{minha.pontos}</b> pontos</span><span><b>{minha.jogos}{dados.totalJogos?`/${dados.totalJogos}`:''}</b> jogos</span></div>
   </header>
-  <div className="liga-mini-grade" role="table" aria-label="Posições próximas ao seu clube">
-   <div className="liga-mini-linha liga-mini-cabecalho" role="row"><span role="columnheader">POS.</span><span role="columnheader">CLUBE</span><span role="columnheader">J</span><span role="columnheader">PTS</span></div>
-   <div role="rowgroup">{exibidas.map(l=><div className="liga-mini-linha" role="row" key={l.nome} data-meu={l===minha}><span className="liga-mini-num" role="cell">{l.posicao}º</span><span className="liga-mini-clube" role="cell"><Escudo nome={l.nome} size={23}/><LinkEntidade tipo="clube" nome={l.nome}/>{l===minha&&<span className="liga-mini-voce">Seu clube</span>}</span><span className="liga-mini-num" role="cell">{l.jogos}</span><strong className="liga-mini-num" role="cell">{l.pontos}</strong></div>)}</div>
-  </div>
+  {completa&&<p className="liga-tabela-dica">Deslize a tabela para consultar todas as estatísticas.</p>}
+  <div className="liga-mini-scroll" tabIndex={completa?0:undefined} role={completa?'region':undefined} aria-label={completa?'Área de rolagem da classificação completa':undefined}>
+  <div className="liga-mini-grade" role="table" aria-label={completa?'Classificação completa':'Posições próximas ao seu clube'}>
+   <div className="liga-mini-linha liga-mini-cabecalho" role="row"><span role="columnheader">POS.</span><span role="columnheader">CLUBE</span>{colunas.map(([campo,rotulo,nome])=><span key={campo} role="columnheader" title={nome} aria-label={nome}>{rotulo}</span>)}</div>
+   <div role="rowgroup">{exibidas.map(l=><div className="liga-mini-linha" role="row" key={l.nome} data-meu={l===minha}><span className="liga-mini-num" role="cell">{l.posicao}º</span><span className="liga-mini-clube" role="cell"><Escudo nome={l.nome} size={23}/><LinkEntidade tipo="clube" nome={l.nome}/>{l===minha&&<span className="liga-mini-voce">Seu clube</span>}</span>{colunas.map(([campo])=>campo==='pontos'?<strong key={campo} className="liga-mini-num" role="cell">{valorColunaLiga(l,campo)}</strong>:<span key={campo} className="liga-mini-num" role="cell">{valorColunaLiga(l,campo)}</span>)}</div>)}</div>
+  </div></div>
   {todas.length>linhas.length&&<button type="button" className="liga-tabela-expandir" aria-expanded={completa} onClick={()=>setCompleta(v=>!v)}>{completa?'Ver classificação resumida':'Ver classificação completa'} <span aria-hidden="true">{completa?'−':'→'}</span></button>}
  </section>;
 }

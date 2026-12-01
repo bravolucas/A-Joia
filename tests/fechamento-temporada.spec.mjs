@@ -6,7 +6,7 @@ import{criarJogador,jogarTemporada,fecharTemporada,aplicarMomento}from'../src/jo
 const base='http://127.0.0.1:4173/A-Joia/';
 function atleta(){const c=criarJogador({nome:'Lucas Campeão',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',pe:'destro',numero:9,ritmo:'normal',codigo:'FESTA-COPA'});c.ano=2027;c.idade=20;c.clubeNome='Santos';c.primeiroClube='Santos';c.flags.baseEscolhida=true;c.desafioAno=c.ano;for(const a of Object.keys(c.attrs))c.attrs[a]=67;return c;}
 function final(){const r=jogarTemporada(atleta());r.card.copa=null;r.card.selecao=null;r.card.titulos=[];r.card.copaNac={nome:'Copa do Brasil',fase:'Final'};r.card.pendente={tipo:'copa',nome:'Copa do Brasil',titulo:'Final da Copa do Brasil',mini:'penalti',texto:'O título está na sua cobrança',ordem:1,total:1,adversario:{tipo:'clube',nome:'Flamengo'}};r.card.filaMomentos=[];return r;}
-async function abrir(page,estado){await page.goto(base);await instalarSave(page,((s)=>({v:1,...s}))(estado),"ajoia_rapido_v1");await page.reload();await page.getByRole('button',{name:/Continuar · Lucas Campeão/}).click();await aguardarSave(page);for(let i=0;i<12;i++){const intro=page.getByRole('dialog',{name:/Resultado da temporada/});if(!await intro.count())break;await intro.getByRole('button',{name:/Próximo resultado|Ver resumo da temporada/}).click();await aguardarSave(page);}}
+async function abrir(page,estado){await page.goto(base);await instalarSave(page,((s)=>({v:1,...s}))(estado),"ajoia_rapido_v1");await page.reload();await page.getByRole('button',{name:/Continuar · Lucas Campeão/}).click();await aguardarSave(page);if(['fechamento','festa','bolaOuro'].includes(estado.etapa))await expect(page.getByRole('dialog',{name:/Resultado da temporada|Fim da temporada/}).first()).toBeVisible({timeout:30000});for(let i=0;i<12;i++){const intro=page.getByRole('dialog',{name:/Resultado da temporada/});if(!await intro.count())break;await intro.getByRole('button',{name:/Próximo resultado|Ver resumo da temporada/}).click();await aguardarSave(page);}}
 for(const [width,height]of[[320,568],[390,640],[1366,640]])test(`Copa do Brasil celebra, resume, persiste e só avança ao continuar em ${width}×${height}`,async({page})=>{
  await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:'reduce'});const r=final();await abrir(page,{etapa:'momento',...r});await page.evaluate(()=>{Math.random=()=>0;});await page.locator('.dj-escolhas button').first().click();await page.locator('.dj-continuar').click();const intro=page.getByRole('dialog',{name:/Resultado da temporada/});await expect(intro).toContainText('CAMPEÃO!');await expect(intro.getByRole('region',{name:'Resumo da temporada'})).toHaveCount(0);for(let i=0;i<12&&await intro.count();i++){await intro.getByRole('button',{name:/Próximo resultado|Ver resumo da temporada/}).click();await aguardarSave(page);}const popup=page.getByRole('dialog',{name:'Fim da temporada 2027'});await expect(popup).toContainText('CAMPEÃO!');await expect(popup).toContainText('Copa do Brasil');await expect(popup.getByRole('region',{name:'Resumo da temporada'})).toContainText('Jogos');await expect(popup.getByRole('region',{name:'Resumo da temporada'})).toContainText('Assistências');
  const antes=await lerSave(page,"ajoia_rapido_v1").then(salvo=>(salvo));expect(antes.etapa).toBe('fechamento');expect(antes.c.temporadas).toHaveLength(1);expect(antes.c.titulos.copa).toBe(1);const btn=popup.getByRole('button',{name:/Continuar carreira/}),box=await btn.boundingBox();expect(box.y+box.height).toBeLessThanOrEqual(height);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`/tmp/fim-copa-brasil-${width}.png`,animations:'disabled'});
@@ -59,4 +59,24 @@ for(const [width,height]of[[390,844],[1366,760]])test(`resumo mostra liga, copas
  await expect(popup.getByLabel(/Classificação final/)).toContainText('Santos');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:`test-results/fechamento-informativo-${width}.png`,fullPage:false});
+});
+
+test('Copa do Mundo vencida e perdida da lista é recuperada no save e exibida com a seleção',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ const r=final();r.c.ano=2030;r.card.ano=2030;r.card.pendente=null;r.card.titulos=[];
+ r.card.copa={nome:'Copa do Mundo',tipo:'copaMundo',ano:2030,nac:'BRA',label:'Brasil',fim:true,convocado:true,campeao:true,jogos:[],gols:4,assist:2};
+ r.card.selecao={nome:'Copa do Mundo',tipo:'copaMundo',convocado:true,campeao:true,resultado:'Campeão',jogos:7,gols:4,assist:2};
+ r.card.torneios=[{nome:'Copa do Mundo',tipo:'copaMundo',ano:2030,selecao:'Brasil',campeao:'Brasil',vice:'Argentina',faseUsuario:'Campeão',fases:[],grupos:[]}];
+ const f=fecharTemporada(r.c,r.card);
+ expect(f.c.titulos.copaMundo).toBe(1);
+ expect(f.c.lista.filter(t=>t.tipo==='copaMundo')).toEqual([{tipo:'copaMundo',nome:'Copa do Mundo',ano:2030,clube:'Brasil'}]);
+ // Reproduz o bug de versões anteriores: campanha salva, título pessoal ausente.
+ f.c.lista=f.c.lista.filter(t=>t.tipo!=='copaMundo');f.c.titulos.copaMundo=0;
+ f.card.titulos=f.card.titulos.filter(t=>t.tipo!=='copaMundo');
+ f.c.temporadas=f.c.temporadas.map(t=>t.ano===2030?{...t,titulos:t.titulos.filter(x=>x.tipo!=='copaMundo')}:t);
+ await abrir(page,{etapa:'fechamento',...f});
+ const popup=page.getByRole('dialog',{name:'Fim da temporada 2030'});
+ await expect(popup).toContainText('Copa do Mundo');
+ const verificar=async()=>{const s=await lerSave(page);expect(s.c.titulos.copaMundo).toBe(1);expect(s.c.lista.filter(t=>t.tipo==='copaMundo')).toHaveLength(1);expect(s.c.temporadas).toHaveLength(1);expect(s.c.lista.find(t=>t.tipo==='copaMundo').clube).toBe('Brasil');};
+ await verificar();await page.reload();await page.getByRole('button',{name:/Continuar · Lucas Campeão/}).click();await verificar();
 });

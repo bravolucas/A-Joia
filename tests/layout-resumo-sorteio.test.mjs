@@ -57,7 +57,7 @@ test('liga herda composição fotográfica e escolhas táticas das copas',()=>{
  const liga=ler('treinador/PartidaLiga.jsx'),css=ler('treinador/PartidaLiga.css');
  assert.match(liga,/import '\.\/CopaEscolha\.css'/);
  assert.match(liga,/<CenaFotografica className="cce-foto"/);
- assert.match(liga,/data-motivo="faixas"/);
+ assert.match(liga,/data-motivo=\{tema\.motivo/);assert.match(liga,/data-identidade-liga=\{tema\.motivo\}/);
  assert.doesNotMatch(liga,/<FundoLiga/);
  assert.doesNotMatch(css,/\.liga-corpo \.cce-confronto\s*\{/);
  assert.doesNotMatch(css,/\.liga-corpo \.cce-opcoes button/);
@@ -68,7 +68,7 @@ test('liga herda composição fotográfica e escolhas táticas das copas',()=>{
 test('classificação usa grade isolada dos estilos globais de table',()=>{
  const liga=ler('treinador/PartidaLiga.jsx'),css=ler('treinador/PartidaLiga.css');
  const mini=liga.slice(liga.indexOf('function MiniClassificacao'),liga.indexOf('export default function PartidaLiga'));
- assert.doesNotMatch(mini,/<table[ >]/);assert.match(mini,/role="table"/);assert.match(mini,/data-meu=\{l===minha\}/);
+ assert.doesNotMatch(mini,/<table[ >]/);assert.match(mini,/role="table"/);assert.match(mini,/data-meu=\{l\.nome===minha\.nome\}/);
  assert.match(css,/grid-template-columns:39px minmax\(0,1fr\) 29px 37px/);
 });
 

@@ -208,7 +208,7 @@ test('Real Madrid: save legado com 38 resultados permite finalizar e recarregar 
  await instalarSave(page,{v:1,etapa:'calendarioLiga',c:r.c,card,auto:false},'ajoia_rapido_v1');
  await page.reload();
  await page.getByRole('button',{name:/Continuar · Real Madrid encerramento/}).click();
- await page.getByRole('button',{name:'Finalizar temporada',exact:true}).click();
+ // A retomada atual fecha automaticamente se todas as 38 rodadas já foram gravadas.
  await expect.poll(async()=>(await lerSave(page,'ajoia_rapido_v1')).c.temporadas.length,{timeout:90000}).toBe(1);
  const fim=await lerSave(page,'ajoia_rapido_v1');
  expect(fim.c.ano).toBe(r.c.ano+1);

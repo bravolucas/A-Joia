@@ -1,7 +1,7 @@
 import {CartaoLuz, LuzEstadio, RevelacaoTela, TextoRevelado} from './comum/efeitos/Movimento.jsx';
 import "./comum/LayoutDesktop.css";
 import Icone from "./comum/Icone.jsx";
-import React, { Suspense, lazy, useState, useEffect } from "react";
+import React, { Suspense, lazy, useState, useEffect, useMemo } from "react";
 import { ARTE } from "./comum/arte.js";
 // o Modo Carreira é grande: só baixa quando a pessoa entra nele
 const DesafiosHistoricos = lazy(() => import("./desafios/DesafiosHistoricos.jsx"));
@@ -18,6 +18,8 @@ export default function App() {
   const [modo, setModo] = useState(null);
   const [ritmo, setRitmo] = useState("normal");
   const [nova, setNova] = useState(false);
+  // Releia a carreira ao retornar ao menu, não a cada troca de ritmo.
+  const salvo = useMemo(() => modo === null ? carregarRapido() : null, [modo]);
   useEffect(() => { if (!modo) sincronizarMuseuDosSaves(); }, [modo]);
   if (modo === "desafios") return <Suspense fallback={<div>Carregando desafios…</div>}><DesafiosHistoricos onVoltar={() => setModo(null)} /></Suspense>;
   if (modo === "museu") return <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0b100e', color: '#c8d4cd', padding: 32 }}>Abrindo seu museu…</div>}><Museu onVoltar={() => setModo(null)} /></Suspense>;
@@ -31,7 +33,6 @@ export default function App() {
   }
   if (modo === "rapido") return <ModoRapido onSair={() => { setModo(null); setNova(false); }} ritmoInicial={ritmo} nova={nova} />;
 
-  const salvo = carregarRapido();
   const emAndamento = salvo && salvo.etapa !== "criacao" && salvo.etapa !== "fim";
   const comecar = (zero) => { setNova(zero); setModo("rapido"); };
 

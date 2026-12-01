@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { atualizarLigasMundoTecnico, simularClassificacoesMundoTecnico } from '../src/treinador/classificacoesMundoTecnico.js';
+import { atualizarLigasMundoTecnico, simularClassificacoesMundoTecnico, classificacaoDosJogos } from '../src/treinador/classificacoesMundoTecnico.js';
 
 function rngSeed(seed) {
   return () => {
@@ -85,4 +85,20 @@ test('acesso e rebaixamento movimentam clubes nas duas direções e preservam as
   assert.equal(progressao.ligasMundo.Fora, 'outra');
   assert.equal(progressao.ligasMundo['Clube legado'], 'outra');
   assert.deepEqual(progressao.movimentos.map(x => x.tipo).sort(), ['acesso', 'rebaixamento']);
+});
+
+test('recalcular tabela brasileira mantém confronto direto e partidas da carreira de treinador',()=>{
+ const nomes=['A','B','C','D'],liga='brasileirao',jogos=[];
+ const duas=(v,d)=>{jogos.push({casa:v,fora:d,golsCasa:1,golsFora:0},{casa:d,fora:v,golsCasa:0,golsFora:1});};
+ duas('B','A');duas('A','C');duas('A','D');duas('C','B');duas('B','D');
+ jogos.push({casa:'C',fora:'D',golsCasa:1,golsFora:0},{casa:'D',fora:'C',golsCasa:1,golsFora:0});
+ const tabela=classificacaoDosJogos(jogos,nomes,liga);
+ assert.deepEqual(tabela.map(t=>t.nome),['B','A','C','D']);
+ assert.equal(tabela[0].pontos,tabela[1].pontos);
+ assert.equal(tabela[0].saldoGols,tabela[1].saldoGols);
+ const semPosicao=tabela.map(({posicao,...linha})=>linha);
+ const mundo=simularClassificacoesMundoTecnico({clubes:nomes.map(nome=>({nome,liga,elenco:70})),ligaTreinador:liga,clubeTreinador:'A',classificacaoTreinador:semPosicao,jogosTreinador:jogos});
+ assert.deepEqual(mundo[liga].classificacao,tabela);
+ assert.deepEqual(mundo[liga].jogos,jogos);
+ assert.notEqual(mundo[liga].jogos,jogos);
 });

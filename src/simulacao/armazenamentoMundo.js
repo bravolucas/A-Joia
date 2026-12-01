@@ -5,6 +5,15 @@ let banco=null;
 // "cache" contém a última intenção de gravação; "confirmados" rastreia o
 // último snapshot aceito pelo IndexedDB para recuperar falhas de fila.
 const cache=new Map(),confirmados=new Map(),pendentes=new Map();
+// A exclusão invalida notificações e marcadores de gravações anteriores.
+const geracoes=new Map();
+const geracao=chave=>geracoes.get(chave)||0;
+function enfileirar(chave,tarefa){
+ const promessa=(pendentes.get(chave)||Promise.resolve()).catch(()=>{}).then(tarefa);
+ pendentes.set(chave,promessa);
+ promessa.finally(()=>{if(pendentes.get(chave)===promessa)pendentes.delete(chave);}).catch(()=>{});
+ return promessa;
+}
 /* Arquivo histórico (universo) em registro próprio: ele só muda no fechamento de
    cada temporada, mas passa de 50 MB numa carreira longa. Gravá-lo junto do resto
    a cada clique custava uma serialização enorme por ação. No registro principal
@@ -112,7 +121,8 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
  // O banco clona ao gravar. A cópia isola o estado mutável; o arquivo histórico
  // (universo) é imutável e fica compartilhado, em vez de mais uma cópia de dezenas
  // de MB a cada clique (ver selecoesAtletas: o arquivo nunca é alterado no lugar).
- const snapshot=clonarEstado(valor);
+ const snapshot=clonarEstado(valor),versao=geracao(chave);
+ const vigente=()=>geracao(chave)===versao;
  cache.set(chave,snapshot);
  const tarefa=()=>new Promise((resolve,reject)=>{
   let tx;
@@ -128,25 +138,43 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
    // Desfaz o que já entrou na transação (o arquivo separado): principal e arquivo
    // são gravados juntos ou nenhum dos dois.
    try{tx?.abort();}catch{}
-   restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);reject(erro);return;
+   if(vigente()){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}reject(erro);return;
   }
   tx.oncomplete=()=>{
    for(const [k,u] of novos)arquivosGravados.set(k,u);
+   if(!vigente()){resolve(false);return;}
    try{localStorage.setItem(chave,JSON.stringify({arquivoMundo:1}));confirmados.set(chave,snapshot);comunicar(chave);resolve(true);}catch(e){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,e.message);reject(e);}
   };
-  tx.onerror=()=>{restaurarCacheSeUltima(chave,snapshot);const erro=tx.error||new Error('Não foi possível salvar a carreira.');comunicar(chave,erro.message);reject(erro);};
+  tx.onerror=()=>{const erro=tx.error||new Error('Não foi possível salvar a carreira.');if(vigente()){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}reject(erro);};
   tx.onabort=tx.onerror;
  });
- const promessa=(pendentes.get(chave)||Promise.resolve()).catch(()=>{}).then(tarefa);
- pendentes.set(chave,promessa);promessa.finally(()=>{if(pendentes.get(chave)===promessa)pendentes.delete(chave);}).catch(()=>{});
- return {ok:true,pendente:promessa};
+ return {ok:true,pendente:enfileirar(chave,tarefa)};
 }
 export function apagarPersistente(chave){
- localStorage.removeItem(chave);cache.delete(chave);confirmados.delete(chave);
- const remover=()=>{localStorage.removeItem(chave);cache.delete(chave);confirmados.delete(chave);
-  for(const k of [...arquivosGravados.keys()])if(k.startsWith(chave+SEPARADOR))arquivosGravados.delete(k);
-  if(banco){const tx=banco.transaction(LOJA,'readwrite'),loja=tx.objectStore(LOJA);loja.delete(chave);loja.delete(IDBKeyRange.bound(chave+SEPARADOR,chave+SEPARADOR+'\uffff'));}};
- const pendente=pendentes.get(chave);if(pendente)pendente.finally(remover).catch(()=>{});else remover();
+ localStorage.removeItem(chave);
+ geracoes.set(chave,geracao(chave)+1);
+ cache.delete(chave);confirmados.delete(chave);
+ if(!banco)return;
+ // A exclusão entra na mesma fila: uma nova gravação só começa depois dela.
+ // Não limpe cache/localStorage aqui novamente, pois já podem conter a nova carreira.
+ const versao=geracao(chave);
+ const promessa=enfileirar(chave,()=>new Promise((resolve,reject)=>{
+  let tx;
+  try{
+   tx=banco.transaction(LOJA,'readwrite');
+   const loja=tx.objectStore(LOJA);
+   loja.delete(chave);
+   loja.delete(IDBKeyRange.bound(chave+SEPARADOR,chave+SEPARADOR+'\uffff'));
+  }catch(erro){try{tx?.abort();}catch{}reject(erro);return;}
+  tx.oncomplete=()=>{
+   for(const k of [...arquivosGravados.keys()])if(k.startsWith(chave+SEPARADOR))arquivosGravados.delete(k);
+   resolve(true);
+  };
+  tx.onerror=()=>reject(tx.error||new Error('Não foi possível excluir a carreira.'));
+  tx.onabort=tx.onerror;
+ }));
+ promessa.catch(erro=>{if(geracao(chave)===versao)comunicar(chave,erro.message);});
+ return promessa;
 }
 export async function aguardarSalvamentos(){await Promise.all([...pendentes.values()]);}
 

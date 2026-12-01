@@ -11,7 +11,7 @@ nomes alternativos usados pelo jogo são resolvidos em `arte.js`.
 
 ## Cobertura do acervo
 
-As 55 competições do catálogo do museu possuem agora um recurso correspondente, em WebP ou SVG original. Quando não há fotografia do torneio, a ilustração é própria do A-Joia; consulte `acervo.json` e os créditos. A busca reconhece os nomes alternativos usados nos modos jogador e treinador.
+O catálogo do museu inclui os 27 estaduais cadastrados, Europa League e Conference League, além das competições anteriormente disponíveis. A cobertura é auditada por `tests/visual-acervo.test.mjs`: acervo local, ilustração externa atribuída ou fallback original explicitamente documentado. Não confundir a presença de uma arte com uma fotografia oficial ou licença verificada.
 
 ## Créditos e uso
 
@@ -27,7 +27,7 @@ Veja `CREDITOS.md` para a origem de cada grupo de arquivos.
 
 Oito estaduais possuem **imagem local** específica: Paulista, Carioca, Mineiro, Gaúcho, Paranaense, Catarinense, Goiano e Alagoano. Outros quatro — **Baiano, Cearense, Pernambucano e Amazonense** — usam, quando há conexão, **ilustrações de troféus publicadas por Guigoma (Gmttos) no Wikimedia Commons** sob licenças Creative Commons, sem modificações. A CDN não está embutida no app e pode ficar indisponível; nesse caso, `TacaCompeticao` mantém a silhueta original do A JOIA. Essas ilustrações **não são fotos oficiais** das federações. Créditos individuais, links e licenças estão em `estaduais-fontes.json`.
 
-**Sergipano e Paraense** permanecem com fallback original: os arquivos encontrados com bandeiras estaduais não comprovam reproduzir o troféu do campeonato. Não confundimos esse material com imagem oficial. A afirmação de cobertura do catálogo acima não incluía estaduais: há um erro anterior na construção desse catálogo (`ESTADUAIS` contém strings). Essa cobertura não significa que todos os troféus sejam fotografias reais.
+**15 estaduais com lacuna de fonte específica registrada:** Acreano, Amapaense, Brasiliense, Capixaba, Maranhense, Mato-Grossense, Sul-Mato-Grossense, Paraibano, Piauiense, Potiguar, Rondoniense, Roraimense, Tocantinense, Sergipano e Paraense. Usam fallback original enquanto não houver recurso específico adequado. A correção do catálogo não cria novas imagens. A presença e natureza de cada arquivo ainda precisam de validação visual no navegador. O componente identifica a origem usada via `data-origem-taca` e tenta o recurso Commons atribuído, se houver, após falha local.
 
 
 ## Intercontinental clássica e torneio FIFA

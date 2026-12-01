@@ -15,7 +15,7 @@ import {avaliarClubeNoMundo} from '../simulacao/forcaEquipe.js';
 import {forcasDoMundo,clubesDoMundo,registrarMundoVivo,resumirTabelas} from '../simulacao/mundoVivo.js';
 import {AJUSTE_FORTALEZA,corrigirEquilibrioClubes} from '../dados/equilibrioClubes.js';
 import {primeiraFaseContinental} from '../competicoes/fasesSelecoes.js';
-import {corrigirEliminacoesPreLegadas,normalizarTitulosCopas,normalizarCampeaoLiga,corrigirCampeoesLiga,registrarAnoHistoria,registrarEstatisticasCompeticoes,registrarAtletasObservados,simularDefesas,novosMarcosIndividuais} from '../historia/historiaFutebol.js';
+import {corrigirTitulosSelecaoLegados,corrigirEliminacoesPreLegadas,normalizarTitulosCopas,normalizarCampeaoLiga,corrigirCampeoesLiga,registrarAnoHistoria,registrarEstatisticasCompeticoes,registrarAtletasObservados,simularDefesas,novosMarcosIndividuais} from '../historia/historiaFutebol.js';
 import {ITENS_PESSOAIS} from './itensPessoais.js';
 import {iniciarCamisas,aposentarDonoCamisa,prepararCamisaSelecao,sincronizarCamisasSelecao} from './camisasCarreira.js';
 import {estatisticasDecisao} from './decisaoDeJogo.js';
@@ -2001,7 +2001,7 @@ export function fecharTemporada(c0, card0) { const concluida=(c0.temporadas||[])
 function fecharTemporadaBase(c0, card0) {
   const antes = c0;
   const c = clone(c0);
-  const card = normalizarTitulosCopas(clone(card0));
+  const card = normalizarTitulosCopas(clone(card0),c);
   if(card.calendarioLigasExternas){
     Object.assign(card.classificacoesMundo,finalizarCalendarioLigasRapido(card.calendarioLigasExternas));
     delete card.calendarioLigasExternas;
@@ -4311,9 +4311,9 @@ export function carregarRapido() {
     catch (erro) { console.warn('Reparo de eliminação continental não aplicado; carreira preservada.',erro); }
     // Reparo de histórico é opcional: um save antigo nunca pode deixar de abrir
     // só porque a reconstrução de uma edição da Copa encontrou dados incompletos.
-    try { s.c=completarHistoricoCopasMundo(s.c); }
+    try { s.c=corrigirTitulosSelecaoLegados(s.c);s.c=completarHistoricoCopasMundo(s.c); }
     catch (erro) { console.warn('Não foi possível completar o histórico de Copas; carreira preservada.',erro); }
-    if(s.card)s.card=normalizarTitulosCopas(normalizarCampeaoLiga(s.card));
+    if(s.card)s.card=normalizarTitulosCopas(normalizarCampeaoLiga(s.card),s.c);
     return s;
   } catch { return null; }
 }

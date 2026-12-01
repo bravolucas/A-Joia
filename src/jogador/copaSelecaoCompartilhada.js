@@ -63,7 +63,7 @@ export function escolherCopaCompartilhada(card,chave,opcao){
  const k={...card.copa,fim:true,etapa:'fim',campeao:ganhou,convocado:true,
   jogos:jogos.map(j=>({fase:j.fase,adv:{label:j.casa===nova.usuario?j.fora:j.casa},gp:j.casa===nova.usuario?j.golsCasa:j.golsFora,gc:j.casa===nova.usuario?j.golsFora:j.golsCasa})),
  };
- const resumo=resumoCampanhaCopa(nova),est=card.copaEstatisticas||{jogos:0,gols:0,assist:0};
+ const resumo=resumoCampanhaCopa(nova),est=atualizado.copaEstatisticas||{jogos:0,gols:0,assist:0};
  k.gols=est.gols;k.assist=est.assist;
  atualizado={...atualizado,copa:k,
   selecao:{...selecionado,convocado:true,campeao:ganhou,resultado:nova.faseUsuario,

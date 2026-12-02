@@ -255,10 +255,11 @@ export function normalizarTitulosCopas(a,c={}){
 export function corrigirTitulosSelecaoLegados(c){
  if(!Array.isArray(c?.temporadas))return c;
  let mudou=false;
- const lista=[...(c.lista||[])],historicos=[...(c.historiaFutebol?.titulos||[])],titulos={...c.titulos};
+ const lista=[...(c.lista||[])],historicos=[...(c.historiaFutebol?.titulos||[])],titulos={...c.titulos},provas=new Map();
  const temporadas=c.temporadas.map(a=>{
   const prova=provaTituloSelecao(a,c);if(!prova||!Number.isFinite(a.ano))return a;
   const {tipo,nome,pais}=prova,mesma=e=>e.ano===a.ano&&nomeCanonico(e.nome)===nomeCanonico(nome);
+  provas.set(idEdicao(a.ano,nome),prova);
   const anteriores=lista.filter(e=>mesma(e)&&e.tipo===tipo);
   const ordinal=lista.filter(e=>e.tipo===tipo&&nomeCanonico(e.nome)===nomeCanonico(nome)&&e.ano<a.ano).length+1;
   let k=normalizarTitulosCopas(a,c);
@@ -279,8 +280,24 @@ export function corrigirTitulosSelecaoLegados(c){
   const total=lista.filter(e=>e.tipo===tipo).length;
   if(total>(titulos[tipo]||0)){titulos[tipo]=total;mudou=true;}
  }
- if(!mudou)return c;
- return {...c,temporadas,lista:lista.sort((a,b)=>a.ano-b.ano),titulos,historiaFutebol:{...c.historiaFutebol,titulos:historicos}};
+ // Reconcile a contradictory archived edition only from the actual saved final.
+ // Never simulate a new final or overwrite a valid archive with an incomplete summary.
+ let mudouArquivo=false;
+ const edicoes=(c.universo?.edicoes||[]).map(e=>{
+  const p=provas.get(idEdicao(e.ano,e.nome));if(!p||e.campeao===p.pais)return e;
+  const t=p.resumo;if(!t||t.campeao!==p.pais)return e;
+  const final=(t.fases||[]).filter(f=>/^final$/i.test(f.fase||'')).flatMap(f=>f.jogos||[]).find(j=>j.vencedor===p.pais&&[j.casa,j.fora].includes(p.pais)&&Number.isFinite(j.golsCasa)&&Number.isFinite(j.golsFora));
+  if(!final)return e;
+  const oficiais=jogosDaCampanha(t);
+  // Preserve existing individual records for identical matches only.
+  const chaveJogo=j=>JSON.stringify([j.casa,j.fora,j.golsCasa,j.golsFora,j.vencedor||null]);
+  const antigos=new Map(jogosDaEdicao(e).map(j=>[chaveJogo(j),j]));
+  const jogos=oficiais.map(j=>{const antigo=antigos.get(chaveJogo(j));return antigo?{...antigo,...j}:j;});
+  mudouArquivo=true;
+  return {...e,campeao:p.pais,vice:final.casa===p.pais?final.fora:final.casa,classificacao:t.classificacao||[],grupos:(t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),jogos:compactarJogos(jogos,{arquivarSumulas:true})};
+ });
+ if(!mudou&&!mudouArquivo)return c;
+ return {...c,temporadas,lista:lista.sort((a,b)=>a.ano-b.ano),titulos,historiaFutebol:{...c.historiaFutebol,titulos:historicos},...(mudouArquivo?{universo:{...c.universo,edicoes}}:{})};
 }
 /** Repair only contradictions proven by a saved preliminary defeat. Never
  * invent a past champion or re-play an already closed season on loading. */

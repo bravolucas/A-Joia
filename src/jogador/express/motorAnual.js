@@ -21,8 +21,8 @@ function placar(a,b,rng,mando=0){
  const gc=poisson(limite(1.3*Math.exp(-delta*.025-mando),.25,4.5),rng);
  return [gp,gc];
 }
-function linha(c){return {nome:c.nome,forca:c.forca,jogos:0,vitorias:0,empates:0,derrotas:0,golsPro:0,golsContra:0,pontos:0};}
-function registrar(t,gp,gc){t.jogos++;t.golsPro+=gp;t.golsContra+=gc;if(gp>gc){t.vitorias++;t.pontos+=3;}else if(gp===gc){t.empates++;t.pontos++;}else t.derrotas++;}
+function linha(c){return {nome:c.nome,forca:c.forca,jogos:0,vitorias:0,empates:0,derrotas:0,golsPro:0,golsContra:0,cleanSheets:0,pontos:0};}
+function registrar(t,gp,gc){t.jogos++;t.golsPro+=gp;t.golsContra+=gc;t.cleanSheets+=Number(gc===0);if(gp>gc){t.vitorias++;t.pontos+=3;}else if(gp===gc){t.empates++;t.pontos++;}else t.derrotas++;}
 /** Pontos corridos em memória: nenhum evento de partida é salvo ou exibido.
  * Turnos e desempates são parâmetros do futuro catálogo de regulamentos.
  * O padrão é ida e volta, pontos, vitórias, saldo e gols pró.

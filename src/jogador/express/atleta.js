@@ -6,13 +6,13 @@ function inteiro(rng,min,max){return min+Math.floor(rng()*(max-min+1));}
 
 function contar(n,p,rng){let total=0;for(let i=0;i<n;i++)if(rng()<p)total++;return total;}
 
-export function criarPerfilExpress({codigo,nome,posicao,nac}){
+export function criarPerfilExpress({codigo,nome,posicao,nac,aparencia}){
  if(!codigo||!nome||!posicao||!nac)throw new Error('Perfil incompleto.');
  const rng=rngExpress(`${codigo}|perfil-express`),r=rng();
  const classe=r<.08?'generacional':r<.30?'elite':r<.75?'promissor':'regular';
  const faixas={generacional:[91,98],elite:[83,91],promissor:[74,84],regular:[65,75]};
  const potencial=inteiro(rng,...faixas[classe]);
- return {codigo,nome,posicao,nac,idade:16,ovr:limitar(potencial-inteiro(rng,22,31),44,69),potencial,classe,forma:0,moral:65,pico:0};
+ return {codigo,nome,posicao,nac,...(aparencia?{aparencia:{...aparencia}}:{}),idade:16,ovr:limitar(potencial-inteiro(rng,22,31),44,69),potencial,classe,forma:0,moral:65,pico:0};
 }
 
 export function papelExpress(ovr,forca,idade){

@@ -22,7 +22,7 @@ export function CartaExpress({carta,pose}){
 }
 const POSES=[['neutro','Retrato'],['determinacao','Concentrado'],['gratidao','Agradecimento'],['capitania','Capitão'],['comemoracao','Comemoração'],['gol','Gol'],['gala','Cerimônia']];
 export default function ColecaoExpress({estado}){
- const [id,setId]=useState('atual'),[pose,setPose]=useState('');
+ const [id,setId]=useState(()=>estado.etapa==='fim'?'hall':'atual'),[pose,setPose]=useState('');
  const p=estado.perfil,cartas=cartasDaCarreira(estado),ultima=estado.temporadas.at(-1);
  const atual={id:'atual',nome:p.nome,ovr:p.ovr,posicao:p.posicao,nac:p.nac,clube:estado.clube,idade:p.idade,ano:estado.etapa==='resumo'?ultima?.ano:estado.ano,codigo:p.codigo,aparencia:p.aparencia};
  const escolhida=cartas.find(c=>c.id===id)||atual;

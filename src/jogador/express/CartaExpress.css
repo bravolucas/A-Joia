@@ -28,3 +28,23 @@
 .cx-mini span{font-size:9px;text-align:center;overflow-wrap:anywhere}
 .cx-mini small{font-size:9px}
 @media(max-width:420px){.cx-carta{width:min(100%,206px)}.cx-miniaturas{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}}
+
+/* Coleção Lapidação: molduras vetoriais independentes, retratos e metadados vivos. */
+.cx-carta{aspect-ratio:240/296;background:transparent;clip-path:none;overflow:visible;width:min(100%,270px);filter:drop-shadow(0 5px 10px #0005)}
+.cx-arte{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;display:block}
+.cx-identidade{top:12%;left:9%;width:24%;gap:2px;text-shadow:0 1px 2px #0005}
+.cx-identidade strong{font-size:19cqi;line-height:1}
+.cx-identidade img{width:44%;height:20px;margin-top:2px}
+.cx-bronze .cx-identidade,.cx-prata .cx-identidade,.cx-ouro .cx-identidade,.cx-mundial .cx-identidade{background:linear-gradient(135deg,#fff9,#fff3);border:1px solid #fff6;border-radius:4px;padding:5px 0;text-shadow:none;color:#17212b}
+.cx-retrato{inset:9% 4% 25% 25%;filter:drop-shadow(0 3px 6px #0005)!important}
+.cx-trofeu{right:8%;bottom:25%;width:27%;z-index:1}
+.cx-rodape{inset:auto 8% 7%;min-height:21%;padding:6px 6px 0;background:linear-gradient(0deg,#0b111cda 5%,#0b111ce8 68%,#0b111c00);color:#fff5dc;gap:2px;text-shadow:0 1px 2px #0008;clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%)}
+.cx-rodape strong{font-size:6.8cqi;line-height:1.12}
+.cx-rodape span{font-size:4.6cqi;line-height:1.1}
+.cx-rodape small{font-size:3.9cqi}
+.cx-bronze .cx-rodape,.cx-prata .cx-rodape,.cx-ouro .cx-rodape,.cx-mundial .cx-rodape{background:linear-gradient(0deg,#0b111cda 5%,#0b111ce8 68%,#0b111c00)}
+.cx-miniaturas{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px;padding:5px}
+.cx-miniaturas .cx-mini{position:relative;isolation:isolate;aspect-ratio:240/296;background:transparent;border:none;min-height:88px;padding:8px 6px 10px;color:#fff;gap:3px;text-shadow:0 1px 3px #000,0 0 3px #000}
+.cx-mini b{font-size:20px}.cx-mini span{font-size:10px;font-weight:700;line-height:1.12}.cx-mini small{font-size:9px}
+@media(max-width:420px){.cx-carta{width:min(100%,228px)}.cx-miniaturas{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}}
+@media(prefers-reduced-motion:no-preference){.cx-mini{transition:transform .15s ease}.cx-mini:hover{transform:translateY(-2px)}}

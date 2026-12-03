@@ -44,6 +44,11 @@ export function cartasDaCarreira(estado){
  for(const alvo of alvos)if(antes<alvo&&totais[k]>=alvo)criar('marco:'+k+':'+alvo,a.ano,ovr,a.clube,idade,'marco',alvo+' '+labels[k]);
  }
  }
- // Hall é uma galeria de memórias, não um título oficial nem uma recompensa de OVR.
+ // Hall pessoal: memoriza o pico real, não cria título ou OVR artificial.
+ if(estado.etapa==='fim'&&anos.length){
+ const melhor=anos.reduce((a,b)=>Math.max(b.ovrAntes,b.ovrDepois)>Math.max(a.ovrAntes,a.ovrDepois)?b:a);
+ const pico=Math.max(melhor.ovrAntes,melhor.ovrDepois);
+ criar('hall',melhor.ano,pico,melhor.clube,melhor.idade+(melhor.ovrDepois>=melhor.ovrAntes?1:0),'hall','Pico da carreira');
+ }
  return cartas;
 }

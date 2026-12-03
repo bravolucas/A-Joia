@@ -9,6 +9,7 @@ import {SAVE_EXPRESS_ANUAL} from '../simulacao/chavesCarreira.js';
 import {lerPersistente,gravarPersistente} from '../simulacao/armazenamentoMundo.js';
 import {criarCarreiraExpress,avancarCarreiraExpress,TREINOS_EXPRESS} from './express/carreira.js';
 import ColecaoExpress from './express/CartaExpress.jsx';
+import {registrarAcervoExpress} from './express/acervo.js';
 import SeletorAparencia from '../comum/SeletorAparencia.jsx';
 import './Carreiras.css';
 
@@ -92,7 +93,11 @@ export default function ModoExpressAnual({onSair,nova}){
  const lock=useRef(false),painel=useRef(null);
  async function enviar(fn){
  if(lock.current)return;lock.current=true;setOcupado(true);setErro('');
- try{await new Promise(r=>setTimeout(r,0));const prox=fn();if(prox!==estado){const salvo=gravarPersistente(SAVE_EXPRESS_ANUAL,prox);if(!salvo.ok)throw Error('Não foi possível salvar.');if(salvo.pendente)await salvo.pendente;setEstado(prox);painel.current?.focus();}}
+ try{await new Promise(r=>setTimeout(r,0));const prox=fn();if(prox!==estado){
+ // Antes de substituir o slot, preservar a carreira anterior; se falhar, não sobrescrever.
+ if(!estado){const anterior=lerPersistente(SAVE_EXPRESS_ANUAL);if(anterior)registrarAcervoExpress(anterior);}
+ const salvo=gravarPersistente(SAVE_EXPRESS_ANUAL,prox);if(!salvo.ok)throw Error('Não foi possível salvar.');if(salvo.pendente)await salvo.pendente;setEstado(prox);painel.current?.focus();
+ try{registrarAcervoExpress(prox);}catch(e){setErro('Carreira salva. Não foi possível atualizar o acervo: '+e.message);}}}
  catch(e){setErro(e.message||'Não foi possível avançar.');}finally{lock.current=false;setOcupado(false);}
  }
  const acao=a=>enviar(()=>avancarCarreiraExpress(estado,a,CAT));

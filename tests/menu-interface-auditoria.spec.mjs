@@ -58,7 +58,9 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await page.getByRole('button', {name: /Temporada equilibrada/}).click();
   await expect(page.getByRole('heading', {name: 'Resumo da temporada'})).toBeVisible({timeout: 30000});
   await page.getByRole('button', {name: 'Próxima temporada'}).click();
-  await expect.poll(async () => ['decisao','mercado'].includes((await lerSave(page, SAVE_EXPRESS_ANUAL)).etapa)).toBe(true);
+  await expect(page.getByRole('heading', {name:'Janela de transferências'})).toBeVisible();
+  await expect.poll(async () => (await lerSave(page, SAVE_EXPRESS_ANUAL)).etapa).toBe('mercado');
+  expect(await page.locator('.ex-oferta').count()).toBeGreaterThanOrEqual(1);
   const express = await lerSave(page, SAVE_EXPRESS_ANUAL);
   expect(express.temporadas).toHaveLength(1);
   expect(express.ano).toBe(antiga.ano + 1);
@@ -109,4 +111,42 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  expect(await lerSave(page,SAVE_EXPRESS_ANUAL)).toEqual(antes);
  expect((await lerSave(page,SAVE_EXPRESS)).c.nome).toBe('Atleta clássico');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+});
+
+for(const width of [390,1366]) test('Express abre mercado em quatro temporadas consecutivas e preserva a decisão em '+width+'px',async ({page})=>{
+ test.setTimeout(120000);
+ await page.setViewportSize({width,height:850});
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ await page.goto(url);
+ await page.getByRole('button',{name:/Modo Express/}).click();
+ await page.getByLabel('Nome do atleta').fill('Mercado anual');
+ await page.getByRole('button',{name:'Ver ofertas da base'}).click();
+ await page.locator('.ex-oferta').first().click();
+ for(let i=0;i<4;i++){
+  await page.getByRole('button',{name:/Temporada equilibrada/}).click();
+  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
+  await page.getByRole('button',{name:'Próxima temporada'}).click();
+  await expect(page.getByRole('heading',{name:'Janela de transferências'})).toBeVisible();
+  const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
+  expect(antes.temporadas).toHaveLength(i+1);
+  expect(antes.etapa).toBe('mercado');
+  expect(antes.ofertas.length).toBeGreaterThanOrEqual(1);
+  expect(antes.ofertas.length).toBeLessThanOrEqual(3);
+  expect(antes.ofertas.every(o=>o.clube!==antes.clube)).toBe(true);
+  if(i===1){
+   await page.reload();
+   await page.getByRole('button',{name:/Modo Express.*Mercado anual/}).click();
+   await expect(page.getByRole('heading',{name:'Janela de transferências'})).toBeVisible();
+   expect(await lerSave(page,SAVE_EXPRESS_ANUAL)).toEqual(antes);
+  }
+  const destino=i%2===0?antes.ofertas[0].clube:antes.clube;
+  if(i%2===0)await page.locator('.ex-oferta').first().click();
+  else await page.getByRole('button',{name:/Permanecer no/}).click();
+  await expect(page.getByRole('heading',{name:'Como você vai jogar?'})).toBeVisible();
+  const depois=await lerSave(page,SAVE_EXPRESS_ANUAL);
+  expect(depois.clube).toBe(destino);
+  expect(depois.transferencias.length).toBe(1+Math.ceil((i+1)/2));
+  expect(depois.temporadas).toHaveLength(i+1);
+ }
+ expect(erros).toEqual([]);
 });

@@ -48,3 +48,37 @@
 .cx-mini b{font-size:20px}.cx-mini span{font-size:10px;font-weight:700;line-height:1.12}.cx-mini small{font-size:9px}
 @media(max-width:420px){.cx-carta{width:min(100%,228px)}.cx-miniaturas{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}}
 @media(prefers-reduced-motion:no-preference){.cx-mini{transition:transform .15s ease}.cx-mini:hover{transform:translateY(-2px)}}
+
+/* Hall permanente: azul do A JOIA, molduras colecionáveis e uma única carta em destaque. */
+.cx-hall{box-sizing:border-box;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#1a3659,#0a1425 45%,#070e18);color:#e9eff8;padding:clamp(14px,3vw,42px);font-family:inherit}
+.cx-hall-top,.cx-hall-hero,.cx-hall-numeros,.cx-hall-filtros,.cx-hall-layout,.cx-hall-local{max-width:1160px;margin-inline:auto}
+.cx-hall-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#a9c5e8}
+.cx-hall-top button,.cx-hall-lista button{background:#101f34;color:#e8f0ff;border:1px solid #3c5679;border-radius:8px;padding:10px}
+.cx-hall-hero{padding:32px 0 22px;text-align:center}
+.cx-hall-hero p{color:#d5b777;font-size:11px;letter-spacing:.2em}
+.cx-hall-hero h1{font-size:clamp(28px,5vw,56px);line-height:1.2;margin:7px 0;color:#f1ddb1}
+.cx-hall-hero span{color:#a9bfd9}
+.cx-hall-numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cx-hall-numeros div{background:#12253d;border:1px solid #334b69;padding:12px;text-align:center;border-radius:8px;display:grid;gap:4px}
+.cx-hall-numeros strong{font-size:clamp(19px,3vw,30px);color:#f0d597}.cx-hall-numeros span{font-size:11px}
+.cx-hall-filtros{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;margin-bottom:16px}
+.cx-hall-filtros label{display:grid;gap:4px;flex:1;font-size:12px;min-width:120px}
+.cx-hall-filtros select{width:100%;background:#13263e;color:#ecf3ff;border:1px solid #3a5270;padding:8px;border-radius:5px}
+.cx-hall-layout{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,3fr);gap:18px;align-items:start}
+.cx-hall-lista{display:grid;gap:8px;min-width:0}
+.cx-hall-lista button{text-align:left;display:grid;gap:5px;overflow-wrap:anywhere}
+.cx-hall-lista button[aria-pressed=true]{border-color:#d7b976;background:#1d3654}
+.cx-hall-lista span,.cx-hall-lista small{font-size:11px;color:#b4c8e2}
+.cx-hall-detalhe{border:1px solid #344d70;background:#0d1b2d;padding:clamp(10px,2vw,22px);border-radius:12px;min-width:0;display:grid;justify-items:center;gap:14px}
+.cx-hall-detalhe h2,.cx-hall-detalhe p{margin:0;text-align:center;overflow-wrap:anywhere}
+.cx-hall-detalhe p{font-size:13px;color:#b3c7e0}
+.cx-hall-cartas{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.cx-hall-cartas button{background:none;border:1px solid transparent;min-width:0;padding:4px;border-radius:6px;display:grid;place-items:center}
+.cx-hall-cartas button[aria-pressed=true]{border-color:#d7b976;background:#20334b}
+.cx-hall-cartas .cx-carta{width:100%}
+.cx-hall-cartas .cx-identidade img{height:10px}
+.cx-hall-cartas .cx-identidade{gap:1px;padding:2px 0}
+.cx-hall-cartas .cx-rodape{padding:3px 2px 0;gap:1px}
+.cx-hall-cartas .cx-trofeu{width:24%}
+.cx-hall-local{font-size:11px;color:#a2b6d0;margin-top:22px}
+@media(max-width:650px){.cx-hall-layout{grid-template-columns:minmax(0,1fr)}.cx-hall-numeros{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-hall-cartas{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}.cx-hall-lista{max-height:220px;overflow:auto}}

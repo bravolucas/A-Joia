@@ -301,7 +301,7 @@ function CartaoCarreira({ c, onSair, onEstante, onFicha, onOvr, contadorPulsa, r
       </div>
       {!semClube&&<Idolatria c={c} compacto/>}
       <div className="mx-auto max-w-xl px-3">
-        <button onClick={onSair} className="min-h-[44px] text-xs font-semibold text-[#B9DEFF]">← Voltar ao menu</button>
+        <button onClick={onSair} className="min-h-[44px] text-xs font-semibold text-[#B9DEFF]"><span aria-hidden="true">← </span>Voltar ao menu</button>
       </div>
     <FasesTemporada etapa={etapa}/></header>
   );

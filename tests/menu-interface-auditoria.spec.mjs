@@ -45,7 +45,7 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await expect(page.getByRole('main')).toBeVisible();
   await expect.poll(async () => (await lerSave(page, SAVE_HISTORIA)).c.ritmo).toBe('intenso');
 
-  await page.getByRole('button', {name: '← Voltar ao menu'}).click();
+  await page.getByRole('button', {name: 'Voltar ao menu', exact: true}).click();
   await page.getByRole('button', {name: /Modo Express/}).click();
   await page.getByLabel('Nome do atleta').fill('Atleta Express');
   await page.getByRole('button', {name: 'Ver ofertas da base'}).click();

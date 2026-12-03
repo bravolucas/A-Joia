@@ -4401,7 +4401,7 @@ function resolverTemporada(c, extraStats) {
           const irParaFormulario = () => { setAparencia(normalizarAparencia()); setFormEtapa(0); setIntroFase("form"); };
           return (
             <div className="tela-titulo fixed inset-0 z-50 overflow-y-auto">
-              {onSair && <button onClick={onSair} className="absolute z-10 top-2 left-3 min-h-[44px] px-2 text-sm text-[#B9DEFF]">← Voltar ao menu</button>}
+              {onSair && <button onClick={onSair} className="absolute z-10 top-2 left-3 min-h-[44px] px-2 text-sm text-[#B9DEFF]"><span aria-hidden="true">← </span>Voltar ao menu</button>}
 
               <div aria-hidden="true" className="tela-titulo-brilho" />
               <div className="relative min-h-full flex flex-col md:flex-row md:items-center md:justify-center md:gap-24 px-6 pt-16 pb-8 md:px-12 md:py-12">

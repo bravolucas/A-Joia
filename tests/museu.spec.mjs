@@ -40,6 +40,7 @@ for(const width of [390,1366])test(`museu: coleção, detalhes e permanência em
  const antes=await page.evaluate(k=>localStorage.getItem(k),CHAVE_MUSEU);
  await page.getByRole('button',{name:'← Voltar ao museu',exact:true}).click();
  await page.getByRole('button',{name:'← Voltar ao menu',exact:true}).click();
+ page.once('dialog', dialogo => dialogo.accept());
  await page.getByRole('button',{name:/Nova carreira/}).click();
  await expect(page.getByRole('button',{name:'Voltar ao menu',exact:true})).toBeVisible();
  expect(await page.evaluate(k=>localStorage.getItem(k),CHAVE_MUSEU)).toBe(antes);

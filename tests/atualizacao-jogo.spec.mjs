@@ -7,19 +7,19 @@ const chaves={ajoia_rapido_v1:JSON.stringify({v:1,etapa:'evento',c:criarJogador(
 async function guardar(page){await page.evaluate(async itens=>{for(const [k,v]of Object.entries(itens))localStorage.setItem(k,v);await (await caches.open('ajoia-imagens')).put('/A-Joia/antigo',new Response('cache antigo'));await (await caches.open('cache-outro-aplicativo')).put('/outro',new Response('não apagar'));},chaves);}
 async function conferir(page){for(const [k,v]of Object.entries(chaves))expect(await page.evaluate(k=>localStorage.getItem(k),k)).toBe(v);const cachesAtuais=await page.evaluate(()=>caches.keys());expect(cachesAtuais).not.toContain('ajoia-imagens');expect(cachesAtuais).toContain('cache-outro-aplicativo');expect(await page.evaluate(async()=>{const rs=await navigator.serviceWorker.getRegistrations();return rs.filter(r=>new URL(r.scope).pathname==='/A-Joia/').length;})).toBe(0);}
 test('atualizar manualmente remove cache próprio e mantém saves e outros aplicativos',async({page})=>{
- await page.goto(base);await expect(page.getByText(/História viva/)).toBeVisible();await guardar(page);await page.getByRole('button',{name:'Atualizar jogo · manter saves'}).click();await expect(page).toHaveURL(/ajoia_atualizada=manual-/);await expect(page.getByText(/História viva/)).toBeVisible();await conferir(page);const url=page.url();await page.reload();await expect(page.getByText(/História viva/)).toBeVisible();expect(page.url()).toBe(url);
+ await page.goto(base);await expect(page.getByRole('heading', {name: 'Modo História'})).toBeVisible();await guardar(page);await page.getByRole('button',{name:'Atualizar jogo · manter saves'}).click();await expect(page).toHaveURL(/ajoia_atualizada=manual-/);await expect(page.getByRole('heading', {name: 'Modo História'})).toBeVisible();await conferir(page);const url=page.url();await page.reload();await expect(page.getByRole('heading', {name: 'Modo História'})).toBeVisible();expect(page.url()).toBe(url);
 });
 test('migração automática limpa cache sem recarregar página ou alterar URL',async({page})=>{
  await page.goto(base);await guardar(page);
  const url=page.url();
  let navegacoes=0;page.on('framenavigated',frame=>{if(frame===page.mainFrame())navegacoes++;});
- await page.reload();await expect(page.getByText(/História viva/)).toBeVisible();
+ await page.reload();await expect(page.getByRole('heading', {name: 'Modo História'})).toBeVisible();
  await expect.poll(async()=>page.evaluate(async()=>!(await caches.keys()).includes('ajoia-imagens'))).toBe(true);
  await conferir(page);
  await page.waitForTimeout(1000);
  expect(page.url()).toBe(url);
  expect(navegacoes).toBe(1);
- await page.reload();await expect(page.getByText(/História viva/)).toBeVisible();
+ await page.reload();await expect(page.getByRole('heading', {name: 'Modo História'})).toBeVisible();
  expect(page.url()).toBe(url);
 });
 
@@ -38,7 +38,7 @@ test('worker novo remove cache legado sem interromper uma aba; usuário navega q
  expect(navegacoes).toBe(0);
  await expect(page.getByText('Versão antiga em cache')).toBeVisible();
  await page.reload();
- await expect(page.getByText(/História viva/)).toBeVisible({timeout:15000});
+ await expect(page.getByRole('heading', {name: 'Modo História'})).toBeVisible({timeout:15000});
  await expect(page.locator('.cce-arena')).toHaveCount(0);await conferir(page);
  } finally {servidor.kill('SIGTERM');}
 });

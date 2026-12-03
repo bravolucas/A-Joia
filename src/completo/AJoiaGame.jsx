@@ -40,7 +40,7 @@ import { nomeMundo, agregarPorCompeticao, ajustarMeta, ajustesDoContexto, aplica
 import { AttrBarDelta, AttrRadar, BallIcon, ApresentacaoNovoClube, Button, CalendarioTemporadaPopup, Card, CartaoCarreira,
   CenaAposentadoria, CenaAssinaturaContrato, CenaDespedidaClube, CenaEstreia, CenaLesaoGrave, CenaLevantarTaca, CenaRivalidade, ClubDot, ComparadorTemporadas, Confetti, CountUp, CurvaEvolucao, DadoIcon, Diamond, Gema, FichaPartida, FreeKickMini, GoalMini, GraficoEvolucaoCarreira, JogadorCard, LeitorNoticia, PasseMini, PlayerFutCard, PodiumBolaDeOuro, PopupConvocacao, PopupOverlay, SilhuetaJogador, Sparkle, TelaPartidaAoVivo, TimelineCarreira, TimingBar, TrophyIcon } from "../comum/components.jsx";
 
-export default function AJoiaGame() {
+export default function AJoiaGame({onSair} = {}) {
   const [stage, setStage] = useState("intro");
   const [introFase, setIntroFase] = useState("splash");
   const [zoomingIntro, setZoomingIntro] = useState(false);
@@ -4401,6 +4401,8 @@ function resolverTemporada(c, extraStats) {
           const irParaFormulario = () => { setAparencia(normalizarAparencia()); setFormEtapa(0); setIntroFase("form"); };
           return (
             <div className="tela-titulo fixed inset-0 z-50 overflow-y-auto">
+              {onSair && <button onClick={onSair} className="absolute z-10 top-2 left-3 min-h-[44px] px-2 text-sm text-[#B9DEFF]">← Voltar ao menu</button>}
+
               <div aria-hidden="true" className="tela-titulo-brilho" />
               <div className="relative min-h-full flex flex-col md:flex-row md:items-center md:justify-center md:gap-24 px-6 pt-16 pb-8 md:px-12 md:py-12">
                 <div className="flex-1 md:flex-none flex flex-col items-center md:items-start justify-center gap-5 md:gap-7 text-center md:text-left">

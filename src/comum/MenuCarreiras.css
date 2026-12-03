@@ -1,0 +1,170 @@
+.menu-carreiras {
+  --menu-tinta: #f1f7ff;
+  --menu-azul: #b9deff;
+  --menu-borda: #a8d2ff33;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  color: var(--menu-tinta);
+  background: #070e1b;
+  padding-inline: clamp(24px, 5.3vw, 104px);
+  overflow: clip;
+}
+.menu-foto, .menu-luz, .menu-carreiras::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.menu-foto { z-index: -3; object-fit: cover; object-position: 66% 42%; }
+.menu-carreiras::before {
+  content: "";
+  z-index: -2;
+  background: linear-gradient(90deg, #070e1bef, #070e1ba6 37%, #070e1b17 72%),
+    linear-gradient(0deg, #070e1b 2%, #070e1be0 14%, transparent 48%, #070e1b2e 84%, #070e1be6);
+}
+.menu-luz {
+  z-index: -1;
+  background: radial-gradient(ellipse at 70% 19%, #6cbfff29, transparent 32%);
+  animation: menu-estadio 8s ease-in-out infinite alternate;
+}
+.menu-cabecalho, .menu-rodape {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 17px;
+  border-color: var(--menu-borda);
+}
+.menu-cabecalho { border-bottom: 1px solid var(--menu-borda); }
+.menu-marca, .menu-cabecalho nav { display: flex; align-items: center; gap: 14px; }
+.menu-marca span { font: 650 25px/1 Oswald, Inter, sans-serif; letter-spacing: .16em; white-space: nowrap; }
+.menu-cabecalho nav { flex-wrap: wrap; column-gap: clamp(12px, 2.3vw, 36px); row-gap: 3px; }
+.menu-cabecalho button, .menu-rodape button, .menu-rodape summary, .menu-nova {
+  min-height: 44px;
+  color: #cbdced;
+  font-size: .85rem;
+  font-weight: 650;
+}
+.menu-carreiras button:hover, .menu-rodape summary:hover { color: #fff; }
+.menu-conteudo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(28px, 6vh, 76px);
+  padding-block: clamp(56px, 10vh, 145px) 28px;
+}
+.menu-historia { max-width: 640px; animation: menu-entrada .46s ease-out both; }
+.menu-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: .72rem;
+  font-weight: 750;
+  color: #c6dcf2;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.menu-kicker::before { content: ""; width: 26px; height: 2px; background: #81beff; }
+.menu-historia h1 {
+  margin: 0;
+  font: 650 clamp(64px, 7vw, 132px)/1.02 Oswald, Inter, sans-serif;
+  letter-spacing: -.022em;
+  text-transform: uppercase;
+}
+.menu-historia h1 em { color: var(--menu-azul); font-style: normal; }
+.menu-chamada { margin: 17px 0 4px; font-size: clamp(19px, 2.1vw, 29px); font-weight: 700; }
+.menu-descricao { max-width: 46ch; margin: 0; color: #c2d4e8; font-size: clamp(.92rem, 1.2vw, 1.05rem); }
+.menu-acoes { display: flex; align-items: stretch; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.menu-primario, .menu-secundario {
+  padding: 12px 18px;
+  min-height: 52px;
+  border-radius: 9px;
+  font-weight: 750;
+}
+.menu-primario {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  background: #b9deff;
+  color: #08182c;
+  box-shadow: 0 5px 32px #56aaff35;
+}
+.menu-carreiras .menu-primario:hover { color: #08182c; background: #e5f3ff; }
+.menu-secundario { border: 1px solid var(--menu-borda); background: #091526bf; }
+.menu-outros { width: min(100%, 820px); animation: menu-entrada .5s .1s ease-out both; }
+.menu-outros h2 { margin: 0 0 11px; font-size: .76rem; text-transform: uppercase; letter-spacing: .13em; color: #c6dcf2; }
+.menu-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.menu-modo {
+  border: 1px solid var(--menu-borda);
+  border-radius: 11px;
+  background: #101e31e8;
+  backdrop-filter: blur(12px);
+  transition: border-color .18s, background .18s;
+  min-width: 0;
+}
+.menu-modo:hover, .menu-modo:focus-within { background: #182e49f0; border-color: #91bded8c; }
+.menu-modo-entrada {
+  display: grid;
+  grid-template-columns: 43px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 16px;
+  text-align: left;
+}
+.menu-modo-icone {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #b8ddff12;
+  border: 1px solid var(--menu-borda);
+  border-radius: 9px;
+}
+.menu-modo-texto { min-width: 0; overflow-wrap: anywhere; }
+.menu-modo strong, .menu-modo small { display: block; }
+.menu-modo strong { font-size: 1.03rem; }
+.menu-modo small { margin-top: 2px; color: #b7cce2; font-size: .82rem; }
+.menu-seta { color: #b0d8ff; font-size: 1.15rem; }
+.menu-nova { margin-left: 16px; text-decoration: underline; text-underline-offset: 4px; }
+.menu-rodape { justify-content: flex-start; border-top: 1px solid var(--menu-borda); padding-block: 1px; }
+.menu-rodape details { margin-left: auto; }
+.menu-rodape summary { align-content: center; cursor: pointer; }
+.menu-rodape details p { max-width: 64ch; margin: 0 0 8px; font-size: .78rem; color: #b7cce2; }
+.menu-carreiras :is(button, summary):focus-visible { outline: 2px solid #a6d3ff; outline-offset: 3px; }
+.menu-carregando { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: 100svh; color: #c6dcf2; background: #070e1b; }
+@keyframes menu-entrada { from { opacity: 0; transform: translateY(8px); } }
+@keyframes menu-estadio { from { opacity: .3; } to { opacity: .95; } }
+
+@media (max-width: 760px) {
+  .menu-carreiras { padding-inline: clamp(14px, 4.5vw, 28px); }
+  .menu-foto { height: min(66svh, 580px); object-position: 70% 28%; }
+  .menu-carreiras::before {
+    background: linear-gradient(180deg, #070e1bad, #070e1b19 16%, #070e1b78 29%, #070e1b 65%),
+      linear-gradient(90deg, #070e1bba, transparent 90%);
+  }
+  .menu-cabecalho { gap: 3px 12px; padding-block: 8px; }
+  .menu-cabecalho nav { margin-left: auto; gap: 2px 12px; }
+  .menu-cabecalho button { font-size: .76rem; }
+  .menu-marca span { font-size: 20px; }
+  .menu-marca { gap: 8px; }
+  .menu-conteudo { padding-block: clamp(72px, 17svh, 164px) 16px; gap: 24px; }
+  .menu-historia h1 { font-size: clamp(47px, 10.6vw, 76px); }
+  .menu-chamada { margin-top: 10px; }
+  .menu-acoes { margin-top: 18px; }
+  .menu-grade { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .menu-modo-entrada { min-height: 66px; }
+  .menu-rodape { gap: 0 15px; }
+  .menu-rodape details { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-carreiras *, .menu-carreiras::before { animation: none; transition: none; }
+}

@@ -364,7 +364,7 @@ export function opcoesInicioTecnico(c) {
     // Clube grande dá ao ídolo novato só um contrato de um ano: a meta precisa vir.
     return { ...v, pais:dados?.pais, liga:dados?.liga, elenco:dados?.elenco, salario:dados?.salario, contratoCurto: (dados?.elenco ?? 0) >= CONTRATO_CURTO_ELENCO, motivo: v.idolatria ? 'Ídolo do clube' : 'Ex-jogador com vínculo forte' };
   });
-  const pais = CLUBES_CONVITES_TECNICO.find(x => x.nome === c.clubeNome)?.pais || 'Brasil';
+  const pais = c.paisInicioTecnico || CLUBES_CONVITES_TECNICO.find(x => x.nome === c.clubeNome)?.pais || 'Brasil';
   const candidatos = CLUBES_CONVITES_TECNICO.filter(x => !['serieD', 'fora-piramide'].includes(x.liga) &&
     x.elenco <= teto && x.exigencia <= reputacao + 8 && !opcoes.some(o => o.clube === x.nome));
   const rng = geradorTecnico(`${c.nome}|${c.ano}|inicio-tecnico`);
@@ -601,18 +601,25 @@ export function passarAnoDesempregado(c, rng = sorteio, escolha = 'esperar') {
 }
 export function iniciarCarreiraTecnico(c) {
   if (!c?.aposentado) throw new Error('O jogador precisa se aposentar primeiro.');
+  return montarCarreiraTecnico(c);
+}
+export function iniciarCarreiraTecnicoDireta(c, estilo) {
+  const carreira = montarCarreiraTecnico(c, {direta: true});
+  return definirEstiloTecnico(carreira, estilo);
+}
+function montarCarreiraTecnico(c, {direta = false} = {}) {
   if (c.tecnico) return c;
   const legado = c.legado?.pontos || 0;
   const reputacao = limitar(Math.round(25 + (Number.isFinite(legado) ? legado : 0) / 22), 25, 85);
-  const vinculosJogador = vinculosComoJogador(c);
+  const vinculosJogador = direta ? [] : vinculosComoJogador(c);
   const opcoesInicio = opcoesInicioTecnico(c);
   const clubeInicial = opcoesInicio[0]?.clube || CLUBES_CONVITES_TECNICO.slice().sort((a,b)=>a.elenco-b.elenco)[0].nome;
   const dadosClubeInicial = CLUBES_CONVITES_TECNICO.find(x => x.nome === clubeInicial);
   const afinidadeInicial = opcoesInicio[0]?.afinidade || 0;
-  const memoriaJogador = memoriaJogadorTecnico(c);
+  const memoriaJogador = direta ? {} : memoriaJogadorTecnico(c);
   return { ...c, tecnico: {
     simulacaoLiga:c.simulacaoLiga==='principais'?'principais':'jogo-a-jogo', idadeInicio: c.idade, idade:c.idade, anoInicio:c.ano, ano: c.ano, vagasInicio:c.vagasInternacionaisClubes||null,vagasInicioAno:c.vagasInternacionaisAno||null, clube: clubeInicial, vinculosJogador, opcoesInicio, clubeInicialEscolhido: false, memoriaJogador,
-    herancaJogador:{rotulos:legadoNarrativo(c),reputacaoInicial:reputacao,explicacao:'Seu legado de jogador orienta a reputação inicial. Afinidade pode abrir portas, mas o nível esportivo continua limitando os convites.'},
+    ...(direta ? {} : {herancaJogador:{rotulos:legadoNarrativo(c),reputacaoInicial:reputacao,explicacao:'Seu legado de jogador orienta a reputação inicial. Afinidade pode abrir portas, mas o nível esportivo continua limitando os convites.'}}),
     reputacao, pais: dadosClubeInicial?.pais || 'Brasil', salario: dadosClubeInicial?.salario || 12, versaoSalario: VERSAO_SALARIO_TECNICO, desempregado: false, anosDesempregado: 0, estilo: 'equilibrado', temporadas: [], vitorias: 0, empates: 0,
     derrotas: 0, titulos: 0, elenco: dadosClubeInicial?.elenco || 50, moral: memoriaJogador.auxiliar ? 53 : 50, diretoria: limitar(60 + Math.round(afinidadeInicial * 0.15), 0, 100), torcida: limitar(55 + Math.round(afinidadeInicial * 0.35), 0, 100), decisoes: [], demitido: false, propostas: [], historicoCartas: [], cartas: sortearCartasTecnico({ reputacao, temporadas: [], diretoria: 60, moral: 50 }), fase: 'pretemporada'
   }};

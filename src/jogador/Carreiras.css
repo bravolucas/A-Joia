@@ -1,0 +1,67 @@
+.expresso { min-height: 100svh; color: #edf6ff; background: radial-gradient(ellipse at 87% 0%, #153257, #081321 59%); }
+.expresso-barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 10px clamp(16px, 6vw, 85px);
+  border-bottom: 1px solid #a4cefd33;
+  color: #c1dbf3;
+  font-weight: 700;
+}
+.expresso-barra button { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+.expresso-layout { display: flex; flex-wrap: wrap; gap: 18px; max-width: 1050px; margin: auto; padding: clamp(18px, 5vw, 60px) 16px; align-items: flex-start; }
+.expresso-painel {
+  color: #eff7ff;
+  background: #101f34;
+  border: 1px solid #a4cefd38;
+  border-radius: 15px;
+  padding: clamp(17px, 3.7vw, 38px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 2 1 440px;
+}
+.rp .expresso-painel { width: min(650px, calc(100% - 32px)); margin: clamp(20px, 5vw, 62px) auto 0; }
+.expresso-trajetoria { flex: 1 1 250px; }
+.expresso-painel :is(h1, h2) { font-family: Oswald, Inter, sans-serif; margin: 3px 0 7px; font-weight: 650; line-height: 1.12; }
+.expresso-painel h1 { font-size: clamp(31px, 5vw, 55px); }
+.expresso-painel h2 { font-size: 28px; }
+.expresso-painel p { color: #bfcee0; margin: 8px 0 20px; }
+.expresso-kicker { color: #b5dafe; font-weight: 750; font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; }
+.expresso-painel form, .expresso-escolhas { display: grid; gap: 13px; }
+.expresso-painel label { display: flex; flex-direction: column; gap: 5px; color: #d1e5fa; font-size: .87rem; font-weight: 650; min-width: 0; }
+.expresso-painel :is(input:not([type=radio]), select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 10px;
+  color: #eef7ff;
+  background: #0a1729;
+  border: 1px solid #a4cefd4d;
+  border-radius: 8px;
+  font-size: 16px;
+  color-scheme: dark;
+}
+.treinador-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.treinador-estilos { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.treinador-estilos label { flex-direction: row; align-items: center; min-height: 44px; }
+.treinador-estilos input { accent-color: #b6dafa; }
+.expresso-painel :is(button, fieldset) { border-radius: 8px; }
+.expresso-painel button { min-height: 46px; padding: 10px 15px; border: 1px solid #a4cefd4d; font-weight: 700; }
+.expresso-painel button:disabled { cursor: wait; opacity: .62; }
+.expresso-escolhas button { background: #172d48; text-align: left; }
+.expresso-escolhas button:hover { background: #244364; }
+.expresso-escolhas :is(strong, small) { display: block; }
+.expresso-escolhas small { color: #bed4eb; font-weight: 400; }
+.expresso-painel .expresso-primario { border-color: transparent; background: #bbdfff; color: #0b1f35; }
+.expresso-painel .expresso-primario:hover:not(:disabled) { background: #e4f1ff; }
+.expresso-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 17px 0; }
+.expresso-numeros div { border: 1px solid #a4cefd38; padding: 9px; border-radius: 8px; background: #0b1728; }
+.expresso-numeros dt { color: #baccdf; font-size: clamp(.66rem, 2.8vw, .82rem); }
+.expresso-numeros dd { margin: 0; font: 600 27px Oswald, Inter, sans-serif; }
+.expresso-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.expresso-titulos { margin: 0 0 15px; padding-left: 1.1em; list-style: disc; color: #f4d488; }
+.expresso-trajetoria li { display: grid; gap: 2px; padding-block: 7px; border-top: 1px solid #a4cefd27; }
+.expresso-trajetoria li span { color: #b7cde4; font-size: .82rem; }
+.expresso :is(button, input, select):focus-visible, .treinador-criacao :is(button, input, select):focus-visible { outline: 2px solid #a9d8ff; outline-offset: 2px; }

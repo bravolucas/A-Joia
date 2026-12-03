@@ -1,3 +1,4 @@
+import {SAVE_HISTORIA} from '../simulacao/chavesCarreira.js';
 import {torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
 import {participacaoNasSumulas} from '../simulacao/planejamentoLigasRapidas.js';
@@ -58,7 +59,7 @@ import {
 import {registrarPremioCalendario} from '../completo/mundoTemporada.js';
 
 export const VERSAO_RAPIDO = 1;
-export const CHAVE_SAVE_RAPIDO = "ajoia_rapido_v1";
+export const CHAVE_SAVE_RAPIDO = SAVE_HISTORIA;
 export const ANO_INICIAL = ANO_INICIO;
 export const IDADE_INICIAL = 16;
 export const IDADES_TRACO = [19, 24, 29];
@@ -4272,15 +4273,15 @@ export function salvarRapido(estado) {
   try { const r=gravarPersistente(CHAVE_SAVE_RAPIDO,{ v: VERSAO_RAPIDO, ...estado });r.pendente?.catch(()=>{}); if (estado.c) registrarMuseu(estado.c); return true; } catch { return false; }
 }
 /** Confirma a gravação durável antes de apresentar uma nova etapa. */
-export async function salvarRapidoConfirmado(estado){
- const resultado=gravarPersistente(CHAVE_SAVE_RAPIDO,{v:VERSAO_RAPIDO,...estado});
+export async function salvarRapidoConfirmado(estado, chave = CHAVE_SAVE_RAPIDO){
+ const resultado=gravarPersistente(chave,{v:VERSAO_RAPIDO,...estado});
  if(resultado.pendente)await resultado.pendente;
  if(estado.c)registrarMuseu(estado.c);
  return true;
 }
-export function carregarRapido() {
+export function carregarRapido(chave = CHAVE_SAVE_RAPIDO) {
   try {
-    const s = lerPersistente(CHAVE_SAVE_RAPIDO);
+    const s = lerPersistente(chave);
     if (!s || s.v !== VERSAO_RAPIDO || !s.c?.attrs || !Array.isArray(s.c.temporadas)) return null;
     s.c=corrigirEquilibrioClubes(s.c);
     s.c.aparencia=normalizarAparencia(s.c.aparencia);

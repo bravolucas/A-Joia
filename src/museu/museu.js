@@ -1,3 +1,4 @@
+import {SAVES_DE_CARREIRA} from '../simulacao/chavesCarreira.js';
 import {consultarPersistente} from '../simulacao/armazenamentoMundo.js';
 import { equipeTituloTecnico } from '../treinador/selecoesTecnico.js';
 import {compararMarcasCopas,marcaLegadaKlose} from '../jogador/recordesHistoricos.js';
@@ -188,9 +189,11 @@ export function sincronizarMuseuDosSaves(storage = armazenamentoMuseu()) {
     if (!storage) return false;
     const colecao = storage.getItem(CHAVE_MUSEU);
     if (colecao) validarMuseu(JSON.parse(colecao));
-    let rapido;
-    try { rapido = consultarPersistente('ajoia_rapido_v1',storage); } catch { rapido = null; }
-    if (rapido?.c) ok = registrarMuseu(rapido.c, {}, storage).ok && ok;
+    for (const chave of SAVES_DE_CARREIRA) {
+      let salvo;
+      try { salvo = consultarPersistente(chave, storage); } catch { continue; }
+      if (salvo?.c) ok = registrarMuseu(salvo.c, {}, storage).ok && ok;
+    }
     for (const slot of ['auto', '1', '2', '3', '4', '5']) {
       let salvo;
       try { salvo = consultarPersistente(`ajoia_save_${slot}`,storage); } catch { continue; }

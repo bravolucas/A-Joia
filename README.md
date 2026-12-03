@@ -3,6 +3,15 @@
 Simulador de carreira de jogador de futebol, no estilo Football Manager mas do ponto de vista do atleta.
 Da peneira na base até pendurar as chuteiras.
 
+## Modos de jogo
+
+- **Modo História** é a carreira principal de jogador. A história avança ano a ano no ritmo Intenso. Nas ligas, escolha entre disputar cada rodada ou decidir só nos jogos principais.
+- **Modo Express** usa o mesmo simulador em um ciclo curto de decisão, consequência e resumo de temporada.
+- **Modo Treinador** começa diretamente no banco com um perfil próprio e propostas de clube. A carreira técnica após a aposentadoria do jogador também segue disponível.
+- **Modo Carreira completo**, Desafios históricos e Meu museu ficam acessíveis pelo menu.
+
+História usa o save do antigo Modo Rápido. Express e Treinador direto têm saves separados neste navegador.
+
 ## Rodando o projeto
 
 Precisa ter [Node.js](https://nodejs.org) instalado (versão 18 ou superior).
@@ -115,7 +124,7 @@ Página em branco quase sempre é `base` errado (o console do navegador mostra 4
 
 ## Museu permanente
 
-O botão **Meu museu** no menu reúne taças, camisas comemorativas e 14 feitos de todas as carreiras. As conquistas do modo rápido, do treinador e do modo carreira completo são registradas nos saves e permanecem ao iniciar outra partida.
+O botão **Meu museu** no menu reúne taças, camisas comemorativas e 14 feitos de todas as carreiras. As conquistas dos modos de jogador, do treinador e do Modo Carreira completo são registradas nos saves e permanecem ao iniciar outra partida.
 
 - **Taças:** cada competição ocupa uma peça; títulos repetidos aumentam sua contagem.
 - **Camisas:** dispute ao menos uma temporada por um clube e alcance 75 de aprovação da torcida. Treinadores também podem desbloqueá-las.

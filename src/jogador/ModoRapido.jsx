@@ -1,3 +1,6 @@
+import CriacaoTecnico from '../treinador/CriacaoTecnico.jsx';
+import {SAVE_HISTORIA, SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
+import './Carreiras.css';
 import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
 import {prepararElencoTecnico} from '../treinador/tecnico.js';
@@ -52,7 +55,7 @@ import { JogadorCampo, RetratoApresentacao, CamisaPremium, SuperficieMini, useCe
 import { criarIdMuseu } from '../museu/museu.js';
 import Icone from "../comum/Icone.jsx";
 import CarreiraTecnico from "../treinador/CarreiraTecnico.jsx";
-import { carreiraTecnicoEncerrada, pedirDemissaoTecnico, aposentarTecnico, responderParadaTecnico, resolverFinalTecnico, responderConviteSelecaoTecnico, comprarMelhoriaTecnico, iniciarCarreiraTecnico, iniciarNoClubeIdolo, atualizarPropostasCoerentesTecnico, escolherPretemporadaRapidaTecnico, responderIntervencaoTecnico, tomarDecisaoTecnico, negociarContratoTecnico, passarAnoDesempregado, simularEtapaTecnico, reuniaoEmergenciaTecnico, proximaTemporadaTecnico, jogarTemporadaExpressaTecnico, iniciarCalendarioTecnico, avancarCalendarioTecnico } from "../treinador/tecnico.js";
+import { carreiraTecnicoEncerrada, pedirDemissaoTecnico, aposentarTecnico, responderParadaTecnico, resolverFinalTecnico, responderConviteSelecaoTecnico, comprarMelhoriaTecnico, iniciarCarreiraTecnico, iniciarCarreiraTecnicoDireta, iniciarNoClubeIdolo, atualizarPropostasCoerentesTecnico, escolherPretemporadaRapidaTecnico, responderIntervencaoTecnico, tomarDecisaoTecnico, negociarContratoTecnico, passarAnoDesempregado, simularEtapaTecnico, reuniaoEmergenciaTecnico, proximaTemporadaTecnico, jogarTemporadaExpressaTecnico, iniciarCalendarioTecnico, avancarCalendarioTecnico } from "../treinador/tecnico.js";
 import Lottie from "../comum/Lottie.jsx";
 import { tocar, apito, torcida } from "../comum/som.js";
 import { ESTILO_BASE, BotaoSom } from "../comum/EstiloRapido.jsx";
@@ -71,7 +74,7 @@ import {
   criarJogador, jogarTemporada, aplicarMomento, fecharTemporada, sortearEvento, resolverEvento, janelaExtra,
   precisaEscolherTraco, opcoesDeTraco, escolherTraco, tracoDe, podeAposentar, aposentadoriaForcada, aposentar,
   calcularLegado, NIVEIS_LEGADO, statusNoClube, valorMercado, formatarValor, ovrDe, clubeDe, ligaDe, posicaoDe, nacDe, personaDe,
-  textoCompartilhar, salvarRapidoConfirmado, carregarRapido, apagarRapido, NACS_DESTAQUE, IDADES_TRACO, anoDeCopa, anoDeContinentalSelecao,
+  textoCompartilhar, salvarRapidoConfirmado, carregarRapido, NACS_DESTAQUE, IDADES_TRACO, anoDeCopa, anoDeContinentalSelecao,
   nomeCopaContinental, chancePenalti, ORIGENS_RAPIDO, origemDe, FOCOS, focoDe, definirFoco,
   escolherPretemporada,
   iniciarNegociacao, ajustarNegociacao, fecharNegociacao, CAMPOS_NEGOCIACAO, fama_negociador,
@@ -249,7 +252,7 @@ function AvatarJogador({ clube, size = 72, numero = null }) {
 /* camisa de costas nas cores do clube, com o sobrenome e o número (cartão do topo) */
 function CamisaMini({ cor="#9BDEFF", clube, nome="", numero=9, size=44 }) {return <span style={{width:size,height:size,display:'inline-block',flexShrink:0}}><CamisaPremium nome={clube} cor={cor} numero={numero} sobrenome={nome.trim().split(/\s+/).at(-1).toUpperCase()}/></span>;}
 
-function CartaoCarreira({ c, onEstante, onFicha, onOvr, contadorPulsa, recorde, etapa }) {
+function CartaoCarreira({ c, onSair, onEstante, onFicha, onOvr, contadorPulsa, recorde, etapa }) {
   const ovr = ovrDe(c);
   const [mostrado, delta] = useOvrAnimado(ovr);
   useEffect(() => { if (delta?.d > 0) vibrar(25); }, [delta?.k]);
@@ -297,6 +300,9 @@ function CartaoCarreira({ c, onEstante, onFicha, onOvr, contadorPulsa, recorde, 
         </div>
       </div>
       {!semClube&&<Idolatria c={c} compacto/>}
+      <div className="mx-auto max-w-xl px-3">
+        <button onClick={onSair} className="min-h-[44px] text-xs font-semibold text-[#B9DEFF]">← Voltar ao menu</button>
+      </div>
     <FasesTemporada etapa={etapa}/></header>
   );
 }
@@ -458,7 +464,7 @@ function Cabecalho({ c, onSair, onEstante, treinador = false, etapa }) {
             <span className="font-stat text-[15px]">{nTrofeus}</span>
           </button>
         )}
-        {!c && <span className="ml-auto font-semibold text-xs uppercase tracking-[0.2em] text-[#9EB5C9]">{treinador ? 'Modo Treinador' : 'Modo Rápido'}</span>}
+        {!c && <span className="ml-auto font-semibold text-xs uppercase tracking-[0.2em] text-[#9EB5C9]">{treinador ? 'Modo Treinador' : 'Modo História'}</span>}
       </div>
       {c && <div className="max-w-xl mx-auto px-4 pb-2"><LinhaDoTempo c={c} /></div>}
     <FasesTemporada etapa={etapa}/></header>
@@ -1709,7 +1715,7 @@ function CartaFinal({ c }) {
             </div>
           </div>
         )}
-        <div className="text-[11px] tracking-[0.2em] uppercase text-[#7F918A] mt-4 text-center">A JOIA · Modo Rápido · {c.temporadas[0]?.ano}–{c.ano - 1}</div>
+        <div className="text-[11px] tracking-[0.2em] uppercase text-[#7F918A] mt-4 text-center">A JOIA · Modo História · {c.temporadas[0]?.ano}–{c.ano - 1}</div>
         {c.codigo && <div className="text-[11px] tracking-[0.2em] uppercase text-[#7F918A] text-center mt-0.5">{c.diario ? `Carreira do Dia ${dataDoCodigo(c.codigo)}` : `Código ${c.codigo}`}</div>}
       </div>
     </div>
@@ -2609,10 +2615,21 @@ function AutoAvanco({ c, ms, onAgora, onPausar }) {
   );
 }
 
-export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: comecarDoZero = false }) {
+export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: comecarDoZero = false, treinadorDireto = false }) {
   // fluxo: criação → oferta de base → treino → lances/Copa → fechamento salvo → próxima ação
   //        → (traço) → (coletiva) → decisão/mercado nos anos de decisão; nos outros, a temporada rola sozinha
-  const [estado, alterarEstado] = useState(() => {const salvo=limparClassicosAvulsos((comecarDoZero ? null : carregarRapido()) || { etapa: "criacao" });return salvo.resultadoLiga&&salvo.card?salvo:atualizarFluxoCopasJogador(salvo);});
+  const chaveSave = treinadorDireto ? SAVE_TREINADOR : SAVE_HISTORIA;
+  const [estado, alterarEstado] = useState(() => {
+    const salvo = comecarDoZero ? null : carregarRapido(chaveSave);
+    if (!salvo) return {etapa: 'criacao'};
+    if (treinadorDireto) return salvo;
+    const historia = limparClassicosAvulsos({
+      ...salvo,
+      ...(salvo.etapa === 'evento' && salvo.c.ritmo !== ritmoInicial ? {auto: false} : {}),
+      c: {...salvo.c, ritmo: ritmoInicial},
+    });
+    return historia.resultadoLiga && historia.card ? historia : atualizarFluxoCopasJogador(historia);
+  });
   const [estanteAberta, setEstanteAberta] = useState(false);
   const [solicitacaoMuseuFinal,setSolicitacaoMuseuFinal]=useState(0);
   const [estadualAberto,setEstadualAberto]=useState(true);
@@ -2633,7 +2650,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
         const proximo=typeof valor==='function'?valor(estadoAtual.current):valor;
         if(proximo===estadoAtual.current)return true;
         SALVANDO(true);
-        if(proximo.etapa==='criacao')apagarRapido();else await salvarRapidoConfirmado(proximo);
+        if (proximo.etapa !== 'criacao') await salvarRapidoConfirmado(proximo, chaveSave);
         estadoAtual.current=proximo;alterarEstado(proximo);ERRO_SAVE(null);return true;
       }catch(erro){ERRO_SAVE(erro.message||'Não foi possível salvar o progresso. Tente novamente.');return false;}
       finally{SALVANDO(false);}
@@ -2654,11 +2671,11 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const ligaAberta=!!chaveLiga&&ligaMinimizada!==chaveLiga;
 
   useEffect(() => {
-    if(estadoAtual.current.etapa==='criacao'){apagarRapido();return;}
+    if (estadoAtual.current.etapa === 'criacao') return;
     SALVANDO(true);
-    filaDeEstados.current=salvarRapidoConfirmado(estadoAtual.current).catch(erro=>ERRO_SAVE(erro.message||'Não foi possível salvar o progresso.')).finally(()=>SALVANDO(false));
+    filaDeEstados.current=salvarRapidoConfirmado(estadoAtual.current, chaveSave).catch(erro=>ERRO_SAVE(erro.message||'Não foi possível salvar o progresso.')).finally(()=>SALVANDO(false));
   }, []);
-  useEffect(()=>{const ouvir=e=>{if(e.detail.chave==='ajoia_rapido_v1')ERRO_SAVE(e.detail.erro);};window.addEventListener('ajoia-salvamento',ouvir);return()=>window.removeEventListener('ajoia-salvamento',ouvir);},[]);
+  useEffect(()=>{const ouvir=e=>{if(e.detail.chave===chaveSave)ERRO_SAVE(e.detail.erro);};window.addEventListener('ajoia-salvamento',ouvir);return()=>window.removeEventListener('ajoia-salvamento',ouvir);},[chaveSave]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [etapa]);
   useEffect(()=>{
     if(etapa!=='tecnico')return;
@@ -2677,6 +2694,14 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
 
   // a primeira decisão é dentro do jogo: três clubes de base para escolher
   const criar = (dados) => { const cc = criarJogador(dados); cc.museuId = criarIdMuseu(); setEstado({ etapa: "evento", c: cc, evento: sortearEvento(cc, { somente: "base" }), resultado: null, fila: false }); };
+
+  const criarTecnico = ({nome, nac, pais, idade, estilo}) => setEstado(st => {
+    if (st.etapa !== 'criacao') return st;
+    const base = criarJogador({nome, nac, posicao: 'MC', ritmo: 'intenso'});
+    const perfil = {...base, idade, paisInicioTecnico: pais, clubeNome: null, primeiroClube: null,
+      torcida: {}, jornada: undefined, rival: null, museuId: criarIdMuseu()};
+    return {etapa: 'tecnico', c: iniciarCarreiraTecnicoDireta(perfil, estilo)};
+  });
 
   // depois da temporada: estouros visuais e o caminho até a próxima ação
   const aposFechar = async (antes, f) => {
@@ -2923,10 +2948,12 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   return (
     <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : "rp rp-jogador"}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
-      {painel ? <CartaoCarreira c={c} etapa={etapa} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
-        : <Cabecalho etapa={etapa} treinador={etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={onSair} onEstante={() => setEstanteAberta(true)} />}
+      {painel ? <CartaoCarreira c={c} etapa={etapa} onSair={() => filaDeEstados.current.then(onSair)} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
+        : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={onSair} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
-        {etapa === "criacao" && <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} />}
+        {etapa === "criacao" && (treinadorDireto
+          ? <CriacaoTecnico onCriar={criarTecnico} salvando={salvando} />
+          : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} />)}
         {primeiroClube&&<div className="pc-tela"><PrimeiroClube evento={evento} jogador={c} onEscolher={escolherEvento}/></div>}
         {etapa === "evento" && !primeiroClube && (
           <section className="rp-jornada" aria-label="Sua carreira e decisões">
@@ -2975,7 +3002,13 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
         {etapa === "coletiva" && estado.coletiva && <TelaColetiva c={c} coletiva={estado.coletiva} resposta={estado.resposta} onResponder={responder} onSeguir={() => abrirJanela(c, estado.ultimo, false)} />}
         {etapa === "traco" && <TelaTraco c={c} opcoes={(opcoesTraco || []).map(tracoDe).filter(Boolean)} onEscolher={escolherT} />}
         {etapa === "fim" && !apresentacao && <MuseuFimCarreira c={c} fase={c.tecnico&&carreiraTecnicoEncerrada(c.tecnico,c.idade)?"treinador":"jogador"} automatico={!c.tecnico||carreiraTecnicoEncerrada(c.tecnico,c.idade)} solicitacao={solicitacaoMuseuFinal}/>}
-        {etapa === "fim" && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={onSair} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
+        {etapa === "fim" && treinadorDireto && <section className="expresso-painel">
+          <span className="expresso-kicker">Legado no banco</span>
+          <h1>{c.nome}</h1>
+          <p>{c.tecnico.temporadas.length} temporadas · {c.tecnico.vitorias} vitórias · {c.tecnico.titulos} títulos</p>
+          <button className="expresso-primario" onClick={onSair}>Voltar ao menu</button>
+        </section>}
+        {etapa === "fim" && !treinadorDireto && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={onSair} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
         {etapa === "tecnico" && <CarreiraTecnico c={c} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}
           onEscolhaRapida={(chave,op) => setEstado(st => ({...st,c:escolherPretemporadaRapidaTecnico(st.c,chave,op,undefined,{interativo:true,copasInterativas:true,calendario:true})}))}
@@ -2995,6 +3028,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
           onAvancarESimular={() => setEstado((st) => ({ ...st, c: jogarTemporadaExpressaTecnico(proximaTemporadaTecnico(st.c), null, undefined, { interativo: true, copasInterativas: true, calendario: true }) }))}
           onPedirDemissao={()=>setEstado(st=>({...st,c:pedirDemissaoTecnico(st.c)}))}
           onAposentar={()=>setEstado(st=>({...st,c:aposentarTecnico(st.c)}))}
+          rotuloLegado={treinadorDireto ? 'Ver legado como treinador' : undefined}
           onLegado={() => setEstado((st) => ({ ...st, etapa: "fim" }))}
           onSair={onSair} />}
       </RevelacaoTela>

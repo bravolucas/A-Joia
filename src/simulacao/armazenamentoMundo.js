@@ -1,3 +1,4 @@
+import {SAVES_DE_CARREIRA} from './chavesCarreira.js';
 import {clonarEstado} from './clonarEstado.js';
 import {serializarCarreira,lerCarreira} from './arquivoSave.js';
 const BANCO='ajoia-carreiras',LOJA='saves';
@@ -83,7 +84,7 @@ export async function prepararArmazenamento(){
   for(const [k,universo] of separados)arquivosGravados.set(k,universo);
  }catch{banco=null;}
  if(typeof localStorage!=='undefined'){
-  for(const chave of ['ajoia_rapido_v1','ajoia_desafios_v1',...['auto','1','2','3','4','5'].map(s=>`ajoia_save_${s}`)]){
+  for(const chave of [...SAVES_DE_CARREIRA,'ajoia_desafios_v1',...['auto','1','2','3','4','5'].map(s=>`ajoia_save_${s}`)]){
    try{if(JSON.parse(localStorage.getItem(chave))?.arquivoMundo&&!cache.has(chave))throw new Error('ARQUIVO_INDISPONIVEL');}catch(e){if(e.message==='ARQUIVO_INDISPONIVEL')throw new Error('Não foi possível abrir os saves deste navegador. Recarregue a página para tentar novamente. Seus saves foram preservados.');}
   }
  }

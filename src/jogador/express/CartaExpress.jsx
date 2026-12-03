@@ -4,6 +4,7 @@ import {bandeiraDe,escudoDe} from '../../comum/arte.js';
 import {TacaCompeticao} from '../../comum/trofeus.jsx';
 import {CLUBES} from '../../dados/data.js';
 import {rangoCarta,EDICOES_CARTA,cartasDaCarreira} from './cartas.js';
+import {MolduraCarta} from './MolduraCarta.jsx';
 import './CartaExpress.css';
 
 function temaDe(carta){return EDICOES_CARTA[carta.edicao]||rangoCarta(carta.ovr);}
@@ -12,11 +13,10 @@ export function CartaExpress({carta,pose}){
  const tema=temaDe(carta),clube=CLUBES.find(c=>c.nome===carta.clube);
  const escudo=clube&&escudoDe(clube.nome),bandeira=bandeiraDe(carta.nac);
  return <article className={'cx-carta cx-'+(carta.edicao||tema.id)} style={cores(tema)} aria-label={carta.nome+', OVR '+carta.ovr+', '+tema.nome}>
-  <div className="cx-fundo" aria-hidden="true"/>
-  <div className="cx-textura" aria-hidden="true"/>
+  <MolduraCarta estilo={carta.edicao||tema.id}/>
   <div className="cx-identidade"><strong>{carta.ovr}</strong><span>{carta.posicao}</span>{bandeira&&<img src={bandeira} alt={carta.nac}/>} {escudo&&<img src={escudo} alt={clube.nome}/>}</div>
   <PersonagemCinematico pose={pose||tema.pose} semente={carta.codigo} clube={carta.edicao==='bola'||carta.edicao==='hall'?null:clube} idade={carta.idade} aparencia={carta.aparencia} className="cx-retrato" permitirLegado={false} style={{filter:'none'}}/>
-  {tema.trofeu&&<div className="cx-trofeu"><TacaCompeticao nome={tema.trofeu} tipo={tema.tipo} size={54}/></div>}
+  {tema.trofeu&&<div className="cx-trofeu"><TacaCompeticao nome={tema.trofeu} tipo={tema.tipo} size={65}/></div>}
   <div className="cx-rodape"><strong>{carta.nome}</strong><span>{tema.nome}</span>{carta.detalhe&&<small>{carta.detalhe}</small>}<small>{carta.ano} · {carta.idade} anos</small></div>
  </article>;
 }
@@ -31,7 +31,7 @@ export default function ColecaoExpress({estado}){
  <CartaExpress carta={escolhida} pose={id==='atual'?pose:undefined}/>
  <label className="cx-pose">Retrato da carta atual<select value={pose} onChange={e=>{setId('atual');setPose(e.target.value)}}><option value="">Automático por nível</option>{POSES.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
  <details open={estado.etapa==='fim'?true:undefined} className="cx-album"><summary>Cartas conquistadas · {cartas.length}</summary>
- <div className="cx-miniaturas"><button type="button" className="cx-mini" style={cores(temaDe(atual))} aria-pressed={id==='atual'} onClick={()=>setId('atual')}><b>{atual.ovr}</b><span>Atual</span></button>
- {cartas.map(c=><button type="button" className="cx-mini" style={cores(temaDe(c))} key={c.id} aria-pressed={id===c.id} onClick={()=>setId(c.id)}><b>{c.ovr}</b><span>{c.detalhe||temaDe(c).nome}</span><small>{c.ano}</small></button>)}</div>
+ <div className="cx-miniaturas"><button type="button" className="cx-mini" style={cores(temaDe(atual))} aria-pressed={id==='atual'} onClick={()=>setId('atual')}><MolduraCarta estilo={temaDe(atual).id} mini/><b>{atual.ovr}</b><span>Atual</span></button>
+ {cartas.map(c=><button type="button" className="cx-mini" style={cores(temaDe(c))} key={c.id} aria-pressed={id===c.id} onClick={()=>setId(c.id)}><MolduraCarta estilo={c.edicao||temaDe(c).id} mini/><b>{c.ovr}</b><span>{c.detalhe||temaDe(c).nome}</span><small>{c.ano}</small></button>)}</div>
  </details></section>;
 }

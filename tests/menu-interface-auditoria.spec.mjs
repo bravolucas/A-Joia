@@ -1,7 +1,7 @@
 import {test, expect} from '@playwright/test';
 import {instalarSave, lerSave} from './helpers/save-browser.mjs';
 import {criarJogador} from '../src/jogador/rapido.js';
-import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
+import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
 
 const url = 'http://127.0.0.1:4173/A-Joia/';
 
@@ -49,17 +49,19 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await page.getByRole('button', {name: /Modo Express/}).click();
   await page.getByLabel('Nome do atleta').fill('Atleta Express');
   await page.getByRole('button', {name: 'Ver ofertas da base'}).click();
-  await page.getByRole('button', {name: /Assinar com o/}).first().click();
-  await expect(page.getByRole('heading', {name: 'Consequência da escolha'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Seu primeiro clube'})).toBeVisible();
+  await expect(page.locator('.ex-oferta')).toHaveCount(3);
+  await page.locator('.ex-oferta').first().click();
+  await expect(page.getByRole('heading', {name: 'Como você vai jogar?'})).toBeVisible();
   await page.reload();
   await page.getByRole('button', {name: /Modo Express.*Atleta Express/}).click();
-  await page.getByRole('button', {name: 'Simular temporada'}).click();
+  await page.getByRole('button', {name: /Temporada equilibrada/}).click();
   await expect(page.getByRole('heading', {name: 'Resumo da temporada'})).toBeVisible({timeout: 30000});
   await page.getByRole('button', {name: 'Próxima temporada'}).click();
-  await expect.poll(async () => (await lerSave(page, SAVE_EXPRESS)).etapa).toBe('decisao');
-  const express = await lerSave(page, SAVE_EXPRESS);
-  expect(express.c.temporadas).toHaveLength(1);
-  expect(express.c.ano).toBe(antiga.ano + 1);
+  await expect.poll(async () => ['decisao','mercado'].includes((await lerSave(page, SAVE_EXPRESS_ANUAL)).etapa)).toBe(true);
+  const express = await lerSave(page, SAVE_EXPRESS_ANUAL);
+  expect(express.temporadas).toHaveLength(1);
+  expect(express.ano).toBe(antiga.ano + 1);
   await page.getByRole('button', {name: 'Voltar ao menu'}).click();
 
   await page.getByRole('button', {name: /Modo Treinador/}).click();
@@ -77,11 +79,34 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   expect(treinador.c.tecnico).toMatchObject({idadeInicio: 32, estilo: 'ofensivo', clubeInicialEscolhido: true});
   expect(treinador.c.temporadas).toHaveLength(0);
   expect((await lerSave(page, SAVE_HISTORIA)).c.nome).toBe('Atleta da História');
-  expect((await lerSave(page, SAVE_EXPRESS)).c.nome).toBe('Atleta Express');
+  expect((await lerSave(page, SAVE_EXPRESS_ANUAL)).perfil.nome).toBe('Atleta Express');
   await page.getByRole('button', {name: 'Começar temporada'}).click();
   await expect.poll(async () => {
     const t = (await lerSave(page, SAVE_TREINADOR)).c.tecnico;
     return Boolean(t.copasEmJogo || t.temporadaPausada);
   }, {timeout: 30000}).toBe(true);
   expect(erros).toEqual([]);
+});
+
+for(const width of [320,1366]) test('Express anual preserva carreira clássica e retoma resumo em '+width+'px',async ({page})=>{
+ await page.setViewportSize({width,height:850});
+ await page.goto(url);
+ const legado=criarJogador({nome:'Atleta clássico',nac:'BRA',posicao:'ATA',origem:'base',ritmo:'intenso'});
+ await instalarSave(page,{v:1,etapa:'decisao',c:legado},SAVE_EXPRESS);
+ await page.reload();
+ await expect(page.getByRole('button',{name:/Express clássico.*Atleta clássico/})).toBeVisible();
+ await page.getByRole('button',{name:/Modo Express/}).click();
+ await page.getByLabel('Nome do atleta').fill('Novo atleta');
+ await page.getByRole('button',{name:'Ver ofertas da base'}).click();
+ await expect(page.locator('.ex-oferta')).toHaveCount(3);
+ await page.locator('.ex-oferta').first().click();
+ await page.getByRole('button',{name:/Temporada equilibrada/}).click();
+ await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
+ const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
+ await page.reload();
+ await page.getByRole('button',{name:/Modo Express.*Novo atleta/}).click();
+ await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
+ expect(await lerSave(page,SAVE_EXPRESS_ANUAL)).toEqual(antes);
+ expect((await lerSave(page,SAVE_EXPRESS)).c.nome).toBe('Atleta clássico');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });

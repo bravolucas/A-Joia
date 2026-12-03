@@ -65,3 +65,33 @@
 .expresso-trajetoria li { display: grid; gap: 2px; padding-block: 7px; border-top: 1px solid #a4cefd27; }
 .expresso-trajetoria li span { color: #b7cde4; font-size: .82rem; }
 .expresso :is(button, input, select):focus-visible, .treinador-criacao :is(button, input, select):focus-visible { outline: 2px solid #a9d8ff; outline-offset: 2px; }
+
+/* Identidade visual do Express: exclusivamente no modo jogador. */
+.expresso .ex-clube { display:flex; align-items:center; gap:12px; min-width:0; }
+.expresso .ex-emblema { display:inline-grid; place-items:center; flex:none; width:var(--ex-size,48px); height:var(--ex-size,48px); object-fit:contain; }
+.expresso .ex-emblema-fallback { background:#233e60; border:1px solid #8bbcf455; border-radius:10px; font:700 12px Inter,sans-serif; color:#dbeaff; }
+.expresso .ex-marca-liga { background:#f0f4fa; padding:5px; border-radius:8px; }
+.expresso .ex-clube-texto { min-width:0; flex:1; }
+.expresso .ex-clube-texto strong { display:block; line-height:1.25; }
+.expresso .ex-clube-texto small { display:block; color:#b6cce4; font-size:.78rem; }
+.expresso .ex-liga-inline { display:flex; align-items:center; gap:7px; margin-top:5px; }
+.expresso .ex-oferta { display:flex; align-items:center; gap:13px; border-left:4px solid var(--ex-cor,#8dc7ff); background:linear-gradient(120deg,#1b3553,#101f34); }
+.expresso .ex-oferta:hover:not(:disabled) { background:linear-gradient(120deg,#284969,#182d46); }
+.expresso .ex-oferta .ex-forca { flex:none; display:grid; text-align:center; font:700 25px Oswald,Inter,sans-serif; color:#d0e7ff; }
+.expresso .ex-oferta .ex-forca small { font:600 .62rem Inter,sans-serif; letter-spacing:.05em; }
+.expresso .ex-identidade { margin:15px 0 20px; padding:15px; border:1px solid #98c5f43d; border-radius:12px; background:linear-gradient(125deg,#1e3858,#0b1728); }
+.expresso .ex-identidade .ex-clube-texto strong { font:650 clamp(19px,3.5vw,27px) Oswald,Inter,sans-serif; }
+.expresso .ex-campanhas { display:grid; gap:8px; margin:16px 0; }
+.expresso .ex-campanha { display:flex; align-items:center; gap:10px; border:1px solid #a4cefd25; border-radius:10px; padding:9px 12px; background:#0b1728; min-width:0; }
+.expresso .ex-campanha strong { display:block; font-size:.87rem; }
+.expresso .ex-campanha small { color:#bbd0e7; font-size:.78rem; }
+.expresso .ex-conquistas { margin:20px 0; }
+.expresso .ex-conquistas h2,.expresso .ex-campanhas h2 { font-size:20px; }
+.expresso .ex-vitrine { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,116px),1fr)); gap:9px; padding:0; list-style:none; margin:10px 0; }
+.expresso .ex-vitrine li { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:140px; gap:6px; border:1px solid #e6c16f55; background:radial-gradient(ellipse at 50% 20%,#4c402b,#101d31 70%); padding:12px 8px; border-radius:12px; color:#ffe4a5; font-size:.79rem; font-weight:650; }
+.expresso .ex-vitrine .ex-taca { display:flex; align-items:center; justify-content:center; }
+.expresso .ex-ano { display:flex; align-items:center; gap:9px; }
+.expresso .ex-mini-tacas { display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-left:41px; }
+.expresso .ex-mini-tacas > span { display:inline-flex; }
+.expresso .ex-trajetoria-clube { margin:12px 0 20px; }
+@media(max-width:420px){.expresso .ex-oferta { gap:8px; padding:10px; }.expresso .ex-oferta>.ex-emblema { width:44px;height:44px; }.expresso .ex-identidade { padding:12px; }.expresso .ex-identidade>.ex-clube>.ex-emblema { width:52px;height:52px; }}

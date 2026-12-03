@@ -130,8 +130,8 @@ export function avancarCarreiraExpress(estado,acao,cat){
  if(perfil.idade>=40||(acao.tipo==='aposentar'&&perfil.idade>=33))return {...estado,etapa:'fim'};
  if(acao.tipo==='aposentar')return estado;
  const clubes=clubesAtuais(estado,cat),atual=clubes.find(c=>c.nome===estado.clube);
- const ofertas=ofertasTransferenciaExpress({perfil,atual,clubes,ligas:cat.ligas,ano:estado.ano,ultima:estado.temporadas.at(-1)});
- return {...estado,etapa:ofertas.length?'mercado':'decisao',ofertas};
+ const ofertas=ofertasTransferenciaExpress({perfil,atual,clubes,ligas:cat.ligas,ano:estado.ano,ultima:estado.temporadas.at(-1),recentes:estado.ultimasOfertas||[]});
+ return {...estado,etapa:'mercado',ofertas,ultimasOfertas:ofertas.map(o=>o.clube)};
  }
  if(etapa==='mercado'&&acao.tipo==='clube'){
  if(acao.clube===estado.clube)return {...estado,etapa:'decisao',ofertas:[]};

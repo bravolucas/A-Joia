@@ -53,3 +53,30 @@ export function fecharHistoricoExpress({estado,card,perfilNovo}){
  const pico=Math.max(estado.perfil.pico||0,perfilNovo.pico||0,perfilNovo.ovr);
  return {...estado,ano:card.ano+1,perfil:{...perfilNovo,pico},temporadas:[...historico,registro],totais,recordes};
 }
+
+/** Adversários leves e fictícios: somente candidatos aos prêmios, não elencos.
+ * Nomes e clubes podem ser fornecidos por um catálogo de candidatos da carreira.
+ * A amostra varia por ano, sem perpetuar atletas reais aposentados.
+ */
+export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=24}){
+ const rng=rngExpress(`${semente}|rivais-premios`);
+ const pool=clubes.filter(c=>c.nome&&Number.isFinite(c.forca)&&c.forca>=74&&ligas[c.liga]&&!ligas[c.liga].naoJogavel).sort((a,b)=>a.nome.localeCompare(b.nome));
+ const usados=new Set(),out=[];
+ const posicoes=['ATA','PD','MEI','MC','ZAG','GOL'];
+ const nomes=['Miguel','Daniel','Gabriel','Rafael','Lucas','Nicolas','Matteo','Adam','Victor','Léo','André','Hugo','Martin','Noah','Oscar','Samuel','Emil','David','Thiago','Alex'];
+ const sobrenomes=['Silva','Costa','Santos','Mendes','Rossi','Martin','Lopes','Moreau','Cruz','Dias','Reis','Meyer','Fernandes','Vidal','Lima','Ramos','Pereira','Alves','Klein','Soler'];
+ for(let i=0;i<Math.min(quantidade,pool.length);i++){
+   const disponiveis=pool.filter(c=>!usados.has(c.nome));
+   const pesos=disponiveis.map(c=>Math.exp((c.forca-82)*.13));
+   let escolha=rng()*pesos.reduce((s,p)=>s+p,0),idx=0;
+   while(idx<pesos.length-1&&escolha>=pesos[idx])escolha-=pesos[idx++];
+   const c=disponiveis[idx];usados.add(c.nome);
+   const posicao=posicoes[i%posicoes.length],g=grupoPosicao(posicao);
+   const ovr=Math.round(limitar(c.forca+(rng()-.5)*12,75,97));
+   const jogos=30+Math.floor(rng()*24),nota=+(6.65+(ovr-75)*.045+rng()*.8).toFixed(2);
+   const gols=Math.round(jogos*(g==='ATA'?.32+rng()*.5:g==='MEI'?.1+rng()*.25:g==='DEF'?rng()*.1:0));
+   const assist=Math.round(jogos*(g==='MEI'?.16+rng()*.3:g==='ATA'?.07+rng()*.2:g==='DEF'?.03+rng()*.14:0));
+   out.push({id:'rival-'+i,nome:nomes[Math.floor(rng()*nomes.length)]+' '+sobrenomes[Math.floor(rng()*sobrenomes.length)],clube:c.nome,posicao,ovr,jogos,nota,gols,assist,defesas:g==='GOL'?Math.round(jogos*(2+rng()*2)):0,cleanSheets:g==='GOL'?Math.round(jogos*(.2+rng()*.35)):0,nivelLiga:ligas[c.liga].mult??.75,titulos:[],ficticio:true});
+ }
+ return out;
+}

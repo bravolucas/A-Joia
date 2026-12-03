@@ -15,6 +15,7 @@ const AJoiaGame = lazy(() => import('./completo/AJoiaGame.jsx'));
 const ModoRapido = lazy(() => import('./jogador/ModoRapido.jsx'));
 const ModoExpress = lazy(() => import('./jogador/ModoExpress.jsx'));
 
+const HallExpress = lazy(() => import('./jogador/express/HallExpress.jsx'));
 const ModoExpressAnual = lazy(() => import('./jogador/ModoExpressAnual.jsx'));
 const CHAVES = {historia: SAVE_HISTORIA, express: SAVE_EXPRESS_ANUAL, expressLegado: SAVE_EXPRESS, treinador: SAVE_TREINADOR};
 
@@ -63,6 +64,7 @@ export default function App() {
     return <Suspense fallback={<div className="menu-carregando" role="status"><Gema size={48} />Carregando…</div>}>
       {modo === 'desafios' && <DesafiosHistoricos onVoltar={sair} />}
       {modo === 'museu' && <Museu onVoltar={sair} />}
+      {modo === 'hallExpress' && <HallExpress onVoltar={sair} />}
       {modo === 'carreira' && <AJoiaGame onSair={sair} />}
       {modo === 'express' && <ModoExpressAnual onSair={sair} nova={nova} />}
       {modo === 'expressLegado' && <ModoExpress onSair={sair} nova={false} />}
@@ -79,6 +81,7 @@ export default function App() {
       <nav aria-label="Acervo do jogo">
         <button onClick={() => abrir('desafios')}>Desafios históricos</button>
         <button onClick={() => abrir('museu')}>Meu museu</button>
+        <button onClick={() => abrir('hallExpress')}>Hall da Fama</button>
         <BotaoSom compacto />
       </nav>
     </header>

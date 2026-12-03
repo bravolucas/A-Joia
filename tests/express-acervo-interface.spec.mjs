@@ -1,0 +1,28 @@
+import {test,expect} from '@playwright/test';
+import {instalarSave,lerSave} from './helpers/save-browser.mjs';
+import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
+import {CHAVE_ACERVO_EXPRESS} from '../src/jogador/express/acervo.js';
+const url='http://127.0.0.1:4173/A-Joia/';
+const antigo={versao:1,etapa:'fim',ano:2028,clube:'Flamengo',perfil:{codigo:'antigo-hall',nome:'Atleta anterior',nac:'BRA',posicao:'ATA',idade:34,ovr:76,pico:85},temporadas:[{ano:2027,idade:33,clube:'Flamengo',ligaId:'brasileirao',ligaNome:'Brasileirão',ovrAntes:85,ovrDepois:76,jogos:30,gols:15,assist:5,titulos:[{nome:'Libertadores',tipo:'continental'}]}],totais:{jogos:30,gols:15,assist:5}};
+for(const width of [390,1366])test('Hall preserva cartas ao iniciar outra carreira em '+width+'px',async({page})=>{
+ await page.setViewportSize({width,height:850});
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ await page.goto(url);
+ await instalarSave(page,antigo,SAVE_EXPRESS_ANUAL);
+ await page.reload();
+ page.once('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'Nova carreira · Modo Express'}).click();
+ await page.getByLabel('Nome do atleta').fill('Atleta novo');
+ await page.getByRole('button',{name:'Ver ofertas da base'}).click();
+ await expect(page.getByRole('heading',{name:'Seu primeiro clube'})).toBeVisible();
+ expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).perfil.nome).toBe('Atleta novo');
+ await page.getByRole('button',{name:'Voltar ao menu'}).click();
+ await page.getByRole('button',{name:'Hall da Fama',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Hall da Fama',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Atleta anterior'})).toBeVisible();
+ const acervo=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),CHAVE_ACERVO_EXPRESS);
+ expect(acervo.carreiras[0].cartas.some(c=>c.edicao==='libertadores')).toBe(true);
+ expect(acervo.carreiras[0].pico).toBe(85);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+ expect(erros).toEqual([]);
+});

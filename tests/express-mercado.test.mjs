@@ -44,3 +44,17 @@ test('mercado anual sem duplicatas, sem atual, sem clubes incompatíveis',()=>{
  }
  assert.deepEqual(ofertasTransferenciaExpress({perfil:{...p,idade:40},atual,clubes:CLUBES,ligas:LIGAS,ano:2050}),[]);
 });
+
+test('janela anual tem ao menos uma proposta em todas as idades e níveis jogáveis do catálogo',()=>{
+ const jogaveis=CLUBES.filter(c=>LIGAS[c.liga]&&!LIGAS[c.liga].naoJogavel);
+ for(let idade=17;idade<40;idade++)for(let ovr=40;ovr<=99;ovr++){
+ const atual=jogaveis[(idade*ovr)%jogaveis.length];
+ const perfil={...p,codigo:'janela-'+idade+'-'+ovr,idade,ovr,potencial:Math.max(ovr,87)};
+ const args={perfil,atual,clubes:CLUBES,ligas:LIGAS,ano:2026+idade-16,ultima:{jogos:20,nota:6.5}};
+ const ofertas=ofertasTransferenciaExpress(args);
+ assert.ok(ofertas.length>=1&&ofertas.length<=3,idade+' anos, OVR '+ovr);
+ assert.equal(new Set(ofertas.map(o=>o.clube)).size,ofertas.length);
+ assert.ok(ofertas.every(o=>o.clube!==atual.nome&&!LIGAS[o.ligaId].naoJogavel&&(idade>=27||o.ligaId!=='arabia')));
+ assert.deepEqual(ofertas,ofertasTransferenciaExpress(args));
+ }
+});

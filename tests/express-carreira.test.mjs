@@ -18,7 +18,13 @@ test('Express independente: carreiras completas e recuperação de estado sem te
  assert.equal(avancarCarreiraExpress(a,acao,cat),a);
  if(i===0)assert.deepEqual(a,avancarCarreiraExpress(JSON.parse(JSON.stringify(s)),acao,cat));
  s=avancarCarreiraExpress(JSON.parse(JSON.stringify(a)),{tipo:'continuar'},cat);
- if(s.etapa==='mercado')s=avancarCarreiraExpress(s,{tipo:'clube',clube:s.ofertas[i%s.ofertas.length].clube},cat);
+ if(j<23){
+ assert.equal(s.etapa,'mercado');assert.ok(s.ofertas.length>=1&&s.ofertas.length<=3);
+ const anterior=s.clube, escolha=i%2===0?anterior:s.ofertas[i%s.ofertas.length].clube;
+ s=avancarCarreiraExpress(s,{tipo:'clube',clube:escolha},cat);
+ assert.equal(s.clube,escolha);assert.equal(s.etapa,'decisao');
+ }
+
  }
  assert.equal(s.etapa,'fim');assert.equal(s.perfil.idade,40);
  assert.equal(s.totais.jogos,s.temporadas.reduce((sum,c)=>sum+c.jogos,0));

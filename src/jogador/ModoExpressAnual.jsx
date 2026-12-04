@@ -80,15 +80,18 @@ function Ofertas({estado,acao,ocupado}){
  const inicial=estado.etapa==='clube',p=estado.perfil,atual=CLUBES.find(c=>c.nome===estado.clube),ligaId=estado.divisoes?.[estado.clube]||atual?.liga;
  return <><h1>{inicial?'Seu primeiro clube':'Janela de transferências'}</h1>
  <p className="ex-intro">{inicial?'Escolha onde começa sua história.':'Seu próximo passo na carreira.'}</p>
+ {estado.retornoEmprestimo&&<p className="ex-nota" role="status">Fim do empréstimo em {estado.retornoEmprestimo.destino}. Você retornou ao {estado.retornoEmprestimo.origem}.</p>}
  {!inicial&&atual&&<section className="ex-clube-atual" aria-label="Clube atual"><span className="ex-rotulo">CLUBE ATUAL</span><IdentidadeClube nome={estado.clube} ligaId={ligaId} detalhe={'Força '+atual.forca+' · Seu OVR '+p.ovr}/><small>{estado.renovacao?.obrigatorio?'Contrato encerrado · sem renovação':estado.renovacao?.renovar?'Proposta de renovação por '+estado.renovacao.contrato.duracao+' temporada(s)':estado.contrato?'Contrato até '+(estado.contrato.fim-1):'Vínculo ativo'}</small><button className="expresso-primario" disabled={ocupado||(estado.renovacao?.obrigatorio&&estado.ofertas.length>0)} onClick={()=>acao({tipo:'clube',clube:estado.clube})}>{estado.renovacao?.obrigatorio&&estado.ofertas.length?'Escolha outro clube':estado.renovacao?.renovar?'Renovar com '+estado.clube:'Permanecer no '+estado.clube}</button></section>}
  <div className="ex-ofertas-titulo"><span className="ex-rotulo">{inicial?'OFERTAS DA BASE':'NOVAS PROPOSTAS'}</span><span>{estado.ofertas.length} {estado.ofertas.length===1?'opção':'opções'}</span></div>
- <div className="expresso-escolhas">{estado.ofertas.map(o=><button key={o.clube} className="ex-oferta" style={{'--ex-cor':o.cor||'#8dc7ff'}} disabled={ocupado} onClick={()=>acao({tipo:'clube',clube:o.clube})}><EscudoExpress nome={o.clube} size={52}/><span className="ex-clube-texto"><strong>{o.clube}</strong><span className="ex-liga-inline"><MarcaLiga nome={o.ligaNome} id={o.ligaId} size={23}/><small>{o.ligaNome}</small></span><small>{o.tipo} · {o.status}{o.duracao?' · '+o.duracao+' temporada(s)':''}</small></span><span className="ex-forca">{o.forca}<small>FORÇA</small></span><span className="ex-seta" aria-hidden="true">›</span></button>)}</div></>;
+ <div className="expresso-escolhas">{estado.ofertas.map(o=><button key={o.clube} className="ex-oferta" style={{'--ex-cor':o.cor||'#8dc7ff'}} disabled={ocupado} onClick={()=>acao({tipo:'clube',clube:o.clube})}><EscudoExpress nome={o.clube} size={52}/><span className="ex-clube-texto"><strong>{o.clube}</strong><span className="ex-liga-inline"><MarcaLiga nome={o.ligaNome} id={o.ligaId} size={23}/><small>{o.ligaNome}</small></span><small>{o.tipo} · {o.status}{o.duracao?' · '+o.duracao+' temporada(s)':''}</small></span><span className="ex-forca">{o.forca}<small>FORÇA</small></span><span className="ex-seta" aria-hidden="true">›</span></button>)}</div>
+ {!inicial&&estado.emprestimoOferta&&<section className="ex-clube-atual" aria-label="Proposta de empréstimo"><span className="ex-rotulo">EMPRÉSTIMO · 1 TEMPORADA</span><IdentidadeClube nome={estado.emprestimoOferta.clube} ligaId={estado.emprestimoOferta.ligaId} detalhe={'Força '+estado.emprestimoOferta.forca+' · '+estado.emprestimoOferta.status}/><small>Mais oportunidades de jogar. Seu contrato com {estado.clube} permanece ativo.</small><button className="expresso-primario" disabled={ocupado} onClick={()=>acao({tipo:'emprestimo',clube:estado.emprestimoOferta.clube})}>Aceitar empréstimo</button></section>}</>;
 }
 function DecisaoTemporada({estado,ligaId,acao,ocupado}){
  const p=estado.perfil,clube=CLUBES.find(c=>c.nome===estado.clube);
  if(!clube)return <p role="alert">Clube indisponível.</p>;
  const evento=eventoCarreiraExpress(estado,clube);
  return <><h1>{evento.titulo}</h1><div className="ex-identidade"><IdentidadeClube nome={estado.clube} ligaId={ligaId} detalhe={p.idade+' anos · OVR '+p.ovr}/></div>
+ {estado.emprestimo&&<p className="ex-nota">Emprestado por {estado.emprestimo.origem} · retorno ao fim da temporada</p>}
  <p className="ex-intro">{evento.texto}</p>
  <div className="expresso-escolhas ex-focos">{evento.opcoes.map((o,i)=><button key={o.id} className="ex-foco" disabled={ocupado} onClick={()=>acao({tipo:'decidir',id:o.id})}><span className="ex-foco-icone" aria-hidden="true">{['↗','◎','◇'][i]}</span><span className="ex-foco-texto"><strong>{o.nome}</strong><small>{o.desc}</small></span><span className="ex-seta" aria-hidden="true">›</span></button>)}</div></>;
 }
@@ -115,6 +118,7 @@ function Resumo({card,estado,acao,ocupado}){
  const p=estado.perfil;
  return <><h1>Resumo da temporada</h1><Encerramento card={card} acao={acao} ocupado={ocupado} idade={p.idade}/>
  <Numeros dados={card} goleiro={p.posicao==='GOL'}/>
+ {card.emprestimo&&<p className="ex-nota">Temporada por empréstimo · clube de origem: {card.emprestimo.origem}</p>}
  {card.eventoCarreira&&<p className="ex-nota">Escolha: {card.eventoCarreira.nome}</p>}
  <p className="ex-nota">Nota {card.nota.toFixed(2)} · {card.papel}{card.lesao?' · Lesão na temporada':''}{card.acesso?' · '+card.acesso:''}</p>
  <details className="ex-campanhas"><summary>Campanhas da temporada</summary>{card.campanhas.map((c,i)=><div className="ex-campanha" key={c.nome+':'+i}>{c.nome===card.ligaNome?<MarcaLiga nome={c.nome} id={card.ligaId} size={40}/>:<TacaCompeticao nome={c.nome} tipo={c.tipo} size={33}/>}<div><strong>{c.nome}</strong><small>{c.resultado}{c.campeao&&c.campeao!==card.clube?' · Campeão: '+c.campeao:''}</small></div></div>)}</details>

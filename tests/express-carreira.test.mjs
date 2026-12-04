@@ -49,3 +49,15 @@ test('classificação continental exclui rebaixados pela liga e preserva vaga le
  assert.ok(comCopa['Europa League'].includes(nome));assert.ok(comCopa.Libertadores.includes(brasileiro));
  assert.equal(new Set(Object.values(comCopa).flat()).size,140);
 });
+
+test('campeões continentais têm prioridade para a temporada seguinte sem duplicar vagas',()=>{
+ const ranking=Object.fromEntries(Object.keys(LIGAS).map(l=>[l,CLUBES.filter(c=>c.liga===l).sort((a,b)=>b.forca-a.forca).map(c=>c.nome)]));
+ const champions=ranking.inglaterra.at(-1),europa=ranking.espanha.at(-1),conference=ranking.italia.at(-1),libertadores=ranking.brasileirao.at(-1);
+ const campeoes=[{tipo:'continental',nome:'Champions League',clube:champions},{tipo:'continental',nome:'Europa League',clube:europa},{tipo:'continental',nome:'Conference League',clube:conference},{tipo:'continental',nome:'Libertadores',clube:libertadores}];
+ const divisoes={[champions]:'inglaterra2',[europa]:'espanha2',[conference]:'italia2',[libertadores]:'serieB'};
+ const vagas=vagasExpress(ranking,CLUBES,campeoes,divisoes);
+ assert.ok(vagas['Champions League'].includes(champions));assert.ok(vagas['Champions League'].includes(europa));
+ assert.ok(vagas['Europa League'].includes(conference));assert.ok(vagas.Libertadores.includes(libertadores));
+ assert.deepEqual(Object.values(vagas).map(v=>v.length),[36,36,36,32]);
+ assert.equal(new Set(Object.values(vagas).flat()).size,140);
+});

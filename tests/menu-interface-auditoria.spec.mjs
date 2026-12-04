@@ -52,7 +52,7 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await expect(page.getByRole('heading', {name: 'Seu primeiro clube'})).toBeVisible();
   await expect(page.locator('.ex-oferta')).toHaveCount(3);
   await page.locator('.ex-oferta').first().click();
-  await expect(page.getByRole('heading', {name: 'Como você vai jogar?'})).toBeVisible();
+  await expect(page.locator('.ex-focos')).toBeVisible();
   await page.reload();
   await page.getByRole('button', {name: /Modo Express.*Atleta Express/}).click();
   await page.locator('.ex-focos .ex-foco').first().click();
@@ -142,7 +142,7 @@ for(const width of [390,1366]) test('Express abre mercado em quatro temporadas c
   const destino=i%2===0?antes.ofertas[0].clube:antes.clube;
   if(i%2===0)await page.locator('.ex-oferta').first().click();
   else await page.getByRole('button',{name:/Permanecer no/}).click();
-  await expect(page.getByRole('heading',{name:'Como você vai jogar?'})).toBeVisible();
+  await expect(page.locator('.ex-focos')).toBeVisible();
   const depois=await lerSave(page,SAVE_EXPRESS_ANUAL);
   expect(depois.clube).toBe(destino);
   expect(depois.transferencias.length).toBe(1+Math.ceil((i+1)/2));

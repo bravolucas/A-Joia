@@ -1,3 +1,4 @@
+import {idIdentidadeValido} from './identidadesCinematicas.js';
 // Personalização cromática do modelo principal. Não representa troca de feições.
 export const TONS_PELE=Object.freeze([
  {id:'original',nome:'Original',cor:'#c49574',fator:1},
@@ -14,7 +15,7 @@ export const CORES_CABELO=Object.freeze([
 export function normalizarAparencia(valor){
  const tom=TONS_PELE.some(t=>t.id===valor?.tom)?valor.tom:'original';
  const cabelo=CORES_CABELO.some(t=>t.id===valor?.cabelo)?valor.cabelo:'original';
- return {versao:1,modelo:'a',tom,...(cabelo==='original'?{}:{cabelo})};
+ return {versao:1,modelo:idIdentidadeValido(valor?.modelo)?valor.modelo:'a',tom,...(cabelo==='original'?{}:{cabelo})};
 }
 // Exclui azuis, neutros, pele muito escura em sombra profunda e reflexos brancos.
 // A separação é aproximada, não é uma segmentação anatômica.

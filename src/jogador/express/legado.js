@@ -86,7 +86,7 @@ export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=32,ca
    // Quando a temporada fornece dados de campo, usar o mesmo motor individual
    // do usuário. Não comparar notas artificiais de escalas diferentes.
    const simulado=competicoes?.length&&posicoesCatalogo.some(p=>p.id===posicao)?simularAtletaExpress({perfil:perfilRival,clube:c,competicoes,posicoes:posicoesCatalogo,semente:semente+'|rival|'+i}).card:null;
-   out.push({id:'rival-'+i,nome:nomes[Math.floor(rng()*nomes.length)]+' '+sobrenomes[Math.floor(rng()*sobrenomes.length)],clube:c.nome,posicao,ovr,jogos,nota,gols,assist,defesas:g==='GOL'?Math.round(jogos*(2+rng()*2)):0,cleanSheets:g==='GOL'?Math.round(jogos*(.2+rng()*.35)):0,...(simulado?{jogos:simulado.jogos,nota:simulado.nota,gols:simulado.gols,assist:simulado.assist,defesas:simulado.defesas,cleanSheets:simulado.cleanSheets}:{}),nivelLiga:ligas[c.liga].mult??.75,titulos:titulosPorClube.get(c.nome)||[],ficticio:true});
+   out.push({id:'rival-'+i,nome:nomes[Math.floor(rng()*nomes.length)]+' '+sobrenomes[Math.floor(rng()*sobrenomes.length)],clube:c.nome,posicao,ovr,jogos,nota,gols,assist,defesas:g==='GOL'?Math.round(jogos*(2+rng()*2)):0,cleanSheets:g==='GOL'?Math.round(jogos*(.2+rng()*.35)):0,...(simulado?{jogos:simulado.jogos,nota:simulado.nota,gols:simulado.gols,assist:simulado.assist,defesas:simulado.defesas,cleanSheets:simulado.cleanSheets}:{}),nivelLiga:ligas[c.liga].mult??.75,titulos:(titulosPorClube.get(c.nome)||[]).filter(t=>!simulado||simulado.porCompeticao.some(p=>p.nome===t.nome&&p.jogos>0)),ficticio:true});
  }
  return out;
 }

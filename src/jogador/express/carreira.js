@@ -2,7 +2,7 @@
 // O catálogo é injetado para permitir testes e não carregar elencos completos.
 import {rngExpress,simularLigaExpress} from './motorAnual.js';
 import {criarPerfilExpress,simularAtletaExpress,papelExpress} from './atleta.js';
-import {clubesIniciaisExpress,ofertasTransferenciaExpress} from './mercado.js';
+import {clubesIniciaisExpress,ofertasTransferenciaExpress,ofertaEmprestimoExpress} from './mercado.js';
 import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress} from './competicoes.js';
 import {fecharHistoricoExpress,rankingPremioExpress,gerarRivaisPremiosExpress} from './legado.js';
 
@@ -131,7 +131,7 @@ function simularAno(estado,cat,treino,decisao=null){
  const atleta=simularAtletaExpress({perfil,clube,competicoes:stats,posicoes:cat.posicoes,semente:seed,treino,efeitos:decisao?.efeitos});
  // Título de seleção exige pelo menos um jogo do atleta; convocação sozinha não basta.
  if(selecaoRes?.titulo&&atleta.card.porCompeticao.find(x=>x.nome===selecaoRes.nome)?.jogos>0)titulos.push({nome:selecaoRes.nome,tipo:'selecao',clube:selecao.nome});
- const card={...atleta.card,ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos,campanhas,acesso,selecao:selecaoRes,treino,...(decisao?{eventoCarreira:{id:decisao.evento,escolha:decisao.id,nome:decisao.nome}}:{}),campeoes:campeoes.map(t=>({...t}))};
+ const card={...atleta.card,ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos,campanhas,acesso,selecao:selecaoRes,treino,...(estado.emprestimo?{emprestimo:{origem:estado.emprestimo.origem,destino:estado.clube}}:{}),...(decisao?{eventoCarreira:{id:decisao.evento,escolha:decisao.id,nome:decisao.nome}}:{}),campeoes:campeoes.map(t=>({...t}))};
  const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed,campeoes,posicoesCatalogo:cat.posicoes,estatisticas});
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed});
  card.premios=premio.premios;card.bolaOuro=premio;
@@ -158,10 +158,22 @@ export function avancarCarreiraExpress(estado,acao,cat){
  if(etapa==='resumo'&&(acao.tipo==='continuar'||acao.tipo==='aposentar')){
  if(perfil.idade>=40||(acao.tipo==='aposentar'&&perfil.idade>=33))return {...estado,etapa:'fim'};
  if(acao.tipo==='aposentar')return estado;
+ // Retorno automático ao titular do vínculo antes de abrir a janela do próximo ano.
+ if(estado.emprestimo&&estado.ano>=estado.emprestimo.fim){
+  const e=estado.emprestimo;
+  estado={...estado,clube:e.origem,contrato:e.contratoOrigem,emprestimo:null,retornoEmprestimo:{origem:e.origem,destino:e.destino,ano:estado.ano},transferencias:[...estado.transferencias,{ano:estado.ano,clube:e.origem,origem:e.destino,tipo:'retorno'}]};
+ }
  const clubes=clubesAtuais(estado,cat),atual=clubes.find(c=>c.nome===estado.clube);
  const ofertas=ofertasTransferenciaExpress({perfil,atual,clubes,ligas:cat.ligas,ano:estado.ano,ultima:estado.temporadas.at(-1),recentes:estado.ultimasOfertas||[]});
  const contrato=situacaoContratoExpress(estado,atual),renovacao=propostaRenovacaoExpress({estado:{...estado,contrato},clube:atual});
- return {...estado,contrato,renovacao,etapa:'mercado',ofertas,ultimasOfertas:ofertas.map(o=>o.clube)};
+ const emprestimoOferta=ofertaEmprestimoExpress({perfil,atual,clubes,ligas:cat.ligas,ano:estado.ano,ultima:estado.temporadas.at(-1),contrato});
+ return {...estado,contrato,renovacao,emprestimoOferta,etapa:'mercado',ofertas,ultimasOfertas:ofertas.map(o=>o.clube)};
+ }
+ if(etapa==='mercado'&&acao.tipo==='emprestimo'){
+  const o=estado.emprestimoOferta;
+  if(!o||o.clube!==acao.clube||estado.emprestimo||estado.contrato?.clube!==estado.clube||estado.contrato.fim<estado.ano+2)return estado;
+  const emprestimo={origem:estado.clube,destino:o.clube,inicio:estado.ano,fim:estado.ano+1,contratoOrigem:{...estado.contrato}};
+  return {...estado,clube:o.clube,contrato:contratoExpress({perfil,clube:{nome:o.clube},ano:estado.ano,origem:'emprestimo',oferta:o}),emprestimo,emprestimoOferta:null,retornoEmprestimo:null,renovacao:null,etapa:'decisao',ofertas:[],transferencias:[...estado.transferencias,{ano:estado.ano,clube:o.clube,origem:estado.clube,tipo:'emprestimo'}]};
  }
  if(etapa==='mercado'&&acao.tipo==='clube'){
  if(acao.clube===estado.clube){
@@ -169,10 +181,10 @@ export function avancarCarreiraExpress(estado,acao,cat){
   const renovacao=estado.renovacao||propostaRenovacaoExpress({estado,clube:atual});
   if(renovacao.obrigatorio&&estado.ofertas.length)return estado;
   const contrato=renovacao.contrato||situacaoContratoExpress(estado,atual);
-  return {...estado,contrato:contrato.fim<=estado.ano?contratoExpress({perfil,clube:atual,ano:estado.ano,origem:'emergencial',oferta:{duracao:1}}):contrato,renovacao:null,etapa:'decisao',ofertas:[]};
+  return {...estado,contrato:contrato.fim<=estado.ano?contratoExpress({perfil,clube:atual,ano:estado.ano,origem:'emergencial',oferta:{duracao:1}}):contrato,renovacao:null,emprestimoOferta:null,retornoEmprestimo:null,etapa:'decisao',ofertas:[]};
  }
  const o=estado.ofertas.find(x=>x.clube===acao.clube);if(!o)return estado;
- return {...estado,clube:o.clube,contrato:contratoExpress({perfil,clube:{nome:o.clube},ano:estado.ano,oferta:o}),renovacao:null,perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},etapa:'decisao',ofertas:[],transferencias:[...estado.transferencias,{ano:estado.ano,clube:o.clube,origem:estado.clube}]};
+ return {...estado,clube:o.clube,contrato:contratoExpress({perfil,clube:{nome:o.clube},ano:estado.ano,oferta:o}),renovacao:null,emprestimoOferta:null,retornoEmprestimo:null,perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},etapa:'decisao',ofertas:[],transferencias:[...estado.transferencias,{ano:estado.ano,clube:o.clube,origem:estado.clube}]};
  }
  return estado;
 }

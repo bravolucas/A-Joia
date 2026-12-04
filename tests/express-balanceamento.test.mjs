@@ -32,6 +32,7 @@ test('Express: 60 carreiras completas com três estratégias de mercado e rarida
     const melhor=s.ofertas.find(o=>Math.abs(o.forca-s.perfil.ovr+1)<Math.abs(atual.forca-s.perfil.ovr+1));
     if(melhor)destino=melhor.clube;
    }
+   if(destino===s.clube&&s.renovacao?.obrigatorio)destino=s.ofertas[0].clube;
    s=avancarCarreiraExpress(s,{tipo:'clube',clube:destino},cat);
    assert.equal(s.clube,destino);
   }

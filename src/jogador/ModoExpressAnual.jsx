@@ -81,10 +81,16 @@ function Criacao({criar,ocupado}){
  <SeletorAparencia valor={aparencia} onChange={setAparencia}/>
  <button className="expresso-primario" disabled={ocupado||nome.trim().length<2}>Ver ofertas da base <span aria-hidden="true">→</span></button></form></div></div>;
 }
+function RevelacaoBase({ofertas}){
+ const [aberto,setAberto]=useState(false);
+ useEffect(()=>{const timer=setTimeout(()=>setAberto(true),1450);return()=>clearTimeout(timer)},[]);
+ return <div className={'ex-revelacao'+(aberto?' ex-revelada':'')} aria-label="Revelação das três propostas"><div className="ex-mesa-ofertas">{ofertas.map((o,i)=><div key={o.clube} className="ex-maleta" style={{'--ex-atraso':i*100+'ms'}}><div className="ex-maleta-tampa"/><div className="ex-maleta-base"><EscudoExpress nome={o.clube} size={50}/><span>{o.clube}</span></div></div>)}</div><button type="button" className="ex-pular-revelacao" onClick={()=>setAberto(true)} disabled={aberto}>{aberto?'Três propostas na mesa':'Revelar agora'}</button></div>;
+}
 function Ofertas({estado,acao,ocupado}){
  const inicial=estado.etapa==='clube',p=estado.perfil,atual=CLUBES.find(c=>c.nome===estado.clube),ligaId=estado.divisoes?.[estado.clube]||atual?.liga;
  return <><h1>{inicial?'Seu primeiro clube':'Janela de transferências'}</h1>
  <p className="ex-intro">{inicial?'Escolha onde começa sua história.':'Seu próximo passo na carreira.'}</p>
+ {inicial&&<RevelacaoBase ofertas={estado.ofertas}/>}
  {estado.retornoEmprestimo&&<p className="ex-nota" role="status">Fim do empréstimo em {estado.retornoEmprestimo.destino}. Você retornou ao {estado.retornoEmprestimo.origem}.</p>}
  {!inicial&&atual&&<section className="ex-clube-atual" aria-label="Clube atual"><span className="ex-rotulo">CLUBE ATUAL</span><IdentidadeClube nome={estado.clube} ligaId={ligaId} detalhe={'Força '+forcaClubeExpress(estado,atual).toFixed(1)+' · Seu OVR '+p.ovr}/><small>{estado.renovacao?.obrigatorio?'Contrato encerrado · sem renovação':estado.renovacao?.renovar?'Proposta de renovação por '+estado.renovacao.contrato.duracao+' temporada(s)':estado.contrato?'Contrato até '+(estado.contrato.fim-1):'Vínculo ativo'}</small><button className="expresso-primario" disabled={ocupado||(estado.renovacao?.obrigatorio&&estado.ofertas.length>0)} onClick={()=>acao({tipo:'clube',clube:estado.clube})}>{estado.renovacao?.obrigatorio&&estado.ofertas.length?'Escolha outro clube':estado.renovacao?.renovar?'Renovar com '+estado.clube:'Permanecer no '+estado.clube}</button></section>}
  <div className="ex-ofertas-titulo"><span className="ex-rotulo">{inicial?'OFERTAS DA BASE':'NOVAS PROPOSTAS'}</span><span>{estado.ofertas.length} {estado.ofertas.length===1?'opção':'opções'}</span></div>

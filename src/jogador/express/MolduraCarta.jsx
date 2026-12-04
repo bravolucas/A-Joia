@@ -16,6 +16,14 @@ export const MOLDURAS_CARTA={
  champions:{motivo:'estadio',cores:['#07142e','#1d397e','#6499e4','#dbeaff']},
  copaMundo:{motivo:'orbita',cores:['#102f39','#406d76','#c5a452','#f9e3a3']},
  marco:{motivo:'recorde',cores:['#102637','#20546e','#7eb8d0','#e0f5f9']},
+ liga:{motivo:'estadio',cores:['#101e38','#32608e','#a1c9ee','#ebf7ff']},
+ copa:{motivo:'arcos',cores:['#24160c','#835330','#c59967','#ffe9bf']},
+ europa:{motivo:'chama',cores:['#240d09','#8c3418','#e19b45','#ffde9b']},
+ conference:{motivo:'ondas',cores:['#112b39','#326b7b','#7ec1d4','#e0f4fb']},
+ triplice:{motivo:'triade',cores:['#160d2a','#57377c','#bd9650','#f8dda2']},
+ lealdade:{motivo:'estandarte',cores:['#07192e','#2b5689','#8eabc9','#e6f0ff']},
+ goleador:{motivo:'chama',cores:['#280d1c','#8b354a','#e09a77','#ffdfc1']},
+ muralha:{motivo:'fortaleza',cores:['#102338','#3c6480','#aac7df','#edf7ff']},
  hall:{motivo:'acervo',cores:['#0c1a30','#28456a','#c7a360','#fff0ba']}
 };
 const FORMA='M23 24 93 12 120 3 147 12 217 24 237 45 237 232 216 260 120 294 24 260 3 232 3 45Z';
@@ -40,6 +48,10 @@ export function MolduraCarta({estilo='bronze',mini=false}){
  {m==='marmore'&&<g fill="none" stroke={metal} opacity=".6"><path d="M-8 94 63 62 90 73 131 43 157 50 233 4M25 263 59 201 111 188 124 151 173 138 230 78" strokeWidth="1.7"/><path d="M35 207 20 173 45 147M132 43 120 19M173 138 192 153 230 149" strokeWidth=".8"/></g>}
  {['solar','estadio','orbita','arcos','acervo'].includes(m)&&<g fill="none" stroke={metal}>{[0,1,2].map(i=><ellipse key={i} cx="120" cy={m==='solar'?184:106} rx={65+i*24} ry={m==='arcos'?120+i*12:47+i*19} transform={m==='orbita'?'rotate(-25 120 130)':undefined} strokeOpacity={.42-i*.09} strokeWidth={i===0?1.7:.8}/>)}{m==='solar'&&Array.from({length:11},(_,i)=><path key={i} d={'M120 193 '+(i*25-5)+' 0'} strokeOpacity=".16"/>)}{m==='acervo'&&<path d="M20 204V47L120 13 220 47V204M32 204V55L120 25 208 55V204" strokeOpacity=".75"/>}</g>}
  {m==='recorde'&&<g fill={metal} opacity=".25">{[0,1,2,3,4].map(i=><rect key={i} x={19+i*14} y={199-i*13} width="8" height={18+i*13}/>)}</g>}
+ {m==='chama'&&<g fill="none" stroke={metal}>{[0,1,2,3].map(i=><path key={i} d={'M'+(12+i*24)+' 250 Q'+(160+i*20)+' 150 '+(100+i*28)+' 4'} strokeWidth={i===0?12:3} opacity={.16+i*.08}/>)}</g>}
+ {m==='triade'&&<g fill="none" stroke={metal} strokeWidth="1.6" opacity=".65">{[0,1,2].map(i=><path key={i} d={'M120 '+(28+i*20)+' '+(220-i*18)+' 185 '+(20+i*18)+' 185Z'}/>)}</g>}
+ {m==='estandarte'&&<g fill={metal} opacity=".16">{[0,1,2].map(i=><path key={i} d={'M'+(30+i*70)+' 8 h30 v180 l-15 18 -15 -18Z'}/>)}</g>}
+ {m==='fortaleza'&&<g stroke={metal} fill="none" opacity=".45">{[0,1,2,3].map(i=><path key={i} d={'M'+(12+i*12)+' 220 V'+(42+i*10)+' H'+(228-i*12)+' V220'} strokeWidth={i===0?2:1}/>)}</g>}
  <path d={forma} stroke={url('metal')} strokeWidth={m==='pedra'?7:5} fill="none"/>
  {m!=='pedra'&&<path d={INNER} stroke={metal} strokeOpacity=".67" strokeWidth="1" fill="none"/>}
  <path d="M3 229 24 260 120 294 216 260 237 229" fill="none" stroke={url('metal')} strokeWidth="2"/>

@@ -12,10 +12,10 @@ function cores(tema){return {'--cx-base':tema.base,'--cx-claro':tema.claro,'--cx
 export function CartaExpress({carta,pose}){
  const tema=temaDe(carta),clube=CLUBES.find(c=>c.nome===carta.clube);
  const escudo=clube&&escudoDe(clube.nome),bandeira=bandeiraDe(carta.nac),trofeu=carta.trofeu||tema.trofeu;
- return <article className={'cx-carta cx-'+(carta.edicao||tema.id)} style={cores(tema)} data-fundo={carta.visual?.fundo||'original'} aria-label={carta.nome+', OVR '+carta.ovr+', '+tema.nome}>
+ return <article className={'cx-carta cx-'+(carta.edicao||tema.id)} style={cores(tema)} data-fundo={carta.visual?.fundo||'original'} aria-label={carta.nome+', OVR '+(carta.ovr??'a revelar')+', '+tema.nome}>
   <MolduraCarta estilo={carta.edicao||tema.id} fundo={carta.visual?.fundo}/>
-  <div className="cx-identidade"><strong>{carta.ovr}</strong><span>{carta.posicao}</span>{bandeira&&<img src={bandeira} alt={carta.nac}/>} {escudo&&<img src={escudo} alt={clube.nome}/>}</div>
-  <PersonagemCinematico pose={pose||carta.visual?.pose||tema.pose} semente={carta.codigo} clube={carta.edicao==='bola'||carta.edicao==='hall'?null:clube} idade={carta.idade} aparencia={carta.aparencia} className="cx-retrato" enquadramento="busto" permitirLegado={false} style={{filter:'none'}}/>
+  <div className="cx-identidade"><strong>{carta.ovr??'?'}</strong><span>{carta.posicao}</span>{carta.numero&&<small className="cx-numero">#{carta.numero}</small>}{bandeira&&<img src={bandeira} alt={carta.nac}/>} {escudo&&<img src={escudo} alt={clube.nome}/>}</div>
+  <PersonagemCinematico pose={pose||carta.visual?.pose||tema.pose} semente={carta.codigo} clube={carta.edicao==='bola'||carta.edicao==='hall'?null:clube} idade={carta.idade} numero={carta.numero} aparencia={carta.aparencia} className="cx-retrato" enquadramento="busto" permitirLegado={false} style={{filter:'none'}}/>
   {trofeu&&<div className="cx-trofeu"><TacaCompeticao nome={trofeu} tipo={carta.tipoTrofeu||tema.tipo} size={65}/></div>}
   <div className="cx-rodape"><strong>{carta.nome}</strong><span>{tema.nome}</span>{carta.detalhe&&<small>{carta.detalhe}</small>}<small>{carta.ano} · {carta.idade} anos</small></div>
  </article>;
@@ -23,7 +23,7 @@ export function CartaExpress({carta,pose}){
 export default function ColecaoExpress({estado,onPersonalizar,ocupado=false}){
  const [id,setId]=useState(()=>estado.etapa==='fim'?'hall':'atual');
  const p=estado.perfil,cartas=cartasDaCarreira(estado),ultima=estado.temporadas.at(-1);
- const atual={id:'atual',nome:p.nome,ovr:p.ovr,posicao:p.posicao,nac:p.nac,clube:estado.clube,idade:p.idade,ano:estado.etapa==='resumo'?ultima?.ano:estado.ano,codigo:p.codigo,aparencia:p.aparencia,visual:visualCarta(estado,'atual')};
+ const atual={id:'atual',nome:p.nome,ovr:p.ovr,posicao:p.posicao,nac:p.nac,numero:p.numero??9,clube:estado.clube,idade:p.idade,ano:estado.etapa==='resumo'?ultima?.ano:estado.ano,codigo:p.codigo,aparencia:p.aparencia,visual:visualCarta(estado,'atual')};
  const escolhida=cartas.find(c=>c.id===id)||atual;
  const visual=escolhida.visual||visualCarta(estado,escolhida.id);
  return <section className="cx-colecao" aria-label="Coleção de cartas">

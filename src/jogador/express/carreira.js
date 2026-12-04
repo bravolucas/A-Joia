@@ -1,9 +1,9 @@
 // Orquestrador anual independente do modo História.
 // O catálogo é injetado para permitir testes e não carregar elencos completos.
-import {rngExpress,simularLigaExpress,simularMataMataExpress} from './motorAnual.js';
+import {rngExpress,simularLigaExpress} from './motorAnual.js';
 import {criarPerfilExpress,simularAtletaExpress,papelExpress} from './atleta.js';
 import {clubesIniciaisExpress,ofertasTransferenciaExpress} from './mercado.js';
-import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress} from './competicoes.js';
+import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress} from './competicoes.js';
 import {fecharHistoricoExpress,rankingPremioExpress,gerarRivaisPremiosExpress} from './legado.js';
 
 export const TREINOS_EXPRESS=[
@@ -15,9 +15,8 @@ export const TREINOS_EXPRESS=[
 const PARES=[['brasileirao','serieB',4],['inglaterra','inglaterra2',3],['espanha','espanha2',3],['italia','italia2',3],['alemanha','alemanha2',2],['franca','franca2',2],['portugal','portugal2',2]];
 const UEFA=['inglaterra','espanha','italia','alemanha','franca','portugal','holanda','turquia'];
 const COPAS={brasileirao:'Copa do Brasil',argentina:'Copa Argentina',inglaterra:'FA Cup',espanha:'Copa del Rey',italia:'Coppa Italia',alemanha:'DFB-Pokal',franca:'Coupe de France',portugal:'Taça de Portugal',holanda:'KNVB Cup',turquia:'Copa da Turquia',arabia:'Copa do Rei Saudita'};
-const fase=n=>({32:'16 avos',16:'Oitavas de final',8:'Quartas de final',4:'Semifinal',2:'Final'})[n]||n;
+const fase=n=>({64:'32 avos',32:'16 avos',16:'Oitavas de final',8:'Quartas de final',4:'Semifinal',2:'Final'})[n]||n;
 const limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
-function sortear(lista,rng){const a=[...lista].sort((x,y)=>x.nome.localeCompare(y.nome));for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function clubesAtuais(estado,cat){
  const vistos=new Set();
  return cat.clubes.filter(c=>c.nome&&Number.isFinite(c.forca)&&cat.ligas[c.liga]&&!vistos.has(c.nome)&&vistos.add(c.nome)).map(c=>({...c,liga:estado.divisoes?.[c.nome]||c.liga}));
@@ -44,17 +43,15 @@ export function vagasExpress(ranking,clubes,campeoes=[],divisoes={}){
  // Vagas são uma aproximação experimental do catálogo. Não representam os coeficientes oficiais.
  return out;
 }
-function torneioNacional(clube,clubes,semente){
- const principal=PARES.find(p=>p[1]===clube.liga)?.[0]||clube.liga,nome=COPAS[principal];
- if(!nome)return null;
- const segundo=PARES.find(p=>p[0]===principal)?.[1];
- const pool=clubes.filter(c=>c.liga===principal||c.liga===segundo||(principal==='brasileirao'&&['serieC','serieD'].includes(c.liga)));
- const tamanho=2**Math.floor(Math.log2(Math.min(pool.length,64)));
- if(tamanho<2)return null;
- const selecionados=[clube,...sortear(pool.filter(c=>c.nome!==clube.nome),rngExpress(semente)).slice(0,tamanho-1)];
- const r=simularMataMataExpress({clubes:selecionados,semente,usuario:clube.nome});
- const jogos=r.campanha;
- return {nome,campeao:r.campeao,vice:r.vice,resultado:r.campeao===clube.nome?'Campeão':r.vice===clube.nome?'Vice-campeão':fase(jogos.at(-1)?.fase)||'Eliminado',jogos:jogos.length,golsPro:jogos.reduce((s,j)=>s+j.golsPro,0),cleanSheets:jogos.filter(j=>j.golsContra===0).length,formato:'reduzido'};
+function torneiosNacionais(clubes,usuario,semente){
+ const resultados=[];
+ for(const [principal,nome] of Object.entries(COPAS)){
+  const segundo=PARES.find(p=>p[0]===principal)?.[1];
+  const equipes=clubes.filter(c=>c.liga===principal||c.liga===segundo||(principal==='brasileirao'&&['serieC','serieD'].includes(c.liga)));
+  if(equipes.length<2)continue;
+  resultados.push(copaNacionalExpress({equipes,usuario,semente:semente+'|'+principal,nome}));
+ }
+ return resultados;
 }
 function classificarMundial(selecoes,semente){
  const rng=rngExpress(semente),cotas={UEFA:16,CAF:9,AFC:8,CONMEBOL:6,CONCACAF:6,OFC:1};
@@ -88,8 +85,14 @@ function simularAno(estado,cat,treino){
  stats.push({nome:nomeLiga,jogos:linha.jogos,golsPro:linha.golsPro,cleanSheets:linha.cleanSheets});
  campanhas.push({nome:nomeLiga,tipo:'liga',resultado:linha.posicao+'º lugar',campeao:liga.campeao});
  if(liga.campeao===clube.nome)titulos.push({tipo:'liga',nome:nomeLiga});
- const copa=torneioNacional(clube,clubes,seed+'|nacional');
- if(copa){campeoes.push({tipo:'copa',nome:copa.nome,clube:copa.campeao});campanhas.push({...copa,tipo:'copa'});stats.push(copa);if(copa.campeao===clube.nome)titulos.push({tipo:'copa',nome:copa.nome});}
+ for(const copa of torneiosNacionais(clubes.map(c=>c.nome===clube.nome?efetiva:c),clube.nome,seed+'|nacional')){
+  campeoes.push({tipo:'copa',nome:copa.nome,clube:copa.campeao});
+  for(const [nome,dados] of Object.entries(copa.estatisticas))(estatisticas[nome]??=[]).push(dados);
+  if(!copa.participantes.includes(clube.nome))continue;
+  const resumo={nome:copa.nome,campeao:copa.campeao,vice:copa.vice,resultado:fase(copa.faseUsuario)||'Eliminado',...copa.usuario,formato:copa.formato};
+  campanhas.push({...resumo,tipo:'copa'});stats.push(resumo);
+  if(copa.campeao===clube.nome)titulos.push({tipo:'copa',nome:copa.nome});
+ }
  const mapa=new Map(clubes.map(c=>[c.nome,c]));
  for(const [nome,nomes] of Object.entries(estado.vagas||{})){
  const participante=nomes.includes(clube.nome);

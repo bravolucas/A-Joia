@@ -27,10 +27,21 @@ export const MOLDURAS_CARTA={
  hall:{motivo:'acervo',cores:['#0c1a30','#28456a','#c7a360','#fff0ba']}
 };
 const FORMA='M23 24 93 12 120 3 147 12 217 24 237 45 237 232 216 260 120 294 24 260 3 232 3 45Z';
+// Lapidações de prestígio: silhuetas exclusivas, não apenas mudança de cor.
+const FORMAS_PRESTIGIO={
+ elite:'M24 30 90 15 120 4 150 15 216 30 237 54 237 225 215 257 120 294 25 257 3 225 3 54Z',
+ protagonista:'M27 29 86 18 120 3 154 18 213 29 237 49 228 94 237 215 218 251 120 294 22 251 3 215 12 94 3 49Z',
+ estrela:'M23 34 84 20 120 3 156 20 217 34 237 61 228 128 237 207 207 255 120 294 33 255 3 207 12 128 3 61Z',
+ mundial:'M23 30 91 30 120 3 149 30 217 30 237 53 237 214 212 253 120 294 28 253 3 214 3 53Z',
+ lendario:'M28 30 91 17 120 3 149 17 212 30 237 58 229 115 237 219 211 258 120 294 29 258 3 219 11 115 3 58Z',
+ bola:'M29 36 76 21 102 21 120 3 138 21 164 21 211 36 237 65 237 222 212 258 120 294 28 258 3 222 3 65Z',
+ copaMundo:'M27 33 87 17 120 3 153 17 213 33 237 57 237 209 216 252 120 294 24 252 3 209 3 57Z',
+ hall:'M30 30 76 30 91 14 120 3 149 14 164 30 210 30 237 58 237 222 215 257 120 294 25 257 3 222 3 58Z'
+};
 const INNER='M28 33 97 21 120 12 143 21 212 33 228 49 228 229 210 251 120 284 30 251 12 229 12 49Z';
 export function MolduraCarta({estilo='bronze',mini=false,fundo=''}){
  const uid=useId().replace(/:/g,'_'),id=n=>uid+n,url=n=>'url(#'+id(n)+')';
- const t=MOLDURAS_CARTA[estilo]||MOLDURAS_CARTA.bronze,[escuro,meio,metal,luz]=t.cores,m=t.motivo,forma=t.shape||FORMA;
+ const t=MOLDURAS_CARTA[estilo]||MOLDURAS_CARTA.bronze,[escuro,meio,metal,luz]=t.cores,m=t.motivo,forma=t.shape||FORMAS_PRESTIGIO[estilo]||FORMA;
  const facetas=['0,44 93,12 58,124','93,12 147,12 132,112 58,124','147,12 237,45 179,119 132,112','0,44 58,124 12,229','58,124 132,112 89,222 12,229','132,112 179,119 228,229 89,222','179,119 237,45 237,232'];
  return <svg className="cx-arte" viewBox="0 0 240 296" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -56,6 +67,12 @@ export function MolduraCarta({estilo='bronze',mini=false,fundo=''}){
  {fundo==='luz'&&<g><path d="M12 5 178 218 76 218Z M222 5 74 218 174 218Z" fill={luz} opacity=".15"/><circle cx="120" cy="108" r="92" fill={url('halo')}/></g>}
  {fundo==='metal'&&<g><path d={forma} fill={url('grain')} opacity=".75"/><path d="M-10 240 255 38 M-10 264 255 62" stroke={luz} strokeWidth="12" opacity=".12"/><path d="M-10 255 255 53" stroke={luz} strokeWidth="1" opacity=".55"/></g>}
  {fundo==='noturno'&&<g><path d={forma} fill="#020b19" opacity=".43"/><path d="M20 214 Q120 60 220 214 M20 194 Q120 40 220 194" stroke={metal} strokeWidth="1.1" fill="none" opacity=".7"/>{[0,1,2,3,4,5,6].map(i=><circle key={i} cx={24+i*31} cy={55+(i%3)*17} r="1.5" fill={luz} opacity=".7"/>)}</g>}
+ {FORMAS_PRESTIGIO[estilo]&&<g fill="none" stroke={metal}>
+  <path d="M12 72 32 52 78 43 M162 43 208 52 228 72 M12 199 28 237 70 259 M170 259 212 237 228 199" strokeWidth="2" opacity=".85"/>
+  <path d="M18 75 37 59 76 52 M164 52 203 59 222 75 M18 198 35 231 72 250 M168 250 205 231 222 198" strokeWidth=".7" opacity=".68"/>
+  {[0,1,2].map(i=><g key={i} transform={'translate(0 '+i*8+')'} fill={luz} stroke="none" opacity={.85-i*.15}><path d="M13 93 20 87 27 93 20 99Z M213 93 220 87 227 93 220 99Z"/></g>)}
+ </g>}
+ {['hall','bola','lendario','copaMundo'].includes(estilo)&&<g fill="none" stroke={luz}><path d="M50 41 120 16 190 41 M54 46 120 24 186 46" opacity=".65" strokeWidth="1.2"/>{[0,1,2,3,4].map(i=><path key={i} d={'M'+(34+i*7)+' '+(217+i*8)+' l12 -5 l-5 12 M'+(206-i*7)+' '+(217+i*8)+' l-12 -5 l5 12'} strokeWidth="1.6" opacity=".7"/>)}</g>}
  <path d={forma} stroke={url('metal')} strokeWidth={m==='pedra'?7:5} fill="none"/>
  {m!=='pedra'&&<path d={INNER} stroke={metal} strokeOpacity=".67" strokeWidth="1" fill="none"/>}
  <path d="M3 229 24 260 120 294 216 260 237 229" fill="none" stroke={url('metal')} strokeWidth="2"/>

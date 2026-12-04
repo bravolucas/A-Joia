@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RANGS_CARTA,rangoCarta,cartasDaCarreira,personalizarCarta,visualCarta} from '../src/jogador/express/cartas.js';
+import {RANGS_CARTA,rangoCarta,cartasDaCarreira,visualHistoricoExpress} from '../src/jogador/express/cartas.js';
 test('cada overall tem exatamente uma identidade e o limite superior é 99',()=>{
  for(let ovr=0;ovr<=99;ovr++){assert.equal(RANGS_CARTA.filter(r=>ovr>=r.min&&ovr<=r.max).length,1);assert.ok(rangoCarta(ovr).max>=ovr);}
  assert.equal(rangoCarta(81).id,'elite');assert.equal(rangoCarta(95).id,'lendario');
@@ -39,17 +39,11 @@ test('novas edições exigem conquistas efetivas e mantêm os troféus identific
  assert.deepEqual(cartas,cartasDaCarreira(JSON.parse(JSON.stringify(estado))));
 });
 
-test('personalização de fundo e retrato é persistente, cosmética e independente por carta',()=>{
+test('cartas históricas ignoram personalizações legadas e não mudam ao recarregar',()=>{
  const estado={etapa:'fim',ano:2030,clube:'A',perfil:{nome:'Atleta',codigo:'x',posicao:'ATA',ovr:81,idade:20},temporadas:[{ano:2029,idade:19,clube:'A',ovrAntes:80,ovrDepois:81,titulos:[{tipo:'continental',nome:'Libertadores'}]}]};
- const antes=JSON.stringify(estado),original=cartasDaCarreira(estado);
- let editado=personalizarCarta(estado,'libertadores:2029',{fundo:'noturno',pose:'gala'});
- editado=personalizarCarta(editado,'atual',{fundo:'facetas',pose:'neutro'});
- assert.equal(JSON.stringify(estado),antes);
- assert.deepEqual(visualCarta(editado,'atual'),{fundo:'facetas',pose:'neutro'});
- const salvo=JSON.parse(JSON.stringify(editado)),cartas=cartasDaCarreira(salvo);
- assert.deepEqual(cartas.find(c=>c.edicao==='libertadores').visual,{fundo:'noturno',pose:'gala'});
- assert.deepEqual(cartas.map(({visual,...c})=>c),original.map(({visual,...c})=>c));
- assert.equal(personalizarCarta(editado,'copaMundo:2029',{fundo:'metal'}),editado);
- assert.equal(personalizarCarta(editado,'atual',{fundo:'falso',pose:'invalida'}),editado);
- assert.deepEqual(visualCarta(personalizarCarta(editado,'atual',{fundo:'',pose:''}),'atual'),{fundo:'',pose:''});
+ const original=cartasDaCarreira(estado);
+ const legado={...estado,visuaisCartas:{'libertadores:2029':{fundo:'noturno',pose:'gala'},atual:{fundo:'facetas',pose:'neutro'}}};
+ assert.deepEqual(cartasDaCarreira(JSON.parse(JSON.stringify(legado))),original);
+ assert.deepEqual(original.find(c=>c.edicao==='libertadores').visual,visualHistoricoExpress('libertadores',81));
+ assert.equal(original.find(c=>c.id==='hall').visual.pose,'gala');
 });

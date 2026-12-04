@@ -22,7 +22,37 @@ export const POSES_CINEMATICAS = Object.freeze({
   'premio-2': ['gala-segundo-lugar','gala-aplausos'],
   'premio-3': ['gala-aplausos','gala-gratidao'],
 });
+// A carta pode fixar um retrato individual da mesma identidade visual.
+// Não inclui o modelo B nem poses sem recorte editorial calibrado.
+export const RETRATOS_CARTA=Object.freeze([
+ ['jogador-neutro','Retrato oficial','Retratos'],
+ ['determinacao','Determinação','Retratos'],
+ ['mao-no-peito','Mão no peito','Retratos'],
+ ['aplausos','Aplausos','Retratos'],
+ ['silencio','Silêncio','Retratos'],
+ ['saudacao-agasalho','Saudação','Retratos'],
+ ['treino-concentracao','Concentração no treino','Retratos'],
+ ['apresentacao-camisa','Apresentação no clube','Em campo'],
+ ['conducao-bola','Condução de bola','Em campo'],
+ ['conducao-capitao','Capitão em campo','Em campo'],
+ ['drible-lateral','Drible lateral','Em campo'],
+ ['vitoria','Vitória','Comemorações'],
+ ['vitoria-ajoelhado','Vitória de joelhos','Comemorações'],
+ ['corrida-comemoracao','Corrida de comemoração','Comemorações'],
+ ['gol-deslizando','Comemoração de gol','Comemorações'],
+ ['derrota','Após a derrota','Retratos'],
+ ['gala-neutro','Retrato de terno','Cerimônia'],
+ ['gala-aceno','Aceno de terno','Cerimônia'],
+ ['gala-confianca','Confiança de terno','Cerimônia'],
+ ['gala-aplausos','Aplausos de terno','Cerimônia'],
+ ['gala-gratidao','Gratidão de terno','Cerimônia'],
+ ['gala-segundo-lugar','Vice-premiação','Cerimônia'],
+ ['gala-decepcao','Expressão séria de terno','Cerimônia']
+]);
 export function escolherPose(pose, arquivos, semente='') {
+  // Seleção explícita de retrato: apenas arquivos do modelo original.
+  const escolhido=typeof pose==='string'&&pose.startsWith('arquivo:')?pose.slice(8):null;
+  if(escolhido)return IDS_BIBLIOTECA.includes(escolhido)&&!escolhido.endsWith('-b')&&typeof arquivos[escolhido]==='string'?arquivos[escolhido]:null;
   const disponiveis=(POSES_CINEMATICAS[pose]||[]).filter(id=>typeof arquivos[id]==='string'&&arquivos[id]);
   if (!disponiveis.length) return null;
   const hash=[...String(semente)].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,7);

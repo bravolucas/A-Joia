@@ -42,3 +42,28 @@ test('declínio veterano e treino de preservação',()=>{
  assert.ok(evoluirExpress(base).ovr<88);
  assert.ok(evoluirExpress({...base,treino:'preservar'}).ovr>=evoluirExpress(base).ovr);
 });
+
+test('talento excepcional evolui mais rapidamente sem exceder o potencial',()=>{
+ const perfil={idade:18,ovr:65,potencial:96,posicao:'ATA',moral:65};
+ const base={perfil,jogos:38,nota:7.4,treino:'evolucao',semente:'talento'};
+ const a=evoluirExpress(base),b=evoluirExpress({...base,perfil:{...perfil,potencial:75}});
+ assert.ok(a.ovr>b.ovr);
+ for(const potencial of [75,85,96]){
+  let p={...perfil,potencial,ovr:potencial-1};
+  for(let i=0;i<12;i++){
+   p=evoluirExpress({...base,perfil:p,semente:'teto-'+i});
+   assert.ok(p.ovr<=potencial);
+  }
+ }
+});
+test('goleiros e jogadores de linha são avaliados conforme suas funções',()=>{
+ for(const pos of ['GOL','ZAG','LD','MC','ATA']){
+ const perfil={codigo:'nota-'+pos,idade:25,ovr:92,potencial:95,posicao:pos,moral:65};
+ const args={perfil,clube:{forca:88},competicoes,posicoes:POSICOES,semente:'nota-'+pos};
+ const r=simularAtletaExpress(args);
+ assert.ok(r.card.nota>=5.2&&r.card.nota<=9.6);
+ assert.ok(r.card.gols+r.card.assist<=64);
+ assert.ok(r.card.cleanSheets<=r.card.jogos);
+ if(pos==='GOL'){assert.equal(r.card.gols,0);assert.ok(r.card.defesas>0);}
+ }
+});

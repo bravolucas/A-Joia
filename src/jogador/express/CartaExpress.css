@@ -82,3 +82,21 @@
 .cx-hall-cartas .cx-trofeu{width:24%}
 .cx-hall-local{font-size:11px;color:#a2b6d0;margin-top:22px}
 @media(max-width:650px){.cx-hall-layout{grid-template-columns:minmax(0,1fr)}.cx-hall-numeros{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-hall-cartas{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}.cx-hall-lista{max-height:220px;overflow:auto}}
+
+/* O Hall é uma tela inteira. As larguras intrínsecas de SVG e controles
+   não podem aumentar as colunas do grid nem o viewport. */
+.cx-hall{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:clip}
+.cx-hall *,.cx-hall *::before,.cx-hall *::after{box-sizing:border-box}
+.cx-hall>*,.cx-hall-layout>*,.cx-hall-detalhe>*,.cx-hall-cartas>*{min-width:0;max-width:100%}
+.cx-hall-top{flex-wrap:wrap}
+.cx-hall-filtros label{flex:1 1 120px;min-width:0}
+.cx-hall-filtros select{min-width:0;max-width:100%}
+.cx-hall-layout{grid-template-columns:minmax(0,1fr) minmax(0,3fr);width:100%}
+.cx-hall-detalhe{grid-template-columns:minmax(0,1fr);width:100%}
+.cx-hall-cartas{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));width:100%}
+.cx-hall-cartas button{width:100%;max-width:100%;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.cx-hall .cx-carta{min-width:0;max-width:100%;overflow:hidden}
+.cx-hall .cx-arte,.cx-hall .cx-retrato svg{max-width:100%;max-height:100%}
+.cx-hall .cx-rodape span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-hall button:focus-visible{outline:2px solid #d7b976;outline-offset:-2px}
+@media(max-width:650px){.cx-hall-layout{grid-template-columns:minmax(0,1fr)}.cx-hall-cartas{grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr))}}

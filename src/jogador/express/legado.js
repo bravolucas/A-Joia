@@ -1,5 +1,6 @@
 // Premiações e continuidade anuais do Express. Rivais e regras são entradas; nenhum universo pesado é criado aqui.
 import {rngExpress} from './motorAnual.js';
+import {simularAtletaExpress} from './atleta.js';
 function limitar(v,a,b){return Math.max(a,Math.min(b,v));}
 function grupoPosicao(pos){return pos==='GOL'?'GOL':['ZAG','LD','LE','ALE','ALD'].includes(pos)?'DEF':['VOL','MC','MEI','ME','MD'].includes(pos)?'MEI':'ATA';}
 
@@ -58,7 +59,7 @@ export function fecharHistoricoExpress({estado,card,perfilNovo}){
  * Nomes e clubes podem ser fornecidos por um catálogo de candidatos da carreira.
  * A amostra varia por ano, sem perpetuar atletas reais aposentados.
  */
-export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=32,campeoes=[]}){
+export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=32,campeoes=[],posicoesCatalogo=[],estatisticas={}}){
  const rng=rngExpress(`${semente}|rivais-premios`);
  const pool=clubes.filter(c=>c.nome&&Number.isFinite(c.forca)&&c.forca>=74&&ligas[c.liga]&&!ligas[c.liga].naoJogavel).sort((a,b)=>a.nome.localeCompare(b.nome));
  const usados=new Set(),out=[];
@@ -80,7 +81,12 @@ export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=32,ca
    const jogos=30+Math.floor(rng()*24),nota=+(6.65+(ovr-75)*.045+rng()*.8).toFixed(2);
    const gols=Math.round(jogos*(g==='ATA'?.32+rng()*.5:g==='MEI'?.1+rng()*.25:g==='DEF'?rng()*.1:0));
    const assist=Math.round(jogos*(g==='MEI'?.16+rng()*.3:g==='ATA'?.07+rng()*.2:g==='DEF'?.03+rng()*.14:0));
-   out.push({id:'rival-'+i,nome:nomes[Math.floor(rng()*nomes.length)]+' '+sobrenomes[Math.floor(rng()*sobrenomes.length)],clube:c.nome,posicao,ovr,jogos,nota,gols,assist,defesas:g==='GOL'?Math.round(jogos*(2+rng()*2)):0,cleanSheets:g==='GOL'?Math.round(jogos*(.2+rng()*.35)):0,nivelLiga:ligas[c.liga].mult??.75,titulos:titulosPorClube.get(c.nome)||[],ficticio:true});
+   const perfilRival={codigo:'rival-'+i,nome:'Rival',posicao,idade:25+Math.floor(rng()*5),ovr,potencial:ovr,forma:0,moral:65};
+   const competicoes=estatisticas[c.nome];
+   // Quando a temporada fornece dados de campo, usar o mesmo motor individual
+   // do usuário. Não comparar notas artificiais de escalas diferentes.
+   const simulado=competicoes?.length&&posicoesCatalogo.some(p=>p.id===posicao)?simularAtletaExpress({perfil:perfilRival,clube:c,competicoes,posicoes:posicoesCatalogo,semente:semente+'|rival|'+i}).card:null;
+   out.push({id:'rival-'+i,nome:nomes[Math.floor(rng()*nomes.length)]+' '+sobrenomes[Math.floor(rng()*sobrenomes.length)],clube:c.nome,posicao,ovr,jogos,nota,gols,assist,defesas:g==='GOL'?Math.round(jogos*(2+rng()*2)):0,cleanSheets:g==='GOL'?Math.round(jogos*(.2+rng()*.35)):0,...(simulado?{jogos:simulado.jogos,nota:simulado.nota,gols:simulado.gols,assist:simulado.assist,defesas:simulado.defesas,cleanSheets:simulado.cleanSheets}:{}),nivelLiga:ligas[c.liga].mult??.75,titulos:titulosPorClube.get(c.nome)||[],ficticio:true});
  }
  return out;
 }

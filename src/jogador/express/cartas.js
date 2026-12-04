@@ -42,12 +42,18 @@ export function personalizarCarta(estado,id,alteracao){
  if(proximo.fundo===atual.fundo&&proximo.pose===atual.pose)return estado;
  return {...estado,visuaisCartas:{...estado.visuaisCartas,[id]:proximo}};
 }
+// A aparência é determinada pelo marco, não por uma escolha cosmética do usuário.
+export function visualHistoricoExpress(edicao,ovr){
+ const tema=EDICOES_CARTA[edicao]||rangoCarta(ovr);
+ const fundo=edicao==='hall'||edicao==='bola'?'noturno':edicao?'luz':ovr>=85?'facetas':ovr>=61?'metal':'';
+ return {pose:tema.pose,fundo};
+}
 export function cartasDaCarreira(estado){
  const p=estado?.perfil;if(!p)return [];
  const anos=estado.temporadas||[],cartas=[],vistos=new Set();
  const criar=(id,ano,ovr,clube,idade,edicao=null,detalhe=null,extras={})=>{
  if(vistos.has(id))return;vistos.add(id);
- cartas.push({id,ano,ovr,clube,idade,edicao,detalhe,nome:p.nome,nac:p.nac,numero:p.numero??9,posicao:p.posicao,codigo:p.codigo,aparencia:p.aparencia,...extras,visual:visualCarta(estado,id)});
+ cartas.push({id,ano,ovr,clube,idade,edicao,detalhe,nome:p.nome,nac:p.nac,numero:p.numero??9,posicao:p.posicao,codigo:p.codigo,aparencia:p.aparencia,...extras,visual:visualHistoricoExpress(edicao,ovr)});
  };
  const inicial=anos[0],ovrInicial=inicial?.ovrAntes??p.ovr;
  criar('rank:'+rangoCarta(ovrInicial).id,inicial?.ano??estado.ano,ovrInicial,inicial?.clube??estado.clube,inicial?.idade??p.idade);

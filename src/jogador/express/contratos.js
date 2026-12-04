@@ -1,6 +1,7 @@
 // Contratos simulados em temporadas, não em datas de calendário.
 // A janela anual continua aberta independentemente do vínculo.
 import {rngExpress} from './motorAnual.js';
+import {salarioExpress} from './economia.js';
 const limitar=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reputacaoExpress(perfil,ultima={}){
  const anterior=perfil.reputacao??Math.round(perfil.ovr*.65);
@@ -11,10 +12,10 @@ export function reputacaoExpress(perfil,ultima={}){
 export function contratoExpress({perfil,clube,ano,origem='transferencia',oferta}){
  const rng=rngExpress(perfil.codigo+'|'+ano+'|'+clube.nome+'|contrato');
  const duracao=oferta?.duracao??(perfil.idade>=34?1:perfil.idade>=30?1+Math.floor(rng()*2):2+Math.floor(rng()*3));
- return {clube:clube.nome,inicio:ano,fim:ano+duracao,duracao,origem};
+ return {clube:clube.nome,inicio:ano,fim:ano+duracao,duracao,origem,salarioAnual:oferta?.salarioAnual??salarioExpress(perfil,clube)};
 }
 export function situacaoContratoExpress(estado,clube){
- if(estado.contrato?.clube===clube.nome)return estado.contrato;
+ if(estado.contrato?.clube===clube.nome)return {...estado.contrato,salarioAnual:estado.contrato.salarioAnual??salarioExpress(estado.perfil,clube)};
  // Compatibilidade: o save anterior não tinha contrato, cria vínculo inicial sem apagar histórico.
  return contratoExpress({perfil:estado.perfil,clube,ano:estado.ano,origem:'adaptado'});
 }

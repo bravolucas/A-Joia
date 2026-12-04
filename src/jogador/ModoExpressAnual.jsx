@@ -11,7 +11,7 @@ import {criarCarreiraExpress,avancarCarreiraExpress} from './express/carreira.js
 import {eventoCarreiraExpress} from './express/eventosCarreira.js';
 import {forcaClubeExpress,legadoClubesExpress} from './express/mundo.js';
 import ColecaoExpress, {CartaExpress} from './express/CartaExpress.jsx';
-import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
+import RetratoExpress,{modelosExpress} from './express/RetratoExpress.jsx';
 import tunel from '../../arte/inicio/tunel-a-joia.webp';
 import {resumoLegadoExpress} from './express/economia.js';
 import {resumoTrajetoriaExpress} from './express/trajetoria.js';
@@ -84,12 +84,14 @@ function TrajetoriaHistorico({estado}){
 }
 function Criacao({criar,ocupado}){
  const [nome,setNome]=useState(''),[nac,setNac]=useState('BRA'),[posicao,setPosicao]=useState('ATA'),[numero,setNumero]=useState('9');
- const [aparencia,setAparencia]=useState({tom:'original',cabelo:'original'});
- return <div className="ex-criacao-grid"><section className="ex-criacao-hero" style={{'--ex-tunel':`url(${tunel})`}}><div className="ex-criacao-marca"><Gema size={28}/><span>A JOIA / EXPRESS</span></div><h2>Do primeiro contrato<br/>ao legado.</h2><p>Uma temporada, uma escolha, uma nova história.</p><div className="ex-preview-carta"><CartaExpress carta={{nome:nome.trim()||'Sua joia',nac,posicao,numero:+numero||9,ovr:null,edicao:'bronze',idade:16,ano:ANO_INICIO,codigo:'preview-express',aparencia}}/></div><small>PRÉVIA · seu nível inicial será revelado ao iniciar</small><div className="ex-criacao-etapas"><span>01 Criar atleta</span><span>02 Escolher clube</span><span>03 Construir legado</span></div></section><div className="ex-criacao-form"><h1>Crie seu atleta</h1><p>Quem será a próxima joia do futebol?</p><form onSubmit={e=>{e.preventDefault();if(nome.trim().length>=2)criar({nome:nome.trim(),nac,posicao,numero:+numero,aparencia,codigo:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()});}}>
+ const [aparencia,setAparencia]=useState({tom:'original',cabelo:'original'}),[identidade,setIdentidade]=useState('original');
+ const modelos=modelosExpress(posicao),modelo=modelos.some(m=>m.id===identidade)?identidade:'original';
+ return <div className="ex-criacao-grid"><section className="ex-criacao-hero" style={{'--ex-tunel':`url(${tunel})`}}><div className="ex-criacao-marca"><Gema size={28}/><span>A JOIA / EXPRESS</span></div><h2>Do primeiro contrato<br/>ao legado.</h2><p>Uma temporada, uma escolha, uma nova história.</p><div className="ex-preview-carta"><CartaExpress carta={{nome:nome.trim()||'Sua joia',nac,posicao,numero:+numero||9,ovr:null,edicao:'bronze',idade:16,ano:ANO_INICIO,codigo:'preview-express',identidade:modelo,aparencia}}/></div><small>PRÉVIA · seu nível inicial será revelado ao iniciar</small><div className="ex-criacao-etapas"><span>01 Criar atleta</span><span>02 Escolher clube</span><span>03 Construir legado</span></div></section><div className="ex-criacao-form"><h1>Crie seu atleta</h1><p>Quem será a próxima joia do futebol?</p><form onSubmit={e=>{e.preventDefault();if(nome.trim().length>=2)criar({nome:nome.trim(),nac,posicao,numero:+numero,identidade:modelo,aparencia,codigo:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()});}}>
  <label>Nome do atleta<input name="nome" value={nome} onChange={e=>setNome(e.target.value)} minLength={2} maxLength={24} required autoComplete="nickname"/></label>
  <div className="treinador-campos"><label>Nacionalidade<select name="nac" value={nac} onChange={e=>setNac(e.target.value)}>{NACIONALIDADES.map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label><label>Número da camisa<input name="numero" type="number" min={1} max={99} step={1} required value={numero} onChange={e=>setNumero(e.target.value)}/></label></div>
  <label>Posição<select name="posicao" value={posicao} onChange={e=>setPosicao(e.target.value)}>{POSICOES_EXPRESS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
- <SeletorAparencia valor={aparencia} onChange={setAparencia}/>
+ {modelos.length>1&&<label>Modelo do atleta<select value={modelo} onChange={e=>setIdentidade(e.target.value)}>{modelos.map(m=><option key={m.id} value={m.id}>{m.nome}</option>)}</select></label>}
+ {modelo==='original'&&<SeletorAparencia valor={aparencia} onChange={setAparencia}/>}
  <button className="expresso-primario" disabled={ocupado||nome.trim().length<2}>Ver ofertas da base <span aria-hidden="true">→</span></button></form></div></div>;
 }
 function RevelacaoBase({ofertas}){
@@ -114,7 +116,7 @@ function DecisaoTemporada({estado,ligaId,acao,ocupado}){
  const evento=eventoCarreiraExpress(estado,{...clube,forca:forcaClubeExpress(estado,clube)});
  return <><h1>{evento.titulo}</h1><div className="ex-identidade"><IdentidadeClube nome={estado.clube} ligaId={ligaId} detalhe={p.idade+' anos · OVR '+p.ovr}/></div>
  {estado.emprestimo&&<p className="ex-nota">Emprestado por {estado.emprestimo.origem} · retorno ao fim da temporada</p>}
- <div className="ex-decisao-cena" style={{'--ex-tunel':`url(${tunel})`}}><PersonagemCinematico pose={evento.id==='crise'||evento.id==='recuperacao'?'decepcao':evento.id==='destaque'||evento.id==='revelacao'?'comemoracao':'determinacao'} semente={p.codigo+estado.ano} clube={clube} aparencia={p.aparencia} numero={p.numero} idade={p.idade} className="ex-decisao-retrato"/><p className="ex-intro">{evento.texto}</p></div>
+ <div className="ex-decisao-cena" style={{'--ex-tunel':`url(${tunel})`}}><RetratoExpress identidade={p.identidade} pose={evento.id==='crise'||evento.id==='recuperacao'?'decepcao':evento.id==='destaque'||evento.id==='revelacao'?'comemoracao':'determinacao'} semente={p.codigo+estado.ano} clube={clube} aparencia={p.aparencia} numero={p.numero} idade={p.idade} className="ex-decisao-retrato"/><p className="ex-intro">{evento.texto}</p></div>
  <div className="expresso-escolhas ex-focos">{evento.opcoes.map((o,i)=><button key={o.id} className="ex-foco" disabled={ocupado} onClick={()=>acao({tipo:'decidir',id:o.id})}><span className="ex-foco-icone" aria-hidden="true">{['↗','◎','◇'][i]}</span><span className="ex-foco-texto"><strong>{o.nome}</strong><small>{o.desc}</small></span><span className="ex-seta" aria-hidden="true">›</span></button>)}</div></>;
 }
 function pesoConquista(t){

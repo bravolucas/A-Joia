@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import personagem from '../../arte/jornada/convocacao-personagem.webp';
-import {escolherPose} from './posesCinematicas.js';
+import {catalogarIdentidades,selecionarImagemIdentidade} from './identidadesCinematicas.js';
 import {escudoDe} from './arte.js';
 import {marcasDaPose,limparEscudoApresentacao} from './marcasCinematicas.js';
 import {uniformeDe,tintaUniforme} from '../dados/uniformes.js';
@@ -10,12 +10,15 @@ import {enquadramentoRetrato} from './enquadramentoRetrato.js';
 import {camadaAparencia,combinarCamadas,normalizarAparencia} from './aparenciaCinematica.js';
 
 const ARQUIVOS=Object.fromEntries(Object.entries(import.meta.glob('../../arte/jornada/personagens/*.webp',{eager:true,query:'?url',import:'default'})).map(([path,url])=>[path.split('/').at(-1).replace(/\.webp$/,''),url]));
-const IDS=Object.fromEntries(Object.entries(ARQUIVOS).map(([id,url])=>[url,id]));
+const PACOTES=import.meta.glob('../../arte/jornada/personagens/identidades/*/*.webp',{eager:true,query:'?url',import:'default'});
+const CATALOGO=catalogarIdentidades(ARQUIVOS,PACOTES);
+export const modelosCinematicos=()=>CATALOGO.map(({id,nome})=>({id,nome}));
+const IDS=Object.fromEntries(CATALOGO.flatMap(m=>Object.entries(m.arquivos).map(([id,url])=>[url,id])));
 const POSICOES={apresentacao:'0% 50%',comemoracao:'50% 50%',decepcao:'100% 50%'};
-export const imagemPose=(pose,semente)=>escolherPose(pose,ARQUIVOS,semente);
+export const imagemPose=(pose,semente,modelo='a')=>selecionarImagemIdentidade(CATALOGO,modelo,pose,semente)?.imagem||null;
 const cache=new Map();
 function prepararRetrato(imagem,id,u,aparencia,limparEscudo=false,grau=0){
- const chave=[id,u?.base,u?.secundaria,u?.detalhe,u?.padrao,aparencia.tom,aparencia.cabelo||'original',grau,limparEscudo].join('|');
+ const chave=[imagem,id,u?.base,u?.secundaria,u?.detalhe,u?.padrao,aparencia.tom,aparencia.cabelo||'original',grau,limparEscudo].join('|');
  if(cache.has(chave))return cache.get(chave);
  const promessa=new Promise((resolve,reject)=>{
   const img=new Image();img.onload=()=>{try{
@@ -45,7 +48,8 @@ export function useRetratoCinematico(imagem,clube,visual,limparEscudo=false,idad
  return {url:resultado?.chave===chave?resultado.url:null,status:u?status:'original',statusAparencia:personalizar?status:'original',uniforme:u,tom:aparencia.tom,cabelo:aparencia.cabelo||'original',grau,statusCabelo:personalizarCabelo?status:'original'};
 }
 export default function PersonagemCinematico({pose='apresentacao',semente='',className='',style={},permitirLegado=true,clube,aparencia,numero,idade,enquadramento='inteiro'}){
- const imagem=imagemPose(pose,semente),legado=!imagem&&permitirLegado&&POSICOES[pose];
+ const modelo=normalizarAparencia(aparencia).modelo;
+ const imagem=imagemPose(pose,semente,modelo),legado=modelo==='a'&&!imagem&&permitirLegado&&POSICOES[pose];
  const escudo=clube?.nome?escudoDe(clube.nome):null;
  const marcas=marcasDaPose(IDS[imagem],numero,!!escudo);
  const {url,status,uniforme,statusAparencia,tom,cabelo,grau,statusCabelo}=useRetratoCinematico(imagem,clube,aparencia,marcas.limparEscudo,idade);
@@ -53,7 +57,7 @@ export default function PersonagemCinematico({pose='apresentacao',semente='',cla
  const mostrarNumero=marcas.numero&&!!uniforme;
  const recorte=enquadramento==='busto'&&imagem?enquadramentoRetrato(IDS[imagem]):null;
  if(!imagem&&!legado)return null;
- return <div aria-hidden="true" className={className} data-pose={pose} data-enquadramento={recorte?'busto':'inteiro'} data-tom-pele={tom} data-cabelo={cabelo} data-grisalho={grau} data-cabelo-status={statusCabelo} data-aparencia-status={statusAparencia} data-uniforme-status={status} data-cor-uniforme={uniforme?.base} data-padrao-uniforme={uniforme?.padrao} style={{
+ return <div aria-hidden="true" className={className} data-pose={pose} data-modelo={modelo} data-enquadramento={recorte?'busto':'inteiro'} data-tom-pele={tom} data-cabelo={cabelo} data-grisalho={grau} data-cabelo-status={statusCabelo} data-aparencia-status={statusAparencia} data-uniforme-status={status} data-cor-uniforme={uniforme?.base} data-padrao-uniforme={uniforme?.padrao} style={{
   filter:'drop-shadow(0 10px 18px #000b)',pointerEvents:'none',...style,
   backgroundImage:recorte?'none':url?`url(${url}), url(${imagem})`:`url(${imagem||personagem})`,backgroundRepeat:'no-repeat',
   backgroundSize:imagem?'contain':'300% 100%',backgroundPosition:imagem?'center bottom':legado

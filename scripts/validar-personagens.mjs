@@ -1,14 +1,14 @@
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {POSES_OBRIGATORIAS,idIdentidadeValido} from '../src/comum/identidadesCinematicas.js';
 import {fileURLToPath} from 'node:url';
 import {IDS_BIBLIOTECA} from '../src/comum/posesCinematicas.js';
 const dir=fileURLToPath(new URL('../arte/jornada/personagens/',import.meta.url));
 const errors=[];
 const files=existsSync(dir)?readdirSync(dir):[];
-for(const id of IDS_BIBLIOTECA){
- const file=id+'.webp';
- if(!files.includes(file)){errors.push(file+': ausente');continue;}
- const b=readFileSync(new URL('../arte/jornada/personagens/'+file,import.meta.url));
- if(b.length<30||b.toString('ascii',0,4)!=='RIFF'||b.toString('ascii',8,12)!=='WEBP'||b.readUInt32LE(4)!==b.length-8){errors.push(file+': WebP inválido');continue;}
+function validarArquivo(file,b){
+ if(b.length<30||b.toString('ascii',0,4)!=='RIFF'||b.toString('ascii',8,12)!=='WEBP'||b.readUInt32LE(4)!==b.length-8){errors.push(file+': WebP inválido');return;}
  let alpha=false,width=0,height=0,offset=12;
  while(offset+8<=b.length){
    const type=b.toString('ascii',offset,offset+4),size=b.readUInt32LE(offset+4),start=offset+8;
@@ -18,5 +18,25 @@ for(const id of IDS_BIBLIOTECA){
  }
  if(!alpha||width!==720||height!==768)errors.push(file+': esperado WebP RGBA de 720×768');
 }
+// Conferir originais e cada identidade adicional. Nenhum pacote parcial é aceito.
+const hashes=new Map();
+let quantidade=0;
+function verificar(path,rotulo){
+ if(!existsSync(path)){errors.push(rotulo+': ausente');return;}
+ const bytes=readFileSync(path);validarArquivo(rotulo,bytes);
+ const hash=createHash('sha256').update(bytes).digest('hex');
+ if(hashes.has(hash)&&rotulo.includes('/'))errors.push(rotulo+': imagem duplicada de '+hashes.get(hash));
+ else hashes.set(hash,rotulo);
+ quantidade++;
+}
+for(const id of IDS_BIBLIOTECA)verificar(join(dir,id+'.webp'),id+'.webp');
+const raiz=join(dir,'identidades');
+const modelos=existsSync(raiz)?readdirSync(raiz,{withFileTypes:true}).filter(x=>x.isDirectory()):[];
+for(const modelo of modelos){
+ if(!idIdentidadeValido(modelo.name)){errors.push(modelo.name+': identificador inválido');continue;}
+ const pasta=join(raiz,modelo.name),nomes=readdirSync(pasta);
+ for(const pose of POSES_OBRIGATORIAS)verificar(join(pasta,pose+'.webp'),modelo.name+'/'+pose+'.webp');
+ for(const nome of nomes)if(nome.endsWith('.webp')&&!POSES_OBRIGATORIAS.includes(nome.slice(0,-5)))errors.push(modelo.name+'/'+nome+': pose sem correspondência no catálogo');
+}
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}
-else console.log(IDS_BIBLIOTECA.length+' recortes WebP conferidos.');
+else console.log(quantidade+' recortes WebP conferidos; '+modelos.length+' identidades adicionais completas.');

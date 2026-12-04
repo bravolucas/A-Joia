@@ -53,3 +53,22 @@ test('personalização de fundo e retrato é persistente, cosmética e independe
  assert.equal(personalizarCarta(editado,'atual',{fundo:'falso',pose:'invalida'}),editado);
  assert.deepEqual(visualCarta(personalizarCarta(editado,'atual',{fundo:'',pose:''}),'atual'),{fundo:'',pose:''});
 });
+
+test('catálogo de poses exatas aponta a arquivos reais e recortes da mesma identidade',async()=>{
+ const {RETRATOS_CARTA,escolherPose,IDS_BIBLIOTECA}=await import('../src/comum/posesCinematicas.js');
+ const {enquadramentoRetrato}=await import('../src/comum/enquadramentoRetrato.js');
+ const {POSES_CARTA}=await import('../src/jogador/express/cartas.js');
+ const {existsSync}=await import('node:fs');
+ const arquivos=Object.fromEntries(IDS_BIBLIOTECA.map(id=>[id,id+'.webp']));
+ assert.equal(RETRATOS_CARTA.length,23);
+ assert.equal(new Set(RETRATOS_CARTA.map(([id])=>id)).size,23);
+ for(const [id] of RETRATOS_CARTA){
+  assert.ok(!id.endsWith('-b'));
+  assert.ok(existsSync(new URL('../arte/jornada/personagens/'+id+'.webp',import.meta.url)),id);
+  assert.ok(enquadramentoRetrato(id),id);
+  assert.ok(POSES_CARTA.some(([v])=>v==='arquivo:'+id),id);
+  assert.equal(escolherPose('arquivo:'+id,arquivos,'carreira-1'),arquivos[id]);
+  assert.equal(escolherPose('arquivo:'+id,arquivos,'carreira-2'),arquivos[id]);
+ }
+ assert.equal(escolherPose('arquivo:bola-ouro-b',arquivos),null);
+});

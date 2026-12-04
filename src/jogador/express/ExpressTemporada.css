@@ -94,3 +94,18 @@
 @media(prefers-reduced-motion:no-preference){.ex-criacao-hero,.ex-decisao-cena{animation:ex-cena-entrada .35s ease-out both}.ex-fim-ovr strong{animation:ex-ovr-chegada .42s ease-out both}.ex-fim-ovr .ex-ovr-positivo,.ex-fim-ovr .ex-ovr-negativo{animation:ex-ovr-chegada .45s .12s ease-out both}}
 @keyframes ex-cena-entrada{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @keyframes ex-ovr-chegada{from{opacity:.2;transform:translateY(7px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.ex-revelacao{padding:14px 10px 8px;border:1px solid #56769755;border-radius:12px;margin:12px 0;background:radial-gradient(ellipse at 50% 0,#34547755,transparent 70%),linear-gradient(145deg,#101c2d,#081422);text-align:center}
+.ex-mesa-ofertas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;perspective:800px;padding:16px 4px 6px}
+.ex-maleta{position:relative;min-width:0;min-height:104px;perspective:500px}
+.ex-maleta-base{position:relative;border:2px solid #7895ad;border-radius:7px;background:linear-gradient(140deg,#172b43,#0b1727);min-height:104px;box-shadow:inset 0 0 0 3px #071321,0 6px 9px #0006;display:grid;align-content:center;justify-items:center;gap:4px;padding:5px}
+.ex-maleta-base span{font-size:10px;line-height:1.12;font-weight:700;overflow-wrap:anywhere}
+.ex-maleta-tampa{position:absolute;z-index:2;inset:0;border-radius:7px;transform-origin:center top;border:2px solid #9db3c5;background:repeating-linear-gradient(125deg,#344e68,#344e68 8px,#293f56 9px,#293f56 17px);box-shadow:inset 0 0 0 3px #192b3d;transform:rotateX(-112deg)}
+.ex-maleta-tampa:after{content:'';position:absolute;left:40%;width:20%;height:7px;bottom:8%;background:#d9be80;border-radius:2px}
+.ex-maleta-tampa:before{content:'';position:absolute;left:35%;width:30%;height:9px;top:-9px;border:2px solid #9db3c5;border-bottom:0;border-radius:5px 5px 0 0}
+.ex-pular-revelacao{font-size:11px;color:#b8d7f4;background:transparent;border:0;padding:7px;text-decoration:underline}
+.ex-pular-revelacao:disabled{text-decoration:none;opacity:.85}
+@media(prefers-reduced-motion:no-preference){.ex-revelacao:not(.ex-revelada) .ex-maleta-tampa{animation:ex-maleta-abrir .65s calc(.35s + var(--ex-atraso)) both}.ex-revelacao:not(.ex-revelada) .ex-maleta-base>img{animation:ex-escudo-revelar .4s calc(.65s + var(--ex-atraso)) both}}
+@keyframes ex-maleta-abrir{from{transform:rotateX(0)}to{transform:rotateX(-112deg)}}
+@keyframes ex-escudo-revelar{from{opacity:0;transform:translateY(6px) scale(.8)}to{opacity:1;transform:none}}
+@media(max-width:420px){.ex-mesa-ofertas{gap:6px}.ex-maleta-base{min-height:88px}.ex-maleta{min-height:88px}.ex-maleta-base .ex-emblema{max-width:36px;max-height:36px}}

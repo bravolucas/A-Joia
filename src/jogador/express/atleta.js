@@ -29,8 +29,8 @@ export function papelExpress(ovr,forca,idade){
 export function momentoExpress({perfil,semente,efeitos={}}){
  const rng=rngExpress(semente+'|momento'),u=rng(),moral=limitar((perfil.moral??65)+(efeitos.moral||0),0,100);
  const anterior=limitar(perfil.forma??0,-3,3);
- const choque=u<.12?-1.9-rng()*.7:u>.88?1.9+rng()*.7:(rng()+rng()-1)*1.5;
- const forma=limitar(anterior*.48+choque+(moral-65)*.018,-3,3);
+ const choque=u<.16?-2.0-rng()*.8:u>.88?1.9+rng()*.7:(rng()+rng()-1)*1.5;
+ const forma=limitar(anterior*.48+choque+(moral-65)*.009,-3,3);
  return {forma,moral,momento:forma>=1.55?'ascensao':forma<=-1.55?'crise':'regular'};
 }
 
@@ -49,9 +49,11 @@ export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=fals
  else delta=-.5-(idade-pico)*.42-rng()*.9+(treino==='preservar'?.65:0)+rendimento*.3;
  delta+=limitar(momento*.40,-1.2,1.2)*(idade<26?1:.65);
  if(lesao)delta-=1.1;
+ // Crise prolongada combinada com falta de minutos pode interromper a evolução jovem.
+ if(idade<26&&momento<=-1.55&&minutos<.45)delta-=1.4+Math.abs(momento)*.45;
  if(delta>0)delta*=limitar((perfil.potencial-ovr)/5,0,1);
  const novo=limitar(Math.round(ovr+delta),40,Math.max(ovr,perfil.potencial));
- return {...perfil,idade:idade+1,ovr:novo,pico:Math.max(perfil.pico||0,ovr,novo),forma:limitar((nota-6.7)*1.5,-3,3),moral:limitar(Math.round((perfil.moral||65)+(nota-6.7)*4-(lesao?5:0)),0,100)};
+ return {...perfil,idade:idade+1,ovr:novo,pico:Math.max(perfil.pico||0,ovr,novo),forma:limitar((nota-6.7)*1.5,-3,3),moral:limitar(Math.round((perfil.moral??65)+(nota-6.7)*4-(lesao?5:0)),0,100)};
 }
 
 export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,treino='equilibrio',efeitos={}}){
@@ -78,7 +80,7 @@ export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,
  const producao=perfil.posicao==='GOL'?limitar(totais.cleanSheets/j*.9+totais.defesas/j*.10,0,1.4):((totais.gols+totais.assist)/j)*(defensivo?2.4:1.65)+(defensivo?.22:0);
  const nota=totais.jogos?+limitar(6.05+(perfil.ovr-65)*.023+(perfil.ovr-clube.forca)*.014+producao+fase.forma*.16+(rng()+rng()-1)*.6,5.2,9.6).toFixed(2):6;
  const proximo=evoluirExpress({perfil,jogos:totais.jogos,nota,treino,lesao,semente,momento:fase.forma});
- proximo.forma=limitar(fase.forma*.75+(nota-6.7)*.45-(lesao?.35:0),-3,3);
+ proximo.forma=limitar(fase.forma*.65+limitar(nota-6.7,-1.5,1.5)*.28-(lesao?.35:0),-3,3);
  if(efeitos.moral)proximo.moral=limitar(proximo.moral+efeitos.moral,0,100);
  return {perfil:proximo,card:{...totais,porCompeticao,nota,lesao,momento:fase.momento,forma:+proximo.forma.toFixed(2),papel:papel.nome,ovrAntes:perfil.ovr,ovrDepois:proximo.ovr}};
 }

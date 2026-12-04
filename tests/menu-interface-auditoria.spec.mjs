@@ -96,7 +96,11 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  const legado=criarJogador({nome:'Atleta clássico',nac:'BRA',posicao:'ATA',origem:'base',ritmo:'intenso'});
  await instalarSave(page,{v:1,etapa:'decisao',c:legado},SAVE_EXPRESS);
  await page.reload();
- await expect(page.getByRole('button',{name:/Express clássico.*Atleta clássico/})).toBeVisible();
+ await expect(page.locator('.menu-grade .menu-modo-entrada').filter({hasText:'Modo Express'})).toHaveCount(1);
+ await expect(page.getByRole('button',{name:/Express clássico/})).toHaveCount(0);
+ await page.getByText('Recuperar carreira anterior',{exact:true}).click();
+ await expect(page.getByRole('button',{name:'Abrir carreira arquivada · Atleta clássico'})).toBeVisible();
+ await page.getByText('Recuperar carreira anterior',{exact:true}).click();
  await page.getByRole('button',{name:/Modo Express/}).click();
  await page.getByLabel('Nome do atleta').fill('Novo atleta');
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
@@ -110,6 +114,11 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
  expect(await lerSave(page,SAVE_EXPRESS_ANUAL)).toEqual(antes);
  expect((await lerSave(page,SAVE_EXPRESS)).c.nome).toBe('Atleta clássico');
+ await page.getByRole('button',{name:'Voltar ao menu'}).click();
+ await expect(page.locator('.menu-grade .menu-modo-entrada').filter({hasText:'Modo Express'})).toHaveCount(1);
+ await expect(page.getByRole('button',{name:/Express clássico/})).toHaveCount(0);
+ await page.getByText('Recuperar carreira anterior',{exact:true}).click();
+ await expect(page.getByRole('button',{name:'Abrir carreira arquivada · Atleta clássico'})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });
 

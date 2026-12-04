@@ -58,6 +58,16 @@ test('Hall pagina coleções extensas e permite filtrar as edições sem perder 
  await expect(cards).toHaveCount(1);
  await cards.first().click();
  await expect(page.locator('.cx-hall-detalhe > .cx-carta')).toHaveClass(/cx-hall/);
+ const destaque=page.locator('.cx-hall-detalhe > .cx-carta');
+ await expect(destaque).toHaveAttribute('data-prestigio','sim');
+ await expect(destaque.locator('.cx-brilho')).toHaveCount(1);
+ await expect(cards.first().locator('.cx-carta')).toHaveAttribute('data-mini','sim');
+ await expect(cards.first().locator('.cx-brilho')).toHaveCount(0);
+ const rect=await destaque.boundingBox();
+ expect(rect.height/rect.width).toBeGreaterThan(1.15);
+ expect(rect.height/rect.width).toBeLessThan(1.35);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ expect(await destaque.locator('.cx-brilho').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
  const acervo=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),CHAVE_ACERVO_EXPRESS);
  expect(acervo.carreiras[0].cartas.length).toBeGreaterThan(16);
  expect(erros).toEqual([]);

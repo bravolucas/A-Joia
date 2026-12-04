@@ -139,9 +139,10 @@ for(const width of [390,1366]) test('Express abre mercado em quatro temporadas c
    await expect(page.getByRole('heading',{name:'Janela de transferências'})).toBeVisible();
    expect(await lerSave(page,SAVE_EXPRESS_ANUAL)).toEqual(antes);
   }
-  const destino=i%2===0?antes.ofertas[0].clube:antes.clube;
-  if(i%2===0)await page.locator('.ex-oferta').first().click();
-  else await page.getByRole('button',{name:/Permanecer no/}).click();
+  const mudar=i%2===0||antes.renovacao?.obrigatorio;
+  const destino=mudar?antes.ofertas[0].clube:antes.clube;
+  if(mudar)await page.locator('.ex-oferta').first().click();
+  else await page.getByRole('button',{name:/Permanecer no|Renovar com/}).click();
   await expect(page.locator('.ex-focos')).toBeVisible();
   const depois=await lerSave(page,SAVE_EXPRESS_ANUAL);
   expect(depois.clube).toBe(destino);

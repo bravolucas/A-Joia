@@ -34,3 +34,31 @@ for(const width of [320,390,768,1366])test('Hall preserva cartas ao iniciar outr
  await cards.last().click();await expect(cards.last()).toHaveAttribute('aria-pressed','true');
  expect(erros).toEqual([]);
 });
+
+test('Hall pagina coleções extensas e permite filtrar as edições sem perder o acervo',async({page})=>{
+ await page.setViewportSize({width:390,height:850});
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ const carreira={...antigo,ano:2042,temporadas:Array.from({length:15},(_,i)=>({...antigo.temporadas[0],ano:2027+i,idade:19+i,ovrAntes:85,ovrDepois:85}))};
+ await page.goto(url);
+ await instalarSave(page,carreira,SAVE_EXPRESS_ANUAL);
+ await page.reload();
+ await page.getByRole('button',{name:'Hall da Fama',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Hall da Fama',exact:true})).toBeVisible();
+ const cards=page.locator('.cx-hall-cartas button');
+ await expect(cards).toHaveCount(8);
+ await expect(page.getByRole('button',{name:'← Anterior'})).toBeDisabled();
+ await page.getByRole('button',{name:'Próxima →'}).click();
+ await expect(page.locator('.cx-hall-galeria-controles')).toContainText('Página 2');
+ await expect(cards).toHaveCount(8);
+ await cards.last().click();
+ await expect(cards.last()).toHaveAttribute('aria-pressed','true');
+ await page.getByLabel('Tipo de carta').selectOption('niveis');
+ await expect(cards).toHaveCount(1);
+ await page.getByLabel('Tipo de carta').selectOption('hall');
+ await expect(cards).toHaveCount(1);
+ await cards.first().click();
+ await expect(page.locator('.cx-hall-detalhe > .cx-carta')).toHaveClass(/cx-hall/);
+ const acervo=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),CHAVE_ACERVO_EXPRESS);
+ expect(acervo.carreiras[0].cartas.length).toBeGreaterThan(16);
+ expect(erros).toEqual([]);
+});

@@ -71,25 +71,23 @@ export function pesoTransferenciaExpress({perfil,atual,destino,ultima={},pedido=
 export function ofertasTransferenciaExpress({perfil,atual,clubes,ligas,ano,ultima={},pedido=null,recentes=[]}){
  if(!atual||perfil.idade<17||perfil.idade>=40)return [];
  // Uma janela por ano, inclusive após transferência ou renovação. O desempenho
- // altera quantidade e qualidade das propostas, nunca a abertura do mercado.
- const rng=rngExpress(`${perfil.codigo}|${ano}|mercado-express`),todos=catalogo(clubes,ligas),diff=perfil.ovr-atual.forca;
- const atracao=limitar(.50+diff*.025+(ultima.nota??6.6)*.10-.66+(ultima.jogos>=25?.12:0)-(perfil.idade>=34?.12:0)+(pedido?.length?.10:0),.18,.92);
- const quantidade=1+Number(rng()<atracao)+Number(rng()<atracao*.60),out=[],ligasUsadas=new Set(),recentesSet=new Set(recentes);
+ // altera a qualidade das propostas, nunca a abertura do mercado.
+ const rng=rngExpress(`${perfil.codigo}|${ano}|mercado-express`),todos=catalogo(clubes,ligas);
+ const out=[],ligasUsadas=new Set(),recentesSet=new Set(recentes);
  const peso=c=>pesoTransferenciaExpress({perfil,atual,destino:c,ultima,pedido});
- let elegiveis=todos.filter(c=>peso(c)>0);
- let reserva=false;
- // Se a faixa normal estiver vazia (ex.: veterano de OVR muito baixo),
- // procurar somente os clubes jogáveis mais próximos do nível, preservando
- // as restrições de idade na Arábia e o acesso aos gigantes.
- if(!elegiveis.length){
-   const pool=todos.filter(c=>c.nome!==atual.nome&&(c.liga!=='arabia'||perfil.idade>=27||pedido==='arabia')&&(c.forca<90||perfil.ovr>=c.forca-6));
-   const menor=pool.reduce((v,c)=>Math.min(v,Math.abs(c.forca-perfil.ovr)),Infinity);
-   elegiveis=pool.filter(c=>Math.abs(c.forca-perfil.ovr)<=menor+2&&Math.abs(c.forca-perfil.ovr)<=16);
-   reserva=true;
- }
- for(let i=0;i<quantidade;i++){
-   const pool=elegiveis.filter(c=>!out.some(o=>o.clube===c.nome));
-   const c=sortear(pool,c=>(reserva?Math.exp(-Math.abs(c.forca-perfil.ovr)*.12):peso(c))*(ligasUsadas.has(c.liga)&&c.liga!==pedido?.40:1)*(recentesSet.has(c.nome)?.22:1),rng);
+ const elegiveis=todos.filter(c=>peso(c)>0);
+ // Completar três propostas distintas sem inventar clubes nem liberar gigantes
+ // para atletas sem nível. A reserva prioriza a menor diferença de força.
+ const seguros=todos.filter(c=>c.nome!==atual.nome&&(c.liga!=='arabia'||perfil.idade>=27||pedido==='arabia')&&(c.forca<90||perfil.ovr>=c.forca-6));
+ for(let i=0;i<3;i++){
+   let pool=elegiveis.filter(c=>!out.some(o=>o.clube===c.nome)),reserva=false;
+   if(!pool.length){
+    reserva=true;
+    const resto=seguros.filter(c=>!out.some(o=>o.clube===c.nome));
+    const menor=resto.reduce((v,c)=>Math.min(v,Math.abs(c.forca-perfil.ovr)),Infinity);
+    pool=resto.filter(c=>Math.abs(c.forca-perfil.ovr)<=menor+4);
+   }
+   const c=sortear(pool,c=>(reserva?Math.exp(-Math.abs(c.forca-perfil.ovr)*.15):peso(c))*(ligasUsadas.has(c.liga)&&c.liga!==pedido?.40:1)*(recentesSet.has(c.nome)?.22:1),rng);
    if(!c)break;
    ligasUsadas.add(c.liga);out.push(oferta(c,perfil,ligas,c.forca>=atual.forca+4?'Salto de carreira':c.forca<=atual.forca-4?'Mais espaço':'Novo desafio',ano));
  }

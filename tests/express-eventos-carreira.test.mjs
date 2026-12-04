@@ -31,7 +31,7 @@ test('carreiras completas usam decisões situacionais e mercado anual',()=>{
    assert.equal(s.etapa,'resumo');assert.equal(s.temporadas.length,j+1);
    assert.equal(s.temporadas.at(-1).eventoCarreira.escolha,op.id);
    s=avancarCarreiraExpress(s,{tipo:'continuar'},cat);
-   if(j<23){assert.equal(s.etapa,'mercado');assert.ok(s.ofertas.length);s=avancarCarreiraExpress(s,{tipo:'clube',clube:i%2?s.ofertas[0].clube:s.clube},cat);}
+   if(j<23){assert.equal(s.etapa,'mercado');assert.ok(s.ofertas.length);s=avancarCarreiraExpress(s,{tipo:'clube',clube:i%2||s.renovacao?.obrigatorio?s.ofertas[0].clube:s.clube},cat);}
   }
   assert.equal(s.etapa,'fim');assert.equal(s.perfil.idade,40);
  }

@@ -18,6 +18,7 @@ test('Express: 60 carreiras completas com três estratégias de mercado e rarida
    assert.equal(s.perfil.idade,17+j);assert.ok(s.perfil.ovr<=s.perfil.potencial);
    const c=s.temporadas.at(-1);
    assert.equal(c.jogos,c.porCompeticao.reduce((n,p)=>n+p.jogos,0));assert.ok(c.cleanSheets<=c.jogos);
+   for(const t of c.titulos)assert.ok(c.porCompeticao.some(p=>p.nome===t.nome&&p.jogos>0),'Título pessoal exige participação na competição');
    const vagas=Object.values(s.vagas).flat();
    assert.equal(vagas.length,140);assert.equal(new Set(vagas).size,140);
    const premio=c.premios.some(p=>p.nome==='Bola de Ouro');

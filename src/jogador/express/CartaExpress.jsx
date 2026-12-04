@@ -17,17 +17,21 @@ function OpcoesRetrato({cerimonia=false}){
   return lista.length>0&&<optgroup key={g} label={g}>{lista.map(([v,n])=><option key={v} value={v}>{n}</option>)}</optgroup>;
  });
 }
-export function CartaExpress({carta,pose}){
+const PRESTIGIO=new Set(['elite','protagonista','estrela','mundial','lendario','bola','copaMundo','hall']);
+export function CartaExpress({carta,pose,mini=false}){
  const tema=temaDe(carta),clube=CLUBES.find(c=>c.nome===carta.clube);
+ const nivel=carta.edicao||tema.id,premium=PRESTIGIO.has(nivel);
  const poseEscolhida=pose||carta.visual?.pose||tema.pose;
  const poseFinal=carta.edicao==='bola'&&poseEscolhida!=='gala'&&!poseEscolhida.startsWith('arquivo:gala-')?'gala':poseEscolhida;
  const escudo=clube&&escudoDe(clube.nome),bandeira=bandeiraDe(carta.nac),trofeu=carta.trofeu||tema.trofeu;
- return <article className={'cx-carta cx-'+(carta.edicao||tema.id)} style={cores(tema)} data-fundo={carta.visual?.fundo||'original'} aria-label={carta.nome+', OVR '+carta.ovr+', '+tema.nome}>
-  <MolduraCarta estilo={carta.edicao||tema.id} fundo={carta.visual?.fundo}/>
+ return <article className={'cx-carta cx-'+(carta.edicao||tema.id)} style={cores(tema)} data-fundo={carta.visual?.fundo||'original'} data-prestigio={premium?'sim':'nao'} data-mini={mini?'sim':'nao'} aria-label={carta.nome+', OVR '+carta.ovr+', '+tema.nome}>
+  <MolduraCarta estilo={nivel} fundo={carta.visual?.fundo} mini={mini}/>
+  {premium&&<div className="cx-aura" aria-hidden="true"/>}
   <div className="cx-identidade"><strong>{carta.ovr}</strong><span>{carta.posicao}</span>{bandeira&&<img src={bandeira} alt={carta.nac}/>} {escudo&&<img src={escudo} alt={clube.nome}/>}</div>
   <PersonagemCinematico pose={poseFinal} semente={carta.codigo+':'+carta.id+':'+carta.ano} clube={carta.edicao==='bola'||carta.edicao==='hall'?null:clube} idade={carta.idade} aparencia={carta.aparencia} className="cx-retrato" enquadramento="busto" permitirLegado={false} style={{filter:'none'}}/>
+  {premium&&!mini&&<div className="cx-brilho" aria-hidden="true"/>}
   {trofeu&&<div className="cx-trofeu"><TacaCompeticao nome={trofeu} tipo={carta.tipoTrofeu||tema.tipo} size={65}/></div>}
-  <div className="cx-rodape"><strong>{carta.nome}</strong><span>{tema.nome}</span>{carta.detalhe&&<small>{carta.detalhe}</small>}<small>{carta.ano} · {carta.idade} anos</small></div>
+  <div className="cx-rodape">{premium&&<i className="cx-selo" aria-hidden="true"><svg viewBox="0 0 48 10"><path d="M1 5H17L24 1 31 5H47M17 5 24 9 31 5" fill="none" stroke="currentColor" strokeWidth="1.2"/></svg></i>}<strong>{carta.nome}</strong><span>{tema.nome}</span>{carta.detalhe&&<small>{carta.detalhe}</small>}<small>{carta.ano} · {carta.idade} anos</small></div>
  </article>;
 }
 export default function ColecaoExpress({estado,onPersonalizar,ocupado=false}){

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CLUBES,LIGAS,NACIONALIDADES,POSICOES,CONFEDERACAO_POR_NACAO} from '../src/dados/data.js';
-import {criarCarreiraExpress,avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
+import {criarCarreiraExpress,avancarCarreiraExpress,vagasExpress} from '../src/jogador/express/carreira.js';
 const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,selecoes:NACIONALIDADES.map(n=>({nome:n.label,nac:n.id,forca:n.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[n.id]||'UEFA'})),anoInicio:2026};
 test('Express independente: carreiras completas e recuperação de estado sem temporadas duplicadas',()=>{
  for(let i=0;i<10;i++){
@@ -35,4 +35,17 @@ test('Express rejeita escolha não oferecida e não permite aposentar aos 16',()
  assert.equal(avancarCarreiraExpress(s,{tipo:'clube',clube:'Não oferecido'},cat),s);
  const d=avancarCarreiraExpress(s,{tipo:'clube',clube:s.ofertas[0].clube},cat);
  assert.equal(avancarCarreiraExpress(d,{tipo:'aposentar'},cat),d);
+});
+
+test('classificação continental exclui rebaixados pela liga e preserva vaga legítima de copa',()=>{
+ const ranking=Object.fromEntries(Object.keys(LIGAS).map(l=>[l,CLUBES.filter(c=>c.liga===l).sort((a,b)=>b.forca-a.forca).map(c=>c.nome)]));
+ const nome=ranking.inglaterra[0],brasileiro=ranking.brasileirao[0];
+ const divisoes={[nome]:'inglaterra2',[brasileiro]:'serieB'};
+ const vagas=vagasExpress(ranking,CLUBES,[],divisoes);
+ assert.ok(!Object.values(vagas).flat().includes(nome));
+ assert.ok(!vagas.Libertadores.includes(brasileiro));
+ assert.deepEqual(Object.values(vagas).map(x=>x.length),[36,36,36,32]);
+ const comCopa=vagasExpress(ranking,CLUBES,[{tipo:'copa',nome:'FA Cup',clube:nome},{tipo:'copa',nome:'Copa do Brasil',clube:brasileiro}],divisoes);
+ assert.ok(comCopa['Europa League'].includes(nome));assert.ok(comCopa.Libertadores.includes(brasileiro));
+ assert.equal(new Set(Object.values(comCopa).flat()).size,140);
 });

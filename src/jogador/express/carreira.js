@@ -6,6 +6,7 @@ import {clubesIniciaisExpress,ofertasTransferenciaExpress} from './mercado.js';
 import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress} from './competicoes.js';
 import {fecharHistoricoExpress,rankingPremioExpress,gerarRivaisPremiosExpress} from './legado.js';
 
+import {contratoExpress,situacaoContratoExpress,propostaRenovacaoExpress,reputacaoExpress} from './contratos.js';
 import {eventoCarreiraExpress} from './eventosCarreira.js';
 export const TREINOS_EXPRESS=[
  {id:'equilibrio',nome:'Temporada equilibrada',desc:'Desenvolvimento e desempenho sem especialização.'},
@@ -134,15 +135,17 @@ function simularAno(estado,cat,treino,decisao=null){
  const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed,campeoes,posicoesCatalogo:cat.posicoes,estatisticas});
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed});
  card.premios=premio.premios;card.bolaOuro=premio;
- const fechado=fecharHistoricoExpress({estado,card,perfilNovo:atleta.perfil});
- return {...fechado,etapa:'resumo',divisoes,vagas:vagasExpress(ranking,clubes,campeoes,divisoes),ofertas:[]};
+ const reputacao=reputacaoExpress(atleta.perfil,card);
+ card.reputacao=reputacao;
+ const fechado=fecharHistoricoExpress({estado,card,perfilNovo:{...atleta.perfil,reputacao}});
+ return {...fechado,contrato:situacaoContratoExpress(estado,clube),etapa:'resumo',divisoes,vagas:vagasExpress(ranking,clubes,campeoes,divisoes),ofertas:[]};
 }
 export function avancarCarreiraExpress(estado,acao,cat){
  if(!estado||estado.versao!==1)return estado;
  const {etapa,perfil}=estado;
  if(etapa==='clube'&&acao.tipo==='clube'){
  const o=estado.ofertas.find(x=>x.clube===acao.clube);if(!o)return estado;
- return {...estado,clube:o.clube,etapa:'decisao',ofertas:[],transferencias:[{ano:estado.ano,clube:o.clube,origem:null}]};
+ return {...estado,clube:o.clube,contrato:contratoExpress({perfil,clube:{nome:o.clube},ano:estado.ano,origem:'base',oferta:o}),etapa:'decisao',ofertas:[],transferencias:[{ano:estado.ano,clube:o.clube,origem:null}]};
  }
  if(etapa==='decisao'&&acao.tipo==='decidir'){
   const clube=clubesAtuais(estado,cat).find(c=>c.nome===estado.clube);
@@ -157,12 +160,19 @@ export function avancarCarreiraExpress(estado,acao,cat){
  if(acao.tipo==='aposentar')return estado;
  const clubes=clubesAtuais(estado,cat),atual=clubes.find(c=>c.nome===estado.clube);
  const ofertas=ofertasTransferenciaExpress({perfil,atual,clubes,ligas:cat.ligas,ano:estado.ano,ultima:estado.temporadas.at(-1),recentes:estado.ultimasOfertas||[]});
- return {...estado,etapa:'mercado',ofertas,ultimasOfertas:ofertas.map(o=>o.clube)};
+ const contrato=situacaoContratoExpress(estado,atual),renovacao=propostaRenovacaoExpress({estado:{...estado,contrato},clube:atual});
+ return {...estado,contrato,renovacao,etapa:'mercado',ofertas,ultimasOfertas:ofertas.map(o=>o.clube)};
  }
  if(etapa==='mercado'&&acao.tipo==='clube'){
- if(acao.clube===estado.clube)return {...estado,etapa:'decisao',ofertas:[]};
+ if(acao.clube===estado.clube){
+  const atual=clubesAtuais(estado,cat).find(c=>c.nome===estado.clube);
+  const renovacao=estado.renovacao||propostaRenovacaoExpress({estado,clube:atual});
+  if(renovacao.obrigatorio&&estado.ofertas.length)return estado;
+  const contrato=renovacao.contrato||situacaoContratoExpress(estado,atual);
+  return {...estado,contrato:contrato.fim<=estado.ano?contratoExpress({perfil,clube:atual,ano:estado.ano,origem:'emergencial',oferta:{duracao:1}}):contrato,renovacao:null,etapa:'decisao',ofertas:[]};
+ }
  const o=estado.ofertas.find(x=>x.clube===acao.clube);if(!o)return estado;
- return {...estado,clube:o.clube,perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},etapa:'decisao',ofertas:[],transferencias:[...estado.transferencias,{ano:estado.ano,clube:o.clube,origem:estado.clube}]};
+ return {...estado,clube:o.clube,contrato:contratoExpress({perfil,clube:{nome:o.clube},ano:estado.ano,oferta:o}),renovacao:null,perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},etapa:'decisao',ofertas:[],transferencias:[...estado.transferencias,{ano:estado.ano,clube:o.clube,origem:estado.clube}]};
  }
  return estado;
 }

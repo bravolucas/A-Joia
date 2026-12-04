@@ -50,10 +50,6 @@ export const RETRATOS_CARTA=Object.freeze([
  ['gala-decepcao','Expressão séria de terno','Cerimônia']
 ]);
 export function escolherPose(pose, arquivos, semente='') {
-  if(typeof pose==='string'&&pose.startsWith('carta:')){
-    const id=pose.slice(6);
-    return RETRATOS_CARTA.some(([v])=>v===id)&&typeof arquivos[id]==='string'&&arquivos[id]?arquivos[id]:null;
-  }
   // Seleção explícita de retrato: apenas arquivos do modelo original.
   const escolhido=typeof pose==='string'&&pose.startsWith('arquivo:')?pose.slice(8):null;
   if(escolhido)return IDS_BIBLIOTECA.includes(escolhido)&&!escolhido.endsWith('-b')&&typeof arquivos[escolhido]==='string'?arquivos[escolhido]:null;

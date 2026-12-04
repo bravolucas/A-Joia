@@ -1,3 +1,4 @@
+import {RETRATOS_CARTA} from '../../comum/posesCinematicas.js';
 // Identidade visual: apenas metadados. OVR e conquistas não são alterados pelas cartas.
 export const RANGS_CARTA = [
  {id:'bruto',nome:'Bruto',min:0,max:49,pose:'neutro',base:'#594b40',claro:'#a99b88',borda:'#b9aa93',tinta:'#fff5df'},
@@ -29,7 +30,7 @@ export const EDICOES_CARTA = {
 export const rangoCarta=ovr=>RANGS_CARTA.find(r=>ovr<=r.max)||RANGS_CARTA.at(-1);
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 export const FUNDOS_CARTA=[['','Original'],['facetas','Lapidação'],['luz','Holofotes'],['metal','Metal escovado'],['noturno','Noite de gala']];
-export const POSES_CARTA=[['','Automático por nível'],['neutro','Retrato'],['determinacao','Concentrado'],['gratidao','Agradecimento'],['capitania','Capitão'],['comemoracao','Comemoração'],['gol','Gol'],['gala','Cerimônia']];
+export const POSES_CARTA=[['','Automático por nível'],['neutro','Retrato'],['determinacao','Concentrado'],['gratidao','Agradecimento'],['capitania','Capitão'],['comemoracao','Comemoração'],['gol','Gol'],['gala','Cerimônia'],...RETRATOS_CARTA.map(([id,nome,grupo])=>['arquivo:'+id,nome,grupo])];
 export function visualCarta(estado,id){
  const v=estado?.visuaisCartas?.[id]||{};
  return {fundo:FUNDOS_CARTA.some(([k])=>k===v.fundo)?v.fundo:'',pose:POSES_CARTA.some(([k])=>k===v.pose)?v.pose:''};

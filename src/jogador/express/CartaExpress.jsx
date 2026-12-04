@@ -15,7 +15,7 @@ export function CartaExpress({carta,pose}){
  return <article className={'cx-carta cx-'+(carta.edicao||tema.id)} style={cores(tema)} data-fundo={carta.visual?.fundo||'original'} aria-label={carta.nome+', OVR '+carta.ovr+', '+tema.nome}>
   <MolduraCarta estilo={carta.edicao||tema.id} fundo={carta.visual?.fundo}/>
   <div className="cx-identidade"><strong>{carta.ovr}</strong><span>{carta.posicao}</span>{bandeira&&<img src={bandeira} alt={carta.nac}/>} {escudo&&<img src={escudo} alt={clube.nome}/>}</div>
-  <PersonagemCinematico pose={pose||carta.visual?.pose||tema.pose} semente={carta.codigo} clube={carta.edicao==='bola'||carta.edicao==='hall'?null:clube} idade={carta.idade} aparencia={carta.aparencia} className="cx-retrato" permitirLegado={false} style={{filter:'none'}}/>
+  <PersonagemCinematico pose={pose||carta.visual?.pose||tema.pose} semente={carta.codigo} clube={carta.edicao==='bola'||carta.edicao==='hall'?null:clube} idade={carta.idade} aparencia={carta.aparencia} className="cx-retrato" enquadramento="busto" permitirLegado={false} style={{filter:'none'}}/>
   {trofeu&&<div className="cx-trofeu"><TacaCompeticao nome={trofeu} tipo={carta.tipoTrofeu||tema.tipo} size={65}/></div>}
   <div className="cx-rodape"><strong>{carta.nome}</strong><span>{tema.nome}</span>{carta.detalhe&&<small>{carta.detalhe}</small>}<small>{carta.ano} · {carta.idade} anos</small></div>
  </article>;

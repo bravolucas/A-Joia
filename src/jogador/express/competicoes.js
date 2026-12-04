@@ -50,7 +50,7 @@ export function gruposExpress({equipes,semente,usuario,tamanho=4,avancam=2,terce
  const classificados=[...tabelas.flatMap(t=>t.slice(0,avancam)),...melhoresTerceiros];
  const mata=mataMata(embaralhar(classificados,rng),rng,n=>n===2?1:pernasMata);
  const faseUsuario=mata.campeao===usuario?'Campeão':mata.vice===usuario?'Vice-campeão':mata.fases.find(f=>f.eliminados.includes(usuario))?.tamanho||'Fase de grupos';
- return {nome,campeao:mata.campeao,vice:mata.vice,classificados:classificados.map(x=>x.nome),melhoresTerceiros:melhoresTerceiros.map(x=>x.nome),grupos:tabelas,fases:mata.fases,faseUsuario,usuario:resumoUsuario([...jogos,...mata.jogos],usuario)};
+ return {nome,campeao:mata.campeao,vice:mata.vice,classificados:classificados.map(x=>x.nome),melhoresTerceiros:melhoresTerceiros.map(x=>x.nome),grupos:tabelas,fases:mata.fases,faseUsuario,usuario:resumoUsuario([...jogos,...mata.jogos],usuario),estatisticas:Object.fromEntries(equipes.map(e=>[e.nome,{nome,...resumoUsuario([...jogos,...mata.jogos],e.nome)}]))};
 }
 
 export function copaMundoExpress({equipes,semente,usuario}){validar(equipes,48);return gruposExpress({equipes,semente,usuario,terceiros:8,nome:'Copa do Mundo'});}
@@ -63,7 +63,7 @@ export function faseLigaUefaExpress({equipes,semente,usuario,nome='Champions Lea
  for(let i=0;i<8;i++){const r=confronto(tabela[8+i],tabela[23-i],rng,{pernas:2});classificados.push(r.vencedor);jogos.push(...r.jogos);playoff.push({classificado:r.vencedor.nome,eliminado:r.perdedor.nome});}
  const mata=mataMata(embaralhar(classificados,rng),rng,n=>n===2?1:2);
  const faseUsuario=mata.campeao===usuario?'Campeão':mata.vice===usuario?'Vice-campeão':mata.fases.find(f=>f.eliminados.includes(usuario))?.tamanho||(playoff.some(p=>p.eliminado===usuario)?'Playoff':'Fase de liga');
- return {nome,campeao:mata.campeao,vice:mata.vice,tabela,playoff,classificados:classificados.map(x=>x.nome),fases:mata.fases,faseUsuario,usuario:resumoUsuario([...jogos,...mata.jogos],usuario)};
+ return {nome,campeao:mata.campeao,vice:mata.vice,tabela,playoff,classificados:classificados.map(x=>x.nome),fases:mata.fases,faseUsuario,usuario:resumoUsuario([...jogos,...mata.jogos],usuario),estatisticas:Object.fromEntries(equipes.map(e=>[e.nome,{nome,...resumoUsuario([...jogos,...mata.jogos],e.nome)}]))};
 }
 
 export function playoffSerieBExpress({classificacao,semente,usuario}){

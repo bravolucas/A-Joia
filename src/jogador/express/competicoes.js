@@ -85,3 +85,27 @@ export function temporadaSelecaoExpress({ano,perfil,selecao,equipes,ultima={},se
  const resultado=copaMundoExpress({equipes,semente,usuario:convocado?selecao.nome:null});
  return {nome:resultado.nome,convocado,classificada:equipes.some(x=>x.nome===selecao.nome),campeao:resultado.campeao,vice:resultado.vice,titulo:convocado&&resultado.campeao===selecao.nome,resultado:convocado?resultado.faseUsuario:null,usuario:resultado.usuario};
 }
+
+// Copa doméstica compacta: todos os clubes do catálogo nacional entram.
+// Os byes são distribuídos por força para completar a chave, não por vagas oficiais.
+// O número de pernas acompanha a etapa equivalente no regulamento auditado.
+export function copaNacionalExpress({equipes,semente,usuario,nome='Copa'}){
+ validar(equipes);
+ if(equipes.length<2)throw Error('Copa sem participantes suficientes.');
+ const rng=rngExpress(semente),n=equipes.length,base=2**Math.floor(Math.log2(n));
+ const ordenadas=[...equipes].sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome));
+ const preliminares=[],jogos=[],eliminados=[];
+ const byes=ordenadas.slice(0,2*base-n);
+ const previa=embaralhar(ordenadas.slice(byes.length),rng);
+ for(let i=0;i<previa.length;i+=2){
+  const r=confronto(previa[i],previa[i+1],rng);
+  preliminares.push(r.vencedor);eliminados.push(r.perdedor.nome);jogos.push(...r.jogos);
+ }
+ const vivos=embaralhar([...byes,...preliminares],rng);
+ const pernas=t=>nome==='Copa do Brasil'&&t>=4&&t<=32||nome==='Coppa Italia'&&t===4||nome==='Copa del Rey'&&t===4?2:1;
+ const mata=mataMata(vivos,rng,pernas);
+ jogos.push(...mata.jogos);
+ const faseUsuario=mata.campeao===usuario?'Campeão':mata.vice===usuario?'Vice-campeão':eliminados.includes(usuario)?'Fase preliminar':mata.fases.find(f=>f.eliminados.includes(usuario))?.tamanho||null;
+ const estatisticas=Object.fromEntries(equipes.map(e=>[e.nome,{nome,...resumoUsuario(jogos,e.nome)}]));
+ return {nome,campeao:mata.campeao,vice:mata.vice,participantes:equipes.map(e=>e.nome),eliminadosPrevia:eliminados,fases:mata.fases,faseUsuario,usuario:estatisticas[usuario]||resumoUsuario(jogos,null),estatisticas,formato:'catalogo-reduzido'};
+}

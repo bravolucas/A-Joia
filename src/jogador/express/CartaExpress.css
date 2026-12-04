@@ -100,3 +100,10 @@
 .cx-hall .cx-rodape span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cx-hall button:focus-visible{outline:2px solid #d7b976;outline-offset:-2px}
 @media(max-width:650px){.cx-hall-layout{grid-template-columns:minmax(0,1fr)}.cx-hall-cartas{grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr))}}
+
+.cx-editor{display:grid;width:100%;min-width:0;gap:9px;padding:10px;border:1px solid #55789a55;border-radius:8px;background:#14294344}
+.cx-editor label{display:grid;gap:4px;font-size:12px;min-width:0}
+.cx-editor select{width:100%;min-width:0;max-width:100%;font-size:14px}
+.cx-editor small{font-size:11px;line-height:1.5;color:#b7cbe3}
+.cx-editor .cx-reset{padding:7px 10px;font-size:12px;border:1px solid #58769b;border-radius:6px;color:#d8eaff;background:#182d45}
+.cx-editor .cx-reset:disabled{opacity:.45}

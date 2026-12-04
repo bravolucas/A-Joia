@@ -22,7 +22,38 @@ export const POSES_CINEMATICAS = Object.freeze({
   'premio-2': ['gala-segundo-lugar','gala-aplausos'],
   'premio-3': ['gala-aplausos','gala-gratidao'],
 });
+// A carta pode fixar um retrato individual da mesma identidade visual.
+// Não inclui o modelo B nem poses sem recorte editorial calibrado.
+export const RETRATOS_CARTA=Object.freeze([
+ ['jogador-neutro','Retrato oficial','Retratos'],
+ ['determinacao','Determinação','Retratos'],
+ ['mao-no-peito','Mão no peito','Retratos'],
+ ['aplausos','Aplausos','Retratos'],
+ ['silencio','Silêncio','Retratos'],
+ ['saudacao-agasalho','Saudação','Retratos'],
+ ['treino-concentracao','Concentração no treino','Retratos'],
+ ['apresentacao-camisa','Apresentação no clube','Em campo'],
+ ['conducao-bola','Condução de bola','Em campo'],
+ ['conducao-capitao','Capitão em campo','Em campo'],
+ ['drible-lateral','Drible lateral','Em campo'],
+ ['vitoria','Vitória','Comemorações'],
+ ['vitoria-ajoelhado','Vitória de joelhos','Comemorações'],
+ ['corrida-comemoracao','Corrida de comemoração','Comemorações'],
+ ['gol-deslizando','Comemoração de gol','Comemorações'],
+ ['derrota','Após a derrota','Retratos'],
+ ['gala-neutro','Retrato de terno','Cerimônia'],
+ ['gala-aceno','Aceno de terno','Cerimônia'],
+ ['gala-confianca','Confiança de terno','Cerimônia'],
+ ['gala-aplausos','Aplausos de terno','Cerimônia'],
+ ['gala-gratidao','Gratidão de terno','Cerimônia'],
+ ['gala-segundo-lugar','Vice-premiação','Cerimônia'],
+ ['gala-decepcao','Expressão séria de terno','Cerimônia']
+]);
 export function escolherPose(pose, arquivos, semente='') {
+  if(typeof pose==='string'&&pose.startsWith('carta:')){
+    const id=pose.slice(6);
+    return RETRATOS_CARTA.some(([v])=>v===id)&&typeof arquivos[id]==='string'&&arquivos[id]?arquivos[id]:null;
+  }
   // Seleção explícita de retrato: apenas arquivos do modelo original.
   const escolhido=typeof pose==='string'&&pose.startsWith('arquivo:')?pose.slice(8):null;
   if(escolhido)return IDS_BIBLIOTECA.includes(escolhido)&&!escolhido.endsWith('-b')&&typeof arquivos[escolhido]==='string'?arquivos[escolhido]:null;

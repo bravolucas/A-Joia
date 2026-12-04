@@ -25,7 +25,7 @@ function sortear(pool,peso,rng){
 }
 
 function oferta(c,perfil,ligas,tipo,ano=2026){
- return {clube:c.nome,forca:c.forca,cor:c.cor,ligaId:c.liga,ligaNome:ligas[c.liga].nome,status:papelExpress(perfil.ovr,c.forca,perfil.idade).nome,tipo,duracao:contratoExpress({perfil,clube:c,ano}).duracao};
+ return {clube:c.nome,forca:c.forca,cor:c.cor,ligaId:c.liga,ligaNome:ligas[c.liga].nome,status:papelExpress(perfil.ovr,c.forca,perfil.idade).nome,tipo,duracao:contratoExpress({perfil,clube:c,ano}).duracao,salarioAnual:contratoExpress({perfil,clube:c,ano}).salarioAnual};
 }
 
 export function clubesIniciaisExpress({perfil,clubes,ligas,ano=2026}){

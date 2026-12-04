@@ -6,13 +6,20 @@ export function forcaClubeExpress(estado,clube){
  return Number.isFinite(v)?limite(v,10,99):clube.forca;
 }
 export function evoluirClubesExpress({clubes,base,torneios,campeoes,divisoes,semente}){
- const originais=new Map(base.map(c=>[c.nome,c.forca])),titulos=new Map();
+ const originais=new Map(),titulos=new Map();
+ for(const c of base)if(!originais.has(c.nome))originais.set(c.nome,c.forca);
+ const esperados=new Map(),linhas=new Map();
+ for(const t of Object.values(torneios)){
+  const tabela=t.classificacao||[];
+  for(const l of tabela)linhas.set(l.nome,l);
+  [...tabela].sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).forEach((l,i)=>esperados.set(l.nome,i+1));
+ }
  for(const t of campeoes){titulos.set(t.clube,(titulos.get(t.clube)||0)+(t.tipo==='continental'?1.1:t.tipo==='liga'?.65:.35));}
  const out={};
  for(const c of clubes){
   const inicial=originais.get(c.nome)??c.forca;
-  const tabela=torneios[c.liga]?.classificacao||[],linha=tabela.find(x=>x.nome===c.nome);
-  const esperado=[...tabela].sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).findIndex(x=>x.nome===c.nome)+1;
+  const tabela=torneios[c.liga]?.classificacao||[],linha=linhas.get(c.nome);
+  const esperado=esperados.get(c.nome)||0;
   const surpresa=linha&&esperado?limite((esperado-linha.posicao)/Math.max(4,tabela.length-1)*3,-1.4,1.4):0;
   const rng=rngExpress(semente+'|forca-clube|'+c.nome),ruido=(rng()+rng()-1)*2.8;
   const mudou=divisoes[c.nome]&&divisoes[c.nome]!==c.liga;
@@ -29,12 +36,12 @@ export function legadoClubesExpress(temporadas=[]){
   if(!c.clube)continue;
   const p=out[c.clube]??={temporadas:0,jogos:0,gols:0,assist:0,titulos:0,pontos:0};
   const stats=(c.porCompeticao||[]).filter(x=>x.nome!==c.selecao?.nome);
-  const jogos=stats.length?stats.reduce((s,x)=>s+x.jogos,0):c.jogos||0;
-  const gols=stats.length?stats.reduce((s,x)=>s+x.gols,0):c.gols||0;
-  const assist=stats.length?stats.reduce((s,x)=>s+x.assist,0):c.assist||0;
+  const jogos=Array.isArray(c.porCompeticao)?stats.reduce((s,x)=>s+(x.jogos||0),0):c.jogos||0;
+  const gols=Array.isArray(c.porCompeticao)?stats.reduce((s,x)=>s+(x.gols||0),0):c.gols||0;
+  const assist=Array.isArray(c.porCompeticao)?stats.reduce((s,x)=>s+(x.assist||0),0):c.assist||0;
   const titulos=(c.titulos||[]).filter(t=>t.tipo!=='selecao');
   p.temporadas+=Number(jogos>0);p.jogos+=jogos;p.gols+=gols;p.assist+=assist;p.titulos+=titulos.length;
-  p.pontos+=Math.min(12,jogos*.24)+Math.min(5,gols*.13+assist*.15)+Math.max(0,(c.nota??6.5)-6.5)*3+titulos.reduce((s,t)=>s+(t.tipo==='continental'?9:t.tipo==='liga'?6:4),0);
+  p.pontos+=jogos>0?Math.min(12,jogos*.24)+Math.min(5,gols*.13+assist*.15)+Math.max(0,(c.nota??6.5)-6.5)*3+titulos.reduce((s,t)=>s+(t.tipo==='continental'?9:t.tipo==='liga'?6:4),0):0;
  }
  for(const p of Object.values(out)){
   p.pontos=Math.round(p.pontos);

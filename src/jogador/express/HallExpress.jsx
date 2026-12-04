@@ -31,7 +31,7 @@ export default function HallExpress({onVoltar}){
  {carta&&<CartaExpress carta={carta}/>}
  <div className="cx-hall-galeria-controles"><label>Tipo de carta<select value={categoria} onChange={e=>{setCategoria(e.target.value);setPagina(0)}}><option value="todas">Todas</option><option value="niveis">Progressão de overall</option><option value="especiais">Edições especiais</option><option value="hall">Hall da Fama</option></select></label><span aria-live="polite">{filtradas.length} cartas · Página {paginaAtual+1} de {paginas}</span></div>
  {!filtradas.length&&<p>Nenhuma carta nesta categoria.</p>}
- <div className="cx-hall-cartas">{visiveis.map(c=><button type="button" key={c.id} aria-pressed={carta?.id===c.id} onClick={()=>setSelecionada({carreira:atleta.id,carta:c.id})}><CartaExpress carta={c}/></button>)}</div>
+ <div className="cx-hall-cartas">{visiveis.map(c=><button type="button" key={c.id} aria-pressed={carta?.id===c.id} onClick={()=>setSelecionada({carreira:atleta.id,carta:c.id})}><CartaExpress carta={c} mini/></button>)}</div>
  {paginas>1&&<nav className="cx-hall-paginacao" aria-label="Páginas de cartas"><button type="button" disabled={paginaAtual===0} onClick={()=>setPagina(paginaAtual-1)}>← Anterior</button><span>{paginaAtual+1} / {paginas}</span><button type="button" disabled={paginaAtual===paginas-1} onClick={()=>setPagina(paginaAtual+1)}>Próxima →</button></nav>}
  </section></div>}
  <p className="cx-hall-local">Coleção armazenada neste navegador. Limpar os dados do site poderá apagar o acervo.</p>

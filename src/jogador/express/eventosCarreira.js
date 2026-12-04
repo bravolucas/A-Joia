@@ -32,6 +32,14 @@ const eventos={
   opcao('integrar','Integrar-se ao grupo','Mais confiança e chances de jogar.','equilibrio',{moral:6,share:.06}),
   opcao('mostrar','Mostrar serviço imediatamente','Mais participação, maior desgaste.','evolucao',{share:.11,risco:.04}),
   opcao('observar','Adaptar-se com calma','Menor risco físico.','preservar',{risco:-.02,moral:3})]},
+ revelacao:{titulo:'O futebol começou a notar você',texto:'Sua fase positiva abre novas possibilidades. Como aproveitar esse momento?',opcoes:[
+  opcao('consolidar','Consolidar a evolução','Transforme a boa fase em desenvolvimento.','evolucao',{moral:4,share:.04}),
+  opcao('ousar','Arriscar mais em campo','Busque protagonismo, aceitando maior desgaste.','ataque',{risco:.03,producao:.12}),
+  opcao('constante','Manter os pés no chão','Proteja o físico e mantenha a confiança.','preservar',{moral:5})]},
+ crise:{titulo:'O futebol está difícil',texto:'A fase ruim ameaça seu espaço. É hora de reagir.',opcoes:[
+  opcao('reconstruir','Reconstruir a confiança','Trabalhe a confiança para sair da má fase.','equilibrio',{moral:12,share:.03}),
+  opcao('intensificar','Intensificar o trabalho','Busque evolução com maior desgaste.','evolucao',{risco:.045}),
+  opcao('descansar','Reduzir a carga','Evite agravar o desgaste físico.','preservar',{risco:-.03,moral:3})]},
  oportunidade:{titulo:'A oportunidade de se firmar',texto:'A comissão técnica está observando sua evolução nesta temporada.',opcoes:[
   opcao('crescer','Trabalhar para evoluir','Mais desenvolvimento.','evolucao',{risco:.015}),
   opcao('constancia','Buscar regularidade','Mais confiança e participação.','equilibrio',{moral:4,share:.06}),
@@ -46,6 +54,8 @@ export function eventoCarreiraExpress(estado,clube){
  else if(ultima.clube!==estado.clube)id='adaptacao';
  else{
   const candidatos=['oportunidade'];
+  if(p.forma>=1.4)candidatos.push('revelacao','revelacao');
+  if(p.forma<=-1.4)candidatos.push('crise','crise');
   if(papel.share<=.60)candidatos.push('reserva','reserva');
   if(ultima.nota<6.7)candidatos.push('pressao','pressao');
   if(ultima.nota>=7.2||ultima.titulos?.length)candidatos.push('destaque','destaque');

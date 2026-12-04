@@ -31,12 +31,17 @@ export function vagasExpress(ranking,clubes,campeoes=[],divisoes={}){
  const grupos=UEFA.map(id=>(ranking[id]||[]).filter(n=>permanece(n,id)));
  const fila=[];for(let i=0;i<24;i++)for(const g of grupos)if(g[i])fila.push(g[i]);
  for(const nome of ['Champions League','Europa League','Conference League']){
- const reserva=nome==='Europa League'?campeoes.filter(t=>t.tipo==='copa'&&mapa.has(t.clube)&&UEFA.includes(PARES.find(p=>p[1]===mapa.get(t.clube).liga)?.[0]||mapa.get(t.clube).liga)).map(t=>t.clube):[];
+ const europeu=t=>mapa.has(t.clube)&&UEFA.includes(PARES.find(p=>p[1]===mapa.get(t.clube).liga)?.[0]||mapa.get(t.clube).liga);
+ const titulares=campeoes.filter(t=>t.tipo==='continental'&&europeu(t)&&(nome==='Champions League'?['Champions League','Europa League'].includes(t.nome):nome==='Europa League'&&t.nome==='Conference League')).map(t=>t.clube);
+ const copas=nome==='Europa League'?campeoes.filter(t=>t.tipo==='copa'&&europeu(t)).map(t=>t.clube):[];
+ const reserva=[...titulares,...copas];
  out[nome]=[...new Set([...reserva,...fila])].filter(n=>!vistos.has(n)).slice(0,36);out[nome].forEach(n=>vistos.add(n));
  }
  // O catálogo sul-americano é reduzido: dividir as vagas extras entre Brasil e Argentina.
  // Priorizar campeões de copas nacionais efetivamente registrados, inclusive da segunda divisão.
- const reservaSul=campeoes.filter(t=>t.tipo==='copa'&&['Copa do Brasil','Copa Argentina'].includes(t.nome)).map(t=>t.clube);
+ const sulAmericano=t=>mapa.has(t.clube)&&['brasileirao','serieB','serieC','serieD','argentina','sulamericano'].includes(mapa.get(t.clube).liga);
+ const titularesSul=campeoes.filter(t=>t.tipo==='continental'&&['Libertadores','Sudamericana','Sul-Americana','Copa Sul-Americana'].includes(t.nome)&&sulAmericano(t)).map(t=>t.clube);
+ const reservaSul=[...titularesSul,...campeoes.filter(t=>t.tipo==='copa'&&['Copa do Brasil','Copa Argentina'].includes(t.nome)&&sulAmericano(t)).map(t=>t.clube)];
  const bra=(ranking.brasileirao||[]).filter(n=>permanece(n,'brasileirao')),arg=(ranking.argentina||[]).filter(n=>permanece(n,'argentina')),outros=(ranking.sulamericano||[]).filter(n=>permanece(n,'sulamericano'));
  const sul=[...reservaSul,...bra.slice(0,9),...arg.slice(0,9),...outros,...bra.slice(9).flatMap((n,i)=>[n,arg[i+9]].filter(Boolean)),...arg.slice(9)];
  out.Libertadores=[...new Set(sul.filter(n=>mapa.has(n)))].slice(0,32);
@@ -124,7 +129,7 @@ function simularAno(estado,cat,treino){
  const atleta=simularAtletaExpress({perfil,clube,competicoes:stats,posicoes:cat.posicoes,semente:seed,treino});
  // Título de seleção exige pelo menos um jogo do atleta; convocação sozinha não basta.
  if(selecaoRes?.titulo&&atleta.card.porCompeticao.find(x=>x.nome===selecaoRes.nome)?.jogos>0)titulos.push({nome:selecaoRes.nome,tipo:'selecao',clube:selecao.nome});
- const card={...atleta.card,ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos,campanhas,acesso,selecao:selecaoRes,treino};
+ const card={...atleta.card,ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos,campanhas,acesso,selecao:selecaoRes,treino,campeoes:campeoes.map(t=>({...t}))};
  const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed,campeoes,posicoesCatalogo:cat.posicoes,estatisticas});
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed});
  card.premios=premio.premios;card.bolaOuro=premio;

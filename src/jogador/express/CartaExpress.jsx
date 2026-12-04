@@ -11,12 +11,12 @@ function temaDe(carta){return EDICOES_CARTA[carta.edicao]||rangoCarta(carta.ovr)
 function cores(tema){return {'--cx-base':tema.base,'--cx-claro':tema.claro,'--cx-borda':tema.borda,'--cx-tinta':tema.tinta};}
 export function CartaExpress({carta,pose}){
  const tema=temaDe(carta),clube=CLUBES.find(c=>c.nome===carta.clube);
- const escudo=clube&&escudoDe(clube.nome),bandeira=bandeiraDe(carta.nac);
+ const escudo=clube&&escudoDe(clube.nome),bandeira=bandeiraDe(carta.nac),trofeu=carta.trofeu||tema.trofeu;
  return <article className={'cx-carta cx-'+(carta.edicao||tema.id)} style={cores(tema)} aria-label={carta.nome+', OVR '+carta.ovr+', '+tema.nome}>
   <MolduraCarta estilo={carta.edicao||tema.id}/>
   <div className="cx-identidade"><strong>{carta.ovr}</strong><span>{carta.posicao}</span>{bandeira&&<img src={bandeira} alt={carta.nac}/>} {escudo&&<img src={escudo} alt={clube.nome}/>}</div>
   <PersonagemCinematico pose={pose||tema.pose} semente={carta.codigo} clube={carta.edicao==='bola'||carta.edicao==='hall'?null:clube} idade={carta.idade} aparencia={carta.aparencia} className="cx-retrato" permitirLegado={false} style={{filter:'none'}}/>
-  {tema.trofeu&&<div className="cx-trofeu"><TacaCompeticao nome={tema.trofeu} tipo={tema.tipo} size={65}/></div>}
+  {trofeu&&<div className="cx-trofeu"><TacaCompeticao nome={trofeu} tipo={carta.tipoTrofeu||tema.tipo} size={65}/></div>}
   <div className="cx-rodape"><strong>{carta.nome}</strong><span>{tema.nome}</span>{carta.detalhe&&<small>{carta.detalhe}</small>}<small>{carta.ano} · {carta.idade} anos</small></div>
  </article>;
 }

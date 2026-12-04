@@ -23,6 +23,9 @@ export const POSES_CINEMATICAS = Object.freeze({
   'premio-3': ['gala-aplausos','gala-gratidao'],
 });
 export function escolherPose(pose, arquivos, semente='') {
+  // Seleção explícita de retrato: apenas arquivos do modelo original.
+  const escolhido=typeof pose==='string'&&pose.startsWith('arquivo:')?pose.slice(8):null;
+  if(escolhido)return IDS_BIBLIOTECA.includes(escolhido)&&!escolhido.endsWith('-b')&&typeof arquivos[escolhido]==='string'?arquivos[escolhido]:null;
   const disponiveis=(POSES_CINEMATICAS[pose]||[]).filter(id=>typeof arquivos[id]==='string'&&arquivos[id]);
   if (!disponiveis.length) return null;
   const hash=[...String(semente)].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,7);

@@ -1,6 +1,7 @@
 // Mercado anual independente: catálogo compartilhado, decisões e propostas leves.
 import {rngExpress} from './motorAnual.js';
 import {papelExpress} from './atleta.js';
+import {contratoExpress} from './contratos.js';
 const home={"BRA":["brasileirao","serieB"],"ARG":["argentina"],"ENG":["inglaterra","inglaterra2"],"ESP":["espanha","espanha2"],"ITA":["italia","italia2"],"ALE":["alemanha","alemanha2"],"FRA":["franca","franca2"],"POR":["portugal","portugal2"],"HOL":["holanda"],"TUR":["turquia"],"EUA":["mls"],"CAN":["mls"],"MEX":["mls"],"COL":["brasileirao","serieB","espanha2"],"URU":["argentina","brasileirao"],"PAR":["argentina","serieB"],"CHI":["argentina","espanha2"],"ECU":["argentina","serieB"],"EQU":["argentina","serieB"],"PER":["argentina","serieB"],"BOL":["argentina","serieB"],"JAP":["alemanha2","portugal2"],"COR":["alemanha2","portugal2"],"MAR":["franca","franca2"],"SNE":["franca","franca2"],"ALG":["franca","franca2"],"CMR":["franca","franca2"],"CSC":["franca","franca2"],"NIG":["franca2","portugal2"],"BEL":["holanda","franca2"],"SUI":["alemanha2","franca2"],"AUT":["alemanha2"],"DIN":["alemanha2","holanda"],"CRO":["italia2","alemanha2"],"ARS":["arabia"],"QAT":["arabia"],"EAU":["arabia"]};
 const elite=new Set(["inglaterra","espanha","italia","alemanha","franca"]);
 const europa=new Set(["inglaterra","espanha","italia","alemanha","franca","portugal","holanda","turquia","inglaterra2","espanha2","italia2","alemanha2","franca2","portugal2"]);
@@ -23,11 +24,11 @@ function sortear(pool,peso,rng){
  return pool.at(-1);
 }
 
-function oferta(c,perfil,ligas,tipo){
- return {clube:c.nome,forca:c.forca,cor:c.cor,ligaId:c.liga,ligaNome:ligas[c.liga].nome,status:papelExpress(perfil.ovr,c.forca,perfil.idade).nome,tipo};
+function oferta(c,perfil,ligas,tipo,ano=2026){
+ return {clube:c.nome,forca:c.forca,cor:c.cor,ligaId:c.liga,ligaNome:ligas[c.liga].nome,status:papelExpress(perfil.ovr,c.forca,perfil.idade).nome,tipo,duracao:contratoExpress({perfil,clube:c,ano}).duracao};
 }
 
-export function clubesIniciaisExpress({perfil,clubes,ligas}){
+export function clubesIniciaisExpress({perfil,clubes,ligas,ano=2026}){
  const todos=catalogo(clubes,ligas),mercados=mercadoOrigemExpress(perfil.nac),rng=rngExpress(`${perfil.codigo}|base|express`);
  let pool=todos.filter(c=>mercados.includes(c.liga));
  if(pool.length<3)pool=[...pool,...todos.filter(c=>!mercados.includes(c.liga)&&['portugal2','franca2','inglaterra2'].includes(c.liga))];
@@ -41,7 +42,7 @@ export function clubesIniciaisExpress({perfil,clubes,ligas}){
  const op=sortear(faixas[i].filter(c=>!escolhidos.some(o=>o.nome===c.nome)),c=>1/(1+Math.abs(c.forca-(perfil.ovr+8+i*8))*.05),rng)||sortear(pool.filter(c=>!escolhidos.some(o=>o.nome===c.nome)),()=>1,rng);
  escolhidos.push(op);
  }
- return escolhidos.map((c,i)=>oferta(c,perfil,ligas,nomes[i]));
+ return escolhidos.map((c,i)=>oferta(c,perfil,ligas,nomes[i],ano));
 }
 
 export function pesoTransferenciaExpress({perfil,atual,destino,ultima={},pedido=null}){
@@ -54,6 +55,9 @@ export function pesoTransferenciaExpress({perfil,atual,destino,ultima={},pedido=
  if(destino.forca>=90&&ovr<destino.forca-6&&!(jovem&&potencial>=92&&ovr>=82))return 0;
  if(destino.liga==='arabia'&&idade<27&&pedido!=='arabia')return 0;
  let peso=Math.exp(-Math.abs(destino.forca-ovr-(jovem?2:0))*.12);
+ const reputacao=perfil.reputacao??Math.round(ovr*.65),reconhecimento=limitar((reputacao-ovr*.65)/20,-.35,.5);
+ if(destino.forca>atual.forca+3)peso*=1+reconhecimento;
+ if(ultima.jogos<12&&destino.forca<atual.forca)peso*=1.25;
  if(destino.liga===atual.liga)peso*=1.15;
  if(mercadoOrigemExpress(perfil.nac).includes(destino.liga))peso*=idade>=32?2.1:1.15;
  if(europa.has(atual.liga)&&alternativas.has(destino.liga)&&pedido!==destino.liga)peso*=auge?(elite.has(atual.liga)?.025:.06):idade>=32?1.05:.23;
@@ -87,7 +91,7 @@ export function ofertasTransferenciaExpress({perfil,atual,clubes,ligas,ano,ultim
    const pool=elegiveis.filter(c=>!out.some(o=>o.clube===c.nome));
    const c=sortear(pool,c=>(reserva?Math.exp(-Math.abs(c.forca-perfil.ovr)*.12):peso(c))*(ligasUsadas.has(c.liga)&&c.liga!==pedido?.40:1)*(recentesSet.has(c.nome)?.22:1),rng);
    if(!c)break;
-   ligasUsadas.add(c.liga);out.push(oferta(c,perfil,ligas,c.forca>=atual.forca+4?'Salto de carreira':c.forca<=atual.forca-4?'Mais espaço':'Novo desafio'));
+   ligasUsadas.add(c.liga);out.push(oferta(c,perfil,ligas,c.forca>=atual.forca+4?'Salto de carreira':c.forca<=atual.forca-4?'Mais espaço':'Novo desafio',ano));
  }
  return out;
 }

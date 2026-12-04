@@ -28,7 +28,7 @@ export const MOLDURAS_CARTA={
 };
 const FORMA='M23 24 93 12 120 3 147 12 217 24 237 45 237 232 216 260 120 294 24 260 3 232 3 45Z';
 const INNER='M28 33 97 21 120 12 143 21 212 33 228 49 228 229 210 251 120 284 30 251 12 229 12 49Z';
-export function MolduraCarta({estilo='bronze',mini=false}){
+export function MolduraCarta({estilo='bronze',mini=false,fundo=''}){
  const uid=useId().replace(/:/g,'_'),id=n=>uid+n,url=n=>'url(#'+id(n)+')';
  const t=MOLDURAS_CARTA[estilo]||MOLDURAS_CARTA.bronze,[escuro,meio,metal,luz]=t.cores,m=t.motivo,forma=t.shape||FORMA;
  const facetas=['0,44 93,12 58,124','93,12 147,12 132,112 58,124','147,12 237,45 179,119 132,112','0,44 58,124 12,229','58,124 132,112 89,222 12,229','132,112 179,119 228,229 89,222','179,119 237,45 237,232'];
@@ -52,6 +52,10 @@ export function MolduraCarta({estilo='bronze',mini=false}){
  {m==='triade'&&<g fill="none" stroke={metal} strokeWidth="1.6" opacity=".65">{[0,1,2].map(i=><path key={i} d={'M120 '+(28+i*20)+' '+(220-i*18)+' 185 '+(20+i*18)+' 185Z'}/>)}</g>}
  {m==='estandarte'&&<g fill={metal} opacity=".16">{[0,1,2].map(i=><path key={i} d={'M'+(30+i*70)+' 8 h30 v180 l-15 18 -15 -18Z'}/>)}</g>}
  {m==='fortaleza'&&<g stroke={metal} fill="none" opacity=".45">{[0,1,2,3].map(i=><path key={i} d={'M'+(12+i*12)+' 220 V'+(42+i*10)+' H'+(228-i*12)+' V220'} strokeWidth={i===0?2:1}/>)}</g>}
+ {fundo==='facetas'&&<g>{facetas.map((p,i)=><polygon key={i} points={p} fill={i%2?luz:escuro} fillOpacity={i%2?.15:.2} stroke={luz} strokeOpacity=".35" strokeWidth="1.1"/>)}</g>}
+ {fundo==='luz'&&<g><path d="M12 5 178 218 76 218Z M222 5 74 218 174 218Z" fill={luz} opacity=".15"/><circle cx="120" cy="108" r="92" fill={url('halo')}/></g>}
+ {fundo==='metal'&&<g><path d={forma} fill={url('grain')} opacity=".75"/><path d="M-10 240 255 38 M-10 264 255 62" stroke={luz} strokeWidth="12" opacity=".12"/><path d="M-10 255 255 53" stroke={luz} strokeWidth="1" opacity=".55"/></g>}
+ {fundo==='noturno'&&<g><path d={forma} fill="#020b19" opacity=".43"/><path d="M20 214 Q120 60 220 214 M20 194 Q120 40 220 194" stroke={metal} strokeWidth="1.1" fill="none" opacity=".7"/>{[0,1,2,3,4,5,6].map(i=><circle key={i} cx={24+i*31} cy={55+(i%3)*17} r="1.5" fill={luz} opacity=".7"/>)}</g>}
  <path d={forma} stroke={url('metal')} strokeWidth={m==='pedra'?7:5} fill="none"/>
  {m!=='pedra'&&<path d={INNER} stroke={metal} strokeOpacity=".67" strokeWidth="1" fill="none"/>}
  <path d="M3 229 24 260 120 294 216 260 237 229" fill="none" stroke={url('metal')} strokeWidth="2"/>

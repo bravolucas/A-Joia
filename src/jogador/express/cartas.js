@@ -28,12 +28,26 @@ export const EDICOES_CARTA = {
 };
 export const rangoCarta=ovr=>RANGS_CARTA.find(r=>ovr<=r.max)||RANGS_CARTA.at(-1);
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+export const FUNDOS_CARTA=[['','Original'],['facetas','Lapidação'],['luz','Holofotes'],['metal','Metal escovado'],['noturno','Noite de gala']];
+export const POSES_CARTA=[['','Automático por nível'],['neutro','Retrato'],['determinacao','Concentrado'],['gratidao','Agradecimento'],['capitania','Capitão'],['comemoracao','Comemoração'],['gol','Gol'],['gala','Cerimônia']];
+export function visualCarta(estado,id){
+ const v=estado?.visuaisCartas?.[id]||{};
+ return {fundo:FUNDOS_CARTA.some(([k])=>k===v.fundo)?v.fundo:'',pose:POSES_CARTA.some(([k])=>k===v.pose)?v.pose:''};
+}
+export function personalizarCarta(estado,id,alteracao){
+ if(!estado?.perfil||!(id==='atual'||cartasDaCarreira(estado).some(c=>c.id===id)))return estado;
+ const atual=visualCarta(estado,id),proximo={...atual};
+ if(FUNDOS_CARTA.some(([k])=>k===alteracao?.fundo))proximo.fundo=alteracao.fundo;
+ if(POSES_CARTA.some(([k])=>k===alteracao?.pose))proximo.pose=alteracao.pose;
+ if(proximo.fundo===atual.fundo&&proximo.pose===atual.pose)return estado;
+ return {...estado,visuaisCartas:{...estado.visuaisCartas,[id]:proximo}};
+}
 export function cartasDaCarreira(estado){
  const p=estado?.perfil;if(!p)return [];
  const anos=estado.temporadas||[],cartas=[],vistos=new Set();
  const criar=(id,ano,ovr,clube,idade,edicao=null,detalhe=null,extras={})=>{
  if(vistos.has(id))return;vistos.add(id);
- cartas.push({id,ano,ovr,clube,idade,edicao,detalhe,nome:p.nome,nac:p.nac,posicao:p.posicao,codigo:p.codigo,aparencia:p.aparencia,...extras});
+ cartas.push({id,ano,ovr,clube,idade,edicao,detalhe,nome:p.nome,nac:p.nac,posicao:p.posicao,codigo:p.codigo,aparencia:p.aparencia,...extras,visual:visualCarta(estado,id)});
  };
  const inicial=anos[0],ovrInicial=inicial?.ovrAntes??p.ovr;
  criar('rank:'+rangoCarta(ovrInicial).id,inicial?.ano??estado.ano,ovrInicial,inicial?.clube??estado.clube,inicial?.idade??p.idade);

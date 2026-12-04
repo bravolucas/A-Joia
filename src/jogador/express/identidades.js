@@ -4,7 +4,7 @@ export const POSES_EXPRESS=['neutro','determinacao','treino','comemoracao','gol'
 export const POSES_OBRIGATORIAS=['neutro','determinacao','comemoracao','decepcao','gala'];
 export const CATALOGO_EXPRESS=[
  {id:'original',nome:'Original A JOIA',tipo:'todos',legado:true},
- {id:'p001',nome:'Modelo 01',tipo:'linha',descricao:'Cabelo curto, rosto arredondado'},
+ {id:'p001',nome:'Modelo 01',tipo:'linha',descricao:'Cabelo raspado, rosto arredondado'},
  {id:'p002',nome:'Modelo 02',tipo:'linha',descricao:'Cabelo crespo, rosto alongado'},
  {id:'p003',nome:'Modelo 03',tipo:'linha',descricao:'Cabelo ondulado, sem barba'},
  {id:'p004',nome:'Modelo 04',tipo:'linha',descricao:'Cabelo raspado, maxilar marcado'},
@@ -19,7 +19,7 @@ export const CATALOGO_EXPRESS=[
 export function indexarRetratosExpress(arquivos={}){
  const indice={};
  for(const [caminho,url] of Object.entries(arquivos)){
-  const m=caminho.match(/\/players\/(?:field|goalkeeper)\/([a-z0-9]+)\/([a-z0-9-]+)\.webp$/);
+  const m=caminho.match(/\/players\/(?:field|goalkeeper)\/([a-z0-9]+)\/([a-z0-9-]+)\.(?:webp|png)$/);
   if(!m||typeof url!=='string'||!url)continue;
   const [,id,arquivo]=m,pose=POSES_EXPRESS.find(p=>arquivo===p||arquivo.startsWith(p+'-'));
   if(!pose)continue;

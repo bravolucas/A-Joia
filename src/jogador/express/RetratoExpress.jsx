@@ -1,7 +1,7 @@
 import React from 'react';
 import PersonagemCinematico from '../../comum/PersonagemCinematico.jsx';
 import {indexarRetratosExpress,identidadesDisponiveisExpress,retratoExpress,IDENTIDADE_LEGADA} from './identidades.js';
-const arquivos=import.meta.glob('../../../arte/express/players/**/*.webp',{eager:true,query:'?url',import:'default'});
+const arquivos=import.meta.glob('../../../arte/express/players/**/*.{webp,png}',{eager:true,query:'?url',import:'default'});
 export const INDICE_RETRATOS_EXPRESS=indexarRetratosExpress(arquivos);
 export const modelosExpress=posicao=>identidadesDisponiveisExpress(INDICE_RETRATOS_EXPRESS,posicao);
 export default function RetratoExpress({identidade=IDENTIDADE_LEGADA,pose='neutro',semente='',className='',style={},...props}){

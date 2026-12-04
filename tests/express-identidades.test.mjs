@@ -4,7 +4,7 @@ import {indexarRetratosExpress,identidadesDisponiveisExpress,retratoExpress,POSE
 import {criarPerfilExpress} from '../src/jogador/express/atleta.js';
 import {cartasDaCarreira} from '../src/jogador/express/cartas.js';
 const arquivos={};
-for(const [tipo,id] of [['field','p001'],['goalkeeper','gk001']])for(const pose of POSES_OBRIGATORIAS)arquivos['/arte/express/players/'+tipo+'/'+id+'/'+pose+'.webp']=id+'/'+pose;
+for(const [tipo,id] of [['field','p001'],['goalkeeper','gk001']])for(const pose of POSES_OBRIGATORIAS)arquivos['/arte/express/players/'+tipo+'/'+id+'/'+pose+(id==='p001'?'.png':'.webp')]=id+'/'+pose;
 arquivos['/arte/express/players/field/p001/comemoracao-02.webp']='p001/comemoracao-02';
 arquivos['/arte/express/players/field/p002/neutro.webp']='p002/neutro';
 const indice=indexarRetratosExpress(arquivos);

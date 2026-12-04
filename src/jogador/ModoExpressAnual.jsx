@@ -13,6 +13,7 @@ import {personalizarCarta} from './express/cartas.js';
 import {registrarAcervoExpress} from './express/acervo.js';
 import SeletorAparencia from '../comum/SeletorAparencia.jsx';
 import './Carreiras.css';
+import './express/ExpressTemporada.css';
 
 const logosLocais = import.meta.glob('../../arte/ligas/logos/*.png', {eager:true, query:'?url', import:'default'});
 
@@ -78,15 +79,33 @@ function Ofertas({estado,acao,ocupado}){
  return <><h1>{estado.etapa==='clube'?'Seu primeiro clube':'Janela de transferências'}</h1><p>{estado.etapa==='clube'?'Escolha onde começa sua história.':'Aceite uma proposta ou continue no seu clube.'}</p><div className="expresso-escolhas">{estado.ofertas.map(o=><button key={o.clube} className="ex-oferta" style={{'--ex-cor':o.cor||'#8dc7ff'}} disabled={ocupado} onClick={()=>acao({tipo:'clube',clube:o.clube})}><EscudoExpress nome={o.clube} size={58}/><span className="ex-clube-texto"><strong>{o.clube}</strong><span className="ex-liga-inline"><MarcaLiga nome={o.ligaNome} id={o.ligaId} size={26}/><small>{o.ligaNome}</small></span><small>{o.tipo} · {o.status}</small></span><span className="ex-forca">{o.forca}<small>FORÇA</small></span></button>)}
  {estado.etapa==='mercado'&&<button className="expresso-primario" disabled={ocupado} onClick={()=>acao({tipo:'clube',clube:estado.clube})}>Permanecer no {estado.clube}</button>}</div></>;
 }
+function pesoConquista(t){
+ return t.nome==='Copa do Mundo'?100:t.nome==='Bola de Ouro'?90:t.nome==='Champions League'||t.nome==='Libertadores'?80:t.tipo==='continental'?65:t.tipo==='liga'?50:t.tipo==='copa'?40:30;
+}
+function Encerramento({card,acao,ocupado,idade}){
+ const itens=conquistas(card).sort((a,b)=>pesoConquista(b)-pesoConquista(a));
+ const delta=card.ovrDepois-card.ovrAntes;
+ const ganhou=itens.length>0;
+ return <section className={'ex-fim-temporada'+(ganhou?' ex-fim-campeao':'')} aria-label="Encerramento da temporada">
+ <div className="ex-fim-identidade"><EscudoExpress nome={card.clube} size={44}/><div><strong>{card.clube}</strong><span>{card.ano} · {card.posLiga}º lugar na liga</span></div><div className="ex-fim-ovr"><small>OVERALL</small><strong>{card.ovrDepois}</strong><span className={delta>0?'ex-ovr-positivo':delta<0?'ex-ovr-negativo':''}>{delta>0?'+'+delta:delta===0?'—':delta}</span></div></div>
+ {ganhou?<div className="ex-palco" key={card.ano}>
+ <p className="ex-palco-kicker">{card.titulos?.length?'TEMPORADA DE CONQUISTAS':'RECONHECIMENTO INDIVIDUAL'}</p>
+ <h2>{card.titulos?.length?'CAMPEÃO!':'PREMIADO!'}</h2>
+ <ul className={'ex-palco-tacas'+(itens.length===1?' ex-palco-unica':'')} aria-label="Troféus conquistados">
+ {itens.map((t,i)=><li key={t.tipo+':'+t.nome} className={i===0?'ex-palco-principal':''}><div className="ex-palco-imagem"><TacaCompeticao nome={t.nome} tipo={t.tipo} size={i===0?144:100}/></div><strong>{t.nome}</strong><span>{t.tipo==='premio'?'Prêmio individual':'Campeão'}</span></li>)}
+ </ul>
+ </div>:<div className="ex-palco-sem-titulo"><strong>Temporada encerrada</strong><span>Sem títulos ou prêmios nesta temporada.</span></div>}
+ <button type="button" className="expresso-primario ex-avancar" disabled={ocupado} onClick={()=>acao({tipo:'continuar'})}>{idade>=40?'Ver o legado':'Próxima temporada'} <span aria-hidden="true">→</span></button>
+ </section>;
+}
 function Resumo({card,estado,acao,ocupado}){
  const p=estado.perfil;
- return <><h1>Resumo da temporada</h1><div className="ex-identidade"><IdentidadeClube nome={card.clube} ligaId={card.ligaId} ligaNome={card.ligaNome} detalhe={card.posLiga+'º lugar · OVR '+card.ovrAntes+' → '+card.ovrDepois}/></div>
+ return <><h1>Resumo da temporada</h1><Encerramento card={card} acao={acao} ocupado={ocupado} idade={p.idade}/>
  <Numeros dados={card} goleiro={p.posicao==='GOL'}/>
  <p className="ex-nota">Nota {card.nota.toFixed(2)} · {card.papel}{card.lesao?' · Lesão na temporada':''}{card.acesso?' · '+card.acesso:''}</p>
- <Trofeus itens={conquistas(card)}/>
- <section className="ex-campanhas"><h2>Campanhas</h2>{card.campanhas.map((c,i)=><div className="ex-campanha" key={c.nome+':'+i}>{c.nome===card.ligaNome?<MarcaLiga nome={c.nome} id={card.ligaId} size={40}/>:<TacaCompeticao nome={c.nome} tipo={c.tipo} size={33}/>}<div><strong>{c.nome}</strong><small>{c.resultado}{c.campeao&&c.campeao!==card.clube?' · Campeão: '+c.campeao:''}</small></div></div>)}</section>
+ <details className="ex-campanhas"><summary>Campanhas da temporada</summary>{card.campanhas.map((c,i)=><div className="ex-campanha" key={c.nome+':'+i}>{c.nome===card.ligaNome?<MarcaLiga nome={c.nome} id={card.ligaId} size={40}/>:<TacaCompeticao nome={c.nome} tipo={c.tipo} size={33}/>}<div><strong>{c.nome}</strong><small>{c.resultado}{c.campeao&&c.campeao!==card.clube?' · Campeão: '+c.campeao:''}</small></div></div>)}</details>
  {card.bolaOuro?.posicao&&<details className="ex-premio"><summary>Bola de Ouro · {card.bolaOuro.posicao}º lugar</summary><ol>{card.bolaOuro.top3.map(a=><li key={a.id}>{a.nome} · {a.clube}</li>)}</ol></details>}
- <div className="expresso-acoes"><button className="expresso-primario" disabled={ocupado} onClick={()=>acao({tipo:'continuar'})}>{p.idade>=40?'Ver o legado':'Próxima temporada'}</button>{p.idade>=33&&p.idade<40&&<button disabled={ocupado} onClick={()=>acao({tipo:'aposentar'})}>Aposentar</button>}</div></>;
+ {p.idade>=33&&p.idade<40&&<div className="expresso-acoes"><button disabled={ocupado} onClick={()=>acao({tipo:'aposentar'})}>Aposentar</button></div>}</>;
 }
 export default function ModoExpressAnual({onSair,nova}){
  const [estado,setEstado]=useState(()=>{if(nova)return null;const s=lerPersistente(SAVE_EXPRESS_ANUAL);return s?.versao===1?s:null;});

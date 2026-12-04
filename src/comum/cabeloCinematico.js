@@ -20,6 +20,8 @@ const COR={preto:[33,32,33],castanho:[105,70,47],loiro:[155,125,78]};
 export function grauGrisalho(idade){
  const n=Number(idade);return Number.isFinite(n)?Math.max(0,Math.min(5,Math.floor((n-35)/8))):0;
 }
+// Âncora do cabelo usada também para enquadrar retratos, sem mudar o recorte original.
+export function ancoraCabecaCinematica(id){const r=TOPO[id];return r?{x:(r[0]+r[2])/2,y:r[1],largura:r[2]-r[0]}:null;}
 export function cabeloAdaptavel(id){return Object.hasOwn(TOPO,id);}
 export function camadaCabelo(p,w,h,id,visual,grau=0){
  const out=new Uint8ClampedArray(p.length),rect=TOPO[id],cor=COR[visual?.cabelo];

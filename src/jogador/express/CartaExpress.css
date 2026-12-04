@@ -1,0 +1,123 @@
+/* Original card silhouette; independent, editable frame, artwork and text. */
+.cx-colecao{display:grid;justify-items:center;gap:12px;width:100%;min-width:0;margin:16px 0}
+.cx-colecao>h2{justify-self:start;font-size:15px;letter-spacing:.04em;margin:0}
+.cx-carta{--cx-forma:polygon(0 8%,50% 0,100% 8%,100% 87%,50% 100%,0 87%);position:relative;isolation:isolate;container-type:inline-size;aspect-ratio:5/7;width:min(100%,240px);color:var(--cx-tinta);background:var(--cx-borda);clip-path:var(--cx-forma);overflow:hidden}
+.cx-fundo{position:absolute;inset:2px;clip-path:var(--cx-forma);background:linear-gradient(137deg,var(--cx-claro),var(--cx-base) 54%,var(--cx-claro) 100%);z-index:-2}
+.cx-textura{position:absolute;inset:5px;clip-path:var(--cx-forma);border:1px solid color-mix(in srgb,var(--cx-borda),transparent 50%);background:linear-gradient(145deg,transparent 33%,#ffffff18 33.5%,transparent 34%,transparent 60%,#ffffff15 60.5%,transparent 61%),linear-gradient(35deg,transparent 45%,#00000018 46%,transparent 75%);z-index:-1}
+.cx-bruto .cx-textura{background:repeating-conic-gradient(from 36deg at 40% 60%,#00000012 0 12deg,transparent 12deg 39deg,#ffffff13 39deg 47deg,transparent 47deg 90deg)}
+.cx-identidade{position:absolute;top:13%;left:10%;width:23%;display:flex;align-items:center;flex-direction:column;gap:3px;z-index:2;text-align:center;font-variant-numeric:tabular-nums}
+.cx-identidade strong{font-size:19cqi;line-height:.92;font-weight:800;letter-spacing:-.07em}
+.cx-identidade span{font-size:7cqi;font-weight:700}
+.cx-identidade img{display:block;width:40%;max-height:25px;object-fit:contain;margin-top:3px}
+.cx-retrato{position:absolute!important;inset:12% -5% 24% 19%;z-index:0;background-size:contain!important;background-position:center bottom!important}
+.cx-trofeu{position:absolute;right:8%;bottom:24%;z-index:1;display:grid;place-items:center;max-width:30%;background:radial-gradient(ellipse,#0003,transparent 75%)}
+.cx-trofeu>img,.cx-trofeu>svg{max-width:100%;height:auto!important}
+.cx-rodape{position:absolute;inset:auto 5% 5%;min-height:24%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:7px 6px 2px;gap:2px;text-align:center;background:linear-gradient(0deg,var(--cx-base) 18%,color-mix(in srgb,var(--cx-base),transparent 8%) 72%,transparent);z-index:2}
+.cx-rodape strong{display:block;width:100%;font-size:7.2cqi;text-transform:uppercase;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.025em}
+.cx-rodape span{font-size:5cqi;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.cx-rodape small{font-size:4.1cqi;line-height:1.12;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-prata .cx-rodape,.cx-mundial .cx-rodape,.cx-bronze .cx-rodape,.cx-ouro .cx-rodape{background:linear-gradient(0deg,var(--cx-claro) 10%,var(--cx-claro) 68%,transparent)}
+.cx-pose{width:100%;font-size:12px;display:grid;gap:4px}
+.cx-pose select{width:100%;min-width:0}
+.cx-album{width:100%;min-width:0}
+.cx-album summary{cursor:pointer;font-size:13px;font-weight:600;padding:8px 0}
+.cx-miniaturas{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;max-height:320px;overflow:auto;padding:3px}
+.cx-miniaturas .cx-mini{display:grid;justify-items:center;align-content:center;min-width:0;min-height:78px;padding:8px 4px;color:var(--cx-tinta);background:linear-gradient(135deg,var(--cx-claro),var(--cx-base));border:1px solid var(--cx-borda);border-radius:4px;font-family:inherit}
+.cx-mini[aria-pressed=true]{outline:2px solid #b9ddff;outline-offset:2px}
+.cx-mini b{font-size:19px;line-height:1.1}
+.cx-mini span{font-size:9px;text-align:center;overflow-wrap:anywhere}
+.cx-mini small{font-size:9px}
+@media(max-width:420px){.cx-carta{width:min(100%,206px)}.cx-miniaturas{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}}
+
+/* Coleção Lapidação: molduras vetoriais independentes, retratos e metadados vivos. */
+.cx-carta{aspect-ratio:240/296;background:transparent;clip-path:none;overflow:visible;width:min(100%,270px);filter:drop-shadow(0 5px 10px #0005)}
+.cx-arte{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;display:block}
+.cx-identidade{top:12%;left:9%;width:24%;gap:2px;text-shadow:0 1px 2px #0005}
+.cx-identidade strong{font-size:19cqi;line-height:1}
+.cx-identidade img{width:44%;height:20px;margin-top:2px}
+.cx-bronze .cx-identidade,.cx-prata .cx-identidade,.cx-ouro .cx-identidade,.cx-mundial .cx-identidade{background:linear-gradient(135deg,#fff9,#fff3);border:1px solid #fff6;border-radius:4px;padding:5px 0;text-shadow:none;color:#17212b}
+.cx-retrato{inset:9% 4% 25% 25%;filter:drop-shadow(0 3px 6px #0005)!important}
+.cx-trofeu{right:8%;bottom:25%;width:27%;z-index:1}
+.cx-rodape{inset:auto 8% 7%;min-height:21%;padding:6px 6px 0;background:linear-gradient(0deg,#0b111cda 5%,#0b111ce8 68%,#0b111c00);color:#fff5dc;gap:2px;text-shadow:0 1px 2px #0008;clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%)}
+.cx-rodape strong{font-size:6.8cqi;line-height:1.12}
+.cx-rodape span{font-size:4.6cqi;line-height:1.1}
+.cx-rodape small{font-size:3.9cqi}
+.cx-bronze .cx-rodape,.cx-prata .cx-rodape,.cx-ouro .cx-rodape,.cx-mundial .cx-rodape{background:linear-gradient(0deg,#0b111cda 5%,#0b111ce8 68%,#0b111c00)}
+.cx-miniaturas{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px;padding:5px}
+.cx-miniaturas .cx-mini{position:relative;isolation:isolate;aspect-ratio:240/296;background:transparent;border:none;min-height:88px;padding:8px 6px 10px;color:#fff;gap:3px;text-shadow:0 1px 3px #000,0 0 3px #000}
+.cx-mini b{font-size:20px}.cx-mini span{font-size:10px;font-weight:700;line-height:1.12}.cx-mini small{font-size:9px}
+@media(max-width:420px){.cx-carta{width:min(100%,228px)}.cx-miniaturas{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}}
+@media(prefers-reduced-motion:no-preference){.cx-mini{transition:transform .15s ease}.cx-mini:hover{transform:translateY(-2px)}}
+
+/* Hall permanente: azul do A JOIA, molduras colecionáveis e uma única carta em destaque. */
+.cx-hall{box-sizing:border-box;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#1a3659,#0a1425 45%,#070e18);color:#e9eff8;padding:clamp(14px,3vw,42px);font-family:inherit}
+.cx-hall-top,.cx-hall-hero,.cx-hall-numeros,.cx-hall-filtros,.cx-hall-layout,.cx-hall-local{max-width:1160px;margin-inline:auto}
+.cx-hall-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#a9c5e8}
+.cx-hall-top button,.cx-hall-lista button{background:#101f34;color:#e8f0ff;border:1px solid #3c5679;border-radius:8px;padding:10px}
+.cx-hall-hero{padding:32px 0 22px;text-align:center}
+.cx-hall-hero p{color:#d5b777;font-size:11px;letter-spacing:.2em}
+.cx-hall-hero h1{font-size:clamp(28px,5vw,56px);line-height:1.2;margin:7px 0;color:#f1ddb1}
+.cx-hall-hero span{color:#a9bfd9}
+.cx-hall-numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cx-hall-numeros div{background:#12253d;border:1px solid #334b69;padding:12px;text-align:center;border-radius:8px;display:grid;gap:4px}
+.cx-hall-numeros strong{font-size:clamp(19px,3vw,30px);color:#f0d597}.cx-hall-numeros span{font-size:11px}
+.cx-hall-filtros{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;margin-bottom:16px}
+.cx-hall-filtros label{display:grid;gap:4px;flex:1;font-size:12px;min-width:120px}
+.cx-hall-filtros select{width:100%;background:#13263e;color:#ecf3ff;border:1px solid #3a5270;padding:8px;border-radius:5px}
+.cx-hall-layout{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,3fr);gap:18px;align-items:start}
+.cx-hall-lista{display:grid;gap:8px;min-width:0}
+.cx-hall-lista button{text-align:left;display:grid;gap:5px;overflow-wrap:anywhere}
+.cx-hall-lista button[aria-pressed=true]{border-color:#d7b976;background:#1d3654}
+.cx-hall-lista span,.cx-hall-lista small{font-size:11px;color:#b4c8e2}
+.cx-hall-detalhe{border:1px solid #344d70;background:#0d1b2d;padding:clamp(10px,2vw,22px);border-radius:12px;min-width:0;display:grid;justify-items:center;gap:14px}
+.cx-hall-detalhe h2,.cx-hall-detalhe p{margin:0;text-align:center;overflow-wrap:anywhere}
+.cx-hall-detalhe p{font-size:13px;color:#b3c7e0}
+.cx-hall-cartas{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.cx-hall-cartas button{background:none;border:1px solid transparent;min-width:0;padding:4px;border-radius:6px;display:grid;place-items:center}
+.cx-hall-cartas button[aria-pressed=true]{border-color:#d7b976;background:#20334b}
+.cx-hall-cartas .cx-carta{width:100%}
+.cx-hall-cartas .cx-identidade img{height:10px}
+.cx-hall-cartas .cx-identidade{gap:1px;padding:2px 0}
+.cx-hall-cartas .cx-rodape{padding:3px 2px 0;gap:1px}
+.cx-hall-cartas .cx-trofeu{width:24%}
+.cx-hall-local{font-size:11px;color:#a2b6d0;margin-top:22px}
+@media(max-width:650px){.cx-hall-layout{grid-template-columns:minmax(0,1fr)}.cx-hall-numeros{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-hall-cartas{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}.cx-hall-lista{max-height:220px;overflow:auto}}
+
+/* O Hall é uma tela inteira. As larguras intrínsecas de SVG e controles
+   não podem aumentar as colunas do grid nem o viewport. */
+.cx-hall{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:clip}
+.cx-hall *,.cx-hall *::before,.cx-hall *::after{box-sizing:border-box}
+.cx-hall>*,.cx-hall-layout>*,.cx-hall-detalhe>*,.cx-hall-cartas>*{min-width:0;max-width:100%}
+.cx-hall-top{flex-wrap:wrap}
+.cx-hall-filtros label{flex:1 1 120px;min-width:0}
+.cx-hall-filtros select{min-width:0;max-width:100%}
+.cx-hall-layout{grid-template-columns:minmax(0,1fr) minmax(0,3fr);width:100%}
+.cx-hall-detalhe{grid-template-columns:minmax(0,1fr);width:100%}
+.cx-hall-cartas{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));width:100%}
+.cx-hall-cartas button{width:100%;max-width:100%;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.cx-hall .cx-carta{min-width:0;max-width:100%;overflow:hidden}
+.cx-hall .cx-arte,.cx-hall .cx-retrato svg{max-width:100%;max-height:100%}
+.cx-hall .cx-rodape span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-hall button:focus-visible{outline:2px solid #d7b976;outline-offset:-2px}
+@media(max-width:650px){.cx-hall-layout{grid-template-columns:minmax(0,1fr)}.cx-hall-cartas{grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr))}}
+
+.cx-editor{display:grid;width:100%;min-width:0;gap:9px;padding:10px;border:1px solid #55789a55;border-radius:8px;background:#14294344}
+.cx-editor label{display:grid;gap:4px;font-size:12px;min-width:0}
+.cx-editor select{width:100%;min-width:0;max-width:100%;font-size:14px}
+.cx-editor small{font-size:11px;line-height:1.5;color:#b7cbe3}
+.cx-editor .cx-reset{padding:7px 10px;font-size:12px;border:1px solid #58769b;border-radius:6px;color:#d8eaff;background:#182d45}
+.cx-editor .cx-reset:disabled{opacity:.45}
+
+/* Retrato editorial: jogador em primeiro plano, uniforme e emblema recortados juntos. */
+.cx-retrato[data-enquadramento=busto]{inset:10% 5% 21% 22%;overflow:hidden;mask-image:linear-gradient(#000 0%,#000 80%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 80%,transparent 100%)}
+.cx-retrato[data-enquadramento=busto]>svg{width:100%;height:100%;display:block}
+.cx-trofeu{bottom:25%;right:7%}
+
+.cx-hall-galeria-controles{width:100%;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #344d70;padding-top:12px}
+.cx-hall-galeria-controles label{display:grid;gap:4px;flex:1;min-width:0;font-size:12px;color:#b4c8e2}
+.cx-hall-galeria-controles select{width:100%;min-width:0;max-width:100%;background:#13263e;color:#ecf3ff;border:1px solid #3a5270;padding:8px;border-radius:5px}
+.cx-hall-galeria-controles span,.cx-hall-paginacao span{font-size:12px;color:#a9bfd9}
+.cx-hall-paginacao{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.cx-hall-paginacao button{padding:8px 12px;background:#162b45;border:1px solid #3a5270;color:#e8f0ff;border-radius:6px;font-size:12px}
+.cx-hall-paginacao button:disabled{opacity:.4;cursor:default}
+@media(max-width:420px){.cx-hall-galeria-controles{align-items:start;flex-direction:column}.cx-hall-galeria-controles label{width:100%}}

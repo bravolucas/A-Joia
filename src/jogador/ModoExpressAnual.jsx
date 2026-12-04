@@ -1,0 +1,147 @@
+import React, {useRef, useState} from 'react';
+import {Gema} from '../comum/components.jsx';
+import {escudoDe} from '../comum/arte.js';
+import {TacaCompeticao} from '../comum/trofeus.jsx';
+import {imagemLogoLiga} from '../competicoes/logosLigas.js';
+import {temaLiga} from '../competicoes/temasLigas.js';
+import {NACIONALIDADES, POSICOES, CLUBES, LIGAS, ANO_INICIO, CONFEDERACAO_POR_NACAO} from '../dados/data.js';
+import {SAVE_EXPRESS_ANUAL} from '../simulacao/chavesCarreira.js';
+import {lerPersistente,gravarPersistente} from '../simulacao/armazenamentoMundo.js';
+import {criarCarreiraExpress,avancarCarreiraExpress,TREINOS_EXPRESS} from './express/carreira.js';
+import ColecaoExpress from './express/CartaExpress.jsx';
+import {personalizarCarta} from './express/cartas.js';
+import {registrarAcervoExpress} from './express/acervo.js';
+import SeletorAparencia from '../comum/SeletorAparencia.jsx';
+import './Carreiras.css';
+import './express/ExpressTemporada.css';
+
+const logosLocais = import.meta.glob('../../arte/ligas/logos/*.png', {eager:true, query:'?url', import:'default'});
+
+function Emblema({src, nome, size=48, liga=false}) {
+  const [falhou,setFalhou] = useState(null);
+  const style = {'--ex-size':size+'px'};
+  const classe = 'ex-emblema'+(liga?' ex-marca-liga':'');
+  return src && falhou !== src
+    ? <img className={classe} style={style} src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" onError={()=>setFalhou(src)}/>
+    : <span className="ex-emblema ex-emblema-fallback" style={style} aria-hidden="true">{String(nome||'').split(/\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase()}</span>;
+}
+
+function EscudoExpress({nome,size}) {
+  return <Emblema nome={nome} size={size} src={escudoDe(nome)}/>;
+}
+
+function MarcaLiga({nome,id,size=32}) {
+  const chave = temaLiga(nome,id).id;
+  const local = logosLocais['../../arte/ligas/logos/'+chave+'.png'];
+  return <Emblema nome={nome} size={size} src={local||imagemLogoLiga(chave)} liga/>;
+}
+
+function IdentidadeClube({nome,ligaId,ligaNome,detalhe}) {
+  if(!nome)return null;
+  const clube=CLUBES.find(c=>c.nome===nome);
+  const id=ligaId||clube?.liga, liga=ligaNome||LIGAS[id]?.nome||'Clube';
+  return <div className="ex-clube">
+    <EscudoExpress nome={nome} size={66}/>
+    <div className="ex-clube-texto">
+      <strong>{nome}</strong>
+      <div className="ex-liga-inline"><MarcaLiga nome={liga} id={id} size={28}/><small>{liga}</small></div>
+      {detalhe&&<small>{detalhe}</small>}
+    </div>
+  </div>;
+}
+
+
+const CAT={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,anoInicio:ANO_INICIO,selecoes:NACIONALIDADES.map(n=>({nome:n.label,nac:n.id,forca:n.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[n.id]||'UEFA'}))};
+const conquistas=c=>[...(c.titulos||[]),...(c.premios||[])];
+function galeria(anos){
+ const m=new Map();
+ for(const ano of anos)for(const t of conquistas(ano)){const k=t.tipo+':'+t.nome;m.set(k,{...t,quantidade:(m.get(k)?.quantidade||0)+1});}
+ return [...m.values()];
+}
+function Trofeus({itens,titulo='Conquistas'}){
+ if(!itens.length)return null;
+ return <section className="ex-conquistas"><h2>{titulo}</h2><ul className="ex-vitrine">{itens.map((t,i)=><li key={t.tipo+':'+t.nome+':'+i}><TacaCompeticao tipo={t.tipo} nome={t.nome} size={78}/><strong>{t.nome}{t.quantidade>1?' ×'+t.quantidade:''}</strong></li>)}</ul></section>;
+}
+function Numeros({dados,goleiro=false}){
+ const itens=goleiro?[['Jogos',dados.jogos],['Defesas',dados.defesas],['Sem sofrer gols',dados.cleanSheets]]:[['Jogos',dados.jogos],['Gols',dados.gols],['Assistências',dados.assist]];
+ return <dl className="expresso-numeros">{itens.map(([nome,n])=><div key={nome}><dt>{nome}</dt><dd>{n??0}</dd></div>)}</dl>;
+}
+function Criacao({criar,ocupado}){
+ const [nome,setNome]=useState('');
+ const [aparencia,setAparencia]=useState({tom:'original',cabelo:'original'});
+ return <><h1>Crie seu atleta</h1><p>Uma carreira inteira, uma temporada por vez.</p><form onSubmit={e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));if(nome.trim().length>=2)criar({...d,nome:nome.trim(),aparencia,codigo:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()});}}>
+ <label>Nome do atleta<input name="nome" value={nome} onChange={e=>setNome(e.target.value)} minLength={2} maxLength={24} required autoComplete="nickname"/></label>
+ <div className="treinador-campos"><label>Nacionalidade<select name="nac" defaultValue="BRA">{NACIONALIDADES.map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label><label>Posição<select name="posicao" defaultValue="ATA">{POSICOES.map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label></div>
+ <SeletorAparencia valor={aparencia} onChange={setAparencia}/>
+ <button className="expresso-primario" disabled={ocupado||nome.trim().length<2}>Ver ofertas da base</button></form></>;
+}
+function Ofertas({estado,acao,ocupado}){
+ const inicial=estado.etapa==='clube',p=estado.perfil,atual=CLUBES.find(c=>c.nome===estado.clube),ligaId=estado.divisoes?.[estado.clube]||atual?.liga;
+ return <><h1>{inicial?'Seu primeiro clube':'Janela de transferências'}</h1>
+ <p className="ex-intro">{inicial?'Escolha onde começa sua história.':'Seu próximo passo na carreira.'}</p>
+ {!inicial&&atual&&<section className="ex-clube-atual" aria-label="Clube atual"><span className="ex-rotulo">CLUBE ATUAL</span><IdentidadeClube nome={estado.clube} ligaId={ligaId} detalhe={'Força '+atual.forca+' · Seu OVR '+p.ovr}/><button className="expresso-primario" disabled={ocupado} onClick={()=>acao({tipo:'clube',clube:estado.clube})}>Permanecer no {estado.clube}</button></section>}
+ <div className="ex-ofertas-titulo"><span className="ex-rotulo">{inicial?'OFERTAS DA BASE':'NOVAS PROPOSTAS'}</span><span>{estado.ofertas.length} {estado.ofertas.length===1?'opção':'opções'}</span></div>
+ <div className="expresso-escolhas">{estado.ofertas.map(o=><button key={o.clube} className="ex-oferta" style={{'--ex-cor':o.cor||'#8dc7ff'}} disabled={ocupado} onClick={()=>acao({tipo:'clube',clube:o.clube})}><EscudoExpress nome={o.clube} size={52}/><span className="ex-clube-texto"><strong>{o.clube}</strong><span className="ex-liga-inline"><MarcaLiga nome={o.ligaNome} id={o.ligaId} size={23}/><small>{o.ligaNome}</small></span><small>{o.tipo} · {o.status}</small></span><span className="ex-forca">{o.forca}<small>FORÇA</small></span><span className="ex-seta" aria-hidden="true">›</span></button>)}</div></>;
+}
+const focoIcone={equilibrio:'◎',evolucao:'↗',ataque:'⚽',preservar:'+'};
+function DecisaoTemporada({estado,ligaId,acao,ocupado}){
+ const p=estado.perfil;
+ return <><h1>Como você vai jogar?</h1><div className="ex-identidade"><IdentidadeClube nome={estado.clube} ligaId={ligaId} detalhe={p.idade+' anos · OVR '+p.ovr}/></div>
+ <p className="ex-intro">Uma escolha. Uma temporada inteira.</p>
+ <div className="expresso-escolhas ex-focos">{TREINOS_EXPRESS.filter(t=>p.posicao!=='GOL'||t.id!=='ataque').map(t=><button key={t.id} className={'ex-foco ex-foco-'+t.id} disabled={ocupado} onClick={()=>acao({tipo:'simular',treino:t.id})}><span className="ex-foco-icone" aria-hidden="true">{focoIcone[t.id]}</span><span className="ex-foco-texto"><strong>{t.nome}</strong><small>{t.desc}</small></span><span className="ex-seta" aria-hidden="true">›</span></button>)}</div></>;
+}
+function pesoConquista(t){
+ return t.nome==='Copa do Mundo'?100:t.nome==='Bola de Ouro'?90:t.nome==='Champions League'||t.nome==='Libertadores'?80:t.tipo==='continental'?65:t.tipo==='liga'?50:t.tipo==='copa'?40:30;
+}
+function Encerramento({card,acao,ocupado,idade}){
+ const itens=conquistas(card).sort((a,b)=>pesoConquista(b)-pesoConquista(a));
+ const delta=card.ovrDepois-card.ovrAntes;
+ const ganhou=itens.length>0;
+ return <section className={'ex-fim-temporada'+(ganhou?' ex-fim-campeao':'')} aria-label="Encerramento da temporada">
+ <div className="ex-fim-identidade"><EscudoExpress nome={card.clube} size={44}/><div><strong>{card.clube}</strong><span>{card.ano} · {card.posLiga}º lugar na liga</span></div><div className="ex-fim-ovr"><small>OVERALL</small><strong>{card.ovrDepois}</strong><span className={delta>0?'ex-ovr-positivo':delta<0?'ex-ovr-negativo':''}>{delta>0?'+'+delta:delta===0?'—':delta}</span></div></div>
+ {ganhou?<div className="ex-palco" key={card.ano}>
+ <p className="ex-palco-kicker">{card.titulos?.length?'TEMPORADA DE CONQUISTAS':'RECONHECIMENTO INDIVIDUAL'}</p>
+ <h2>{card.titulos?.length?'CAMPEÃO!':'PREMIADO!'}</h2>
+ <ul className={'ex-palco-tacas'+(itens.length===1?' ex-palco-unica':'')} aria-label="Troféus conquistados">
+ {itens.map((t,i)=><li key={t.tipo+':'+t.nome} className={i===0?'ex-palco-principal':''}><div className="ex-palco-imagem"><TacaCompeticao nome={t.nome} tipo={t.tipo} size={i===0?144:100}/></div><strong>{t.nome}</strong><span>{t.tipo==='premio'?'Prêmio individual':'Campeão'}</span></li>)}
+ </ul>
+ </div>:<div className="ex-palco-sem-titulo"><strong>Temporada encerrada</strong><span>Sem títulos ou prêmios nesta temporada.</span></div>}
+ <button type="button" className="expresso-primario ex-avancar" disabled={ocupado} onClick={()=>acao({tipo:'continuar'})}>{idade>=40?'Ver o legado':'Próxima temporada'} <span aria-hidden="true">→</span></button>
+ </section>;
+}
+function Resumo({card,estado,acao,ocupado}){
+ const p=estado.perfil;
+ return <><h1>Resumo da temporada</h1><Encerramento card={card} acao={acao} ocupado={ocupado} idade={p.idade}/>
+ <Numeros dados={card} goleiro={p.posicao==='GOL'}/>
+ <p className="ex-nota">Nota {card.nota.toFixed(2)} · {card.papel}{card.lesao?' · Lesão na temporada':''}{card.acesso?' · '+card.acesso:''}</p>
+ <details className="ex-campanhas"><summary>Campanhas da temporada</summary>{card.campanhas.map((c,i)=><div className="ex-campanha" key={c.nome+':'+i}>{c.nome===card.ligaNome?<MarcaLiga nome={c.nome} id={card.ligaId} size={40}/>:<TacaCompeticao nome={c.nome} tipo={c.tipo} size={33}/>}<div><strong>{c.nome}</strong><small>{c.resultado}{c.campeao&&c.campeao!==card.clube?' · Campeão: '+c.campeao:''}</small></div></div>)}</details>
+ {card.bolaOuro?.posicao&&<details className="ex-premio"><summary>Bola de Ouro · {card.bolaOuro.posicao}º lugar</summary><ol>{card.bolaOuro.top3.map(a=><li key={a.id}>{a.nome} · {a.clube}</li>)}</ol></details>}
+ {p.idade>=33&&p.idade<40&&<div className="expresso-acoes"><button disabled={ocupado} onClick={()=>acao({tipo:'aposentar'})}>Aposentar</button></div>}</>;
+}
+export default function ModoExpressAnual({onSair,nova}){
+ const [estado,setEstado]=useState(()=>{if(nova)return null;const s=lerPersistente(SAVE_EXPRESS_ANUAL);return s?.versao===1?s:null;});
+ const [ocupado,setOcupado]=useState(false),[erro,setErro]=useState('');
+ const lock=useRef(false),painel=useRef(null);
+ async function enviar(fn,{focar=true}={}){
+ if(lock.current)return;lock.current=true;setOcupado(true);setErro('');
+ try{await new Promise(r=>setTimeout(r,0));const prox=fn();if(prox!==estado){
+ // Antes de substituir o slot, preservar a carreira anterior; se falhar, não sobrescrever.
+ if(!estado){const anterior=lerPersistente(SAVE_EXPRESS_ANUAL);if(anterior)registrarAcervoExpress(anterior);}
+ const salvo=gravarPersistente(SAVE_EXPRESS_ANUAL,prox);if(!salvo.ok)throw Error('Não foi possível salvar.');if(salvo.pendente)await salvo.pendente;setEstado(prox);if(focar)painel.current?.focus();
+ try{registrarAcervoExpress(prox);}catch(e){setErro('Carreira salva. Não foi possível atualizar o acervo: '+e.message);}}}
+ catch(e){setErro(e.message||'Não foi possível avançar.');}finally{lock.current=false;setOcupado(false);}
+ }
+ const acao=a=>enviar(()=>avancarCarreiraExpress(estado,a,CAT));
+ const personalizar=(id,visual)=>enviar(()=>personalizarCarta(estado,id,visual),{focar:false});
+ const p=estado?.perfil,card=estado?.temporadas.at(-1),clube=estado&&CLUBES.find(c=>c.nome===estado.clube),ligaId=estado?.divisoes?.[estado.clube]||clube?.liga;
+ return <div className="expresso ex-anual"><header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>Modo Express</span></header><main className={'expresso-layout ex-etapa-'+(estado?.etapa||'criacao')}><section className="expresso-painel" ref={painel} tabIndex={-1} aria-busy={ocupado}><span className="expresso-kicker">{estado?.etapa==='resumo'?'Temporada '+card.ano:estado?'Temporada '+estado.ano:'Nova carreira'}</span>
+ {!estado&&<Criacao criar={d=>enviar(()=>criarCarreiraExpress(d,CAT))} ocupado={ocupado}/>}
+ {['clube','mercado'].includes(estado?.etapa)&&<Ofertas estado={estado} acao={acao} ocupado={ocupado}/>}
+ {estado?.etapa==='decisao'&&<DecisaoTemporada estado={estado} ligaId={ligaId} acao={acao} ocupado={ocupado}/>}
+ {estado?.etapa==='resumo'&&<Resumo card={card} estado={estado} acao={acao} ocupado={ocupado}/>}
+ {estado?.etapa==='fim'&&<><h1>Fim de carreira</h1><p>{p.nome} · {estado.temporadas.length} temporadas · Pico OVR {p.pico}</p><Numeros dados={estado.totais} goleiro={p.posicao==='GOL'}/><ColecaoExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/><Trofeus itens={galeria(estado.temporadas)} titulo="Galeria de conquistas"/><button className="expresso-primario" onClick={onSair}>Voltar ao menu</button></>}
+ {ocupado&&<p role="status">Processando…</p>}{erro&&<p role="alert">{erro}</p>}</section>
+ {p&&<aside className="expresso-painel expresso-trajetoria" aria-label="Trajetória"><span className="expresso-kicker">Trajetória</span><h2>{p.nome}</h2><p>{p.idade} anos · OVR {p.ovr} · {p.nac}</p>{estado.clube&&<div className="ex-trajetoria-clube"><IdentidadeClube nome={estado.clube} ligaId={ligaId}/></div>}
+ {estado.etapa!=='fim'&&<ColecaoExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/>}
+ {!!estado.temporadas.length&&<details className="ex-historico"><summary>Histórico · {estado.temporadas.length} temporadas</summary><ol>{[...estado.temporadas].reverse().map(a=><li key={a.ano}><div className="ex-ano"><EscudoExpress nome={a.clube} size={34}/><div><strong>{a.ano} · {a.clube}</strong><div className="ex-liga-inline"><MarcaLiga nome={a.ligaNome} id={a.ligaId} size={23}/><span>{a.ligaNome}</span></div><span>{a.jogos} J · {p.posicao==='GOL'?a.defesas+' D':a.gols+' G · '+a.assist+' A'} · OVR {a.ovrDepois}</span></div></div>{!!conquistas(a).length&&<div className="ex-mini-tacas">{conquistas(a).map((t,i)=><span key={i} title={t.nome} aria-label={t.nome}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={25}/></span>)}</div>}</li>)}</ol></details>}</aside>}</main></div>;
+}

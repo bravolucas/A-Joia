@@ -1,0 +1,70 @@
+/* Express: uma temporada, uma decisão, uma recompensa. Azul A JOIA + dourado de conquista. */
+.ex-anual .expresso-layout{max-width:1120px;padding:clamp(12px,2.5vw,28px) 14px;gap:16px}
+.ex-anual .expresso-painel{min-width:0;padding:clamp(14px,2.4vw,25px)}
+.ex-anual .expresso-painel h1{font-size:clamp(25px,3.8vw,40px);letter-spacing:-.025em}
+.ex-anual .expresso-painel h2{font-size:clamp(18px,2.5vw,24px)}
+.ex-anual .expresso-escolhas{gap:8px}
+.ex-anual .expresso-escolhas>button{min-height:62px}
+.ex-anual .ex-fim-temporada{margin:12px 0 14px;border-radius:14px;border:1px solid #7fa8d83c;background:#0c1c30;overflow:hidden;min-width:0}
+.ex-anual .ex-fim-campeao{border-color:#d7b36c88;box-shadow:0 8px 28px #0004}
+.ex-anual .ex-fim-identidade{display:flex;align-items:center;gap:10px;padding:12px;min-width:0;background:linear-gradient(120deg,#203a59,#11243a)}
+.ex-fim-identidade>div:nth-child(2){flex:1;min-width:0;display:grid;gap:3px}
+.ex-fim-identidade>div:nth-child(2) strong{font:650 20px Oswald,Inter,sans-serif;line-height:1.15;overflow-wrap:anywhere}
+.ex-fim-identidade>div:nth-child(2) span{font-size:11px;color:#bdcfe4}
+.ex-fim-ovr{display:grid;grid-template-columns:auto auto;align-items:end;column-gap:5px;flex:none}
+.ex-fim-ovr small{grid-column:1/-1;font-size:9px;letter-spacing:.12em;color:#bed7ee}
+.ex-fim-ovr strong{font:700 31px/1 Oswald,Inter,sans-serif;color:#fff}
+.ex-fim-ovr span{font:700 12px Inter,sans-serif;color:#b6c8db}
+.ex-fim-ovr .ex-ovr-positivo{color:#7ae6b0}
+.ex-fim-ovr .ex-ovr-negativo{color:#ffad99}
+.ex-anual .ex-palco{position:relative;isolation:isolate;text-align:center;padding:17px 10px 10px;background:radial-gradient(ellipse at 50% 10%,#a8813940,transparent 64%),linear-gradient(155deg,#192d46,#0a1526 70%);overflow:hidden}
+.ex-palco::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(125deg,transparent 20%,#e7c7770c 20.3%,transparent 21%,transparent 66%,#d9b66a18 66.3%,transparent 67%);pointer-events:none}
+.ex-anual .ex-palco-kicker{font-size:10px;font-weight:750;letter-spacing:.18em;color:#d8ba7d;margin:0 0 4px}
+.ex-anual .ex-palco h2{font-size:clamp(27px,5vw,43px);color:#ffe4a5;letter-spacing:.04em;margin:0;text-shadow:0 2px 14px #c99b3944}
+.ex-palco-tacas{list-style:none;padding:0;margin:12px 0 5px;display:flex;flex-wrap:wrap;align-items:end;justify-content:center;gap:9px}
+.ex-palco-tacas li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;flex:1 1 93px;max-width:160px;min-width:0;padding:6px 3px 10px;text-align:center;border-bottom:1px solid #dec17a44}
+.ex-palco-tacas .ex-palco-principal{flex-basis:125px;max-width:195px}
+.ex-palco-tacas .ex-palco-imagem{display:flex;align-items:end;justify-content:center;width:100%;min-height:120px;background:radial-gradient(ellipse at 50% 88%,#d8b66a33,transparent 67%)}
+.ex-palco-tacas .ex-palco-imagem>*{max-width:100%;height:auto!important;aspect-ratio:5/6}
+.ex-palco-tacas strong{font-size:12px;line-height:1.2;color:#fff4d6;overflow-wrap:anywhere}
+.ex-palco-tacas span:not([data-origem-taca]){font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#d7b981}
+.ex-palco-unica li{max-width:100%;flex-basis:100%;border:0}
+.ex-palco-unica .ex-palco-imagem{min-height:145px}
+.ex-palco-unica strong{font-size:17px}
+.ex-palco-sem-titulo{display:grid;gap:6px;padding:15px;text-align:center;color:#cddff1}
+.ex-palco-sem-titulo strong{font-size:17px}
+.ex-palco-sem-titulo span{font-size:12px;color:#aabed6}
+.ex-anual .ex-avancar{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px);margin:10px 12px 12px;text-align:left;min-height:48px}
+.ex-anual .ex-campanhas{display:block;border:1px solid #a4cefd25;border-radius:9px;padding:9px;margin:12px 0;background:#101f32}
+.ex-anual .ex-campanhas summary{cursor:pointer;color:#d2e4f5;font-weight:650;font-size:13px}
+.ex-anual .ex-campanhas[open] summary{margin-bottom:8px}
+.ex-anual .ex-campanhas .ex-campanha{margin-top:6px}
+.ex-anual .expresso-numeros{margin:12px 0}
+.ex-anual .ex-nota{font-size:12px;margin:8px 0 12px}
+@media(max-width:480px){.ex-anual .expresso-layout{gap:12px;padding:10px}.ex-anual .expresso-painel{padding:13px}.ex-palco-tacas li{flex-basis:84px}.ex-palco-tacas .ex-palco-principal{flex-basis:110px}.ex-palco-tacas .ex-palco-imagem{min-height:95px}.ex-fim-identidade>div:nth-child(2) strong{font-size:17px}.ex-fim-ovr strong{font-size:27px}}
+@media(prefers-reduced-motion:no-preference){.ex-palco h2{animation:ex-chegada .4s ease-out both}.ex-palco-tacas li{animation:ex-chegada .48s ease-out both}.ex-palco-tacas li:nth-child(2){animation-delay:.08s}.ex-palco-tacas li:nth-child(3){animation-delay:.14s}}
+@keyframes ex-chegada{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* A decisão fica sempre no painel principal; a coleção permanece independente. */
+.ex-anual .ex-intro{font-size:13px;margin:7px 0 13px}
+.ex-anual .ex-rotulo{font-size:10px;letter-spacing:.14em;color:#9dc2e7;font-weight:750}
+.ex-anual .ex-clube-atual{display:grid;gap:10px;padding:12px;background:linear-gradient(130deg,#1e3858,#112337);border:1px solid #85b3df55;border-radius:12px;margin:0 0 18px}
+.ex-anual .ex-clube-atual .ex-clube>.ex-emblema{width:48px;height:48px}
+.ex-anual .ex-clube-atual .expresso-primario{width:100%;text-align:center}
+.ex-anual .ex-ofertas-titulo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.ex-anual .ex-ofertas-titulo>span:last-child{font-size:11px;color:#a5bcd2}
+.ex-anual .ex-oferta{gap:10px;min-height:82px;padding:10px 12px}
+.ex-anual .ex-oferta .ex-liga-inline{margin-top:3px}
+.ex-anual .ex-seta{color:#a8cbee;font-size:24px;line-height:1;flex:none}
+.ex-anual .ex-foco{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#1b3553,#12243a);min-width:0;padding:11px}
+.ex-anual .ex-foco-icone{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid #88b9ef50;border-radius:10px;background:#102641;color:#c0dfff;font-size:24px}
+.ex-anual .ex-foco-texto{flex:1;min-width:0}
+.ex-anual .ex-foco-texto strong{font-size:14px}
+.ex-anual .ex-foco-texto small{font-size:11px;line-height:1.4;margin-top:3px}
+.ex-anual .ex-historico{margin-top:12px;border-top:1px solid #a4cefd30;padding-top:12px}
+.ex-anual .ex-historico summary{cursor:pointer;color:#c7def5;font-size:13px;font-weight:650}
+.ex-anual .ex-historico ol{list-style:none;padding:0;max-height:420px;overflow-y:auto}
+.ex-anual .expresso-trajetoria{padding:16px}
+@media(min-width:760px){.ex-anual .expresso-layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}.ex-anual .ex-etapa-criacao{grid-template-columns:minmax(0,680px);justify-content:center}}
+@media(max-width:759px){.ex-anual .expresso-layout{display:grid;grid-template-columns:minmax(0,1fr)}.ex-anual .expresso-painel{width:100%;box-sizing:border-box}}
+@media(max-width:420px){.ex-anual .ex-oferta{padding:9px;gap:7px}.ex-anual .ex-oferta .ex-seta{display:none}.ex-anual .ex-oferta .ex-forca{font-size:22px}.ex-anual .ex-oferta .ex-clube-texto small{font-size:10px}.ex-anual .ex-foco{gap:9px}.ex-anual .ex-foco-icone{width:34px;height:34px;font-size:20px}}

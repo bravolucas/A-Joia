@@ -1,0 +1,71 @@
+// Motor individual leve do Express. Não carrega o universo nem o calendário do História.
+import {rngExpress} from './motorAnual.js';
+function limitar(x,a,b){return Math.max(a,Math.min(b,x));}
+
+function inteiro(rng,min,max){return min+Math.floor(rng()*(max-min+1));}
+
+function contar(n,p,rng){let total=0;for(let i=0;i<n;i++)if(rng()<p)total++;return total;}
+
+export function criarPerfilExpress({codigo,nome,posicao,nac,aparencia}){
+ if(!codigo||!nome||!posicao||!nac)throw new Error('Perfil incompleto.');
+ const rng=rngExpress(`${codigo}|perfil-express`),r=rng();
+ const classe=r<.08?'generacional':r<.30?'elite':r<.75?'promissor':'regular';
+ const faixas={generacional:[91,98],elite:[83,91],promissor:[74,84],regular:[65,75]};
+ const potencial=inteiro(rng,...faixas[classe]);
+ return {codigo,nome,posicao,nac,...(aparencia?{aparencia:{...aparencia}}:{}),idade:16,ovr:limitar(potencial-inteiro(rng,22,31),44,69),potencial,classe,forma:0,moral:65,pico:0};
+}
+
+export function papelExpress(ovr,forca,idade){
+ const d=ovr-forca;
+ if(idade<=17&&d<-8)return {nome:'Base',share:.16};
+ if(d>=6)return {nome:'Estrela',share:.94};
+ if(d>=0)return {nome:'Titular',share:.84};
+ if(d>=-5)return {nome:'Rotação',share:.60};
+ if(d>=-11)return {nome:'Reserva',share:.32};
+ return {nome:'Pouco utilizado',share:.12};
+}
+
+export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=false,semente}){
+ const rng=rngExpress(`${semente}|evolucao`),idade=perfil.idade,ovr=perfil.ovr;
+ const pico=perfil.posicao==='GOL'?32:['ZAG','VOL'].includes(perfil.posicao)?30:28;
+ const bonus=treino==='evolucao'?1:treino==='preservar'?.3:0;
+ const rendimento=limitar((nota-6.5)*.65,-.8,1.4);
+ const minutos=limitar(jogos/45,0,1);
+ const talento=limitar((perfil.potencial-78)/18,0,1);
+ const desenvolvimento=talento*(.6+minutos*.7);
+ let delta;
+ if(idade<22)delta=1+2.8*minutos+1.0*rng()+bonus+rendimento+desenvolvimento;
+ else if(idade<26)delta=.5+1.8*minutos+rng()+bonus*.7+rendimento*.7+desenvolvimento*.85;
+ else if(idade<=pico)delta=-.5+rng()*1.7+rendimento*.5+bonus*.5;
+ else delta=-.5-(idade-pico)*.42-rng()*.9+(treino==='preservar'?.65:0)+rendimento*.3;
+ if(lesao)delta-=1.1;
+ if(delta>0)delta*=limitar((perfil.potencial-ovr)/5,0,1);
+ const novo=limitar(Math.round(ovr+delta),40,Math.max(ovr,perfil.potencial));
+ return {...perfil,idade:idade+1,ovr:novo,pico:Math.max(perfil.pico||0,ovr,novo),forma:limitar((nota-6.7)*1.5,-3,3),moral:limitar(Math.round((perfil.moral||65)+(nota-6.7)*4-(lesao?5:0)),0,100)};
+}
+
+export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,treino='equilibrio'}){
+ const pos=posicoes.find(p=>p.id===perfil.posicao);
+ if(!pos||!clube||!Number.isFinite(clube.forca)||!Array.isArray(competicoes)||!competicoes.every(c=>Number.isInteger(c.jogos)&&c.jogos>=0&&Number.isInteger(c.golsPro)&&c.golsPro>=0))throw new Error('Dados de temporada inválidos.');
+ const rng=rngExpress(`${semente}|atleta`),papel=papelExpress(perfil.ovr,clube.forca,perfil.idade);
+ const risco=limitar(.06+Math.max(0,perfil.idade-30)*.012+(treino==='evolucao'?.025:treino==='preservar'?-.035:0),.02,.30);
+ const lesao=rng()<risco,disponibilidade=lesao?.55+rng()*.3:1;
+ const share=limitar(papel.share*disponibilidade*(.85+rng()*.3),0,1);
+ const qualidade=limitar(.35+(perfil.ovr-45)/48,.25,1.45);
+ const ataque=treino==='ataque'?1.08:1;
+ const porCompeticao=competicoes.map(c=>{
+   const jogos=contar(c.jogos,share,rng);
+   const participacao=c.jogos?jogos/c.jogos:0;
+   const gols=perfil.posicao==='GOL'?0:contar(c.golsPro,limitar(pos.golBase*.60*qualidade*participacao*ataque,0,.66),rng);
+   const assist=contar(c.golsPro-gols,limitar(pos.assistBase*.63*qualidade*participacao,0,.58),rng);
+   const cleanSheets=perfil.posicao==='GOL'?contar(Math.min(jogos,Math.max(0,c.cleanSheets||0)),participacao?1:0,rng):0;
+   const defesas=perfil.posicao==='GOL'?Math.round(jogos*(1.6+rng()*2.1)*qualidade):0;
+   return {nome:c.nome,jogos,gols,assist,defesas,cleanSheets};
+ });
+ const totais=porCompeticao.reduce((s,c)=>{for(const k of Object.keys(s))s[k]+=c[k];return s;},{jogos:0,gols:0,assist:0,defesas:0,cleanSheets:0});
+ const j=Math.max(1,totais.jogos),defensivo=['ZAG','LD','LE','VOL','ALE','ALD'].includes(perfil.posicao);
+ const producao=perfil.posicao==='GOL'?limitar(totais.cleanSheets/j*.9+totais.defesas/j*.10,0,1.4):((totais.gols+totais.assist)/j)*(defensivo?2.4:1.65)+(defensivo?.22:0);
+ const nota=totais.jogos?+limitar(6.05+(perfil.ovr-65)*.023+(perfil.ovr-clube.forca)*.014+producao+(rng()+rng()-1)*.6,5.2,9.6).toFixed(2):6;
+ const proximo=evoluirExpress({perfil,jogos:totais.jogos,nota,treino,lesao,semente});
+ return {perfil:proximo,card:{...totais,porCompeticao,nota,lesao,papel:papel.nome,ovrAntes:perfil.ovr,ovrDepois:proximo.ovr}};
+}

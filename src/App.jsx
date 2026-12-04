@@ -4,7 +4,7 @@ import {Gema} from './comum/components.jsx';
 import Icone from './comum/Icone.jsx';
 import {sincronizarMuseuDosSaves} from './museu/museu.js';
 import {consultarPersistente} from './simulacao/armazenamentoMundo.js';
-import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_TREINADOR} from './simulacao/chavesCarreira.js';
+import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR} from './simulacao/chavesCarreira.js';
 import tunel from '../arte/inicio/tunel-a-joia.webp';
 import './comum/LayoutDesktop.css';
 import './comum/MenuCarreiras.css';
@@ -15,18 +15,21 @@ const AJoiaGame = lazy(() => import('./completo/AJoiaGame.jsx'));
 const ModoRapido = lazy(() => import('./jogador/ModoRapido.jsx'));
 const ModoExpress = lazy(() => import('./jogador/ModoExpress.jsx'));
 
-const CHAVES = {historia: SAVE_HISTORIA, express: SAVE_EXPRESS, treinador: SAVE_TREINADOR};
+const HallExpress = lazy(() => import('./jogador/express/HallExpress.jsx'));
+const ModoExpressAnual = lazy(() => import('./jogador/ModoExpressAnual.jsx'));
+const CHAVES = {historia: SAVE_HISTORIA, express: SAVE_EXPRESS_ANUAL, expressLegado: SAVE_EXPRESS, treinador: SAVE_TREINADOR};
 
 function resumoSave(chave) {
   try {
     const salvo = consultarPersistente(chave);
-    return salvo?.c?.nome ? {nome: salvo.c.nome, etapa: salvo.etapa} : null;
+    const nome = chave===SAVE_EXPRESS_ANUAL?salvo?.perfil?.nome:salvo?.c?.nome;
+    return nome ? {nome, etapa: salvo.etapa} : null;
   } catch {
     return null;
   }
 }
 
-function AcessoModo({titulo, descricao, icone, salvo, onAbrir}) {
+function AcessoModo({titulo, descricao, icone, salvo, onAbrir, somenteContinuar=false}) {
   return <article className="menu-modo">
     <button className="menu-modo-entrada" onClick={() => onAbrir(!salvo)}>
       <span className="menu-modo-icone" aria-hidden="true"><Icone e={icone} size={24} cor="#b9deff" /></span>
@@ -36,7 +39,7 @@ function AcessoModo({titulo, descricao, icone, salvo, onAbrir}) {
       </span>
       <span className="menu-seta" aria-hidden="true">→</span>
     </button>
-    {salvo && <button className="menu-nova" onClick={() => onAbrir(true)}>Nova carreira · {titulo}</button>}
+    {salvo && !somenteContinuar && <button className="menu-nova" onClick={() => onAbrir(true)}>Nova carreira · {titulo}</button>}
   </article>;
 }
 
@@ -61,8 +64,10 @@ export default function App() {
     return <Suspense fallback={<div className="menu-carregando" role="status"><Gema size={48} />Carregando…</div>}>
       {modo === 'desafios' && <DesafiosHistoricos onVoltar={sair} />}
       {modo === 'museu' && <Museu onVoltar={sair} />}
+      {modo === 'hallExpress' && <HallExpress onVoltar={sair} />}
       {modo === 'carreira' && <AJoiaGame onSair={sair} />}
-      {modo === 'express' && <ModoExpress onSair={sair} nova={nova} />}
+      {modo === 'express' && <ModoExpressAnual onSair={sair} nova={nova} />}
+      {modo === 'expressLegado' && <ModoExpress onSair={sair} nova={false} />}
       {(modo === 'historia' || modo === 'treinador') && <ModoRapido onSair={sair} ritmoInicial="intenso" nova={nova} treinadorDireto={modo === 'treinador'} />}
     </Suspense>;
   }
@@ -76,6 +81,7 @@ export default function App() {
       <nav aria-label="Acervo do jogo">
         <button onClick={() => abrir('desafios')}>Desafios históricos</button>
         <button onClick={() => abrir('museu')}>Meu museu</button>
+        <button onClick={() => abrir('hallExpress')}>Hall da Fama</button>
         <BotaoSom compacto />
       </nav>
     </header>
@@ -97,6 +103,7 @@ export default function App() {
         <h2 id="menu-outros-titulo">Outras carreiras</h2>
         <div className="menu-grade">
           <AcessoModo titulo="Modo Express" descricao="Uma decisão por temporada." icone="⚡" salvo={salvos.express} onAbrir={nova => abrir('express', nova)} />
+          {salvos.expressLegado && <AcessoModo titulo="Express clássico" somenteContinuar descricao="Carreira anterior preservada." icone="⚡" salvo={salvos.expressLegado} onAbrir={()=>abrir('expressLegado')} />}
           <AcessoModo titulo="Modo Treinador" descricao="Comece direto no comando." icone="📋" salvo={salvos.treinador} onAbrir={nova => abrir('treinador', nova)} />
         </div>
       </section>

@@ -55,7 +55,7 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await expect(page.getByRole('heading', {name: 'Como você vai jogar?'})).toBeVisible();
   await page.reload();
   await page.getByRole('button', {name: /Modo Express.*Atleta Express/}).click();
-  await page.getByRole('button', {name: /Temporada equilibrada/}).click();
+  await page.locator('.ex-focos .ex-foco').first().click();
   await expect(page.getByRole('heading', {name: 'Resumo da temporada'})).toBeVisible({timeout: 30000});
   await page.getByRole('button', {name: 'Próxima temporada'}).click();
   await expect(page.getByRole('heading', {name:'Janela de transferências'})).toBeVisible();
@@ -102,7 +102,7 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
  await expect(page.locator('.ex-oferta')).toHaveCount(3);
  await page.locator('.ex-oferta').first().click();
- await page.getByRole('button',{name:/Temporada equilibrada/}).click();
+ await page.locator('.ex-focos .ex-foco').first().click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
  const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
  await page.reload();
@@ -123,7 +123,7 @@ for(const width of [390,1366]) test('Express abre mercado em quatro temporadas c
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
  await page.locator('.ex-oferta').first().click();
  for(let i=0;i<4;i++){
-  await page.getByRole('button',{name:/Temporada equilibrada/}).click();
+  await page.locator('.ex-focos .ex-foco').first().click();
   await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
   await page.getByRole('button',{name:'Próxima temporada'}).click();
   await expect(page.getByRole('heading',{name:'Janela de transferências'})).toBeVisible();

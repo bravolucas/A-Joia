@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import PersonagemCinematico from '../../comum/PersonagemCinematico.jsx';
+import RetratoExpress from './RetratoExpress.jsx';
 import {bandeiraDe,escudoDe} from '../../comum/arte.js';
 import {TacaCompeticao} from '../../comum/trofeus.jsx';
 import {CLUBES} from '../../dados/data.js';
@@ -15,7 +15,7 @@ export function CartaExpress({carta,pose}){
  return <article className={'cx-carta cx-'+(carta.edicao||tema.id)} style={cores(tema)} data-fundo={carta.visual?.fundo||'original'} aria-label={carta.nome+', OVR '+(carta.ovr??'a revelar')+', '+tema.nome}>
   <MolduraCarta estilo={carta.edicao||tema.id} fundo={carta.visual?.fundo}/>
   <div className="cx-identidade"><strong>{carta.ovr??'?'}</strong><span>{carta.posicao}</span>{carta.numero&&<small className="cx-numero">#{carta.numero}</small>}{bandeira&&<img src={bandeira} alt={carta.nac}/>} {escudo&&<img src={escudo} alt={clube.nome}/>}</div>
-  <PersonagemCinematico pose={pose||carta.visual?.pose||tema.pose} semente={carta.codigo} clube={carta.edicao==='bola'||carta.edicao==='hall'?null:clube} idade={carta.idade} numero={carta.numero} aparencia={carta.aparencia} className="cx-retrato" enquadramento="busto" permitirLegado={false} style={{filter:'none'}}/>
+  <RetratoExpress identidade={carta.identidade} pose={pose||carta.visual?.pose||tema.pose} semente={carta.codigo+'|'+(carta.id||'preview')+'|'+carta.ano} clube={carta.edicao==='bola'||carta.edicao==='hall'?null:clube} idade={carta.idade} numero={carta.numero} aparencia={carta.aparencia} className="cx-retrato" enquadramento="busto" permitirLegado={false} style={{filter:'none'}}/>
   {trofeu&&<div className="cx-trofeu"><TacaCompeticao nome={trofeu} tipo={carta.tipoTrofeu||tema.tipo} size={65}/></div>}
   <div className="cx-rodape"><strong>{carta.nome}</strong><span>{tema.nome}</span>{carta.detalhe&&<small>{carta.detalhe}</small>}<small>{carta.ano} · {carta.idade} anos</small></div>
  </article>;
@@ -23,7 +23,7 @@ export function CartaExpress({carta,pose}){
 export default function ColecaoExpress({estado}){
  const [id,setId]=useState(()=>estado.etapa==='fim'?'hall':'atual');
  const p=estado.perfil,cartas=cartasDaCarreira(estado),ultima=estado.temporadas.at(-1);
- const atual={id:'atual',nome:p.nome,ovr:p.ovr,posicao:p.posicao,nac:p.nac,numero:p.numero??9,clube:estado.clube,idade:p.idade,ano:estado.etapa==='resumo'?ultima?.ano:estado.ano,codigo:p.codigo,aparencia:p.aparencia,visual:visualHistoricoExpress(null,p.ovr)};
+ const atual={id:'atual',nome:p.nome,ovr:p.ovr,posicao:p.posicao,nac:p.nac,numero:p.numero??9,clube:estado.clube,idade:p.idade,ano:estado.etapa==='resumo'?ultima?.ano:estado.ano,codigo:p.codigo,identidade:p.identidade||'original',aparencia:p.aparencia,visual:visualHistoricoExpress(null,p.ovr)};
  const escolhida=cartas.find(c=>c.id===id)||atual;
 
  return <section className="cx-colecao" aria-label="Coleção de cartas">

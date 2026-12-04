@@ -68,3 +68,29 @@
 @media(min-width:760px){.ex-anual .expresso-layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}.ex-anual .ex-etapa-criacao{grid-template-columns:minmax(0,680px);justify-content:center}}
 @media(max-width:759px){.ex-anual .expresso-layout{display:grid;grid-template-columns:minmax(0,1fr)}.ex-anual .expresso-painel{width:100%;box-sizing:border-box}}
 @media(max-width:420px){.ex-anual .ex-oferta{padding:9px;gap:7px}.ex-anual .ex-oferta .ex-seta{display:none}.ex-anual .ex-oferta .ex-forca{font-size:22px}.ex-anual .ex-oferta .ex-clube-texto small{font-size:10px}.ex-anual .ex-foco{gap:9px}.ex-anual .ex-foco-icone{width:34px;height:34px;font-size:20px}}
+
+/* Express 2.0 — criação editorial e cenas rápidas, com arte já licenciada no jogo. */
+.ex-anual .ex-etapa-criacao{grid-template-columns:minmax(0,980px)}
+.ex-criacao-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.ex-criacao-grid>*{min-width:0}
+.ex-criacao-hero{isolation:isolate;position:relative;overflow:hidden;border-radius:14px;padding:clamp(14px,2vw,24px);display:grid;justify-items:center;text-align:center;gap:10px;background:linear-gradient(170deg,#122c4ae6,#081421b8 55%,#07121fed),var(--ex-tunel) center/cover;border:1px solid #53789d55}
+.ex-criacao-marca{display:flex;align-items:center;gap:8px;color:#a8d5ff;letter-spacing:.18em;font-size:11px;font-weight:750}
+.ex-anual .ex-criacao-hero h2{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0;color:#f0f7ff;text-shadow:0 2px 14px #000}
+.ex-criacao-hero p{font-size:13px;color:#c2d8eb;margin:0}
+.ex-preview-carta{width:min(100%,240px);display:grid;place-items:center;padding:6px 0}
+.ex-criacao-hero>small{font-size:10px;letter-spacing:.08em;color:#a4bdd9}
+.ex-criacao-etapas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ex-criacao-etapas span{font-size:10px;color:#cae3ff;padding:6px 8px;border:1px solid #769fc43d;border-radius:5px;background:#0c1e32b5}
+.ex-criacao-form{align-self:center;min-width:0}
+.ex-criacao-form h1{margin-top:4px}.ex-criacao-form form{min-width:0}
+.ex-criacao-form input,.ex-criacao-form select{width:100%;min-width:0;box-sizing:border-box}
+.ex-criacao-form .expresso-primario{display:flex;justify-content:space-between;align-items:center}
+.ex-decisao-cena{position:relative;isolation:isolate;overflow:hidden;border:1px solid #47719970;border-radius:12px;min-height:148px;display:flex;align-items:end;padding:18px;margin:12px 0;background:linear-gradient(90deg,#0a172be8 12%,#101f3890 65%,#09162555),var(--ex-tunel) center/cover}
+.ex-decisao-cena .ex-intro{position:relative;width:63%;margin:0;font-weight:650;color:#eaf3ff;line-height:1.5;text-shadow:0 2px 6px #000}
+.ex-decisao-retrato{position:absolute;inset:0 0 0 52%;z-index:-1}
+.ex-anual .expresso-painel:focus{outline:none}
+.ex-anual .expresso-painel:focus-visible{outline:2px solid #9bd1ff;outline-offset:2px}
+@media(max-width:759px){.ex-criacao-grid{grid-template-columns:minmax(0,1fr);gap:18px}.ex-criacao-hero{padding:14px;gap:7px}.ex-preview-carta{width:148px}.ex-criacao-etapas{display:none}.ex-anual .ex-criacao-hero h2{font-size:26px}.ex-decisao-cena{min-height:115px;padding:12px}}
+@media(prefers-reduced-motion:no-preference){.ex-criacao-hero,.ex-decisao-cena{animation:ex-cena-entrada .35s ease-out both}.ex-fim-ovr strong{animation:ex-ovr-chegada .42s ease-out both}.ex-fim-ovr .ex-ovr-positivo,.ex-fim-ovr .ex-ovr-negativo{animation:ex-ovr-chegada .45s .12s ease-out both}}
+@keyframes ex-cena-entrada{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ex-ovr-chegada{from{opacity:.2;transform:translateY(7px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}

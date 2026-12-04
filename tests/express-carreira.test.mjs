@@ -20,7 +20,7 @@ test('Express independente: carreiras completas e recuperação de estado sem te
  s=avancarCarreiraExpress(JSON.parse(JSON.stringify(a)),{tipo:'continuar'},cat);
  if(j<23){
  assert.equal(s.etapa,'mercado');assert.ok(s.ofertas.length>=1&&s.ofertas.length<=3);
- const anterior=s.clube, escolha=i%2===0?anterior:s.ofertas[i%s.ofertas.length].clube;
+ const anterior=s.clube, escolha=i%2===0&&!s.renovacao?.obrigatorio?anterior:s.ofertas[i%s.ofertas.length].clube;
  s=avancarCarreiraExpress(s,{tipo:'clube',clube:escolha},cat);
  assert.equal(s.clube,escolha);assert.equal(s.etapa,'decisao');
  }

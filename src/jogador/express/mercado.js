@@ -95,3 +95,15 @@ export function ofertasTransferenciaExpress({perfil,atual,clubes,ligas,ano,ultim
  }
  return out;
 }
+
+// Empréstimo de uma temporada: oportunidade real de minutos para jovens sob contrato.
+// Separado das ofertas definitivas para não confundir os dois tipos de transferência.
+export function ofertaEmprestimoExpress({perfil,atual,clubes,ligas,ano,ultima={},contrato}){
+ if(!atual||!contrato||contrato.clube!==atual.nome||contrato.fim<ano+2||perfil.idade>24||perfil.idade<17)return null;
+ const papel=papelExpress(perfil.ovr,atual.forca,perfil.idade);
+ if(papel.share>=.60&&(ultima.jogos??45)>=20)return null;
+ const rng=rngExpress(perfil.codigo+'|'+ano+'|emprestimo');
+ const elegiveis=catalogo(clubes,ligas).filter(c=>c.nome!==atual.nome&&c.forca<=atual.forca-4&&c.forca>=perfil.ovr-12&&papelExpress(perfil.ovr,c.forca,perfil.idade).share>=papel.share+.15&&(c.liga!=='arabia'||perfil.idade>=27));
+ const c=sortear(elegiveis,c=>Math.exp(-Math.abs(c.forca-perfil.ovr)*.12)*(c.liga===atual.liga?2:1)*(mercadoOrigemExpress(perfil.nac).includes(c.liga)?1.3:1),rng);
+ return c?{...oferta(c,perfil,ligas,'Empréstimo',ano),duracao:1,tipoVinculo:'emprestimo'}:null;
+}

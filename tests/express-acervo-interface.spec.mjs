@@ -4,7 +4,7 @@ import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
 import {CHAVE_ACERVO_EXPRESS} from '../src/jogador/express/acervo.js';
 const url='http://127.0.0.1:4173/A-Joia/';
 const antigo={versao:1,etapa:'fim',ano:2028,clube:'Flamengo',perfil:{codigo:'antigo-hall',nome:'Atleta anterior',nac:'BRA',posicao:'ATA',idade:34,ovr:76,pico:85},temporadas:[{ano:2027,idade:33,clube:'Flamengo',ligaId:'brasileirao',ligaNome:'Brasileirão',ovrAntes:85,ovrDepois:76,jogos:30,gols:15,assist:5,titulos:[{nome:'Libertadores',tipo:'continental'}]}],totais:{jogos:30,gols:15,assist:5}};
-for(const width of [390,1366])test('Hall preserva cartas ao iniciar outra carreira em '+width+'px',async({page})=>{
+for(const width of [320,390,768,1366])test('Hall preserva cartas ao iniciar outra carreira em '+width+'px',async({page})=>{
  await page.setViewportSize({width,height:850});
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.goto(url);
@@ -23,6 +23,14 @@ for(const width of [390,1366])test('Hall preserva cartas ao iniciar outra carrei
  const acervo=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),CHAVE_ACERVO_EXPRESS);
  expect(acervo.carreiras[0].cartas.some(c=>c.edicao==='libertadores')).toBe(true);
  expect(acervo.carreiras[0].pico).toBe(85);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+ const dimensoes=await page.evaluate(()=>{
+ const hall=document.querySelector('.cx-hall'),w=document.documentElement.clientWidth;
+ const fora=[...hall.querySelectorAll('.cx-hall-layout,.cx-hall-detalhe,.cx-hall-cartas,.cx-hall-cartas button,.cx-carta,.cx-hall-filtros select')].map(e=>({classe:e.className,rect:e.getBoundingClientRect()})).filter(({rect})=>rect.left<-.5||rect.right>w+.5).map(({classe,rect})=>({classe,left:rect.left,right:rect.right}));
+ return {scroll:document.documentElement.scrollWidth,viewport:w,fora};
+ });
+ expect(dimensoes.fora,JSON.stringify(dimensoes)).toEqual([]);
+ expect(dimensoes.scroll).toBe(width);
+ const cards=page.locator('.cx-hall-cartas button');await expect(cards.first()).toBeVisible();
+ await cards.last().click();await expect(cards.last()).toHaveAttribute('aria-pressed','true');
  expect(erros).toEqual([]);
 });

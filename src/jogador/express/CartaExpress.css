@@ -107,3 +107,8 @@
 .cx-editor small{font-size:11px;line-height:1.5;color:#b7cbe3}
 .cx-editor .cx-reset{padding:7px 10px;font-size:12px;border:1px solid #58769b;border-radius:6px;color:#d8eaff;background:#182d45}
 .cx-editor .cx-reset:disabled{opacity:.45}
+
+/* Retrato editorial: jogador em primeiro plano, uniforme e emblema recortados juntos. */
+.cx-retrato[data-enquadramento=busto]{inset:10% 5% 21% 22%;overflow:hidden;mask-image:linear-gradient(#000 0%,#000 80%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 80%,transparent 100%)}
+.cx-retrato[data-enquadramento=busto]>svg{width:100%;height:100%;display:block}
+.cx-trofeu{bottom:25%;right:7%}

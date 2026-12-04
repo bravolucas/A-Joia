@@ -26,9 +26,10 @@ function rankingInicial(clubes,ligas){
  const out={};for(const id of Object.keys(ligas))out[id]=clubes.filter(c=>c.liga===id).sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).map(c=>c.nome);
  return out;
 }
-export function vagasExpress(ranking,clubes,campeoes=[]){
+export function vagasExpress(ranking,clubes,campeoes=[],divisoes={}){
  const mapa=new Map(clubes.map(c=>[c.nome,c])),vistos=new Set(),out={};
- const grupos=UEFA.map(id=>(ranking[id]||[]).filter(n=>mapa.has(n)));
+ const permanece=(n,id)=>mapa.has(n)&&(divisoes[n]||mapa.get(n).liga)===id;
+ const grupos=UEFA.map(id=>(ranking[id]||[]).filter(n=>permanece(n,id)));
  const fila=[];for(let i=0;i<24;i++)for(const g of grupos)if(g[i])fila.push(g[i]);
  for(const nome of ['Champions League','Europa League','Conference League']){
  const reserva=nome==='Europa League'?campeoes.filter(t=>t.tipo==='copa'&&mapa.has(t.clube)&&UEFA.includes(PARES.find(p=>p[1]===mapa.get(t.clube).liga)?.[0]||mapa.get(t.clube).liga)).map(t=>t.clube):[];
@@ -37,7 +38,7 @@ export function vagasExpress(ranking,clubes,campeoes=[]){
  // O catálogo sul-americano é reduzido: dividir as vagas extras entre Brasil e Argentina.
  // Priorizar campeões de copas nacionais efetivamente registrados, inclusive da segunda divisão.
  const reservaSul=campeoes.filter(t=>t.tipo==='copa'&&['Copa do Brasil','Copa Argentina'].includes(t.nome)).map(t=>t.clube);
- const bra=ranking.brasileirao||[],arg=ranking.argentina||[],outros=ranking.sulamericano||[];
+ const bra=(ranking.brasileirao||[]).filter(n=>permanece(n,'brasileirao')),arg=(ranking.argentina||[]).filter(n=>permanece(n,'argentina')),outros=(ranking.sulamericano||[]).filter(n=>permanece(n,'sulamericano'));
  const sul=[...reservaSul,...bra.slice(0,9),...arg.slice(0,9),...outros,...bra.slice(9).flatMap((n,i)=>[n,arg[i+9]].filter(Boolean)),...arg.slice(9)];
  out.Libertadores=[...new Set(sul.filter(n=>mapa.has(n)))].slice(0,32);
  // Vagas são uma aproximação experimental do catálogo. Não representam os coeficientes oficiais.
@@ -123,7 +124,7 @@ function simularAno(estado,cat,treino){
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed});
  card.premios=premio.premios;card.bolaOuro=premio;
  const fechado=fecharHistoricoExpress({estado,card,perfilNovo:atleta.perfil});
- return {...fechado,etapa:'resumo',divisoes,vagas:vagasExpress(ranking,clubes,campeoes),ofertas:[]};
+ return {...fechado,etapa:'resumo',divisoes,vagas:vagasExpress(ranking,clubes,campeoes,divisoes),ofertas:[]};
 }
 export function avancarCarreiraExpress(estado,acao,cat){
  if(!estado||estado.versao!==1)return estado;

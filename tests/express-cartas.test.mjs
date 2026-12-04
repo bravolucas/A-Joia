@@ -22,3 +22,19 @@ test('cartas preservam o overall, clube, ano e conquistas efetivas após recarre
  assert.ok(!cartas.some(c=>c.edicao==='copaMundo'));
  assert.ok(!cartasDaCarreira({...estado,etapa:'resumo'}).some(c=>c.edicao==='hall'));
 });
+
+test('novas edições exigem conquistas efetivas e mantêm os troféus identificados',()=>{
+ const estado={etapa:'fim',ano:2031,perfil:{nome:'Atleta',codigo:'x',nac:'BRA',posicao:'ATA',idade:21,ovr:88},clube:'A',temporadas:Array.from({length:5},(_,i)=>({ano:2026+i,idade:16+i,clube:'A',ovrAntes:70,ovrDepois:88,gols:i===4?40:12,titulos:i===4?[{tipo:'liga',nome:'Brasileirão'},{tipo:'copa',nome:'Copa do Brasil'},{tipo:'continental',nome:'Libertadores'}]:[]}))};
+ const cartas=cartasDaCarreira(estado);
+ for(const edicao of ['liga','copa','libertadores','triplice','lealdade','goleador'])assert.ok(cartas.some(c=>c.edicao===edicao),edicao);
+ assert.equal(cartas.find(c=>c.edicao==='liga').trofeu,'Brasileirão');
+ assert.equal(cartas.filter(c=>c.edicao==='goleador').length,1);
+ assert.ok(!cartas.some(c=>['europa','conference','muralha'].includes(c.edicao)));
+ const goleiro={...estado,perfil:{...estado.perfil,posicao:'GOL'},temporadas:[{...estado.temporadas[0],gols:0,cleanSheets:20,titulos:[{tipo:'continental',nome:'Europa League'}]}]};
+ const g=cartasDaCarreira(goleiro);
+ assert.ok(g.some(c=>c.edicao==='muralha'));assert.ok(g.some(c=>c.edicao==='europa'));
+ assert.ok(!g.some(c=>c.edicao==='triplice'||c.edicao==='lealdade'));
+ const conf={...goleiro,temporadas:[{...goleiro.temporadas[0],cleanSheets:19,titulos:[{tipo:'continental',nome:'Conference League'}]}]};
+ assert.ok(cartasDaCarreira(conf).some(c=>c.edicao==='conference'));assert.ok(!cartasDaCarreira(conf).some(c=>c.edicao==='muralha'));
+ assert.deepEqual(cartas,cartasDaCarreira(JSON.parse(JSON.stringify(estado))));
+});

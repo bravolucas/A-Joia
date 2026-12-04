@@ -58,10 +58,14 @@ export function fecharHistoricoExpress({estado,card,perfilNovo}){
  * Nomes e clubes podem ser fornecidos por um catálogo de candidatos da carreira.
  * A amostra varia por ano, sem perpetuar atletas reais aposentados.
  */
-export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=24}){
+export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=32,campeoes=[]}){
  const rng=rngExpress(`${semente}|rivais-premios`);
  const pool=clubes.filter(c=>c.nome&&Number.isFinite(c.forca)&&c.forca>=74&&ligas[c.liga]&&!ligas[c.liga].naoJogavel).sort((a,b)=>a.nome.localeCompare(b.nome));
  const usados=new Set(),out=[];
+ const titulosPorClube=new Map();
+ for(const t of campeoes){if(!t.clube||!t.nome||!['liga','copa','continental'].includes(t.tipo))continue;const lista=titulosPorClube.get(t.clube)||[];if(!lista.some(x=>x.tipo===t.tipo&&x.nome===t.nome))lista.push({tipo:t.tipo,nome:t.nome});titulosPorClube.set(t.clube,lista);}
+ // Incluir os principais campeões observados antes do sorteio geral.
+ const prioritarios=pool.filter(c=>titulosPorClube.has(c.nome)).sort((a,b)=>titulosPorClube.get(b.nome).reduce((s,t)=>s+pesoTitulo(t),0)-titulosPorClube.get(a.nome).reduce((s,t)=>s+pesoTitulo(t),0)||b.forca-a.forca||a.nome.localeCompare(b.nome)).slice(0,Math.ceil(quantidade/2));
  const posicoes=['ATA','PD','MEI','MC','ZAG','GOL'];
  const nomes=['Miguel','Daniel','Gabriel','Rafael','Lucas','Nicolas','Matteo','Adam','Victor','Léo','André','Hugo','Martin','Noah','Oscar','Samuel','Emil','David','Thiago','Alex'];
  const sobrenomes=['Silva','Costa','Santos','Mendes','Rossi','Martin','Lopes','Moreau','Cruz','Dias','Reis','Meyer','Fernandes','Vidal','Lima','Ramos','Pereira','Alves','Klein','Soler'];
@@ -70,13 +74,13 @@ export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=24}){
    const pesos=disponiveis.map(c=>Math.exp((c.forca-82)*.13));
    let escolha=rng()*pesos.reduce((s,p)=>s+p,0),idx=0;
    while(idx<pesos.length-1&&escolha>=pesos[idx])escolha-=pesos[idx++];
-   const c=disponiveis[idx];usados.add(c.nome);
+   const c=prioritarios[i]||disponiveis[idx];usados.add(c.nome);
    const posicao=posicoes[i%posicoes.length],g=grupoPosicao(posicao);
    const ovr=Math.round(limitar(c.forca+(rng()-.5)*12,75,97));
    const jogos=30+Math.floor(rng()*24),nota=+(6.65+(ovr-75)*.045+rng()*.8).toFixed(2);
    const gols=Math.round(jogos*(g==='ATA'?.32+rng()*.5:g==='MEI'?.1+rng()*.25:g==='DEF'?rng()*.1:0));
    const assist=Math.round(jogos*(g==='MEI'?.16+rng()*.3:g==='ATA'?.07+rng()*.2:g==='DEF'?.03+rng()*.14:0));
-   out.push({id:'rival-'+i,nome:nomes[Math.floor(rng()*nomes.length)]+' '+sobrenomes[Math.floor(rng()*sobrenomes.length)],clube:c.nome,posicao,ovr,jogos,nota,gols,assist,defesas:g==='GOL'?Math.round(jogos*(2+rng()*2)):0,cleanSheets:g==='GOL'?Math.round(jogos*(.2+rng()*.35)):0,nivelLiga:ligas[c.liga].mult??.75,titulos:[],ficticio:true});
+   out.push({id:'rival-'+i,nome:nomes[Math.floor(rng()*nomes.length)]+' '+sobrenomes[Math.floor(rng()*sobrenomes.length)],clube:c.nome,posicao,ovr,jogos,nota,gols,assist,defesas:g==='GOL'?Math.round(jogos*(2+rng()*2)):0,cleanSheets:g==='GOL'?Math.round(jogos*(.2+rng()*.35)):0,nivelLiga:ligas[c.liga].mult??.75,titulos:titulosPorClube.get(c.nome)||[],ficticio:true});
  }
  return out;
 }

@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CLUBES,LIGAS,POSICOES} from '../src/dados/data.js';
+import {criarCarreiraExpress,avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
+import {ofertaEmprestimoExpress} from '../src/jogador/express/mercado.js';
+import {papelExpress} from '../src/jogador/express/atleta.js';
+const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,anoInicio:2026};
+test('empréstimo exige vínculo válido e oferece perspectiva superior de minutos',()=>{
+ const atual=CLUBES.filter(c=>!LIGAS[c.liga]?.naoJogavel).sort((a,b)=>b.forca-a.forca)[0],perfil={codigo:'loan-test',ovr:65,idade:19,nac:'BRA',potencial:88},ano=2027;
+ const args={perfil,atual,clubes:CLUBES,ligas:LIGAS,ano,ultima:{jogos:5},contrato:{clube:atual.nome,fim:ano+3}};
+ const o=ofertaEmprestimoExpress(args);
+ assert.ok(o);assert.equal(o.duracao,1);assert.equal(o.tipoVinculo,'emprestimo');assert.notEqual(o.clube,atual.nome);
+ assert.ok(papelExpress(perfil.ovr,o.forca,perfil.idade).share>papelExpress(perfil.ovr,atual.forca,perfil.idade).share);
+ assert.deepEqual(o,ofertaEmprestimoExpress(args));
+ assert.equal(ofertaEmprestimoExpress({...args,contrato:{clube:atual.nome,fim:ano+1}}),null);
+ assert.equal(ofertaEmprestimoExpress({...args,perfil:{...perfil,idade:25}}),null);
+});
+test('empréstimo conserva contrato, conquista e estatísticas no destino e retorna uma única vez',()=>{
+ let s=criarCarreiraExpress({codigo:'loan-save',nome:'Atleta',nac:'BRA',posicao:'ATA'},cat);
+ s=avancarCarreiraExpress(s,{tipo:'clube',clube:s.ofertas[2].clube},cat);
+ const origem=s.clube,contrato={...s.contrato,fim:s.ano+3},destino=CLUBES.find(c=>c.nome!==origem&&!LIGAS[c.liga]?.naoJogavel);
+ s={...s,etapa:'mercado',contrato,emprestimoOferta:{clube:destino.nome,duracao:1,tipoVinculo:'emprestimo'},ofertas:[]};
+ assert.equal(avancarCarreiraExpress(s,{tipo:'emprestimo',clube:'Inválido'},cat),s);
+ s=avancarCarreiraExpress(s,{tipo:'emprestimo',clube:destino.nome},cat);
+ assert.equal(s.clube,destino.nome);assert.deepEqual(s.emprestimo.contratoOrigem,contrato);assert.equal(s.contrato.fim,s.ano+1);
+ s=avancarCarreiraExpress(JSON.parse(JSON.stringify(s)),{tipo:'simular',treino:'equilibrio'},cat);
+ assert.equal(s.temporadas.length,1);assert.equal(s.temporadas[0].clube,destino.nome);assert.equal(s.temporadas[0].emprestimo.origem,origem);
+ s=avancarCarreiraExpress(JSON.parse(JSON.stringify(s)),{tipo:'continuar'},cat);
+ assert.equal(s.clube,origem);assert.deepEqual(s.contrato,contrato);assert.equal(s.emprestimo,null);
+ assert.equal(s.transferencias.at(-1).tipo,'retorno');assert.equal(s.etapa,'mercado');
+ assert.equal(avancarCarreiraExpress(s,{tipo:'continuar'},cat),s);
+});

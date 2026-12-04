@@ -7,6 +7,7 @@ import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoE
 import {fecharHistoricoExpress,rankingPremioExpress,gerarRivaisPremiosExpress} from './legado.js';
 
 import {contratoExpress,situacaoContratoExpress,propostaRenovacaoExpress,reputacaoExpress} from './contratos.js';
+import {ganhosTemporadaExpress} from './economia.js';
 import {eventoCarreiraExpress} from './eventosCarreira.js';
 import {forcaClubeExpress,evoluirClubesExpress,legadoClubesExpress} from './mundo.js';
 export const TREINOS_EXPRESS=[
@@ -142,6 +143,7 @@ function simularAno(estado,cat,treino,decisao=null){
  const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed,campeoes,posicoesCatalogo:cat.posicoes,estatisticas});
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed});
  card.premios=premio.premios;card.bolaOuro=premio;
+ card.financas=ganhosTemporadaExpress({perfil,clube,card,contrato:situacaoContratoExpress(estado,clube)});
  const reputacao=reputacaoExpress(atleta.perfil,card);
  card.reputacao=reputacao;
  const fechado=fecharHistoricoExpress({estado,card,perfilNovo:{...atleta.perfil,reputacao}});

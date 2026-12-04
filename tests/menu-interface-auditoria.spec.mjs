@@ -99,12 +99,16 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  await expect(page.getByRole('button',{name:/Express clássico.*Atleta clássico/})).toBeVisible();
  await page.getByRole('button',{name:/Modo Express/}).click();
  await page.getByLabel('Nome do atleta').fill('Novo atleta');
+ await expect(page.getByLabel('Posição').locator('option')).toHaveCount(10);
+ await page.getByLabel('Número da camisa').fill('27');
+ await expect(page.locator('.ex-preview-carta .cx-numero')).toHaveText('#27');
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
  await expect(page.locator('.ex-oferta')).toHaveCount(3);
  await page.locator('.ex-oferta').first().click();
  await page.locator('.ex-focos .ex-foco').first().click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
  const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
+ expect(antes.perfil.numero).toBe(27);
  await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Novo atleta/}).click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
@@ -130,8 +134,8 @@ for(const width of [390,1366]) test('Express abre mercado em quatro temporadas c
   const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
   expect(antes.temporadas).toHaveLength(i+1);
   expect(antes.etapa).toBe('mercado');
-  expect(antes.ofertas.length).toBeGreaterThanOrEqual(1);
-  expect(antes.ofertas.length).toBeLessThanOrEqual(3);
+  expect(antes.ofertas).toHaveLength(3);
+  expect(new Set(antes.ofertas.map(o=>o.clube)).size).toBe(3);
   expect(antes.ofertas.every(o=>o.clube!==antes.clube)).toBe(true);
   if(i===1){
    await page.reload();

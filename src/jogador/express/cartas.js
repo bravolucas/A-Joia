@@ -29,7 +29,8 @@ export const EDICOES_CARTA = {
 export const rangoCarta=ovr=>RANGS_CARTA.find(r=>ovr<=r.max)||RANGS_CARTA.at(-1);
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 export const FUNDOS_CARTA=[['','Original'],['facetas','Lapidação'],['luz','Holofotes'],['metal','Metal escovado'],['noturno','Noite de gala']];
-export const POSES_CARTA=[['','Automático por nível'],['neutro','Retrato'],['determinacao','Concentrado'],['gratidao','Agradecimento'],['capitania','Capitão'],['comemoracao','Comemoração'],['gol','Gol'],['gala','Cerimônia']];
+export const POSES_CARTA=[['','Automático por nível'],['neutro','Retrato'],['determinacao','Concentrado'],['gratidao','Agradecimento'],['capitania','Capitão'],['comemoracao','Comemoração'],['gol','Gol'],['gala','Cerimônia'],
+ ['arquivo:jogador-neutro','Retrato clássico'],['arquivo:determinacao','Olhar determinado'],['arquivo:mao-no-peito','Mão no peito'],['arquivo:aplausos','Aplausos'],['arquivo:silencio','Silêncio'],['arquivo:conducao-bola','Condução de bola'],['arquivo:drible-lateral','Drible lateral'],['arquivo:conducao-capitao','Capitão em campo'],['arquivo:saudacao-agasalho','Saudação de agasalho'],['arquivo:apresentacao-camisa','Apresentação da camisa'],['arquivo:vitoria','Vitória'],['arquivo:vitoria-ajoelhado','Vitória de joelhos'],['arquivo:corrida-comemoracao','Corrida de comemoração'],['arquivo:gol-deslizando','Deslizando de joelhos'],['arquivo:treino-concentracao','Concentração no treino'],['arquivo:gala-neutro','Gala clássica'],['arquivo:gala-aceno','Aceno de gala'],['arquivo:gala-confianca','Confiança de gala'],['arquivo:gala-aplausos','Aplausos de gala'],['arquivo:gala-gratidao','Gratidão de gala']];
 export function visualCarta(estado,id){
  const v=estado?.visuaisCartas?.[id]||{};
  return {fundo:FUNDOS_CARTA.some(([k])=>k===v.fundo)?v.fundo:'',pose:POSES_CARTA.some(([k])=>k===v.pose)?v.pose:''};

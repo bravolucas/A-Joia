@@ -53,7 +53,7 @@ export function cartasDaCarreira(estado){
  const anos=estado.temporadas||[],cartas=[],vistos=new Set();
  const criar=(id,ano,ovr,clube,idade,edicao=null,detalhe=null,extras={})=>{
  if(vistos.has(id))return;vistos.add(id);
- cartas.push({id,ano,ovr,clube,idade,edicao,detalhe,nome:p.nome,nac:p.nac,numero:p.numero??9,posicao:p.posicao,codigo:p.codigo,aparencia:p.aparencia,...extras,visual:visualHistoricoExpress(edicao,ovr)});
+ cartas.push({id,ano,ovr,clube,idade,edicao,detalhe,nome:p.nome,nac:p.nac,numero:p.numero??9,posicao:p.posicao,codigo:p.codigo,identidade:p.identidade||'original',aparencia:p.aparencia,...extras,visual:visualHistoricoExpress(edicao,ovr)});
  };
  const inicial=anos[0],ovrInicial=inicial?.ovrAntes??p.ovr;
  criar('rank:'+rangoCarta(ovrInicial).id,inicial?.ano??estado.ano,ovrInicial,inicial?.clube??estado.clube,inicial?.idade??p.idade);

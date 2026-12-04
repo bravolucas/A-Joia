@@ -67,12 +67,13 @@ function simularAno(estado,cat,treino){
  if(!clube)throw Error('Clube da carreira não encontrado.');
  const papel=papelExpress(perfil.ovr,clube.forca,perfil.idade);
  const efetiva={...clube,forca:limitar(clube.forca+(perfil.ovr-clube.forca+5)*papel.share*.16,10,99)};
- const torneios={},ranking={},titulos=[],campanhas=[],stats=[];
+ const torneios={},ranking={},titulos=[],campanhas=[],stats=[],campeoes=[];
  for(const id of Object.keys(cat.ligas)){
  const equipes=clubes.filter(c=>c.liga===id);
  if(equipes.length<2)continue;
  const r=simularLigaExpress({clubes:equipes.map(c=>c.nome===clube.nome?efetiva:c),semente:seed+'|liga|'+id,criterios:['brasileirao','serieB'].includes(id)?['pontos','vitorias','saldo','golsPro']:['pontos','saldo','golsPro']});
  torneios[id]=r;ranking[id]=r.classificacao.map(c=>c.nome);
+ if(!cat.ligas[id].naoJogavel)campeoes.push({tipo:'liga',nome:cat.ligas[id].nome,clube:r.campeao});
  }
  const liga=torneios[clube.liga],linha=liga?.classificacao.find(c=>c.nome===clube.nome);
  if(!linha)throw Error('Liga sem classificação.');
@@ -81,13 +82,14 @@ function simularAno(estado,cat,treino){
  campanhas.push({nome:nomeLiga,tipo:'liga',resultado:linha.posicao+'º lugar',campeao:liga.campeao});
  if(liga.campeao===clube.nome)titulos.push({tipo:'liga',nome:nomeLiga});
  const copa=torneioNacional(clube,clubes,seed+'|nacional');
- if(copa){campanhas.push({...copa,tipo:'copa'});stats.push(copa);if(copa.campeao===clube.nome)titulos.push({tipo:'copa',nome:copa.nome});}
+ if(copa){campeoes.push({tipo:'copa',nome:copa.nome,clube:copa.campeao});campanhas.push({...copa,tipo:'copa'});stats.push(copa);if(copa.campeao===clube.nome)titulos.push({tipo:'copa',nome:copa.nome});}
  const mapa=new Map(clubes.map(c=>[c.nome,c]));
  for(const [nome,nomes] of Object.entries(estado.vagas||{})){
  if(!nomes.includes(clube.nome))continue;
  const equipes=nomes.map(n=>mapa.get(n)).filter(Boolean).map(c=>c.nome===clube.nome?efetiva:c);
  const r=nome==='Libertadores'&&equipes.length===32?gruposExpress({equipes,semente:seed+'|'+nome,usuario:clube.nome,turnos:2,pernasMata:2,nome}):nome!=='Libertadores'&&equipes.length===36?faseLigaUefaExpress({equipes,semente:seed+'|'+nome,usuario:clube.nome,nome}):null;
  if(!r)continue;
+ campeoes.push({tipo:'continental',nome,clube:r.campeao});
  campanhas.push({nome,tipo:'continental',resultado:fase(r.faseUsuario),campeao:r.campeao,vice:r.vice});
  stats.push({nome,...r.usuario});
  if(r.campeao===clube.nome)titulos.push({tipo:'continental',nome});
@@ -112,7 +114,7 @@ function simularAno(estado,cat,treino){
  // Título de seleção exige pelo menos um jogo do atleta; convocação sozinha não basta.
  if(selecaoRes?.titulo&&atleta.card.porCompeticao.find(x=>x.nome===selecaoRes.nome)?.jogos>0)titulos.push({nome:selecaoRes.nome,tipo:'selecao',clube:selecao.nome});
  const card={...atleta.card,ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos,campanhas,acesso,selecao:selecaoRes,treino};
- const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed});
+ const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed,campeoes});
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed});
  card.premios=premio.premios;card.bolaOuro=premio;
  const fechado=fecharHistoricoExpress({estado,card,perfilNovo:atleta.perfil});

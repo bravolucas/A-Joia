@@ -31,8 +31,8 @@ export default function ColecaoExpress({estado,onPersonalizar,ocupado=false}){
  <CartaExpress carta={escolhida}/>
  <div className="cx-editor">
  <label className="cx-pose">Retrato da carta atual<select disabled={ocupado} value={atual.visual.pose} onChange={e=>{setId('atual');onPersonalizar?.('atual',{pose:e.target.value})}}>{POSES_CARTA.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
- {escolhida.id!=='atual'&&<label className="cx-pose">Retrato da carta selecionada<select disabled={ocupado} value={visual.pose} onChange={e=>onPersonalizar?.(escolhida.id,{pose:e.target.value})}>{POSES_CARTA.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>}
- <label className="cx-pose">Fundo da carta<select disabled={ocupado} value={visual.fundo} onChange={e=>onPersonalizar?.(escolhida.id,{fundo:e.target.value})}>{FUNDOS_CARTA.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
+ {escolhida.id!=='atual'&&<label className="cx-controle">Retrato da carta selecionada<select disabled={ocupado} value={visual.pose} onChange={e=>onPersonalizar?.(escolhida.id,{pose:e.target.value})}>{POSES_CARTA.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>}
+ <label className="cx-controle">Fundo da carta<select disabled={ocupado} value={visual.fundo} onChange={e=>onPersonalizar?.(escolhida.id,{fundo:e.target.value})}>{FUNDOS_CARTA.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
  <button className="cx-reset" type="button" disabled={ocupado||(!visual.fundo&&!visual.pose)} onClick={()=>onPersonalizar?.(escolhida.id,{fundo:'',pose:''})}>Restaurar visual original</button>
  <small>Alterações apenas visuais. Overall, categoria e conquistas permanecem iguais.</small>
  </div>

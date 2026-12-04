@@ -5,7 +5,7 @@ const url='http://127.0.0.1:4173/A-Joia/';
 const estado={versao:1,etapa:'decisao',ano:2029,perfil:{codigo:'colecao-teste',nome:'Atleta da Coleção',nac:'BRA',posicao:'ATA',idade:19,ovr:83,potencial:94,aparencia:{tom:'original',cabelo:'original'}},clube:'Flamengo',divisoes:{},ofertas:[],temporadas:[
  {ano:2026,idade:16,clube:'Flamengo',ligaId:'brasileirao',ligaNome:'Brasileirão',ovrAntes:58,ovrDepois:64,jogos:22,gols:5,assist:4,titulos:[]},
  {ano:2027,idade:17,clube:'Flamengo',ligaId:'brasileirao',ligaNome:'Brasileirão',ovrAntes:64,ovrDepois:75,jogos:38,gols:18,assist:9,titulos:[]},
- {ano:2028,idade:18,clube:'Flamengo',ligaId:'brasileirao',ligaNome:'Brasileirão',ovrAntes:75,ovrDepois:83,jogos:44,gols:30,assist:10,titulos:[{tipo:'continental',nome:'Libertadores'}]}
+ {ano:2028,idade:18,clube:'Flamengo',ligaId:'brasileirao',ligaNome:'Brasileirão',ovrAntes:75,ovrDepois:83,jogos:44,gols:30,assist:10,titulos:[{tipo:'continental',nome:'Libertadores'}],premios:[{tipo:'premio',nome:'Bola de Ouro'}]}
 ]};
 for(const width of [320,390,1366])test('coleção modular de cartas em '+width+'px',async({page})=>{
  await page.setViewportSize({width,height:850});
@@ -39,5 +39,15 @@ for(const width of [320,390,1366])test('coleção modular de cartas em '+width+'
  await page.locator('.cx-album summary').click();
  await page.locator('.cx-mini').filter({hasText:'Libertadores'}).click();
  await expect(carta).toHaveAttribute('data-fundo','noturno');
+ await page.getByLabel('Retrato da carta selecionada').selectOption('arquivo:derrota');
+ await expect(carta.locator('.cx-retrato')).toHaveAttribute('data-pose','arquivo:derrota');
+ await expect(carta.locator('.cx-retrato')).toHaveAttribute('data-enquadramento','busto');
+ await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).visuaisCartas?.['libertadores:2028']?.pose).toBe('arquivo:derrota');
+ await page.locator('.cx-mini').filter({hasText:'Bola de Ouro'}).click();
+ await expect(carta.locator('.cx-retrato')).toHaveAttribute('data-pose','gala');
+ const gala=page.getByLabel('Retrato da carta selecionada');
+ await expect(gala.locator('option[value="arquivo:derrota"]')).toHaveCount(0);
+ await gala.selectOption('arquivo:gala-decepcao');
+ await expect(carta.locator('.cx-retrato')).toHaveAttribute('data-pose','arquivo:gala-decepcao');
  expect(erros).toEqual([]);
 });

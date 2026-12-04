@@ -6,7 +6,7 @@ const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,selecoes:NACIONALIDADES.m
 test('Express independente: carreiras completas e recuperação de estado sem temporadas duplicadas',()=>{
  for(let i=0;i<10;i++){
  let s=criarCarreiraExpress({codigo:'integrado-'+i,nome:'Atleta',nac:['BRA','ENG','POR','ARG','JAP'][i%5],posicao:POSICOES[i%POSICOES.length].id},cat);
- assert.equal(s.ofertas.length,3);
+ assert.equal(s.ofertas.length,3);assert.equal(s.perfil.numero,9);
  s=avancarCarreiraExpress(s,{tipo:'clube',clube:s.ofertas[i%3].clube},cat);
  for(let j=0;j<24;j++){
  const acao={tipo:'simular',treino:['equilibrio','evolucao','ataque','preservar'][i%4]};
@@ -19,8 +19,8 @@ test('Express independente: carreiras completas e recuperação de estado sem te
  if(i===0)assert.deepEqual(a,avancarCarreiraExpress(JSON.parse(JSON.stringify(s)),acao,cat));
  s=avancarCarreiraExpress(JSON.parse(JSON.stringify(a)),{tipo:'continuar'},cat);
  if(j<23){
- assert.equal(s.etapa,'mercado');assert.ok(s.ofertas.length>=1&&s.ofertas.length<=3);
- const anterior=s.clube, escolha=i%2===0?anterior:s.ofertas[i%s.ofertas.length].clube;
+ assert.equal(s.etapa,'mercado');assert.equal(s.ofertas.length,3);assert.equal(new Set(s.ofertas.map(o=>o.clube)).size,3);assert.ok(!s.ofertas.some(o=>o.clube===s.clube));
+ const anterior=s.clube, escolha=i%2===0&&!s.renovacao?.obrigatorio?anterior:s.ofertas[i%s.ofertas.length].clube;
  s=avancarCarreiraExpress(s,{tipo:'clube',clube:escolha},cat);
  assert.equal(s.clube,escolha);assert.equal(s.etapa,'decisao');
  }

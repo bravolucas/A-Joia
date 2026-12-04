@@ -52,10 +52,10 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await expect(page.getByRole('heading', {name: 'Seu primeiro clube'})).toBeVisible();
   await expect(page.locator('.ex-oferta')).toHaveCount(3);
   await page.locator('.ex-oferta').first().click();
-  await expect(page.getByRole('heading', {name: 'Como você vai jogar?'})).toBeVisible();
+  await expect(page.locator('.ex-focos')).toBeVisible();
   await page.reload();
   await page.getByRole('button', {name: /Modo Express.*Atleta Express/}).click();
-  await page.getByRole('button', {name: /Temporada equilibrada/}).click();
+  await page.locator('.ex-focos .ex-foco').first().click();
   await expect(page.getByRole('heading', {name: 'Resumo da temporada'})).toBeVisible({timeout: 30000});
   await page.getByRole('button', {name: 'Próxima temporada'}).click();
   await expect(page.getByRole('heading', {name:'Janela de transferências'})).toBeVisible();
@@ -103,12 +103,16 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  await page.getByText('Recuperar carreira anterior',{exact:true}).click();
  await page.getByRole('button',{name:/Modo Express/}).click();
  await page.getByLabel('Nome do atleta').fill('Novo atleta');
+ await expect(page.getByLabel('Posição').locator('option')).toHaveCount(10);
+ await page.getByLabel('Número da camisa').fill('27');
+ await expect(page.locator('.ex-preview-carta .cx-numero')).toHaveText('#27');
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
  await expect(page.locator('.ex-oferta')).toHaveCount(3);
  await page.locator('.ex-oferta').first().click();
- await page.getByRole('button',{name:/Temporada equilibrada/}).click();
+ await page.locator('.ex-focos .ex-foco').first().click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
  const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
+ expect(antes.perfil.numero).toBe(27);
  await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Novo atleta/}).click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
@@ -132,15 +136,15 @@ for(const width of [390,1366]) test('Express abre mercado em quatro temporadas c
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
  await page.locator('.ex-oferta').first().click();
  for(let i=0;i<4;i++){
-  await page.getByRole('button',{name:/Temporada equilibrada/}).click();
+  await page.locator('.ex-focos .ex-foco').first().click();
   await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
   await page.getByRole('button',{name:'Próxima temporada'}).click();
   await expect(page.getByRole('heading',{name:'Janela de transferências'})).toBeVisible();
   const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
   expect(antes.temporadas).toHaveLength(i+1);
   expect(antes.etapa).toBe('mercado');
-  expect(antes.ofertas.length).toBeGreaterThanOrEqual(1);
-  expect(antes.ofertas.length).toBeLessThanOrEqual(3);
+  expect(antes.ofertas).toHaveLength(3);
+  expect(new Set(antes.ofertas.map(o=>o.clube)).size).toBe(3);
   expect(antes.ofertas.every(o=>o.clube!==antes.clube)).toBe(true);
   if(i===1){
    await page.reload();
@@ -148,10 +152,11 @@ for(const width of [390,1366]) test('Express abre mercado em quatro temporadas c
    await expect(page.getByRole('heading',{name:'Janela de transferências'})).toBeVisible();
    expect(await lerSave(page,SAVE_EXPRESS_ANUAL)).toEqual(antes);
   }
-  const destino=i%2===0?antes.ofertas[0].clube:antes.clube;
-  if(i%2===0)await page.locator('.ex-oferta').first().click();
-  else await page.getByRole('button',{name:/Permanecer no/}).click();
-  await expect(page.getByRole('heading',{name:'Como você vai jogar?'})).toBeVisible();
+  const mudar=i%2===0||antes.renovacao?.obrigatorio;
+  const destino=mudar?antes.ofertas[0].clube:antes.clube;
+  if(mudar)await page.locator('.ex-oferta').first().click();
+  else await page.getByRole('button',{name:/Permanecer no|Renovar com/}).click();
+  await expect(page.locator('.ex-focos')).toBeVisible();
   const depois=await lerSave(page,SAVE_EXPRESS_ANUAL);
   expect(depois.clube).toBe(destino);
   expect(depois.transferencias.length).toBe(1+Math.ceil((i+1)/2));

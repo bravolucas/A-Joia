@@ -144,7 +144,7 @@ main.cx-hall button:focus-visible{outline:2px solid #d7b976;outline-offset:-2px}
 
 /* Lapidação editorial: seis famílias de apresentação, independentes do fundo. */
 .cx-carta{--cx-acento:var(--cx-borda);--cx-painel:#07111fe8;isolation:isolate}
-.cx-assinatura{position:absolute;top:5.7%;left:34%;right:34%;font-size:3.1cqi;font-weight:750;letter-spacing:.18em;text-align:center;line-height:1.1;color:#fff2da;text-shadow:0 1px 3px #000,0 0 3px #000;z-index:2;pointer-events:none}
+.cx-assinatura{position:absolute;top:8.5%;left:65%;right:9%;font-size:3.1cqi;font-weight:750;letter-spacing:.18em;text-align:center;line-height:1.1;color:#fff2da;text-shadow:0 1px 3px #000,0 0 3px #000;z-index:2;pointer-events:none}
 .cx-identidade{top:14%;left:8%;width:25%;gap:2px;font-variant-numeric:tabular-nums}
 .cx-identidade strong{font-size:18.5cqi;letter-spacing:-.065em}
 .cx-identidade span{font-size:5.7cqi;letter-spacing:.035em}

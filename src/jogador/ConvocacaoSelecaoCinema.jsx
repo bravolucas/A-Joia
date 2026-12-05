@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {imagemPose,useRetratoCinematico} from '../comum/PersonagemCinematico.jsx';
+import {imagemPoseAtleta,useRetratoCinematico} from '../comum/PersonagemCinematico.jsx';
+import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
 import {bandeiraDe} from '../comum/arte.js';
 import {grupoSelecao} from './elencoSelecao.js';
 import {roteiroConvocacao} from './convocacaoCinema.js';
@@ -29,8 +30,10 @@ export default function ConvocacaoSelecaoCinema({jogador,copa,resultado,revelado
  const [corA,corB]=PALETAS[nacionalidade]||['#d6b968','#587aa0'];
  const lista=useMemo(()=>roteiroConvocacao(copa?.elenco,jogador,venceu),[copa?.elenco,jogador?.nome,jogador?.posicao,venceu]);
  const passo=revelado?5:fase;
- // Mantém o modelo da espera; os novos recortes só são usados no resultado.
- const recorte=passo===5?imagemPose(venceu?'comemoracao':'decepcao',jogador?.nome):null;
+ // Preserva a identidade escolhida inclusive durante a espera. O modelo original mantém a animação legada.
+ const modelo=normalizarAparencia(jogador?.aparencia).modelo;
+ const pose=passo===5?(venceu?'comemoracao':'decepcao'):'neutro';
+ const recorte=passo===5||modelo!=='a'?imagemPoseAtleta(pose,jogador?.nome,jogador?.aparencia):null;
  const visual=useRetratoCinematico(recorte,undefined,jogador?.aparencia,false,jogador?.idade);
  const nomes=passo===0?[]:passo>=5?lista.anunciados:passo===4?lista.iniciais:lista.iniciais.slice(0,passo);
  const revelacao=passo>=4;
@@ -59,7 +62,7 @@ export default function ConvocacaoSelecaoCinema({jogador,copa,resultado,revelado
   </header>
   <div className="cs-visor" data-cena={passo<5?'espera':venceu?'estadio':'tunel'}>
    <div className="cs-cenario" aria-hidden="true"/>
-   <div className="cs-personagem" data-arte={recorte?'recorte':'legado'} data-tom-pele={visual.tom} data-aparencia-status={visual.statusAparencia} aria-hidden="true" style={{backgroundImage:visual.url?`url(${visual.url}), url(${recorte})`:`url(${recorte||personagem})`,...(recorte?{backgroundSize:'contain',backgroundPosition:'center bottom'}:{})}}/>
+   <div className="cs-personagem" data-arte={recorte?'recorte':modelo==='a'?'legado':'alternativa'} data-modelo={modelo} data-tom-pele={visual.tom} data-aparencia-status={visual.statusAparencia} aria-hidden="true" style={{backgroundImage:visual.url?`url(${visual.url}), url(${recorte})`:recorte||modelo==='a'?`url(${recorte||personagem})`:'none',...(recorte?{backgroundSize:'contain',backgroundPosition:'center bottom'}:{})}}/>
    {passo<=3&&<div className="cs-tv" data-canal="selecao">
     <div className="cs-tv-federacao">{bandeira&&<img src={bandeira} alt=""/>}<div><small>AO VIVO · FEDERAÇÃO NACIONAL</small><b>{nomePais}</b></div></div>
     {passo<=1?

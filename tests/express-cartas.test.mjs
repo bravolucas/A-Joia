@@ -72,3 +72,16 @@ test('catálogo de poses exatas aponta a arquivos reais e recortes da mesma iden
  }
  assert.equal(escolherPose('arquivo:bola-ouro-b',arquivos),null);
 });
+
+
+test('quatro novos acabamentos mantêm a categoria, retrato e saves antigos',()=>{
+ const estado={etapa:'decisao',ano:2029,clube:'A',perfil:{nome:'Atleta',codigo:'x',posicao:'ATA',ovr:81,idade:20},temporadas:[]};
+ const original=cartasDaCarreira(estado);
+ for(const fundo of ['aurora','arena','constelacao','cristal']){
+  const editado=personalizarCarta(estado,'atual',{fundo,pose:'arquivo:determinacao'});
+  assert.deepEqual(visualCarta(JSON.parse(JSON.stringify(editado)),'atual'),{fundo,pose:'arquivo:determinacao'});
+  assert.deepEqual(cartasDaCarreira(editado),original);
+  assert.equal(editado.perfil,estado.perfil);
+ }
+ assert.deepEqual(visualCarta(estado,'atual'),{fundo:'',pose:''});
+});

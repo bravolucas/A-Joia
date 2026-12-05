@@ -29,7 +29,7 @@ export const EDICOES_CARTA = {
 };
 export const rangoCarta=ovr=>RANGS_CARTA.find(r=>ovr<=r.max)||RANGS_CARTA.at(-1);
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-export const FUNDOS_CARTA=[['','Original'],['facetas','Lapidação'],['luz','Holofotes'],['metal','Metal escovado'],['noturno','Noite de gala']];
+export const FUNDOS_CARTA=[['','Original'],['facetas','Lapidação'],['luz','Holofotes'],['metal','Metal escovado'],['noturno','Noite de gala'],['aurora','Aurora azul'],['arena','Arena iluminada'],['constelacao','Constelação'],['cristal','Cristal lapidado']];
 export const POSES_CARTA=[['','Automático por nível'],['neutro','Retrato'],['determinacao','Concentrado'],['gratidao','Agradecimento'],['capitania','Capitão'],['comemoracao','Comemoração'],['gol','Gol'],['gala','Cerimônia'],...RETRATOS_CARTA.map(([id,nome,grupo])=>['arquivo:'+id,nome,grupo])];
 export function visualCarta(estado,id){
  const v=estado?.visuaisCartas?.[id]||{};

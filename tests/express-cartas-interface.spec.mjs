@@ -49,5 +49,13 @@ for(const width of [320,390,1366])test('coleção modular de cartas em '+width+'
  await expect(gala.locator('option[value="arquivo:derrota"]')).toHaveCount(0);
  await gala.selectOption('arquivo:gala-decepcao');
  await expect(carta.locator('.cx-retrato')).toHaveAttribute('data-pose','arquivo:gala-decepcao');
+ for(const fundo of ['aurora','arena','constelacao','cristal']){
+  await page.getByLabel('Fundo da carta').selectOption(fundo);
+  await expect(carta).toHaveAttribute('data-fundo',fundo);
+  await expect(carta.locator('[data-acabamento="'+fundo+'"]')).toHaveCount(1);
+  await expect(carta.locator('.cx-retrato')).toHaveAttribute('data-pose','arquivo:gala-decepcao');
+  await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).visuaisCartas?.['bola:2028']?.fundo).toBe(fundo);
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  expect(erros).toEqual([]);
 });

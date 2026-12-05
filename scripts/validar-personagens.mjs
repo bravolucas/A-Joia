@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {POSES_OBRIGATORIAS,idIdentidadeValido} from '../src/comum/identidadesCinematicas.js';
 import {fileURLToPath} from 'node:url';
+import {MODELOS_CALIBRADOS,calibracaoIdentidade,enquadramentoIdentidade} from '../src/comum/calibracaoIdentidades.js';
 import {IDS_BIBLIOTECA} from '../src/comum/posesCinematicas.js';
 const dir=fileURLToPath(new URL('../arte/jornada/personagens/',import.meta.url));
 const errors=[];
@@ -32,10 +33,22 @@ function verificar(path,rotulo){
 for(const id of IDS_BIBLIOTECA)verificar(join(dir,id+'.webp'),id+'.webp');
 const raiz=join(dir,'identidades');
 const modelos=existsSync(raiz)?readdirSync(raiz,{withFileTypes:true}).filter(x=>x.isDirectory()):[];
+// Detectar remoção acidental de um pacote já liberado, inclusive da pasta inteira.
+for(const id of MODELOS_CALIBRADOS)if(!modelos.some(m=>m.name===id))errors.push(id+': pacote calibrado ausente');
+const retanguloValido=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite)&&r[0]>=0&&r[1]>=0&&r[2]<=720&&r[3]<=768&&r[2]>r[0]&&r[3]>r[1];
 for(const modelo of modelos){
  if(!idIdentidadeValido(modelo.name)){errors.push(modelo.name+': identificador inválido');continue;}
  const pasta=join(raiz,modelo.name),nomes=readdirSync(pasta);
- for(const pose of POSES_OBRIGATORIAS)verificar(join(pasta,pose+'.webp'),modelo.name+'/'+pose+'.webp');
+ for(const pose of POSES_OBRIGATORIAS){
+  const rotulo=modelo.name+'/'+pose;
+  verificar(join(pasta,pose+'.webp'),rotulo+'.webp');
+  const cal=calibracaoIdentidade(modelo.name,pose);
+  if(!cal){errors.push(rotulo+': sem calibração individual');continue;}
+  if(!retanguloValido(cal.cabelo)||(cal.tecido&&!retanguloValido(cal.tecido))){errors.push(rotulo+': região de cabelo/tecido inválida');continue;}
+  if(cal.escudo){const [x,y,w,h]=cal.escudo;if(!retanguloValido([x-w/2,y-h/2,x+w/2,y+h/2]))errors.push(rotulo+': escudo fora do recorte');}
+  const q=enquadramentoIdentidade(cal);
+  if(!q||!retanguloValido([q.x,q.y,q.x+q.largura,q.y+q.altura])||q.x>cal.cabelo[0]||q.y>cal.cabelo[1]||q.x+q.largura<cal.cabelo[2]||q.y+q.altura<cal.cabelo[3])errors.push(rotulo+': enquadramento inválido');
+ }
  for(const nome of nomes)if(nome.endsWith('.webp')&&!POSES_OBRIGATORIAS.includes(nome.slice(0,-5)))errors.push(modelo.name+'/'+nome+': pose sem correspondência no catálogo');
 }
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}

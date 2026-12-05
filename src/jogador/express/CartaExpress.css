@@ -173,3 +173,24 @@ main.cx-hall button:focus-visible{outline:2px solid #d7b976;outline-offset:-2px}
 .cx-editor-alvo strong{color:#edf6ff}
 .cx-editor select:focus-visible,.cx-editor button:focus-visible,.cx-mini:focus-visible{outline:2px solid #92c5ff;outline-offset:2px}
 @media(max-width:420px){.cx-carta[data-mini=nao]{width:min(100%,250px)}}
+
+
+/* Hall premium: galeria editorial, com leitura clara inclusive no celular. */
+.cx-hall-hero{position:relative;border-bottom:1px solid #b9a36b66;margin-bottom:18px}
+.cx-hall-filtros input[type=search]{box-sizing:border-box;min-width:0;width:100%;color:#edf5ff;background:#13263e;border:1px solid #3a5270;border-radius:5px;padding:8px;font:inherit}
+.cx-hall-dossie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.cx-hall-dossie>div{min-width:0;display:grid;gap:4px;padding:10px 5px;border:1px solid #405a7866;background:linear-gradient(145deg,#1b3250,#102036);border-radius:6px;text-align:center}
+.cx-hall-dossie strong{font-size:clamp(15px,2vw,23px);color:#f5e2b1;font-variant-numeric:tabular-nums}
+.cx-hall-dossie span{font-size:10px;color:#b9d0eb;overflow-wrap:anywhere}
+.cx-hall-clubes{width:100%;padding:12px 0;border-block:1px solid #34507366}
+.cx-hall-clubes h3{font-size:12px;margin:0 0 8px;color:#e1c991;letter-spacing:.045em}
+.cx-hall-clubes>div{display:flex;flex-wrap:wrap;gap:6px}
+.cx-hall-clubes span{font-size:11px;padding:5px 8px;border-radius:4px;border:1px solid #426388;background:#162a43;overflow-wrap:anywhere}
+.cx-hall-vitrine{width:100%;display:grid;justify-items:center;gap:8px;padding:16px 4px;background:radial-gradient(ellipse at 50% 45%,#34567788,transparent 70%),linear-gradient(180deg,#0e1e34,#0a1424);border:1px solid #9d88554d;border-radius:8px}
+.cx-hall-kicker{font-size:10px;letter-spacing:.19em;color:#ddc48a;font-weight:700}
+.cx-hall-galeria-controles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.cx-hall-galeria-controles>span{grid-column:1/-1}
+.cx-hall-galeria-controles label{min-width:0}
+.cx-hall-galeria-controles select{font-size:12px}
+.cx-hall-filtros input:focus-visible,.cx-hall-filtros select:focus-visible,.cx-hall-galeria-controles select:focus-visible{outline:2px solid #94c9ff;outline-offset:2px}
+@media(max-width:480px){.cx-hall-dossie{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-hall-galeria-controles{grid-template-columns:minmax(0,1fr)}.cx-hall-vitrine{padding:12px 2px}}

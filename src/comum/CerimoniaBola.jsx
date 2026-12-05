@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
-import {imagemPose,useRetratoCinematico} from './PersonagemCinematico.jsx';
+import {imagemPoseAtleta,useRetratoCinematico} from './PersonagemCinematico.jsx';
+import {normalizarAparencia} from './aparenciaCinematica.js';
 import {posePremiacao} from './posesCinematicas.js';
 import {TacaCompeticao} from './trofeus.jsx';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
@@ -26,8 +27,9 @@ export default function CerimoniaBola({nome,posicao,finalistas=[],ano,children,a
  const [repeticao,repetir]=useState(0);
  const colocado=Number(posicao),venceu=colocado===1,podio=[1,2,3].includes(colocado);
  const cena=CENAS_BOLA_DE_OURO[colocado];
- const recorte=imagemPose(posePremiacao(colocado),nome);
- const foto=recorte||cena?.imagem;
+ const modelo=normalizarAparencia(aparencia).modelo;
+ const recorte=imagemPoseAtleta(posePremiacao(colocado),nome,aparencia);
+ const foto=recorte||(modelo==='a'?cena?.imagem:null);
  const visual=useRetratoCinematico(recorte,undefined,aparencia,false,idade);
  const linhas=Array.isArray(finalistas)?finalistas.slice(0,3):[];
  const vencedor=linhas[0]?.nome,clubeJogador=linhas.find(p=>p.voce)?.clube;
@@ -39,7 +41,7 @@ export default function CerimoniaBola({nome,posicao,finalistas=[],ano,children,a
   data-resultado-bola={venceu?'vencedor':'finalista'}
   data-animacao-bola={cena?'cinematografica':'classica'}>
   <span className="cb-eyebrow"><LinkEntidade tipo="premio" nome="Bola de Ouro"/> · {ano}</span>
-  <div className={'cb-cinema'+(recorte?' cb-cinema-modular':'')} data-arte={recorte?'recorte':'legado'} data-tom-pele={visual.tom} data-aparencia-status={visual.statusAparencia} key={colocado+'-'+repeticao}>
+  <div className={'cb-cinema'+(recorte?' cb-cinema-modular':'')} data-arte={recorte?'recorte':foto?'legado':'alternativa'} data-modelo={modelo} data-tom-pele={visual.tom} data-aparencia-status={visual.statusAparencia} key={colocado+'-'+repeticao}>
    {foto?<img className="cb-cinema-foto" src={foto} alt={'Cena cinematográfica da Bola de Ouro: '+colocado+'º lugar'} loading="eager" decoding="async"/>:
     <div className="cb-cinema-alternativa"><TacaCompeticao nome="Bola de Ouro" tipo="bolaOuro" size={118}/></div>}
    {visual.url&&<img className="cb-cinema-camada" aria-hidden="true" alt="" src={visual.url}/>}

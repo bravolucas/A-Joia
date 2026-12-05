@@ -16,6 +16,7 @@ const PACOTES=import.meta.glob('../../arte/jornada/personagens/identidades/*/*.w
 const CATALOGO=catalogarIdentidades(ARQUIVOS,PACOTES).filter(m=>m.id==='a'||POSES_OBRIGATORIAS.every(p=>calibracaoIdentidade(m.id,p)));
 export const modelosCinematicos=()=>CATALOGO.map(({id,nome})=>({id,nome}));
 const IDS=Object.fromEntries(CATALOGO.flatMap(m=>Object.entries(m.arquivos).map(([id,url])=>[url,id])));
+export const imagemPoseAtleta=(pose,semente,aparencia)=>imagemPose(pose,semente,normalizarAparencia(aparencia).modelo);
 const POSICOES={apresentacao:'0% 50%',comemoracao:'50% 50%',decepcao:'100% 50%'};
 export const imagemPose=(pose,semente,modelo='a')=>selecionarImagemIdentidade(CATALOGO,modelo,pose,semente)?.imagem||null;
 const cache=criarCacheRetratos();

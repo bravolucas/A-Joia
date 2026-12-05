@@ -98,7 +98,7 @@ function MiniTabela({card}){
 
 function ResultadoTemporada({evento:e,card,c}){
  const premio=e.tipo==='bolaOuro',titulo=e.tipo==='titulo',positivo=e.tipo!=='rebaixamento';
- if(premio)return <CerimoniaBola nome={c.nome} posicao={e.posicao} finalistas={card.bola?.top||[]} ano={card.ano}/>;
+ if(premio)return <CerimoniaBola aparencia={c.aparencia} idade={c.idade} nome={c.nome} posicao={e.posicao} finalistas={card.bola?.top||[]} ano={card.ano}/>;
  const nacional=['copaMundo','continentalSelecao'].includes(e.taca),equipe=nacional?NACIONALIDADES.find(n=>n.id===c.nac)?.label||c.nac:card.clube,escudo=nacional?bandeiraDe(c.nac):escudoDe(card.clube);
  return <section className={`ft-resultado ft-resultado-${e.tipo}`} aria-label="Resultado exclusivo">
   <span className="ft-resultado-kicker">{premio?'RECONHECIMENTO MUNDIAL':titulo?'TÍTULO CONQUISTADO':'DESTINO DA TEMPORADA'}</span>

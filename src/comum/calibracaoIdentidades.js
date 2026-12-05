@@ -383,8 +383,8 @@ export function calibracaoIdentidade(modelo,id){
 export function enquadramentoIdentidade(cal){
  if(!cal)return null;
  const [x0,y0,x1]=cal.cabelo;
- const largura=Math.round(Math.max(245,Math.min(680,(x1-x0)*3.25))),altura=Math.round(largura*1.12);
+ const y=Math.max(0,y0-12);
+ const largura=Math.round(Math.max(1,Math.min(680,Math.max(245,(x1-x0)*3.25),(768-y)/1.12))),altura=Math.min(768-y,Math.round(largura*1.12));
  const x=Math.round(Math.max(0,Math.min(720-largura,(x0+x1-largura)/2)));
- const y=Math.round(Math.max(0,Math.min(768-altura,y0-12)));
  return {x,y,largura,altura,viewBox:[x,y,largura,altura].join(' ')};
 }

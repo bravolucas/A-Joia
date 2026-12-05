@@ -3,7 +3,7 @@ import PersonagemCinematico from '../../comum/PersonagemCinematico.jsx';
 import {bandeiraDe,escudoDe} from '../../comum/arte.js';
 import {TacaCompeticao} from '../../comum/trofeus.jsx';
 import {CLUBES} from '../../dados/data.js';
-import {rangoCarta,EDICOES_CARTA,cartasDaCarreira,visualCarta,FUNDOS_CARTA,POSES_CARTA} from './cartas.js';
+import {rangoCarta,EDICOES_CARTA,cartasDaCarreira,visualCarta,FUNDOS_CARTA,POSES_CARTA,cartaFormal,posePermitidaCarta,resolverPoseCarta} from './cartas.js';
 import {MolduraCarta} from './MolduraCarta.jsx';
 import './CartaExpress.css';
 
@@ -21,8 +21,7 @@ const PRESTIGIO=new Set(['elite','protagonista','estrela','mundial','lendario','
 export function CartaExpress({carta,pose,mini=false}){
  const tema=temaDe(carta),clube=CLUBES.find(c=>c.nome===carta.clube);
  const nivel=carta.edicao||tema.id,premium=PRESTIGIO.has(nivel);
- const poseEscolhida=pose||carta.visual?.pose||tema.pose;
- const poseFinal=carta.edicao==='bola'&&poseEscolhida!=='gala'&&!poseEscolhida.startsWith('arquivo:gala-')?'gala':poseEscolhida;
+ const poseFinal=resolverPoseCarta(carta,pose);
  const escudo=clube&&escudoDe(clube.nome),bandeira=bandeiraDe(carta.nac),trofeu=carta.trofeu||tema.trofeu;
  return <article className={'cx-carta cx-'+(carta.edicao||tema.id)} style={cores(tema)} data-fundo={carta.visual?.fundo||'original'} data-prestigio={premium?'sim':'nao'} data-mini={mini?'sim':'nao'} aria-label={carta.nome+', OVR '+carta.ovr+', '+tema.nome}>
   <MolduraCarta estilo={nivel} fundo={carta.visual?.fundo} mini={mini}/>
@@ -45,7 +44,7 @@ export default function ColecaoExpress({estado,onPersonalizar,ocupado=false}){
  <CartaExpress carta={escolhida}/>
  <div className="cx-editor">
  <label className="cx-pose">Retrato da carta atual<select disabled={ocupado} value={atual.visual.pose} onChange={e=>{setId('atual');onPersonalizar?.('atual',{pose:e.target.value})}}><OpcoesRetrato/></select></label>
- {escolhida.id!=='atual'&&<label className="cx-controle">Retrato da carta selecionada<select disabled={ocupado} value={escolhida.edicao==='bola'&&visual.pose!=='gala'&&!visual.pose.startsWith('arquivo:gala-')?'':visual.pose} onChange={e=>onPersonalizar?.(escolhida.id,{pose:e.target.value})}><OpcoesRetrato cerimonia={escolhida.edicao==='bola'}/></select></label>}
+ {escolhida.id!=='atual'&&<label className="cx-controle">Retrato da carta selecionada<select disabled={ocupado} value={posePermitidaCarta(escolhida.edicao,visual.pose)?visual.pose:''} onChange={e=>onPersonalizar?.(escolhida.id,{pose:e.target.value})}><OpcoesRetrato cerimonia={cartaFormal(escolhida.edicao)}/></select></label>}
  <label className="cx-controle">Fundo da carta<select disabled={ocupado} value={visual.fundo} onChange={e=>onPersonalizar?.(escolhida.id,{fundo:e.target.value})}>{FUNDOS_CARTA.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
  <button className="cx-reset" type="button" disabled={ocupado||(!visual.fundo&&!visual.pose)} onClick={()=>onPersonalizar?.(escolhida.id,{fundo:'',pose:''})}>Restaurar visual original</button>
  <small>Alterações apenas visuais. Overall, categoria e conquistas permanecem iguais.</small>

@@ -376,9 +376,12 @@ const MODELO_01={
   ]
  ]
 };
+// Registro explícito dos modelos liberados: o CI exige todos os arquivos de cada um.
+const CALIBRACOES=Object.freeze({'modelo-01':MODELO_01});
+export const MODELOS_CALIBRADOS=Object.freeze(Object.keys(CALIBRACOES));
 export function calibracaoIdentidade(modelo,id){
- if(modelo!=='modelo-01'||!Object.hasOwn(MODELO_01,id))return null;
- const [cabelo,tecido,escudo]=MODELO_01[id];return {modelo,cabelo,tecido:tecido||(id==='treinador-prancheta'?[140,224,580,660]:null),escudo:escudo||null};
+ if(!Object.hasOwn(CALIBRACOES,modelo)||!Object.hasOwn(CALIBRACOES[modelo],id))return null;
+ const [cabelo,tecido,escudo]=CALIBRACOES[modelo][id];return {modelo,cabelo,tecido:tecido||(id==='treinador-prancheta'?[140,224,580,660]:null),escudo:escudo||null};
 }
 export function enquadramentoIdentidade(cal){
  if(!cal)return null;

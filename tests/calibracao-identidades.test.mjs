@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calibracaoIdentidade,enquadramentoIdentidade} from '../src/comum/calibracaoIdentidades.js';
+import {calibracaoIdentidade,enquadramentoIdentidade,MODELOS_CALIBRADOS} from '../src/comum/calibracaoIdentidades.js';
 import {POSES_OBRIGATORIAS} from '../src/comum/identidadesCinematicas.js';
 import {camadaUniforme} from '../src/comum/uniformeCinematico.js';
 test('modelo 01 possui calibração específica para todas as poses',()=>{
@@ -35,4 +35,18 @@ test('modelo 01 preserva bola e agasalho, inclui manga da camisa erguida',()=>{
  out=processar('conducao-bola');assert.equal(out[i(344,708)+3],0);assert.equal(out[i(340,270)+3],255);
  px.fill(0);px.set(escuro,i(300,550));px.set(tinta,i(630,550));
  out=processar('saudacao-agasalho');assert.equal(out[i(300,550)+3],0);assert.equal(out[i(630,550)+3],255);
+});
+
+
+test('todos os modelos liberados possuem pacote completo e calibração, sem perder o modelo 01',async()=>{
+ const {existsSync,readdirSync}=await import('node:fs');
+ const raiz=new URL('../arte/jornada/personagens/identidades/',import.meta.url);
+ assert.ok(MODELOS_CALIBRADOS.includes('modelo-01'));
+ const pastas=readdirSync(raiz,{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name).sort();
+ assert.deepEqual(pastas,[...MODELOS_CALIBRADOS].sort());
+ for(const modelo of MODELOS_CALIBRADOS)for(const pose of POSES_OBRIGATORIAS){
+  assert.ok(existsSync(new URL(modelo+'/'+pose+'.webp',raiz)),modelo+'/'+pose);
+  assert.ok(calibracaoIdentidade(modelo,pose),modelo+'/'+pose);
+ }
+ assert.equal(calibracaoIdentidade('constructor','jogador-neutro'),null);
 });

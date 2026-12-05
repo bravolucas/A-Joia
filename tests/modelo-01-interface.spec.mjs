@@ -43,3 +43,21 @@ for(const width of [390,1366])test('modelo 01 mantém identidade no Express e no
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  expect(erros).toEqual([]);
 });
+
+for(const width of [320,390,1366])test('galeria visual permite comparar e selecionar identidades em '+width+'px',async({page})=>{
+ test.skip(arquivos.length!==POSES_OBRIGATORIAS.length,'Pacote completo necessário');
+ await page.setViewportSize({width,height:850});
+ await page.goto(url);
+ await page.getByRole('button',{name:/Modo Express/}).click();
+ await page.getByText('Personalizar aparência',{exact:true}).click();
+ const galeria=page.getByRole('group',{name:'Galeria de identidades'});
+ const original=galeria.locator('button[data-identidade="a"]'),novo=galeria.locator('button[data-identidade="modelo-01"]');
+ await expect(original).toBeVisible();await expect(novo).toBeVisible();
+ const select=page.getByLabel('Identidade do atleta');
+ const preview=page.locator('.retrato-aparencia-completo');
+ await novo.click();await expect(novo).toHaveAttribute('aria-pressed','true');await expect(original).toHaveAttribute('aria-pressed','false');
+ await expect(select).toHaveValue('modelo-01');await expect(preview).toHaveAttribute('data-modelo','modelo-01');
+ await expect.poll(()=>novo.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+ await select.selectOption('a');await expect(original).toHaveAttribute('aria-pressed','true');await expect(novo).toHaveAttribute('aria-pressed','false');await expect(preview).toHaveAttribute('data-modelo','a');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+});

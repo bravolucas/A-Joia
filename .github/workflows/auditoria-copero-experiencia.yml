@@ -1,0 +1,35 @@
+name: Auditoria comparativa Copero original e A JOIA
+on:
+  push:
+    branches: [auditoria/copero-experiencia]
+    paths:
+      - .github/workflows/auditoria-copero-experiencia.yml
+      - scripts/auditar-experiencia-copero.mjs
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  observar:
+    if: github.ref == 'refs/heads/auditoria/copero-experiencia'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/auditar-experiencia-copero.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: observacoes-experiencia-publica
+          path: docs/auditoria-copero/
+      - name: Registrar evidências da auditoria em branch separada
+        run: |
+          git add -f docs/auditoria-copero/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -m "Registrar observações dos dois sites públicos"
+          git push origin HEAD:refs/heads/auditoria/copero-experiencia

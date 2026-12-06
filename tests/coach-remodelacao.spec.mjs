@@ -242,7 +242,7 @@ for(const width of [390,1366]){
   await expect(page.getByRole('checkbox',{name:'Acompanhar jogo importante'})).toHaveCount(0);
   await expect(page.getByRole('combobox')).toHaveCount(0);
   const inicio=page.getByRole('button',{name:'Começar temporada',exact:true});
-  if(width===390){const box=await inicio.boundingBox();expect(box.y+box.height).toBeLessThanOrEqual(900);}
+  if(width===390){const box=await inicio.boundingBox();expect(box.y+box.height).toBeLessThanOrEqual(900);const anual=await page.getByRole('button',{name:'Simular temporada completa'}).boundingBox();expect(anual.y+anual.height).toBeLessThanOrEqual(900);}
   await page.screenshot({path:`/tmp/treinador-rapido-painel-${width}.png`,fullPage:false});
   await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();
   const janela=page.getByRole('dialog',{name:'Decisão de pré-temporada'});

@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 from scipy.ndimage import label, binary_dilation
 import json
+import struct
 root=Path('arte/jornada/personagens/identidades')
 out=Path('qa-visual')
 out.mkdir(exist_ok=True)
@@ -36,6 +37,15 @@ for model in models:
             if remove.any():
                 a[remove]=0
                 Image.fromarray(a).save(path,format='WEBP',lossless=True,method=6)
+                # Lossless VP8L may omit VP8X; retain the catalogue's extended RGBA container.
+                data=path.read_bytes()
+                if data[12:16]!=b'VP8X':
+                    assert data[12:16]==b'VP8L'
+                    ext=b'VP8X'+struct.pack('<I',10)+bytes([16,0,0,0])+(719).to_bytes(3,'little')+(767).to_bytes(3,'little')
+                    data=data[:4]+struct.pack('<I',len(data)-8+len(ext))+data[8:12]+ext+data[12:]
+                    path.write_bytes(data)
+                with Image.open(path) as check:
+                    assert np.array_equal(np.array(check.convert('RGBA'))[a[:,:,3]>0],a[a[:,:,3]>0])
             entry['removed_pixels']=int(remove.sum())
         report.append(entry)
 font=ImageFont.load_default()

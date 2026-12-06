@@ -1,0 +1,27 @@
+name: Auditar política de demissão
+on:
+  push:
+    branches: [express/auditoria-estatistica-copero]
+    paths:
+      - scripts/auditar-politica-demissao.mjs
+      - .github/workflows/auditar-politica-demissao.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  politica:
+    if: github.ref == 'refs/heads/express/auditoria-estatistica-copero'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/exigencias-tecnico.test.mjs
+      - run: node scripts/auditar-politica-demissao.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-politica-demissao
+          path: relatorio-politica-demissao.json

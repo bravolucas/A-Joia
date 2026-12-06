@@ -6,7 +6,9 @@ on:
       - .github/workflows/validar-fluidez-v6.yml
       - src/jogador/ModoExpressAnual.jsx
       - src/jogador/express/**
-      - tests/express-situacoes*
+      - tests/express-*.spec.mjs
+      - tests/express-*.test.mjs
+      - tests/menu-interface-auditoria.spec.mjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,7 +31,7 @@ jobs:
         run: |
           GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
           npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
-          npx playwright test tests/express-situacoes-interface.spec.mjs --workers=2 --reporter=line
+          npx playwright test tests/express-situacoes-interface.spec.mjs tests/express-encerramento-interface.spec.mjs tests/express-v5-revisao-cartas.spec.mjs tests/express-acervo-interface.spec.mjs tests/menu-interface-auditoria.spec.mjs --workers=2 --reporter=line
       - uses: actions/upload-artifact@v4
         if: always()
         with:

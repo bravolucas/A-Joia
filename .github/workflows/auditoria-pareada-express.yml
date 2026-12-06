@@ -1,0 +1,29 @@
+name: Auditoria pareada Express
+on:
+  push:
+    branches: [express/auditoria-estatistica-copero]
+    paths:
+      - scripts/auditar-express-pareado.mjs
+      - .github/workflows/auditoria-pareada-express.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pareado:
+    if: github.ref == 'refs/heads/express/auditoria-estatistica-copero'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --check scripts/auditar-express-pareado.mjs
+      - name: Comparar 24 atletas em três trajetórias
+        run: node scripts/auditar-express-pareado.mjs 24
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-express-pareado
+          path: relatorio-express-pareado.json
+          retention-days: 14

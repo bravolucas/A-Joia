@@ -6,6 +6,7 @@ import {clubesIniciaisExpress,ofertasTransferenciaExpress} from './mercado.js';
 import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress} from './competicoes.js';
 import {fecharHistoricoExpress,rankingPremioExpress,gerarRivaisPremiosExpress} from './legado.js';
 
+import {resolverSituacaoExpress,situacaoExpress} from './situacoes.js';
 export const TREINOS_EXPRESS=[
  {id:'equilibrio',nome:'Temporada equilibrada',desc:'Desenvolvimento e desempenho sem especialização.'},
  {id:'evolucao',nome:'Evoluir o nível',desc:'Mais potencial de crescimento, com maior risco de lesão.'},
@@ -70,7 +71,7 @@ export function criarCarreiraExpress(dados,cat){
  const clubes=clubesAtuais(estado,cat);
  return {...estado,vagas:vagasExpress(rankingInicial(clubes,cat.ligas),clubes),ofertas:clubesIniciaisExpress({perfil,clubes,ligas:cat.ligas})};
 }
-function simularAno(estado,cat,treino){
+function simularAno(estado,cat,treino,situacao=null){
  const {perfil,ano}=estado,seed=perfil.codigo+'|'+ano,clubes=clubesAtuais(estado,cat),clube=clubes.find(c=>c.nome===estado.clube);
  if(!clube)throw Error('Clube da carreira não encontrado.');
  const papel=papelExpress(perfil.ovr,clube.forca,perfil.idade);
@@ -126,10 +127,10 @@ function simularAno(estado,cat,treino){
  const mundial=ano%4===2?classificarMundial(cat.selecoes||[],seed+'|eliminatorias'):[];
  const selecaoRes=mundial.length===48?temporadaSelecaoExpress({ano,perfil,selecao,equipes:mundial,ultima:estado.temporadas.at(-1),semente:seed+'|mundial'}):null;
  if(selecaoRes?.convocado){campanhas.push({nome:selecaoRes.nome,tipo:'selecao',resultado:fase(selecaoRes.resultado),campeao:selecaoRes.campeao});stats.push({nome:selecaoRes.nome,...selecaoRes.usuario});}
- const atleta=simularAtletaExpress({perfil,clube,competicoes:stats,posicoes:cat.posicoes,semente:seed,treino});
+ const atleta=simularAtletaExpress({perfil,clube,competicoes:stats,posicoes:cat.posicoes,semente:seed,treino,situacao});
  // Título de seleção exige pelo menos um jogo do atleta; convocação sozinha não basta.
  if(selecaoRes?.titulo&&atleta.card.porCompeticao.find(x=>x.nome===selecaoRes.nome)?.jogos>0)titulos.push({nome:selecaoRes.nome,tipo:'selecao',clube:selecao.nome});
- const card={...atleta.card,ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos,campanhas,acesso,selecao:selecaoRes,treino,campeoes:campeoes.map(t=>({...t}))};
+ const card={...atleta.card,ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos,campanhas,acesso,selecao:selecaoRes,treino,situacao:situacao?{id:situacao.id,titulo:situacao.titulo,opcao:situacao.opcao,nome:situacao.nome}:{id:situacaoExpress(estado)?.id||null,opcao:null},campeoes:campeoes.map(t=>({...t}))};
  const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed,campeoes,posicoesCatalogo:cat.posicoes,estatisticas});
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed});
  card.premios=premio.premios;card.bolaOuro=premio;
@@ -142,6 +143,9 @@ export function avancarCarreiraExpress(estado,acao,cat){
  if(etapa==='clube'&&acao.tipo==='clube'){
  const o=estado.ofertas.find(x=>x.clube===acao.clube);if(!o)return estado;
  return {...estado,clube:o.clube,etapa:'decisao',ofertas:[],transferencias:[{ano:estado.ano,clube:o.clube,origem:null}]};
+ }
+ if(etapa==='decisao'&&acao.tipo==='situacao'){
+ const situacao=resolverSituacaoExpress(estado,acao.opcao);return situacao?simularAno(estado,cat,situacao.treino,situacao):estado;
  }
  if(etapa==='decisao'&&acao.tipo==='simular'&&TREINOS_EXPRESS.some(x=>x.id===acao.treino))return simularAno(estado,cat,acao.treino);
  if(etapa==='resumo'&&(acao.tipo==='continuar'||acao.tipo==='aposentar')){

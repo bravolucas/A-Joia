@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useMemo, useRef, useState} from 'react';
 import {Gema} from '../comum/components.jsx';
 import {escudoDe} from '../comum/arte.js';
 import {TacaCompeticao} from '../comum/trofeus.jsx';
@@ -134,9 +134,9 @@ export default function ModoExpressAnual({onSair,nova}){
  try{registrarAcervoExpress(prox);}catch(e){setErro('Carreira salva. Não foi possível atualizar o acervo: '+e.message);}}}
  catch(e){setErro(e.message||'Não foi possível avançar.');}finally{lock.current=false;setOcupado(false);}
  }
- const acao=a=>enviar(()=>{const base=estado.etapa==='resumo'&&a.tipo==='clube'?avancarCarreiraExpress(estado,{tipo:'continuar'},CAT):estado;return avancarCarreiraExpress(base,a,CAT);});
+ const acao=a=>enviar(()=>avancarCarreiraExpress(estado,a,CAT));
  const personalizar=(id,visual)=>enviar(()=>personalizarCarta(estado,id,visual),{focar:false});
- const janela=estado?.etapa==='resumo'&&estado.perfil.idade<40?avancarCarreiraExpress(estado,{tipo:'continuar'},CAT):null;
+ const janela=useMemo(()=>estado?.etapa==='resumo'&&estado.perfil.idade<40?avancarCarreiraExpress(estado,{tipo:'continuar'},CAT):null,[estado]);
  const p=estado?.perfil,card=estado?.temporadas.at(-1),clube=estado&&CLUBES.find(c=>c.nome===estado.clube),ligaId=estado?.divisoes?.[estado.clube]||clube?.liga;
  return <div className="expresso ex-anual"><header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>Modo Express</span></header><main className={'expresso-layout ex-v6 ex-etapa-'+(estado?.etapa||'criacao')}>
  {p&&<div className="ex-v6-cabecalho"><div><span className="expresso-kicker">CARREIRA EXPRESS</span><h1>{p.nome}</h1><p>{p.idade} anos · {p.posicao} · {p.nac}</p></div><div className="ex-v6-ovr"><small>OVR</small><strong>{p.ovr}</strong></div></div>}

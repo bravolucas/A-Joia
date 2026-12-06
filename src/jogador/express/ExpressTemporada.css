@@ -104,3 +104,21 @@
 .ex-anual .ex-v6-acervo .ex-historico ol{max-height:none}
 .ex-anual .ex-v6-acervo .ex-historico h2{font-size:19px}
 @media(max-width:480px){.ex-anual .ex-v6{padding:8px;gap:8px}.ex-v6-cabecalho{padding:12px}.ex-v6-nav button{font-size:11px}.ex-anual .ex-v6-principal{padding:12px}.ex-v6-mercado{margin-top:12px;padding-top:12px}}
+
+/* V6: palco integrado, sem popup obrigatório nem cliques extras. */
+.ex-v6-cena,.ex-v6-vice{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;min-height:190px;overflow:hidden;border-radius:10px;margin:8px 0;background:radial-gradient(ellipse at 32% 95%,#7299cf38,transparent 70%),linear-gradient(130deg,#203a5a,#0a1426)}
+.ex-v6-cena[data-cena=gala]{background:radial-gradient(ellipse at 30% 20%,#cba56143,transparent 62%),linear-gradient(130deg,#26364e,#0a1426)}
+.ex-v6-personagem{align-self:end;min-width:0;width:100%;height:clamp(150px,37vw,235px)}
+.ex-v6-taca-destaque{display:grid;justify-items:center;align-content:center;gap:5px;padding:8px;color:#ffe4a5;min-width:0}
+.ex-v6-taca-destaque>*{max-width:100%}
+.ex-v6-taca-destaque strong{font-size:14px;overflow-wrap:anywhere}
+.ex-v6-taca-destaque span{font-size:10px;color:#ddcba6}
+.ex-v6-seletor-conquistas{gap:5px;margin:8px 0 2px}
+.ex-v6-seletor-conquistas li,.ex-v6-seletor-conquistas li.ex-palco-principal{flex:1 1 94px;max-width:none;padding:0;border:0}
+.ex-v6-seletor-conquistas button{width:100%;min-height:44px;padding:6px;border:1px solid #cba96a45;border-radius:7px;background:#11243a;color:#e6d7b9;cursor:pointer;display:grid;gap:3px;overflow-wrap:anywhere}
+.ex-v6-seletor-conquistas button[aria-pressed=true]{border-color:#d7b36c;background:#344157}
+.ex-v6-seletor-conquistas small{font-size:9px;color:#b9cde2}
+.ex-v6-vice{background:radial-gradient(ellipse at 30% 90%,#7e8fa333,transparent 70%),linear-gradient(130deg,#263449,#0a1426);text-align:left;margin:0;padding-right:8px}
+.ex-v6-vice h2{margin:5px 0;color:#dce8f6}.ex-v6-vice p{font-size:13px;margin:0 0 6px}.ex-v6-vice small{color:#a9bfd8;font-size:11px}
+@media(max-width:380px){.ex-v6-cena,.ex-v6-vice{min-height:158px}.ex-v6-taca-destaque strong{font-size:12px}.ex-v6-seletor-conquistas li{flex-basis:83px}}
+@media(prefers-reduced-motion:no-preference){.ex-v6-cena .ex-v6-personagem,.ex-v6-vice .ex-v6-personagem{animation:ex-chegada .4s ease-out both}}

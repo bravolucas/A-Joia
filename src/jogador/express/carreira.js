@@ -142,7 +142,7 @@ export function avancarCarreiraExpress(estado,acao,cat){
  const {etapa,perfil}=estado;
  if(etapa==='clube'&&acao.tipo==='clube'){
  const o=estado.ofertas.find(x=>x.clube===acao.clube);if(!o)return estado;
- return {...estado,clube:o.clube,etapa:'decisao',ofertas:[],transferencias:[{ano:estado.ano,clube:o.clube,origem:null}]};
+ return {...estado,situacoesVersao:2,clube:o.clube,etapa:'decisao',ofertas:[],transferencias:[{ano:estado.ano,clube:o.clube,origem:null}]};
  }
  if(etapa==='decisao'&&acao.tipo==='situacao'){
  const situacao=resolverSituacaoExpress(estado,acao.opcao);return situacao?simularAno(estado,cat,situacao.treino,situacao):estado;
@@ -163,9 +163,9 @@ export function avancarCarreiraExpress(estado,acao,cat){
  return {...estado,etapa:'mercado',ofertas,ultimasOfertas:ofertas.map(o=>o.clube)};
  }
  if(etapa==='mercado'&&acao.tipo==='clube'){
- if(acao.clube===estado.clube)return {...estado,etapa:'decisao',ofertas:[]};
+ if(acao.clube===estado.clube)return {...estado,situacoesVersao:2,etapa:'decisao',ofertas:[]};
  const o=estado.ofertas.find(x=>x.clube===acao.clube);if(!o)return estado;
- return {...estado,clube:o.clube,perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},etapa:'decisao',ofertas:[],transferencias:[...estado.transferencias,{ano:estado.ano,clube:o.clube,origem:estado.clube}]};
+ return {...estado,situacoesVersao:2,clube:o.clube,perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},etapa:'decisao',ofertas:[],transferencias:[...estado.transferencias,{ano:estado.ano,clube:o.clube,origem:estado.clube}]};
  }
  return estado;
 }

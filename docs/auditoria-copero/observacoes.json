@@ -1,0 +1,174 @@
+[
+  {
+    "nome": "copero",
+    "url": "https://copero.com.ar/juegos/simulador-carrera",
+    "width": 390,
+    "erros": [],
+    "status": 403,
+    "finalUrl": "https://copero.com.ar/juegos/simulador-carrera?__cf_chl_rt_tk=CnUOreSXSrUZnbAOS-r29XuEXRW-VRF6tpRgHZEn32yW4JY20gZw8C3C4Go8o9hLimqBm7vS4sEGo1JH9X3AuBPZYR3zgJjU22IQ2v4EFyJmEWTMY-YT8LBrgmHNPoBuu7yg5rti8VzMOCmVDHSgNB3CxsKkpgxnYb3stQ",
+    "titulo": "Un momento…",
+    "texto": "copero.com.ar\nVerificación de seguridad en curso\n\nEste sitio web utiliza un servicio de seguridad para protegerse contra bots maliciosos. Esta página se muestra mientras el sitio web verifica que tú no eres un bot.\n\nRay ID: a65bac06f9575756\nRendimiento y seguridad de Cloudflare\nPrivacidad",
+    "controles": []
+  },
+  {
+    "nome": "copero",
+    "url": "https://copero.com.ar/juegos/simulador-carrera",
+    "width": 1366,
+    "erros": [],
+    "status": 403,
+    "finalUrl": "https://copero.com.ar/juegos/simulador-carrera?__cf_chl_rt_tk=CqjnQW5f2R3t7pKaUZ8M3VSGYXFv5z2_5WW9fNpdsF8YAGoQ11cdT5kBqPYk32xj3QtxJfZN6aGTuDa4pobHXvNwzCspHiL3EYEkI1jT291tVwSBfdF0WMMjHOWYqoVwIJ3Zgf5S2Ju50Fya1OkxV8cckOU-LLRPilQ0_w",
+    "titulo": "Un momento…",
+    "texto": "copero.com.ar\nVerificación de seguridad en curso\n\nEste sitio web utiliza un servicio de seguridad para protegerse contra bots maliciosos. Esta página se muestra mientras el sitio web verifica que tú no eres un bot.\n\nRay ID: a65bac6f5c474aa8\nRendimiento y seguridad de Cloudflare\nPrivacidad",
+    "controles": []
+  },
+  {
+    "nome": "ajoia",
+    "url": "https://bravolucas.github.io/A-Joia/",
+    "width": 390,
+    "erros": [],
+    "status": 200,
+    "finalUrl": "https://bravolucas.github.io/A-Joia/",
+    "titulo": "A JOIA — Simulador de Carreira",
+    "texto": "A JOIA\nDesafios históricos\nMeu museu\nHall da Fama\n🔊\n\nCARREIRA DE JOGADOR\n\nMODO HISTÓRIA\n\nDa peneira à Bola de Ouro.\n\nConstrua sua carreira temporada a temporada. Dispute as rodadas jogo a jogo ou decida só nos confrontos principais.\n\nComeçar carreira\n→\nOUTRAS CARREIRAS\nModo Express\nUma decisão por temporada.\n→\nModo Treinador\nComece direto no comando.\n→\nModo Carreira completo\nAtualizar jogo · manter saves\nCréditos e versão",
+    "controles": [
+      {
+        "tag": "BUTTON",
+        "texto": "Desafios históricos",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Meu museu",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Hall da Fama",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "🔊",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Começar carreira\n→",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Modo Express\nUma decisão por temporada.\n→",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Modo Treinador\nComece direto no comando.\n→",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Modo Carreira completo",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Atualizar jogo · manter saves",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "nome": "ajoia",
+    "url": "https://bravolucas.github.io/A-Joia/",
+    "width": 1366,
+    "erros": [],
+    "status": 200,
+    "finalUrl": "https://bravolucas.github.io/A-Joia/",
+    "titulo": "A JOIA — Simulador de Carreira",
+    "texto": "A JOIA\nDesafios históricos\nMeu museu\nHall da Fama\n🔊\n\nCARREIRA DE JOGADOR\n\nMODO HISTÓRIA\n\nDa peneira à Bola de Ouro.\n\nConstrua sua carreira temporada a temporada. Dispute as rodadas jogo a jogo ou decida só nos confrontos principais.\n\nComeçar carreira\n→\nOUTRAS CARREIRAS\nModo Express\nUma decisão por temporada.\n→\nModo Treinador\nComece direto no comando.\n→\nModo Carreira completo\nAtualizar jogo · manter saves\nCréditos e versão",
+    "controles": [
+      {
+        "tag": "BUTTON",
+        "texto": "Desafios históricos",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Meu museu",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Hall da Fama",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "🔊",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Começar carreira\n→",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Modo Express\nUma decisão por temporada.\n→",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Modo Treinador\nComece direto no comando.\n→",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Modo Carreira completo",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "texto": "Atualizar jogo · manter saves",
+        "tipo": null,
+        "nome": null,
+        "disabled": false
+      }
+    ]
+  }
+]

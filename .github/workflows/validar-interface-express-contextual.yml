@@ -23,8 +23,12 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm install --no-save @playwright/test wait-on
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - run: npx playwright test tests/express-situacoes-interface.spec.mjs tests/express-acervo-interface.spec.mjs --workers=2
+      - run: GITHUB_PAGES=true npm run build
+      - name: Iniciar preview e executar testes
+        run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/express-situacoes-interface.spec.mjs tests/express-acervo-interface.spec.mjs --workers=2 --reporter=line
       - uses: actions/upload-artifact@v4
         if: always()
         with:

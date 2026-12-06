@@ -35,3 +35,20 @@ test('uma decisão contextual simula uma temporada, registra escolha e preserva 
  const prox=avancarCarreiraExpress(mercado,{tipo:'clube',clube:r.clube},cat);
  assert.notEqual(situacaoExpress(prox).id,situacao.id);
 });
+
+test('V6 aceita proposta no resumo em uma transação, preservando o fluxo legado',()=>{
+ const base=criarCarreiraExpress({codigo:'fluidez-v6',nome:'Teste V6',nac:'BRA',posicao:'ATA'},cat);
+ const d=avancarCarreiraExpress(base,{tipo:'clube',clube:base.ofertas[0].clube},cat);
+ const r=avancarCarreiraExpress(d,{tipo:'simular',treino:'equilibrio'},cat);
+ const m=avancarCarreiraExpress(r,{tipo:'continuar'},cat);
+ for(const clube of [r.clube,...m.ofertas.map(o=>o.clube)]){
+  const acao={tipo:'clube',clube};
+  const direto=avancarCarreiraExpress(r,acao,cat);
+  assert.deepEqual(direto,avancarCarreiraExpress(m,acao,cat));
+  assert.deepEqual(direto,avancarCarreiraExpress(JSON.parse(JSON.stringify(r)),acao,cat));
+  assert.equal(direto.temporadas.length,1);
+  assert.equal(direto.etapa,'decisao');
+ }
+ assert.equal(avancarCarreiraExpress(r,{tipo:'clube',clube:'inexistente'},cat),r);
+ assert.equal(avancarCarreiraExpress({...r,perfil:{...r.perfil,idade:40}},{tipo:'clube',clube:r.clube},cat).etapa,'resumo');
+});

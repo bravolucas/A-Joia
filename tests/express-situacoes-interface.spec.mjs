@@ -28,7 +28,7 @@ for(const width of [320,390,1366])for(const posicao of ['ATA','GOL'])test('Expre
  await page.reload();await entrar();
  await expect(regiao.getByRole('heading',{name:situacao.titulo})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await info.attach('decisao',{body:await regiao.screenshot({animations:'disabled'}),contentType:'image/png'});
+ await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:'docs/qa-v6/decisao-'+posicao+'-'+width+'.jpg',type:'jpeg',quality:86,fullPage:true,animations:'disabled'});
  await regiao.getByRole('button',{name:new RegExp(opcao.nome)}).click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible({timeout:30000});
  await expect(page.getByText('Decisão: '+opcao.nome,{exact:true})).toBeVisible();
@@ -42,6 +42,7 @@ for(const width of [320,390,1366])for(const posicao of ['ATA','GOL'])test('Expre
  await expect(page.getByRole('region',{name:'Histórico da carreira'})).toBeVisible();
  await page.getByRole('button',{name:'Cartas',exact:true}).click();
  await expect(page.getByRole('region',{name:'Coleção de cartas'})).toBeVisible();
+ await page.screenshot({path:'docs/qa-v6/cartas-'+posicao+'-'+width+'.jpg',type:'jpeg',quality:86,fullPage:true,animations:'disabled'});
  await page.getByRole('button',{name:'Carreira',exact:true}).click();
  await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
  await expect(page.locator('.ex-oferta')).not.toHaveCount(0);

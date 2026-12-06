@@ -39,7 +39,7 @@ for(const width of [390,1366])test('modelo 01 mantém identidade no Express e no
  await page.reload();await page.getByRole('button',{name:/Modo Express.*Atleta Modelo Um/}).click();await conferir('arquivo:jogador-neutro');
  await page.getByRole('button',{name:'Voltar ao menu'}).click();
  await page.getByRole('button',{name:'Hall da Fama'}).click();
- await expect(page.locator('.cx-hall-detalhe > .cx-carta .cx-retrato')).toHaveAttribute('data-modelo','modelo-01');
+ await expect(page.locator('.cx-hall-vitrine .cx-carta .cx-retrato')).toHaveAttribute('data-modelo','modelo-01');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  expect(erros).toEqual([]);
 });

@@ -242,7 +242,7 @@ for(const width of [390,1366]){
   await expect(page.getByRole('checkbox',{name:'Acompanhar jogo importante'})).toHaveCount(0);
   await expect(page.getByRole('combobox')).toHaveCount(0);
   const inicio=page.getByRole('button',{name:'Começar temporada',exact:true});
-  if(width===390){const box=await inicio.boundingBox();expect(box.y+box.height).toBeLessThanOrEqual(900);}
+  if(width===390){const box=await inicio.boundingBox();expect(box.y+box.height).toBeLessThanOrEqual(900);const anual=await page.getByRole('button',{name:'Simular temporada completa'}).boundingBox();expect(anual.y+anual.height).toBeLessThanOrEqual(900);}
   await page.screenshot({path:`/tmp/treinador-rapido-painel-${width}.png`,fullPage:false});
   await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();
   const janela=page.getByRole('dialog',{name:'Decisão de pré-temporada'});
@@ -281,3 +281,26 @@ for(const width of [390,1366]){
   const fim=await salvo(page);expect(fim.tecnico.temporadas[0].confrontos.slice(0,pausa.indice)).toEqual(pausa.confrontos);
  });
 }
+
+for(const width of [390,1366])test('V6 treinador conclui uma temporada com uma decisão em '+width+'px',async({page})=>{
+ await page.setViewportSize({width,height:900});
+ const c=carreira();
+ await abrir(page,c);
+ await page.getByRole('button',{name:/Começar no Confiança/}).click();
+ const anual=page.getByRole('region',{name:'Simulação anual do treinador'});
+ await expect(anual).toBeVisible();
+ await expect(page.getByRole('button',{name:'Começar temporada',exact:true})).toBeVisible();
+ if(width===390)await anual.locator('.ct-decisions button:enabled').first().click();
+ else await anual.getByRole('button',{name:'Simular temporada completa'}).click();
+ await expect.poll(async()=> (await salvo(page)).tecnico.temporadas.length,{timeout:90000}).toBe(1);
+ const resultado=await salvo(page);
+ expect(resultado.tecnico.fase).toBe('resultado');
+ expect(resultado.tecnico.copasEmJogo).toBeFalsy();
+ expect(resultado.tecnico.temporadaPausada).toBeFalsy();
+ await fecharEventos(page);
+ await expect(page.getByRole('region',{name:'Resultados da última temporada'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Calendário da temporada'})).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.reload();await page.getByRole('button',{name:/Continuar · Treinador de teste/}).click();
+ expect((await salvo(page)).tecnico.temporadas).toEqual(resultado.tecnico.temporadas);
+});

@@ -1,0 +1,40 @@
+name: Validar protótipo de fluidez Express V6
+on:
+  push:
+    branches: [express/v6-fluidez]
+    paths:
+      - .github/workflows/validar-fluidez-v6.yml
+      - src/jogador/ModoExpressAnual.jsx
+      - src/jogador/express/**
+      - tests/express-*.spec.mjs
+      - tests/express-*.test.mjs
+      - tests/menu-interface-auditoria.spec.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fluxo:
+    if: github.ref == 'refs/heads/express/v6-fluidez'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/express-*.test.mjs
+      - run: npm install --no-save @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Verificar novo fluxo em 320, 390 e 1366px
+        run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/express-situacoes-interface.spec.mjs tests/express-encerramento-interface.spec.mjs tests/express-v5-revisao-cartas.spec.mjs tests/express-acervo-interface.spec.mjs tests/menu-interface-auditoria.spec.mjs --workers=2 --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prototipo-fluidez-v6
+          path: test-results/
+          if-no-files-found: ignore

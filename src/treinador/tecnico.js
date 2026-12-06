@@ -1657,6 +1657,18 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  return atual;
 }
 /** Começa a temporada no calendário contínuo (sem simular nenhum jogo ainda). */
+/** V6: fecha o mesmo calendário oficial em uma única ação, sem simulação paralela. */
+export function simularAnoCompletoTecnico(c,{chave,opcao}={},rng=geradorTecnico(`${c.codigo||c.nome}|${c.tecnico?.ano}|temporada-anual-v6`)){
+ const t=c?.tecnico;
+ if(!t||t.fase!=='pretemporada'||t.copasEmJogo||t.temporadaPausada||t.andamento?.jogos||t.andamento?.rodadas||t.reuniaoPendente||t.demitido||t.desempregado||carreiraTecnicoEncerrada(t,c.idade))return c;
+ const opcoes={interativo:true,copasInterativas:true,calendario:true};
+ let atual=chave?escolherPretemporadaRapidaTecnico(c,chave,opcao,rng,opcoes):iniciarCalendarioTecnico(c,null,rng);
+ if(atual===c||atual.tecnico.fase==='pretemporada')return atual;
+ atual=avancarCalendarioTecnico(atual,{modo:'ate',data:Infinity},rng);
+ if(atual.tecnico.copasEmJogo||atual.tecnico.temporadaPausada||atual.tecnico.fase!=='resultado'||atual.tecnico.temporadas.length!==(t.temporadas||[]).length+1)throw Error('A temporada anual não foi concluída. O save anterior foi preservado.');
+ return atual;
+}
+
 export function iniciarCalendarioTecnico(c,opcaoId,rng=sorteio){
  return jogarTemporadaExpressaTecnico(c,opcaoId,rng,{interativo:true,copasInterativas:true,calendario:true});
 }

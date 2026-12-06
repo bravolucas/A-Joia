@@ -1,9 +1,9 @@
 // Diagnóstico reproduzível: métricas do A JOIA, não estimativas do Copero.
-// Uso: node scripts/auditar-express-copero.mjs [carreiras, padrão 60]
+// Uso: node scripts/auditar-express-copero.mjs [carreiras, padrão 72]
 import {CLUBES,LIGAS,NACIONALIDADES,POSICOES,CONFEDERACAO_POR_NACAO} from '../src/dados/data.js';
 import {criarCarreiraExpress,avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
 import {writeFileSync} from 'node:fs';
-const n=Number(process.argv[2]||60);
+const n=Number(process.argv[2]||72);
 if(!Number.isInteger(n)||n<1||n>1000)throw Error('Informe entre 1 e 1000 carreiras.');
 const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,anoInicio:2026,selecoes:NACIONALIDADES.map(p=>({nome:p.label,nac:p.id,forca:p.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[p.id]||'UEFA'}))};
 const nacoes=['BRA','ENG','POR','ARG','JAP','FRA'],treinos=['equilibrio','evolucao','ataque','preservar'],estrategias=['lealdade','ascensao','minutos'];
@@ -14,7 +14,7 @@ const pct=(a,b)=>b?+(100*a/b).toFixed(2):null;
 const carreiras=[];
 for(let i=0;i<n;i++){
  // Variar fatores em velocidades diferentes para não associar país a estratégia.
- const estrategia=estrategias[i%3],treino=treinos[Math.floor(i/3)%4],nac=nacoes[Math.floor(i/12)%6],pos=POSICOES[i%POSICOES.length].id;
+ const estrategia=estrategias[i%3],treino=treinos[Math.floor(i/3)%4],nac=nacoes[Math.floor(i/12)%6],pos=POSICOES[(i+Math.floor(i/3)+Math.floor(i/12))%POSICOES.length].id;
  let s=criarCarreiraExpress({codigo:'auditoria-copero-v1-'+i,nome:'Atleta '+i,nac,posicao:pos},cat);
  const inicial=s.ofertas[Math.floor(i/5)%s.ofertas.length];s=avancarCarreiraExpress(s,{tipo:'clube',clube:inicial.clube},cat);
  const janelas=[],anos=[];
@@ -32,7 +32,7 @@ for(let i=0;i<n;i++){
   let destino=s.clube;
   if(estrategia==='ascensao'&&ofertas.length)destino=ofertas.reduce((a,b)=>b.forca>a.forca?b:a).clube;
   if(estrategia==='minutos'&&ofertas.length){const atual=CLUBES.find(c=>c.nome===s.clube);const melhor=ofertas.find(o=>Math.abs(o.forca-s.perfil.ovr+1)<Math.abs((atual?.forca??s.perfil.ovr)-s.perfil.ovr+1));if(melhor)destino=melhor.clube;}
-  janelas.push({idade:s.perfil.idade,ovr:s.perfil.ovr,origem:s.clube,ligaOrigem:clube?.liga??null,ofertas,destino});
+  janelas.push({idade:s.perfil.idade,ovr:s.perfil.ovr,origem:s.clube,ligaOrigem:t.ligaId,ofertas,destino});
   s=avancarCarreiraExpress(s,{tipo:'clube',clube:destino},cat);
   if(s.clube!==destino||s.etapa!=='decisao')throw Error('Transferência inválida');
  }

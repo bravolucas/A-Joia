@@ -618,6 +618,7 @@ function montarCarreiraTecnico(c, {direta = false} = {}) {
   const afinidadeInicial = opcoesInicio[0]?.afinidade || 0;
   const memoriaJogador = direta ? {} : memoriaJogadorTecnico(c);
   return { ...c, tecnico: {
+    sementeDiretoria:String(c.codigo||`${c.nome||'treinador'}|${c.ano}|${c.idade}`),
     simulacaoLiga:c.simulacaoLiga==='principais'?'principais':'jogo-a-jogo', idadeInicio: c.idade, idade:c.idade, anoInicio:c.ano, ano: c.ano, vagasInicio:c.vagasInternacionaisClubes||null,vagasInicioAno:c.vagasInternacionaisAno||null, clube: clubeInicial, vinculosJogador, opcoesInicio, clubeInicialEscolhido: false, memoriaJogador,
     ...(direta ? {} : {herancaJogador:{rotulos:legadoNarrativo(c),reputacaoInicial:reputacao,explicacao:'Seu legado de jogador orienta a reputação inicial. Afinidade pode abrir portas, mas o nível esportivo continua limitando os convites.'}}),
     reputacao, pais: dadosClubeInicial?.pais || 'Brasil', salario: dadosClubeInicial?.salario || 12, versaoSalario: VERSAO_SALARIO_TECNICO, desempregado: false, anosDesempregado: 0, estilo: 'equilibrado', temporadas: [], vitorias: 0, empates: 0,

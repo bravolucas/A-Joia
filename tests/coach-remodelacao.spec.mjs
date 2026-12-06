@@ -289,6 +289,7 @@ for(const width of [390,1366])test('V6 treinador conclui uma temporada com uma d
  await page.getByRole('button',{name:/Começar no Confiança/}).click();
  const anual=page.getByRole('region',{name:'Simulação anual do treinador'});
  await expect(anual).toBeVisible();
+ await page.screenshot({path:'docs/qa-v6/treinador-decisao-'+width+'.jpg',type:'jpeg',quality:86,fullPage:true,animations:'disabled'});
  await expect(page.getByRole('button',{name:'Começar temporada',exact:true})).toBeVisible();
  if(width===390)await anual.locator('.ct-decisions button:enabled').first().click();
  else await anual.getByRole('button',{name:'Simular temporada completa'}).click();
@@ -299,6 +300,9 @@ for(const width of [390,1366])test('V6 treinador conclui uma temporada com uma d
  expect(resultado.tecnico.temporadaPausada).toBeFalsy();
  await fecharEventos(page);
  await expect(page.getByRole('region',{name:'Resultados da última temporada'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Resultados da última temporada'})).toContainText('Brasileirão Série C');
+ if(width===390){const cards=page.locator('.ct-offer');for(const card of await cards.all()){const a=await card.boundingBox(),b=await card.locator('.ct-offer-pick').boundingBox();expect(b.width).toBeGreaterThan(a.width*.75);}}
+ await page.screenshot({path:'docs/qa-v6/treinador-resumo-'+width+'.jpg',type:'jpeg',quality:86,fullPage:true,animations:'disabled'});
  await expect(page.getByRole('region',{name:'Calendário da temporada'})).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.reload();await page.getByRole('button',{name:/Continuar · Treinador de teste/}).click();

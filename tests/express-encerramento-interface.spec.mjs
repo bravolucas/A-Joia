@@ -17,13 +17,12 @@ for(const width of [320,390,1366])for(const quantidade of [0,1,3])test('Encerram
  if(quantidade){await expect(palco.getByRole('heading',{name:'CAMPEÃO!'})).toBeVisible();await expect(palco.locator('[data-origem-taca]')).toHaveCount(quantidade);}
  else await expect(palco).toContainText('Sem títulos ou prêmios');
  await expect(palco.locator('.ex-fim-ovr')).toContainText('+2');
- const avancar=page.getByRole('button',{name:'Próxima temporada',exact:true});
+ const avancar=page.getByRole('button',{name:/Permanecer no/});
  await expect(avancar).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
- await page.getByText('Campanhas da temporada',{exact:true}).click();
  await expect(page.locator('.ex-campanha')).toBeVisible();
  await avancar.click();
- await expect(page.getByRole('heading',{name:'Janela de transferências'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Como você vai jogar?'})).toBeVisible();
  expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas).toHaveLength(1);
  expect(erros).toEqual([]);
 });

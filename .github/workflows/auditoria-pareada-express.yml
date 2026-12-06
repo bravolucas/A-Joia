@@ -4,6 +4,9 @@ on:
     branches: [express/auditoria-estatistica-copero]
     paths:
       - scripts/auditar-express-pareado.mjs
+      - src/jogador/express/atleta.js
+      - src/jogador/express/carreira.js
+      - tests/express-longevidade.test.mjs
       - .github/workflows/auditoria-pareada-express.yml
   workflow_dispatch:
 permissions:
@@ -20,6 +23,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: node --check scripts/auditar-express-pareado.mjs
+      - name: Regressão de longevidade e mercado
+        run: node --test tests/express-longevidade.test.mjs tests/express-mercado.test.mjs
       - name: Comparar 24 atletas em três trajetórias
         run: node scripts/auditar-express-pareado.mjs 24
       - uses: actions/upload-artifact@v4

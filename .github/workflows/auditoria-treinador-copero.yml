@@ -1,0 +1,28 @@
+name: Auditoria comparativa treinador
+on:
+  push:
+    branches: [express/auditoria-estatistica-copero]
+    paths:
+      - scripts/auditar-treinador-copero.mjs
+      - .github/workflows/auditoria-treinador-copero.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  treinador:
+    if: github.ref == 'refs/heads/express/auditoria-estatistica-copero'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --check scripts/auditar-treinador-copero.mjs
+      - run: node scripts/auditar-treinador-copero.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-treinador-copero
+          path: relatorio-treinador-copero.json
+          retention-days: 14

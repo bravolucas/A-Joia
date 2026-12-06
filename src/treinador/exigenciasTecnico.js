@@ -27,7 +27,7 @@ export function avaliarDiretoriaTemporada(t,a,{pendente=false}={}){
  if(base.contratoCurto?.clube===a.clube&&base.contratoCurto.ano===a.ano&&!a.cumpriuObjetivo&&!salvoPelaChampions){risco=1;motivo='A meta do contrato de uma temporada não foi cumprida.';}
  const cumpriu=!!a.cumpriuObjetivo||salvoPelaChampions,delta=cumpriu?8:-(10+Math.min(30,Math.max(0,a.posicao-politica.meta)*5));
  const diretoria=limitar(base.diretoria+delta-(a.idoloEmCasa&&!cumpriu?4:0)+(liga?10:continental?18:0)-(promessa?8:0)),torcida=limitar(base.torcida-(a.idoloEmCasa&&!cumpriu?9:0)+(liga?18:continental?15:cumpriu?5:-15));
- const crise=diretoria<20||diretoria<40&&torcida<35,demitido=!salvoPelaChampions&&(crise||geradorTecnico(`${a.ano}|${a.clube}|diretoria-v2`)()<risco);
+ const crise=diretoria<20||diretoria<40&&torcida<35,demitido=!salvoPelaChampions&&(crise||geradorTecnico(`${a.ano}|${a.clube}|diretoria-v2${t.sementeDiretoria?`|${t.sementeDiretoria}`:''}`)()<risco);
  return {pendente:false,base,politica,diretoria,torcida,demitido,risco,motivo,cumpriuObjetivo:cumpriu,salvoPelaChampions};
 }
 /** Finaliza uma única vez, depois de todas as competições; mantém o cargo aberto até lá. */

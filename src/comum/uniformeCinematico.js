@@ -1,3 +1,16 @@
+import {CAMISA_ERGUIDA_02} from './calibracaoModelo02.js';
+import {CAMISA_ERGUIDA_03} from './calibracaoModelo03.js';
+import {CAMISA_ERGUIDA_04} from './calibracaoModelo04.js';
+import {CAMISA_ERGUIDA_05} from './calibracaoModelo05.js';
+import {CAMISA_ERGUIDA_06} from './calibracaoModelo06.js';
+import {CAMISA_ERGUIDA_07} from './calibracaoModelo07.js';
+import {CAMISA_ERGUIDA_08} from './calibracaoModelo08.js';
+import {CAMISA_ERGUIDA_09} from './calibracaoModelo09.js';
+import {CAMISA_ERGUIDA_10} from './calibracaoModelo10.js';
+const CAMISAS_ERGUIDAS_NOVAS=Object.freeze({'modelo-02':CAMISA_ERGUIDA_02,'modelo-03':CAMISA_ERGUIDA_03,'modelo-04':CAMISA_ERGUIDA_04,'modelo-05':CAMISA_ERGUIDA_05,'modelo-06':CAMISA_ERGUIDA_06,'modelo-07':CAMISA_ERGUIDA_07,'modelo-08':CAMISA_ERGUIDA_08,'modelo-09':CAMISA_ERGUIDA_09,'modelo-10':CAMISA_ERGUIDA_10});
+const UNIFORME_COMPLETO_NOVO=new Set(['aplausos','corrida-comemoracao','derrota','determinacao','frustracao-maos-cabeca','gol-deslizando','jogador-neutro','mao-no-peito','silencio','vitoria-ajoelhado','vitoria']);
+const REGIOES_ADICIONAIS=Object.freeze({"02/conducao-bola":[[185,130,580,545],[145,490,305,700]],"03/despedida-chuteiras":[[190,220,500,745]],"04/conducao-capitao":[[210,130,545,550],[175,475,360,645]],"05/conducao-capitao":[[155,145,470,560],[125,465,290,650]],"05/despedida-chuteiras":[[220,165,460,700]],"05/drible-lateral":[[180,135,575,550],[75,470,290,665]],"06/conducao-bola":[[195,145,565,560],[135,480,300,650]],"06/conducao-capitao":[[190,145,530,560],[145,460,290,660]],"06/despedida-chuteiras":[[205,155,440,700]],"06/drible-lateral":[[180,145,570,550],[90,470,280,660]],"06/reabilitacao":[[95,210,530,445],[100,540,420,735],[500,545,585,650]],"07/conducao-capitao":[[205,125,585,555],[120,460,330,650]],"07/reabilitacao":[[170,175,660,405],[110,535,420,690],[400,560,605,705]],"08/conducao-capitao":[[165,135,500,560],[120,475,295,650]],"09/conducao-capitao":[[200,140,540,560],[150,475,310,645]],"09/despedida-chuteiras":[[210,125,455,700]],"10/conducao-capitao":[[185,145,560,560],[130,485,310,650]],"10/despedida-chuteiras":[[210,145,470,750]],"10/reabilitacao":[[305,285,650,465],[520,585,650,690]],"10/treinador-prancheta":[[30,285,355,760],[355,300,440,435]]});
+const PROTECOES_ADICIONAIS=Object.freeze({"02/conducao-bola":[245,625,420,768],"04/conducao-capitao":[205,645,345,768],"05/conducao-capitao":[215,650,350,768],"05/drible-lateral":[265,645,405,768],"06/conducao-bola":[290,640,425,768],"06/conducao-capitao":[225,645,355,768],"06/drible-lateral":[370,645,505,768],"07/conducao-capitao":[195,630,335,768],"08/conducao-capitao":[195,645,335,768],"09/conducao-capitao":[200,625,345,768],"10/conducao-capitao":[195,625,340,768]});
 // Recolorir apenas tecido azul em poses conhecidas, sem filtrar o retrato inteiro.
 // Coordenadas no acervo original de 720 × 768. Não são máscaras de escudo/número.
 const CAMISAS={
@@ -45,6 +58,8 @@ export function camadaUniforme(pixels,width,height,id,u,calibracao){
  const out=new Uint8ClampedArray(pixels.length),base=rgb(u?.base),secundaria=rgb(u?.secundaria)||base,detalhe=rgb(u?.detalhe)||secundaria;
  if(!base||(calibracao?!calibracao.tecido:!roupaAdaptavel(id)))return out;
  const rect=calibracao?calibracao.tecido:id==='apresentacao-camisa'?CAMISA_MAO:CAMISAS[id];
+ const poligonoNovo=CAMISAS_ERGUIDAS_NOVAS[calibracao?.modelo];
+ const chaveExtra=calibracao?.modelo?.slice(-2)+"/"+id, extras=poligonoNovo?REGIOES_ADICIONAIS[chaveExtra]:null, protecao=extras?PROTECOES_ADICIONAIS[chaveExtra]:null;
  for(let i=0;i<pixels.length;i+=4){
   const r=pixels[i],g=pixels[i+1],b=pixels[i+2],a=pixels[i+3];
   if(!tecidoAzul(r,g,b,a))continue;
@@ -52,8 +67,13 @@ export function camadaUniforme(pixels,width,height,id,u,calibracao){
   const novo=calibracao?.modelo==='modelo-01';
   if(novo&&id==='apresentacao-camisa'&&!dentroPoligono(x,y,CAMISA_ERGUIDA_01))continue;
   if(!novo&&id==='apresentacao-camisa'&&!dentro(x,y,rect))continue;
-  if(calibracao&&id==='reabilitacao'&&!dentro(x,y,rect))continue;
+  if(calibracao&&id==='reabilitacao'&&!extras&&!dentro(x,y,rect))continue;
   if(novo&&protegerBola(id,x,y))continue;
+  if(poligonoNovo){
+   if(!rect||(!UNIFORME_COMPLETO_NOVO.has(id)&&!dentro(x,y,rect)&&!extras?.some(r=>dentro(x,y,r))))continue;
+   if(protecao&&dentro(x,y,protecao))continue;
+   if(id==='apresentacao-camisa'&&!dentroPoligono(x,y,poligonoNovo))continue;
+  }
   // Agasalho conserva tecido escuro; muda somente detalhes azuis saturados.
   const agasalho=novo&&['saudacao-agasalho','treinador-prancheta'].includes(id);
   if(agasalho&&(b<65||b-r<28||b-g<20))continue;

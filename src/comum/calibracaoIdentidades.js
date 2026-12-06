@@ -1,3 +1,12 @@
+import {MODELO_02} from './calibracaoModelo02.js';
+import {MODELO_03} from './calibracaoModelo03.js';
+import {MODELO_04} from './calibracaoModelo04.js';
+import {MODELO_05} from './calibracaoModelo05.js';
+import {MODELO_06} from './calibracaoModelo06.js';
+import {MODELO_07} from './calibracaoModelo07.js';
+import {MODELO_08} from './calibracaoModelo08.js';
+import {MODELO_09} from './calibracaoModelo09.js';
+import {MODELO_10} from './calibracaoModelo10.js';
 // Coordenadas preliminares medidas nos 28 WebP do modelo 01 (720×768).
 // Não reutilizar as regiões do modelo A. Escudos só em áreas livres.
 const MODELO_01={
@@ -377,7 +386,7 @@ const MODELO_01={
  ]
 };
 // Registro explícito dos modelos liberados: o CI exige todos os arquivos de cada um.
-const CALIBRACOES=Object.freeze({'modelo-01':MODELO_01});
+const CALIBRACOES=Object.freeze({'modelo-01':MODELO_01,'modelo-02':MODELO_02,'modelo-03':MODELO_03,'modelo-04':MODELO_04,'modelo-05':MODELO_05,'modelo-06':MODELO_06,'modelo-07':MODELO_07,'modelo-08':MODELO_08,'modelo-09':MODELO_09,'modelo-10':MODELO_10});
 export const MODELOS_CALIBRADOS=Object.freeze(Object.keys(CALIBRACOES));
 export function calibracaoIdentidade(modelo,id){
  if(!Object.hasOwn(CALIBRACOES,modelo)||!Object.hasOwn(CALIBRACOES[modelo],id))return null;

@@ -10,7 +10,8 @@ export const CORES_CABELO=Object.freeze([
  {id:'original',nome:'Original',cor:'#312a24'},
  {id:'preto',nome:'Preto',cor:'#191b20'},
  {id:'castanho',nome:'Castanho',cor:'#67472c'},
- {id:'loiro',nome:'Loiro escuro',cor:'#a98b52'}
+ {id:'loiro',nome:'Loiro escuro',cor:'#a98b52'},
+ {id:'ruivo',nome:'Ruivo',cor:'#9b4823'}
 ]);
 export function normalizarAparencia(valor){
  const tom=TONS_PELE.some(t=>t.id===valor?.tom)?valor.tom:'original';

@@ -1,0 +1,31 @@
+name: Confirmar regressões finais do treinador V6
+on:
+  push:
+    branches: [express/v6-qa-treinador-final]
+    paths:
+      - .github/workflows/qa-treinador-final.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  treinador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/coach-responsive.spec.mjs tests/coach-remodelacao.spec.mjs --grep 'campanhas de copa|uma escolha, recarga|V6 treinador' --workers=2 --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: regressao-treinador
+          path: test-results/

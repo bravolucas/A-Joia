@@ -25,3 +25,24 @@ Comparação pareada: mesmo código, nacionalidade, posição, potencial e clube
 
 ## Requisitos preservados
 Ofertas anuais independentemente da cadência de decisões; ritmo rápido; possibilidade de fracasso; cartas e Hall próprios; treinador com aposentadoria voluntária e encerramento aos 85 anos. Não publicar a branch de diagnóstico nem copiar código/arte do Copero. A regressão da integração V5 permanece separada.
+
+
+## Segunda fase: comparação pareada e longevidade experimental
+
+Baseline pareado: https://github.com/bravolucas/A-Joia/actions/runs/47594501029
+Experimento novo: https://github.com/bravolucas/A-Joia/actions/runs/47594839740
+Artefato: https://github.com/bravolucas/A-Joia/actions/runs/47594839740/artifacts/15963823132
+
+24 atletas x 3 políticas x 24 temporadas = 1.728 temporadas por execução.
+Oito testes específicos passaram (incluindo mercado). Para cada posição, OVR inicial e treino, 24 repetições com nota 7, 35 jogos e sem lesão. Aos 40 anos, partindo de 95 aos 29 e treino equilíbrio:
+
+| Posição | Antes | Experimental |
+|---|---:|---:|
+| ATA | 57,917 | 70,042 |
+| MC | 57,917 | 70,042 |
+| ZAG | 68,375 | 76,583 |
+| GOL | 77,417 | 82,583 |
+
+Preservar físico no experimento: ATA/MC 76,917; ZAG 82,917; GOL 87,125.
+O pico médio por estratégia permaneceu exatamente igual ao baseline pareado. OVR final médio subiu de 47,583 para 55,333 (lealdade), de 47,333 para 54,917 (ascensão), de 48 para 56,083 (minutos). Nenhuma janela vazia, nenhuma Bola de Ouro nesta amostra pareada de 24 identidades. Não confundir ausência de prêmio nesta amostra com impossibilidade de ganhar. Títulos médios passaram de 2,875 para 2,875; 10,542 para 10,375; e 4,792 para 5,75 respectivamente.
+A calibragem não deriva de medições do Copero. Exige aprovação dos testes gerais de Express e revisão de distribuição das carreiras excepcionalmente longevas antes de integrar. Não publicar junto com V5 sem revalidar o SHA final.

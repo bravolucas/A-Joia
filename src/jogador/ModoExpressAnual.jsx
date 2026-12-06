@@ -13,6 +13,7 @@ import ColecaoExpress from './express/CartaExpress.jsx';
 import {personalizarCarta} from './express/cartas.js';
 import {registrarAcervoExpress} from './express/acervo.js';
 import SeletorAparencia from '../comum/SeletorAparencia.jsx';
+import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
 import './Carreiras.css';
 import './express/ExpressTemporada.css';
 
@@ -95,25 +96,34 @@ function DecisaoTemporada({estado,ligaId,acao,ocupado}){
 function pesoConquista(t){
  return t.nome==='Copa do Mundo'?100:t.nome==='Bola de Ouro'?90:t.nome==='Champions League'||t.nome==='Libertadores'?80:t.tipo==='continental'?65:t.tipo==='liga'?50:t.tipo==='copa'?40:30;
 }
-function Encerramento({card,acao,ocupado,idade}){
+function Encerramento({card,acao,ocupado,idade,perfil}){
  const itens=conquistas(card).sort((a,b)=>pesoConquista(b)-pesoConquista(a));
  const delta=card.ovrDepois-card.ovrAntes;
  const ganhou=itens.length>0;
+ const vice=!ganhou&&(card.campanhas||[]).find(c=>c.tipo!=='liga'&&c.resultado==='Final'&&c.campeao!==card.clube);
+ const [indice,setIndice]=useState(0);
+ const premio=itens[indice]||itens[0];
+ const clubeCena=premio?.tipo==='selecao'?null:CLUBES.find(c=>c.nome===card.clube);
  return <section className={'ex-fim-temporada'+(ganhou?' ex-fim-campeao':'')} aria-label="Encerramento da temporada">
  <div className="ex-fim-identidade"><EscudoExpress nome={card.clube} size={44}/><div><strong>{card.clube}</strong><span>{card.ano} · {card.posLiga}º lugar na liga</span></div><div className="ex-fim-ovr"><small>OVERALL</small><strong>{card.ovrDepois}</strong><span className={delta>0?'ex-ovr-positivo':delta<0?'ex-ovr-negativo':''}>{delta>0?'+'+delta:delta===0?'—':delta}</span></div></div>
  {ganhou?<div className="ex-palco" key={card.ano}>
  <p className="ex-palco-kicker">{card.titulos?.length?'TEMPORADA DE CONQUISTAS':'RECONHECIMENTO INDIVIDUAL'}</p>
  <h2>{card.titulos?.length?'CAMPEÃO!':'PREMIADO!'}</h2>
+ <div className="ex-v6-cena" data-cena={premio?.tipo==='premio'?'gala':'titulo'}>
+  <PersonagemCinematico className="ex-v6-personagem" pose={premio?.tipo==='premio'?(premio.nome==='Bola de Ouro'?'premio-1':'gala'):'comemoracao'} clube={premio?.tipo==='premio'?null:clubeCena} aparencia={perfil.aparencia} idade={card.idade} semente={perfil.codigo+'|'+card.ano+'|'+premio?.nome} permitirLegado={false}/>
+  <div className="ex-v6-taca-destaque"><TacaCompeticao nome={premio.nome} tipo={premio.tipo} size={132}/><strong>{premio.nome}</strong><span>{premio.tipo==='premio'?'Prêmio individual':'Título conquistado'}</span></div>
+ </div>
+ {itens.length>1&&<div className="ex-v6-seletor-conquistas" aria-label="Selecionar conquista em destaque">{itens.map((t,i)=><button type="button" key={t.tipo+':'+t.nome} disabled={ocupado} aria-pressed={i===indice} onClick={()=>setIndice(i)}>{t.nome}</button>)}</div>}
  <ul className={'ex-palco-tacas'+(itens.length===1?' ex-palco-unica':'')} aria-label="Troféus conquistados">
  {itens.map((t,i)=><li key={t.tipo+':'+t.nome} className={i===0?'ex-palco-principal':''}><div className="ex-palco-imagem"><TacaCompeticao nome={t.nome} tipo={t.tipo} size={i===0?144:100}/></div><strong>{t.nome}</strong><span>{t.tipo==='premio'?'Prêmio individual':'Campeão'}</span></li>)}
  </ul>
- </div>:<div className="ex-palco-sem-titulo"><strong>Temporada encerrada</strong><span>Sem títulos ou prêmios nesta temporada.</span></div>}
+ </div>:vice?<div className="ex-v6-vice"><PersonagemCinematico className="ex-v6-personagem" pose="decepcao" clube={CLUBES.find(c=>c.nome===card.clube)} aparencia={perfil.aparencia} idade={card.idade} semente={perfil.codigo+'|'+card.ano+'|vice'} permitirLegado={false}/><div><span className="ex-rotulo">POR POUCO</span><h2>Vice-campeão</h2><p>{vice.nome}</p><small>Campeão: {vice.campeao||'Adversário'}</small></div></div>:<div className="ex-palco-sem-titulo"><strong>Temporada encerrada</strong><span>Sem títulos ou prêmios nesta temporada.</span></div>}
  {idade>=40&&<button type="button" className="expresso-primario ex-avancar" disabled={ocupado} onClick={()=>acao({tipo:'continuar'})}>Ver o legado <span aria-hidden="true">→</span></button>}
  </section>;
 }
 function Resumo({card,estado,acao,ocupado}){
  const p=estado.perfil;
- return <><h1>Resumo da temporada</h1><Encerramento card={card} acao={acao} ocupado={ocupado} idade={p.idade}/>
+ return <><h1>Resumo da temporada</h1><Encerramento key={card.ano} card={card} acao={acao} ocupado={ocupado} idade={p.idade} perfil={p}/>
  <Numeros dados={card} goleiro={p.posicao==='GOL'}/>
  {card.situacao?.opcao&&<p className="ex-nota">Decisão: {card.situacao.nome}</p>}
  {Number.isFinite(card.forcaClube)&&<p className="ex-nota">Força do clube na temporada: {Math.round(card.forcaClube)} · {card.faseClube>=3?'Boa fase':card.faseClube<=-3?'Fase difícil':'Estabilidade esportiva'}</p>}

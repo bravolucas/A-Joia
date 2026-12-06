@@ -1,0 +1,32 @@
+name: Validar interface Express contextual
+on:
+  push:
+    branches: [express/auditoria-estatistica-copero]
+    paths:
+      - src/jogador/ModoExpressAnual.jsx
+      - src/jogador/express/**
+      - tests/express-situacoes-interface.spec.mjs
+      - .github/workflows/validar-interface-express-contextual.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  navegador:
+    if: github.ref == 'refs/heads/express/auditoria-estatistica-copero'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx playwright test tests/express-situacoes-interface.spec.mjs tests/express-acervo-interface.spec.mjs --workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-contextuais
+          path: test-results/
+          if-no-files-found: ignore

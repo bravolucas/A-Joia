@@ -21,7 +21,9 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: node --test tests/express-fases-clubes.test.mjs
-      - run: node scripts/auditar-equilibrio-v6.mjs | tee relatorio-equilibrio-v6.json
+      - run: |
+          set -o pipefail
+          node scripts/auditar-equilibrio-v6.mjs | tee relatorio-equilibrio-v6.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

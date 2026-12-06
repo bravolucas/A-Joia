@@ -35,6 +35,17 @@ export function CartaExpress({carta,pose,mini=false}){
   <div className="cx-rodape">{premium&&<i className="cx-selo" aria-hidden="true"><svg viewBox="0 0 48 10"><path d="M1 5H17L24 1 31 5H47M17 5 24 9 31 5" fill="none" stroke="currentColor" strokeWidth="1.2"/></svg></i>}<strong title={carta.nome}>{carta.nome}</strong><span>{tema.nome}</span>{carta.detalhe&&<small>{carta.detalhe}</small>}<small>{carta.ano} · {carta.idade} anos</small></div>
  </article>;
 }
+function GaleriaFundos({carta,fundo,ocupado,onEscolher}){
+ const [aberta,setAberta]=useState(false),tema=temaDe(carta),nivel=carta.edicao||tema.id;
+ return <details className="cx-galeria-fundos" onToggle={e=>setAberta(e.currentTarget.open)}>
+  <summary>Comparar os 12 fundos</summary>
+  {aberta&&<div className="cx-fundos-grid" role="group" aria-label="Galeria de fundos das cartas">
+   {FUNDOS_CARTA.map(([id,nome])=><button type="button" key={id} data-fundo-opcao={id||'original'} disabled={ocupado} aria-pressed={fundo===id} onClick={()=>onEscolher(id)}>
+    <span className="cx-fundo-amostra"><MolduraCarta estilo={nivel} fundo={id} mini/></span><span>{nome}</span>
+   </button>)}
+  </div>}
+ </details>;
+}
 export default function ColecaoExpress({estado,onPersonalizar,ocupado=false}){
  const [id,setId]=useState(()=>estado.etapa==='fim'?'hall':'atual');
  const p=estado.perfil,cartas=cartasDaCarreira(estado),ultima=estado.temporadas.at(-1);
@@ -49,6 +60,7 @@ export default function ColecaoExpress({estado,onPersonalizar,ocupado=false}){
  <label className="cx-pose">Retrato da carta atual<select disabled={ocupado} value={atual.visual.pose} onChange={e=>{setId('atual');onPersonalizar?.('atual',{pose:e.target.value})}}><OpcoesRetrato/></select></label>
  {escolhida.id!=='atual'&&<label className="cx-controle">Retrato da carta selecionada<select disabled={ocupado} value={posePermitidaCarta(escolhida.edicao,visual.pose)?visual.pose:''} onChange={e=>onPersonalizar?.(escolhida.id,{pose:e.target.value})}><OpcoesRetrato cerimonia={cartaFormal(escolhida.edicao)}/></select></label>}
  <label className="cx-controle">Fundo da carta<select disabled={ocupado} value={visual.fundo} onChange={e=>onPersonalizar?.(escolhida.id,{fundo:e.target.value})}>{FUNDOS_CARTA.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
+ <GaleriaFundos carta={escolhida} fundo={visual.fundo} ocupado={ocupado} onEscolher={fundo=>onPersonalizar?.(escolhida.id,{fundo})}/>
  <button className="cx-reset" type="button" disabled={ocupado||(!visual.fundo&&!visual.pose)} onClick={()=>onPersonalizar?.(escolhida.id,{fundo:'',pose:''})}>Restaurar visual original</button>
  <small>Alterações apenas visuais. Overall, categoria e conquistas permanecem iguais.</small>
  </div>

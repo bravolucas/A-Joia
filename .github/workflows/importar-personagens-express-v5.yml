@@ -1,0 +1,77 @@
+name: Importar personagens Express V5 (somente revisão)
+on:
+  push:
+    branches: [express-importacao-imagens-v5]
+    paths: [A_JOIA_integracao_unificada_v5.zip, 'importacao-v5/part-*']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: importar-personagens-v5
+  cancel-in-progress: false
+jobs:
+  importar:
+    if: github.ref == 'refs/heads/express-importacao-imagens-v5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar origem e integridade do pacote
+        shell: bash
+        run: |
+          if [ ! -f A_JOIA_integracao_unificada_v5.zip ]; then
+            test "$(find importacao-v5 -maxdepth 1 -name 'part-*' -type f | wc -l)" -eq 28
+            cat importacao-v5/part-* > A_JOIA_integracao_unificada_v5.zip
+          fi
+          test "$(wc -c < A_JOIA_integracao_unificada_v5.zip)" -eq 21711314
+          echo 'a771a7b73b96091040751adb1623fe7787c7c3554cb7562db2da712670df9789  A_JOIA_integracao_unificada_v5.zip' | sha256sum -c -
+          python -m zipfile -t A_JOIA_integracao_unificada_v5.zip
+          python -m zipfile -e A_JOIA_integracao_unificada_v5.zip "$RUNNER_TEMP/ajoia-v5"
+      - name: Instalar dependências
+        run: |
+          python -m pip install Pillow
+          npm install --no-audit --no-fund
+      - name: Pré-validar e instalar somente na cópia de revisão
+        run: |
+          python "$RUNNER_TEMP/ajoia-v5/instalar.py" "$GITHUB_WORKSPACE" --verificar
+          python "$RUNNER_TEMP/ajoia-v5/instalar.py" "$GITHUB_WORKSPACE"
+          test "$(find arte/jornada/personagens/identidades -type f -name '*.webp' | wc -l)" -eq 280
+          npm run validar:personagens
+      - name: Testes específicos de personagens, cartas e Hall
+        run: |
+          node --test tests/calibracao-identidades.test.mjs tests/cabelo-cinematico.test.mjs tests/express-cartas.test.mjs tests/express-visual-integracao.test.mjs tests/express-premium-familias.test.mjs tests/express-hall-galeria.test.mjs tests/cache-retratos.test.mjs tests/identidade-cenas-carreira.test.mjs
+      - name: Compilar versão de revisão
+        run: GITHUB_PAGES=true npm run build
+      - name: Validar galeria no navegador antes de registrar imagens
+        shell: bash
+        env:
+          AJOIA_EXIGIR_DEZ_MODELOS: '1'
+          GITHUB_PAGES: 'true'
+        run: |
+          npm install --no-save --no-package-lock @playwright/test wait-on
+          npx playwright install --with-deps chromium
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/ajoia-preview.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/dez-identidades-express.spec.mjs tests/modelo-01-interface.spec.mjs --reporter=line --workers=2
+      - name: Registrar apenas arquivos integrados na branch de revisão
+        shell: bash
+        run: |
+          git add -- arte/jornada/personagens/identidades/ src/comum/calibracaoIdentidades.js src/comum/uniformeCinematico.js src/comum/cabeloCinematico.js src/comum/aparenciaCinematica.js src/comum/calibracaoModelo*.js
+          if git ls-files --error-unmatch A_JOIA_integracao_unificada_v5.zip >/dev/null 2>&1; then
+            git rm -- A_JOIA_integracao_unificada_v5.zip
+          else
+            rm -- A_JOIA_integracao_unificada_v5.zip
+          fi
+          if [ -d importacao-v5 ]; then git rm -r -- importacao-v5; fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Integrar 252 personagens WebP e calibrações V5 para revisão"
+          git push origin HEAD:refs/heads/express-importacao-imagens-v5

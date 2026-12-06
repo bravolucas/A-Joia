@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test';
+import {instalarSave,lerSave} from './helpers/save-browser.mjs';
+import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
+import {situacaoExpress} from '../src/jogador/express/situacoes.js';
+import {criarCarreiraExpress,avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
+import {CLUBES,LIGAS,POSICOES,NACIONALIDADES,CONFEDERACAO_POR_NACAO} from '../src/dados/data.js';
+const url='http://127.0.0.1:4173/A-Joia/';
+const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,anoInicio:2026,selecoes:NACIONALIDADES.map(n=>({nome:n.label,nac:n.id,forca:n.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[n.id]||'UEFA'}))};
+function criar(posicao){
+ const base=criarCarreiraExpress({codigo:'browser-contextual-'+posicao,nome:'Atleta Contextual',nac:'BRA',posicao},cat);
+ return avancarCarreiraExpress(base,{tipo:'clube',clube:base.ofertas[0].clube},cat);
+}
+for(const width of [320,390,1366])for(const posicao of ['ATA','GOL'])test('Express contextual '+posicao+' '+width+'px',async({page},info)=>{
+ test.setTimeout(90000);
+ const estado=criar(posicao),situacao=situacaoExpress(estado),opcao=situacao.opcoes[0],erros=[];
+ page.on('pageerror',e=>erros.push(e.message));
+ await page.setViewportSize({width,height:850});await page.goto(url);await instalarSave(page,estado,SAVE_EXPRESS_ANUAL);await page.reload();
+ const entrar=()=>page.getByRole('button',{name:/Modo Express.*Atleta Contextual/}).click();
+ await entrar();
+ const regiao=page.getByRole('region',{name:'Situação da temporada'});
+ await expect(regiao.getByRole('heading',{name:situacao.titulo})).toBeVisible();
+ await expect(regiao.getByRole('button')).toHaveCount(2);
+ await expect(page.getByRole('button',{name:/Temporada equilibrada/})).toBeVisible();
+ if(posicao==='GOL')await expect(page.getByRole('button',{name:/Foco ofensivo/})).toHaveCount(0);
+ await page.reload();await entrar();
+ await expect(regiao.getByRole('heading',{name:situacao.titulo})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await info.attach('decisao',{body:await regiao.screenshot({animations:'disabled'}),contentType:'image/png'});
+ await regiao.getByRole('button',{name:new RegExp(opcao.nome)}).click();
+ await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible({timeout:30000});
+ await expect(page.getByText('Decisão: '+opcao.nome,{exact:true})).toBeVisible();
+ await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.length).toBe(1);
+ await page.reload();await entrar();
+ await expect(page.getByText('Decisão: '+opcao.nome,{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/Próxima temporada/}).click();
+ await expect(page.getByRole('heading',{name:'Janela de transferências'})).toBeVisible();
+ await expect(page.locator('.ex-oferta')).not.toHaveCount(0);
+ await page.getByRole('button',{name:/Permanecer no/}).click();
+ await expect(regiao).toBeVisible();
+ await expect(regiao.getByRole('heading',{name:situacao.titulo})).toHaveCount(0);
+ expect(erros).toEqual([]);
+});

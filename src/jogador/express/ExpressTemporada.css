@@ -68,3 +68,13 @@
 @media(min-width:760px){.ex-anual .expresso-layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}.ex-anual .ex-etapa-criacao{grid-template-columns:minmax(0,680px);justify-content:center}}
 @media(max-width:759px){.ex-anual .expresso-layout{display:grid;grid-template-columns:minmax(0,1fr)}.ex-anual .expresso-painel{width:100%;box-sizing:border-box}}
 @media(max-width:420px){.ex-anual .ex-oferta{padding:9px;gap:7px}.ex-anual .ex-oferta .ex-seta{display:none}.ex-anual .ex-oferta .ex-forca{font-size:22px}.ex-anual .ex-oferta .ex-clube-texto small{font-size:10px}.ex-anual .ex-foco{gap:9px}.ex-anual .ex-foco-icone{width:34px;height:34px;font-size:20px}}
+
+/* Momento contextual: mantém a escolha única e identidade azul do Express. */
+.ex-anual .ex-situacao{min-width:0;margin:12px 0 10px;padding:clamp(10px,2vw,16px);border:1px solid #609fda70;border-radius:12px;background:linear-gradient(145deg,#1a3656,#10243d 75%);box-shadow:0 4px 18px #0002}
+.ex-anual .ex-situacao>h2{margin:6px 0 5px;color:#edf6ff;overflow-wrap:anywhere}
+.ex-anual .ex-situacao>p:not(.ex-rotulo){font-size:13px;line-height:1.45;color:#c6ddf2;margin:0 0 12px}
+.ex-anual .ex-situacao>.ex-rotulo:last-child{margin:12px 0 0;color:#c2d8ed}
+.ex-anual .ex-situacao .ex-foco{width:100%;min-width:0;text-align:left}
+.ex-anual .ex-situacao .ex-foco-texto{min-width:0;overflow-wrap:anywhere}
+.ex-anual .ex-situacao .ex-foco:focus-visible{outline:2px solid #8dc7ff;outline-offset:2px}
+@media(max-width:380px){.ex-anual .ex-situacao{padding:9px}.ex-anual .ex-situacao .ex-foco{gap:7px}.ex-anual .ex-situacao .ex-foco-texto small{white-space:normal}}

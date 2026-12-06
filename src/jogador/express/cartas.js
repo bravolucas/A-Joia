@@ -29,8 +29,24 @@ export const EDICOES_CARTA = {
 };
 export const rangoCarta=ovr=>RANGS_CARTA.find(r=>ovr<=r.max)||RANGS_CARTA.at(-1);
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-export const FUNDOS_CARTA=[['','Original'],['facetas','Lapidação'],['luz','Holofotes'],['metal','Metal escovado'],['noturno','Noite de gala'],['aurora','Aurora azul'],['arena','Arena iluminada'],['constelacao','Constelação'],['cristal','Cristal lapidado']];
-export const POSES_CARTA=[['','Automático por nível'],['neutro','Retrato'],['determinacao','Concentrado'],['gratidao','Agradecimento'],['capitania','Capitão'],['comemoracao','Comemoração'],['gol','Gol'],['gala','Cerimônia'],...RETRATOS_CARTA.map(([id,nome,grupo])=>['arquivo:'+id,nome,grupo])];
+export const FUNDOS_CARTA=[['','Original'],['facetas','Lapidação'],['luz','Holofotes'],['metal','Metal escovado'],['noturno','Noite de gala'],['aurora','Aurora azul'],['arena','Arena iluminada'],['constelacao','Constelação'],['cristal','Cristal lapidado'],['safira','Safira profunda'],['arquivo','Arquivo dourado'],['prisma','Prisma azul']];
+export const POSES_CARTA=[['','Automático por nível','Automático'],['neutro','Retrato','Retratos'],['determinacao','Concentrado','Retratos'],['gratidao','Agradecimento','Retratos'],['capitania','Capitão','Em campo'],['comemoracao','Comemoração','Comemorações'],['gol','Gol','Comemorações'],['gala','Cerimônia','Cerimônia'],...RETRATOS_CARTA.map(([id,nome,grupo])=>['arquivo:'+id,nome,grupo])];
+// Uma regra única para cartas e editor: não altera os metadados de saves antigos.
+// Famílias de acabamento: apenas apresentação, sem alterar raridade ou saves.
+export function familiaCarta(carta){
+ const e=carta?.edicao;
+ if(e==='hall')return 'acervo';
+ if(e==='bola')return 'premiacao';
+ if(['libertadores','champions','copaMundo','liga','copa','europa','conference','triplice'].includes(e))return 'conquista';
+ if(e&&Object.hasOwn(EDICOES_CARTA,e))return 'marco';
+ return carta?.ovr>=81?'prestigio':'classica';
+}
+export const cartaFormal=edicao=>edicao==='bola'||edicao==='hall';
+export const posePermitidaCarta=(edicao,pose)=>POSES_CARTA.some(([id,,grupo])=>id===pose&&(!cartaFormal(edicao)||!id||id==='gala'||grupo==='Cerimônia'));
+export function resolverPoseCarta(carta,pose){
+ const escolha=pose||carta.visual?.pose||'';
+ return escolha&&posePermitidaCarta(carta.edicao,escolha)?escolha:(EDICOES_CARTA[carta.edicao]||rangoCarta(carta.ovr)).pose;
+}
 export function visualCarta(estado,id){
  const v=estado?.visuaisCartas?.[id]||{};
  return {fundo:FUNDOS_CARTA.some(([k])=>k===v.fundo)?v.fundo:'',pose:POSES_CARTA.some(([k])=>k===v.pose)?v.pose:''};
@@ -39,7 +55,8 @@ export function personalizarCarta(estado,id,alteracao){
  if(!estado?.perfil||!(id==='atual'||cartasDaCarreira(estado).some(c=>c.id===id)))return estado;
  const atual=visualCarta(estado,id),proximo={...atual};
  if(FUNDOS_CARTA.some(([k])=>k===alteracao?.fundo))proximo.fundo=alteracao.fundo;
- if(POSES_CARTA.some(([k])=>k===alteracao?.pose))proximo.pose=alteracao.pose;
+ const edicao=id==='atual'?null:cartasDaCarreira(estado).find(c=>c.id===id)?.edicao;
+ if(posePermitidaCarta(edicao,alteracao?.pose))proximo.pose=alteracao.pose;
  if(proximo.fundo===atual.fundo&&proximo.pose===atual.pose)return estado;
  return {...estado,visuaisCartas:{...estado.visuaisCartas,[id]:proximo}};
 }

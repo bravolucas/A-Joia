@@ -140,3 +140,68 @@ main.cx-hall button:focus-visible{outline:2px solid #d7b976;outline-offset:-2px}
 @keyframes cx-reflexo-hover{0%{background-position:100% 0;opacity:0}22%{opacity:.5}75%{opacity:.4}100%{background-position:0 0;opacity:0}}
 @media(prefers-reduced-motion:reduce){.cx-brilho{animation:none!important;opacity:0}}
 .cx-carta[data-mini=sim] .cx-selo{height:2.7cqi}
+
+
+/* Lapidação editorial: seis famílias de apresentação, independentes do fundo. */
+.cx-carta{--cx-acento:var(--cx-borda);--cx-painel:#07111fe8;isolation:isolate}
+.cx-assinatura{position:absolute;top:8.5%;left:65%;right:9%;font-size:3.1cqi;font-weight:750;letter-spacing:.18em;text-align:center;line-height:1.1;color:#fff2da;text-shadow:0 1px 3px #000,0 0 3px #000;z-index:2;pointer-events:none}
+.cx-identidade{top:14%;left:8%;width:25%;gap:2px;font-variant-numeric:tabular-nums}
+.cx-identidade strong{font-size:18.5cqi;letter-spacing:-.065em}
+.cx-identidade span{font-size:5.7cqi;letter-spacing:.035em}
+.cx-identidade img{width:46%;height:auto;max-height:8cqi;object-fit:contain}
+.cx-retrato[data-enquadramento=busto]{inset:9% 3.5% 19% 18%;mask-image:linear-gradient(#000 0%,#000 75%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 75%,transparent 100%)}
+.cx-carta[data-formal=sim] .cx-retrato[data-enquadramento=busto]{inset:9% 4% 20% 17%}
+.cx-rodape{inset:auto 8% 6%;min-height:23%;padding:7px 5px 3px;gap:2px;background:linear-gradient(0deg,var(--cx-painel) 0%,var(--cx-painel) 78%,transparent);clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%);border-top:1px solid var(--cx-acento)}
+.cx-rodape strong{font-size:6.5cqi;letter-spacing:.025em;line-height:1.12}
+.cx-rodape span{font-size:4.7cqi;letter-spacing:.05em;color:#f4e7c8}
+.cx-rodape small{font-size:3.8cqi;line-height:1.18}
+.cx-carta[data-familia=classica]{--cx-painel:#101c27ed}
+.cx-carta[data-familia=prestigio]{--cx-painel:#0b1729f2}
+.cx-carta[data-familia=conquista]{--cx-painel:#0a1925f2}
+.cx-carta[data-familia=marco]{--cx-painel:#122434f2}
+.cx-carta[data-familia=premiacao]{--cx-painel:#241b10f2;--cx-acento:#f5d17c}
+.cx-carta[data-familia=acervo]{--cx-painel:#09182df5;--cx-acento:#e5c785}
+.cx-carta[data-familia=acervo] .cx-rodape span,.cx-carta[data-familia=premiacao] .cx-rodape span{color:#f7d995;font-weight:800;letter-spacing:.09em}
+.cx-carta[data-familia=acervo] .cx-identidade strong,.cx-carta[data-familia=premiacao] .cx-identidade strong{color:#ffe5a0;text-shadow:0 2px 4px #000b}
+.cx-insignia-acervo{position:absolute;right:9%;bottom:28%;width:17%;aspect-ratio:1;color:#e6c989;z-index:1;filter:drop-shadow(0 2px 3px #000a);pointer-events:none}
+.cx-insignia-acervo svg{display:block;width:100%;height:100%}
+.cx-carta[data-mini=sim] .cx-rodape{padding:3px 2px 1px;gap:1px}
+.cx-carta[data-mini=sim] .cx-identidade{gap:1px}
+.cx-carta[data-mini=sim] .cx-assinatura{font-size:3.2cqi}
+.cx-carta[data-mini=sim] .cx-insignia-acervo{width:14%}
+.cx-editor-alvo{margin:0 0 3px;color:#b9d0eb;font-size:12px;line-height:1.4}
+.cx-editor-alvo strong{color:#edf6ff}
+.cx-editor select:focus-visible,.cx-editor button:focus-visible,.cx-mini:focus-visible{outline:2px solid #92c5ff;outline-offset:2px}
+@media(max-width:420px){.cx-carta[data-mini=nao]{width:min(100%,250px)}}
+
+
+/* Hall premium: galeria editorial, com leitura clara inclusive no celular. */
+.cx-hall-hero{position:relative;border-bottom:1px solid #b9a36b66;margin-bottom:18px}
+.cx-hall-filtros input[type=search]{box-sizing:border-box;min-width:0;width:100%;color:#edf5ff;background:#13263e;border:1px solid #3a5270;border-radius:5px;padding:8px;font:inherit}
+.cx-hall-dossie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.cx-hall-dossie>div{min-width:0;display:grid;gap:4px;padding:10px 5px;border:1px solid #405a7866;background:linear-gradient(145deg,#1b3250,#102036);border-radius:6px;text-align:center}
+.cx-hall-dossie strong{font-size:clamp(15px,2vw,23px);color:#f5e2b1;font-variant-numeric:tabular-nums}
+.cx-hall-dossie span{font-size:10px;color:#b9d0eb;overflow-wrap:anywhere}
+.cx-hall-clubes{width:100%;padding:12px 0;border-block:1px solid #34507366}
+.cx-hall-clubes h3{font-size:12px;margin:0 0 8px;color:#e1c991;letter-spacing:.045em}
+.cx-hall-clubes>div{display:flex;flex-wrap:wrap;gap:6px}
+.cx-hall-clubes span{font-size:11px;padding:5px 8px;border-radius:4px;border:1px solid #426388;background:#162a43;overflow-wrap:anywhere}
+.cx-hall-vitrine{width:100%;display:grid;justify-items:center;gap:8px;padding:16px 4px;background:radial-gradient(ellipse at 50% 45%,#34567788,transparent 70%),linear-gradient(180deg,#0e1e34,#0a1424);border:1px solid #9d88554d;border-radius:8px}
+.cx-hall-kicker{font-size:10px;letter-spacing:.19em;color:#ddc48a;font-weight:700}
+.cx-hall-galeria-controles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.cx-hall-galeria-controles>span{grid-column:1/-1}
+.cx-hall-galeria-controles label{min-width:0}
+.cx-hall-galeria-controles select{font-size:12px}
+.cx-hall-filtros input:focus-visible,.cx-hall-filtros select:focus-visible,.cx-hall-galeria-controles select:focus-visible{outline:2px solid #94c9ff;outline-offset:2px}
+@media(max-width:480px){.cx-hall-dossie{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-hall-galeria-controles{grid-template-columns:minmax(0,1fr)}.cx-hall-vitrine{padding:12px 2px}}
+
+/* Prévia fiel à moldura escolhida; não instancia personagens ou canvas. */
+.cx-galeria-fundos{min-width:0;width:100%}
+.cx-galeria-fundos summary{cursor:pointer;font-size:12px;color:#b9d9ff;padding:6px 0}
+.cx-fundos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px 0 2px}
+.cx-fundos-grid button{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;min-height:70px;padding:5px 3px;border:1px solid #4d6380;border-radius:6px;background:#0d1e32;color:#e1ebf9;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.cx-fundos-grid button[aria-pressed=true]{border-color:#b2d8ff;box-shadow:inset 0 0 0 1px #b2d8ff;background:#1a3e62}
+.cx-fundos-grid button:disabled{opacity:.6}
+.cx-fundo-amostra{position:relative;display:block;width:100%;max-width:58px;aspect-ratio:240/296}
+.cx-fundo-amostra .cx-arte{position:absolute;inset:0;width:100%;height:100%}
+@media(min-width:760px){.cx-fundos-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

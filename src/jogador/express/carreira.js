@@ -148,6 +148,13 @@ export function avancarCarreiraExpress(estado,acao,cat){
  const situacao=resolverSituacaoExpress(estado,acao.opcao);return situacao?simularAno(estado,cat,situacao.treino,situacao):estado;
  }
  if(etapa==='decisao'&&acao.tipo==='simular'&&TREINOS_EXPRESS.some(x=>x.id===acao.treino))return simularAno(estado,cat,acao.treino);
+ // V6: propostas visíveis no resumo e aceitas em uma transação; fluxo antigo preservado.
+ if(etapa==='resumo'&&acao.tipo==='clube'){
+  const janela=avancarCarreiraExpress(estado,{tipo:'continuar'},cat);
+  if(janela.etapa!=='mercado')return estado;
+  const escolhido=avancarCarreiraExpress(janela,acao,cat);
+  return escolhido===janela?estado:escolhido;
+ }
  if(etapa==='resumo'&&(acao.tipo==='continuar'||acao.tipo==='aposentar')){
  if(perfil.idade>=40||(acao.tipo==='aposentar'&&perfil.idade>=33))return {...estado,etapa:'fim'};
  if(acao.tipo==='aposentar')return estado;

@@ -194,3 +194,14 @@ main.cx-hall button:focus-visible{outline:2px solid #d7b976;outline-offset:-2px}
 .cx-hall-galeria-controles select{font-size:12px}
 .cx-hall-filtros input:focus-visible,.cx-hall-filtros select:focus-visible,.cx-hall-galeria-controles select:focus-visible{outline:2px solid #94c9ff;outline-offset:2px}
 @media(max-width:480px){.cx-hall-dossie{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-hall-galeria-controles{grid-template-columns:minmax(0,1fr)}.cx-hall-vitrine{padding:12px 2px}}
+
+/* Prévia fiel à moldura escolhida; não instancia personagens ou canvas. */
+.cx-galeria-fundos{min-width:0;width:100%}
+.cx-galeria-fundos summary{cursor:pointer;font-size:12px;color:#b9d9ff;padding:6px 0}
+.cx-fundos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px 0 2px}
+.cx-fundos-grid button{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;min-height:70px;padding:5px 3px;border:1px solid #4d6380;border-radius:6px;background:#0d1e32;color:#e1ebf9;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.cx-fundos-grid button[aria-pressed=true]{border-color:#b2d8ff;box-shadow:inset 0 0 0 1px #b2d8ff;background:#1a3e62}
+.cx-fundos-grid button:disabled{opacity:.6}
+.cx-fundo-amostra{position:relative;display:block;width:100%;max-width:58px;aspect-ratio:240/296}
+.cx-fundo-amostra .cx-arte{position:absolute;inset:0;width:100%;height:100%}
+@media(min-width:760px){.cx-fundos-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -12,6 +12,7 @@ for(const width of [320,390,1366])test('coleção modular de cartas em '+width+'
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.goto(url);await instalarSave(page,estado,SAVE_EXPRESS_ANUAL);await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Atleta da Coleção/}).click();
+ await page.getByRole('button',{name:'Cartas',exact:true}).click();
  const carta=page.locator('.cx-carta');
  await expect(carta).toHaveClass(/cx-elite/);
  await expect(carta.locator('.cx-arte')).toBeVisible();
@@ -34,6 +35,7 @@ for(const width of [320,390,1366])test('coleção modular de cartas em '+width+'
  await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).visuaisCartas?.atual?.fundo).toBe('facetas');
  await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Atleta da Coleção/}).click();
+ await page.getByRole('button',{name:'Cartas',exact:true}).click();
  await expect(carta).toHaveAttribute('data-fundo','facetas');
  await expect(carta.locator('.cx-retrato')).toHaveAttribute('data-pose','neutro');
  await page.locator('.cx-album summary').click();

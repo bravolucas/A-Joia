@@ -1,0 +1,56 @@
+name: Importar personagens Express V5 (somente revisão)
+on:
+  push:
+    branches: [express-importacao-imagens-v5]
+    paths: [A_JOIA_integracao_unificada_v5.zip]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: importar-personagens-v5
+  cancel-in-progress: false
+jobs:
+  importar:
+    if: github.ref == 'refs/heads/express-importacao-imagens-v5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar origem e integridade do pacote
+        shell: bash
+        run: |
+          test -f A_JOIA_integracao_unificada_v5.zip
+          echo 'a771a7b73b96091040751adb1623fe7787c7c3554cb7562db2da712670df9789  A_JOIA_integracao_unificada_v5.zip' | sha256sum -c -
+          python -m zipfile -t A_JOIA_integracao_unificada_v5.zip
+          python -m zipfile -e A_JOIA_integracao_unificada_v5.zip "$RUNNER_TEMP/ajoia-v5"
+      - name: Instalar dependências
+        run: |
+          python -m pip install Pillow
+          npm install --no-audit --no-fund
+      - name: Pré-validar e instalar somente na cópia de revisão
+        run: |
+          python "$RUNNER_TEMP/ajoia-v5/instalar.py" "$GITHUB_WORKSPACE" --verificar
+          python "$RUNNER_TEMP/ajoia-v5/instalar.py" "$GITHUB_WORKSPACE"
+          test "$(find arte/jornada/personagens/identidades -type f -name '*.webp' | wc -l)" -eq 280
+          npm run validar:personagens
+      - name: Testes específicos de personagens, cartas e Hall
+        run: |
+          node --test tests/calibracao-identidades.test.mjs tests/cabelo-cinematico.test.mjs tests/express-cartas.test.mjs tests/express-visual-integracao.test.mjs tests/express-premium-familias.test.mjs tests/express-hall-galeria.test.mjs tests/cache-retratos.test.mjs tests/identidade-cenas-carreira.test.mjs
+      - name: Compilar versão de revisão
+        run: npm run build
+      - name: Registrar apenas arquivos integrados na branch de revisão
+        shell: bash
+        run: |
+          git add -- arte/jornada/personagens/identidades/ src/comum/calibracaoIdentidades.js src/comum/uniformeCinematico.js src/comum/cabeloCinematico.js src/comum/aparenciaCinematica.js src/comum/calibracaoModelo*.js
+          git rm -- A_JOIA_integracao_unificada_v5.zip
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Integrar 252 personagens WebP e calibrações V5 para revisão"
+          git push origin HEAD:refs/heads/express-importacao-imagens-v5

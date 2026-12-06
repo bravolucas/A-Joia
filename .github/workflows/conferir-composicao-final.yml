@@ -1,0 +1,33 @@
+name: Conferir composicao final dos retratos
+on:
+  push:
+    branches: [express/qa-visual-final]
+    paths:
+      - scripts/qa-composicao-final.py
+      - .github/workflows/conferir-composicao-final.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  composicao:
+    if: github.ref == 'refs/heads/express/qa-visual-final'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow numpy
+      - run: python scripts/qa-composicao-final.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: composicao-final
+          path: docs/qa-visual/composicao
+      - name: Registrar evidencias visuais na branch QA
+        run: |
+          git add -f docs/qa-visual/composicao
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -m "Registrar composicao real dos retratos sobre dois fundos"
+          git push origin HEAD:refs/heads/express/qa-visual-final

@@ -20,6 +20,7 @@ for(const width of [390,1366])test('modelo 01 mantém identidade no Express e no
  const estado={versao:1,etapa:'decisao',ano:2031,perfil:{codigo:'modelo-01-teste',nome:'Atleta Modelo Um',nac:'BRA',posicao:'ATA',idade:21,ovr:88,potencial:95,aparencia:{modelo:'modelo-01',tom:'original'}},clube:'Flamengo',ofertas:[],divisoes:{},transferencias:[],totais:{jogos:42,gols:32,assist:10},temporadas:[{ano:2030,idade:20,clube:'Flamengo',ovrAntes:85,ovrDepois:88,jogos:42,gols:32,assist:10,titulos:[{tipo:'continental',nome:'Libertadores'}],premios:[{tipo:'premio',nome:'Bola de Ouro'}]}]};
  await page.goto(url);await instalarSave(page,estado,SAVE_EXPRESS_ANUAL);await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Atleta Modelo Um/}).click();
+ await page.getByRole('button',{name:'Cartas',exact:true}).click();
  const retrato=page.locator('.cx-colecao .cx-retrato');
  async function conferir(pose){
   await expect(retrato).toHaveAttribute('data-modelo','modelo-01');
@@ -36,7 +37,8 @@ for(const width of [390,1366])test('modelo 01 mantém identidade no Express e no
  await expect(retrato).toHaveAttribute('data-uniforme-status','original');
  await page.getByLabel('Retrato da carta selecionada').selectOption('arquivo:gala-aplausos');await conferir('arquivo:gala-aplausos');
  await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).visuaisCartas?.['bola:2030']?.pose).toBe('arquivo:gala-aplausos');
- await page.reload();await page.getByRole('button',{name:/Modo Express.*Atleta Modelo Um/}).click();await conferir('arquivo:jogador-neutro');
+ await page.reload();await page.getByRole('button',{name:/Modo Express.*Atleta Modelo Um/}).click();
+ await page.getByRole('button',{name:'Cartas',exact:true}).click();await conferir('arquivo:jogador-neutro');
  await page.getByRole('button',{name:'Voltar ao menu'}).click();
  await page.getByRole('button',{name:'Hall da Fama'}).click();
  await expect(page.locator('.cx-hall-vitrine .cx-carta .cx-retrato')).toHaveAttribute('data-modelo','modelo-01');

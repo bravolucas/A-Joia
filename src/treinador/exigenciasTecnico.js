@@ -27,7 +27,15 @@ export function avaliarDiretoriaTemporada(t,a,{pendente=false}={}){
  if(base.contratoCurto?.clube===a.clube&&base.contratoCurto.ano===a.ano&&!a.cumpriuObjetivo&&!salvoPelaChampions){risco=1;motivo='A meta do contrato de uma temporada não foi cumprida.';}
  const cumpriu=!!a.cumpriuObjetivo||salvoPelaChampions,delta=cumpriu?8:-(10+Math.min(30,Math.max(0,a.posicao-politica.meta)*5));
  const diretoria=limitar(base.diretoria+delta-(a.idoloEmCasa&&!cumpriu?4:0)+(liga?10:continental?18:0)-(promessa?8:0)),torcida=limitar(base.torcida-(a.idoloEmCasa&&!cumpriu?9:0)+(liga?18:continental?15:cumpriu?5:-15));
- const crise=diretoria<20||diretoria<40&&torcida<35,demitido=!salvoPelaChampions&&(crise||geradorTecnico(`${a.ano}|${a.clube}|diretoria-v2`)()<risco);
+ // V6: confiança e reincidência modulam a cobrança, sem alterar metas ou contratos.
+ if(t.sementeDiretoria&&risco>0&&risco<1&&!a.rebaixado){
+  const historico=anteriores.slice(-3),titulosRecentes=historico.reduce((n,x)=>n+(x.titulosConquistados||[]).length,0);
+  const falhas=historico.slice(-2).filter(x=>x.cumpriuObjetivo===false).length;
+  const credito=limitar((base.diretoria-60)*.003+Math.min(3,titulosRecentes)*.035,-.12,.20);
+  risco=limitar(risco*(1-credito)+falhas*.06,0,.98);
+ }
+ const semente=`${a.ano}|${a.clube}|diretoria-v2${t.sementeDiretoria?'|'+t.sementeDiretoria:''}`;
+ const crise=diretoria<20||diretoria<40&&torcida<35,demitido=!salvoPelaChampions&&(crise||geradorTecnico(semente)()<risco);
  return {pendente:false,base,politica,diretoria,torcida,demitido,risco,motivo,cumpriuObjetivo:cumpriu,salvoPelaChampions};
 }
 /** Finaliza uma única vez, depois de todas as competições; mantém o cargo aberto até lá. */

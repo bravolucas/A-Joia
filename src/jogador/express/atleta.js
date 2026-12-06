@@ -25,7 +25,7 @@ export function papelExpress(ovr,forca,idade){
  return {nome:'Pouco utilizado',share:.12};
 }
 
-export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=false,semente}){
+export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=false,semente,equilibrioVersao=1}){
  const rng=rngExpress(`${semente}|evolucao`),idade=perfil.idade,ovr=perfil.ovr;
  const pico=perfil.posicao==='GOL'?32:['ZAG','VOL'].includes(perfil.posicao)?30:28;
  const bonus=treino==='evolucao'?1:treino==='preservar'?.3:0;
@@ -46,20 +46,30 @@ export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=fals
   const desgaste=(.45+(idade-pico)*.27+rng()*.85)*longevidade;
   delta=Math.min(0,-desgaste+(treino==='preservar'?.65:0)+rendimento*.3);
  }
+ if(equilibrioVersao===2&&idade<=pico){
+  // Adaptação individual: crescimento depende de rendimento, minutos e confiança.
+  const adaptacao=limitar((perfil.moral??65)-65,-65,35)*.009;
+  const variacao=rngExpress(`${semente}|ritmo-evolucao`)();
+  delta+=adaptacao+(variacao-.5)*1.4;
+  if(jogos<12&&idade>=19)delta-=.8;
+ }
  if(lesao)delta-=1.1;
  if(delta>0)delta*=limitar((perfil.potencial-ovr)/5,0,1);
  const novo=limitar(Math.round(ovr+delta),40,Math.max(ovr,perfil.potencial));
- return {...perfil,idade:idade+1,ovr:novo,pico:Math.max(perfil.pico||0,ovr,novo),forma:limitar((nota-6.7)*1.5,-3,3),moral:limitar(Math.round((perfil.moral||65)+(nota-6.7)*4-(lesao?5:0)),0,100)};
+ const moralAnterior=equilibrioVersao===2?65+((perfil.moral??65)-65)*.78:(perfil.moral||65);
+ return {...perfil,idade:idade+1,ovr:novo,pico:Math.max(perfil.pico||0,ovr,novo),forma:limitar((nota-6.7)*1.5,-3,3),moral:limitar(Math.round(moralAnterior+(nota-6.7)*4-(lesao?5:0)),0,100)};
 }
 
-export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,treino='equilibrio',situacao=null}){
+export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,treino='equilibrio',situacao=null,equilibrioVersao=1}){
  const pos=posicoes.find(p=>p.id===perfil.posicao);
  if(!pos||!clube||!Number.isFinite(clube.forca)||!Array.isArray(competicoes)||!competicoes.every(c=>Number.isInteger(c.jogos)&&c.jogos>=0&&Number.isInteger(c.golsPro)&&c.golsPro>=0))throw new Error('Dados de temporada inválidos.');
  const rng=rngExpress(`${semente}|atleta`),papel=papelExpress(perfil.ovr,clube.forca,perfil.idade);
  const risco=limitar(.06+Math.max(0,perfil.idade-30)*.012+(treino==='evolucao'?.025:treino==='preservar'?-.035:0)+(situacao?.risco||0),.02,.30);
  const lesao=rng()<risco,disponibilidade=lesao?.55+rng()*.3:1;
- const share=limitar(limitar(papel.share+(situacao?.share||0),0,1)*disponibilidade*(.85+rng()*.3),0,1);
- const qualidade=limitar(.35+(perfil.ovr-45)/48,.25,1.45);
+ const confianca=equilibrioVersao===2?limitar(((perfil.moral??65)+(situacao?.moral||0)-65)/50,-1,.8):0;
+ const forma=equilibrioVersao===2?limitar(perfil.forma??0,-3,3):0;
+ const share=limitar(limitar(papel.share+(situacao?.share||0)+confianca*.055+forma*.012,0,1)*disponibilidade*(.85+rng()*.3),0,1);
+ const qualidade=limitar((.35+(perfil.ovr-45)/48)*(1+confianca*.05+forma*.012),.25,1.45);
  const ataque=treino==='ataque'?1.08:1;
  const porCompeticao=competicoes.map(c=>{
    const jogos=contar(c.jogos,share,rng);
@@ -74,7 +84,7 @@ export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,
  const j=Math.max(1,totais.jogos),defensivo=['ZAG','LD','LE','VOL','ALE','ALD'].includes(perfil.posicao);
  const producao=perfil.posicao==='GOL'?limitar(totais.cleanSheets/j*.9+totais.defesas/j*.10,0,1.4):((totais.gols+totais.assist)/j)*(defensivo?2.4:1.65)+(defensivo?.22:0);
  const nota=totais.jogos?+limitar(6.05+(perfil.ovr-65)*.023+(perfil.ovr-clube.forca)*.014+producao+(rng()+rng()-1)*.6,5.2,9.6).toFixed(2):6;
- const proximo=evoluirExpress({perfil,jogos:totais.jogos,nota,treino,lesao,semente});
+ const proximo=evoluirExpress({perfil,jogos:totais.jogos,nota,treino,lesao,semente,equilibrioVersao});
  if(situacao)proximo.moral=limitar(proximo.moral+situacao.moral,0,100);
  return {perfil:proximo,card:{...totais,porCompeticao,nota,lesao,papel:papel.nome,ovrAntes:perfil.ovr,ovrDepois:proximo.ovr}};
 }

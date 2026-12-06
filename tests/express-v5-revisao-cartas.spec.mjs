@@ -18,6 +18,7 @@ for(const width of [390,1366])for(const modelo of modelos)test('V5: cartas espor
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.goto(url);await instalarSave(page,estado(modelo),SAVE_EXPRESS_ANUAL);await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Atleta Revisao/}).click();
+ await page.getByRole('button',{name:'Cartas',exact:true}).click();
  const retrato=page.locator('.cx-colecao .cx-retrato');
  const carta=page.locator('.cx-colecao .cx-carta').filter({has:page.locator('.cx-retrato')}).first();
  async function conferir(pose,uniforme){
@@ -48,6 +49,7 @@ for(const width of [390,1366])for(const modelo of modelos)test('V5: cartas espor
  await expect(carta).toHaveAttribute('data-formal','sim');
  await info.attach('formal-'+modelo,{body:await carta.screenshot({animations:'disabled'}),contentType:'image/png'});
  await page.reload();await page.getByRole('button',{name:/Modo Express.*Atleta Revisao/}).click();
+ await page.getByRole('button',{name:'Cartas',exact:true}).click();
  await conferir('arquivo:jogador-neutro','adaptado');
  await expect(carta).toHaveAttribute('data-fundo','prisma');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

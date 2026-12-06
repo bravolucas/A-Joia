@@ -158,3 +158,9 @@
  .ex-anual .ex-v6-principal .expresso-numeros{margin:8px 0}
  .ex-v6-mercado .ex-oferta .ex-emblema{width:42px;height:42px}
 }
+
+/* O atalho não pode reduzir a largura do palco (float capturado no mobile). */
+.ex-v6-resumo-col>.ex-fim-temporada{clear:both;width:100%;box-sizing:border-box}
+.ex-v6-resumo-col>.ex-v6-pular-mercado{float:none;display:flex;justify-content:flex-end;margin:0 0 2px;min-height:24px}
+@media(min-width:1000px){.ex-v6-resumo-col>.ex-v6-pular-mercado{display:none}}
+@media(max-width:480px){.ex-v6-seletor-conquistas{grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}}

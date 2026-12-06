@@ -1,0 +1,40 @@
+name: Capturar interface V6 para revisão visual
+on:
+  push:
+    branches: [express/v6-revisao-visual]
+    paths:
+      - .github/workflows/capturar-visual-v6.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capturas:
+    if: github.ref == 'refs/heads/express/v6-revisao-visual'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - run: |
+          mkdir -p docs/qa-v6
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/express-encerramento-interface.spec.mjs tests/express-situacoes-interface.spec.mjs --workers=2 --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-v6
+          path: docs/qa-v6/
+      - name: Registrar imagens para inspeção
+        run: |
+          git add -f docs/qa-v6/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -m "Capturas reais da interface V6"
+          git push origin HEAD:refs/heads/express/v6-revisao-visual

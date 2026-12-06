@@ -57,8 +57,8 @@ test('Hall pagina coleções extensas e permite filtrar as edições sem perder 
  await page.getByLabel('Tipo de carta').selectOption('hall');
  await expect(cards).toHaveCount(1);
  await cards.first().click();
- await expect(page.locator('.cx-hall-detalhe > .cx-carta')).toHaveClass(/cx-hall/);
- const destaque=page.locator('.cx-hall-detalhe > .cx-carta');
+ await expect(page.locator('.cx-hall-vitrine > .cx-carta')).toHaveClass(/cx-hall/);
+ const destaque=page.locator('.cx-hall-vitrine > .cx-carta');
  await expect(destaque).toHaveAttribute('data-prestigio','sim');
  await expect(destaque.locator('.cx-brilho')).toHaveCount(1);
  await expect(cards.first().locator('.cx-carta')).toHaveAttribute('data-mini','sim');

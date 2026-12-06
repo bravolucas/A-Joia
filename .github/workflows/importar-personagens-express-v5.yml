@@ -2,7 +2,7 @@ name: Importar personagens Express V5 (somente revisão)
 on:
   push:
     branches: [express-importacao-imagens-v5]
-    paths: [A_JOIA_integracao_unificada_v5.zip]
+    paths: [A_JOIA_integracao_unificada_v5.zip, 'importacao-v5/part-*']
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,7 +25,11 @@ jobs:
       - name: Verificar origem e integridade do pacote
         shell: bash
         run: |
-          test -f A_JOIA_integracao_unificada_v5.zip
+          if [ ! -f A_JOIA_integracao_unificada_v5.zip ]; then
+            test "$(find importacao-v5 -maxdepth 1 -name 'part-*' -type f | wc -l)" -eq 28
+            cat importacao-v5/part-* > A_JOIA_integracao_unificada_v5.zip
+          fi
+          test "$(wc -c < A_JOIA_integracao_unificada_v5.zip)" -eq 21711314
           echo 'a771a7b73b96091040751adb1623fe7787c7c3554cb7562db2da712670df9789  A_JOIA_integracao_unificada_v5.zip' | sha256sum -c -
           python -m zipfile -t A_JOIA_integracao_unificada_v5.zip
           python -m zipfile -e A_JOIA_integracao_unificada_v5.zip "$RUNNER_TEMP/ajoia-v5"
@@ -60,7 +64,12 @@ jobs:
         shell: bash
         run: |
           git add -- arte/jornada/personagens/identidades/ src/comum/calibracaoIdentidades.js src/comum/uniformeCinematico.js src/comum/cabeloCinematico.js src/comum/aparenciaCinematica.js src/comum/calibracaoModelo*.js
-          git rm -- A_JOIA_integracao_unificada_v5.zip
+          if git ls-files --error-unmatch A_JOIA_integracao_unificada_v5.zip >/dev/null 2>&1; then
+            git rm -- A_JOIA_integracao_unificada_v5.zip
+          else
+            rm -- A_JOIA_integracao_unificada_v5.zip
+          fi
+          if [ -d importacao-v5 ]; then git rm -r -- importacao-v5; fi
           git diff --cached --stat
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

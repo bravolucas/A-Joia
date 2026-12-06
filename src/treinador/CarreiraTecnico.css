@@ -126,3 +126,8 @@
 .ct-v6-liga{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#e4f0ff}
 .ct-v6-liga strong{flex:1;min-width:90px;font-size:12px}.ct-v6-liga b{font-size:13px;color:#d6e9ff}
 .ct-v6-confianca{display:flex;justify-content:space-between;gap:5px;color:#b8cee6;font-size:11px}
+
+.ct-v6-acoes-imediatas{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.ct-v6-acoes-imediatas>button{width:100%;min-height:42px;margin:0}
+.ct-v6-acoes-imediatas>.ct-prep-optional{border-radius:9px}
+@media(max-width:650px){.ct-manager .ct-actions .ct-v6-anual{margin:6px 0 12px;padding:10px;gap:7px}}

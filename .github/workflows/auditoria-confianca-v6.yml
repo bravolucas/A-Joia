@@ -1,0 +1,27 @@
+name: Confiança da diretoria V6
+on:
+  push:
+    branches: [express/auditoria-main-v6]
+    paths:
+      - scripts/auditar-confianca-v6.mjs
+      - src/treinador/exigenciasTecnico.js
+      - .github/workflows/auditoria-confianca-v6.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  confianca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/auditar-confianca-v6.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: confianca-v6
+          path: relatorio-confianca-v6.json
+          retention-days: 14

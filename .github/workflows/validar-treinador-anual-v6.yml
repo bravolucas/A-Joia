@@ -7,6 +7,7 @@ on:
       - src/treinador/**
       - src/jogador/ModoRapido.jsx
       - tests/treinador-anual-v6.test.mjs
+      - tests/treinador-diretoria-v6.test.mjs
       - tests/coach-remodelacao.spec.mjs
   workflow_dispatch:
 permissions:
@@ -21,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - run: node --test tests/treinador-anual-v6.test.mjs tests/calendario-temporada-tecnico.test.mjs tests/exigencias-tecnico.test.mjs
+      - run: node --test tests/treinador-diretoria-v6.test.mjs tests/treinador-anual-v6.test.mjs tests/calendario-temporada-tecnico.test.mjs tests/exigencias-tecnico.test.mjs
       - run: npm install --no-save @playwright/test wait-on
       - run: npx playwright install --with-deps chromium
       - run: GITHUB_PAGES=true npm run build

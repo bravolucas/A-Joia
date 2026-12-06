@@ -37,7 +37,15 @@ export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=fals
  if(idade<22)delta=1+2.8*minutos+1.0*rng()+bonus+rendimento+desenvolvimento;
  else if(idade<26)delta=.5+1.8*minutos+rng()+bonus*.7+rendimento*.7+desenvolvimento*.85;
  else if(idade<=pico)delta=-.5+rng()*1.7+rendimento*.5+bonus*.5;
- else delta=-.5-(idade-pico)*.42-rng()*.9+(treino==='preservar'?.65:0)+rendimento*.3;
+ else {
+  // Longevidade estável por carreira, sem novos campos obrigatórios no save.
+  // Uma pequena parcela conserva o rendimento por mais tempo; a idade e a
+  // posição continuam determinantes, e lesões continuam penalizando.
+  const r=rngExpress(`${perfil.codigo}|longevidade-express`)();
+  const longevidade=r<.08?.55:.78+((r-.08)/.92)*.44;
+  const desgaste=(.45+(idade-pico)*.27+rng()*.85)*longevidade;
+  delta=Math.min(0,-desgaste+(treino==='preservar'?.65:0)+rendimento*.3);
+ }
  if(lesao)delta-=1.1;
  if(delta>0)delta*=limitar((perfil.potencial-ovr)/5,0,1);
  const novo=limitar(Math.round(ovr+delta),40,Math.max(ovr,perfil.potencial));

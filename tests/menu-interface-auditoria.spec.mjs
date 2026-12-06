@@ -1,6 +1,9 @@
 import {test, expect} from '@playwright/test';
 import {instalarSave, lerSave} from './helpers/save-browser.mjs';
 import {criarJogador} from '../src/jogador/rapido.js';
+import {avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
+import {CLUBES,LIGAS,POSICOES} from '../src/dados/data.js';
+const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES};
 import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
 
 const url = 'http://127.0.0.1:4173/A-Joia/';
@@ -55,11 +58,11 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await expect(page.getByRole('heading', {name: 'Como você vai jogar?'})).toBeVisible();
   await page.reload();
   await page.getByRole('button', {name: /Modo Express.*Atleta Express/}).click();
+  await page.getByText('Outros focos de treinamento',{exact:true}).click();
   await page.getByRole('button', {name: /Temporada equilibrada/}).click();
   await expect(page.getByRole('heading', {name: 'Resumo da temporada'})).toBeVisible({timeout: 30000});
-  await page.getByRole('button', {name: 'Próxima temporada'}).click();
-  await expect(page.getByRole('heading', {name:'Janela de transferências'})).toBeVisible();
-  await expect.poll(async () => (await lerSave(page, SAVE_EXPRESS_ANUAL)).etapa).toBe('mercado');
+  await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
+  await expect.poll(async () => (await lerSave(page, SAVE_EXPRESS_ANUAL)).etapa).toBe('resumo');
   expect(await page.locator('.ex-oferta').count()).toBeGreaterThanOrEqual(1);
   const express = await lerSave(page, SAVE_EXPRESS_ANUAL);
   expect(express.temporadas).toHaveLength(1);
@@ -106,7 +109,8 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
  await expect(page.locator('.ex-oferta')).toHaveCount(3);
  await page.locator('.ex-oferta').first().click();
- await page.getByRole('button',{name:/Temporada equilibrada/}).click();
+ await page.getByText('Outros focos de treinamento',{exact:true}).click();
+  await page.getByRole('button',{name:/Temporada equilibrada/}).click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
  const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
  await page.reload();
@@ -132,23 +136,24 @@ for(const width of [390,1366]) test('Express abre mercado em quatro temporadas c
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
  await page.locator('.ex-oferta').first().click();
  for(let i=0;i<4;i++){
+  await page.getByText('Outros focos de treinamento',{exact:true}).click();
   await page.getByRole('button',{name:/Temporada equilibrada/}).click();
   await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
-  await page.getByRole('button',{name:'Próxima temporada'}).click();
-  await expect(page.getByRole('heading',{name:'Janela de transferências'})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
   const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
   expect(antes.temporadas).toHaveLength(i+1);
-  expect(antes.etapa).toBe('mercado');
-  expect(antes.ofertas.length).toBeGreaterThanOrEqual(1);
-  expect(antes.ofertas.length).toBeLessThanOrEqual(3);
-  expect(antes.ofertas.every(o=>o.clube!==antes.clube)).toBe(true);
+  expect(antes.etapa).toBe('resumo');
+  const janela=avancarCarreiraExpress(antes,{tipo:'continuar'},cat);
+  expect(janela.ofertas.length).toBeGreaterThanOrEqual(1);
+  expect(janela.ofertas.length).toBeLessThanOrEqual(3);
+  expect(janela.ofertas.every(o=>o.clube!==antes.clube)).toBe(true);
   if(i===1){
    await page.reload();
    await page.getByRole('button',{name:/Modo Express.*Mercado anual/}).click();
-   await expect(page.getByRole('heading',{name:'Janela de transferências'})).toBeVisible();
+   await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
    expect(await lerSave(page,SAVE_EXPRESS_ANUAL)).toEqual(antes);
   }
-  const destino=i%2===0?antes.ofertas[0].clube:antes.clube;
+  const destino=i%2===0?janela.ofertas[0].clube:antes.clube;
   if(i%2===0)await page.locator('.ex-oferta').first().click();
   else await page.getByRole('button',{name:/Permanecer no/}).click();
   await expect(page.getByRole('heading',{name:'Como você vai jogar?'})).toBeVisible();

@@ -1,0 +1,33 @@
+name: Conferir Express V5 publicado
+on:
+  push:
+    branches: [treinador/auditoria-pos-v5]
+    paths:
+      - .github/workflows/conferir-v5-publicado.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/treinador/auditoria-pos-v5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save @playwright/test
+      - run: npx playwright install --with-deps chromium
+      - name: Verificar versão publicada sem tocar em saves reais
+        env:
+          AJOIA_PUBLIC_URL: https://bravolucas.github.io/A-Joia/
+          AJOIA_EXIGIR_DEZ_MODELOS: '1'
+        run: npx playwright test tests/express-v5-revisao-cartas.spec.mjs --workers=2 --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verificacao-v5-publicado
+          path: test-results/
+          if-no-files-found: ignore

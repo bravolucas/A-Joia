@@ -113,9 +113,8 @@ function Encerramento({card,acao,ocupado,idade,perfil}){
   <PersonagemCinematico className="ex-v6-personagem" pose={premio?.tipo==='premio'?(premio.nome==='Bola de Ouro'?'premio-1':'gala'):'comemoracao'} clube={premio?.tipo==='premio'?null:clubeCena} aparencia={perfil.aparencia} idade={card.idade} semente={perfil.codigo+'|'+card.ano+'|'+premio?.nome} permitirLegado={false}/>
   <div className="ex-v6-taca-destaque"><TacaCompeticao nome={premio.nome} tipo={premio.tipo} size={132}/><strong>{premio.nome}</strong><span>{premio.tipo==='premio'?'Prêmio individual':'Título conquistado'}</span></div>
  </div>
- {itens.length>1&&<div className="ex-v6-seletor-conquistas" aria-label="Selecionar conquista em destaque">{itens.map((t,i)=><button type="button" key={t.tipo+':'+t.nome} disabled={ocupado} aria-pressed={i===indice} onClick={()=>setIndice(i)}>{t.nome}</button>)}</div>}
- <ul className={'ex-palco-tacas'+(itens.length===1?' ex-palco-unica':'')} aria-label="Troféus conquistados">
- {itens.map((t,i)=><li key={t.tipo+':'+t.nome} className={i===0?'ex-palco-principal':''}><div className="ex-palco-imagem"><TacaCompeticao nome={t.nome} tipo={t.tipo} size={i===0?144:100}/></div><strong>{t.nome}</strong><span>{t.tipo==='premio'?'Prêmio individual':'Campeão'}</span></li>)}
+ <ul className="ex-palco-tacas ex-v6-seletor-conquistas" aria-label="Troféus conquistados">
+ {itens.map((t,i)=><li key={t.tipo+':'+t.nome}><button type="button" disabled={ocupado} aria-pressed={i===indice} onClick={()=>setIndice(i)}><strong>{t.nome}</strong><small>{t.tipo==='premio'?'Prêmio individual':'Campeão'}</small></button></li>)}
  </ul>
  </div>:vice?<div className="ex-v6-vice"><PersonagemCinematico className="ex-v6-personagem" pose="decepcao" clube={CLUBES.find(c=>c.nome===card.clube)} aparencia={perfil.aparencia} idade={card.idade} semente={perfil.codigo+'|'+card.ano+'|vice'} permitirLegado={false}/><div><span className="ex-rotulo">POR POUCO</span><h2>Vice-campeão</h2><p>{vice.nome}</p><small>Campeão: {vice.campeao||'Adversário'}</small></div></div>:<div className="ex-palco-sem-titulo"><strong>Temporada encerrada</strong><span>Sem títulos ou prêmios nesta temporada.</span></div>}
  {idade>=40&&<button type="button" className="expresso-primario ex-avancar" disabled={ocupado} onClick={()=>acao({tipo:'continuar'})}>Ver o legado <span aria-hidden="true">→</span></button>}

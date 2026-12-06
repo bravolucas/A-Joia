@@ -13,7 +13,7 @@ jobs:
   importar:
     if: github.ref == 'refs/heads/express-importacao-imagens-v5'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,7 +43,19 @@ jobs:
         run: |
           node --test tests/calibracao-identidades.test.mjs tests/cabelo-cinematico.test.mjs tests/express-cartas.test.mjs tests/express-visual-integracao.test.mjs tests/express-premium-familias.test.mjs tests/express-hall-galeria.test.mjs tests/cache-retratos.test.mjs tests/identidade-cenas-carreira.test.mjs
       - name: Compilar versão de revisão
-        run: npm run build
+        run: GITHUB_PAGES=true npm run build
+      - name: Validar galeria no navegador antes de registrar imagens
+        shell: bash
+        env:
+          AJOIA_EXIGIR_DEZ_MODELOS: '1'
+          GITHUB_PAGES: 'true'
+        run: |
+          npm install --no-save --no-package-lock @playwright/test wait-on
+          npx playwright install --with-deps chromium
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/ajoia-preview.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/dez-identidades-express.spec.mjs tests/modelo-01-interface.spec.mjs --reporter=line --workers=2
       - name: Registrar apenas arquivos integrados na branch de revisão
         shell: bash
         run: |

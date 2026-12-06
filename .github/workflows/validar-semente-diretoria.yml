@@ -1,0 +1,25 @@
+name: Validar independência de carreiras do treinador
+on:
+  push:
+    branches: [treinador/auditoria-pos-v5]
+    paths:
+      - .github/workflows/validar-semente-diretoria.yml
+      - tests/tecnico-semente-diretoria.test.mjs
+      - src/treinador/exigenciasTecnico.js
+      - src/treinador/tecnico.js
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  teste:
+    if: github.ref == 'refs/heads/treinador/auditoria-pos-v5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/tecnico-semente-diretoria.test.mjs tests/exigencias-tecnico.test.mjs
+      - run: npm run build

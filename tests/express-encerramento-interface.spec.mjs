@@ -16,14 +16,17 @@ for(const width of [320,390,1366])for(const quantidade of [0,1,3])test('Encerram
  await expect(palco.locator('.ex-palco-tacas li')).toHaveCount(quantidade);
  if(quantidade){await expect(palco.getByRole('heading',{name:'CAMPEÃO!'})).toBeVisible();await expect(palco.locator('.ex-v6-taca-destaque [data-origem-taca]')).toHaveCount(1);
  await expect(palco.locator('.ex-v6-personagem')).toHaveAttribute('data-modelo','modelo-01');
- if(quantidade===3){await palco.getByRole('button',{name:/Bola de Ouro/}).click();await expect(palco.locator('.ex-v6-cena')).toHaveAttribute('data-cena','gala');await expect(palco.locator('.ex-v6-personagem')).toHaveAttribute('data-pose','premio-1');await palco.getByRole('button',{name:/Libertadores/}).click();await expect(palco.locator('.ex-v6-personagem')).toHaveAttribute('data-pose','comemoracao');}}
+ if(quantidade===3){await palco.getByRole('button',{name:/Bola de Ouro/}).click();await expect(palco.locator('.ex-v6-cena')).toHaveAttribute('data-cena','gala');await expect(palco.getByRole('heading',{name:'PREMIADO!'})).toBeVisible();await expect(palco.locator('.ex-v6-personagem')).toHaveAttribute('data-pose','premio-1');await palco.getByRole('button',{name:/Libertadores/}).click();await expect(palco.locator('.ex-v6-personagem')).toHaveAttribute('data-pose','comemoracao');}}
  else await expect(palco).toContainText('Sem títulos ou prêmios');
  await expect(palco.locator('.ex-fim-ovr')).toContainText('+2');
  const avancar=page.getByRole('button',{name:/Permanecer no/});
  await expect(avancar).toBeVisible();
+ const mercado=page.getByRole('region',{name:'Propostas da próxima temporada'});
+ if(width>=1000){const a=await palco.boundingBox(),b=await mercado.boundingBox();expect(b.x).toBeGreaterThanOrEqual(a.x+a.width);expect(Math.abs(b.y-a.y)).toBeLessThan(110);}else{await expect(page.getByRole('link',{name:'Ver propostas'})).toBeVisible();}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  await expect(page.locator('.ex-campanha')).toBeVisible();
- await info.attach('palco-'+width+'-'+quantidade,{body:await palco.screenshot({animations:'disabled'}),contentType:'image/png'});
+ await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:'docs/qa-v6/resumo-'+width+'-'+quantidade+'.jpg',type:'jpeg',quality:86,fullPage:true,animations:'disabled'});
+ if(quantidade===3){await palco.getByRole('button',{name:/Bola de Ouro/}).click();await palco.screenshot({path:'docs/qa-v6/gala-'+width+'.jpg',type:'jpeg',quality:86,animations:'disabled'});}
  await avancar.click();
  await expect(page.getByRole('heading',{name:'Como você vai jogar?'})).toBeVisible();
  expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas).toHaveLength(1);
@@ -41,5 +44,5 @@ test('Vice-campeonato exibe cena própria sem registrar título fictício',async
  await expect(palco.locator('.ex-v6-personagem')).toHaveAttribute('data-pose','decepcao');
  await expect(palco.locator('.ex-v6-personagem')).toHaveAttribute('data-modelo','modelo-01');
  expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas[0].titulos).toEqual([]);
- await info.attach('vice',{body:await palco.screenshot({animations:'disabled'}),contentType:'image/png'});
+ await palco.screenshot({path:'docs/qa-v6/vice-390.jpg',type:'jpeg',quality:86,animations:'disabled'});
 });

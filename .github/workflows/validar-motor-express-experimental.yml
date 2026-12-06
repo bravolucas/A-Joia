@@ -1,0 +1,26 @@
+name: Validar motor Express experimental
+on:
+  push:
+    branches: [express/auditoria-estatistica-copero]
+    paths:
+      - src/jogador/express/**
+      - tests/express-*.test.mjs
+      - .github/workflows/validar-motor-express-experimental.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  express:
+    if: github.ref == 'refs/heads/express/auditoria-estatistica-copero'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Todos os testes de lógica Express
+        run: node --test tests/express-*.test.mjs
+      - name: Compilar produção
+        run: npm run build

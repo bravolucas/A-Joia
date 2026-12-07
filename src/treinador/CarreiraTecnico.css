@@ -131,3 +131,9 @@
 .ct-v6-acoes-imediatas>button{width:100%;min-height:42px;margin:0}
 .ct-v6-acoes-imediatas>.ct-prep-optional{border-radius:9px}
 @media(max-width:650px){.ct-manager .ct-actions .ct-v6-anual{margin:6px 0 12px;padding:10px;gap:7px}}
+
+/* Fluxo anual #220: ações detalhadas ficam recolhidas por padrão. */
+.ct-annual-advanced{margin-top:12px;border-top:1px solid #78aee833;padding-top:8px;min-width:0;color:#b8cee6}
+.ct-annual-advanced>summary{cursor:pointer;font-size:12px;padding:10px 2px;font-weight:650;min-height:40px}
+.ct-annual-advanced>summary:focus-visible{outline:2px solid #78aee8;outline-offset:2px}
+.ct-annual-advanced[open]>summary{margin-bottom:8px}

@@ -41,3 +41,6 @@ História v2 registra o comando da temporada antes das movimentações e projeta
 
 ## Rodada 13 — universo compacto do Treinador Express
 Mantém uma escolha esportiva por temporada. Clubes têm qualidade persistente por setor (DEF/MEI/ATA), idade média, caixa, dívida, resultado operacional e mercado automático agregado com contrapartes e registro anual. Renovação por geração é estimada, sem inventar nomes ou simular cadastro individual. Força nominal e fase temporária afetam ataque/defesa; mudanças limitadas a ±12 da referência inicial. Balanço simplificado usa euros mil, sem aportes artificiais; coeficientes pendentes de calibração. Diretoria/torcida e demissão ao fim do ano; treinador livre pode esperar mesmo com propostas e o universo avança sem acrescentar campanha pessoal. Acervo preserva anos sem clube. Jogador Express não muda. Ainda faltam seleções como treinador Express, cartas próprias, validação de longo prazo e auditoria visual. Não é uma réplica da economia individual do História.
+
+## Integração da main
+Preservado hotfix de mérito v4 da main para carreiras legadas, com seus testes e workflow. História v2 mantém mercado de vagas e não regenera propostas já registradas apenas pela migração do marcador v3→v4. Merge de duas origens, sem sobrescrever a main.

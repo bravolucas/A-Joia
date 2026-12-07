@@ -1,0 +1,36 @@
+name: Validar mercado de treinador por mérito
+on:
+  push:
+    branches: [hotfix/mercado-treinador-merito]
+  pull_request:
+    paths:
+      - src/treinador/tecnico.js
+      - tests/mercado-merito-treinador.test.mjs
+      - tests/coach-remodelacao.spec.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mercado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/mercado-merito-treinador.test.mjs tests/tecnico.test.mjs tests/idolatria-tecnico.test.mjs tests/contrato-tecnico.test.mjs tests/treinador-convites-serie-d-2026.test.mjs tests/pedido-demissao-tecnico.test.mjs tests/selecoes-tecnico.test.mjs tests/treinador-anual-v6.test.mjs tests/loja-tecnico.test.mjs tests/pretemporada-rapida.test.mjs
+      - run: npm install --no-save @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/coach-remodelacao.spec.mjs --workers=2 --reporter=line --grep 'trocar de clube|idolatria:|save v3 de campeão'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mercado-merito-navegador
+          path: test-results/
+          if-no-files-found: ignore

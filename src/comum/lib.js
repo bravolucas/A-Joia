@@ -1,3 +1,4 @@
+import {atualizarAcademiasV2,evoluirAtletaV2,estruturaBaseV2} from '../treinador/baseFormacaoV2.js';
 import {prepararFinancasClubesV2,registrarMovimentoFinanceiroV2,finalizarFinancasClubesV2} from '../treinador/financasClubesV2.js';
 import {planejarReforcosTreinadorIA,podeLiberarPosicaoIA} from '../treinador/planejamentoElencosIA.js';
 import {perfilInstitucionalClube} from '../treinador/perfilInstitucional.js';
@@ -2046,8 +2047,8 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
       : -rand(0, 2) - Math.max(0, Math.round((p.idade - p.picoIdade - 2) * 0.6));
     const jogosObservados=participacaoRapida?.jogosPorClube.get(p.clubeNome);
     const minutosObservados=participacaoRapida?.atletas.get(p.id);
-    p.ovr=clampR(p.ovr+ajustarEvolucaoObservada(p,variacao,minutosObservados,jogosObservados),40,99);
-    if(p.clubeNome===clubeControlado&&treinoClube&&p.idade<30)p.ovr=Math.min(99,Math.max(p.ovr,Math.min(p.potencial??99,p.ovr+Math.max(0,Math.min(1,treinoClube)))));
+    p.ovr=mercadoTreinadorV2?evoluirAtletaV2(p,{variacao,utilizacao:jogosObservados?Math.min(1,(minutosObservados?.minutos??0)/(90*jogosObservados)):Math.min(1,jogos/40),estrutura:mundo.academiasV2?.[p.clubeNome]?.estrutura??estruturaBaseV2(clube).estrutura,treino:p.clubeNome===clubeControlado?treinoClube:0}):clampR(p.ovr+ajustarEvolucaoObservada(p,variacao,minutosObservados,jogosObservados),40,99);
+    if(!mercadoTreinadorV2&&p.clubeNome===clubeControlado&&treinoClube&&p.idade<30)p.ovr=Math.min(99,Math.max(p.ovr,Math.min(p.potencial??99,p.ovr+Math.max(0,Math.min(1,treinoClube)))));
     // O retrato sazonal é registrado antes de eventuais transferências ou
     // aposentadoria, preservando o clube no qual os números foram obtidos.
     p.historicoTemporadas = registrarHistoricoTemporada(p, {
@@ -2162,7 +2163,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
   const novasAposentadorias=jogadores.filter(j=>j.aposentado&&!idsAposentados.has(j.id));
   // No cadastro unificado, completarCarenciasMundo já promove jovens somente
   // onde houver déficit real. Não substituir aposentados de elencos superlotados.
-  const reposicoesPorAposentadoria = mundo.cadastroElencos ? 0 : Math.max(0, aposentadosAgora);
+  const reposicoesPorAposentadoria = mundo.cadastroElencos||mercadoTreinadorV2 ? 0 : Math.max(0, aposentadosAgora);
   for (let i = 0; i < reposicoesPorAposentadoria; i++) {
     const aposentado=novasAposentadorias[i];
     const clube = clubesPorNome.get(aposentado?.clubeNome)||pick(mundo.cadastroElencos?clubes.filter(cl=>cl.nome!==clubeControlado&&(ocupacao.get(cl.nome)||0)<24):clubes)||{nome:null,forca:60,liga:null};
@@ -2188,7 +2189,9 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     for(const p of jogadores){const projeto=projetos[p.clubeNome];if(!p.aposentado&&projeto){projeto.folha+=p.salario??salarioMensalEuro(p);projeto.setores[setorJogador(p)]++;}}
     planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clubeControlado,ano,temporada:temporadaNova,mover});
   }
-  const jogadoresLimpos = completarCarenciasMundo(jogadores.filter((j) => !j.aposentado || j.idade <= 45), clubes, rng);
+  const ativosArquivados=jogadores.filter(j=>!j.aposentado||j.idade<=45);
+  const baseV2=mercadoTreinadorV2?atualizarAcademiasV2({jogadores:ativosArquivados,clubes,academias:mundo.academiasV2,ano:ano+1}):null;
+  const jogadoresLimpos=baseV2?.jogadores||completarCarenciasMundo(ativosArquivados,clubes,rng);
   // Hall da fama: registra quem ficou no topo do ranking mundial nessa
   // temporada — histórico existia declarado, mas nunca era preenchido.
   const candidatos = jogadoresLimpos.filter((j) => !j.aposentado && j.jogos > 0);
@@ -2203,7 +2206,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
       clube: vencedor.clubeTemporada ?? vencedor.clubeNome,
     });
   }
-  return { ...mundo,...(Number.isFinite(ano)?{anoCalendario:ano+1}:{}), jogadores: jogadoresLimpos, temporada: temporadaNova, historicoBolaDeOuro, transferencias: podarCentral(central,temporadaNova), caixaClubes: caixa, ...(preparoFinanceiro?finalizarFinancasClubesV2(mundo,preparoFinanceiro,jogadoresLimpos):{}), ...(projetos?{projetosClubes:finalizarProjetosClubes(projetos,caixa,ano,jogadoresLimpos)}:{}) };
+  return { ...mundo,...(Number.isFinite(ano)?{anoCalendario:ano+1}:{}), jogadores: jogadoresLimpos, temporada: temporadaNova, historicoBolaDeOuro, transferencias: podarCentral(central,temporadaNova), caixaClubes: caixa, ...(baseV2?{academiasV2:baseV2.academias}:{}), ...(preparoFinanceiro?finalizarFinancasClubesV2(mundo,preparoFinanceiro,jogadoresLimpos):{}), ...(projetos?{projetosClubes:finalizarProjetosClubes(projetos,caixa,ano,jogadoresLimpos)}:{}) };
 }
 
 /** Peso da conquista esportiva (não soma todos os títulos como iguais). */

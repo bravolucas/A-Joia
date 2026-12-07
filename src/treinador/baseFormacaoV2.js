@@ -1,0 +1,65 @@
+// Academia anual fictícia, exclusiva do treinador História v2.
+import {MINIMOS_ELENCO,diagnosticarElenco} from '../simulacao/profundidadeElenco.js';
+import {nacionalidadeNovoAtletaLiga} from '../simulacao/nacionalidadesLiga.js';
+import {gerarNomeRegional} from '../simulacao/nomesRegionais.js';
+import {posicoesSecundariasNewgen} from '../simulacao/posicoesSecundariasNewgen.js';
+import {salarioMensalEuro,valorMercadoEuro,VERSAO_ECONOMIA,fatorLiga} from '../simulacao/economia.js';
+import {perfilInstitucionalClube} from './perfilInstitucional.js';
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const hash=s=>[...String(s)].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,2166136261);
+function gerador(seed){let h=hash(seed);return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^(h>>>15),1|h);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296;};}
+const inteiro=(rng,a,b)=>a+Math.floor(rng()*(b-a+1));
+const posicoes=Object.keys(MINIMOS_ELENCO);
+export function estruturaBaseV2(clube){
+ const perfil=perfilInstitucionalClube(clube.nome),f=Number.isFinite(clube.forca)?clube.forca:60;
+ return {perfil:perfil.id,estrutura:clamp(Math.round(45+(f-60)*.5+fatorLiga(clube.liga)*12+(perfil.id==='formador'?10:0)),30,88),turma:perfil.id==='formador'?5:3};
+}
+export function potencialNewgenV2(rng,estrutura=55){
+ const r=rng();
+ // Faixas iniciais: 45% comuns, 34% úteis, 16% bons, 4.5% destaques, 0.5% raros.
+ const [a,b]=r<.45?[44,61]:r<.79?[62,70]:r<.95?[71,81]:r<.995?[82,91]:[92,99];
+ return clamp(inteiro(rng,a,b)+clamp(Math.round((estrutura-55)/12),-2,3),40,99);
+}
+export function criarJovemBaseV2(clube,ano,posicao,id,seed='base'){
+ const rng=gerador(seed+'|'+id),base=estruturaBaseV2(clube),potencial=potencialNewgenV2(rng,base.estrutura);
+ const idade=inteiro(rng,16,18),nac=nacionalidadeNovoAtletaLiga(clube.liga,rng),ovr=clamp(potencial-inteiro(rng,14,27)+(idade-16),35,Math.min(73,potencial));
+ const p={id,nome:gerarNomeRegional(nac,rng),nac,posicao,idade,ovr,potencial,picoIdade:inteiro(rng,26,30)+(posicao==='GOL'?2:0),clubeNome:clube.nome,clubeOrigem:clube.nome,liga:clube.liga,daBase:true,origem:'base',anoEntradaBase:ano,profissionalismo:inteiro(rng,35,90),traco:'',estilo:'',gols:0,assist:0,jogos:0,nota:0,carreira:{gols:0,assist:0,jogos:0,titulos:0,bolasDeOuro:0,premios:0,temporadas:0},aposentado:false,contrato:3};
+ p.salario=salarioMensalEuro(p);p.valor=valorMercadoEuro(p);p.economia=VERSAO_ECONOMIA;
+ const alternativas=posicoesSecundariasNewgen(p);if(alternativas.length)p.posicoesSecundarias=alternativas;
+ return p;
+}
+export function evoluirAtletaV2(p,{variacao=0,utilizacao=.5,estrutura=55,treino=0}={}){
+ const ovr=Number.isFinite(p.ovr)?p.ovr:50,potencial=Number.isFinite(p.potencial)?Math.max(ovr,p.potencial):ovr;
+ const uso=clamp(utilizacao,0,1),prof=clamp((p.profissionalismo??60)/100,.35,.95),pico=p.picoIdade??(p.posicao==='GOL'?30:28);
+ if(p.idade>pico)return clamp(ovr+Math.min(0,Math.round(variacao-(uso<.25&&p.posicao!=='GOL'?1:0))),35,99);
+ const idade=p.idade??25,gap=Math.max(0,potencial-ovr);
+ const taxa=(idade<=21?.20:idade<=24?.15:.09)*(.45+.55*uso)*(.75+.5*prof)*(.8+estrutura/250);
+ const bruto=gap*taxa+clamp(treino,0,1)*.5;
+ const ganho=Math.min(gap,idade<=21?6:idade<=24?4:2,Math.max(0,Math.round(bruto)));
+ return clamp(ovr+ganho,35,99);
+}
+function promover(p,ano,clube){return {...p,liga:clube.liga,clubeNome:clube.nome,anoPromocaoBase:ano,origem:'base',contrato:3,salario:salarioMensalEuro({...p,liga:clube.liga}),valor:valorMercadoEuro({...p,liga:clube.liga,contrato:3})};}
+// Avança cada academia uma vez por ano. Só atletas promovidos entram no cadastro profissional.
+export function atualizarAcademiasV2({jogadores,clubes,academias={},ano,seed='base'}){
+ const novos=[...jogadores],saida={...academias},ids=new Set(novos.map(p=>String(p.id))),porClube=new Map(),processados=new Set();
+ for(const a of Object.values(academias))for(const p of a.candidatos||[])ids.add(String(p.id));
+ for(const p of novos)if(!p.aposentado&&p.clubeNome){if(!porClube.has(p.clubeNome))porClube.set(p.clubeNome,[]);porClube.get(p.clubeNome).push(p);}
+ for(const c of clubes){
+  if(!c.nome||processados.has(c.nome))continue;processados.add(c.nome);
+  const anterior=academias[c.nome],estrutura=anterior?.estrutura??estruturaBaseV2(c).estrutura,elenco=porClube.get(c.nome)||[],rng=gerador(seed+'|'+c.nome+'|'+ano),novoAno=anterior?.ultimoAno!==ano;
+  let candidatos=(anterior?.candidatos||[]).map(p=>({...p,liga:c.liga}));
+  if(novoAno){const delta=anterior?Math.max(1,ano-anterior.ultimoAno):0;candidatos=candidatos.map(p=>{const q={...p,idade:p.idade+delta};return {...q,ovr:evoluirAtletaV2(q,{utilizacao:.65,estrutura})};}).filter(p=>p.idade<=20);}
+  let seq=anterior?.ultimoAno===ano?anterior.sequencia||0:0;
+  const gerar=pos=>{let id;do{id='base-v2:'+encodeURIComponent(c.nome)+':'+ano+':'+seq++;}while(ids.has(id));ids.add(id);return criarJovemBaseV2(c,ano,pos,id,seed);};
+  if(novoAno){const turma=estruturaBaseV2(c).turma;for(let i=0;i<turma;i++)candidatos.push(gerar(posicoes[inteiro(rng,0,posicoes.length-1)]));}
+  const faltas=diagnosticarElenco(elenco,{contarSecundarias:true}).faltantes,promocoes=[];
+  for(const [pos,qtd] of Object.entries(faltas))for(let i=0;i<qtd;i++){
+   const p=candidatos.filter(p=>p.posicao===pos).sort((a,b)=>b.ovr-a.ovr||b.potencial-a.potencial||String(a.id).localeCompare(String(b.id)))[0]||gerar(pos);
+   candidatos=candidatos.filter(x=>x.id!==p.id);
+   const atleta=promover(p,ano,c);novos.push(atleta);elenco.push(atleta);promocoes.push({id:p.id,nome:p.nome,posicao:p.posicao,ano,ovr:p.ovr,potencial:p.potencial});
+  }
+  candidatos=candidatos.sort((a,b)=>b.potencial-a.potencial||a.idade-b.idade||String(a.id).localeCompare(String(b.id))).slice(0,12);
+  saida[c.nome]={estrutura,ultimoAno:ano,sequencia:seq,candidatos,promocoes:[...(anterior?.promocoes||[]),...promocoes].slice(-60)};
+ }
+ return {jogadores:novos,academias:saida};
+}

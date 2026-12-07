@@ -1,3 +1,4 @@
+import {atualizarAcademiasV2} from './baseFormacaoV2.js';
 import {conectarElencoMundo,aplicarNegociacaoMundo,destinoDaVenda,jogadorDaGestao,converterGestaoEconomia,migrarEconomiaMundo,precoPedidoMundo,metadadosGestao} from '../simulacao/elencoUnificado.js';
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEuro} from '../simulacao/economia.js';
 import {carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
@@ -203,7 +204,11 @@ export function prepararGestaoTecnico(c){
  const legado=!!t.gestao&&!t.gestao.cadastroUnificado&&t.gestao.clube===t.clube;
  let unido=conectarElencoMundo(novo,gestao,{legado});
  const g=unido.tecnico.gestao;
- if(g.baseIntegradaAno!==g.ano){
+ if(g.baseIntegradaAno!==g.ano&&t.motorTecnicoVersao===2&&!legado){
+  const clube={nome:g.clube,liga:t.liga||g.liga,forca:g.forcaMercado};
+  const base=atualizarAcademiasV2({jogadores:unido.mundo.jogadores,clubes:[clube],academias:unido.mundo.academiasV2,ano:g.ano});
+  unido=conectarElencoMundo({...unido,mundo:{...unido.mundo,jogadores:base.jogadores,academiasV2:base.academias}},{...g,baseIntegradaAno:g.ano});
+ }else if(g.baseIntegradaAno!==g.ano){
   const rng=gerador(`${g.clube}|${g.ano}|base-unificada`),novos=[];
   // Só promove atletas para cobrir carências reais por posição (22 vagas
   // mínimas), nunca para deixar todo elenco artificialmente em 24 ou 30.

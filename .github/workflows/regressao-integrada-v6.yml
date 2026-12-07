@@ -1,0 +1,24 @@
+name: Regressão integrada V6
+on:
+  push:
+    branches: [express/auditoria-main-v6]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/regressao-integrada-v6.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regressao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npm run validar:personagens

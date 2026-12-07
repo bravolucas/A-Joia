@@ -63,10 +63,12 @@ export function atualizarGestaoAnual(gestao, anoAlvo){
    }
   }
   }
+  if(!(g.financasAno>=ano-1)){
   const aporte=Math.round(g.orcamentoInicial*.7);
   const saldo=g.saldo+Math.min(aporte,Math.max(0,g.orcamentoInicial*2-g.saldo));
   g.movimentos.push({tipo:'verba',valor:saldo-g.saldo,ano});g.saldo=saldo;
   g.tetoSalarial=Math.max(g.tetoSalarial,Math.ceil(g.elenco.reduce((n,j)=>n+j.salario,0)*1.25));
+  }
   for(const p of equipe)g.movimentos.push({tipo:'fim-comissao',cargo:p.id,valor:0,ano});
   if(g.comissao)g.comissao=[];
   g.ano=ano;
@@ -189,7 +191,9 @@ export function prepararGestaoTecnico(c){
  const salva=c.mundo?.gestoesClubes?.[t.clube];
  const referencia=salva&&t.gestao?.clube!==t.clube?{...t,gestao:{...salva,elenco:c.mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome===t.clube).map(p=>jogadorDaGestao(p))}}:t;
  const gestao=criarGestaoTecnico(referencia);
- if(c.mundo&&!salva&&(!t.gestao?.cadastroUnificado||t.gestao.clube!==t.clube))gestao.saldo+=c.mundo.receitasMercado?.[t.clube]||0;
+ const fin=t.motorTecnicoVersao===2?c.mundo?.financasClubesV2?.[t.clube]:null;
+ if(fin){gestao.saldo=Math.max(0,c.mundo.caixaClubes?.[t.clube]??fin.saldo);gestao.orcamentoInicial=fin.saldo;gestao.tetoSalarial=fin.tetoSalarial;gestao.financasAno=fin.ultimoAno;}
+ if(!fin&&c.mundo&&!salva&&(!t.gestao?.cadastroUnificado||t.gestao.clube!==t.clube))gestao.saldo+=c.mundo.receitasMercado?.[t.clube]||0;
  const virada=t.gestao?.versao===1&&t.gestao.clube===t.clube&&gestao.ano>t.gestao.ano;
  const delta=virada?mediaElenco(gestao)-mediaElenco(t.gestao):0;
  gestao.ajusteNumerico=t.gestao?.clube===t.clube?(t.gestao.ajusteNumerico||0)+delta:0;
@@ -225,7 +229,7 @@ export function prepararGestaoTecnico(c){
     }
    }
   }
-  const elenco=[...g.elenco,...novos.map(p=>jogadorDaGestao(p))],atual={...g,elenco,baseIntegradaAno:g.ano,...(!legado&&!salva&&(!t.gestao?.cadastroUnificado||t.gestao.clube!==t.clube)?{tetoSalarial:Math.ceil(elenco.reduce((n,j)=>n+j.salario,0)*1.25)}:{})};
+  const elenco=[...g.elenco,...novos.map(p=>jogadorDaGestao(p))],atual={...g,elenco,baseIntegradaAno:g.ano,...(!fin&&!legado&&!salva&&(!t.gestao?.cadastroUnificado||t.gestao.clube!==t.clube)?{tetoSalarial:Math.ceil(elenco.reduce((n,j)=>n+j.salario,0)*1.25)}:{})};
   unido=conectarElencoMundo({...unido,mundo:{...unido.mundo,jogadores:[...unido.mundo.jogadores,...novos]}},atual);
  }
  return sincronizarOfertasTecnico(unido);

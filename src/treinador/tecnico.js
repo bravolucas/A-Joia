@@ -2,7 +2,7 @@ import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {prepararGestaoTecnico} from './mercadoTecnico.js';
 import {manchetesDoTecnico} from '../jogador/manchetesJogador.js';
-import {atualizarProjecaoGestao} from '../simulacao/elencoUnificado.js';
+import {atualizarProjecaoGestao,migrarEconomiaMundo} from '../simulacao/elencoUnificado.js';
 import {clonarEstado} from '../simulacao/clonarEstado.js';
 import {gerarMundoJogadores,simularTemporadaMundo} from '../comum/lib.js';
 import {estatisticasDasPartidas} from '../simulacao/estatisticasMundo.js';
@@ -151,9 +151,10 @@ function registrarUniversoAno(c,ano){
  if((c.tecnico?.universo||c.universo)?.anos?.includes(ano.ano))return c;
  const a=ano,novo={...c};registrarAnoHistoria(novo,ano);
  if(a.tipoEquipe==='selecao'&&a.classificacoesMundo){const progressao=atualizarLigasMundoDaTemporada(c.tecnico,null,a.classificacoesMundo);novo.tecnico={...novo.tecnico,ligasMundo:progressao.ligasMundo};a.movimentosMundo=progressao.movimentos;}
- const antesMundo=c.mundo||gerarMundoJogadores(geradorTecnico(`${c.codigo||c.nome}|${a.ano}|origem-mundo`));
+ const mundoOriginal=c.mundo||gerarMundoJogadores(geradorTecnico(`${c.codigo||c.nome}|${a.ano}|origem-mundo`));
+ const antesMundo=c.tecnico?.motorTecnicoVersao===2?migrarEconomiaMundo(mundoOriginal):mundoOriginal;
  // A população avança uma única vez por temporada concluída, depois de todas as copas.
- if(!(c.tecnico?.universo||c.universo)?.anos?.includes(a.ano))novo.mundo=estatisticasDasPartidas(simularTemporadaMundo(antesMundo,geradorTecnico(`${c.codigo||c.nome}|${a.ano}|evolucao-mundo`),{clubes:clubesDoMundo({...c,mundo:antesMundo}),perfis:(c.universo||c.tecnico?.universo)?.clubes,treinoClube:c.tecnico?.gestao?.cadastroUnificado&&c.tecnico.gestao.comissao?.some(p=>p.id==='preparador'&&p.ano===a.ano)?1:0,clubeControlado:a.tipoEquipe==='selecao'?null:a.clube||null,ano:a.ano,mercadoTreinadorV2:c.tecnico?.motorTecnicoVersao===2}),antesMundo,ano,c.codigo,{arquivarLances:true});
+ if(!(c.tecnico?.universo||c.universo)?.anos?.includes(a.ano))novo.mundo=estatisticasDasPartidas(simularTemporadaMundo(antesMundo,geradorTecnico(`${c.codigo||c.nome}|${a.ano}|evolucao-mundo`),{clubes:clubesDoMundo({...c,mundo:antesMundo}),perfis:(c.universo||c.tecnico?.universo)?.clubes,treinoClube:c.tecnico?.gestao?.cadastroUnificado&&c.tecnico.gestao.comissao?.some(p=>p.id==='preparador'&&p.ano===a.ano)?1:0,clubeControlado:a.tipoEquipe==='selecao'?null:a.clube||null,ano:a.ano,mercadoTreinadorV2:c.tecnico?.motorTecnicoVersao===2,temporadaFinanceira:a,gestaoFinanceira:c.tecnico?.gestao}),antesMundo,ano,c.codigo,{arquivarLances:true});
  if(a.tipoEquipe==='selecao')novo.mundo={...novo.mundo,jogadores:novo.mundo.jogadores.map(p=>p.clubeNome&&novo.tecnico.ligasMundo?.[p.clubeNome]?{...p,liga:novo.tecnico.ligasMundo[p.clubeNome]}:p)};
  if(!ano.manchetes)ano.manchetes=manchetesDoTecnico(c.nome||'O técnico',ano);
  registrarMundoVivo(novo,ano,{antesMundo});
@@ -166,6 +167,7 @@ function registrarUniversoAno(c,ano){
   novo.recordesEventos=guardarQuebrasRecordesFutebol(c,eventos).recordesEventos;
   ano.recordesEventos=eventos;
  }
+ if(c.tecnico?.motorTecnicoVersao===2&&novo.tecnico?.gestao&&novo.tecnico.gestao.clube===novo.tecnico.clube){const g=novo.tecnico.gestao,fin=novo.mundo?.financasClubesV2?.[g.clube];if(fin?.ultimoAno===a.ano)novo.tecnico={...novo.tecnico,gestao:{...g,saldo:fin.saldo,tetoSalarial:fin.tetoSalarial,orcamentoInicial:fin.saldo,financasAno:a.ano}};}
  return atualizarProjecaoGestao(novo);
 }
 const NOMES_COMPETICOES_TECNICO = { brasileirao: 'Brasileirão', serieB: 'Brasileirão Série B', serieC: 'Brasileirão Série C', serieD: 'Brasileirão Série D', argentina: 'Liga Profesional', portugal: 'Liga Portugal', portugal2: 'Liga Portugal 2', espanha: 'La Liga', espanha2: 'LaLiga 2', inglaterra: 'Premier League', inglaterra2: 'Championship', italia: 'Serie A', italia2: 'Serie B (Itália)', alemanha: 'Bundesliga', alemanha2: '2. Bundesliga', franca: 'Ligue 1', franca2: 'Ligue 2', arabia: 'Saudi Pro League', holanda: 'Eredivisie', mls: 'MLS', turquia: 'Süper Lig', sulamericano: 'Campeonato Sul-Americano' };

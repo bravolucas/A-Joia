@@ -170,9 +170,9 @@ export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor}={}){
  if(alvo&&['compra','venda','emprestimo-saida','emprestimo-entrada'].includes(tipo)){
   const original=c.mundo.jogadores.find(p=>chave(p.id)===chave(id)),outro=venda?destino.nome:original.clubeNome;
   const quantia=venda?-valorNegocio:valorNegocio;
-  if(outro&&!emprestimo){if(mundo.gestoesClubes[outro])mundo.gestoesClubes[outro]={...mundo.gestoesClubes[outro],saldo:mundo.gestoesClubes[outro].saldo+quantia};else mundo.receitasMercado[outro]=(mundo.receitasMercado[outro]||0)+quantia;
+  if(outro&&!emprestimo){if(c.tecnico.motorTecnicoVersao===2&&Number.isFinite(mundo.caixaClubes?.[outro])){const saldo=mundo.caixaClubes[outro]+quantia;if(saldo<0)throw new Error('Caixa insuficiente do comprador.');mundo.caixaClubes[outro]=saldo;if(mundo.gestoesClubes[outro])mundo.gestoesClubes[outro]={...mundo.gestoesClubes[outro],saldo};}else{if(mundo.gestoesClubes[outro])mundo.gestoesClubes[outro]={...mundo.gestoesClubes[outro],saldo:mundo.gestoesClubes[outro].saldo+quantia};else mundo.receitasMercado[outro]=(mundo.receitasMercado[outro]||0)+quantia;
    // O caixa da IA usado pelo mercado do mundo também acompanha o negócio.
-   if(mundo.caixaClubes&&Number.isFinite(mundo.caixaClubes[outro]))mundo.caixaClubes[outro]+=quantia;}
+   if(mundo.caixaClubes&&Number.isFinite(mundo.caixaClubes[outro]))mundo.caixaClubes[outro]+=quantia;}}
   // Negócios do treinador aparecem na central de transferências do mundo.
   const atleta=jogadores.find(p=>chave(p.id)===chave(id));
   if(atleta)mundo.transferencias=podarCentral([...(c.mundo.transferencias||[]),registroCentral({ano,temporada:(c.mundo.temporada||0)+1,p:atleta,
@@ -180,6 +180,7 @@ export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor}={}){
  }
  g={...g,mercado:mercadoDoMundo(mundo,g)};
  mundo.gestoesClubes[g.clube]=metadadosGestao(g);
+ if(c.tecnico.motorTecnicoVersao===2&&mundo.caixaClubes)mundo.caixaClubes[g.clube]=g.saldo;
  const forcasMundo={...c.tecnico.forcasMundo};
  for(const nome of new Set([clube,destino?.nome,alvo?.clubeVendedor].filter(Boolean))){const cl=CLUBES.find(p=>p.nome===nome);if(cl)forcasMundo[nome]=avaliarClubeNoMundo({...c,mundo},cl).forca;}
  return atualizarProjecaoGestao({...c,mundo,tecnico:{...c.tecnico,gestao:g,forcasMundo}});

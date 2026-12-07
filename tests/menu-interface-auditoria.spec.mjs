@@ -88,7 +88,7 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await page.getByRole('button', {name: /Simular sem escolher|Simular temporada completa/}).click();
   await expect.poll(async () => {
     const t = (await lerSave(page, SAVE_TREINADOR)).c.tecnico;
-    return Boolean(t.copasEmJogo || t.temporadaPausada);
+    return t.fase==='resultado' && t.temporadas?.length===1 && !t.copasEmJogo && !t.temporadaPausada && !t.finaisPendentes?.length;
   }, {timeout: 30000}).toBe(true);
   expect(erros).toEqual([]);
 });

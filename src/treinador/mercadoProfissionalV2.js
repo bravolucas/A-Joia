@@ -77,3 +77,14 @@ export function selecionarProjetosTecnico({tecnico,clubes,referencia,antigos=[],
  for(const c of candidatas)adicionar(c);
  return escolhidas.map(({nota,elegivel,melhoria,...c})=>c);
 }
+
+export function avaliarCandidaturaTecnico({tecnico,clube,referencia,vagas}){
+ if(!clube||clube.nome===tecnico.clube)return {status:'indisponivel',motivo:'Clube atual ou inexistente.'};
+ if(!vagas?.has(clube.nome))return {status:'ocupado',motivo:'O clube não possui vaga aberta.'};
+ const perfil=perfilMercadoTecnico(tecnico);
+ const projetos=selecionarProjetosTecnico({tecnico,clubes:[clube],referencia,vagas,rng:()=>.5,limite:1});
+ if(!projetos.length)return {status:'incompativel',motivo:'O projeto está fora da faixa profissional atual.'};
+ const nivel=prestigioClubeMercado(clube);
+ const chance=clamp(.68+(perfil.prestigio+12-nivel)*.016+perfil.forma*.006+(clube.idolo?.08:0),.22,.96);
+ return {status:'elegivel',chance,motivo:'Seu perfil pode ser avaliado pela diretoria.',projeto:projetos[0]};
+}

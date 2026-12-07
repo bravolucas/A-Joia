@@ -12,7 +12,7 @@ import {cenaCopa} from '../comum/direcaoCenas.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {JanelaTreinador,Escudo} from './uiTreinador.jsx';
 import {TacaCompeticao} from '../comum/trofeus.jsx';
-import {chancesCopa,chancePenaltis,decisaoCopa} from './copasEscolha.js';
+import {chancesDecisaoCopa,chancePenaltis,decisaoCopa} from './copasEscolha.js';
 import {temaCopa} from '../competicoes/temasCopas.js';
 import './CopaEscolha.css';
 import './Paulista.css';
@@ -30,7 +30,7 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
  const disputaNova=r?.disputaPenaltis?.status==='concluida';
  const [sorteio,setSorteio]=useState(()=>sorteioPendente(c));
  useEffect(()=>{setSorteio(sorteioPendente(c));},[c]);
- const escolher=op=>{if(lock.current||ocupado)return;lock.current=true;C(!!penaltis);P(op);const plano=escolhasCopa(c,d).opcoes.find(x=>x.id===op);S({nome:plano.nome,probabilidades:penaltis?{classificacao:chancePenaltis(d.forcaUsuario,d.forcaAdv,op,final)}:chancesCopa(d.forcaUsuario,d.forcaAdv,op,final,d.perfilAdversario,d.mando)});const reduzir=window.matchMedia('(prefers-reduced-motion: reduce)').matches;MR(reduzir);R(!reduzir||!penaltis);onEscolher(chave,op);if(reduzir&&penaltis)lock.current=false;else timer.current=setTimeout(()=>{R(false);lock.current=false;},penaltis?1350:TEMPO_PRE_RESULTADO_COPA);};
+ const escolher=op=>{if(lock.current||ocupado)return;lock.current=true;C(!!penaltis);P(op);const plano=escolhasCopa(c,d).opcoes.find(x=>x.id===op);S({nome:plano.nome,probabilidades:penaltis?{classificacao:chancePenaltis(d.forcaUsuario,d.forcaAdv,op,final)}:chancesDecisaoCopa(d,op)});const reduzir=window.matchMedia('(prefers-reduced-motion: reduce)').matches;MR(reduzir);R(!reduzir||!penaltis);onEscolher(chave,op);if(reduzir&&penaltis)lock.current=false;else timer.current=setTimeout(()=>{R(false);lock.current=false;},penaltis?1350:TEMPO_PRE_RESULTADO_COPA);};
  return <JanelaTreinador titulo={`Copa em jogo · ${c.nome}`} onFechar={onMinimizar} classe={`cce-modal cce-${tema.id}`}>
   <div className="cce-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo}} data-penaltis={disputaPenaltis} data-tema={tema.id} data-motivo={tema.motivo} aria-busy={revelando}>
    <CenaFotografica className="cce-foto" cena={cenaCopa(c,d)}/><div className="cce-ambiente" aria-hidden="true"><i/><i/><i/><i/><i/></div>

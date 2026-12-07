@@ -10,6 +10,7 @@ export const renovarVerbaPretemporada=t=>{const saldo=verbaPretemporada(t);retur
 const rivalDe=t=>{const clubes=[...new Set(CLASSICOS.filter(par=>Array.isArray(par)&&par.includes(t.clube)).flat().filter(n=>n!==t.clube))];return clubes[hash(`${t.clube}|${t.ano}|rival`)%clubes.length];};
 const ids=['filosofia','sucessor','pressao-jovem','transicao-projeto','posse-base','identidade-local','craque-jovem','esquema','venda-base','rival','veterano','preparacao','capitao','diretoria','emprestimo','renovacao','olheiro','bola-parada','recuperacao','calendario','dupla','estrela','torcida','analista'];
 export function planoPretemporadaRapida(t,quantidade=1){
+ if(t.motorTecnicoVersao===2){const plano=t.planoRapido;return plano?.ano===t.ano&&plano.clube===t.clube?plano:{ano:t.ano,clube:t.clube,cartas:['preparacao-v2'],respostas:[]};}
  if(t.planoRapido?.ano===t.ano&&t.planoRapido.clube===t.clube)return {...t.planoRapido,cartas:t.planoRapido.cartas.slice(0,1),respostas:t.planoRapido.respostas.slice(0,1)};
  const recentes=new Set((t.historicoRapido||[]).slice(-4));
  const disponiveis=t.tipoEquipe==='selecao'?['convocacao','entrosamento','observacao','lideranca-selecao','bola-parada','recuperacao']:ids;
@@ -49,6 +50,7 @@ function cartasDe(t){
  const destaque=personagemDestaqueTecnico(t);
  const op=(id,nome,descricao,efeitos={},custo=0,futuro={})=>({id,nome,descricao,efeitos,custo,futuro});
  const manter=op('manter','Manter o grupo','Sem gasto. Moral +2.',{moral:2});
+ if(t.motorTecnicoVersao===2)return {'preparacao-v2':{titulo:'Preparação do elenco',texto:'Defina a prioridade esportiva. Contratações e vendas são feitas no mercado real do elenco.',opcoes:[{...op('coletivo','Organização coletiva','Preparação tática temporária +1; moral +2.',{moral:2}),preparacao:1,estilo:'equilibrado'},{...op('ataque','Trabalhar as transições','Preparação tática temporária +1; moral −2. Estilo ofensivo.',{moral:-2}),preparacao:1,estilo:'ofensivo'},{...op('recuperacao','Recuperar e proteger','Moral +5. Estilo defensivo.',{moral:5}),preparacao:0,estilo:'defensivo'}]}};
  const cartas={
   filosofia:{titulo:'Uma filosofia para o próximo ciclo',texto:'Uma escolha muda a identidade do trabalho, sem administrar o elenco.',opcoes:[{...op('posse','Posse e construção','Time +2. Moral −1: o grupo precisa se adaptar.',{elenco:2,moral:-1}),filosofia:'posse',estilo:'equilibrado'},{...op('transicao','Transição rápida','Time +3 agora e −1 no próximo ano. Menos controle, mais ataques.',{elenco:3},0,{elenco:-1}),filosofia:'transicao',estilo:'ofensivo'},{...op('pressao','Pressão coordenada','Time +2 e moral −2 agora; +2 no próximo ano.',{elenco:2,moral:-2},200,{elenco:2}),filosofia:'pressao',estilo:'ofensivo'}]},
   sucessor:{titulo:'Preparar quem vem depois',texto:'O veterano ainda decide, mas o jovem precisa de espaço.',opcoes:[op('agora','Seguir com o veterano','Time +3 agora e −2 no próximo ano.',{elenco:3},150,{elenco:-2}),op('futuro','Formar o sucessor','Time −1 agora e +4 no próximo ano.',{elenco:-1},0,{elenco:4}),manter]},
@@ -88,10 +90,10 @@ export function aplicarPretemporadaRapida(c,chave,opcaoId,quantidade=1){
  const op=carta.opcoes.find(o=>o.id===opcaoId);if(!op)throw new Error('Escolha inválida.');
  if(op.custo>carta.verba)throw new Error('Verba insuficiente.');
  const plano=planoPretemporadaRapida(t,quantidade),resposta={carta:carta.id,opcao:op.id,nome:op.nome,resultado:op.descricao,impacto:{...op.efeitos},custo:op.custo};
- const novo={...t,modoTreinadorRapido:true,acompanharJogo:false,verbaRapida:carta.verba-op.custo,planoRapido:{...plano,respostas:[...plano.respostas,resposta]},historicoRapido:[...(t.historicoRapido||[]),carta.id].slice(-12),decisoes:[...(t.decisoes||[]),resposta]};
+ const novo={...t,modoTreinadorRapido:t.motorTecnicoVersao===2?!!t.modoTreinadorRapido:true,...(t.motorTecnicoVersao===2?{preparacaoTemporada:op.preparacao||0}:{}),acompanharJogo:false,verbaRapida:carta.verba-op.custo,planoRapido:{...plano,respostas:[...plano.respostas,resposta]},historicoRapido:[...(t.historicoRapido||[]),carta.id].slice(-12),decisoes:[...(t.decisoes||[]),resposta]};
  for(const [atributo,valor] of Object.entries(op.efeitos))novo[atributo]=limitar((t[atributo]??50)+valor,atributo==='elenco'?10:0,atributo==='elenco'?99:100);
  if(op.filosofia)novo.filosofia=op.filosofia;if(op.estilo)novo.estilo=op.estilo;if(op.formacao)novo.formacao=op.formacao;
- novo.personagens=registrarPersonagemTecnico(t,carta.id,op);
+ if(t.motorTecnicoVersao!==2)novo.personagens=registrarPersonagemTecnico(t,carta.id,op);
  if(Object.keys(op.futuro).length)novo.efeitosPendentes=[...(t.efeitosPendentes||[]),{carta:carta.id,opcao:op.id,heranca:op.futuro,clube:t.clube,aplicarEm:t.ano+1}];
  return {...c,tecnico:novo};
 }

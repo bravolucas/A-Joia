@@ -19,4 +19,4 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - run: node --test tests/mercado-merito-treinador.test.mjs tests/tecnico.test.mjs tests/idolatria-tecnico.test.mjs tests/contrato-tecnico.test.mjs tests/treinador-convites-serie-d-2026.test.mjs tests/pedido-demissao-tecnico.test.mjs tests/selecoes-tecnico.test.mjs tests/treinador-anual-v6.test.mjs
+      - run: node --test tests/mercado-merito-treinador.test.mjs tests/tecnico.test.mjs tests/idolatria-tecnico.test.mjs tests/contrato-tecnico.test.mjs tests/treinador-convites-serie-d-2026.test.mjs tests/pedido-demissao-tecnico.test.mjs tests/selecoes-tecnico.test.mjs tests/treinador-anual-v6.test.mjs tests/loja-tecnico.test.mjs tests/pretemporada-rapida.test.mjs

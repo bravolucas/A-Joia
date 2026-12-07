@@ -10,7 +10,7 @@ const base=()=>{
 test('salário anual entra uma vez, não consome verba e desemprego não paga',()=>{
   const c=base(),carta=cartaPretemporadaRapida(c.tecnico),op=carta.opcoes.find(o=>o.custo<=carta.verba);
   const fim=escolherPretemporadaRapidaTecnico(c,carta.chave,op.id,()=>.4);
-  assert.equal(fim.tecnico.propostasCoerentesVersao,3);
+  assert.equal(fim.tecnico.propostasCoerentesVersao,4);
   // Salário de 12 meses uma única vez, mais o bônus de desempenho da temporada (se houver).
   const pagamentos=carteiraTecnico(fim.tecnico).pagamentos,bonus=pagamentos.filter(p=>p.bonus).reduce((n,p)=>n+p.valor,0);
   assert.equal(pagamentos[0].valor,1200);assert.equal(pagamentos.filter(p=>!p.bonus).length,1);

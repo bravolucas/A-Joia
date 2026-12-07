@@ -72,7 +72,7 @@ for (const width of [390, 1366]) {
     const ficha = await page.locator('.ct-identity').boundingBox();
     const linha = await page.locator('.ct-timeline').boundingBox();
     expect(linha.y).toBeGreaterThan(ficha.y);
-    if(width>900){const menu=await page.getByRole('navigation',{name:'Áreas do treinador'}).boundingBox();expect(menu.x+menu.width).toBeLessThan(ficha.x);}
+    if(width>900){const menu=await page.getByRole('navigation',{name:'Áreas do treinador'}).boundingBox();expect(menu.y+menu.height).toBeLessThan(ficha.y);}
     await page.getByRole('button', { name: /Começar no Confiança/ }).click();
     await page.locator('.ct-annual-advanced summary').click();
     await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();
@@ -343,4 +343,19 @@ test('Copero treinador: resumo único e detalhes opcionais',async({page})=>{
  await expect(resumo.locator('.mt-summary')).toBeVisible();
  await resumo.getByRole('button',{name:'Copa do Brasil',exact:true}).click();
  await expect(page.getByRole('dialog',{name:'Conquistas como treinador'})).toBeVisible();
+});
+
+for(const width of [390,1366])test('Copero treinador: fluxo compacto sem painel de gestão em '+width+'px',async({page})=>{
+ await page.setViewportSize({width,height:900});await abrir(page,carreira());
+ await expect(page.locator('.ct-annual-flow')).toBeVisible();
+ await expect(page.locator('.ctm-hero')).toHaveCount(0);
+ await expect(page.locator('.ctm-shortcuts')).toHaveCount(0);
+ await expect(page.locator('.ct-actions')).toBeVisible();
+ await expect(page.getByRole('region',{name:'Trajetória como treinador'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Carreira',exact:true}).click();
+ await expect(page.locator('.ctm-view-carreira')).toBeVisible();
+ await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Visão geral',exact:true}).click();
+ await expect(page.locator('.ct-annual-flow')).toBeVisible();
+ await page.screenshot({path:'test-results/copero-treinador-'+width+'.png',fullPage:true});
 });

@@ -458,23 +458,37 @@ export function gerarPropostasTecnico(t, rng = sorteio) {
     ...x,
     liga: x.nome === t.clube ? (t.liga || t.ligasMundo?.[x.nome] || x.liga) : (t.ligasMundo?.[x.nome] || x.liga),
   })).filter(x => !['serieD', 'fora-piramide'].includes(x.liga));
-  const clubeAtual = clubesMundo.find(x => x.nome === t.clube);
   const referencia=clubesMundo.find(c=>c.nome===(t.clube||t.clubeReferencia))||clubesMundo.find(c=>c.nome===t.temporadas?.at(-1)?.clube);
-  const anterior=t.temporadas?.at(-1),boa=!!(anterior?.cumpriuObjetivo||anterior?.campeao||(Number.isFinite(anterior?.posicao)&&anterior.posicao<=4));
-  // Quem acabou de ser campeão é visto acima da reputação acumulada e não recebe convites muito abaixo do seu nível.
-  const campeaoAnt=!!(anterior?.campeao||(anterior?.titulosConquistados||[]).length);
-  const repEfetiva=reputacao+(campeaoAnt?15:boa?6:0);
-  const pisoNivel=t.clube&&!t.desempregado?(campeaoAnt?8:boa?14:99):99;
-  const nivel=referencia?.elenco??t.elenco??50,pais=referencia?.pais||t.pais;
-  const tetoNivel=nivel+(anterior?.campeao?14:boa?10:anterior?.posicao>=15?0:6)+(reputacao>=85&&(t.temporadas?.length||0)>=4?Math.min(20,5+(t.titulos||0)*2):0);
+  const anterior=t.temporadas?.at(-1),nTemp=(t.temporadas||[]).length;
+  const acesso=!!anterior?.acesso,campeaoLiga=!!anterior?.campeao;
+  const titulos=anterior?.titulosConquistados||[];
+  const campeaoAnt=campeaoLiga||titulos.some(n=>competicaoDoTitulo(n.nome||n).tipo!=='estadual');
+  const boa=!!(anterior?.cumpriuObjetivo||campeaoAnt||acesso||(Number.isFinite(anterior?.posicao)&&anterior.posicao<=4));
   const ovr=calcularOvrTecnico(t);
-  const internacional=((t.temporadas?.length||0)>=2&&ovr>=55&&reputacao>=55&&boa)||((t.temporadas?.length||0)>=3&&ovr>=60&&reputacao>=65)||!!t.estagioExterior;
-  const tetoOvr=ovr+18+(boa?6:0);
+  const ligaRef=referencia?.nome===t.clube?(t.liga||referencia.liga):(t.ligasMundo?.[referencia?.nome]||anterior?.acesso?.para||referencia?.liga);
+  const nivel=referencia?.elenco??t.elenco??50,pais=referencia?.pais||t.pais;
+  const pesoLiga=liga=>['inglaterra','espanha','italia','alemanha','franca'].includes(liga)?18:['brasileirao','argentina','portugal','holanda','turquia','arabia','mls'].includes(liga)?10:liga==='serieC'?0:4;
+  const segundaOuInferior=liga=>['serieB','serieC','serieD','fora-piramide'].includes(liga)||/2$/.test(liga||'');
+  const pesoProjeto=x=>x.elenco+pesoLiga(x.liga);
+  const patamar=nivel+pesoLiga(ligaRef);
+  const tituloGrande=(t.temporadas||[]).slice(-3).some(a=>(a.campeao&&pesoLiga(a.liga)===18)||(a.titulosConquistados||[]).some(n=>/^(Champions League|UEFA Champions League|Libertadores|Copa Libertadores|Copa do Mundo|Mundial de Clubes|Copa Intercontinental)$/i.test(n.nome||n)));
+  const elite=!!referencia&&(tituloGrande||ovr>=90||(reputacao>=90&&nTemp>=4));
+  const livre=!t.clube||t.desempregado||t.demitido;
+  const repEfetiva=reputacao+(tituloGrande?22:campeaoAnt?15:acesso?12:boa?6:0);
+  const pisoNivel=livre?(elite?Math.max(0,12+(t.anosDesempregado||0)*3):99):(campeaoAnt||acesso?3:boa?8:99);
+  const tetoNivel=elite?99:nivel+(campeaoLiga||acesso?20:boa?14:anterior?.posicao>=15?0:6)+(reputacao>=85&&nTemp>=4?Math.min(20,5+(t.titulos||0)*2):0);
+  const internacional=elite||(nTemp>=2&&ovr>=55&&reputacao>=55&&boa)||(nTemp>=3&&ovr>=60&&reputacao>=65)||!!t.estagioExterior;
+  const tetoOvr=ovr+18+(boa?6:0)+(tituloGrande?10:0);
+  const pisoElite=Math.max(74,Math.min(86,ovr-17),nivel-(livre?12:3));
+  const eliteAtiva=elite&&(t.anosDesempregado||0)<2;
+  const ascensao=!!referencia&&boa&&!livre&&!anterior?.rebaixado;
   const elegiveis = clubesMundo.filter(x => x.nome !== t.clube && (repEfetiva >= x.exigencia || (vinculosJogador.get(x.nome)?.idolatria && repEfetiva >= x.exigencia - 16)))
     .filter(x=>(x.elenco<=tetoOvr||vinculosJogador.get(x.nome)?.idolatria)&&(!referencia||x.elenco<=tetoNivel||vinculosJogador.get(x.nome)?.idolatria)&&(!pais||x.pais===pais||internacional||vinculosJogador.get(x.nome)?.idolatria))
-    .filter(x=>!referencia||x.elenco>=nivel-pisoNivel||vinculosJogador.get(x.nome)?.idolatria)
+    .filter(x=>!eliteAtiva||(!segundaOuInferior(x.liga)&&x.elenco>=pisoElite))
+    .filter(x=>!referencia||pesoProjeto(x)>=patamar-pisoNivel||(!eliteAtiva&&vinculosJogador.get(x.nome)?.idolatria))
+    .filter(x=>!ascensao||!acesso||segundaOuInferior(ligaRef)||!segundaOuInferior(x.liga))
     .map(x => {
-      const mesmoPais = !!clubeAtual && x.pais === clubeAtual.pais;
+      const mesmoPais = x.pais === pais;
       const retorno = clubesPassados.has(x.nome);
       const vinculo = vinculosJogador.get(x.nome);
       const rompido=(t.rupturasIdolo||[]).some(r=>r.clube===x.nome);
@@ -485,14 +499,22 @@ export function gerarPropostasTecnico(t, rng = sorteio) {
       });
       const chance = limitar(0.38 + (repEfetiva - x.exigencia) / 160 + (mesmoPais ? 0.15 : -0.06)
         + (retorno ? 0.12 : 0) + bonusIdolo - (rival ? 0.30 : 0) + ((t.temporadas || []).length >= 4 ? 0.08 : 0), 0.06, 0.90);
-      const motivo=vinculo?.idolatria?'Retorno de ídolo':retorno?'Clube que conhece seu trabalho':x.elenco>nivel+3&&boa?'Interesse pela boa campanha':x.pais===pais&&x.elenco<nivel-4?'Projeto de reconstrução no seu país':x.pais===pais?'Projeto compatível no seu país':`Projeto internacional compatível com OVR ${ovr}${boa?' e sua boa campanha':''}`;
-      const coerencia=(x.pais===pais?40:0)+(x.liga===(t.liga||referencia?.liga)?12:0)+Math.max(0,20-Math.abs(x.elenco-(nivel+(boa?4:0)))*1.2)+(vinculo?.idolatria?30:0)+(retorno?10:0)+(pais==='Brasil'&&x.pais==='Portugal'?10:0)-(rival?15:0);
-      return { ...x, chance, rival, retorno, motivo,coerencia, objetivo: objetivoTecnico({ ...t, clube: x.nome, liga: x.liga, elenco: x.elenco }).nome };
+      const progresso=pesoProjeto(x)>=patamar+3;
+      const motivo=progresso&&boa?(tituloGrande?'Interesse pelo título de alto nível':acesso?'Interesse pelo acesso conquistado':'Interesse pela boa campanha'):vinculo?.idolatria?'Retorno de ídolo':retorno?'Clube que conhece seu trabalho':x.elenco>nivel+3&&boa?'Interesse pela boa campanha':x.pais===pais&&x.elenco<nivel-4?'Projeto de reconstrução no seu país':x.pais===pais?'Projeto compatível no seu país':`Projeto internacional compatível com OVR ${ovr}${boa?' e sua boa campanha':''}`;
+      const alvo=elite?Math.max(patamar+5,pisoElite+14):patamar+(boa?8:0);
+      const coerencia=(x.pais===pais?(elite?20:30):0)+(x.liga===ligaRef?12:0)+Math.max(0,26-Math.abs(pesoProjeto(x)-alvo)*1.4)+(progresso&&boa?20:0)+(vinculo?.idolatria?30:0)+(retorno?10:0)+(pais==='Brasil'&&x.pais==='Portugal'?10:0)-(rival?15:0);
+      return { ...x, chance, rival, retorno, motivo,coerencia, progresso, objetivo: objetivoTecnico({ ...t, clube: x.nome, liga: x.liga, elenco: x.elenco }).nome };
     });
   const ligasRecentes=new Set((t.propostas||[]).map(p=>p.liga));
   const recentes = new Set([...(t.propostas||[]).map(p=>p.nome), ...(t.ofertasRecentes||[]).slice(-9)]);
   const selecionados=elegiveis.filter(x=>rng()<x.chance).map(x=>({...x,prioridade:Math.log(Math.max(1e-9,Math.min(.999999,rng())))/Math.max(.001,x.chance*(1+x.coerencia/80)*(recentes.has(x.nome)?.12:1)*(ligasRecentes.has(x.liga)?.75:1))})).sort((a,b)=>b.prioridade-a.prioridade||a.nome.localeCompare(b.nome,'pt-BR'));
   const ofertas=selecionados.slice(0,1);
+  // Bons resultados abrem ao menos uma oportunidade de progressão elegível, sem garantir um gigante específico.
+  if((ascensao||eliteAtiva)&&!ofertas.some(p=>p.progresso)){
+    const candidatos=elegiveis.filter(p=>p.progresso&&(!acesso||pesoLiga(p.liga)>=pesoLiga(ligaRef)));
+    const upgrade=selecionados.find(p=>candidatos.some(x=>x.nome===p.nome))||candidatos.map(p=>({...p,prioridade:Math.log(Math.max(1e-9,rng()))/Math.max(.001,p.chance*(1+p.coerencia/80)*(recentes.has(p.nome)?.15:1))})).sort((a,b)=>b.prioridade-a.prioridade)[0];
+    if(upgrade)ofertas.splice(0,ofertas.length,upgrade);
+  }
   if(internacional){
     const exterior=selecionados.filter(x=>x.pais!==pais&&x.elenco>=Math.max(35,nivel-20));
     for(const x of exterior){if(ofertas.length>=3)break;if(!ofertas.some(p=>p.liga===x.liga||p.pais===x.pais))ofertas.push(x);}
@@ -500,7 +522,6 @@ export function gerarPropostasTecnico(t, rng = sorteio) {
   for(const x of selecionados){if(ofertas.length>=3)break;if(!ofertas.some(p=>p.nome===x.nome)&&!ofertas.some(p=>p.liga===x.liga))ofertas.push(x);}
   for(const x of selecionados){if(ofertas.length>=3)break;if(!ofertas.some(p=>p.nome===x.nome))ofertas.push(x);}
   // O clube do coração lembra do ídolo: depois de um bom trabalho em outro lugar, o convite chega (no 2º ano e a cada três).
-  const nTemp=(t.temporadas||[]).length;
   const idolo=boa&&nTemp>=2&&nTemp%3===2?elegiveis.find(x=>vinculosJogador.get(x.nome)?.idolatria&&!clubesPassados.has(x.nome)&&!(t.rupturasIdolo||[]).some(r=>r.clube===x.nome)):null;
   if(idolo){const i=ofertas.findIndex(p=>p.nome===idolo.nome);if(i>=0)ofertas.splice(i,1);if(ofertas.length>=3)ofertas.pop();ofertas.unshift({...idolo,motivo:'Convite do clube onde você é ídolo',conviteIdolo:true});}
   return [...ofertas.map(p=>({...p,tipo:'clube'})), ...propostasSelecoesTecnico(t, ovr, rng)];

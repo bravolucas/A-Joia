@@ -44,3 +44,6 @@ Mantém uma escolha esportiva por temporada. Clubes têm qualidade persistente p
 
 ## Integração da main
 Preservado hotfix de mérito v4 da main para carreiras legadas, com seus testes e workflow. História v2 mantém mercado de vagas e não regenera propostas já registradas apenas pela migração do marcador v3→v4. Merge de duas origens, sem sobrescrever a main.
+
+## Rodada 14 — regressões de transição e integração
+A suíte geral do commit a1b0955 registrou 1389/1392 testes de lógica aprovados. Duas falhas de transição tinham causa comum: vaga inicial priorizava ordem alfabética em vez de projeto acessível. A terceira era divergência entre retorno do acervo e JSON devido a propriedades indefinidas. Corrigida ordem inicial por prestígio (sem abrir cargos retroativamente), normalizados campos opcionais do acervo e protegido histórico de desemprego. Workflow rápido de regressão v2 e build acrescentado, sem retirar a CI integral. Seleções Express continuam pendentes; prioridade é validar as correções.

@@ -1,0 +1,28 @@
+name: Validar núcleo Treinador 2.0
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/treinador/**'
+      - 'src/jogador/express/**'
+      - 'src/jogador/ModoExpressAnual.jsx'
+      - 'src/simulacao/**'
+      - 'tests/**'
+      - '.github/workflows/validar-treinador-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regressao-v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Regressão dos novos motores e transição Express
+        run: |
+          node --test tests/treinador-express-transicao.test.mjs tests/treinador-express-acervo.test.mjs tests/motor-partida-tecnico-v2.test.mjs tests/treinador-v2-copas-preparacao.test.mjs tests/mercado-profissional-v2.test.mjs tests/mercado-tecnicos-ia.test.mjs tests/central-tecnicos-v2.test.mjs tests/planejamento-elencos-treinador-v2.test.mjs tests/financas-clubes-v2.test.mjs tests/base-formacao-v2.test.mjs tests/selecoes-dinamicas-v2.test.mjs tests/arquivo-mundial-v2.test.mjs tests/universo-tecnico-express.test.mjs tests/mercado-merito-treinador.test.mjs
+      - run: GITHUB_PAGES=true npm run build

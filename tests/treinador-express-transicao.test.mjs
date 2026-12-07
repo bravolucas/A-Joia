@@ -27,3 +27,10 @@ test('encerramento aos 85 preserva campanhas e bloqueia novas temporadas',()=>{
  const r=agir(c,{tipo:'simular-tecnico',plano:'equilibrio'});assert.equal(r.tecnicoExpress.idade,85);assert.equal(agir(r,{tipo:'clube-tecnico',clube:o.clube}),r);
  const fim=agir(r,{tipo:'aposentar-tecnico'});assert.equal(fim.tecnicoExpress.fase,'fim');assert.equal(fim.tecnicoExpress.temporadas.length,1);
 });
+
+test('janela inicial de iniciante não depende da ordem alfabética do catálogo',()=>{
+ const original=jogador(),a=agir(original,{tipo:'iniciar-tecnico'}),b=avancarCarreiraExpress(original,{tipo:'iniciar-tecnico'},{...cat,clubes:[...cat.clubes].reverse()});
+ assert.ok(a.tecnicoExpress.ofertas.length);assert.deepEqual(a.tecnicoExpress.ofertas,b.tecnicoExpress.ofertas);
+ const vagas=a.tecnicoExpress.mercadoTecnicosIA.postos;
+ assert.ok(a.tecnicoExpress.ofertas.every(o=>vagas[o.clube].tecnicoId===null));
+});

@@ -35,7 +35,10 @@ function finalizar(m){m.eventos=m.eventos.slice(-180);return m;}
 export function criarMercadoTecnicosIA({clubes,ano,seed='mercado',clubeUsuario=null,janelaInicial=false}){
  const m={versao:1,sequencia:1,ultimoAno:null,postos:{},tecnicos:{},eventos:[]};
  const cs=lista(clubes),ligas=new Set();
- for(const c of cs){
+ // A vaga mínima de cada liga nasce no projeto de menor prestígio disponível.
+ // A ordem alfabética não deve bloquear o primeiro emprego de um iniciante.
+ const ordem=janelaInicial?cs.slice().sort((a,b)=>prestigioClubeMercado(a)-prestigioClubeMercado(b)||a.nome.localeCompare(b.nome)):cs;
+ for(const c of ordem){
   if(c.nome===clubeUsuario){m.postos[c.nome]={tecnicoId:USUARIO,desde:ano};continue;}
   const t=novoTecnico(m,c,ano,seed);t.clube=c.nome;t.passagens.push({clube:c.nome,inicio:ano,fim:null,temporadas:0,titulos:0});
   m.postos[c.nome]={tecnicoId:t.id,desde:ano};

@@ -32,13 +32,19 @@ export function prepararFinancasClubesV2({mundo,clubes,ano,temporada,clubeContro
   const pos=r?clamp((r.total-r.posicao)/(r.total-1),0,1):.5;
   const receitaTV=money(referencia*.175),bilheteria=money(referencia*(.060+.028*pos)),patrocinio=money(referencia*(.045+.025*pos));
   const premiacoes=money(referencia*((r?.posicao===1?.023:r?pos*.009:0)+(premios.get(nome)||0))),receita=receitaTV+bilheteria+patrocinio+premiacoes;
-  const salarios=12*(elenco.reduce((s,p)=>s+money(p.salario??salarioMensalEuro(p)),0)+(g?.comissao||[]).reduce((s,p)=>s+money(p.salario),0)),operacao=money(referencia*.065);
+  // A abertura já é líquida do custo de comissão contratado na pré-temporada.
+  // Reconhece a despesa anual no demonstrativo, mas cobra só a parcela não paga.
+  const equipe=(g?.comissao||[]).filter(p=>p.ano===ano);
+  const salariosJogadores=12*elenco.reduce((s,p)=>s+money(p.salario??salarioMensalEuro(p)),0);
+  const salariosComissao=12*equipe.reduce((s,p)=>s+money(p.salario),0);
+  const comissaoPrePaga=equipe.reduce((s,p)=>s+Math.min(12*money(p.salario),money(p.custo)),0);
+  const salarios=salariosJogadores+salariosComissao-comissaoPrePaga,operacao=money(referencia*.065);
   const dividaInicial=money(ant?.divida),juros=money(dividaInicial*.04),resultado=receita-salarios-operacao-juros,disponivel=abertura+resultado;
   const novoCredito=money(-disponivel),amortizacao=money(Math.min(dividaInicial,Math.max(0,resultado)*.35,Math.max(0,disponivel)*.5));
   const divida=dividaInicial+novoCredito-amortizacao,saldoAntesMercado=money(disponivel+novoCredito-amortizacao);
   const tetoSalarial=money((receitaTV+bilheteria+patrocinio)*(['economico','vendedor'].includes(perfil.id)?.66:.76)/12);
   caixa[nome]=saldoAntesMercado;
-  balancos[nome]={ano,liga,forcaInstitucional,forcaComercial,referenciaComercial:Math.round(referencia),posicao:r?.posicao??null,abertura,receitaTV,bilheteria,patrocinio,premiacoes,receita,salarios,operacao,juros,resultado,dividaInicial,novoCredito,amortizacao,divida,saldoAntesMercado,tetoSalarial,compras:0,vendas:0};
+  balancos[nome]={ano,liga,forcaInstitucional,forcaComercial,referenciaComercial:Math.round(referencia),posicao:r?.posicao??null,abertura,receitaTV,bilheteria,patrocinio,premiacoes,receita,salarios,salariosJogadores,salariosComissao,comissaoPrePaga,operacao,juros,resultado,dividaInicial,novoCredito,amortizacao,divida,saldoAntesMercado,tetoSalarial,compras:0,vendas:0};
  }
  return {caixa,balancos};
 }

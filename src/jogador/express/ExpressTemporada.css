@@ -164,3 +164,6 @@
 .ex-v6-resumo-col>.ex-v6-pular-mercado{float:none;display:flex;justify-content:flex-end;margin:0 0 2px;min-height:24px}
 @media(min-width:1000px){.ex-v6-resumo-col>.ex-v6-pular-mercado{display:none}}
 @media(max-width:480px){.ex-v6-seletor-conquistas{grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}}
+
+/* O treinador usa a mesma grade anual e os mesmos componentes de celebração do Express. */
+#ex-propostas-tecnico{min-width:0}.ex-etapa-tecnico .ex-focos .ex-foco{width:100%}.ex-etapa-tecnico .ex-v6-mercado{min-width:0}

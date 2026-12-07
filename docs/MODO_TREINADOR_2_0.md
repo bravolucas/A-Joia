@@ -5,3 +5,6 @@
 - O motor Express anterior não mantém elencos completos persistentes. Não inventar histórico ausente nem migrar automaticamente o Express legado. Competições e estatísticas mantêm os limites anteriores do catálogo; resumo de V/E/D explicitamente referente à liga.
 - Próximas fases: paridade visual e celebrações, mercado de vagas reais, decisões contextuais e IA, motor de força e equilíbrio, elencos/newgens, seleções, acervo técnico e histórico mundial.
 - Não publicar em main sem regressão de História, Express, treinador independente, migração, salvamento e mobile.
+
+## Rodada 2 — continuidade visual e acervo
+O treinador reutiliza o palco de conquistas, troféus, propostas e resumo integrado do Express, com retrato de terno em vez de uniforme de atleta. Reputação antes/depois registrada por temporada. Histórico e títulos separados nas abas; carta Hall do jogador permanece disponível. Acervo arquiva a trajetória técnica sem misturar os totais de atleta. Ainda não inclui cartas próprias de treinador, mercado baseado em vagas nem simulação de seleções pelo técnico.

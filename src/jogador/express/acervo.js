@@ -22,6 +22,9 @@ export function registrarAcervoExpress(estado,storage=globalThis.localStorage){
   totais:Object.fromEntries(['jogos','gols','assist','defesas','cleanSheets'].map(k=>[k,anos.reduce((s,a)=>s+(a[k]||0),0)])),
   titulos:anos.reduce((s,a)=>s+(a.titulos?.length||0),0),premios:anos.reduce((s,a)=>s+(a.premios?.length||0),0),
   cartas};
+ const tecnico=estado.tecnicoExpress;
+ if(tecnico){const anosTec=tecnico.temporadas||[];registro.tecnico={temporadas:anosTec.length,encerrada:tecnico.fase==='fim',inicio:tecnico.anoInicio,fim:anosTec.at(-1)?.ano??null,titulos:anosTec.reduce((n,a)=>n+(a.titulos?.length||0),0),clubes:[...new Set(anosTec.map(a=>a.clube))],historico:anosTec.map(a=>({ano:a.ano,clube:a.clube,ligaNome:a.ligaNome,posLiga:a.posLiga,pontos:a.pontos,jogos:a.jogos,vitorias:a.vitorias,titulos:a.titulos}))};}
+ if(anterior?.tecnico&&(!registro.tecnico||anterior.tecnico.temporadas>registro.tecnico.temporadas||(anterior.tecnico.encerrada&&!registro.tecnico.encerrada&&anterior.tecnico.temporadas===registro.tecnico.temporadas)))registro.tecnico=anterior.tecnico;
  const novo={versao:1,carreiras:[...acervo.carreiras.filter(c=>c.id!==id),registro]};
  const json=JSON.stringify(novo);
  if(storage.getItem(CHAVE_ACERVO_EXPRESS)!==json)storage.setItem(CHAVE_ACERVO_EXPRESS,json);

@@ -19,6 +19,7 @@ for(const width of [320,390,1366])for(const posicao of ['ATA','GOL'])test('Expre
  await entrar();
  const regiao=page.getByRole('region',{name:'Situação da temporada'});
  await expect(regiao.getByRole('heading',{name:situacao.titulo})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Trajetória recente'})).toBeVisible();
  await expect(regiao.getByRole('button')).toHaveCount(2);
  await expect(page.getByRole('button',{name:/Temporada equilibrada/})).toBeHidden();
  await page.getByText('Outros focos de treinamento',{exact:true}).click();
@@ -38,7 +39,8 @@ for(const width of [320,390,1366])for(const posicao of ['ATA','GOL'])test('Expre
  await expect(page.getByRole('region',{name:'Campanhas da temporada'})).toBeVisible();
  await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
  await expect(page.getByRole('button',{name:/Próxima temporada/})).toHaveCount(0);
- await page.getByRole('button',{name:'Histórico',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Trajetória recente'})).toContainText(estado.clube);
+ await page.getByRole('button',{name:'Ver histórico completo',exact:true}).click();
  await expect(page.getByRole('region',{name:'Histórico da carreira'})).toBeVisible();
  await page.getByRole('button',{name:'Cartas',exact:true}).click();
  await expect(page.getByRole('region',{name:'Coleção de cartas'})).toBeVisible();

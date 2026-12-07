@@ -84,10 +84,15 @@ function PopUpDivisao({ temporada, movimento, tipo, onFechar }) {
 }
 
 function PlacarCompeticao({ jogo }) {
+  if (!jogo || typeof jogo !== 'object') return <p className="text-[9px] text-[#A1A1AA]">Placar indisponível</p>;
+  const extra = jogo.prorrogacao;
+  const placar90 = extra?.placar90;
+  const valido = p => Number.isInteger(p?.golsCasa) && p.golsCasa >= 0 && Number.isInteger(p?.golsFora) && p.golsFora >= 0;
+  const tempoNormal = valido(placar90) ? placar90 : !jogo.agregado && !jogo.partidas?.length && valido(extra) && valido(jogo) && extra.golsCasa <= jogo.golsCasa && extra.golsFora <= jogo.golsFora ? {golsCasa:jogo.golsCasa-extra.golsCasa,golsFora:jogo.golsFora-extra.golsFora} : null;
   if (jogo.bye) return <div className="flex items-center justify-between gap-2 border-t border-white/[.05] py-1 text-[9px] text-[#A1A1AA]"><span>{jogo.fase || 'Classificado direto'}</span><span>{jogo.bye} avança sem adversário</span></div>;
   if (jogo.agregado && jogo.partidas?.length) return <div className="border-t border-white/[.08] py-1">
     {jogo.partidas.map((partida, indice) => <div key={indice}>
-      <div className="text-[8px] uppercase text-[#71717A] mt-1">{partida.etapa || (indice === 0 ? 'Ida' : 'Volta')}</div>
+      <div className="text-[8px] uppercase text-[#71717A] mt-1">{partida?.etapa || (indice === 0 ? 'Ida' : 'Volta')}</div>
       <PlacarCompeticao jogo={partida} />
     </div>)}
     <div className="text-[9px] text-[#D4D4D8] py-1">
@@ -98,7 +103,7 @@ function PlacarCompeticao({ jogo }) {
   const placar = Number.isFinite(jogo.golsCasa) && Number.isFinite(jogo.golsFora) ? `${jogo.golsCasa}–${jogo.golsFora}` : '—';
   return <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 border-t border-white/[.05] py-1 text-[9px] text-[#A1A1AA]">
     <span className={jogo.vencedor === jogo.casa ? 'truncate text-right text-white font-semibold' : 'truncate text-right'}><LinkEntidade tipo="clube" nome={jogo.casa||""}>{jogo.casa||"—"}</LinkEntidade></span>
-    <strong className="text-white tabular-nums">{placar}{jogo.campoNeutro && <span className="block text-[8px] text-[#A1A1AA] font-normal">Campo neutro</span>}{jogo.prorrogacao && <span className="block text-[8px] text-[#A1A1AA] font-normal">Após prorrogação · 90 min: {jogo.prorrogacao.placar90.golsCasa}–{jogo.prorrogacao.placar90.golsFora}</span>}{jogo.penaltis ? <span className="block text-[8px] text-[#A1A1AA] font-normal">pênaltis</span> : null}</strong>
+    <strong className="text-white tabular-nums">{placar}{jogo.campoNeutro && <span className="block text-[8px] text-[#A1A1AA] font-normal">Campo neutro</span>}{jogo.prorrogacao && <span className="block text-[8px] text-[#A1A1AA] font-normal">Após prorrogação{tempoNormal ? ` · 90 min: ${tempoNormal.golsCasa}–${tempoNormal.golsFora}` : ''}</span>}{jogo.penaltis ? <span className="block text-[8px] text-[#A1A1AA] font-normal">pênaltis</span> : null}</strong>
     <span className={jogo.vencedor === jogo.fora ? 'truncate text-white font-semibold' : 'truncate'}><LinkEntidade tipo="clube" nome={jogo.fora||""}>{jogo.fora||"—"}</LinkEntidade></span>
   </div>;
 }
@@ -108,7 +113,7 @@ function CampanhasTemporada({ torneios = [], abertas = false }) {
   return <div className="mt-3">
     <h3 className="text-[10px] uppercase tracking-wider font-black text-[#A1A1AA] mb-1.5">Copas da temporada</h3>
     <div className="grid gap-1.5">{torneios.map((torneio, indice) => {
-      const clubeUsuario = (torneio.jogosUsuario || []).flatMap(jogo => [jogo.casa, jogo.fora]).find(Boolean);
+      const clubeUsuario = (torneio.jogosUsuario || []).flatMap(jogo => [jogo?.casa, jogo?.fora]).find(Boolean);
       return <details key={`${torneio.nome}-${indice}`} className="rounded-xl border border-white/[.07] bg-black/10" open={abertas||undefined}>
       <summary className="cursor-pointer list-none flex items-center gap-2 p-2">
         <TacaCompeticao tipo={torneio.tipo || competicaoDoTitulo(torneio.nome).tipo} nome={torneio.nome} size={28} />

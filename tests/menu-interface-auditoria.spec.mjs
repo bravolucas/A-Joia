@@ -76,19 +76,19 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await page.getByRole('button', {name: 'Ver propostas de clube'}).click();
   await expect(page.getByRole('heading', {name: 'Oferta inicial'})).toBeVisible({timeout: 30000});
   await page.getByRole('button', {name: /^Começar no /}).first().click();
-  await expect(page.getByRole('button', {name: 'Começar temporada'})).toBeVisible({timeout: 30000});
+  await expect(page.getByRole('button', {name: /Simular sem escolher|Simular temporada completa/})).toBeVisible({timeout: 30000});
   await page.reload();
   await page.getByRole('button', {name: /Modo Treinador.*Treinador Direto/}).click();
-  await expect(page.getByRole('button', {name: 'Começar temporada'})).toBeVisible({timeout: 30000});
+  await expect(page.getByRole('button', {name: /Simular sem escolher|Simular temporada completa/})).toBeVisible({timeout: 30000});
   const treinador = await lerSave(page, SAVE_TREINADOR);
   expect(treinador.c.tecnico).toMatchObject({idadeInicio: 32, estilo: 'ofensivo', clubeInicialEscolhido: true});
   expect(treinador.c.temporadas).toHaveLength(0);
   expect((await lerSave(page, SAVE_HISTORIA)).c.nome).toBe('Atleta da História');
   expect((await lerSave(page, SAVE_EXPRESS_ANUAL)).perfil.nome).toBe('Atleta Express');
-  await page.getByRole('button', {name: 'Começar temporada'}).click();
+  await page.getByRole('button', {name: /Simular sem escolher|Simular temporada completa/}).click();
   await expect.poll(async () => {
     const t = (await lerSave(page, SAVE_TREINADOR)).c.tecnico;
-    return Boolean(t.copasEmJogo || t.temporadaPausada);
+    return t.fase==='resultado' && t.temporadas?.length===1 && !t.copasEmJogo && !t.temporadaPausada && !t.finaisPendentes?.length;
   }, {timeout: 30000}).toBe(true);
   expect(erros).toEqual([]);
 });

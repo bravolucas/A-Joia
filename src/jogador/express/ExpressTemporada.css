@@ -164,3 +164,13 @@
 .ex-v6-resumo-col>.ex-v6-pular-mercado{float:none;display:flex;justify-content:flex-end;margin:0 0 2px;min-height:24px}
 @media(min-width:1000px){.ex-v6-resumo-col>.ex-v6-pular-mercado{display:none}}
 @media(max-width:480px){.ex-v6-seletor-conquistas{grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}}
+
+/* #220: trajetória e próxima ação no mesmo fluxo. */
+.ex-v7-clube{display:flex;align-items:center;gap:6px;font-size:12px;color:#e1efff;margin-top:6px}
+.ex-v7-trajetoria{min-width:0;border:1px solid #80b5ea40;border-radius:12px;background:#102238;padding:12px;align-self:start;color:#e3efff;scroll-margin-top:12px}
+.ex-v7-trajetoria>header{display:flex;justify-content:space-between;align-items:center;gap:8px}.ex-v7-trajetoria h2{font-size:17px;margin:0}.ex-v7-trajetoria header button{font-size:11px;color:#b5d9ff;text-decoration:underline;padding:8px 0;background:none;border:0;cursor:pointer}
+.ex-v7-totais>.expresso-numeros{margin:7px 0}.ex-v7-totais>span,.ex-v7-trajetoria>p{display:block;font-size:11px;color:#b4c9de;margin:7px 0}
+.ex-v7-linha{display:grid;grid-template-columns:38px minmax(0,1fr) repeat(4,25px);gap:4px;align-items:center;padding:6px 0;border-top:1px solid #a0c6f025;font-size:11px;font-variant-numeric:tabular-nums}.ex-v7-linha>b,.ex-v7-colunas>span:nth-child(n+3){text-align:center}.ex-v7-colunas{color:#9cbbd8;font-size:10px}.ex-v7-equipe{display:flex;align-items:center;gap:4px;min-width:0}.ex-v7-equipe>span:last-child{overflow-wrap:anywhere}.ex-v7-tacas{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:3px}
+.ex-v7-principal,.ex-v6-principal{scroll-margin-top:12px}.ex-v7-carreira .ex-v6-cabecalho{padding:10px 12px}.ex-v7-carreira .ex-v6-cabecalho h1{font-size:clamp(22px,3vw,28px)}
+@media(min-width:1000px){.ex-anual .ex-v7.ex-v7-carreira{max-width:1170px;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);align-items:start}.ex-v7-carreira>.ex-v6-cabecalho,.ex-v7-carreira>.ex-v6-nav{grid-column:1/-1}.ex-v7-carreira>.ex-v6-principal{grid-column:1}.ex-v7-carreira>.ex-v7-trajetoria{grid-column:2}.ex-v7-carreira .ex-v6-com-mercado{display:block}.ex-v7-carreira .ex-v6-com-mercado .ex-v6-mercado{position:static;margin-top:12px;padding:12px 0 0;border-left:0;border-top:1px solid #87b6e74a}.ex-v7-carreira .ex-v6-resumo-col>.ex-v6-pular-mercado{display:flex}}
+@media(max-width:380px){.ex-v7-trajetoria{padding:9px}.ex-v7-linha{grid-template-columns:33px minmax(0,1fr) repeat(4,22px);gap:3px;font-size:10px}}

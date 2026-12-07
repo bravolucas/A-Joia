@@ -27,7 +27,7 @@ test('navegar entre clube, competição e jogador sem perder o retorno à carrei
  await instalarSave(page,{v:1,etapa:'tecnico',c:carreiraFixture()});
  await page.reload();
  await page.getByRole('button',{name:/Continuar · Navegador FM/}).click();
- const linkClube=page.locator('.ctm-sidebar-club .ajoia-entity-link');
+ const linkClube=page.locator('.ct-annual-header-club .ajoia-entity-link');
  await expect(linkClube).toHaveText('Santos');
  await linkClube.click();
  const historia=page.getByRole('dialog',{name:'História do futebol'});
@@ -61,6 +61,6 @@ test('navegar entre clube, competição e jogador sem perder o retorno à carrei
  await expect(historia.locator('.fm27-player-body')).toContainText('Carreira por temporada');
  await historia.getByRole('button',{name:'Fechar história'}).click();
  await expect(historia).toHaveCount(0);
- await expect(page.locator('.ctm-sidebar-club')).toBeVisible();
+ await expect(page.locator('.ct-annual-header-club')).toBeVisible();
  expect(erros).toEqual([]);
 });

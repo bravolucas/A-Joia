@@ -72,9 +72,10 @@ for (const width of [390, 1366]) {
     const ficha = await page.locator('.ct-identity').boundingBox();
     const linha = await page.locator('.ct-timeline').boundingBox();
     expect(linha.y).toBeGreaterThan(ficha.y);
-    if(width>900){const menu=await page.getByRole('navigation',{name:'Áreas do treinador'}).boundingBox();expect(menu.x+menu.width).toBeLessThan(ficha.x);}
+    if(width>900){const menu=await page.getByRole('navigation',{name:'Áreas do treinador'}).boundingBox();expect(menu.y+menu.height).toBeLessThan(ficha.y);}
     await page.getByRole('button', { name: /Começar no Confiança/ }).click();
-    await page.getByRole('button', { name: 'Preparar equipe (opcional)', exact: true }).click();
+    await page.locator('.ct-annual-advanced summary').click();
+    await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();
     const decisao = page.getByRole('dialog', { name: 'Decisão de pré-temporada' });
     await expect(decisao).toBeVisible();
     await decisao.locator('.ct-decisions button:not(:disabled)').first().click();
@@ -102,8 +103,9 @@ test('treinador: começar temporada ignora a preparação opcional e não duplic
   const c = carreira();
   await abrir(page, c);
   await page.getByRole('button', { name: /Começar no Confiança/ }).click();
+  await page.locator('.ct-annual-advanced summary').click();
   await expect(page.getByRole('button', { name: 'Preparar equipe (opcional)', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Começar temporada', exact: true }).click();
+  await page.getByRole('button', { name: 'Acompanhar temporada partida a partida' }).click();
   await expect(page.getByRole('dialog', { name: 'Decisão de pré-temporada' })).toHaveCount(0);
   await concluirMomentos(page);
   await expect.poll(async () => (await salvo(page)).tecnico.temporadas.length).toBe(1);
@@ -116,12 +118,12 @@ test('treinador: começar temporada ignora a preparação opcional e não duplic
 test('trocar de clube simula a próxima temporada uma única vez', async ({ page }) => {
   await abrir(page, comResultado());
   await page.getByRole('button', { name: /Assinar com Flamengo/ }).click();
-  await page.getByRole('dialog', { name: 'Negociar contrato' }).getByRole('button', { name: 'Fechar contrato' }).click();
+  await expect(page.getByRole('dialog', { name: 'Negociar contrato' })).toHaveCount(0);
   await expect.poll(async () => (await salvo(page)).tecnico.clube).toBe('Flamengo');
 
-  await expect(page.getByRole('button', { name: 'Começar temporada', exact: true })).toBeVisible();
+  await expect(page.getByRole('region',{name:'Simulação anual do treinador'})).toBeVisible();
   expect((await salvo(page)).tecnico.temporadas.length).toBe(1);
-  await page.getByRole('button', { name: 'Começar temporada' }).click();
+  await page.getByRole('button',{name:/Simular sem escolher|Simular temporada completa/}).click();
   const decisao = page.getByRole('dialog', { name: 'Decisão de pré-temporada' });
   if (await decisao.count()) await decisao.locator('.ct-decisions button:not(:disabled)').first().click();
   await concluirMomentos(page);
@@ -133,9 +135,9 @@ test('ficar no clube mantém o contrato e avança uma temporada por vez', async 
   await abrir(page, comResultado());
   await page.getByRole('button', { name: /Ficar no Confiança/ }).click();
 
-  await expect(page.getByRole('button', { name: 'Começar temporada', exact: true })).toBeVisible();
+  await expect(page.getByRole('region',{name:'Simulação anual do treinador'})).toBeVisible();
   expect((await salvo(page)).tecnico.temporadas.length).toBe(1);
-  await page.getByRole('button', { name: 'Começar temporada' }).click();
+  await page.getByRole('button',{name:/Simular sem escolher|Simular temporada completa/}).click();
   const decisao = page.getByRole('dialog', { name: 'Decisão de pré-temporada' });
   if (await decisao.count()) await decisao.locator('.ct-decisions button:not(:disabled)').first().click();
   await concluirMomentos(page);
@@ -187,7 +189,7 @@ for(const width of [390,1366]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.screenshot({path:`/tmp/idolatria-${width}.png`,fullPage:true});
   await aviso.getByRole('button',{name:'Confirmar transferência'}).click();
-  await page.getByRole('dialog',{name:'Negociar contrato'}).getByRole('button',{name:'Fechar contrato'}).click();
+  await expect(page.getByRole('dialog',{name:'Negociar contrato'})).toHaveCount(0);
   await expect.poll(async()=>(await salvo(page)).tecnico.clube).toBe('Palmeiras');
   const novo=await salvo(page);expect(novo.tecnico.rupturasIdolo.map(r=>r.clube)).toEqual(['Santos']);
   expect(novo.temporadas).toEqual(antes.temporadas);
@@ -241,9 +243,11 @@ for(const width of [390,1366]){
   await expect(page.getByRole('button',{name:'Elenco e mercado',exact:true})).toHaveCount(0);
   await expect(page.getByRole('checkbox',{name:'Acompanhar jogo importante'})).toHaveCount(0);
   await expect(page.getByRole('combobox')).toHaveCount(0);
-  const inicio=page.getByRole('button',{name:'Começar temporada',exact:true});
-  if(width===390){const box=await inicio.boundingBox();expect(box.y+box.height).toBeLessThanOrEqual(900);const anual=await page.getByRole('button',{name:'Simular temporada completa'}).boundingBox();expect(anual.y+anual.height).toBeLessThanOrEqual(900);}
+  const inicio=page.getByRole('region',{name:'Simulação anual do treinador'});
+  await expect(inicio).toBeVisible();
+  await expect(inicio.locator('.ct-decisions button:enabled').first()).toBeVisible();
   await page.screenshot({path:`/tmp/treinador-rapido-painel-${width}.png`,fullPage:false});
+  await page.locator('.ct-annual-advanced summary').click();
   await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();
   const janela=page.getByRole('dialog',{name:'Decisão de pré-temporada'});
   await expect(janela).toContainText('ESCOLHA 1 DE 1');
@@ -264,7 +268,7 @@ for(const width of [390,1366]){
  test(`treinador rápido: opção gratuita quando não há verba em ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});const c=carreira();c.tecnico.clubeInicialEscolhido=true;c.tecnico.verbaRapida=0;
   c.tecnico.planoRapido={ano:c.tecnico.ano,clube:c.tecnico.clube,cartas:['craque-jovem'],respostas:[]};
-  await abrir(page,c);await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();
+  await abrir(page,c);await page.locator('.ct-annual-advanced summary').click();await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();
   const janela=page.getByRole('dialog',{name:'Decisão de pré-temporada'});
   await expect(janela.getByRole('button',{name:/Aposta jovem/})).toBeDisabled();
   await expect(janela).toContainText('Sem verba');await janela.getByRole('button',{name:/Manter o grupo/}).click();
@@ -289,9 +293,15 @@ for(const width of [390,1366])test('V6 treinador conclui uma temporada com uma d
  await page.getByRole('button',{name:/Começar no Confiança/}).click();
  const anual=page.getByRole('region',{name:'Simulação anual do treinador'});
  await expect(anual).toBeVisible();
- await expect(page.getByRole('button',{name:'Começar temporada',exact:true})).toBeVisible();
+ const avancadas=page.locator('.ct-annual-advanced');
+ await expect(avancadas).not.toHaveAttribute('open','');
+ const detalhada=avancadas.getByRole('button',{name:'Acompanhar temporada partida a partida',includeHidden:true});
+ await expect(detalhada).toBeHidden();
+ await avancadas.locator('summary').click();
+ await expect(detalhada).toBeVisible();
+ await avancadas.locator('summary').click();
  if(width===390)await anual.locator('.ct-decisions button:enabled').first().click();
- else await anual.getByRole('button',{name:'Simular temporada completa'}).click();
+ else await anual.getByRole('button',{name:/Simular sem escolher|Simular temporada completa/}).click();
  await expect.poll(async()=> (await salvo(page)).tecnico.temporadas.length,{timeout:90000}).toBe(1);
  const resultado=await salvo(page);
  expect(resultado.tecnico.fase).toBe('resultado');
@@ -303,6 +313,68 @@ for(const width of [390,1366])test('V6 treinador conclui uma temporada com uma d
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.reload();await page.getByRole('button',{name:/Continuar · Treinador de teste/}).click();
  expect((await salvo(page)).tecnico.temporadas).toEqual(resultado.tecnico.temporadas);
+});
+
+
+test('Copero treinador: negociação opcional permanece disponível',async({page})=>{
+ await abrir(page,comResultado());
+ const opcional=page.getByText('Negociar condições do contrato (opcional)',{exact:true});
+ const negociar=page.getByRole('button',{name:/Negociar com Flamengo/,includeHidden:true});
+ await expect(negociar).toBeHidden();
+ await opcional.click();await expect(negociar).toBeVisible();await negociar.click();
+ const dialog=page.getByRole('dialog',{name:'Negociar contrato'});await expect(dialog).toBeVisible();
+ await dialog.getByRole('button',{name:'Voltar às propostas'}).click();
+ expect((await salvo(page)).tecnico.clube).toBe('Confiança');
+ await page.getByRole('button',{name:/Assinar com Flamengo/}).click();
+ await expect.poll(async()=> (await salvo(page)).tecnico.clube).toBe('Flamengo');
+ expect((await salvo(page)).tecnico.temporadas.length).toBe(1);
+});
+
+
+test('Copero treinador: resumo único e detalhes opcionais',async({page})=>{
+ const c=comResultado();c.tecnico.temporadas[0].titulosConquistados=['Copa do Brasil'];
+ await abrir(page,c);await fecharEventos(page);
+ const resumo=page.getByRole('region',{name:'Resultados da última temporada'});
+ await expect(resumo).toBeVisible();await expect(resumo).toContainText('Confiança');
+ await expect(resumo.getByRole('button',{name:'Copa do Brasil',exact:true})).toBeVisible();
+ await expect(page.locator('.ct-last-result')).toHaveCount(0);
+ await expect(resumo.locator('details.ct-annual-advanced')).not.toHaveAttribute('open','');
+ await resumo.getByText('Ver detalhes da temporada',{exact:true}).click();
+ await expect(resumo.locator('.mt-summary')).toBeVisible();
+ await resumo.getByRole('button',{name:'Copa do Brasil',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Conquistas como treinador'})).toBeVisible();
+});
+
+for(const width of [390,1366])test('Copero treinador: fluxo compacto sem painel de gestão em '+width+'px',async({page})=>{
+ await page.setViewportSize({width,height:900});await abrir(page,carreira());
+ await expect(page.locator('.ct-annual-flow')).toBeVisible();
+ await expect(page.locator('.ctm-hero')).toHaveCount(0);
+ await expect(page.locator('.ctm-shortcuts')).toHaveCount(0);
+ await expect(page.locator('.ct-actions')).toBeVisible();
+ await expect(page.getByRole('region',{name:'Trajetória como treinador'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Carreira',exact:true}).click();
+ await expect(page.locator('.ctm-view-carreira')).toBeVisible();
+ await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Visão geral',exact:true}).click();
+ await expect(page.locator('.ct-annual-flow')).toBeVisible();
+ await page.screenshot({path:'test-results/copero-treinador-'+width+'.png',fullPage:true});
+});
+
+
+test('Copero treinador: celebrações em sequência não repetem após recarga da mesma aba',async({page})=>{
+ const c=comResultado();c.codigo='copero-celebracoes-220';c.tecnico.temporadas[0].titulosConquistados=['Copa do Brasil','Libertadores'];
+ await abrir(page,c);
+ const titulo=page.getByRole('dialog',{name:'Título conquistado'});
+ await expect(titulo).toBeVisible();await expect(titulo).toContainText('Conquista 1 de 2');
+ await titulo.getByRole('button',{name:/Próximo troféu/}).click();
+ await expect(titulo).toContainText('Conquista 2 de 2');
+ await titulo.getByRole('button',{name:/Continuar carreira/}).click();
+ await expect(titulo).toHaveCount(0);
+ const antes=(await salvo(page)).tecnico.temporadas;
+ await page.reload();await page.getByRole('button',{name:/Continuar · Treinador de teste/}).click();
+ await expect(page.getByRole('region',{name:'Resultados da última temporada'})).toBeVisible();
+ await expect(titulo).toHaveCount(0);
+ expect((await salvo(page)).tecnico.temporadas).toEqual(antes);
 });
 
 test('save v3 de campeão francês atualiza mercado uma vez e conserva histórico',async({page})=>{

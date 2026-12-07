@@ -1,0 +1,33 @@
+name: Carreiras longas Copero 220
+on:
+  push:
+    branches: [copero/fluxo-anual-220]
+    paths:
+      - scripts/auditar-treinador-*-220.mjs
+      - src/treinador/exigenciasTecnico.js
+      - tests/treinador-diretoria-v6.test.mjs
+      - .github/workflows/carreiras-longas-copero-220.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  carreira:
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [auditar-treinador-copero-220, auditar-treinador-grandes-220]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/${{ matrix.script }}.mjs 16
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.script }}
+          path: relatorio-treinador-*.json
+          if-no-files-found: error

@@ -1,4 +1,4 @@
-import {cartasDaCarreira} from './cartas.js';
+import {cartasDaCarreira,cartasTreinadorExpress} from './cartas.js';
 // Acervo independente do slot ativo: apenas metadados e resumos, sem imagens ou universo.
 export const CHAVE_ACERVO_EXPRESS='ajoia_express_acervo_v1';
 const vazio=()=>({versao:1,carreiras:[]});
@@ -23,7 +23,7 @@ export function registrarAcervoExpress(estado,storage=globalThis.localStorage){
   titulos:anos.reduce((s,a)=>s+(a.titulos?.length||0),0),premios:anos.reduce((s,a)=>s+(a.premios?.length||0),0),
   cartas};
  const tecnico=estado.tecnicoExpress;
- if(tecnico){const anosTec=tecnico.temporadas||[];registro.tecnico={temporadas:anosTec.length,encerrada:tecnico.fase==='fim',periodosSemClube:tecnico.periodosSemClube||[],inicio:tecnico.anoInicio,fim:anosTec.at(-1)?.ano??null,titulos:anosTec.reduce((n,a)=>n+(a.titulos?.length||0),0),clubes:[...new Set(anosTec.filter(a=>a.tipoEquipe!=='selecao').map(a=>a.clube))],selecoes:[...new Set(anosTec.filter(a=>a.tipoEquipe==='selecao').map(a=>a.clube))],historico:anosTec.map(a=>Object.fromEntries(Object.entries({ano:a.ano,clube:a.clube,tipoEquipe:a.tipoEquipe,resultado:a.resultado,ligaNome:a.ligaNome,posLiga:a.posLiga,pontos:a.pontos,jogos:a.jogos,vitorias:a.vitorias,titulos:a.titulos,...(a.demitido?{demitido:true}:{})}).filter(([,v])=>v!==undefined)))};}
+ if(tecnico){const anosTec=tecnico.temporadas||[];registro.tecnico={cartas:JSON.parse(JSON.stringify(cartasTreinadorExpress(estado))),picoReputacao:Math.max(0,...anosTec.map(a=>a.reputacaoDepois||a.reputacaoAntes||0)),temporadas:anosTec.length,encerrada:tecnico.fase==='fim',periodosSemClube:tecnico.periodosSemClube||[],inicio:tecnico.anoInicio,fim:anosTec.at(-1)?.ano??null,titulos:anosTec.reduce((n,a)=>n+(a.titulos?.length||0),0),clubes:[...new Set(anosTec.filter(a=>a.tipoEquipe!=='selecao').map(a=>a.clube))],selecoes:[...new Set(anosTec.filter(a=>a.tipoEquipe==='selecao').map(a=>a.clube))],historico:anosTec.map(a=>Object.fromEntries(Object.entries({ano:a.ano,clube:a.clube,tipoEquipe:a.tipoEquipe,resultado:a.resultado,ligaNome:a.ligaNome,posLiga:a.posLiga,pontos:a.pontos,jogos:a.jogos,vitorias:a.vitorias,titulos:a.titulos,...(a.demitido?{demitido:true}:{})}).filter(([,v])=>v!==undefined)))};}
  if(anterior?.tecnico&&(!registro.tecnico||anterior.tecnico.temporadas>registro.tecnico.temporadas||((anterior.tecnico.periodosSemClube?.length||0)>(registro.tecnico.periodosSemClube?.length||0)&&anterior.tecnico.temporadas===registro.tecnico.temporadas)||(anterior.tecnico.encerrada&&!registro.tecnico.encerrada&&anterior.tecnico.temporadas===registro.tecnico.temporadas)))registro.tecnico=anterior.tecnico;
  const novo={versao:1,carreiras:[...acervo.carreiras.filter(c=>c.id!==id),registro]};
  const json=JSON.stringify(novo);

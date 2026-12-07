@@ -25,6 +25,15 @@ export const EDICOES_CARTA = {
  lealdade:{nome:'Lealdade',pose:'capitania',base:'#0e2945',claro:'#3b6997',borda:'#bbd8fc',tinta:'#fff'},
  goleador:{nome:'Máquina de gols',pose:'gol',base:'#361b21',claro:'#a24851',borda:'#e9b093',tinta:'#fff'},
  muralha:{nome:'Muralha',pose:'determinacao',base:'#152d44',claro:'#547b9e',borda:'#c8e1f0',tinta:'#fff'},
+ tecnicoInicio:{nome:'À beira do campo',pose:'gala',base:'#0b2847',claro:'#356e9e',borda:'#8fbad7',tinta:'#e9f5ff'},
+ tecnicoPrestigio:{nome:'Prestígio técnico',pose:'gala',base:'#182949',claro:'#416fbb',borda:'#a3c7ff',tinta:'#fff'},
+ tecnicoAcesso:{nome:'Ascensão',pose:'gala',base:'#112c40',claro:'#308eac',borda:'#a6e4eb',tinta:'#fff'},
+ tecnicoCampeao:{nome:'Mestre campeão',pose:'gala',base:'#10253d',claro:'#496996',borda:'#e0c27c',tinta:'#fff3d6'},
+ tecnicoContinental:{nome:'Glória continental',pose:'gala',base:'#17243e',claro:'#435d9d',borda:'#d2defb',tinta:'#fff'},
+ tecnicoMundial:{nome:'Mestre do mundo',pose:'gala',base:'#11333e',claro:'#538c94',borda:'#ead08e',tinta:'#fff4d5'},
+ tecnicoHistorico:{nome:'Temporada histórica',pose:'gala',base:'#211e41',claro:'#7060a5',borda:'#c8b0ef',tinta:'#fff'},
+ tecnicoMarco:{nome:'Marco no banco',pose:'gala',base:'#182e48',claro:'#497399',borda:'#b3d4eb',tinta:'#fff'},
+ tecnicoHall:{nome:'Hall dos treinadores',pose:'gala',base:'#0b1b31',claro:'#2d4a70',borda:'#e8c885',tinta:'#fff1c8'},
  hall:{nome:'Hall da Fama',pose:'gala',base:'#15273a',claro:'#34597b',borda:'#dec280',tinta:'#fff1c8'}
 };
 export const rangoCarta=ovr=>RANGS_CARTA.find(r=>ovr<=r.max)||RANGS_CARTA.at(-1);
@@ -35,13 +44,14 @@ export const POSES_CARTA=[['','Automático por nível','Automático'],['neutro',
 // Famílias de acabamento: apenas apresentação, sem alterar raridade ou saves.
 export function familiaCarta(carta){
  const e=carta?.edicao;
- if(e==='hall')return 'acervo';
+ if(e==='hall'||e==='tecnicoHall')return 'acervo';
+ if(['tecnicoCampeao','tecnicoContinental','tecnicoMundial','tecnicoHistorico','tecnicoAcesso'].includes(e))return 'conquista';
  if(e==='bola')return 'premiacao';
  if(['libertadores','champions','copaMundo','liga','copa','europa','conference','triplice'].includes(e))return 'conquista';
  if(e&&Object.hasOwn(EDICOES_CARTA,e))return 'marco';
  return carta?.ovr>=81?'prestigio':'classica';
 }
-export const cartaFormal=edicao=>edicao==='bola'||edicao==='hall';
+export const cartaFormal=edicao=>edicao==='bola'||edicao==='hall'||String(edicao||'').startsWith('tecnico');
 export const posePermitidaCarta=(edicao,pose)=>POSES_CARTA.some(([id,,grupo])=>id===pose&&(!cartaFormal(edicao)||!id||id==='gala'||grupo==='Cerimônia'));
 export function resolverPoseCarta(carta,pose){
  const escolha=pose||carta.visual?.pose||'';
@@ -52,10 +62,10 @@ export function visualCarta(estado,id){
  return {fundo:FUNDOS_CARTA.some(([k])=>k===v.fundo)?v.fundo:'',pose:POSES_CARTA.some(([k])=>k===v.pose)?v.pose:''};
 }
 export function personalizarCarta(estado,id,alteracao){
- if(!estado?.perfil||!(id==='atual'||cartasDaCarreira(estado).some(c=>c.id===id)))return estado;
+ if(!estado?.perfil||!(id==='atual'||cartasDaCarreira(estado).some(c=>c.id===id)||cartasTreinadorExpress(estado).some(c=>c.id===id)))return estado;
  const atual=visualCarta(estado,id),proximo={...atual};
  if(FUNDOS_CARTA.some(([k])=>k===alteracao?.fundo))proximo.fundo=alteracao.fundo;
- const edicao=id==='atual'?null:cartasDaCarreira(estado).find(c=>c.id===id)?.edicao;
+ const edicao=id==='atual'?null:[...cartasDaCarreira(estado),...cartasTreinadorExpress(estado)].find(c=>c.id===id)?.edicao;
  if(posePermitidaCarta(edicao,alteracao?.pose))proximo.pose=alteracao.pose;
  if(proximo.fundo===atual.fundo&&proximo.pose===atual.pose)return estado;
  return {...estado,visuaisCartas:{...estado.visuaisCartas,[id]:proximo}};
@@ -97,5 +107,36 @@ export function cartasDaCarreira(estado){
  const pico=Math.max(melhor.ovrAntes,melhor.ovrDepois);
  criar('hall',melhor.ano,pico,melhor.clube,melhor.idade+(melhor.ovrDepois>=melhor.ovrAntes?1:0),'hall','Pico da carreira');
  }
+ return cartas;
+}
+
+// Coleção técnica independente, com chaves próprias e reputação em vez de overall.
+export function cartasTreinadorExpress(estado){
+ const p=estado?.perfil,t=estado?.tecnicoExpress;if(!p||!t)return [];
+ const anos=[...(t.temporadas||[])].sort((a,b)=>a.ano-b.ano),cartas=[],ids=new Set(),primeira=anos[0];
+ const rep=a=>Number.isFinite(a?.reputacaoDepois)?a.reputacaoDepois:Number.isFinite(a?.reputacaoAntes)?a.reputacaoAntes:0;
+ const criar=(chave,a,edicao,detalhe,extras={})=>{
+  const id='tec:'+chave;if(ids.has(id))return;ids.add(id);
+  cartas.push({id,ano:a.ano,ovr:rep(a),clube:a.clube||null,idade:a.idade,edicao,detalhe,nome:p.nome,nac:p.nac,posicao:'TEC',profissao:'treinador',codigo:p.codigo,aparencia:p.aparencia,...(a.tipoEquipe==='selecao'?{nacEquipe:a.nac}:{}),...extras,visual:visualCarta(estado,id)});
+ };
+ if(primeira)criar('inicio',{...primeira,reputacaoDepois:primeira.reputacaoAntes??rep(primeira)},'tecnicoInicio','Primeira temporada');
+ let jogos=0,vitorias=0,titulos=0;const passagens=new Map(),faixas=new Set();
+ for(const a of anos){
+  const r=rep(a),faixa=r>=95?95:r>=90?90:r>=80?80:r>=70?70:r>=60?60:null;
+  if(faixa&&!faixas.has(faixa)){faixas.add(faixa);criar('rep:'+faixa,a,'tecnicoPrestigio','Reputação '+r);}
+  if(a.acesso==='Acesso'||(a.acesso?.para&&!a.rebaixado))criar('acesso:'+a.ano,a,'tecnicoAcesso','Acesso conquistado');
+  const ganhos=a.titulos||[];
+  for(const x of ganhos){if(!x?.nome)continue;const n=norm(x.nome),e=x.tipo==='selecao'&&n==='copa do mundo'?'tecnicoMundial':x.tipo==='continental'||x.tipo==='selecao'?'tecnicoContinental':'tecnicoCampeao';criar('titulo:'+a.ano+':'+n,a,e,x.nome,{trofeu:x.nome,tipoTrofeu:x.tipo});}
+  if(new Set(ganhos.filter(x=>['liga','copa','continental'].includes(x.tipo)).map(x=>x.tipo)).size===3)criar('triplice:'+a.ano,a,'tecnicoHistorico','Tríplice coroa');
+  if(a.tipoEquipe!=='selecao'&&a.posLiga===1&&Number.isFinite(a.posicaoEsperada)&&a.posicaoEsperada>=8)criar('surpresa:'+a.ano,a,'tecnicoHistorico','Campeão contra as expectativas');
+  if(a.tipoEquipe!=='selecao'&&a.jogos>=20&&a.derrotas===0)criar('invicto:'+a.ano,a,'tecnicoHistorico','Liga invicta');
+  const cont=(passagens.get(a.clube)||0)+1;passagens.set(a.clube,cont);
+  if(a.clube&&[5,10,15].includes(cont))criar('casa:'+a.clube+':'+cont,a,'tecnicoMarco',cont+' temporadas · '+a.clube);
+  for(const [k,antes,agora,alvos] of [['jogos',jogos,jogos+(a.jogos||0),[100,500,1000]],['vitórias',vitorias,vitorias+(a.vitorias||0),[100,250,500]],['títulos',titulos,titulos+ganhos.length,[5,10,20,30]]]){
+   for(const alvo of alvos)if(antes<alvo&&agora>=alvo)criar('marco:'+k+':'+alvo,a,'tecnicoMarco',alvo+' '+k);
+  }
+  jogos+=a.jogos||0;vitorias+=a.vitorias||0;titulos+=ganhos.length;
+ }
+ if(t.fase==='fim'&&anos.length){const melhor=anos.reduce((a,b)=>rep(b)>rep(a)?b:a);criar('hall',melhor,'tecnicoHall','Pico da carreira técnica');}
  return cartas;
 }

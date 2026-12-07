@@ -24,6 +24,15 @@ export const MOLDURAS_CARTA={
  lealdade:{motivo:'estandarte',cores:['#07192e','#2b5689','#8eabc9','#e6f0ff']},
  goleador:{motivo:'chama',cores:['#280d1c','#8b354a','#e09a77','#ffdfc1']},
  muralha:{motivo:'fortaleza',cores:['#102338','#3c6480','#aac7df','#edf7ff']},
+ tecnicoInicio:{shape:'M18 34 73 17 167 17 222 34 237 56 230 223 208 254 120 290 32 254 10 223 3 56Z',motivo:'estandarte',cores:['#091a30','#245786','#78a6ce','#e2f2ff']},
+ tecnicoPrestigio:{motivo:'safira',cores:['#0c1938','#2c4f8a','#86b6f8','#edf7ff']},
+ tecnicoAcesso:{motivo:'recorde',cores:['#071f30','#24637c','#7ad1df','#dffcff']},
+ tecnicoCampeao:{motivo:'estadio',cores:['#0a172a','#354c70','#c5a05b','#fff0bd']},
+ tecnicoContinental:{motivo:'arcos',cores:['#11182d','#3f5187','#a2b9e2','#edf4ff']},
+ tecnicoMundial:{motivo:'orbita',cores:['#0b2831','#3b6575','#d6b96f','#fff2bf']},
+ tecnicoHistorico:{motivo:'triade',cores:['#18132d','#57478a','#c4a6eb','#f4e9ff']},
+ tecnicoMarco:{motivo:'recorde',cores:['#0e2338','#3d628b','#9dc9e8','#e7f7ff']},
+ tecnicoHall:{shape:'M24 30 72 30 91 12 149 12 168 30 216 30 237 56 237 214 211 248 120 292 29 248 3 214 3 56Z',motivo:'acervo',cores:['#071629','#304d75','#c9a361','#fff1c9']},
  hall:{motivo:'acervo',cores:['#0c1a30','#28456a','#c7a360','#fff0ba']}
 };
 const FORMA='M23 24 93 12 120 3 147 12 217 24 237 45 237 232 216 260 120 294 24 260 3 232 3 45Z';

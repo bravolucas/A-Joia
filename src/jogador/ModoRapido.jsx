@@ -2622,11 +2622,12 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const [estado, alterarEstado] = useState(() => {
     const salvo = comecarDoZero ? null : carregarRapido(chaveSave);
     if (!salvo) return {etapa: 'criacao'};
-    if (treinadorDireto) return salvo;
+    const classificado=salvo.c?.tecnico&&!salvo.c.tecnico.modalidade?{...salvo,c:{...salvo.c,tecnico:{...salvo.c.tecnico,modalidade:'historia',origem:treinadorDireto?'treinador-independente':'historia-jogador'}}}:salvo;
+    if (treinadorDireto) return classificado;
     const historia = limparClassicosAvulsos({
-      ...salvo,
-      ...(salvo.etapa === 'evento' && salvo.c.ritmo !== ritmoInicial ? {auto: false} : {}),
-      c: {...salvo.c, ritmo: ritmoInicial},
+      ...classificado,
+      ...(classificado.etapa === 'evento' && classificado.c.ritmo !== ritmoInicial ? {auto: false} : {}),
+      c: {...classificado.c, ritmo: ritmoInicial},
     });
     return historia.resultadoLiga && historia.card ? historia : atualizarFluxoCopasJogador(historia);
   });

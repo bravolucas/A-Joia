@@ -12,10 +12,10 @@ export function registrarAcervoExpress(estado,storage=globalThis.localStorage){
  if(!estado?.perfil?.codigo||!estado.temporadas?.length)return null;
  const acervo=lerAcervoExpress(storage),p=estado.perfil,anos=estado.temporadas;
  const cartas=cartasDaCarreira(estado),id=p.codigo;
- const anterior=acervo.carreiras.find(c=>c.id===id);
+ const anterior=acervo.carreiras.find(c=>c.id===id),encerrada=estado.etapa==='fim'||!!estado.tecnicoExpress;
  // Não substituir uma carreira mais completa por um snapshot antigo.
- if(anterior&&(anterior.temporadas>anos.length||(anterior.encerrada&&estado.etapa!=='fim'&&anterior.temporadas===anos.length)))return anterior;
- const registro={id,nome:p.nome,nac:p.nac,posicao:p.posicao,encerrada:estado.etapa==='fim',
+ if(anterior&&(anterior.temporadas>anos.length||(anterior.encerrada&&!encerrada&&anterior.temporadas===anos.length)))return anterior;
+ const registro={id,nome:p.nome,nac:p.nac,posicao:p.posicao,encerrada,
   inicio:anos[0].ano,fim:anos.at(-1).ano,temporadas:anos.length,
   pico:Math.max(p.ovr,p.pico||0,...anos.flatMap(a=>[a.ovrAntes,a.ovrDepois]).filter(Number.isFinite)),
   clubes:[...new Set(anos.map(a=>a.clube).filter(Boolean))],

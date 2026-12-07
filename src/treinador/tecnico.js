@@ -11,6 +11,7 @@ import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternaci
 import {IDADE_MAXIMA_TECNICO,idadeTecnico,carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
 export {IDADE_MAXIMA_TECNICO,idadeTecnico,carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
 import {avaliarForcaEquipe} from '../simulacao/forcaEquipe.js';
+import {selecionarProjetosTecnico,reputacaoAposTemporadaTecnico,perfilMercadoTecnico} from './mercadoProfissionalV2.js';
 import {placarMotorTecnico,probabilidadesMotorTecnico,atualizarFormaTecnico} from '../simulacao/motorPartidaTecnico.js';
 import {forcasDoMundo,clubesDoMundo,registrarMundoVivo,resumirTabelas} from '../simulacao/mundoVivo.js';
 import {registrarAnoHistoria} from '../historia/historiaFutebol.js';
@@ -456,6 +457,12 @@ export function salarioTecnico(t) {
   return Math.round(base * (0.65 + limitar(t.reputacao ?? 40, 10, 99) / 140));
 }
 export function gerarPropostasTecnico(t, rng = sorteio) {
+  if(t.motorTecnicoVersao===2){
+    const clubes=CLUBES_CONVITES_TECNICO.map(x=>({...x,liga:t.ligasMundo?.[x.nome]||x.liga,elenco:t.forcasMundo?.[x.nome]??x.elenco,idolo:!!vinculoAtivoTecnico(t,x.nome)?.idolatria&&!(t.rupturasIdolo||[]).some(r=>r.clube===x.nome)}));
+    const ref=clubes.find(x=>x.nome===(t.clube||t.clubeReferencia||t.temporadas?.at(-1)?.clube));
+    const ofertas=selecionarProjetosTecnico({tecnico:t,clubes,referencia:ref,antigos:(t.temporadas||[]).map(a=>a.clube),recentes:[...(t.ofertasRecentes||[]).slice(-9),...(t.propostas||[]).map(x=>x.nome)],rng});
+    return [...ofertas.map(x=>({...x,tipo:'clube',retorno:(t.temporadas||[]).some(a=>a.clube===x.nome),rival:CLASSICOS.some(derby=>Array.isArray(derby)&&derby.includes(t.clube)&&derby.includes(x.nome)),objetivo:objetivoTecnico({...t,clube:x.nome,liga:x.liga,elenco:x.elenco}).nome})),...propostasSelecoesTecnico(t,calcularOvrTecnico(t),rng)];
+  }
   const reputacao = limitar(t.reputacao ?? 40, 10, 99);
   const clubesPassados = new Set((t.temporadas || []).map(x => x.clube));
   const vinculosJogador = new Map((t.vinculosJogador || []).map(x => [x.clube, vinculoAtivoTecnico(t,x.clube)]));
@@ -541,7 +548,7 @@ export const ENTREVISTAS_TECNICO = [
 export function riscoNegociacaoTecnico(t, proposta, estrategia = 'prudente') {
   const opcao = ENTREVISTAS_TECNICO.find(x => x.id === estrategia);
   if (!proposta || !opcao) return 0;
-  const reputacao = limitar(t?.reputacao ?? 40, 10, 99);
+  const reputacao = t?.motorTecnicoVersao===2?Math.max(t.reputacao??40,perfilMercadoTecnico(t).prestigio):limitar(t?.reputacao ?? 40, 10, 99);
   return limitar(opcao.risco + Math.max(0, proposta.exigencia + opcao.exigenciaExtra - reputacao) / 100, 0, 0.9);
 }
 /** Salário mensal resultante da estratégia escolhida e da cláusula de rebaixamento. */
@@ -1238,7 +1245,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     : null;
   const temporada = {
     ano: t.ano, clube: t.clube, liga: ligaAtual, idoloEmCasa,
-    objetivo: objetivo.nome, cumpriuObjetivo, promessaDescumprida, estilo: t.estilo, formacao: perfilTaticoTecnico(t).formacao,
+    objetivo: objetivo.nome, objetivoPosicao:objetivo.posicao, cumpriuObjetivo, promessaDescumprida, estilo: t.estilo, formacao: perfilTaticoTecnico(t).formacao,
     decisoes: t.decisoes, jogos: jogosDisputados, vitorias, empates, derrotas, pontos, posicao, campeao,
     classificacao, classificacoesMundo,
     ...(progressaoMundo.playoffsSerieB ? { playoffsSerieB: progressaoMundo.playoffsSerieB } : {}),
@@ -1327,7 +1334,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
   if(mentor?.promovido&&c.idade<49&&(temporada.confrontos||[]).some(j=>j.nome===mentor.clubeAtual))temporada.reencontroMentor={nome:mentor.nome,clube:mentor.clubeAtual,texto:'Seu primeiro orientador está registrado no banco adversário. Duas trajetórias se encontram.',ficticio:true};
   temporada.filosofia=t.filosofia||null;
   const primeiraDivisao = !/(?:2|serieB)$/i.test(ligaAtual || '');
-  const reputacaoNova = limitar((t.reputacao ?? 50) + (campeao ? (primeiraDivisao ? 16 : 8) : cumpriuObjetivo ? 4 : -3)
+  const reputacaoNova = t.motorTecnicoVersao===2?reputacaoAposTemporadaTecnico(t.reputacao,temporada):limitar((t.reputacao ?? 50) + (campeao ? (primeiraDivisao ? 16 : 8) : cumpriuObjetivo ? 4 : -3)
     + torneios.filter(x => x.campeao === t.clube).reduce((n, x) => n + (x.tipo === 'continental' ? 12 : x.tipo==='estadual'?1:5), 0), 10, 99);
   const propostas = gerarPropostasTecnico({ ...t, clube: demitido ? null : t.clube,clubeReferencia:t.clube,temporadas:[...t.temporadas,temporada],titulos:(t.titulos||0)+temporada.titulosConquistados.length, liga: ligaSeguinte,
     ligasMundo: progressaoMundo.ligasMundo, reputacao: reputacaoNova }, rng);
@@ -1434,7 +1441,7 @@ function finalizarTemporadaTecnico(c, andamento, rng = sorteio) {
   const promessaDescumprida = !!(t.promessaContrato?.clube === t.clube && posicao > t.promessaContrato.posicaoMaxima);
   const avaliacao=avaliarDiretoriaTemporada({...t,diretoria:andamento.diretoria,torcida:andamento.torcida},{ano:t.ano,clube:t.clube,liga:ligaAtual,posicao,cumpriuObjetivo,idoloEmCasa,titulosConquistados:campeao?[competicaoTemporadaTecnico({liga:ligaAtual})]:[]});
   const {diretoria:novaConfianca,torcida:novaTorcida,demitido}=avaliacao;
-  const temporada = { ano: t.ano, clube: t.clube, objetivo: objetivo.nome, cumpriuObjetivo,
+  const temporada = { ano: t.ano, clube: t.clube, objetivo: objetivo.nome, objetivoPosicao:objetivo.posicao, cumpriuObjetivo,
     promessaDescumprida, idoloEmCasa, estilo: t.estilo, formacao: perfilTaticoTecnico(t).formacao, decisoes: t.decisoes,
     jogos: vitorias + empates + derrotas, vitorias, empates, derrotas, pontos, posicao, campeao, classificacao, classificacoesMundo,
     ...(progressaoMundo.playoffsSerieB ? { playoffsSerieB: progressaoMundo.playoffsSerieB } : {}),
@@ -1450,7 +1457,7 @@ function finalizarTemporadaTecnico(c, andamento, rng = sorteio) {
     empates: t.empates + empates, derrotas: t.derrotas + derrotas,
     titulos: t.titulos + (campeao ? 1 : 0), demitido, promessaContrato: null,
     objetivoAtual: objetivo.nome, diretoria: novaConfianca, torcida: novaTorcida,
-    reputacao: limitar(t.reputacao + (campeao ? 9 : posicao <= 4 ? 5 : posicao >= 15 ? -5 : 1), 10, 99) };
+    reputacao: t.motorTecnicoVersao===2?reputacaoAposTemporadaTecnico(t.reputacao,temporada):limitar(t.reputacao + (campeao ? 9 : posicao <= 4 ? 5 : posicao >= 15 ? -5 : 1), 10, 99) };
   proximo.propostasCoerentesVersao=3;
   proximo.propostas = gerarPropostasTecnico({ ...proximo, clube: demitido ? null : t.clube,clubeReferencia:t.clube }, rng);
   return registrarHistoriaTecnico({ ...c, idade: idadeAtualTecnico(c) + 1, ano: c.ano + 1, tecnico: proximo });

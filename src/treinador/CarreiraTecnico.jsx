@@ -248,8 +248,19 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
   const gruposConquistas = agruparConquistasTecnico(titulos);
   const [conquistaSelecionada,setConquistaSelecionada] = useState(null);
   const abrirConquistas=id=>{setConquistaSelecionada(id);setVitrineAberta(true);};
-  const [vistos, setVistos] = useState(() => new Set());
-  const [finalVista, setFinalVista] = useState(null);
+  // A apresentação não altera o save esportivo. Evita repetir celebrações já
+  // dispensadas ao recarregar a mesma aba ou voltar da central de gestão.
+  const chaveApresentacao='ajoia:treinador:celebracoes:220:'+String(c.codigo||c.museuId||c.nome||'carreira')+'|'+String(t.idadeInicio||'');
+  const [vistos, setVistos] = useState(() => {
+    try { const dados=JSON.parse(sessionStorage.getItem(chaveApresentacao)||'[]');return new Set(Array.isArray(dados)?dados.filter(x=>typeof x==='string').slice(-160):[]); }
+    catch { return new Set(); }
+  });
+  const registrarVisto=id=>{
+    if(!id)return;
+    const proximos=new Set([...vistos,id]);
+    setVistos(proximos);
+    try { sessionStorage.setItem(chaveApresentacao,JSON.stringify([...proximos].slice(-160))); } catch {}
+  };
   // O resumo do ano aparece logo depois de jogar; ao reabrir o jogo ele não volta a interromper.
   const temporadasAoAbrir = useRef(t.temporadas?.length || 0);
   const [simulando, setSimulando] = useState(false);
@@ -291,9 +302,9 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
   const copaAtual=t.copasEmJogo?.campeonatos[t.copasEmJogo.indice],agendaAberta=!!t.copasEmJogo||!!resultadoLiga;
   const finalPendente = !agendaAberta && t.fase === 'resultado' && !simulando ? (t.finaisPendentes || [])[0] : null;
   const chaveFinal = t.ultimaFinal ? `${t.ultimaFinal.ano}|${t.ultimaFinal.nome}` : null;
-  const mostrarResultadoFinal = !agendaAberta && !simulando && t.fase === 'resultado' && !finalPendente && !!t.ultimaFinal && chaveFinal !== finalVista;
+  const mostrarResultadoFinal = !agendaAberta && !simulando && t.fase === 'resultado' && !finalPendente && !!t.ultimaFinal && !vistos.has('final|'+chaveFinal);
   const eventoAtual = !agendaAberta && !simulando && t.fase === 'resultado' && !finalPendente && !mostrarResultadoFinal ? eventosUltima.find(x => !vistos.has(x.id)) || null : null;
-  const fecharEvento = () => eventoAtual && setVistos(v => new Set([...v, eventoAtual.id]));
+  const fecharEvento = () => eventoAtual && registrarVisto(eventoAtual.id);
   const conviteAberto = !agendaAberta && !simulando && t.fase === 'resultado' && !finalPendente && !mostrarResultadoFinal && !eventoAtual && t.conviteSelecao?.status === 'pendente';
 
   useEffect(() => {
@@ -385,11 +396,11 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
     {!resultadoLiga&&!ligaPedida&&t.copasEmJogo?.pausa&&copasAbertas&&!simulando&&!emCalendario&&<MarcoLiga agenda={t.copasEmJogo} temporada={ultima} onMinimizar={()=>setCopasAbertas(false)} onContinuar={()=>onCopaEscolha?.(chaveCopaTecnico(t),'continuar')}/>}
     {!resultadoLiga&&!ligaPedida&&copaAtual&&copasAbertas&&!simulando&&(!emCalendario||copaPedida)&&<CopaEscolha calendario={contextoAgenda(t.copasEmJogo)} onMinimizar={()=>{setCopasAbertas(false);setCopaPedida(false);}} campanha={copaAtual} chave={chaveCopaTecnico(t)} ocupado={simulando} onEscolher={(chave,op)=>{onCopaEscolha?.(chave,op);if(op==='continuar'&&emCalendario)setCopaPedida(false);}}/>}
     {finalPendente && <PopUpFinal final={finalPendente} moral={t.moral} ocupado={simulando} onEscolher={op => executar(() => onFinal?.(finalPendente.nome, op))} />}
-    {mostrarResultadoFinal && <PopUpResultadoFinal uf={t.ultimaFinal} onFechar={() => setFinalVista(chaveFinal)} />}
+    {mostrarResultadoFinal && <PopUpResultadoFinal uf={t.ultimaFinal} onFechar={() => registrarVisto('final|'+chaveFinal)} />}
     {conviteAberto && <PopUpConvite conv={t.conviteSelecao} ocupado={simulando} onResponder={aceitar => executar(() => onConviteSelecao?.(aceitar))} />}
     {eventoAtual?.tipo === 'resumo' && <PopUpResumo temporada={ultima} metasNovas={metasNovas} rival={t.rivalTecnico} onFechar={fecharEvento} />}
     {eventoAtual?.tipo === 'copaSelecao' && <PopUpCopaSelecao torneio={copaSelecao} onFechar={fecharEvento} />}
-    {eventoAtual?.tipo === 'titulo' && <PopUpTitulo temporada={ultima} titulo={eventoAtual.nome} indice={titulosPendentesDaTemporada.findIndex(e=>e.id===eventoAtual.id)} total={titulosPendentesDaTemporada.length} onFechar={fecharEvento} />}
+    {eventoAtual?.tipo === 'titulo' && <PopUpTitulo key={eventoAtual.id} temporada={ultima} titulo={eventoAtual.nome} indice={titulosPendentesDaTemporada.findIndex(e=>e.id===eventoAtual.id)} total={titulosPendentesDaTemporada.length} onFechar={fecharEvento} />}
     {(eventoAtual?.tipo === 'rebaixado' || eventoAtual?.tipo === 'acesso') && <PopUpDivisao temporada={ultima} movimento={eventoAtual.movimento} tipo={eventoAtual.tipo} onFechar={fecharEvento} />}
     {eventoAtual?.tipo === 'demissao' && <PopUpDemissao temporada={ultima} t={t} onFechar={fecharEvento} />}
     {vitrineAberta && <JanelaTreinador titulo="Conquistas como treinador" onFechar={() => setVitrineAberta(false)} classe="ct-trophy-modal"><VitrineConquistas grupos={gruposConquistas} total={titulos.length} selecionada={conquistaSelecionada} onSelecionar={setConquistaSelecionada}/></JanelaTreinador>}

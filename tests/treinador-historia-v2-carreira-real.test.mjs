@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {criarJogador} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarCarreiraTecnico,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico,proximaTemporadaTecnico,aceitarPropostaTecnico,passarAnoDesempregado} from '../src/treinador/tecnico.js';
 import {diagnosticarElenco} from '../src/simulacao/profundidadeElenco.js';
+import {codificarArquivoHistorico,decodificarArquivoHistorico} from '../src/simulacao/arquivoHistoricoGzip.js';
 function iniciar(origem){
  const base=criarJogador({nome:'Auditoria História '+origem,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'HISTORIA-V2-'+origem});
  const perfil={...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null};
@@ -12,7 +13,7 @@ function iniciar(origem){
  const o=c.tecnico.opcoesInicio?.[0];if(o)c=iniciarNoClubeIdolo(c,o.clube);
  return prepararElencoTecnico(c);
 }
-function verificar(c,ano){
+async function verificar(c,ano){
  const t=c.tecnico,m=c.mundo,u=t.universo||c.universo;
  assert.equal(t.motorTecnicoVersao,2);assert.ok(u?.anos?.includes(ano),'ano ausente no arquivo mundial');
  assert.equal(new Set(u.anos).size,u.anos.length,'ano duplicado no arquivo');
@@ -42,16 +43,19 @@ function verificar(c,ano){
  assert.ok(promocoes<=Math.ceil(porClube.size*22*.20),'renovação em massa: '+promocoes+' promoções em '+ano);
  assert.equal(t.selecoesV2.ano,ano+1);
  for(const s of Object.values(t.selecoesV2.selecoes)){assert.ok(Number.isFinite(s.forca)&&s.convocados.length<=26);assert.equal(new Set(s.convocados.map(p=>String(p.id))).size,s.convocados.length);assert.ok(s.convocados.every(p=>p.nac===s.nac&&todosIds.has(String(p.id))));}
- console.log(JSON.stringify({ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),clubesEndividados:financas.filter(([,f])=>f.divida>0).length,receitaTotal:financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),salariosTotais:financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
+ const arquivo=await codificarArquivoHistorico(u);const arquivoOriginal=Buffer.byteLength(JSON.stringify(u));
+ const arquivoCompactado=arquivo.dados?.byteLength??arquivoOriginal;
+ assert.deepEqual(JSON.parse(JSON.stringify(await decodificarArquivoHistorico(arquivo))),JSON.parse(JSON.stringify(u)));
+ console.log(JSON.stringify({arquivoOriginal,arquivoCompactado,ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),clubesEndividados:financas.filter(([,f])=>f.divida>0).length,receitaTotal:financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),salariosTotais:financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
 }
-for(const origem of ['direta','legado'])test('História v2: seis anos completos, finanças, newgens e arquivo — '+origem,()=>{
+for(const origem of ['direta','legado'])test('História v2: seis anos completos, finanças, newgens e arquivo — '+origem,async()=>{
  let c=iniciar(origem);const legado=JSON.stringify(c.temporadas),primeiro=c.tecnico.ano;let campanhas=0;
  for(let i=0;i<6;i++){
   const ano=c.tecnico.ano;
   if(c.tecnico.fase==='resultado'){
    if(c.tecnico.demitido||c.tecnico.desempregado){
     const p=c.tecnico.propostas?.find(p=>p.tipo!=='selecao');
-    if(!p){c=passarAnoDesempregado(c);verificar(c,ano);c=JSON.parse(JSON.stringify(c));continue;}
+    if(!p){c=passarAnoDesempregado(c);await verificar(c,ano);c=JSON.parse(JSON.stringify(c));continue;}
     c=aceitarPropostaTecnico(c,p.nome);
    }
    c=proximaTemporadaTecnico(c);
@@ -60,7 +64,7 @@ for(const origem of ['direta','legado'])test('História v2: seis anos completos,
   c=simularAnoCompletoTecnico(c);
   assert.equal(c.tecnico.fase,'resultado');assert.equal(c.tecnico.ano,ano+1);
   const a=c.tecnico.temporadas.at(-1);assert.equal(a.ano,ano);assert.equal(a.jogos,a.vitorias+a.empates+a.derrotas);assert.equal(a.pontos,3*a.vitorias+a.empates);
-  campanhas++;verificar(c,ano);
+  campanhas++;await verificar(c,ano);
   assert.equal(JSON.stringify(c.temporadas),legado,'legado do jogador alterado');
   c=JSON.parse(JSON.stringify(c));
  }

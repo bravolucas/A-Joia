@@ -1,6 +1,7 @@
 import {SAVES_DE_CARREIRA} from './chavesCarreira.js';
 import {clonarEstado} from './clonarEstado.js';
 import {serializarCarreira,lerCarreira} from './arquivoSave.js';
+import {codificarArquivoHistorico,decodificarArquivoHistorico} from './arquivoHistoricoGzip.js';
 const BANCO='ajoia-carreiras',LOJA='saves';
 let banco=null;
 // "cache" contém a última intenção de gravação; "confirmados" rastreia o
@@ -75,6 +76,8 @@ export async function prepararArmazenamento(){
   banco=await new Promise((resolve,reject)=>{const r=indexedDB.open(BANCO,1);r.onupgradeneeded=()=>r.result.createObjectStore(LOJA);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('Armazenamento ocupado.'));});
   const separados=new Map(),principais=new Map();
   await new Promise((resolve,reject)=>{const tx=banco.transaction(LOJA,'readonly'),r=tx.objectStore(LOJA).openCursor();r.onsuccess=()=>{const cursor=r.result;if(cursor){(String(cursor.key).includes(SEPARADOR)?separados:principais).set(cursor.key,cursor.value);cursor.continue();}};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  // Um arquivo corrompido não deve impedir a abertura dos outros slots.
+  for(const [k,v] of separados){try{separados.set(k,await decodificarArquivoHistorico(v));}catch{separados.delete(k);}}
   for(const [chave,valor] of principais){
    // Registro principal sem o arquivo correspondente: tratado como save ilegível
    // (a verificação abaixo avisa o jogador sem apagar nada).
@@ -125,14 +128,18 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
  const snapshot=clonarEstado(valor),versao=geracao(chave);
  const vigente=()=>geracao(chave)===versao;
  cache.set(chave,snapshot);
- const tarefa=()=>new Promise((resolve,reject)=>{
-  let tx;
+ const tarefa=async()=>{
   const {registro,arquivos}=separarArquivos(chave,snapshot);
   const novos=[...arquivos].filter(([k,u])=>arquivosGravados.get(k)!==u);
+  const historiaV2=[snapshot?.c,snapshot?.carreira,snapshot?.ativo?.c,snapshot].some(c=>c?.tecnico?.motorTecnicoVersao===2);
+  // Fora da transação: aguardar streams dentro de IDB poderia encerrá-la.
+  const gravaveis=[];for(const [k,u] of novos)gravaveis.push([k,historiaV2?await codificarArquivoHistorico(u):u]);
+  return new Promise((resolve,reject)=>{
+  let tx;
   try{
    tx=banco.transaction(LOJA,'readwrite');const loja=tx.objectStore(LOJA);
    // Mesmo transação: o principal nunca aponta para um arquivo que não foi gravado.
-   for(const [k,u] of novos)loja.put(u,k);
+   for(const [k,u] of gravaveis)loja.put(u,k);
    loja.put(registro,chave);
   }
   catch(erro){
@@ -148,7 +155,7 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
   };
   tx.onerror=()=>{const erro=tx.error||new Error('Não foi possível salvar a carreira.');if(vigente()){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}reject(erro);};
   tx.onabort=tx.onerror;
- });
+ });};
  return {ok:true,pendente:enfileirar(chave,tarefa)};
 }
 export function apagarPersistente(chave){

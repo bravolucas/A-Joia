@@ -1,7 +1,7 @@
 name: Validar treinador anual V6
 on:
   push:
-    branches: [express/v6-fluidez]
+    branches: [express/v6-fluidez, copero/fluxo-anual-220]
     paths:
       - .github/workflows/validar-treinador-anual-v6.yml
       - src/treinador/**

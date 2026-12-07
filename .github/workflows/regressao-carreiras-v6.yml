@@ -1,0 +1,81 @@
+name: Regressão carreiras pendentes V6
+on:
+  push:
+    branches: [express/auditoria-main-v6]
+    paths:
+      - '.github/workflows/regressao-carreiras-v6.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  particionadas:
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1,2,3,4,5,6,7,8]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/integracao-jogador-tecnico.test.mjs
+        env:
+          A_JOIA_INTEGRACAO_PARTES: '8'
+          A_JOIA_INTEGRACAO_PARTE: ${{ matrix.parte }}
+      - run: node --test tests/jogador-melhorias.test.mjs
+        env:
+          A_JOIA_MELHORIAS_PARTES: '8'
+          A_JOIA_MELHORIAS_PARTE: ${{ matrix.parte }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carreiras-parte-${{ matrix.parte }}
+          path: resultados-auditoria/*.json
+          if-no-files-found: error
+  consolidar:
+    needs: particionadas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: carreiras-parte-*
+          merge-multiple: true
+          path: resultados-auditoria
+      - run: node scripts/agregar-jogador-melhorias.mjs
+      - name: Validar cobertura integral da integração
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const ids=new Set(); let temporadas=0,jogos=0;
+          for(let p=1;p<=8;p++){
+            const r=JSON.parse(readFileSync('resultados-auditoria/integracao-parte-'+p+'.json','utf8'));
+            assert.equal(r.tipo,'integracao-jogador-tecnico-v1');
+            assert.equal(r.total,32);assert.equal(r.partes,8);assert.equal(r.parte,p);assert.equal(r.indices.length,4);
+            for(const i of r.indices){assert.ok(Number.isInteger(i)&&i>=0&&i<32&&i%8===p-1&&!ids.has(i));ids.add(i);}
+            assert.ok(Number.isFinite(r.temporadas)&&Number.isFinite(r.jogosTecnico));
+            temporadas+=r.temporadas;jogos+=r.jogosTecnico;
+          }
+          assert.equal(ids.size,32);assert.ok(temporadas>300);assert.ok(jogos>=320);
+          console.log({carreiras:ids.size,temporadas,jogos});
+          JS
+  restantes:
+    strategy:
+      fail-fast: false
+      matrix:
+        arquivo: [simulacao-massiva-tecnico, treinador-expresso, treinador-30-anos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/${{ matrix.arquivo }}.test.mjs

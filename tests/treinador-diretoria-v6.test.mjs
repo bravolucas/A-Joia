@@ -27,3 +27,16 @@ test('nova carreira persiste identidade; política de saves legados permanece in
  assert.equal(iniciarCarreiraTecnico(JSON.parse(JSON.stringify(novo))).tecnico.sementeDiretoria,c.codigo);
  assert.equal(avaliarDiretoriaTemporada(t,{...a,posicao:3}).risco,.9);
 });
+
+
+test('Libertadores concede crédito sem garantir emprego em crise ou quebra contratual',()=>{
+ const base={clube:'Flamengo',liga:'brasileirao',diretoria:80,torcida:80,temporadas:[],sementeDiretoria:'auditoria-220'};
+ const a={ano:2040,clube:base.clube,liga:base.liga,posicao:6,cumpriuObjetivo:false,titulosConquistados:['Libertadores']};
+ assert.ok(avaliarDiretoriaTemporada(base,a).risco<=.04);
+ assert.ok(avaliarDiretoriaTemporada(base,{...a,posicao:8}).risco>.04);
+ assert.ok(avaliarDiretoriaTemporada(base,{...a,titulosConquistados:['Copa do Brasil']}).risco>.04);
+ assert.ok(avaliarDiretoriaTemporada({...base,promessaContrato:{clube:base.clube,posicaoMaxima:3}},a).risco>.04);
+ assert.equal(avaliarDiretoriaTemporada({...base,contratoCurto:{clube:base.clube,ano:a.ano}},a).risco,1);
+ assert.equal(avaliarDiretoriaTemporada({...base,diretoria:0,torcida:0},a).demitido,true);
+ assert.ok(avaliarDiretoriaTemporada(base,{...a,posicao:19,rebaixado:true}).risco>.04);
+});

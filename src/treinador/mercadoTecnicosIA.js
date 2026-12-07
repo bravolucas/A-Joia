@@ -64,7 +64,7 @@ export function fecharJanelaMercadoIA(m,clubes,ano,seed='mercado'){
 export function rankingMercadoIA(classificacoes={}){
  return Object.fromEntries(Object.entries(classificacoes||{}).map(([liga,t])=>[liga,(Array.isArray(t)?t:t?.classificacao||t?.tabela||[]).map(x=>typeof x==='string'?x:x.nome||x.clube).filter(Boolean)]));
 }
-export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='mercado',clubeUsuario=null,demitido=false}){
+export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='mercado',clubeUsuario=null,demitido=false,titulosPorClube={}}){
  if(mercado?.ultimoAno!=null&&mercado.ultimoAno>=ano)return mercado;
  const cs=lista(clubes),mapa=new Map(cs.map(c=>[c.nome,c]));
  let m=mercado?structuredClone(mercado):criarMercadoTecnicosIA({clubes:cs,ano,seed,clubeUsuario});
@@ -72,6 +72,8 @@ export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='me
  for(const nome of Object.keys(m.postos))if(!mapa.has(nome)){liberar(m,nome,ano,'fora-catalogo');delete m.postos[nome];}
  m=trocarClubeMercadoIA(m,cs,clubeUsuario,ano,seed,{permitirInicial:true});
  m=fecharJanelaMercadoIA(m,cs,ano,seed);
+ // Snapshot dos ocupantes antes das decisões de fim de temporada.
+ m.comandoAno={ano,postos:Object.fromEntries(Object.entries(m.postos).map(([nome,p])=>[nome,p.tecnicoId]))};
  const resultados=new Map();
  for(const [liga,nomesLiga] of Object.entries(ranking)){
   if(nomesLiga.length<2)continue;
@@ -85,6 +87,8 @@ export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='me
   const p=m.postos[c.nome];if(!r){if(t.idade>=75)liberar(m,c.nome,ano+1,'aposentadoria');continue;} // ausência de tabela não cria campanha ou demissão fictícia
   const delta=r.esperado-r.posicao,campeao=r.posicao===1;
   t.temporadas++;t.titulos+=campeao?1:0;t.ultima={ano,...r,delta,campeao};
+  const conquistas=[...new Set(titulosPorClube[c.nome]||[])];
+  t.conquistas=[...(t.conquistas||[]),...conquistas.map(nome=>({nome,ano,clube:c.nome}))];
   const passagem=t.passagens.at(-1);if(passagem){passagem.temporadas++;passagem.titulos+=campeao?1:0;}
   t.reputacao=clamp(Math.round(t.reputacao+clamp(delta*.6+(campeao?4:0),-6,7)),10,99);
   if(t.idade>=75){liberar(m,c.nome,ano+1,'aposentadoria');continue;}
@@ -106,4 +110,14 @@ export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='me
  const vagas=cs.filter(c=>m.postos[c.nome]?.tecnicoId===null);
  for(let i=0;i<vagas.length;i++){const c=vagas[i];if(i>0&&sorte(seed+'|preencher|'+ano+'|'+c.nome)<.45)ocuparVaga(m,c,ano+1,seed);}
  m.ultimoAno=ano;return finalizar(m);
+}
+
+// Projeção para os painéis antigos: não cria novos treinadores nem sorteia vínculos.
+export function projetarTecnicosMundoV2(m){
+ const converter=t=>({id:t.id,nome:t.nome,idade:t.idade,qualidade:t.reputacao,clube:t.clube,desde:t.passagens.at(-1)?.inicio,titulos:t.conquistas||[],passagens:t.passagens.map(p=>({clube:p.clube,desde:p.inicio,ate:p.fim,temporadas:p.temporadas})),aposentado:t.aposentado});
+ const tecnicos={},temporada={},livres=[];
+ for(const [nome,p] of Object.entries(m?.postos||{}))if(m.tecnicos[p.tecnicoId])tecnicos[nome]=converter(m.tecnicos[p.tecnicoId]);
+ for(const [nome,id] of Object.entries(m?.comandoAno?.postos||{}))if(m.tecnicos[id])temporada[nome]=converter(m.tecnicos[id]);
+ for(const t of Object.values(m?.tecnicos||{}))if(!t.clube&&!t.aposentado)livres.push(converter(t));
+ return {tecnicos,temporada,livres};
 }

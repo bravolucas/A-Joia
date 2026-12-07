@@ -359,3 +359,20 @@ for(const width of [390,1366])test('Copero treinador: fluxo compacto sem painel 
  await expect(page.locator('.ct-annual-flow')).toBeVisible();
  await page.screenshot({path:'test-results/copero-treinador-'+width+'.png',fullPage:true});
 });
+
+
+test('Copero treinador: celebrações em sequência não repetem após recarga da mesma aba',async({page})=>{
+ const c=comResultado();c.codigo='copero-celebracoes-220';c.tecnico.temporadas[0].titulosConquistados=['Copa do Brasil','Libertadores'];
+ await abrir(page,c);
+ const titulo=page.getByRole('dialog',{name:'Título conquistado'});
+ await expect(titulo).toBeVisible();await expect(titulo).toContainText('Conquista 1 de 2');
+ await titulo.getByRole('button',{name:/Próximo troféu/}).click();
+ await expect(titulo).toContainText('Conquista 2 de 2');
+ await titulo.getByRole('button',{name:/Continuar carreira/}).click();
+ await expect(titulo).toHaveCount(0);
+ const antes=(await salvo(page)).tecnico.temporadas;
+ await page.reload();await page.getByRole('button',{name:/Continuar · Treinador de teste/}).click();
+ await expect(page.getByRole('region',{name:'Resultados da última temporada'})).toBeVisible();
+ await expect(titulo).toHaveCount(0);
+ expect((await salvo(page)).tecnico.temporadas).toEqual(antes);
+});

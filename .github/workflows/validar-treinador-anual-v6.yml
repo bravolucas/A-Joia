@@ -12,6 +12,10 @@ on:
       - tests/treinador-anual-v6.test.mjs
       - tests/treinador-diretoria-v6.test.mjs
       - tests/coach-remodelacao.spec.mjs
+      - tests/calendario-temporada-tecnico.spec.mjs
+      - tests/centro-treinador.spec.mjs
+      - tests/coach-economia.spec.mjs
+      - tests/treinador-placar-prorrogacao.spec.mjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +38,7 @@ jobs:
           GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
           npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
           npx playwright test tests/coach-remodelacao.spec.mjs --grep 'V6 treinador|Copero treinador|trocar de clube|ficar no clube|idolatria: aviso' --workers=2 --reporter=line
+          npx playwright test tests/calendario-temporada-tecnico.spec.mjs tests/centro-treinador.spec.mjs tests/coach-economia.spec.mjs tests/treinador-placar-prorrogacao.spec.mjs --workers=2 --reporter=line
           npx playwright test tests/express-situacoes-interface.spec.mjs tests/express-encerramento-interface.spec.mjs tests/express-acervo-interface.spec.mjs --workers=2 --reporter=line
       - uses: actions/upload-artifact@v4
         if: always()

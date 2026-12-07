@@ -223,12 +223,12 @@ function LinhaTemporada({ a, idade, ativa, aberta, onClick }) {
 
 
 function TrajetoriaCentro({temporadas,idadeInicio,aberta,setAberta,encerrada,atualRef,idade,simulando,primeira,faseResultado,t,historico}){return (      <section className="ct-timeline" aria-label="Trajetória como treinador">
-        <div className="ctm-panel-heading"><div><span className="ctm-eyebrow">CAMPANHAS QUE CONTAM SUA HISTÓRIA</span><h2>Temporadas e resultados</h2><p>Selecione uma temporada para ver partidas, competições e classificações.</p></div></div>
+        <div className="ctm-panel-heading"><div><h2>Temporadas e resultados</h2><p>Selecione uma temporada para ver os detalhes.</p></div></div>
         <div className="ct-timeline-heading ct-timeline-row"><span>IDADE</span><span>EQUIPE</span><span>POS</span><span>PTS</span><span>VIT</span><span>TAÇAS</span></div>
         {!temporadas.length&&<p className="ctm-note">Sua primeira campanha aparecerá aqui ao concluir uma temporada.</p>}
         <div className="ct-timeline-body">
           {temporadas.map((a, i) => <LinhaTemporada key={`${a.ano}-${i}`} a={a} idade={idadeInicio + i} ativa={i === temporadas.length - 1} aberta={aberta === i} onClick={() => setAberta(aberta === i ? null : i)} />)}
-          {!encerrada && <div ref={atualRef} className="ct-timeline-row ct-current-row"><span className="ct-age">{idade}</span><span className="ct-season-club"><span className="ct-unknown">?</span><strong>{simulando ? 'Simulando temporada…' : primeira || faseResultado ? 'Escolhendo clube…' : 'Decisão de carreira…'}</strong></span><span className="ct-position">—</span><span /><span /><span /></div>}
+          {!encerrada && <div ref={atualRef} className="ct-timeline-row ct-current-row"><span className="ct-age">{idade}</span><span className="ct-season-club">{!primeira&&!faseResultado&&t.clube?<Escudo nome={t.clube} size={28}/>:<span className="ct-unknown">?</span>}<strong>{simulando ? 'Simulando temporada…' : primeira || faseResultado ? 'Escolhendo clube…' : 'Decisão de carreira…'}</strong></span><span className="ct-position">—</span><span /><span /><span /></div>}
         </div>
         <footer className="ct-timeline-total"><Bandeira pais={t.pais || 'Brasil'} /><strong>{temporadas.length} temporadas · até {IDADE_MAXIMA_TECNICO} anos</strong><span>{historico.aproveitamento}% aproveitamento</span></footer>
       </section>);}
@@ -364,7 +364,8 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
   const abrirElenco=()=>{if(!podeNegociarElenco)return;onAbrirElenco();const jaNoElenco=abaCentro==='elenco';setAbaCentro('elenco');requestAnimationFrame(()=>{const alvo=(jaNoElenco&&document.querySelector('.ct-manager .ge-integrada'))||document.querySelector('.ct-manager .ctm-page-heading');alvo?.scrollIntoView({behavior:'instant',block:'start'});});};
   const mudarAbaCentro=aba=>{setAbaCentro(aba);requestAnimationFrame(()=>document.querySelector('.ct-manager .ctm-page-heading')?.scrollIntoView({behavior:'instant',block:'start'}));};
   const irParaDecisao=()=>{if(t.copasEmJogo){setCopasAbertas(true);return;}setAbaCentro('geral');requestAnimationFrame(()=>document.querySelector('.ct-manager .ct-actions')?.scrollIntoView({behavior:'instant',block:'center'}));};
-  return <div className="ct ct-manager" aria-label="Carreira de treinador">
+  const percursoAnual=!!onSimularAno&&abaCentro==='geral';
+  return <div className={'ct ct-manager'+(percursoAnual?' ct-annual-flow':'')} aria-label="Carreira de treinador">
     {lojaAberta&&<JanelaTreinador titulo="Loja do treinador" onFechar={()=>setLojaAberta(false)}><LojaTreinador c={c} onComprar={onComprarMelhoria} /></JanelaTreinador>}
     {demissaoAberta&&<JanelaTreinador titulo="Pedir demissão" onFechar={()=>setDemissaoAberta(false)}><div className="ct-event-content"><h3>Deixar o comando de {t.clube}?</h3><p>Você ficará sem equipe e poderá analisar novas propostas. Seu histórico e suas conquistas permanecem salvos. As campanhas abertas serão interrompidas, sem simular partidas restantes.</p>{(t.andamento||t.temporadaPausada)&&<p>Os jogos disputados ficam no histórico. Se a temporada já começou, o ciclo termina aqui e o próximo trabalho começa no ano seguinte.</p>}<button className="ct-primary" onClick={()=>{setDemissaoAberta(false);executar(()=>onPedirDemissao?.());}}>Confirmar pedido de demissão</button><button className="ct-primary" onClick={()=>setDemissaoAberta(false)}>Continuar no comando</button></div></JanelaTreinador>}
     {aposentadoriaAberta&&<JanelaTreinador titulo="Aposentadoria do treinador" onFechar={()=>setAposentadoriaAberta(false)}><div className="ct-event-content"><h3>Encerrar sua carreira aos {idade} anos?</h3><p>Seus títulos, campanhas e legado ficam salvos. Competições ainda abertas serão interrompidas sem simular os jogos restantes.</p><button className="ct-primary" onClick={()=>{setAposentadoriaAberta(false);onAposentar?.();}}>Confirmar aposentadoria</button><button className="ct-primary" onClick={()=>setAposentadoriaAberta(false)}>Continuar treinando</button></div></JanelaTreinador>}
@@ -398,7 +399,7 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
     <div className="ct-manager-layout">
       <MenuCentroTreinador aba={abaCentro} onMudar={mudarAbaCentro} selecao={t.tipoEquipe==='selecao'} clube={clubeAtual} ano={anoPainelTecnico(t)} onLoja={onComprarMelhoria?()=>setLojaAberta(true):null}/>
       <div className={`ct-manager-main ctm-view-${abaCentro}`} id="centro-treinador">
-        <CabecalhoCentro c={c} clube={clubeAtual} aba={abaCentro} encerrada={encerrada} primeira={primeira} semClube={semClube} onDecisao={irParaDecisao} onMudar={mudarAbaCentro}/>
+        <CabecalhoCentro c={c} clube={clubeAtual} aba={abaCentro} encerrada={encerrada} primeira={primeira} semClube={semClube} onDecisao={irParaDecisao} onMudar={mudarAbaCentro} compacto={percursoAnual}/>
     {abaCentro==='geral'&&<div className="ct-board" aria-busy={simulando}>
       <section className="ct-profile" aria-label="Ficha do treinador">
         <header className="ct-identity">

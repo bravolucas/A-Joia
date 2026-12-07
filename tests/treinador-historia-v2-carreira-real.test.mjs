@@ -42,7 +42,7 @@ function verificar(c,ano){
  assert.ok(promocoes<=Math.ceil(porClube.size*22*.20),'renovação em massa: '+promocoes+' promoções em '+ano);
  assert.equal(t.selecoesV2.ano,ano+1);
  for(const s of Object.values(t.selecoesV2.selecoes)){assert.ok(Number.isFinite(s.forca)&&s.convocados.length<=26);assert.equal(new Set(s.convocados.map(p=>String(p.id))).size,s.convocados.length);assert.ok(s.convocados.every(p=>p.nac===s.nac&&todosIds.has(String(p.id))));}
- console.log(JSON.stringify({ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
+ console.log(JSON.stringify({ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),clubesEndividados:financas.filter(([,f])=>f.divida>0).length,receitaTotal:financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),salariosTotais:financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
 }
 for(const origem of ['direta','legado'])test('História v2: seis anos completos, finanças, newgens e arquivo — '+origem,()=>{
  let c=iniciar(origem);const legado=JSON.stringify(c.temporadas),primeiro=c.tecnico.ano;let campanhas=0;

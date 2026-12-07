@@ -22,9 +22,15 @@ export function prepararFinancasClubesV2({mundo,clubes,ano,temporada,clubeContro
   const g=gestaoAtual?.clube===nome&&nome===clubeControlado?gestaoAtual:mundo.gestoesClubes?.[nome];
   if(ant?.ultimoAno>=ano){caixa[nome]=money(mundo.caixaClubes?.[nome]??ant.saldo);continue;}
   const abertura=money((nome===clubeControlado?g?.saldo:undefined)??(ant?mundo.caixaClubes?.[nome]:g?.saldo)??mundo.caixaClubes?.[nome]??g?.saldo??(verbaTransferenciasEuro(elenco.map(p=>({valor:valorMercadoEuro(p)})))+n(mundo.receitasMercado?.[nome])));
-  const liga=r?.liga||c.liga,referencia=Math.max(200,valorBaseOvr(n(c.forca,60))*fatorLiga(liga)*22);
+  // Marca, torcida e estrutura comercial não desaparecem com uma má temporada.
+  // A divisão atual continua a determinar o poder econômico; a base comercial
+  // nominal não acompanha automaticamente o aumento das despesas ou da dívida.
+  const liga=r?.liga||c.liga,forcaInstitucional=n(c.forcaInstitucional,n(ant?.forcaInstitucional,n(c.forca,60)));
+  const forcaComercial=forcaInstitucional*.65+n(c.forca,60)*.35;
+  const pisoReferencia=salarioMensalEuro({ovr:40,liga})*22*12/.19;
+  const referencia=Math.max(200,pisoReferencia,valorBaseOvr(forcaComercial)*fatorLiga(liga)*22);
   const pos=r?clamp((r.total-r.posicao)/(r.total-1),0,1):.5;
-  const receitaTV=money(referencia*.135),bilheteria=money(referencia*(.045+.028*pos)),patrocinio=money(referencia*(.035+.025*pos));
+  const receitaTV=money(referencia*.175),bilheteria=money(referencia*(.060+.028*pos)),patrocinio=money(referencia*(.045+.025*pos));
   const premiacoes=money(referencia*((r?.posicao===1?.023:r?pos*.009:0)+(premios.get(nome)||0))),receita=receitaTV+bilheteria+patrocinio+premiacoes;
   const salarios=12*(elenco.reduce((s,p)=>s+money(p.salario??salarioMensalEuro(p)),0)+(g?.comissao||[]).reduce((s,p)=>s+money(p.salario),0)),operacao=money(referencia*.065);
   const dividaInicial=money(ant?.divida),juros=money(dividaInicial*.04),resultado=receita-salarios-operacao-juros,disponivel=abertura+resultado;
@@ -32,7 +38,7 @@ export function prepararFinancasClubesV2({mundo,clubes,ano,temporada,clubeContro
   const divida=dividaInicial+novoCredito-amortizacao,saldoAntesMercado=money(disponivel+novoCredito-amortizacao);
   const tetoSalarial=money((receitaTV+bilheteria+patrocinio)*(['economico','vendedor'].includes(perfil.id)?.66:.76)/12);
   caixa[nome]=saldoAntesMercado;
-  balancos[nome]={ano,liga,posicao:r?.posicao??null,abertura,receitaTV,bilheteria,patrocinio,premiacoes,receita,salarios,operacao,juros,resultado,dividaInicial,novoCredito,amortizacao,divida,saldoAntesMercado,tetoSalarial,compras:0,vendas:0};
+  balancos[nome]={ano,liga,forcaInstitucional,forcaComercial,referenciaComercial:Math.round(referencia),posicao:r?.posicao??null,abertura,receitaTV,bilheteria,patrocinio,premiacoes,receita,salarios,operacao,juros,resultado,dividaInicial,novoCredito,amortizacao,divida,saldoAntesMercado,tetoSalarial,compras:0,vendas:0};
  }
  return {caixa,balancos};
 }
@@ -45,7 +51,7 @@ export function finalizarFinancasClubesV2(mundo,preparo,jogadores){
  for(const p of jogadores||[])if(!p.aposentado&&p.clubeNome)folhas.set(p.clubeNome,(folhas.get(p.clubeNome)||0)+money(p.salario??salarioMensalEuro(p)));
  for(const [nome,b] of Object.entries(preparo.balancos)){
   const saldo=money(preparo.caixa[nome]),g=gestoes[nome],folhaMensal=(folhas.get(nome)||0)+(g?.comissao||[]).reduce((s,p)=>s+money(p.salario),0);
-  financas[nome]={ultimoAno:b.ano,saldo,divida:b.divida,tetoSalarial:b.tetoSalarial,folhaMensal,historico:[...(financas[nome]?.historico||[]).slice(-11),{...b,saldo,folhaMensal,resultadoMercado:b.vendas-b.compras}]};
+  financas[nome]={ultimoAno:b.ano,forcaInstitucional:b.forcaInstitucional,saldo,divida:b.divida,tetoSalarial:b.tetoSalarial,folhaMensal,historico:[...(financas[nome]?.historico||[]).slice(-11),{...b,saldo,folhaMensal,resultadoMercado:b.vendas-b.compras}]};
   if(g)gestoes[nome]={...g,saldo,tetoSalarial:b.tetoSalarial,orcamentoInicial:saldo,financasAno:b.ano};
   delete receitasMercado[nome];
  }

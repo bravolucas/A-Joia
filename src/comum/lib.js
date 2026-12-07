@@ -1956,7 +1956,8 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
   // Mercado da IA: cada clube tem caixa (€ mil) renovado a cada temporada; todo negócio
   // entra na central de transferências e no histórico do atleta.
   const temporadaNova=(mundo.temporada||0)+1;
-  const preparoFinanceiro=mercadoTreinadorV2?prepararFinancasClubesV2({mundo,clubes,ano,temporada:temporadaFinanceira,clubeControlado,gestaoAtual:gestaoFinanceira}):null;
+  const forcasInstitucionais=mercadoTreinadorV2?new Map(CLUBES.map(c=>[c.nome,c.forca])):null;
+  const preparoFinanceiro=mercadoTreinadorV2?prepararFinancasClubesV2({mundo,clubes:clubes.map(c=>({...c,forcaInstitucional:forcasInstitucionais.get(c.nome)??c.forcaInstitucional??c.forca})),ano,temporada:temporadaFinanceira,clubeControlado,gestaoAtual:gestaoFinanceira}):null;
   const caixa=preparoFinanceiro?.caixa||renovarCaixaClubes(mundo.caixaClubes,verbasPorClube(mundo.jogadores));
   const projetos=participacaoRapida||mercadoTreinadorV2?prepararProjetosClubes(mundo,clubes,perfis,ano,caixa,mercadoTreinadorV2?clubeControlado:participacaoRapida.clubeDoAtleta):null;
   const posicoesIA=new Map();

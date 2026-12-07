@@ -4,6 +4,8 @@ on:
     branches: [copero/fluxo-anual-220]
     paths:
       - scripts/auditar-treinador-*-220.mjs
+      - src/treinador/exigenciasTecnico.js
+      - tests/treinador-diretoria-v6.test.mjs
       - .github/workflows/carreiras-longas-copero-220.yml
   workflow_dispatch:
 permissions:

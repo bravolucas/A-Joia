@@ -1,0 +1,56 @@
+name: Regressão integrada V6
+on:
+  push:
+    branches: [express/auditoria-main-v6]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/regressao-integrada-v6.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regressao:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Executar shard com diagnóstico por arquivo
+        shell: bash
+        run: |
+          set -uo pipefail
+          mapfile -t files < <(printf '%s\n' tests/*.test.mjs | LC_ALL=C sort)
+          failed=0
+          for i in "${!files[@]}"; do
+            if (( i % 6 + 1 != ${{ matrix.shard }} )); then continue; fi
+            file="${files[i]}"
+            echo "::group::$file"
+            if timeout --kill-after=15s 300s node --test "$file"; then
+              echo "PASS $file"
+            else
+              code=$?
+              echo "::error file=$file::Falha ou timeout (exit $code)"
+              failed=1
+            fi
+            echo '::endgroup::'
+          done
+          exit "$failed"
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm run validar:personagens

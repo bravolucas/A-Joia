@@ -1,0 +1,32 @@
+name: Diagnóstico anual treinador V6
+on:
+  push:
+    branches: [express/auditoria-main-v6]
+    paths:
+      - scripts/auditar-treinador-*.mjs
+      - scripts/auditar-politica-demissao.mjs
+      - .github/workflows/auditoria-treinador-v6.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [auditar-treinador-copero, auditar-treinador-grandes, auditar-politica-demissao]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --check scripts/${{ matrix.script }}.mjs
+      - run: node scripts/${{ matrix.script }}.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.script }}
+          path: relatorio-*.json
+          retention-days: 14

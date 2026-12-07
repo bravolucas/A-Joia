@@ -156,3 +156,33 @@
  .ct-manager .ct-offer .ct-offer-pick .ct-offer-action-label{padding:8px 10px;background:#284b6b;color:#dcedff;border-radius:6px;justify-self:stretch;text-align:center;min-height:32px}
  .ct-manager .ct-offer .ct-offer-detail,.ct-manager .ct-offer .ct-offer-league,.ct-manager .ct-offer .ct-offer-country{font-size:11px}
 }
+
+/* V6: a navegação e os controles usam azul; resultados esportivos mantêm suas cores semânticas. */
+.ctm-brand-mark{border-color:#83c8ff55;background:#83c8ff13;color:#b3dfff}
+.ctm-sidebar nav button[aria-current=page]{color:#b3dfff;background:#79baff1a;border-color:#79baff35}
+.ctm-sidebar nav i{background:#9bdeff}
+.ctm-sidebar-store{background:linear-gradient(130deg,#203e5d,#15283e);border-color:#83c8ff38;color:#e4f2ff}
+.ctm-sidebar-store>span{color:#aec6df}
+.ctm-decision-button{background:#9bdeff;border-color:#9bdeff;color:#082036}
+.ctm-decision-button:hover{background:#bceaff}
+.ctm-shortcuts svg{color:#9bdeff}
+.ctm-shortcuts button:hover{border-color:#83c8ff}
+.ct-manager .ct-rating:not(.ct-rating-gold):not(.ct-rating-silver){background:#203e60;color:#b7dfff}
+.ct-manager .ct-badges .ct-role{background:#79baff17;color:#b3dfff}
+.ct-manager .ct-wallet-button{border-color:#365573;background:#192e46;color:#c7e2ff}
+.ct-manager .ct-negociacao-opcoes button.ativo{border-color:#9bdeff;background:#79baff18}
+@media(max-width:650px){
+ .ctm-view-geral .ctm-hero,.ctm-view-geral .ctm-hero-content{min-height:150px}
+ .ctm-view-geral .ctm-hero-content{padding:14px}
+ .ctm-view-geral .ctm-hero-club{margin:9px 0;gap:10px}
+ .ctm-view-geral .ctm-hero-club h2{font-size:24px;margin-bottom:4px}
+ .ctm-view-geral .ctm-hero-club>img{width:42px!important;height:42px!important}
+ .ctm-view-geral .ct-actions{padding:14px}
+ .ctm-view-geral .ct-profile{padding:14px;gap:10px}
+ .ctm-view-geral .ct-timeline{padding:12px}
+ .ctm-view-geral .ctm-shortcuts button{min-height:72px;padding:10px 8px}
+ .ctm-view-geral .ct-actions .ct-quick-promise{margin:8px 0}
+ .ctm-view-geral .ct-actions .ct-season-preview{margin:9px 0;padding:10px}
+ .ctm-view-geral .ct-v6-resumo{margin:8px 0;padding:10px;gap:6px}
+ .ctm-sidebar nav button[aria-current=page]{background:#79baff1c}
+}

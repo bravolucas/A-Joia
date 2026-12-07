@@ -1,0 +1,29 @@
+name: Auditoria independente História e Express v2
+on:
+  push:
+    branches: ['audit/treinador-express-45-anos']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  historia-v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Carreiras completas História v2
+        run: node --test tests/treinador-historia-v2-carreira-real.test.mjs
+  express-v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/treinador-express-carreira-longa-v2.test.mjs tests/treinador-express-desemprego-catalogo-real.test.mjs

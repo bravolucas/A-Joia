@@ -1,0 +1,4 @@
+# Auditoria integral História v2
+Base do PR 224: 83e6621. Teste específico reproduz a ativação v2 da interface, em carreira independente e transição com legado, por três temporadas cada. Usa catálogo real, fluxo de preparação e calendário anual, verifica integridade de IDs, cobertura de posições, academias, balanços, convocações, arquivo mundial, vagas e serialização. Captura métricas anuais de população, caixa, dívida e tamanho do save. O workflow separado também executa os testes Express de 45 anos e desemprego já preservados nesta branch. Resultados oficiais ainda não confirmados no momento deste commit.
+Verificações isoladas executadas no sandbox em 83e6621: 4 de academia, 3 de planejamento de reforços, 3 de seleções, todas aprovadas (10/10). Não substituem o teste anual integrado.
+CI da base: 55/55 regressões e build aprovados; transição IndexedDB e navegador Mundo Vivo aprovados; suíte integral em execução. Não se altera o PR 224 durante essa execução.

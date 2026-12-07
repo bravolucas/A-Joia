@@ -43,3 +43,21 @@ jobs:
           GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
           npx wait-on http://127.0.0.1:4173/A-Joia/
           npx playwright test tests/arquivo-historia-gzip.spec.mjs --workers=1 --reporter=line
+  historia-v2-longa:
+    strategy:
+      fail-fast: false
+      matrix:
+        origem: [direta, legado]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Quinze anos e renovação geracional
+        env:
+          HISTORIA_AUDIT_ANOS: '15'
+          HISTORIA_AUDIT_ORIGEM: ${{ matrix.origem }}
+        run: node --max-old-space-size=6144 --test tests/treinador-historia-v2-carreira-real.test.mjs

@@ -4,6 +4,10 @@ import {criarJogador} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarCarreiraTecnico,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico,proximaTemporadaTecnico,aceitarPropostaTecnico,passarAnoDesempregado} from '../src/treinador/tecnico.js';
 import {diagnosticarElenco} from '../src/simulacao/profundidadeElenco.js';
 import {codificarArquivoHistorico,decodificarArquivoHistorico} from '../src/simulacao/arquivoHistoricoGzip.js';
+const duracao=Number(process.env.HISTORIA_AUDIT_ANOS||6);
+const origens=process.env.HISTORIA_AUDIT_ORIGEM?[process.env.HISTORIA_AUDIT_ORIGEM]:['direta','legado'];
+assert.ok(Number.isInteger(duracao)&&duracao>=1&&duracao<=30);
+assert.ok(origens.every(o=>['direta','legado'].includes(o)));
 function iniciar(origem){
  const base=criarJogador({nome:'Auditoria História '+origem,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'HISTORIA-V2-'+origem});
  const perfil={...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null};
@@ -46,11 +50,15 @@ async function verificar(c,ano){
  const arquivo=await codificarArquivoHistorico(u);const arquivoOriginal=Buffer.byteLength(JSON.stringify(u));
  const arquivoCompactado=arquivo.dados?.byteLength??arquivoOriginal;
  assert.deepEqual(JSON.parse(JSON.stringify(await decodificarArquivoHistorico(arquivo))),JSON.parse(JSON.stringify(u)));
- console.log(JSON.stringify({arquivoOriginal,arquivoCompactado,ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),clubesEndividados:financas.filter(([,f])=>f.divida>0).length,receitaTotal:financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),salariosTotais:financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
+ const ativos=[...porClube.values()].flat(),media=(lista,chave)=>lista.reduce((n,p)=>n+p[chave],0)/Math.max(1,lista.length);
+ const forcas=Object.values(t.forcasMundo||{}).filter(Number.isFinite),receitas=financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),folha=financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0);
+ assert.ok(ativos.length>=porClube.size*18,'população profissional abaixo da cobertura mínima');
+ assert.ok(forcas.length>=100&&forcas.every(x=>x>=10&&x<=99),'forças inválidas');
+ console.log(JSON.stringify({ativos:ativos.length,livres:m.jogadores.filter(p=>!p.aposentado&&!p.clubeNome).length,aposentados:m.jogadores.filter(p=>p.aposentado).length,idadeMedia:media(ativos,'idade'),ovrMedio:media(ativos,'ovr'),forcaMedia:forcas.reduce((n,v)=>n+v,0)/forcas.length,folhaSobreReceita:receitas?folha/receitas:0,arquivoOriginal,arquivoCompactado,ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),clubesEndividados:financas.filter(([,f])=>f.divida>0).length,receitaTotal:financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),salariosTotais:financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
 }
-for(const origem of ['direta','legado'])test('História v2: seis anos completos, finanças, newgens e arquivo — '+origem,async()=>{
+for(const origem of origens)test('História v2: '+duracao+' anos completos, finanças, newgens e arquivo — '+origem,async()=>{
  let c=iniciar(origem);const legado=JSON.stringify(c.temporadas),primeiro=c.tecnico.ano;let campanhas=0;
- for(let i=0;i<6;i++){
+ for(let i=0;i<duracao;i++){
   const ano=c.tecnico.ano;
   if(c.tecnico.fase==='resultado'){
    if(c.tecnico.demitido||c.tecnico.desempregado){
@@ -68,5 +76,5 @@ for(const origem of ['direta','legado'])test('História v2: seis anos completos,
   assert.equal(JSON.stringify(c.temporadas),legado,'legado do jogador alterado');
   c=JSON.parse(JSON.stringify(c));
  }
- assert.equal(c.tecnico.ano,primeiro+6);assert.ok(campanhas>=1);
+ assert.equal(c.tecnico.ano,primeiro+duracao);assert.ok(campanhas>=1);
 });

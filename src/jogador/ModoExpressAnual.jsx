@@ -64,15 +64,16 @@ function Trofeus({itens,titulo='Conquistas'}){
  if(!itens.length)return null;
  return <section className="ex-conquistas"><h2>{titulo}</h2><ul className="ex-vitrine">{itens.map((t,i)=><li key={t.tipo+':'+t.nome+':'+i}><TacaCompeticao tipo={t.tipo} nome={t.nome} size={78}/><strong>{t.nome}{t.quantidade>1?' ×'+t.quantidade:''}</strong></li>)}</ul></section>;
 }
-function Numeros({dados,goleiro=false}){
+function Numeros({dados={},goleiro=false}){
  const itens=goleiro?[['Jogos',dados.jogos],['Defesas',dados.defesas],['Sem sofrer gols',dados.cleanSheets]]:[['Jogos',dados.jogos],['Gols',dados.gols],['Assistências',dados.assist]];
  return <dl className="expresso-numeros">{itens.map(([nome,n])=><div key={nome}><dt>{nome}</dt><dd>{n??0}</dd></div>)}</dl>;
 }
 function TrajetoriaRapida({estado,onHistorico}){
  const p=estado.perfil,anos=estado.temporadas.slice(-5).reverse(),goleiro=p.posicao==='GOL';
+ const totais=estado.totais??Object.fromEntries(['jogos','gols','assist','defesas','cleanSheets'].map(k=>[k,estado.temporadas.reduce((n,a)=>n+(Number.isFinite(a[k])?a[k]:0),0)]));
  return <section className="ex-v7-trajetoria" aria-label="Trajetória recente">
  <header><h2>Carreira</h2><button type="button" onClick={onHistorico}>Ver histórico completo</button></header>
- <div className="ex-v7-totais"><Numeros dados={estado.totais} goleiro={goleiro}/><span>{estado.temporadas.length} temporadas · {estado.temporadas.reduce((n,a)=>n+(a.titulos||[]).length,0)} títulos</span></div>
+ <div className="ex-v7-totais"><Numeros dados={totais} goleiro={goleiro}/><span>{estado.temporadas.length} temporadas · {estado.temporadas.reduce((n,a)=>n+(a.titulos||[]).length,0)} títulos</span></div>
  <div className="ex-v7-linha ex-v7-colunas"><span>Ano</span><span>Clube</span><span>J</span><span>{goleiro?'D':'G'}</span><span>{goleiro?'SG':'A'}</span><span>OVR</span></div>
  {anos.map(a=><div className="ex-v7-linha" key={a.ano}><span>{a.ano}</span><span className="ex-v7-equipe"><EscudoExpress nome={a.clube} size={25}/><span>{a.clube}</span></span><b>{a.jogos??0}</b><b>{(goleiro?a.defesas:a.gols)??0}</b><b>{(goleiro?a.cleanSheets:a.assist)??0}</b><b>{a.ovrDepois??'—'}</b>{!!conquistas(a).length&&<span className="ex-v7-tacas">{conquistas(a).map((t,i)=><span key={i} title={t.nome}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={22}/></span>)}</span>}</div>)}
  {!anos.length&&<p>Sua primeira temporada aparecerá aqui.</p>}

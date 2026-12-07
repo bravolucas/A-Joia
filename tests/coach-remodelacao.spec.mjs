@@ -329,3 +329,18 @@ test('Copero treinador: negociação opcional permanece disponível',async({page
  await expect.poll(async()=> (await salvo(page)).tecnico.clube).toBe('Flamengo');
  expect((await salvo(page)).tecnico.temporadas.length).toBe(1);
 });
+
+
+test('Copero treinador: resumo único e detalhes opcionais',async({page})=>{
+ const c=comResultado();c.tecnico.temporadas[0].titulosConquistados=['Copa do Brasil'];
+ await abrir(page,c);await fecharEventos(page);
+ const resumo=page.getByRole('region',{name:'Resultados da última temporada'});
+ await expect(resumo).toBeVisible();await expect(resumo).toContainText('Confiança');
+ await expect(resumo.getByRole('button',{name:'Copa do Brasil',exact:true})).toBeVisible();
+ await expect(page.locator('.ct-last-result')).toHaveCount(0);
+ await expect(resumo.locator('details.ct-annual-advanced')).not.toHaveAttribute('open','');
+ await resumo.getByText('Ver detalhes da temporada',{exact:true}).click();
+ await expect(resumo.locator('.mt-summary')).toBeVisible();
+ await resumo.getByRole('button',{name:'Copa do Brasil',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Conquistas como treinador'})).toBeVisible();
+});

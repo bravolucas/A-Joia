@@ -1,6 +1,9 @@
 name: Validar núcleo Treinador 2.0
 on:
+  push:
+    branches: ['feat/treinador-historia-express']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - 'src/treinador/**'

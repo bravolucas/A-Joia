@@ -15,19 +15,22 @@ export function prestigioClubeMercado(c={}){
  return clamp(.65*num(c.forca,num(c.elenco,50))+.35*nivelLigaMercadoTecnico(c.liga),10,99);
 }
 function titulosAno(a){
- const lista=a.titulos||a.titulosConquistados||[];
- return [...new Set(lista.map(x=>typeof x==='string'?x:x.nome).filter(Boolean))];
+ const lista=[...(Array.isArray(a.titulos)?a.titulos:[]),...(Array.isArray(a.titulosConquistados)?a.titulosConquistados:[])];
+ return [...new Set(lista.map(x=>typeof x==='string'?x:x?.nome).filter(Boolean))];
 }
 export function avaliarTemporadaMercado(a={}){
  const liga=a.liga||a.ligaId||'',divisao=divisaoMercadoTecnico(liga),pos=num(a.posicao,num(a.posLiga,99));
  const esperado=num(a.objetivoPosicao,num(a.posicaoEsperada,pos));
  const titulos=titulosAno(a);
- const campeao=!!a.campeao||pos===1;
- const acesso=!!a.acesso,queda=!!a.rebaixado||a.acesso==='Rebaixamento';
+ const nacional=a.tipoEquipe==='selecao';
+ // O vencedor adversário e a liderança de fase não equivalem a título pessoal.
+ const campeao=!nacional&&(typeof a.campeao==='boolean'?a.campeao:typeof a.campeao==='string'?a.campeao===a.clube:pos===1);
+ const acesso=!nacional&&(a.acesso===true||a.acesso==='Acesso'||!!(a.acesso&&typeof a.acesso==='object'&&a.acesso.para)),queda=!nacional&&(!!a.rebaixado||a.acesso==='Rebaixamento');
  const continental=titulos.some(n=>/libertadores|champions league|copa do mundo|mundial de clubes/i.test(n)&&!/conference|sul-americana/i.test(n));
  const tituloElite=campeao&&divisao===1&&PRINCIPAIS.has(liga);
- const surpresa=clamp(esperado-pos,-10,12);
+ const surpresa=nacional?0:clamp(esperado-pos,-10,12);
  let merito=clamp(surpresa*.65+(a.cumpriuObjetivo?2:0)+(campeao?(divisao===1?7:5):0)+(acesso&&!queda?5:0)+(continental?9:0)+(queda?-9:0)+(a.demitido?-4:0),-15,22);
+ if(nacional){const conquista=titulos.length>0,vice=a.resultado==='Vice-campeão'||(a.vice&&a.vice===a.clube);merito=conquista?(continental?16:9):a.resultado==='Não classificada'?-5:vice?5:a.cumpriuObjetivo?3:(num(a.jogos,0)>0&&num(a.vitorias,0)>num(a.derrotas,0)?1:-2);if(a.demitido)merito-=4;}
  if(tituloElite)merito=Math.max(merito,11+Math.max(0,surpresa)*.65);
  return {merito:clamp(merito,-15,22),tituloElite,continental,acesso:acesso&&!queda,queda,campeao,divisao,liga,surpresa};
 }

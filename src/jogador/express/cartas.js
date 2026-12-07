@@ -126,6 +126,7 @@ export function cartasTreinadorExpress(estado){
   if(faixa&&!faixas.has(faixa)){faixas.add(faixa);criar('rep:'+faixa,a,'tecnicoPrestigio','Reputação '+r);}
   if(a.acesso==='Acesso'||(a.acesso?.para&&!a.rebaixado))criar('acesso:'+a.ano,a,'tecnicoAcesso','Acesso conquistado');
   const ganhos=a.titulos||[];
+  for(const premio of a.premios||[]){if(premio?.nome&&a.premiacaoTecnica?.posicao===1)criar('premio:'+a.ano+':'+norm(premio.nome),a,'tecnicoHistorico',premio.nome);}
   for(const x of ganhos){if(!x?.nome)continue;const n=norm(x.nome),e=x.tipo==='selecao'&&n==='copa do mundo'?'tecnicoMundial':x.tipo==='continental'||x.tipo==='selecao'?'tecnicoContinental':'tecnicoCampeao';criar('titulo:'+a.ano+':'+n,a,e,x.nome,{trofeu:x.nome,tipoTrofeu:x.tipo});}
   if(new Set(ganhos.filter(x=>['liga','copa','continental'].includes(x.tipo)).map(x=>x.tipo)).size===3)criar('triplice:'+a.ano,a,'tecnicoHistorico','Tríplice coroa');
   if(a.tipoEquipe!=='selecao'&&a.posLiga===1&&Number.isFinite(a.posicaoEsperada)&&a.posicaoEsperada>=8)criar('surpresa:'+a.ano,a,'tecnicoHistorico','Campeão contra as expectativas');

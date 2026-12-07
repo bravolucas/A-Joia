@@ -4,6 +4,7 @@ on:
     branches: [express/auditoria-main-v6]
     paths:
       - '.github/workflows/qa-treinador-visual-v6.yml'
+      - 'tests/treinador-anual-visual-v6.spec.mjs'
   workflow_dispatch:
 permissions:
   contents: read

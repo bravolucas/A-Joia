@@ -23,7 +23,7 @@ for(const nome of ['Flamengo','Real Madrid']){
    const a=c.tecnico.temporadas.at(-1);
    if(anos.length&&a.ano<=anos.at(-1).ano)throw Error('Temporada duplicada');
    if(c.tecnico.copasEmJogo||c.tecnico.temporadaPausada)throw Error('Temporada pendente');
-   anos.push({ano:a.ano,clube:a.clube,liga:a.liga,posicao:a.posicao,campeao:a.posicao===1,titulos:a.titulosConquistados||[],demitido:!!c.tecnico.demitido,desempregado:!!c.tecnico.desempregado});
+   anos.push({ano:a.ano,clube:a.clube,liga:a.liga,posicao:a.posicao,campeao:a.posicao===1,titulos:a.titulosConquistados||[],demitido:!!c.tecnico.demitido,desempregado:!!c.tecnico.desempregado,avaliacaoDiretoria:a.avaliacaoDiretoria?{risco:a.avaliacaoDiretoria.risco,motivo:a.avaliacaoDiretoria.motivo,diretoria:a.avaliacaoDiretoria.diretoria,torcida:a.avaliacaoDiretoria.torcida,base:a.avaliacaoDiretoria.base}:null});
    if(c.tecnico.demitido||c.tecnico.desempregado)break;
   }
   resultados.push({nome,seed:14877+i*919,anos,temporadas:anos.length,ligas:anos.filter(a=>a.campeao).length,titulos:anos.flatMap(a=>a.titulos).length,demitido:!!c.tecnico.demitido});

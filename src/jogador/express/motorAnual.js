@@ -1,5 +1,6 @@
 // Núcleo experimental do Express. Sem imports do História, sem calendário
 // persistido, sem elencos mundiais e sem efeitos colaterais no save.
+import {placarMotorTecnico,atualizarFormaTecnico} from '../../simulacao/motorPartidaTecnico.js';
 const limite=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function rngExpress(semente){
  let h=2166136261;
@@ -16,12 +17,13 @@ function validarClubes(clubes){
  clubes.some(c=>!c.nome||!Number.isFinite(c.forca)||c.forca<10||c.forca>99))throw new Error('Catálogo de clubes inválido.');
 }
 function placar(a,b,rng,mando=0){
+ if(a.motorTecnico===2&&b.motorTecnico===2){const p=placarMotorTecnico(a,b,mando,rng);return [p.pro,p.contra];}
  const delta=a.forca-b.forca;
  const gp=poisson(limite(1.3*Math.exp(delta*.025+mando),.25,4.5),rng);
  const gc=poisson(limite(1.3*Math.exp(-delta*.025-mando),.25,4.5),rng);
  return [gp,gc];
 }
-function linha(c){return {nome:c.nome,forca:c.forca,jogos:0,vitorias:0,empates:0,derrotas:0,golsPro:0,golsContra:0,cleanSheets:0,pontos:0};}
+function linha(c){return {nome:c.nome,forca:c.forca,...(c.motorTecnico===2?{motorTecnico:2,ataque:c.ataque,defesa:c.defesa,estilo:c.estilo,ajuste:c.ajuste}:{}),jogos:0,vitorias:0,empates:0,derrotas:0,golsPro:0,golsContra:0,cleanSheets:0,pontos:0};}
 function registrar(t,gp,gc){t.jogos++;t.golsPro+=gp;t.golsContra+=gc;t.cleanSheets+=Number(gc===0);if(gp>gc){t.vitorias++;t.pontos+=3;}else if(gp===gc){t.empates++;t.pontos++;}else t.derrotas++;}
 /** Pontos corridos em memória: nenhum evento de partida é salvo ou exibido.
  * Turnos e desempates são parâmetros do futuro catálogo de regulamentos.
@@ -32,9 +34,12 @@ export function simularLigaExpress({clubes,semente,turnos=2,criterios=['pontos',
  if(!Number.isInteger(turnos)||turnos<1||turnos>4)throw new Error('Turnos inválidos.');
  if(criterios.some(c=>!['pontos','vitorias','saldo','golsPro'].includes(c)))throw new Error('Desempate inválido.');
  const rng=rngExpress(semente), ordenados=[...clubes].sort((a,b)=>a.nome.localeCompare(b.nome)), tabela=ordenados.map(linha);
+ const tecnico=ordenados.every(c=>c.motorTecnico===2),formas=ordenados.map(()=>0);
  for(let t=0;t<turnos;t++)for(let i=0;i<ordenados.length;i++)for(let j=i+1;j<ordenados.length;j++){
    const casa=(t+i+j)%2===0?i:j,fora=casa===i?j:i;
-   const [gp,gc]=placar(ordenados[casa],ordenados[fora],rng,.13);
+   const a=tecnico?{...ordenados[casa],forma:formas[casa]}:ordenados[casa],b=tecnico?{...ordenados[fora],forma:formas[fora]}:ordenados[fora];
+   const [gp,gc]=placar(a,b,rng,.13);
+   if(tecnico){formas[casa]=atualizarFormaTecnico(formas[casa],gp,gc);formas[fora]=atualizarFormaTecnico(formas[fora],gc,gp);}
    registrar(tabela[casa],gp,gc);registrar(tabela[fora],gc,gp);
  }
  const classificacao=tabela.map(t=>({...t,saldo:t.golsPro-t.golsContra,desempate:rng()}))

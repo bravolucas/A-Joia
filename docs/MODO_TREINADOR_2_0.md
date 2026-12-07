@@ -8,3 +8,6 @@
 
 ## Rodada 2 — continuidade visual e acervo
 O treinador reutiliza o palco de conquistas, troféus, propostas e resumo integrado do Express, com retrato de terno em vez de uniforme de atleta. Reputação antes/depois registrada por temporada. Histórico e títulos separados nas abas; carta Hall do jogador permanece disponível. Acervo arquiva a trajetória técnica sem misturar os totais de atleta. Ainda não inclui cartas próprias de treinador, mercado baseado em vagas nem simulação de seleções pelo técnico.
+
+## Rodada 3 — núcleo esportivo experimental
+Motor de Poisson compartilhado em `src/simulacao/motorPartidaTecnico.js`: placar e probabilidades coerentes, mando simétrico, ataque/defesa, estilo altera ritmo, forma reversível. No Express técnico, ligas e copas de clubes usam o núcleo novo, sem modificar carreira de atleta. Forma transitória por sequência de jogos da liga compacta; não é calendário físico real. História: novas carreiras abertas pela UI usam o núcleo nas ligas (incluindo rivais); copas e saves em andamento permanecem no motor anterior até integração/validação. Sem calibração empírica externa ainda. Não altera dados cadastrais de força. Próximo: calendário/coerência tática nas copas História, revisão dos bônus artificiais e mercado profissional.

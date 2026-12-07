@@ -11,6 +11,7 @@ import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternaci
 import {IDADE_MAXIMA_TECNICO,idadeTecnico,carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
 export {IDADE_MAXIMA_TECNICO,idadeTecnico,carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
 import {avaliarForcaEquipe} from '../simulacao/forcaEquipe.js';
+import {placarMotorTecnico,probabilidadesMotorTecnico,atualizarFormaTecnico} from '../simulacao/motorPartidaTecnico.js';
 import {forcasDoMundo,clubesDoMundo,registrarMundoVivo,resumirTabelas} from '../simulacao/mundoVivo.js';
 import {registrarAnoHistoria} from '../historia/historiaFutebol.js';
 import {detectarQuebrasRecordesFutebol,escoposRecordesDaTemporada,guardarQuebrasRecordesFutebol} from '../historia/noticiasRecordes.js';
@@ -814,7 +815,16 @@ export function calendarioAdversariosTecnico(t = {}) {
     return { rodada: i + 1, nome: rival.nome, forca: rival.elenco, casa: i < 19 };
   });
 }
+function perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido=null){
+ const tatica=perfilTaticoTecnico(t,elencoMundoRapido),forca=forcaClubeTecnico(t);
+ const g=t.gestao?.clube===t.clube?t.gestao:null;
+ const elenco=elencoMundoRapido?.length?elencoMundoRapido:g?.elenco;
+ const setores=elenco?.length?avaliarForcaEquipe({base:forca,elenco,completo:true}):null;
+ const ajuste=Math.max(-3,Math.min(3,tatica.ajuste+((t.moral??50)-50)*.035));
+ return [{forca,ataque:forca+(setores?setores.ataque-setores.forca:0),defesa:forca+(setores?setores.defesa-setores.forca:0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},{forca:adversario?.forca??50},adversario?.casa ? .13 : -.13];
+}
 export function probabilidadesConfrontoTecnico(t, adversario, elencoMundoRapido=null) {
+  if(t.motorTecnicoVersao===2)return probabilidadesMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido));
   const tatica=perfilTaticoTecnico(t,elencoMundoRapido);
   const bruta = forcaClubeTecnico(t) + tatica.ajuste - (adversario?.forca ?? 50);
   // Favoritismo enorme rende menos: o pequeno se fecha e o gigante não vence sempre.
@@ -852,10 +862,11 @@ export function simularRodadaRivaisTecnico(t, classificacaoAnterior, adversario,
       const forcaCasa = t.forcasMundo?.[casa.nome] ?? CLUBES_CONVITES_TECNICO.find(x => x.nome === casa.nome)?.elenco ?? t.elenco ?? 50;
       const forcaFora = t.forcasMundo?.[fora.nome] ?? CLUBES_CONVITES_TECNICO.find(x => x.nome === fora.nome)?.elenco ?? t.elenco ?? 50;
       const chanceCasa = limitar(0.42 + (forcaCasa - forcaFora) * 0.007, 0.16, 0.69);
-      const r = envolveTreinador ? null : rng();
+      const novoPlacar=!envolveTreinador&&t.motorTecnicoVersao===2?placarMotorTecnico({forca:forcaCasa},{forca:forcaFora},.13,rng):null;
+      const r = envolveTreinador||novoPlacar ? null : rng();
       const desfecho = envolveTreinador
         ? (casa.meuClube ? resultado : resultado === 'V' ? 'D' : resultado === 'D' ? 'V' : 'E')
-        : r < chanceCasa ? 'V' : r < chanceCasa + 0.25 ? 'E' : 'D';
+        : novoPlacar?.resultado??(r < chanceCasa ? 'V' : r < chanceCasa + 0.25 ? 'E' : 'D');
       if (envolveTreinador) {
         const rival = casa.meuClube ? fora : casa;
         const placar = placarTreinador || placarTecnico(resultado, rng);
@@ -868,7 +879,7 @@ export function simularRodadaRivaisTecnico(t, classificacaoAnterior, adversario,
         else if (resultado === 'V') rival.derrotas++;
         else { rival.vitorias++; rival.pontos += 3; }
       } else {
-        const placar = placarTecnico(desfecho, rng);
+        const placar = novoPlacar||placarTecnico(desfecho, rng);
         registrarGolsTecnico(casa, placar.pro, placar.contra);
         registrarGolsTecnico(fora, placar.contra, placar.pro);
         registrarJogo?.({rodada,casa:casa.nome,fora:fora.nome,
@@ -899,14 +910,15 @@ export function simularRodadaRivaisTecnico(t, classificacaoAnterior, adversario,
     const forcaA = t.forcasMundo?.[a.nome] ?? CLUBES_CONVITES_TECNICO.find(x => x.nome === a.nome)?.elenco ?? 50;
     const forcaB = t.forcasMundo?.[b.nome] ?? CLUBES_CONVITES_TECNICO.find(x => x.nome === b.nome)?.elenco ?? 50;
     const chanceA = limitar(0.38 + (forcaA - forcaB) * 0.007, 0.16, 0.68);
-    const r = rng();
-    const desfecho = r < chanceA ? 'V' : r < chanceA + 0.25 ? 'E' : 'D';
-    const placar = placarTecnico(desfecho, rng);
+    const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico({forca:forcaA},{forca:forcaB},.13,rng):null;
+    const r=novoPlacar?null:rng();
+    const desfecho=novoPlacar?.resultado??(r<chanceA?'V':r<chanceA+.25?'E':'D');
+    const placar=novoPlacar||placarTecnico(desfecho,rng);
     registrarGolsTecnico(a, placar.pro, placar.contra);
     registrarGolsTecnico(b, placar.contra, placar.pro);
     registrarJogo?.({rodada,casa:a.nome,fora:b.nome,golsCasa:placar.pro,golsFora:placar.contra});
-    if (r < chanceA) { a.vitorias++; b.derrotas++; a.pontos += 3; }
-    else if (r < chanceA + 0.25) { a.empates++; b.empates++; a.pontos++; b.pontos++; }
+    if (desfecho==='V') { a.vitorias++; b.derrotas++; a.pontos += 3; }
+    else if (desfecho==='E') { a.empates++; b.empates++; a.pontos++; b.pontos++; }
     else { b.vitorias++; a.derrotas++; b.pontos += 3; }
     a.jogos++; b.jogos++;
   }
@@ -1007,11 +1019,12 @@ export function simularEtapaTecnico(c, rng = sorteio) {
       confrontos.push({ ...adversario });
       continue;
     }
-    const { vitoria: pVitoria, empate: pEmpate } = probabilidadesConfrontoTecnico(t, adversario, elencoRapido);
-    const r = rng();
-    const resultado = r < pVitoria ? 'V' : r < pVitoria + pEmpate ? 'E' : 'D';
+    const odds=probabilidadesConfrontoTecnico(t,adversario,elencoRapido);
+    const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido),rng):null;
+    const r=novoPlacar?null:rng();
+    const resultado=novoPlacar?.resultado??(r<odds.vitoria?'V':r<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') v++; else if (resultado === 'E') e++; else d++;
-    const placar = placarTecnico(resultado, rng, t.estilo);
+    const placar=novoPlacar||placarTecnico(resultado,rng,t.estilo);
     confrontos.push({ ...adversario, estilo: perfilTaticoTecnico(t).estilo, formacao: perfilTaticoTecnico(t).formacao, ...(folhaJogo?{escalacao:folhaJogo}:{}), resultado, golsPro: placar.pro, golsContra: placar.contra });
   }
   const pontos = v * 3 + e;
@@ -1167,14 +1180,16 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     }
     const intervencao=pausa&&pausa.tipo!=='parada'&&rodada===pausa.indice?pausa.escolha:null;
     const estiloJogo=intervencao==='atacar'?'ofensivo':intervencao==='proteger'?'defensivo':t.estilo;
-    const planoJogo={...t,liga:ligaAtual,estilo:estiloJogo};
+    const formaPartidaTecnico=t.motorTecnicoVersao===2?confrontos.filter(j=>!j.folga).slice(-6).reduce((forma,j)=>atualizarFormaTecnico(forma,j.golsPro,j.golsContra),0):0;
+    const planoJogo={...t,liga:ligaAtual,estilo:estiloJogo,formaPartidaTecnico};
     const odds = probabilidadesConfrontoTecnico(planoJogo, adversario, elencoRapido);
-    const sorteioResultado = rng();
-    const resultado = sorteioResultado < odds.vitoria ? 'V' : sorteioResultado < odds.vitoria + odds.empate ? 'E' : 'D';
+    const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido),rng):null;
+    const sorteioResultado=novoPlacar?null:rng();
+    const resultado=novoPlacar?.resultado??(sorteioResultado<odds.vitoria?'V':sorteioResultado<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') vitorias++;
     else if (resultado === 'E') empates++;
     else derrotas++;
-    const placar = placarTecnico(resultado, rng, estiloJogo);
+    const placar = novoPlacar||placarTecnico(resultado, rng, estiloJogo);
     golsPro += placar.pro;
     golsContra += placar.contra;
     confrontos.push({ ...adversario, estilo: perfilTaticoTecnico(planoJogo).estilo, formacao: perfilTaticoTecnico(planoJogo).formacao, ...(folhaJogo?{escalacao:folhaJogo}:{}), ...(intervencao?{intervencao}:{}), ...(modoCalendario?{probabilidades:odds,forcaUsuario:forcaClubeTecnico(planoJogo)}:{}), resultado, golsPro: placar.pro, golsContra: placar.contra });

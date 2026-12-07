@@ -1,6 +1,7 @@
 // Regulamentos resumidos do Express, baseados em docs/auditoria-regulamentos-2026.md.
 // Não certifica sorteios oficiais, desempates completos nem eliminatórias. Participantes são entradas.
 import {rngExpress} from './motorAnual.js';
+import {placarMotorTecnico} from '../../simulacao/motorPartidaTecnico.js';
 function limitar(x,a,b){return Math.max(a,Math.min(b,x));}
 
 function poisson(lambda,rng){let p=1,n=0;do{n++;p*=rng();}while(p>Math.exp(-lambda));return n-1;}
@@ -9,7 +10,7 @@ function validar(equipes,n){if(!Array.isArray(equipes)||(n!=null&&equipes.length
 
 function embaralhar(equipes,rng){const a=[...equipes].sort((x,y)=>x.nome.localeCompare(y.nome));for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
-function partida(a,b,rng,mando=0){const d=(a.forca-b.forca)*.025;return {a:a.nome,b:b.nome,ga:poisson(limitar(1.3*Math.exp(d+mando),.25,4.5),rng),gb:poisson(limitar(1.3*Math.exp(-d-mando),.25,4.5),rng)};}
+function partida(a,b,rng,mando=0){if(a.motorTecnico===2&&b.motorTecnico===2){const p=placarMotorTecnico(a,b,mando,rng);return {a:a.nome,b:b.nome,ga:p.pro,gb:p.contra};}const d=(a.forca-b.forca)*.025;return {a:a.nome,b:b.nome,ga:poisson(limitar(1.3*Math.exp(d+mando),.25,4.5),rng),gb:poisson(limitar(1.3*Math.exp(-d-mando),.25,4.5),rng)};}
 
 function tabelaDe(equipes,jogos,rng,criterios=['pontos','saldo','golsPro']){
  const map=new Map(equipes.map(e=>[e.nome,{...e,jogos:0,vitorias:0,empates:0,derrotas:0,pontos:0,golsPro:0,golsContra:0,cleanSheets:0,saldo:0,sorte:rng()}]));

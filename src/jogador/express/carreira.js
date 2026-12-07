@@ -146,9 +146,9 @@ function simularAno(estado,cat,treino,situacao=null){
 }
 // A profissão técnica do Express usa o mesmo universo anual, sem simular o ex-atleta.
 export const PLANOS_TREINADOR_EXPRESS=[
- {id:'equilibrio',nome:'Manter o equilíbrio',desc:'Preservar a organização coletiva.'},
- {id:'preparacao',nome:'Priorizar a preparação',desc:'Pequena vantagem de preparação nesta temporada.'},
- {id:'continuidade',nome:'Valorizar o grupo',desc:'Priorizar a continuidade do trabalho.'}
+ {id:'equilibrio',nome:'Manter o equilíbrio',desc:'Organização coletiva e ritmo de jogo equilibrado.'},
+ {id:'preparacao',nome:'Priorizar o ataque',desc:'Mais oportunidades para os dois times; maior risco defensivo.'},
+ {id:'continuidade',nome:'Priorizar a defesa',desc:'Menos oportunidades para os dois times; partidas mais fechadas.'}
 ];
 function opcoesTreinadorExpress(estado,cat,atual=null){
  const clubes=clubesAtuais(estado,cat),t=estado.tecnicoExpress;
@@ -183,12 +183,12 @@ function avancarTreinadorExpress(estado,acao,cat){
  if(t.temporadas.some(a=>a.ano===estado.ano))return estado;
  const seed=estado.perfil.codigo+'|'+estado.ano;
  const baseClubes=clubesAtuais(estado,cat),fases=fasesClubesExpress({clubes:baseClubes,anterior:estado.fasesClubes,semente:seed});
- const clubes=aplicarFasesClubesExpress(baseClubes,fases),clube=clubes.find(c=>c.nome===t.clube);
+ const clubes=aplicarFasesClubesExpress(baseClubes,fases).map(c=>({...c,motorTecnico:2})),clube=clubes.find(c=>c.nome===t.clube);
  if(!clube)throw Error('Clube do treinador não encontrado.');
- // Efeito inicial pequeno e temporário. As decisões contextuais serão aprofundadas depois.
- const efetiva={...clube,forca:limitar(clube.forca+(acao.plano==='preparacao'?1:0),10,99)};
+ // A estratégia muda o ritmo, não aumenta permanentemente a força do elenco.
+ const efetiva={...clube,estilo:acao.plano==='preparacao'?'ofensivo':acao.plano==='continuidade'?'defensivo':'equilibrado'};
  const {ranking,titulos,campanhas,campeoes,divisoes,acesso,linha,nomeLiga}=simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed});
- const card={ano:estado.ano,idade:t.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,pontos:linha.pontos,jogos:linha.jogos,vitorias:linha.vitorias,empates:linha.empates,derrotas:linha.derrotas,golsPro:linha.golsPro,golsContra:linha.golsContra,forcaClube:efetiva.forca,titulos,campanhas,campeoes,acesso,plano:acao.plano,reputacaoAntes:t.reputacao};
+ const card={ano:estado.ano,idade:t.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,pontos:linha.pontos,jogos:linha.jogos,vitorias:linha.vitorias,empates:linha.empates,derrotas:linha.derrotas,golsPro:linha.golsPro,golsContra:linha.golsContra,forcaClube:efetiva.forca,forcaNominal:baseClubes.find(c=>c.nome===clube.nome)?.forca,faseClube:fases[clube.nome],estilo:efetiva.estilo,motorTecnicoVersao:2,titulos,campanhas,campeoes,acesso,plano:acao.plano,reputacaoAntes:t.reputacao};
  const esperado=clubes.filter(c=>c.liga===clube.liga).sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).findIndex(c=>c.nome===clube.nome)+1;
  const reputacao=limitar(t.reputacao+Math.max(-4,Math.min(8,Math.round((esperado-linha.posicao)*.5)+(acesso==='Acesso'?3:0)+(acesso==='Rebaixamento'?-3:0)+titulos.length*2)),10,99);
  const tecnicoExpress={...t,idade:t.idade+1,reputacao,fase:'resumo',temporadas:[...t.temporadas,{...card,reputacaoDepois:reputacao}],ofertas:[]};

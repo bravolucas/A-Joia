@@ -2701,7 +2701,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     const base = criarJogador({nome, nac, posicao: 'MC', ritmo: 'intenso'});
     const perfil = {...base, idade, paisInicioTecnico: pais, clubeNome: null, primeiroClube: null,
       torcida: {}, jornada: undefined, rival: null, museuId: criarIdMuseu()};
-    return {etapa: 'tecnico', c: iniciarCarreiraTecnicoDireta(perfil, estilo)};
+    const carreira=iniciarCarreiraTecnicoDireta(perfil,estilo);
+    return {etapa:'tecnico',c:{...carreira,tecnico:{...carreira.tecnico,motorTecnicoVersao:2}}};
   });
 
   // depois da temporada: estouros visuais e o caminho até a próxima ação
@@ -2901,7 +2902,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     const t={ano:c.ano,de:c.emprestimo?.destino||c.clubeNome,para:c.clubeNome,tipo:'aposentadoria',valor:0,encerramento:true};t.cena=cenaDespedida(cc,t);setApresentacao({c:cc,clube:clubeDe(t.de),curto:true,mudanca:t});
   };
   const nova = () => {setSolicitacaoMuseuFinal(0);setEstado({ etapa: "criacao" });};
-  const comecarTecnico = () => {setSolicitacaoMuseuFinal(0);setEstado((st) => ({ ...st, etapa: "tecnico", c: iniciarCarreiraTecnico(st.c) }));};
+  const comecarTecnico = () => {setSolicitacaoMuseuFinal(0);setEstado((st) => ({ ...st, etapa: "tecnico", c: st.c.tecnico?st.c:(()=>{const carreira=iniciarCarreiraTecnico(st.c);return {...carreira,tecnico:{...carreira.tecnico,motorTecnicoVersao:2}};})() }));};
 
   const infoChegada=c&&c.camisas?.clubes?.[c.emprestimo?.destino||c.clubeNome]&&c.flags?.baseEscolhida&&!c.tecnico&&!c.aposentado&&etapa==='evento'&&evento?.id!=='base'?camisaInfo(c):null;
   const faltaPlano=!!(infoChegada&&infoChegada.chegada>0&&!c.jornada?.espacoClubes?.[c.emprestimo?.destino||c.clubeNome]?.plano&&c.lojaAnoEmCurso!==c.ano);

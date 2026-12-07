@@ -29,7 +29,7 @@ jobs:
       - run: |
           GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
           npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
-          npx playwright test tests/coach-remodelacao.spec.mjs --grep 'V6 treinador' --workers=2 --reporter=line
+          npx playwright test tests/coach-remodelacao.spec.mjs --grep 'V6 treinador|Copero treinador|trocar de clube|ficar no clube|idolatria: aviso' --workers=2 --reporter=line
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import {SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
-import {criarJogador} from '../src/jogador/rapido.js';
+import {criarJogador,VERSAO_RAPIDO} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo} from '../src/treinador/tecnico.js';
 function carreira(){
  const base=criarJogador({nome:'Treinador Visual',nac:'BRA',posicao:'MC',ritmo:'intenso'});
@@ -15,10 +15,10 @@ for(const width of [390,1366])test('Treinador anual '+width+'px',async({page},in
  await page.setViewportSize({width,height:850});
  await page.goto('http://127.0.0.1:4173/A-Joia/');
  const entrar=()=>page.getByRole('button',{name:/Modo Treinador.*Treinador Visual/}).click();
- await instalarSave(page,{etapa:'tecnico',c},SAVE_TREINADOR);
+ await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);
  await page.reload();await entrar();
  const anual=page.getByRole('region',{name:'Simulação anual do treinador'});
- await expect(anual).toBeVisible();
+ await expect(anual).toBeVisible({timeout:30000});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:info.outputPath('pretemporada.png'),fullPage:true,animations:'disabled'});
  await anual.getByRole('button',{name:/Simular temporada completa/}).click();

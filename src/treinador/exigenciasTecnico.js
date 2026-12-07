@@ -33,6 +33,12 @@ export function avaliarDiretoriaTemporada(t,a,{pendente=false}={}){
   const falhas=historico.slice(-2).filter(x=>x.cumpriuObjetivo===false).length;
   const credito=limitar((base.diretoria-60)*.003+Math.min(3,titulosRecentes)*.035,-.12,.20);
   risco=limitar(risco*(1-credito)+falhas*.06,0,.98);
+  // Uma Libertadores é uma conquista de primeira grandeza. Manter cobrança
+  // se a campanha for muito ruim, houver promessa ou contrato curto rompido.
+  if(titulos.some(n=>/libertadores/i.test(n))&&a.posicao<=6&&!promessa&&!(base.contratoCurto?.clube===a.clube&&base.contratoCurto.ano===a.ano&&!a.cumpriuObjetivo)){
+   risco=Math.min(risco,.04);
+   motivo+=' A conquista da Libertadores dá crédito adicional ao treinador.';
+  }
  }
  const semente=`${a.ano}|${a.clube}|diretoria-v2${t.sementeDiretoria?'|'+t.sementeDiretoria:''}`;
  const crise=diretoria<20||diretoria<40&&torcida<35,demitido=!salvoPelaChampions&&(crise||geradorTecnico(semente)()<risco);

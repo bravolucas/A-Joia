@@ -12,13 +12,13 @@ test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setIte
 function carreira() {
   const jogador = aposentar({ ...criarJogador({ nome: 'Treinador de teste', nac: 'BRA', posicao: 'ATA', personalidade: 'equilibrado', origem: 'base', pe: 'destro', numero: 10, ritmo: 'equilibrado', codigo: 'COACH-REMODELACAO' }), idade: 40 });
   const c = iniciarCarreiraTecnico(jogador);
-  c.tecnico = { ...c.tecnico, propostasCoerentesVersao:3, clube: 'Confiança', pais: 'Brasil', liga: 'serieB', reputacao: 99, diretoria: 95, torcida: 85,
+  c.tecnico = { ...c.tecnico, propostasCoerentesVersao:4, clube: 'Confiança', pais: 'Brasil', liga: 'serieB', reputacao: 99, diretoria: 95, torcida: 85,
     opcoesInicio: [{ clube: 'Confiança', afinidade: 85, idolatria: true }, { clube: 'Santos', afinidade: 70 }], clubeInicialEscolhido: false };
   return c;
 }
 function comResultado() {
   const c = carreira();
-  c.tecnico = { ...c.tecnico, clubeInicialEscolhido: true, propostasCoerentesVersao:3, fase: 'resultado', ano: c.tecnico.ano + 1,
+  c.tecnico = { ...c.tecnico, clubeInicialEscolhido: true, propostasCoerentesVersao:4, fase: 'resultado', ano: c.tecnico.ano + 1,
     temporadas: [{ ano: c.tecnico.ano, clube: 'Confiança', liga: 'serieB', posicao: 8, pontos: 50, vitorias: 14, empates: 8, derrotas: 16, objetivo: 'Evitar rebaixamento', cumpriuObjetivo: true, titulosConquistados: [] }],
     propostas: [{ ...CLUBES_CONVITES_TECNICO.find(x => x.nome === 'Flamengo'), objetivo: 'Disputar o título',motivo:'Projeto compatível no seu país',coerencia:50 }] };
   c.idade++;
@@ -375,4 +375,20 @@ test('Copero treinador: celebrações em sequência não repetem após recarga d
  await expect(page.getByRole('region',{name:'Resultados da última temporada'})).toBeVisible();
  await expect(titulo).toHaveCount(0);
  expect((await salvo(page)).tecnico.temporadas).toEqual(antes);
+});
+
+test('save v3 de campeão francês atualiza mercado uma vez e conserva histórico',async({page})=>{
+ const c=comResultado(),t=c.tecnico;
+ const temporadas=Array.from({length:8},(_,i)=>({ano:2027+i,clube:'Guingamp',liga:'franca',posicao:i===7?1:5,campeao:i===7,cumpriuObjetivo:true,titulosConquistados:i===7?['Ligue 1']:[],vitorias:25,empates:8,derrotas:5}));
+ c.ano=2035;c.idade=48;c.tecnico={...t,idade:48,ano:2035,clube:'Guingamp',clubeReferencia:'Guingamp',pais:'França',liga:'franca',ligasMundo:{Guingamp:'franca'},elenco:60,reputacao:99,formacaoLoja:5,titulos:6,vitorias:220,empates:20,derrotas:20,temporadas,propostasCoerentesVersao:3,propostas:[{...CLUBES_CONVITES_TECNICO.find(p=>p.nome==='Londrina'),tipo:'clube',motivo:'Projeto antigo',coerencia:50}]};
+ await abrir(page,c);
+ await expect.poll(async()=>(await salvo(page)).tecnico.propostasCoerentesVersao).toBe(4);
+ const novo=(await salvo(page)).tecnico;
+ expect(novo.temporadas).toEqual(temporadas);
+ const clubes=novo.propostas.filter(p=>p.tipo==='clube');
+ expect(clubes.length).toBeGreaterThan(0);
+ expect(clubes.every(p=>p.elenco>=74&&!['serieB','serieC','serieD'].includes(p.liga)&&!/2$/.test(p.liga))).toBe(true);
+ await page.reload();await page.getByRole('button',{name:/Continuar · Treinador de teste/}).click();
+ await expect(page.getByRole('heading',{name:'Treinador de teste'})).toBeVisible();
+ expect((await salvo(page)).tecnico.propostas).toEqual(novo.propostas);
 });

@@ -155,7 +155,7 @@ export default function ModoExpressAnual({onSair,nova}){
  try{registrarAcervoExpress(prox);}catch(e){setErro('Carreira salva. Não foi possível atualizar o acervo: '+e.message);}}}
  catch(e){setErro(e.message||'Não foi possível avançar.');}finally{lock.current=false;setOcupado(false);}
  }
- const acao=a=>enviar(()=>avancarCarreiraExpress(estado,a,CAT));
+ const acao=a=>enviar(()=>{const prox=avancarCarreiraExpress(estado,a,CAT);return a.tipo==='clube'&&prox!==estado&&prox.etapa==='decisao'?avancarCarreiraExpress(prox,{tipo:'simular',treino:'equilibrio'},CAT):prox;});
  const personalizar=(id,visual)=>enviar(()=>personalizarCarta(estado,id,visual),{focar:false});
  const janela=useMemo(()=>estado?.etapa==='resumo'&&estado.perfil.idade<40?avancarCarreiraExpress(estado,{tipo:'continuar'},CAT):null,[estado]);
  const p=estado?.perfil,card=estado?.temporadas.at(-1),clube=estado&&CLUBES.find(c=>c.nome===estado.clube),ligaId=estado?.divisoes?.[estado.clube]||clube?.liga;
@@ -165,7 +165,7 @@ export default function ModoExpressAnual({onSair,nova}){
  <section hidden={!!p&&estado.etapa!=='fim'&&aba!=='carreira'} className="expresso-painel ex-v6-principal" ref={painel} tabIndex={-1} aria-busy={ocupado}><span className="expresso-kicker">{estado?.etapa==='resumo'?'Temporada '+card.ano:estado?'Temporada '+estado.ano:'Nova carreira'}</span>
  {!estado&&<Criacao criar={d=>enviar(()=>criarCarreiraExpress(d,CAT))} ocupado={ocupado}/>}
  {['clube','mercado'].includes(estado?.etapa)&&<Ofertas estado={estado} acao={acao} ocupado={ocupado}/>}
- {estado?.etapa==='decisao'&&<DecisaoTemporada estado={estado} ligaId={ligaId} acao={acao} ocupado={ocupado}/>}
+ {estado?.etapa==='decisao'&&<button className="expresso-primario" disabled={ocupado} onClick={()=>acao({tipo:'simular',treino:'equilibrio'})}>Simular temporada</button>}
  {estado?.etapa==='resumo'&&<div className={'ex-v6-resumo-layout'+(janela?.etapa==='mercado'?' ex-v6-com-mercado':'')}><div className="ex-v6-resumo-col">{janela?.etapa==='mercado'&&<a className="ex-v6-pular-mercado" href="#ex-v6-propostas">Ver propostas ↓</a>}<Resumo card={card} estado={estado} acao={acao} ocupado={ocupado}/></div>{janela?.etapa==='mercado'&&<section id="ex-v6-propostas" className="ex-v6-mercado" aria-label="Propostas da próxima temporada"><Ofertas estado={janela} acao={acao} ocupado={ocupado} integrada/></section>}</div>}
  {estado?.etapa==='fim'&&<><h1>Fim de carreira</h1><p>{p.nome} · {estado.temporadas.length} temporadas · Pico OVR {p.pico}</p><Numeros dados={estado.totais} goleiro={p.posicao==='GOL'}/><ColecaoExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/><Trofeus itens={galeria(estado.temporadas)} titulo="Galeria de conquistas"/><button className="expresso-primario" onClick={onSair}>Voltar ao menu</button></>}
  {ocupado&&<p role="status">Processando…</p>}{erro&&<p role="alert">{erro}</p>}</section>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {atualizarAcademiasV2,evoluirAtletaV2,potencialNewgenV2} from '../src/treinador/baseFormacaoV2.js';
+import {atualizarAcademiasV2,evoluirAtletaV2,potencialNewgenV2,criarJovemBaseV2} from '../src/treinador/baseFormacaoV2.js';
 import {MINIMOS_ELENCO,diagnosticarElenco} from '../src/simulacao/profundidadeElenco.js';
 const clube={nome:'Clube teste',liga:'brasileirao',forca:75};
 const jogadores=Object.entries(MINIMOS_ELENCO).flatMap(([pos,n])=>Array.from({length:n},(_,i)=>({id:pos+i,posicao:pos,clubeNome:clube.nome,idade:25,ovr:70,potencial:75})));
@@ -30,4 +30,13 @@ test('potencial raro e crescimento individual limitado',()=>{
 test('30 turmas sem inchar elenco, mantendo pool limitado e sem colisões',()=>{
  let r={jogadores,academias:{}};
  for(let ano=2030;ano<2060;ano++){r=atualizarAcademiasV2({...r,clubes:[clube],ano});const a=r.academias[clube.nome];assert.ok(a.candidatos.length<=12);assert.ok(a.candidatos.every(p=>p.idade<=20));assert.equal(r.jogadores.length,jogadores.length);}
+});
+
+test('estrutura institucional preserva alcance de recrutamento sem garantir craques',()=>{
+ const pequeno={nome:'Mesmo clube',liga:'brasileirao',forca:60,forcaInstitucional:52},grande={...pequeno,forcaInstitucional:88};
+ const a=[],b=[];for(let i=0;i<1000;i++){const id='amostra-'+i;a.push(criarJovemBaseV2(pequeno,2030,'ATA',id));b.push(criarJovemBaseV2(grande,2030,'ATA',id));}
+ const media=xs=>xs.reduce((n,p)=>n+p.potencial,0)/xs.length;
+ assert.ok(media(b)>media(a)+6);assert.ok(b.some(p=>p.potencial<70));assert.ok(a.some(p=>p.potencial>=82));
+ assert.ok([...a,...b].every(p=>p.ovr<=p.potencial&&p.potencial<=99&&p.ovr<=73));
+ assert.deepEqual(criarJovemBaseV2({...grande,forca:40},2030,'ATA','fixo'),criarJovemBaseV2(grande,2030,'ATA','fixo'));
 });

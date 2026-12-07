@@ -205,7 +205,7 @@ export function prepararGestaoTecnico(c){
  let unido=conectarElencoMundo(novo,gestao,{legado});
  const g=unido.tecnico.gestao;
  if(g.baseIntegradaAno!==g.ano&&t.motorTecnicoVersao===2&&!legado){
-  const clube={nome:g.clube,liga:t.liga||g.liga,forca:g.forcaMercado};
+  const clube={nome:g.clube,liga:t.liga||g.liga,forca:g.forcaMercado,forcaInstitucional:CLUBES.find(c=>c.nome===g.clube)?.forca??g.forcaMercado};
   const base=atualizarAcademiasV2({jogadores:unido.mundo.jogadores,clubes:[clube],academias:unido.mundo.academiasV2,ano:g.ano});
   unido=conectarElencoMundo({...unido,mundo:{...unido.mundo,jogadores:base.jogadores,academiasV2:base.academias}},{...g,baseIntegradaAno:g.ano});
  }else if(g.baseIntegradaAno!==g.ano){

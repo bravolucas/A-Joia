@@ -16,7 +16,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - name: Carreiras completas História v2
-        run: node --test tests/arquivo-historico-gzip.test.mjs tests/arquivo-separado.test.mjs tests/contratos-ia-v2.test.mjs tests/financas-clubes-v2.test.mjs tests/treinador-historia-v2-carreira-real.test.mjs
+        run: node --test tests/base-formacao-v2.test.mjs tests/arquivo-historico-gzip.test.mjs tests/arquivo-separado.test.mjs tests/contratos-ia-v2.test.mjs tests/financas-clubes-v2.test.mjs tests/treinador-historia-v2-carreira-real.test.mjs
   express-v2:
     runs-on: ubuntu-latest
     timeout-minutes: 15

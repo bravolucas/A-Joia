@@ -289,9 +289,15 @@ for(const width of [390,1366])test('V6 treinador conclui uma temporada com uma d
  await page.getByRole('button',{name:/Começar no Confiança/}).click();
  const anual=page.getByRole('region',{name:'Simulação anual do treinador'});
  await expect(anual).toBeVisible();
- await expect(page.getByRole('button',{name:'Começar temporada',exact:true})).toBeVisible();
+ const avancadas=page.locator('.ct-annual-advanced');
+ await expect(avancadas).not.toHaveAttribute('open','');
+ const detalhada=avancadas.getByRole('button',{name:'Acompanhar temporada partida a partida',includeHidden:true});
+ await expect(detalhada).toBeHidden();
+ await avancadas.locator('summary').click();
+ await expect(detalhada).toBeVisible();
+ await avancadas.locator('summary').click();
  if(width===390)await anual.locator('.ct-decisions button:enabled').first().click();
- else await anual.getByRole('button',{name:'Simular temporada completa'}).click();
+ else await anual.getByRole('button',{name:/Simular sem escolher|Simular temporada completa/}).click();
  await expect.poll(async()=> (await salvo(page)).tecnico.temporadas.length,{timeout:90000}).toBe(1);
  const resultado=await salvo(page);
  expect(resultado.tecnico.fase).toBe('resultado');

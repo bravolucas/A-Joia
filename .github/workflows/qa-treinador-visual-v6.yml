@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/qa-treinador-visual-v6.yml'
       - 'tests/treinador-anual-visual-v6.spec.mjs'
+      - 'src/treinador/CentroTreinador.css'
   workflow_dispatch:
 permissions:
   contents: read

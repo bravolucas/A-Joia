@@ -1,0 +1,28 @@
+name: Auditoria pareada Express V6
+on:
+  push:
+    branches: [express/auditoria-main-v6]
+    paths:
+      - scripts/auditar-express-pareado.mjs
+      - .github/workflows/auditoria-pareada-express-v6.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pareado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --check scripts/auditar-express-pareado.mjs
+      - run: node scripts/auditar-express-pareado.mjs 24
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-express-pareado-v6
+          path: relatorio-express-pareado.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,4 +1,5 @@
 import {CLUBES} from '../dados/data.js';
+import {contratoInicialTecnicoV2} from '../treinador/contratosIA_V2.js';
 import {avaliarClubeNoMundo,setorJogador} from './forcaEquipe.js';
 import {diagnosticarElenco,normalizarPosicao} from './profundidadeElenco.js';
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEuro} from './economia.js';
@@ -71,7 +72,7 @@ export function conectarElencoMundo(c,g,{legado=false}={}){
  let mundo={...migrarEconomiaMundo(c.mundo),cadastroElencos:1};
  // O elenco do treinador joga a liga atual do clube: o valor de mercado usa essa liga.
  const ligaClube=c.tecnico?.liga;
- mundo.jogadores=mundo.jogadores.map(({qualidade,mundoId,...p})=>{const q=ligaClube&&!p.aposentado&&p.clubeNome===g.clube?{...p,liga:ligaClube}:p;return {...q,...financeiro(q)};});
+ mundo.jogadores=mundo.jogadores.map(({qualidade,mundoId,...p})=>{let q=ligaClube&&!p.aposentado&&p.clubeNome===g.clube?{...p,liga:ligaClube}:p;if(c.tecnico?.motorTecnicoVersao===2&&!Number.isInteger(q.contrato))q={...q,contrato:contratoInicialTecnicoV2(q)};return {...q,...financeiro(q)};});
  if(!g.cadastroUnificado&&legado){
   const importados=g.elenco.map(j=>({...j,idLegadoGestao:j.id,id:j.mundoId??`gestao:${g.clube}:${g.ano}:${j.id}`,ovr:j.qualidade,posicao:j.posicao||({GOL:'GOL',DEF:'ZAG',MEI:'MC',ATA:'ATA'}[j.setor]),nac:j.nac||'BRA',clubeNome:g.clube,clubeOrigem:g.clube,liga:c.tecnico.liga||CLUBES.find(p=>p.nome===g.clube)?.liga,picoIdade:28,aposentado:false,carreira:{jogos:0,gols:0,assist:0,temporadas:0},...j.carreira&&{carreira:j.carreira}}));
   for(const p of importados)delete p.qualidade;

@@ -39,13 +39,14 @@ function verificar(c,ano){
   for(const p of a.candidatos){assert.ok(!todosIds.has(String(p.id)),'atleta duplicado na base: '+p.id);todosIds.add(String(p.id));assert.ok(p.idade<=20);}
   assert.ok(diagnosticarElenco(porClube.get(nome)||[],{contarSecundarias:true}).completo,'carência no elenco: '+nome);
  }
+ assert.ok(promocoes<=Math.ceil(porClube.size*22*.20),'renovação em massa: '+promocoes+' promoções em '+ano);
  assert.equal(t.selecoesV2.ano,ano+1);
  for(const s of Object.values(t.selecoesV2.selecoes)){assert.ok(Number.isFinite(s.forca)&&s.convocados.length<=26);assert.equal(new Set(s.convocados.map(p=>String(p.id))).size,s.convocados.length);assert.ok(s.convocados.every(p=>p.nac===s.nac&&todosIds.has(String(p.id))));}
  console.log(JSON.stringify({ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
 }
-for(const origem of ['direta','legado'])test('História v2: três anos completos, finanças, newgens e arquivo — '+origem,()=>{
+for(const origem of ['direta','legado'])test('História v2: seis anos completos, finanças, newgens e arquivo — '+origem,()=>{
  let c=iniciar(origem);const legado=JSON.stringify(c.temporadas),primeiro=c.tecnico.ano;let campanhas=0;
- for(let i=0;i<3;i++){
+ for(let i=0;i<6;i++){
   const ano=c.tecnico.ano;
   if(c.tecnico.fase==='resultado'){
    if(c.tecnico.demitido||c.tecnico.desempregado){
@@ -63,5 +64,5 @@ for(const origem of ['direta','legado'])test('História v2: três anos completos
   assert.equal(JSON.stringify(c.temporadas),legado,'legado do jogador alterado');
   c=JSON.parse(JSON.stringify(c));
  }
- assert.equal(c.tecnico.ano,primeiro+3);assert.ok(campanhas>=1);
+ assert.equal(c.tecnico.ano,primeiro+6);assert.ok(campanhas>=1);
 });

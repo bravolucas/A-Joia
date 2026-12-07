@@ -1,3 +1,4 @@
+import {contratoInicialTecnicoV2,propostaRenovacaoIAV2} from '../treinador/contratosIA_V2.js';
 import {atualizarAcademiasV2,evoluirAtletaV2,estruturaBaseV2} from '../treinador/baseFormacaoV2.js';
 import {prepararFinancasClubesV2,registrarMovimentoFinanceiroV2,finalizarFinancasClubesV2} from '../treinador/financasClubesV2.js';
 import {planejarReforcosTreinadorIA,podeLiberarPosicaoIA} from '../treinador/planejamentoElencosIA.js';
@@ -1945,6 +1946,8 @@ export function gerarMundoJogadores(rng = Math.random) {
 
 export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES, perfis = {}, clubeControlado = null, treinoClube = 0, ano = mundo.anoCalendario, registrarPremio = true, participacaoRapida = null, mercadoTreinadorV2 = false, temporadaFinanceira = null, gestaoFinanceira = null} = {}) {
 
+  // Também cobre a entrada direta no motor sem passagem pela interface de gestão.
+  if(mercadoTreinadorV2)mundo={...mundo,jogadores:mundo.jogadores.map(p=>Number.isInteger(p.contrato)?p:{...p,contrato:contratoInicialTecnicoV2(p)})};
   const rand=(a,b)=>Math.floor(rng()*(b-a+1))+a;
   const pick=lista=>lista[Math.min(lista.length-1,Math.floor(rng()*lista.length))];
   const nomeMundo=nac=>gerarNomeRegional(nac,rng);
@@ -2082,10 +2085,11 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
         const projeto=projetos?.[p.clubeNome];
         if(projeto){
           const atual=p.salario??salarioMensalEuro(p);
-          const proposta=Math.max(atual,salarioMensalEuro(p));
           const titular=!!jogosObservados&&(minutosObservados?.minutos??0)>=36*jogosObservados;
           const necessario=mercadoTreinadorV2&&!podeSair(p);
-          if((necessario||titular||p.idade<=23||p.ovr>=clube.forca)&&projeto.folha-atual+proposta<=projeto.teto){
+          const renovacao=mercadoTreinadorV2?propostaRenovacaoIAV2(p,{folha:projeto.folha,teto:projeto.teto,necessario,titular,forca:clube.forca}):null;
+          const proposta=renovacao?.salario??Math.max(atual,salarioMensalEuro(p));
+          if(renovacao?renovacao.aceita:((titular||p.idade<=23||p.ovr>=clube.forca)&&projeto.folha-atual+proposta<=projeto.teto)){
             projeto.folha+=proposta-atual;projeto.renovacoes++;
             p.salario=proposta;p.contrato=duracaoContratoIA(p.idade,p.posicao);
             p.movimentos=[...(p.movimentos||[]),{ano,temporada:temporadaNova,tipo:'renovacao',de:p.clubeNome,para:p.clubeNome}].slice(-30);

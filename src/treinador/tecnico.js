@@ -24,6 +24,8 @@ import {selecionarAgenda} from '../competicoes/calendarioCopas.js';
 import {criarCalendarioLigasRapido,avancarCalendarioLigasRapido,finalizarCalendarioLigasRapido} from '../jogador/ligasCalendarioRapido.js';
 import {elencosParaLigasRapidas} from '../jogador/escalacoesLigasRapido.js';
 import {vagaTecnico,nomeVaga,calcularVagasRapidas,idContinental,classificacoesHistoricas} from '../competicoes/regrasCopasRapidas.js';
+import {atualizarSelecoesDinamicasV2,catalogoSelecoesV2} from './selecoesDinamicasV2.js';
+import {classificadosCopaDoMundo} from '../competicoes/copaDoMundo.js';
 import { SELECOES_TECNICO, propostasSelecoesTecnico, simularAnoSelecaoTecnico, equipeTituloTecnico } from './selecoesTecnico.js';
 import {legadoNarrativo} from '../jogador/jornadaJogador.js';
 import {bonusForcaLoja,creditarSalarioTecnico,comprarItemLojaTecnico} from "./lojaTecnico.js";
@@ -149,13 +151,16 @@ function registrarHistoriaTecnico(c){
 }
 function registrarUniversoAno(c,ano){
  if((c.tecnico?.universo||c.universo)?.anos?.includes(ano.ano))return c;
- const a=ano,novo={...c};registrarAnoHistoria(novo,ano);
+ const a=ano,novo={...c};
+ if(c.tecnico?.motorTecnicoVersao===2){const t=c.tecnico,sementeSelecoesV2=String(c.codigo||c.nome||'mundo'),selecoesV2=t.selecoesV2?.ano===a.ano?t.selecoesV2:atualizarSelecoesDinamicasV2({jogadores:c.mundo?.jogadores,catalogo:SELECOES_TECNICO,ano:a.ano,anterior:t.selecoesV2});novo.tecnico={...t,sementeSelecoesV2,selecoesV2};}
+ registrarAnoHistoria(novo,ano);
  if(a.tipoEquipe==='selecao'&&a.classificacoesMundo){const progressao=atualizarLigasMundoDaTemporada(c.tecnico,null,a.classificacoesMundo);novo.tecnico={...novo.tecnico,ligasMundo:progressao.ligasMundo};a.movimentosMundo=progressao.movimentos;}
  const mundoOriginal=c.mundo||gerarMundoJogadores(geradorTecnico(`${c.codigo||c.nome}|${a.ano}|origem-mundo`));
  const antesMundo=c.tecnico?.motorTecnicoVersao===2?migrarEconomiaMundo(mundoOriginal):mundoOriginal;
  // A população avança uma única vez por temporada concluída, depois de todas as copas.
  if(!(c.tecnico?.universo||c.universo)?.anos?.includes(a.ano))novo.mundo=estatisticasDasPartidas(simularTemporadaMundo(antesMundo,geradorTecnico(`${c.codigo||c.nome}|${a.ano}|evolucao-mundo`),{clubes:clubesDoMundo({...c,mundo:antesMundo}),perfis:(c.universo||c.tecnico?.universo)?.clubes,treinoClube:c.tecnico?.gestao?.cadastroUnificado&&c.tecnico.gestao.comissao?.some(p=>p.id==='preparador'&&p.ano===a.ano)?1:0,clubeControlado:a.tipoEquipe==='selecao'?null:a.clube||null,ano:a.ano,mercadoTreinadorV2:c.tecnico?.motorTecnicoVersao===2,temporadaFinanceira:a,gestaoFinanceira:c.tecnico?.gestao}),antesMundo,ano,c.codigo,{arquivarLances:true});
  if(a.tipoEquipe==='selecao')novo.mundo={...novo.mundo,jogadores:novo.mundo.jogadores.map(p=>p.clubeNome&&novo.tecnico.ligasMundo?.[p.clubeNome]?{...p,liga:novo.tecnico.ligasMundo[p.clubeNome]}:p)};
+ if(c.tecnico?.motorTecnicoVersao===2){const t=novo.tecnico,catalogo=catalogoSelecoesV2(SELECOES_TECNICO,t.selecoesV2),qual=t.classificacaoSelecao,fixa=a.ano%4===1,garantidas=qual?.copa===a.ano+1&&qual.classificado?[qual.nac]:[],fora=qual?.copa===a.ano+1&&!qual.classificado?[qual.nac]:[];const vagasCopaV2=fixa?{ano:a.ano+1,ids:classificadosCopaDoMundo(a.ano+1,{semente:t.sementeSelecoesV2,selecoes:catalogo,garantidas,fora}).classificadas.map(n=>n.nac)}:t.vagasCopaV2;novo.tecnico={...t,vagasCopaV2,selecoesV2:atualizarSelecoesDinamicasV2({jogadores:novo.mundo?.jogadores,catalogo:SELECOES_TECNICO,ano:a.ano+1,anterior:t.selecoesV2})};}
  if(!ano.manchetes)ano.manchetes=manchetesDoTecnico(c.nome||'O técnico',ano);
  registrarMundoVivo(novo,ano,{antesMundo});
  const eventos=detectarQuebrasRecordesFutebol(c,novo,{
@@ -704,6 +709,7 @@ export function probabilidadesTecnico(t = {}) {
   return { vitoria, empate: Math.min(empate, 0.94 - vitoria), derrota: Math.max(0.06, 1 - vitoria - empate) };
 }
 export function forcaClubeTecnico(t = {}) {
+  if(t.motorTecnicoVersao===2&&t.tipoEquipe==='selecao'&&t.selecoesV2?.selecoes?.[t.selecao])return t.selecoesV2.selecoes[t.selecao].forca;
   const base=t.elenco ?? CLUBES_CONVITES_TECNICO.find(x=>x.nome===t.clube)?.elenco ?? 50;
   const perfil=t.tipoEquipe==='selecao'?{}:t.universo?.clubes?.[t.clube]||{};
   // A gestão já reflete as compras/vendas em t.elenco; apenas a diferença entre
@@ -1162,6 +1168,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
   if ((t.decisoes?.length || 0) < QUANTIDADE_DECISOES_TECNICO) throw new Error('Tome as decisões da temporada antes de simular.');
   if (t.andamento?.rodadas || t.andamento?.jogos) throw new Error('Temporada em andamento: avance pelas etapas.');
   if (t.tipoEquipe === 'selecao') {
+    if(t.motorTecnicoVersao===2){t.sementeSelecoesV2=String(c.codigo||c.nome||'mundo');t.selecoesV2=atualizarSelecoesDinamicasV2({jogadores:c.mundo?.jogadores,catalogo:SELECOES_TECNICO,ano:t.ano,anterior:t.selecoesV2});}
     const resultado = simularAnoSelecaoTecnico(t, calcularOvrTecnico(t), forcaClubeTecnico(t), rng, {...opcoes,copasInterativas:t.copasEscolhaHabilitadas});
     const novo = {...t, ...resultado, idade:idadeAtualTecnico(c)+1, carteiraTecnico:creditarSalarioTecnico(t,t.ano,t.salario??salarioTecnico(t))};
     novo.propostas = gerarPropostasTecnico(novo,rng);

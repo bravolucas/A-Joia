@@ -42,3 +42,12 @@ test('folha salarial e endividamento não geram receitas artificiais',()=>{
  const b=prepararFinancasClubesV2({mundo:caro,clubes,ano:2030,temporada});
  assert.equal(a.balancos.A.receita,b.balancos.A.receita);assert.equal(b.balancos.A.juros,200);assert.ok(b.balancos.A.novoCredito>0);
 });
+
+test('comissão técnica paga na janela não é descontada novamente no fechamento',()=>{
+ const mundo={jogadores,caixaClubes:{A:5000,B:5000}};
+ const sem=prepararFinancasClubesV2({mundo,clubes,ano:2030,temporada,clubeControlado:'A',gestaoAtual:{clube:'A',saldo:5000}}).balancos.A;
+ const com=prepararFinancasClubesV2({mundo,clubes,ano:2030,temporada,clubeControlado:'A',gestaoAtual:{clube:'A',saldo:4760,comissao:[{id:'auxiliar',ano:2030,salario:20,custo:240}]}}).balancos.A;
+ assert.equal(com.comissaoPrePaga,240);assert.equal(com.salariosComissao,240);assert.equal(com.salarios,sem.salarios);assert.equal(com.resultado,sem.resultado);assert.equal(com.saldoAntesMercado,sem.saldoAntesMercado-240);
+ const parcial=prepararFinancasClubesV2({mundo,clubes,ano:2030,temporada,clubeControlado:'A',gestaoAtual:{clube:'A',saldo:4880,comissao:[{id:'auxiliar',ano:2030,salario:20,custo:120}]}}).balancos.A;
+ assert.equal(parcial.salarios,sem.salarios+120);assert.equal(parcial.saldoAntesMercado,com.saldoAntesMercado);
+});

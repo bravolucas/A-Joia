@@ -11,7 +11,7 @@ function gerador(seed){let h=hash(seed);return ()=>{h=(h+0x6D2B79F5)|0;let t=Mat
 const inteiro=(rng,a,b)=>a+Math.floor(rng()*(b-a+1));
 const posicoes=Object.keys(MINIMOS_ELENCO);
 export function estruturaBaseV2(clube){
- const perfil=perfilInstitucionalClube(clube.nome),f=Number.isFinite(clube.forca)?clube.forca:60;
+ const perfil=perfilInstitucionalClube(clube.nome),f=Number.isFinite(clube.forcaInstitucional)?clube.forcaInstitucional:Number.isFinite(clube.forca)?clube.forca:60;
  return {perfil:perfil.id,estrutura:clamp(Math.round(45+(f-60)*.5+fatorLiga(clube.liga)*12+(perfil.id==='formador'?10:0)),30,88),turma:perfil.id==='formador'?5:3};
 }
 export function potencialNewgenV2(rng,estrutura=55){
@@ -21,8 +21,13 @@ export function potencialNewgenV2(rng,estrutura=55){
  return clamp(inteiro(rng,a,b)+clamp(Math.round((estrutura-55)/12),-2,3),40,99);
 }
 export function criarJovemBaseV2(clube,ano,posicao,id,seed='base'){
- const rng=gerador(seed+'|'+id),base=estruturaBaseV2(clube),potencial=potencialNewgenV2(rng,base.estrutura);
- const idade=inteiro(rng,16,18),nac=nacionalidadeNovoAtletaLiga(clube.liga,rng),ovr=clamp(potencial-inteiro(rng,14,27)+(idade-16),35,Math.min(73,potencial));
+ const rng=gerador(seed+'|'+id),base=estruturaBaseV2(clube);
+ // Alcance de recrutamento depende da estrutura institucional, não da força
+ // momentânea do elenco. A distribuição permanece aleatória e limitada.
+ const forca=clube.forcaInstitucional??clube.forca??60;
+ const vantagem=clamp(Math.round((forca-60)*.32),-4,10);
+ const potencial=clamp(potencialNewgenV2(rng,base.estrutura)+vantagem,40,99);
+ const idade=inteiro(rng,16,18),nac=nacionalidadeNovoAtletaLiga(clube.liga,rng),ovr=clamp(potencial-inteiro(rng,10,22)+(idade-16),35,Math.min(73,potencial));
  const p={id,nome:gerarNomeRegional(nac,rng),nac,posicao,idade,ovr,potencial,picoIdade:inteiro(rng,26,30)+(posicao==='GOL'?2:0),clubeNome:clube.nome,clubeOrigem:clube.nome,liga:clube.liga,daBase:true,origem:'base',anoEntradaBase:ano,profissionalismo:inteiro(rng,35,90),traco:'',estilo:'',gols:0,assist:0,jogos:0,nota:0,carreira:{gols:0,assist:0,jogos:0,titulos:0,bolasDeOuro:0,premios:0,temporadas:0},aposentado:false,contrato:3};
  p.salario=salarioMensalEuro(p);p.valor=valorMercadoEuro(p);p.economia=VERSAO_ECONOMIA;
  const alternativas=posicoesSecundariasNewgen(p);if(alternativas.length)p.posicoesSecundarias=alternativas;
@@ -33,7 +38,7 @@ export function evoluirAtletaV2(p,{variacao=0,utilizacao=.5,estrutura=55,treino=
  const uso=clamp(utilizacao,0,1),prof=clamp((p.profissionalismo??60)/100,.35,.95),pico=p.picoIdade??(p.posicao==='GOL'?30:28);
  if(p.idade>pico)return clamp(ovr+Math.min(0,Math.round(variacao-(uso<.25&&p.posicao!=='GOL'?1:0))),35,99);
  const idade=p.idade??25,gap=Math.max(0,potencial-ovr);
- const taxa=(idade<=21?.20:idade<=24?.15:.09)*(.45+.55*uso)*(.75+.5*prof)*(.8+estrutura/250);
+ const taxa=(idade<=21?.26:idade<=24?.20:.12)*(.45+.55*uso)*(.75+.5*prof)*(.8+estrutura/250);
  const bruto=gap*taxa+clamp(treino,0,1)*.5;
  const ganho=Math.min(gap,idade<=21?6:idade<=24?4:2,Math.max(0,Math.round(bruto)));
  return clamp(ovr+ganho,35,99);

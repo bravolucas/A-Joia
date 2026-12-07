@@ -50,7 +50,7 @@ export function reputacaoAposTemporadaTecnico(reputacao,a){
  return clamp(Math.round(atual+(m>=0?m*(1-atual/140):m*.65)),10,99);
 }
 /** Propostas preliminares. A existência de uma vaga real será integrada depois. */
-export function selecionarProjetosTecnico({tecnico,clubes,referencia,antigos=[],recentes=[],rng=Math.random,limite=3}){
+export function selecionarProjetosTecnico({tecnico,clubes,referencia,antigos=[],recentes=[],vagas=null,rng=Math.random,limite=3}){
  const p=perfilMercadoTecnico(tecnico),a=p.avaliacao;
  const ref=referencia?prestigioClubeMercado(referencia):null;
  const sucesso=!!p.ultima&&(a.merito>=5||a.acesso||a.tituloElite||a.continental);
@@ -58,7 +58,7 @@ export function selecionarProjetosTecnico({tecnico,clubes,referencia,antigos=[],
  const teto=clamp(Math.max(p.prestigio+14,ref==null?0:ref+(sucesso?12:4),a.tituloElite||a.continental?88:0),20,99);
  const piso=ref==null?10:clamp(ref-(sucesso?4:livre?18+parado*3:10),10,99);
  const conhecidos=new Set(antigos),vistos=new Set(recentes);
- const candidatas=clubes.filter(c=>c.nome&&c.nome!==tecnico.clube&&!['serieD','fora-piramide'].includes(c.liga)).map(c=>{
+ const candidatas=clubes.filter(c=>c.nome&&c.nome!==tecnico.clube&&(!vagas||vagas.has(c.nome))&&!['serieD','fora-piramide'].includes(c.liga)).map(c=>{
   const nivel=prestigioClubeMercado(c),idolo=!!c.idolo,div=divisaoMercadoTecnico(c.liga);
   const melhoria=ref!=null&&nivel>=ref+2;
   const primeira=div===1;

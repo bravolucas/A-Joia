@@ -12,6 +12,7 @@ for(const width of [320,390,1366])test('coleção modular de cartas em '+width+'
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.goto(url);await instalarSave(page,estado,SAVE_EXPRESS_ANUAL);await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Atleta da Coleção/}).click();
+ await expect(page.getByRole('region',{name:'Trajetória recente'}).locator('dd')).toHaveText(['104','53','23']);
  await page.getByRole('button',{name:'Cartas',exact:true}).click();
  const carta=page.locator('.cx-carta');
  await expect(carta).toHaveClass(/cx-elite/);

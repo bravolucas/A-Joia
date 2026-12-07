@@ -33,7 +33,7 @@ for (const width of [390, 1366]) {
   test(`calendário intercala estadual e liga por data e mantém o progresso ao recarregar em ${width}px`, async ({ page }) => {
     test.setTimeout(90000);await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
     const erros=[];page.on('pageerror',e=>erros.push(e.message));await abrir(page,carreira('normal'));
-    await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();await page.getByRole('dialog',{name:'Decisão de pré-temporada'}).locator('.ct-decisions button:enabled').first().click();
+    await page.getByText('Opções avançadas da temporada',{exact:true}).click();await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();await page.getByRole('dialog',{name:'Decisão de pré-temporada'}).locator('.ct-decisions button:enabled').first().click();
     const hub=page.getByRole('region',{name:'Calendário da temporada'});await expect(hub).toBeVisible();
     let data=-99;const vistos=new Set();
     for(let i=0;i<16;i++){

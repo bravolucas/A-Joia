@@ -145,12 +145,11 @@ export function PopUpCopaSelecao({ torneio, onFechar }) {
 }
 
 /* ---------- Resumo da temporada ---------- */
-export function PopUpResumo({ temporada: a, metasNovas = [], rival, onFechar }) {
+export function PopUpResumo({ temporada: a, metasNovas = [], rival, onFechar, embutido = false }) {
   const tabela = a.classificacao || [];
   const minha = tabela.find(x => x.meuClube);
   const top = tabela.slice(0, 5);
-  return <JanelaTreinador titulo={`Resumo da temporada ${a.ano}`} onFechar={onFechar} classe="mt-modal">
-    <div className="ct-event-content mt-summary">
+  const conteudo = <div className="ct-event-content mt-summary">
       <div className="ct-event-club"><Escudo nome={a.clube} size={30} /><strong><LinkEntidade tipo={a.tipoEquipe==='selecao'?'selecao':'clube'} nome={a.clube}/></strong></div>
       <p className="mt-note">{a.formato}</p><p className={a.cumpriuObjetivo ? 'ct-positive' : 'ct-warning'}>Meta: {a.objetivo} · {a.cumpriuObjetivo ? 'cumprida' : 'não cumprida'}</p>
       <div className="mt-table">{top.map(l => <div key={l.nome} className={l.meuClube ? 'mt-me' : ''}><span>{l.posicao}</span><strong><LinkEntidade tipo={a.tipoEquipe==='selecao'?'selecao':'clube'} nome={l.nome}/></strong><span>{l.pontos} pts</span></div>)}
@@ -165,9 +164,9 @@ export function PopUpResumo({ temporada: a, metasNovas = [], rival, onFechar }) 
       {a.rival && <p className="mt-note">Duelo com {a.rival.nome} ({a.rival.clube}): {a.rival.v}V {a.rival.e}E {a.rival.d}D{a.rival.campeao ? ' · ele foi campeão' : ''}{rival ? ` · no total ${rival.v}V ${rival.e}E ${rival.d}D` : ''}</p>}
       {metasNovas.length > 0 && <div className="mt-goals-new">{metasNovas.map(m => <span key={m.id}>🏅 Meta cumprida: {m.nome}</span>)}</div>}
       {!!a.recordesEventos?.length&&<div className="mt-goals-new" aria-label="Recordes da temporada">{a.recordesEventos.map(e=><span key={e.id}>🏆 {e.titulo} · {e.valor} (antes: {e.anterior})</span>)}</div>}
-      <button className="ct-primary" onClick={onFechar}>Continuar<span aria-hidden="true">→</span></button>
-    </div>
-  </JanelaTreinador>;
+      {!embutido&&<button className="ct-primary" onClick={onFechar}>Continuar<span aria-hidden="true">→</span></button>}
+    </div>;
+  return embutido ? conteudo : <JanelaTreinador titulo={`Resumo da temporada ${a.ano}`} onFechar={onFechar} classe="mt-modal">{conteudo}</JanelaTreinador>;
 }
 
 /* ---------- Demissão e ano sem clube ---------- */

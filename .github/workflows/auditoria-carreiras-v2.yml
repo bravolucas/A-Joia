@@ -1,0 +1,63 @@
+name: Auditoria independente História e Express v2
+on:
+  push:
+    branches: ['audit/treinador-express-45-anos','integration/treinador-v2-release']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  historia-v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Carreiras completas História v2
+        run: node --test tests/arquivo-historico-gzip.test.mjs tests/arquivo-separado.test.mjs tests/contratos-ia-v2.test.mjs tests/financas-clubes-v2.test.mjs tests/treinador-historia-v2-carreira-real.test.mjs
+  express-v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/treinador-express-carreira-longa-v2.test.mjs tests/treinador-express-desemprego-catalogo-real.test.mjs
+  save-historia-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/arquivo-historia-gzip.spec.mjs --workers=1 --reporter=line
+  historia-v2-longa:
+    strategy:
+      fail-fast: false
+      matrix:
+        origem: [direta, legado]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Quinze anos e renovação geracional
+        env:
+          HISTORIA_AUDIT_ANOS: '15'
+          HISTORIA_AUDIT_ORIGEM: ${{ matrix.origem }}
+        run: node --max-old-space-size=6144 --test tests/treinador-historia-v2-carreira-real.test.mjs

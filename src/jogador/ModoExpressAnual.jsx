@@ -65,9 +65,20 @@ function Trofeus({itens,titulo='Conquistas'}){
  if(!itens.length)return null;
  return <section className="ex-conquistas"><h2>{titulo}</h2><ul className="ex-vitrine">{itens.map((t,i)=><li key={t.tipo+':'+t.nome+':'+i}><TacaCompeticao tipo={t.tipo} nome={t.nome} size={78}/><strong>{t.nome}{t.quantidade>1?' ×'+t.quantidade:''}</strong></li>)}</ul></section>;
 }
-function Numeros({dados,goleiro=false}){
+function Numeros({dados={},goleiro=false}){
  const itens=goleiro?[['Jogos',dados.jogos],['Defesas',dados.defesas],['Sem sofrer gols',dados.cleanSheets]]:[['Jogos',dados.jogos],['Gols',dados.gols],['Assistências',dados.assist]];
  return <dl className="expresso-numeros">{itens.map(([nome,n])=><div key={nome}><dt>{nome}</dt><dd>{n??0}</dd></div>)}</dl>;
+}
+function TrajetoriaRapida({estado,onHistorico}){
+ const p=estado.perfil,anos=estado.temporadas.slice(-5).reverse(),goleiro=p.posicao==='GOL';
+ const totais=estado.totais??Object.fromEntries(['jogos','gols','assist','defesas','cleanSheets'].map(k=>[k,estado.temporadas.reduce((n,a)=>n+(Number.isFinite(a[k])?a[k]:0),0)]));
+ return <section className="ex-v7-trajetoria" aria-label="Trajetória recente">
+ <header><h2>Carreira</h2><button type="button" onClick={onHistorico}>Ver histórico completo</button></header>
+ <div className="ex-v7-totais"><Numeros dados={totais} goleiro={goleiro}/><span>{estado.temporadas.length} temporadas · {estado.temporadas.reduce((n,a)=>n+(a.titulos||[]).length,0)} títulos</span></div>
+ <div className="ex-v7-linha ex-v7-colunas"><span>Ano</span><span>Clube</span><span>J</span><span>{goleiro?'D':'G'}</span><span>{goleiro?'SG':'A'}</span><span>OVR</span></div>
+ {anos.map(a=><div className="ex-v7-linha" key={a.ano}><span>{a.ano}</span><span className="ex-v7-equipe"><EscudoExpress nome={a.clube} size={25}/><span>{a.clube}</span></span><b>{a.jogos??0}</b><b>{(goleiro?a.defesas:a.gols)??0}</b><b>{(goleiro?a.cleanSheets:a.assist)??0}</b><b>{a.ovrDepois??'—'}</b>{!!conquistas(a).length&&<span className="ex-v7-tacas">{conquistas(a).map((t,i)=><span key={i} title={t.nome}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={22}/></span>)}</span>}</div>)}
+ {!anos.length&&<p>Sua primeira temporada aparecerá aqui.</p>}
+ </section>;
 }
 function Criacao({criar,ocupado}){
  const [nome,setNome]=useState('');
@@ -92,7 +103,7 @@ function DecisaoTemporada({estado,ligaId,acao,ocupado}){
  return <><h1>Como você vai jogar?</h1><div className="ex-identidade"><IdentidadeClube nome={estado.clube} ligaId={ligaId} detalhe={p.idade+' anos · OVR '+p.ovr}/></div>
  <p className="ex-intro">Uma escolha. Uma temporada inteira.</p>
  {situacao&&<section className="ex-situacao" aria-label="Situação da temporada"><span className="ex-rotulo">MOMENTO DA CARREIRA</span><h2>{situacao.titulo}</h2><p>{situacao.texto}</p><div className="expresso-escolhas ex-focos">{situacao.opcoes.map(o=><button key={o.id} className={'ex-foco ex-foco-'+o.treino} disabled={ocupado} onClick={()=>acao({tipo:'situacao',opcao:o.id})}><span className="ex-foco-icone" aria-hidden="true">{focoIcone[o.treino]}</span><span className="ex-foco-texto"><strong>{o.nome}</strong><small>{o.desc}</small></span><span className="ex-seta" aria-hidden="true">›</span></button>)}</div></section>}
- <details className="ex-focos-opcionais"><summary>Outros focos de treinamento</summary><div className="expresso-escolhas ex-focos">{TREINOS_EXPRESS.filter(t=>p.posicao!=='GOL'||t.id!=='ataque').map(t=><button key={t.id} className={'ex-foco ex-foco-'+t.id} disabled={ocupado} onClick={()=>acao({tipo:'simular',treino:t.id})}><span className="ex-foco-icone" aria-hidden="true">{focoIcone[t.id]}</span><span className="ex-foco-texto"><strong>{t.nome}</strong><small>{t.desc}</small></span><span className="ex-seta" aria-hidden="true">›</span></button>)}</div></details></>;
+ <details className="ex-focos-opcionais" open={!situacao||undefined}><summary>Outros focos de treinamento</summary><div className="expresso-escolhas ex-focos">{TREINOS_EXPRESS.filter(t=>p.posicao!=='GOL'||t.id!=='ataque').map(t=><button key={t.id} className={'ex-foco ex-foco-'+t.id} disabled={ocupado} onClick={()=>acao({tipo:'simular',treino:t.id})}><span className="ex-foco-icone" aria-hidden="true">{focoIcone[t.id]}</span><span className="ex-foco-texto"><strong>{t.nome}</strong><small>{t.desc}</small></span><span className="ex-seta" aria-hidden="true">›</span></button>)}</div></details></>;
 }
 function pesoConquista(t){
  return t.nome==='Copa do Mundo'?100:t.nome==='Bola de Ouro'?90:t.nome==='Champions League'||t.nome==='Libertadores'?80:t.tipo==='continental'?65:t.tipo==='liga'?50:t.tipo==='copa'?40:30;
@@ -176,7 +187,7 @@ export default function ModoExpressAnual({onSair,nova}){
  try{await new Promise(r=>setTimeout(r,0));const prox=fn();if(prox!==estado){
  // Antes de substituir o slot, preservar a carreira anterior; se falhar, não sobrescrever.
  if(!estado){const anterior=lerPersistente(SAVE_EXPRESS_ANUAL);if(anterior)registrarAcervoExpress(anterior);}
- const salvo=gravarPersistente(SAVE_EXPRESS_ANUAL,prox);if(!salvo.ok)throw Error('Não foi possível salvar.');if(salvo.pendente)await salvo.pendente;setEstado(prox);if(focar)painel.current?.focus();
+ const salvo=gravarPersistente(SAVE_EXPRESS_ANUAL,prox);if(!salvo.ok)throw Error('Não foi possível salvar.');if(salvo.pendente)await salvo.pendente;setEstado(prox);if(focar){setAba('carreira');painel.current?.focus({preventScroll:true});painel.current?.scrollIntoView({block:'start',behavior:'instant'});}
  try{registrarAcervoExpress(prox);}catch(e){setErro('Carreira salva. Não foi possível atualizar o acervo: '+e.message);}}}
  catch(e){setErro(e.message||'Não foi possível avançar.');}finally{lock.current=false;setOcupado(false);}
  }
@@ -184,8 +195,8 @@ export default function ModoExpressAnual({onSair,nova}){
  const personalizar=(id,visual)=>enviar(()=>personalizarCarta(estado,id,visual),{focar:false});
  const janela=useMemo(()=>estado?.etapa==='resumo'&&estado.perfil.idade<40?avancarCarreiraExpress(estado,{tipo:'continuar'},CAT):null,[estado]);
  const p=estado?.perfil,card=estado?.temporadas.at(-1),t=estado?.tecnicoExpress,clube=estado&&CLUBES.find(c=>c.nome===estado.clube),ligaId=estado?.divisoes?.[estado.clube]||clube?.liga;
- return <div className="expresso ex-anual"><header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>{estado?.etapa==='tecnico'?'Treinador Express':'Modo Express'}</span></header><main className={'expresso-layout ex-v6 ex-etapa-'+(estado?.etapa||'criacao')+(t?.fase==='resumo'?' ex-etapa-resumo':'')}>
- {p&&<div className="ex-v6-cabecalho"><div><span className="expresso-kicker">{estado.etapa==='tecnico'?'TREINADOR EXPRESS':'CARREIRA EXPRESS'}</span><h1>{p.nome}</h1><p>{estado.etapa==='tecnico'?estado.tecnicoExpress.idade+' anos · Treinador':p.idade+' anos · '+p.posicao} · {p.nac}</p></div><div className="ex-v6-ovr"><small>{estado.etapa==='tecnico'?'REP':'OVR'}</small><strong>{estado.etapa==='tecnico'?estado.tecnicoExpress.reputacao:p.ovr}</strong></div></div>}
+ return <div className="expresso ex-anual"><header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>{estado?.etapa==='tecnico'?'Treinador Express':'Modo Express'}</span></header><main className={'expresso-layout ex-v6 ex-v7 ex-etapa-'+(estado?.etapa||'criacao')+(t?.fase==='resumo'?' ex-etapa-resumo':'')+(p&&estado.etapa!=='fim'&&estado.etapa!=='tecnico'&&aba==='carreira'?' ex-v7-carreira':'')}>
+ {p&&<div className="ex-v6-cabecalho"><div><span className="expresso-kicker">{estado.etapa==='tecnico'?'TREINADOR EXPRESS':'CARREIRA EXPRESS'}</span><h1>{p.nome}</h1><p>{estado.etapa==='tecnico'?estado.tecnicoExpress.idade+' anos · Treinador':p.idade+' anos · '+p.posicao} · {p.nac}</p>{(estado.etapa==='tecnico'?t?.clube:estado.clube)&&<span className="ex-v7-clube"><EscudoExpress nome={estado.etapa==='tecnico'?t.clube:estado.clube} size={23}/>{estado.etapa==='tecnico'?t.clube:estado.clube}</span>}</div><div className="ex-v6-ovr"><small>{estado.etapa==='tecnico'?'REP':'OVR'}</small><strong>{estado.etapa==='tecnico'?estado.tecnicoExpress.reputacao:p.ovr}</strong></div></div>}
  {p&&estado.etapa!=='fim'&&<nav className="ex-v6-nav" aria-label="Navegação da carreira">{[['carreira','Carreira'],['historico','Histórico'],['titulos','Títulos'],['cartas','Cartas']].map(([id,nome])=><button key={id} type="button" disabled={ocupado} aria-pressed={aba===id} onClick={()=>setAba(id)}>{nome}</button>)}</nav>}
  <section hidden={!!p&&estado.etapa!=='fim'&&aba!=='carreira'} className="expresso-painel ex-v6-principal" ref={painel} tabIndex={-1} aria-busy={ocupado}><span className="expresso-kicker">{t?.fase==='resumo'?'Temporada '+t.temporadas.at(-1).ano:estado?.etapa==='resumo'?'Temporada '+card.ano:estado?'Temporada '+estado.ano:'Nova carreira'}</span>
  {!estado&&<Criacao criar={d=>enviar(()=>criarCarreiraExpress(d,CAT))} ocupado={ocupado}/>}
@@ -195,6 +206,7 @@ export default function ModoExpressAnual({onSair,nova}){
  {estado?.etapa==='tecnico'&&<TreinadorExpress estado={estado} acao={acao} ocupado={ocupado}/>}
  {estado?.etapa==='fim'&&<><h1>Fim da carreira como jogador</h1><p>{p.nome} · {estado.temporadas.length} temporadas · Pico OVR {p.pico}</p><Numeros dados={estado.totais} goleiro={p.posicao==='GOL'}/><ColecaoExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/><Trofeus itens={galeria(estado.temporadas)} titulo="Galeria de conquistas"/>{estado.temporadas.length>0&&!estado.tecnicoExpress&&<button className="expresso-primario" disabled={ocupado} onClick={()=>acao({tipo:'iniciar-tecnico'})}>Continuar como treinador</button>}<button onClick={onSair}>Encerrar / voltar ao menu</button></>}
  {ocupado&&<p role="status">Processando…</p>}{erro&&<p role="alert">{erro}</p>}</section>
+ {p&&estado.etapa!=='fim'&&estado.etapa!=='tecnico'&&aba==='carreira'&&<TrajetoriaRapida estado={estado} onHistorico={()=>setAba('historico')}/>}
  {p&&<aside hidden={estado.etapa!=='fim'&&aba==='carreira'} className="expresso-painel expresso-trajetoria ex-v6-acervo" aria-label="Trajetória"><span className="expresso-kicker">Trajetória</span><h2>{p.nome}</h2><p>{p.idade} anos · OVR {p.ovr} · {p.nac}</p>{estado.clube&&<div className="ex-trajetoria-clube"><IdentidadeClube nome={estado.clube} ligaId={ligaId}/></div>}
  {estado.etapa!=='fim'&&aba==='cartas'&&<>{t&&<ColecaoTreinadorExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/>}<ColecaoExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/></>}
  {aba==='titulos'&&<>{t&&<Trofeus itens={galeria(t.temporadas)} titulo="Conquistas como treinador"/>}<Numeros dados={estado.totais} goleiro={p.posicao==='GOL'}/><Trofeus itens={galeria(estado.temporadas)} titulo="Galeria de conquistas"/>{!estado.temporadas.some(a=>conquistas(a).length)&&<p>Nenhuma conquista registrada ainda.</p>}</>}

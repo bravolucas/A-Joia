@@ -39,7 +39,8 @@ for(const width of [390,1366])test(`calendário da temporada: jogar, pular, ir p
  await instalarSave(page,{v:1,etapa:'tecnico',c:carreira()},'ajoia_rapido_v1');
  await page.reload();
  await page.getByRole('button',{name:/Continuar · Treinador do calendário/}).click();
- await page.getByRole('button',{name:'Começar temporada',exact:true}).click();
+ await page.getByText('Opções avançadas da temporada',{exact:true}).click();
+ await page.getByRole('button',{name:'Acompanhar temporada partida a partida',exact:true}).click();
  const cal=page.getByRole('region',{name:'Calendário da temporada'});
  await expect(cal).toBeVisible();await esperar(page);
  expect((await salvo(page)).tecnico.fase).toBe('calendario');

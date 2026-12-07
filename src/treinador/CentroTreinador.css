@@ -156,3 +156,18 @@
  .ct-manager .ct-offer .ct-offer-pick .ct-offer-action-label{padding:8px 10px;background:#284b6b;color:#dcedff;border-radius:6px;justify-self:stretch;text-align:center;min-height:32px}
  .ct-manager .ct-offer .ct-offer-detail,.ct-manager .ct-offer .ct-offer-league,.ct-manager .ct-offer .ct-offer-country{font-size:11px}
 }
+
+/* #220: percurso anual separado da central de gestão. */
+.ct.ct-manager.ct-annual-flow{width:min(1120px,100%);margin:12px auto 0}
+.ct-annual-flow .ct-manager-layout{display:flex;flex-direction:column;gap:12px}
+.ct-annual-flow .ct-manager-main{width:100%}
+.ct-annual-flow .ctm-sidebar{position:static;width:100%;min-height:0;padding:5px 8px;margin:0;border-radius:10px}
+.ct-annual-flow :is(.ctm-brand,.ctm-sidebar-club,.ctm-sidebar-store,.ctm-sidebar-foot){display:none}
+.ct-annual-flow .ctm-sidebar nav{display:flex;flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.ct-annual-flow .ctm-sidebar nav button{flex:0 0 auto;width:auto;min-height:36px;padding:7px 10px;font-size:11px;gap:6px}
+.ct-annual-flow .ctm-sidebar nav button[aria-current=page]{color:#b7dcff;border-color:#78aee855;background:#78aee81c}.ct-annual-flow .ctm-sidebar nav i{display:none}
+.ct-annual-flow .ctm-sidebar nav button svg{width:16px;height:16px}
+.ct-annual-flow .ct-annual-heading{min-height:0;margin:0 0 10px;padding:2px 0;gap:8px}.ct-annual-heading h1{margin:3px 0;font-size:23px}.ct-annual-heading p{margin:0;color:#a9bfd6;font-size:11px}.ct-annual-header-club{display:flex;align-items:center;gap:7px;max-width:45%;font-size:12px}.ct-annual-header-club strong{overflow-wrap:anywhere}
+.ct-annual-flow .ct-board{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:'profile actions' 'timeline actions';gap:10px;align-items:start}
+.ct-annual-flow .ct-profile{padding:12px;gap:8px}.ct-annual-flow .ct-timeline{grid-area:timeline;margin:0;padding:10px}.ct-annual-flow .ct-actions{padding:14px;align-self:start;min-height:0}.ct-annual-flow .ct-actions h2{margin:7px 0}.ct-annual-flow .ct-profile .ct-rating{background:#183754;color:#c9e3ff}.ct-annual-flow .ct-primary{background:#8bc8ff;color:#0b233d}.ct-annual-flow .ct-primary:hover{background:#b7deff}
+@media(max-width:700px){.ct.ct-manager.ct-annual-flow{padding:0 10px;margin-top:6px}.ct-annual-flow .ctm-sidebar nav button{min-height:40px}.ct-annual-flow .ctm-view-geral>.ct-board{display:flex;flex-direction:column;gap:10px}.ct-annual-flow .ct-actions{order:0;width:100%;padding:12px}.ct-annual-flow .ct-profile{order:1;width:100%;margin:0}.ct-annual-flow .ct-timeline{order:2;width:100%}.ct-annual-heading h1{font-size:19px}.ct-annual-flow .ct-annual-heading{margin:0 0 8px}.ct-annual-flow .ctm-sidebar{margin:0}.ct-annual-flow .ct-manager-layout{gap:8px}}

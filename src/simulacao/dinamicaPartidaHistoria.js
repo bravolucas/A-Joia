@@ -6,6 +6,7 @@ import {participacaoPartidaHistoria} from '../treinador/participacaoPartidaHisto
 import {setorJogador} from './forcaEquipe.js';
 import {podeAtuarNaVaga} from './escalacaoApta.js';
 import {vagaEmMinutoHistoria} from './papeisPartidaHistoria.js';
+import {saldoTrocasHistoria,placarAdministrativoHistoria} from './regrasPartidaHistoria.js';
 import {classificarLesaoHistoria} from '../treinador/departamentoMedicoHistoria.js';
 
 // Parâmetros de design versionados. Não representam regras oficiais de liga.
@@ -16,7 +17,7 @@ const pesos={GOL:[0,1.2],DEF:[.25,1],MEI:[.65,.6],ATA:[1,.2]};
 const peso=(p,minuto)=>pesos[setorJogador({posicao:vagaEmMinutoHistoria(p,minuto)})];
 const anonimos=()=>['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA'].map((vaga,slot)=>({slot,vaga,inicio:1,fim:90,amarelos:0}));
 
-export function criarEstadoDinamicoHistoria({escalacao,semente,pro,contra,manual=false}){
+export function criarEstadoDinamicoHistoria({escalacao,semente,pro,contra,manual=false,regraTrocasHistoria}){
  escalacao=structuredClone(escalacao??null);
  const titulares=[...new Map((escalacao?.titulares||[]).filter(t=>t.jogador?.id!=null).map(t=>[
   String(t.jogador.id),{...t.jogador,id:String(t.jogador.id),vaga:t.vaga},
@@ -25,7 +26,7 @@ export function criarEstadoDinamicoHistoria({escalacao,semente,pro,contra,manual
  return {versao:1,semente:String(semente??'partida'),pro:pro||escalacao?.clube||'Equipe',contra:contra||'Adversário',escalacao,
   participantes:titulares.map(p=>({...p,inicio:1,fim:90,titular:true,amarelos:0})),
   genericosPro:titulares.length?[]:anonimos(),oponentes:anonimos(),
-  plano:manual?[]:plano.substituicoes,substituicoes:[],disciplina:[],periodos:[],ate:0,...(manual?{manual:true,intervencoes:[]}: {})};
+  ...(regraTrocasHistoria?{regraTrocasHistoria}:{}),plano:manual?[]:plano.substituicoes,substituicoes:[],disciplina:[],periodos:[],ate:0,...(manual?{manual:true,intervencoes:[]}: {})};
 }
 
 // Diferença entre o substituto em campo e o ocupante inicial da mesma vaga.
@@ -63,10 +64,7 @@ export function programarTrocaManualHistoria(estado,saiId,entraId){
  if(!sai||!entra||(vagaEmMinutoHistoria(sai,Math.max(1,estado.ate))==='GOL')!==(entra.posicao==='GOL')||!podeAtuarNaVaga(entra,vagaEmMinutoHistoria(sai,Math.max(1,estado.ate)))||
   estado.participantes.some(p=>p.id===String(entraId))||
   estado.plano.some(t=>t.minuto>estado.ate&&(t.sai.id===String(saiId)||t.entra.id===String(entraId))))throw new Error('Substituição inválida.');
- const comprometidas=[...estado.substituicoes,...estado.plano.filter(t=>t.minuto>estado.ate)];
- if(comprometidas.length>=5)throw new Error('Limite de cinco substituições.');
- const janelas=new Set(comprometidas.map(t=>t.minuto));
- if(!janelas.has(minuto)&&janelas.size>=3)throw new Error('Limite de três janelas de substituição.');
+ if(!saldoTrocasHistoria(estado,minuto,{incluirPlano:true}).podeTrocar)throw new Error('Limite de substituições ou janelas.');
  return {...estado,plano:[...estado.plano,{tipo:'substituicao',time:estado.pro,minuto,manual:true,
   sai:{id:sai.id,nome:sai.nome},entra:{id:String(entra.id),nome:entra.nome},descricao:`Entra ${entra.nome} · Sai ${sai.nome}`}]};
 }
@@ -108,8 +106,7 @@ function aplicarDisciplina(estado,minuto,config){
 }
 
 function permiteTrocaHistoria(estado,minuto){
- const janelas=new Set(estado.substituicoes.map(t=>t.minuto));
- return estado.substituicoes.length<5&&(janelas.has(minuto)||janelas.size<3);
+ return saldoTrocasHistoria(estado,minuto).podeTrocar;
 }
 function reservaAptaHistoria(estado,vaga){
  return (estado.escalacao?.banco||[]).filter(p=>p.id!=null&&!estado.participantes.some(x=>x.id===String(p.id))&&podeAtuarNaVaga(p,vaga)&&(vaga==='GOL')===(p.posicao==='GOL')).sort((a,b)=>overEmCampoHistoria(b)-overEmCampoHistoria(a)||String(a.id).localeCompare(String(b.id)))[0];
@@ -158,11 +155,15 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
  const {inicio=0,duracao=90,fator=1,disciplina=PARAMETROS_DISCIPLINA_HISTORIA}=opcoes;
  if(!Number.isInteger(inicio)||!Number.isInteger(duracao)||inicio<0||duracao<1||inicio+duracao>120||!Number.isFinite(fator)||fator<=0)throw new Error('Período inválido.');
  const estado=contexto.estado?structuredClone(contexto.estado):criarEstadoDinamicoHistoria(contexto);
- if(estado.ate!==inicio)throw new Error('Período da partida já simulado ou fora de sequência.');
+ if(estado.encerramento||estado.ate!==inicio)throw new Error('Período da partida encerrado ou fora de sequência.');
  const fim=inicio+duracao;
  for(const lista of [estado.participantes,estado.genericosPro,estado.oponentes])for(const p of lista)
   if(!contexto.estado||!p.expulso&&!p.lesionado&&p.fim===inicio)p.fim=fim;
  const finalizacoes=[];let pro=0,contra=0;
+ // Dados parciais de elenco não provam irregularidade inicial. Só aplica o
+ // mínimo à equipe que iniciou com pelo menos sete jogadores identificados
+ // (ou ao adversário abstrato com onze vagas simuladas).
+ const inicial=estado.participantes.length?estado.participantes.filter(p=>p.titular).length:estado.genericosPro.length;
  for(let minuto=inicio+1;minuto<=fim;minuto++){
   aplicarTrocas(estado,minuto,fim);
   aplicarDisciplina(estado,minuto,disciplina);
@@ -170,6 +171,13 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
   recomporGoleiroHistoria(estado,minuto,fim);
   const atuais=taxasDinamicasHistoria(taxas,estado,minuto,disciplina);
   const jogadores={pro:ativos(estado.participantes.length?estado.participantes:estado.genericosPro,minuto).length,contra:ativos(estado.oponentes,minuto).length};
+  const lados=['pro','contra'].filter(lado=>jogadores[lado]<7&&(lado==='contra'||inicial>=7));
+  if(lados.length){
+   estado.encerramento={tipo:'insuficiencia',minuto,lados,jogadores};
+   for(const lista of [estado.participantes,estado.genericosPro,estado.oponentes])for(const p of lista)if(p.fim>=minuto)p.fim=minuto-1;
+   (estado.emergencias??=[]).push({tipo:'encerramento',minuto,time:estado[lados[0]],descricao:'Partida interrompida: número insuficiente de jogadores'});
+   break;
+  }
   const anterior=estado.periodos.at(-1),taxasEfetivas={pro:atuais.pro*fator,contra:atuais.contra*fator};
   if(anterior&&anterior.fim===minuto-1&&anterior.taxas.pro===taxasEfetivas.pro&&anterior.taxas.contra===taxasEfetivas.contra&&anterior.jogadores.pro===jogadores.pro&&anterior.jogadores.contra===jogadores.contra)anterior.fim=minuto;
   else estado.periodos.push({inicio:minuto,fim:minuto,taxas:taxasEfetivas,jogadores});
@@ -177,9 +185,10 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
   const resultado=simularFinalizacoesHistoria(atuais,sorteioMinuto,{inicio:minuto-1,duracao:1,fator});
   pro+=resultado.pro;contra+=resultado.contra;finalizacoes.push(...resultado.finalizacoes);
  }
- estado.ate=fim;
+ estado.ate=estado.encerramento?.minuto??fim;
  return {pro,contra,resultado:pro>contra?'V':pro<contra?'D':'E',finalizacoes,dinamicaHistoria:estado};
 }
 export function placarDinamicoHistoria(a,b,mando,rng,contexto){
- return simularDinamicaHistoria(taxasPartidaTecnico(a,b,mando),rng,contexto);
+ const r=simularDinamicaHistoria(taxasPartidaTecnico(a,b,mando),rng,contexto);
+ return {...r,...placarAdministrativoHistoria(r.dinamicaHistoria,r.pro,r.contra)};
 }

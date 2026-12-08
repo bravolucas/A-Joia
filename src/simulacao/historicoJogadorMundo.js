@@ -27,6 +27,7 @@ export function registrarHistoricoTemporada(jogador, {
     inteiro(jogador.ovr), inteiro(jogador.jogos), inteiro(jogador.gols),
     inteiro(jogador.assist), notaSegura(jogador.nota),
   ];
+  if(Array.isArray(jogador.porClubeTemporada)&&jogador.porClubeTemporada.length>1)registro.push(jogador.porClubeTemporada.map(r=>[...r]));
   // Caminho comum: as temporadas entram em ordem crescente. Evita filtrar
   // todo o histórico de milhares de atletas a cada avanço anual.
   const ultima = anteriores.at(-1);
@@ -46,9 +47,10 @@ export function lerHistoricoTemporadas(jogador) {
   return jogador.historicoTemporadas
     .filter(r => Array.isArray(r) && r.length >= 11)
     .map(([temporada, ano, clube, liga, idadeInicial, ovrInicial,
-      ovrFinal, jogos, gols, assistencias, nota]) => ({
+      ovrFinal, jogos, gols, assistencias, nota, clubes]) => ({
       temporada, ano, clube, liga, idadeInicial, ovrInicial,
       ovrFinal, jogos, gols, assistencias, nota,
+      ...(Array.isArray(clubes)&&clubes.length>1?{clubes:clubes.map(([clube,jogos,gols,assistencias])=>({clube,jogos,gols,assistencias}))}:{})
     }));
 }
 

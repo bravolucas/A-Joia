@@ -2012,6 +2012,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
   const jogadores = mundo.jogadores.map((j) => {
     if (j.aposentado) return { ...j, idade: j.idade + 1 };
     const p = { ...j, ligaTemporada:j.liga };
+    delete p.porClubeTemporada;
     const clubeTemporada = p.clubeNome;
     const ligaTemporada = p.liga;
     const idadeInicial = p.idade;

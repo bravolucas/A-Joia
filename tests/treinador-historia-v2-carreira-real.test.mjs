@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarJogador} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarCarreiraTecnico,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico,proximaTemporadaTecnico,aceitarPropostaTecnico,passarAnoDesempregado} from '../src/treinador/tecnico.js';
+import {decodificarAtributosHistoria,calcularOvrPerfilHistoria} from '../src/simulacao/perfilAtletaHistoria.js';
 import {diagnosticarElenco} from '../src/simulacao/profundidadeElenco.js';
 import {codificarArquivoHistorico,decodificarArquivoHistorico} from '../src/simulacao/arquivoHistoricoGzip.js';
 const duracao=Number(process.env.HISTORIA_AUDIT_ANOS||6);
@@ -24,6 +25,10 @@ async function verificar(c,ano){
  assert.equal(t.mercadoTecnicosIA.ultimoAno,ano);
  const postos=Object.values(t.mercadoTecnicosIA.postos).map(p=>p.tecnicoId).filter(Boolean);
  assert.equal(new Set(postos).size,postos.length,'treinador em dois clubes');
+ const tecnicos=Object.values(t.mercadoTecnicosIA.tecnicos||{}),comissao=t.mercadoTecnicosIA.candidatosComissaoHistoria||[],transicoes=[...tecnicos.filter(p=>p.atletaId!=null),...comissao];
+ assert.equal(new Set(transicoes.map(p=>String(p.atletaId))).size,transicoes.length,'ex-atleta duplicado em funções técnicas');
+ assert.ok(comissao.length<=64,'cadastro de comissão excedeu limite');
+ for(const p of transicoes){assert.equal(p.id,'ex-atleta:'+String(p.atletaId));assert.ok(p.anoEntrada<=ano+1&&p.anoEntrada>0);if(p.cargo==='treinador'&&p.anoEntrada===ano+1){assert.equal(p.temporadas,0);assert.equal(p.titulos,0);}}
  const ids=m.jogadores.map(p=>String(p.id));assert.equal(new Set(ids).size,ids.length,'ID profissional duplicado');
  const todosIds=new Set(ids),porClube=new Map();
  for(const p of m.jogadores)if(p.clubeNome&&!p.aposentado){
@@ -32,18 +37,20 @@ async function verificar(c,ano){
  }
  const financas=Object.entries(m.financasClubesV2||{}),academias=Object.entries(m.academiasV2||{});
  assert.ok(financas.length>100&&academias.length>100,'universo v2 não foi ativado');
- let promocoes=0;
+ let promocoes=0,perfis=0,bytesAtributos=0,obras=0,despesaObras=0,jovensExcepcionais=0,jovensAcademia=0;
+ const verificarPerfil=p=>{if(p.atributosHistoria==null)return;const a=decodificarAtributosHistoria(p.atributosHistoria);assert.ok(a,'perfil persistido inválido: '+p.id);assert.equal(calcularOvrPerfilHistoria(a,p.posicao),Math.round(p.ovr),'OVR divergente do perfil: '+p.id);perfis++;bytesAtributos+=Buffer.byteLength(JSON.stringify({atributosHistoria:p.atributosHistoria}));};
+ for(const p of m.jogadores)if(!p.aposentado&&p.clubeNome){verificarPerfil(p);if(p.aposentadoriaHistoria)assert.fail('ativo com marcador de aposentadoria: '+p.id);}
  for(const [nome,f] of financas){
   assert.equal(f.ultimoAno,ano);assert.ok(Number.isFinite(f.saldo)&&f.saldo>=0&&Number.isFinite(f.divida)&&f.divida>=0,'caixa/dívida inválidos: '+nome);
   const b=f.historico.at(-1);
   const obra=b.investimentoAcademiaIA??0;assert.ok(Number.isInteger(obra)&&obra>=0,'obra inválida: '+nome);
   assert.equal(b.saldo,b.abertura+b.resultado+b.novoCredito-b.amortizacao-b.compras+b.vendas-obra,'balanço não fecha: '+nome);
-  if(obra>0){const a=m.academiasV2[nome];assert.equal(a.projetoEstrutura?.custo,obra);assert.equal(a.projetoEstrutura?.origem,'ia');assert.equal(a.projetoEstrutura?.anoConclusao,ano+2);}
+  if(obra>0){obras++;despesaObras+=obra;const a=m.academiasV2[nome];assert.equal(a.projetoEstrutura?.custo,obra);assert.equal(a.projetoEstrutura?.origem,'ia');assert.equal(a.projetoEstrutura?.anoConclusao,ano+2);}
   assert.equal(new Set(f.historico.map(x=>x.ano)).size,f.historico.length);
  }
  for(const [nome,a] of academias){
   assert.equal(a.ultimoAno,ano+1);assert.ok(a.candidatos.length<=12);promocoes+=a.promocoes.filter(p=>p.ano===ano+1).length;
-  for(const p of a.candidatos){assert.ok(!todosIds.has(String(p.id)),'atleta duplicado na base: '+p.id);todosIds.add(String(p.id));assert.ok(p.idade<=20);}
+  for(const p of a.candidatos){assert.ok(!todosIds.has(String(p.id)),'atleta duplicado na base: '+p.id);todosIds.add(String(p.id));assert.ok(p.idade<=20);assert.ok(Number.isFinite(p.potencial)&&p.potencial>=p.ovr&&p.potencial<=99);verificarPerfil(p);jovensAcademia++;if(p.potencial>=92)jovensExcepcionais++;}
   assert.ok(diagnosticarElenco(porClube.get(nome)||[],{contarSecundarias:true}).completo,'carência no elenco: '+nome);
  }
  assert.ok(promocoes<=Math.ceil(porClube.size*22*.20),'renovação em massa: '+promocoes+' promoções em '+ano);
@@ -56,7 +63,7 @@ async function verificar(c,ano){
  const forcas=Object.values(t.forcasMundo||{}).filter(Number.isFinite),receitas=financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),folha=financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0);
  assert.ok(ativos.length>=porClube.size*18,'população profissional abaixo da cobertura mínima');
  assert.ok(forcas.length>=100&&forcas.every(x=>x>=10&&x<=99),'forças inválidas');
- console.log(JSON.stringify({ativos:ativos.length,livres:m.jogadores.filter(p=>!p.aposentado&&!p.clubeNome).length,aposentados:m.jogadores.filter(p=>p.aposentado).length,idadeMedia:media(ativos,'idade'),ovrMedio:media(ativos,'ovr'),forcaMedia:forcas.reduce((n,v)=>n+v,0)/forcas.length,folhaSobreReceita:receitas?folha/receitas:0,arquivoOriginal,arquivoCompactado,ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),clubesEndividados:financas.filter(([,f])=>f.divida>0).length,receitaTotal:financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),salariosTotais:financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
+ console.log(JSON.stringify({origem:c.codigo,perfisPersistidos:perfis,bytesAtributos,obras,despesaObras,jovensAcademia,jovensExcepcionais,exAtletasTreinadores:tecnicos.filter(p=>p.atletaId!=null).length,exAtletasComissao:comissao.length,ativos:ativos.length,livres:m.jogadores.filter(p=>!p.aposentado&&!p.clubeNome).length,aposentados:m.jogadores.filter(p=>p.aposentado).length,idadeMedia:media(ativos,'idade'),ovrMedio:media(ativos,'ovr'),forcaMedia:forcas.reduce((n,v)=>n+v,0)/forcas.length,folhaSobreReceita:receitas?folha/receitas:0,arquivoOriginal,arquivoCompactado,ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),clubesEndividados:financas.filter(([,f])=>f.divida>0).length,receitaTotal:financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),salariosTotais:financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
 }
 for(const origem of origens)test('História v2: '+duracao+' anos completos, finanças, newgens e arquivo — '+origem,async()=>{
  let c=iniciar(origem);const legado=JSON.stringify(c.temporadas),primeiro=c.tecnico.ano;let campanhas=0;

@@ -61,6 +61,14 @@ async function verificar(c,ano){
  const arquivoCompactado=arquivo.dados?.byteLength??arquivoOriginal;
  assert.deepEqual(JSON.parse(JSON.stringify(await decodificarArquivoHistorico(arquivo))),JSON.parse(JSON.stringify(u)));
  const ativos=[...porClube.values()].flat(),media=(lista,chave)=>lista.reduce((n,p)=>n+p[chave],0)/Math.max(1,lista.length);
+ // Quantis e composição da população, sem alterar o motor.
+ const estatistica=lista=>{const valores=lista.map(p=>p.ovr).filter(Number.isFinite).sort((a,b)=>a-b),n=valores.length;if(!n)return {n:0};const q=f=>valores[Math.floor((n-1)*f)];return {n,media:valores.reduce((a,b)=>a+b,0)/n,p10:q(.1),p50:q(.5),p90:q(.9),elite:valores.filter(v=>v>=85).length};};
+ const agrupar=(lista,chave)=>{const grupos=new Map();for(const p of lista){const k=chave(p);if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(p);}return Object.fromEntries([...grupos].sort(([a],[b])=>String(a).localeCompare(String(b))).map(([k,ps])=>[k,estatistica(ps)]));};
+ const titulares=[...porClube.values()].flatMap(ps=>ps.slice().sort((a,b)=>b.ovr-a.ovr).slice(0,11));
+ const formados=ativos.filter(p=>p.origem==='base'||p.daBase),gap=ps=>{const com=ps.filter(p=>Number.isFinite(p.potencial));return {n:com.length,media:com.length?com.reduce((s,p)=>s+Math.max(0,p.potencial-p.ovr),0)/com.length:null};};
+ const saldoDivida=financas.map(([,f])=>{const r=f.historico.at(-1).receita;return r>0?f.divida/r:0;});
+ const diagnosticoFormacao={ano,coortes:agrupar(ativos,p=>p.idade<=20?'16-20':p.idade<=24?'21-24':p.idade<=29?'25-29':p.idade<=34?'30-34':'35+'),porLiga:agrupar(ativos,p=>p.liga||'desconhecida'),porPosicao:agrupar(ativos,p=>p.posicao||'desconhecida'),top11:estatistica(titulares),formados:estatistica(formados),demais:estatistica(ativos.filter(p=>p.origem!=='base'&&!p.daBase)),lacunaFormados:gap(formados),lacunaGeral:gap(ativos),dividaAcimaReceita:saldoDivida.filter(x=>x>1).length,dividaAcima25pctReceita:saldoDivida.filter(x=>x>.25).length};
+ console.log(JSON.stringify({diagnosticoFormacao}));
  const forcas=Object.values(t.forcasMundo||{}).filter(Number.isFinite),receitas=financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),folha=financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0);
  assert.ok(ativos.length>=porClube.size*18,'população profissional abaixo da cobertura mínima');
  assert.ok(forcas.length>=100&&forcas.every(x=>x>=10&&x<=99),'forças inválidas');

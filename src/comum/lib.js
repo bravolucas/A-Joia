@@ -2013,6 +2013,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     if (j.aposentado) return { ...j, idade: j.idade + 1 };
     const p = { ...j, ligaTemporada:j.liga };
     delete p.porClubeTemporada;
+    delete p.chegadaIntermediariaHistoria;
     const clubeTemporada = p.clubeNome;
     const ligaTemporada = p.liga;
     const idadeInicial = p.idade;

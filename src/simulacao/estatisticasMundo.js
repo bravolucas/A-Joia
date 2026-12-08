@@ -70,7 +70,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
       const atleta=originais.get(ficha.minutos[i]);
       if(atleta)participantes.push(atleta);
      }
-    }else for(const [setor,vagas]of Object.entries(posicoes))participantes.push(...elenco.filter(p=>setorJogador(p)===setor).map(p=>({p,peso:p.ovr+rng()*10})).sort((a,b)=>b.peso-a.peso).slice(0,Math.max(0,vagas-(clube===card.clube&&participacao?.presente&&setorJogador({posicao:card.posicao})===setor?1:0))).map(x=>x.p));
+    }else for(const [setor,vagas]of Object.entries(posicoes))participantes.push(...elenco.filter(p=>setorJogador(p)===setor&&!(separarClubesHistoria&&p.chegadaIntermediariaHistoria?.ano===card.ano)).map(p=>({p,peso:p.ovr+rng()*10})).sort((a,b)=>b.peso-a.peso).slice(0,Math.max(0,vagas-(clube===card.clube&&participacao?.presente&&setorJogador({posicao:card.posicao})===setor?1:0))).map(x=>x.p));
     const stats=new Map(),classico=ehClassico(jogo.casa,jogo.fora);
     for(const p of participantes){const k=String(p.id);if(emprestados.has(k)||separarClubesHistoria)marcarClube(k,comp.nome,clube);const s=linha(k,comp.nome,clube);s.jogos++;if(classico)s.jogosClassicos=(s.jogosClassicos||0)+1;stats.set(k,s);}
     if(!participantes.length)continue;
@@ -108,7 +108,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
   const original=originais.get(p.id);
   if(original?.aposentado)return p;
   if(legados.has(original?.clubeNome)){const atual={...p,origemEstatisticas:'projecao-legada'};delete atual.porCompeticao;return atual;}
-  const comps=linhas.get(String(p.id));if(!comps&&(!zerarSemPartidas||!cobertos.has(original?.clubeNome)))return p;
+  const comps=linhas.get(String(p.id)),chegada=separarClubesHistoria&&original?.chegadaIntermediariaHistoria?.ano===card.ano;if(!comps&&!chegada&&(!zerarSemPartidas||!cobertos.has(original?.clubeNome)))return p;
   const linhasClube=[...(comps?.values()||[])];
   const clubes=new Map(),compiladas=new Map();
   if(separarClubesHistoria)for(const row of linhasClube){

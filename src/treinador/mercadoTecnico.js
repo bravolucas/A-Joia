@@ -1,3 +1,4 @@
+import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
 import {atualizarAcademiasV2} from './baseFormacaoV2.js';
 import {conectarElencoMundo,aplicarNegociacaoMundo,destinoDaVenda,jogadorDaGestao,converterGestaoEconomia,migrarEconomiaMundo,precoPedidoMundo,metadadosGestao} from '../simulacao/elencoUnificado.js';
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEuro} from '../simulacao/economia.js';
@@ -155,7 +156,7 @@ export function consultarCompraScoutingHistoria(c,id){
  const desconto=origem?(alvo.titular?.04:alvo.contrato<=1?.18:.10):0;
  const piso=Math.max(1,Math.ceil(base.pedido*(1-desconto)));
  if(base.saldo<piso)return bloquear('orcamento','O orçamento não comporta a negociação.');
- return {...base,status:'negociavel',interesse,piso,motivo:'Negociação disponível; contrato inicial de três anos.'};
+ return {...base,status:'negociavel',interesse,piso,motivo:'Negociação disponível; defina o prazo, salário e luvas.'};
 }
 function validarOfertaScoutingHistoria(c,id,opcoes){
  const q=consultarCompraScoutingHistoria(c,id);
@@ -163,11 +164,9 @@ function validarOfertaScoutingHistoria(c,id,opcoes){
  const anterior=opcoes?.cotacao;
  if(!anterior||['id','clube','ano','origem','pedido','salario','piso','interesse'].some(k=>anterior[k]!==q[k]))
   throw new Error('A cotação mudou. Consulte novamente antes de enviar a proposta.');
- const valor=opcoes.valor;
- if(!Number.isSafeInteger(valor)||valor<1||valor>q.pedido)throw new Error('Informe uma oferta válida, em milhares de euros, até o valor pedido.');
- if(valor<q.piso)throw new Error('Proposta recusada pelo vendedor. Faça uma nova oferta.');
- if(valor>q.saldo)throw new Error('Orçamento insuficiente para esta contratação.');
- return valor;
+ const resultado=avaliarContratoScoutingHistoria(q,opcoes);
+ if(resultado.status!=='aceita')throw new Error(resultado.motivo);
+ return resultado;
 }
 
 export function contratarJogadorTecnico(c,id,opcoesScouting=null){
@@ -177,11 +176,12 @@ export function contratarJogadorTecnico(c,id,opcoesScouting=null){
  const alvo=alvoContratacao(c,g,id);if(!alvo)throw new Error('Jogador indisponível no mercado.');
  if(alvo.negociavel===false)throw new Error(`O ${alvo.clubeVendedor} não negocia um titular com um clube de menor porte.`);
  if(g.elenco.length>=30)throw new Error('O elenco já tem 30 jogadores.');
- const valor=opcoesScouting?validarOfertaScoutingHistoria(c,id,opcoesScouting):alvo.valor;
- if(g.saldo<valor)throw new Error('Orçamento insuficiente para esta contratação.');
- if(resumoGestaoTecnico(g).folha+alvo.salario>g.tetoSalarial)throw new Error('A contratação ultrapassa o teto salarial.');
- const gestao={...g,saldo:g.saldo-valor,elenco:[...g.elenco,{...alvo,contrato:3}],movimentos:[...g.movimentos,{tipo:'compra',jogador:id,mundoId:alvo.mundoId,nome:alvo.nome,valor,moeda:'EUR',ano:g.ano}]};
- return aplicarNegociacaoMundo(c,gestao,{tipo:'compra',alvo,valor});
+ const termos=opcoesScouting?validarOfertaScoutingHistoria(c,id,opcoesScouting):{valor:alvo.valor,salario:alvo.salario,anos:3,luvas:0,custoInicial:alvo.valor};
+ const {valor,salario,anos,luvas,custoInicial}=termos;
+ if(g.saldo<custoInicial)throw new Error('Orçamento insuficiente para esta contratação.');
+ if(resumoGestaoTecnico(g).folha+salario>g.tetoSalarial)throw new Error('A contratação ultrapassa o teto salarial.');
+ const gestao={...g,saldo:g.saldo-custoInicial,elenco:[...g.elenco,{...alvo,contrato:anos,salario}],movimentos:[...g.movimentos,{tipo:'compra',jogador:id,mundoId:alvo.mundoId,nome:alvo.nome,valor,moeda:'EUR',ano:g.ano,...(opcoesScouting?{salario,contrato:anos,luvas,custoInicial,custoTotal:termos.custoTotal}:{})}]};
+ return aplicarNegociacaoMundo(c,gestao,{tipo:'compra',alvo,valor,...(opcoesScouting?{termosCompra:{anos,salario,luvas}}:{})});
 }
 export function venderJogadorTecnico(c,id){
  c=prepararGestaoTecnico(c);

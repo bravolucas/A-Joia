@@ -5,6 +5,7 @@ import {planejarElencoHistoria} from './planejamentoElencoHistoria.js';
 import {estadoScoutingHistoria,pesquisarScoutingHistoria,compararScoutingHistoria,CREDITOS_SCOUTING_HISTORIA,LIMITE_OBSERVACAO_HISTORIA} from './scoutingHistoria.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import './ScoutingHistoria.css';
+import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
 import {consultarCompraScoutingHistoria} from './mercadoTecnico.js';
 import {formatarEuro} from '../simulacao/economia.js';
 import {LIGAS,NACIONALIDADES} from '../dados/data.js';
@@ -13,7 +14,11 @@ function ScoutingClube({c,onAcao,onNegociar}){
  const s=estadoScoutingHistoria(c),[busca,B]=useState(''),[posicao,P]=useState(''),[idade,I]=useState(''),[somente,S]=useState(false),[limite,L]=useState(30),[ids,C]=useState([]);
  const [liga,LG]=useState(''),[nac,N]=useState(''),[contrato,CT]=useState(''),[valor,V]=useState(''),[ovr,OV]=useState(''),[ordem,Q]=useState('prioridade');
  const [alvo,AL]=useState(null),[oferta,OF]=useState(''),[ocupado,O]=useState(false),[mensagem,M]=useState('');
+ const [salario,SL]=useState(''),[anos,AN]=useState(3),[luvas,LV]=useState('0');
  const cotacao=useMemo(()=>alvo===null?null:consultarCompraScoutingHistoria(c,alvo),[c,alvo]);
+ const termos={valor:Number(oferta),salario:Number(salario),anos:Number(anos),luvas:Number(luvas)};
+ const avaliacao=cotacao?avaliarContratoScoutingHistoria(cotacao,termos):null;
+ const custoInicial=termos.valor+termos.luvas,custoTotal=custoInicial+12*termos.anos*termos.salario;
  const plano=useMemo(()=>planejarElencoHistoria(c.tecnico,elencoPainelTecnico(c)),[c]);
  const necessidades=plano?.necessidades.filter(n=>n.prioridade!=='coberta')||[];
  const resultados=useMemo(()=>pesquisarScoutingHistoria(c,{busca,posicao,idadeMax:idade?Number(idade):null,apenasObservados:somente,liga,nacionalidade:nac,contratoMax:contrato===''?null:Number(contrato),valorMax:valor===''?null:Number(valor),ovrMin:ovr===''?null:Number(ovr),ordem,prioridades:plano?.necessidades.filter(n=>n.prioridade!=='coberta').map(n=>n.posicao)||[]}),[c,busca,posicao,idade,somente,plano,liga,nac,contrato,valor,ovr,ordem]);
@@ -23,8 +28,8 @@ function ScoutingClube({c,onAcao,onNegociar}){
  const restantes=CREDITOS_SCOUTING_HISTORIA-s.gastos;
  const acao=(tipo,id)=>onAcao({tipo,id,clube:s.clube,ano:s.ano});
  const mudar=(setter,v)=>{setter(v);L(30);};
- const abrir=j=>{const q=consultarCompraScoutingHistoria(c,j.id);AL(j.id);OF(q.pedido==null?'':String(Math.min(q.pedido,q.saldo)));M('');};
- const negociar=async()=>{if(ocupado||!cotacao||cotacao.status!=='negociavel')return;O(true);M('');try{const aviso=await onNegociar('compra-scouting',alvo,{cotacao,valor:Number(oferta)});M(aviso?.texto||'Resultado indisponível.');if(aviso&&!aviso.erro)AL(null);}catch(e){M(e.message||'Não foi possível confirmar a operação.');}finally{O(false);}};
+ const abrir=j=>{const q=consultarCompraScoutingHistoria(c,j.id);AL(j.id);OF(q.pedido==null?'':String(Math.min(q.pedido,q.saldo)));SL(q.salario==null?'':String(q.salario));AN(3);LV('0');M('');};
+ const negociar=async()=>{if(ocupado||!cotacao||cotacao.status!=='negociavel')return;O(true);M('');try{const aviso=await onNegociar('compra-scouting',alvo,{cotacao,...termos});M(aviso?.texto||'Resultado indisponível.');if(aviso&&!aviso.erro)AL(null);}catch(e){M(e.message||'Não foi possível confirmar a operação.');}finally{O(false);}};
  return <section className="ctm-panel sch" aria-label="Scouting e pesquisa de jogadores">
   <div className="ctm-panel-heading"><div><span className="ctm-eyebrow">RECRUTAMENTO · {s.ano}</span><h2>Central de scouting</h2><p>Pesquise atletas do cadastro mundial e avalie possíveis reforços. Relatórios não garantem contratação ou disponibilidade.</p></div></div>
   <div className="sch-resumo"><b>{restantes}/{CREDITOS_SCOUTING_HISTORIA} créditos de observação</b><span>{s.observados.length}/{LIMITE_OBSERVACAO_HISTORIA} na lista de observação</span></div>
@@ -46,8 +51,8 @@ function ScoutingClube({c,onAcao,onNegociar}){
   </div><small>Filtros financeiros excluem dados desconhecidos. OVR mínimo usa apenas a faixa inferior de relatório vigente.</small></details>
   {mensagem&&<p role="status">{mensagem}</p>}
   {cotacao&&<section className="sch-negociacao" aria-label="Negociação de contratação"><h3>Proposta por {resultados.find(j=>j.id===alvo)?.nome||comparacao.find(j=>j.id===alvo)?.nome||'atleta selecionado'}</h3><p>{cotacao.motivo}</p>
-   {cotacao.pedido!=null&&<p>Pedido: {formatarEuro(cotacao.pedido)} · salário mensal: {formatarEuro(cotacao.salario)} · contrato: {cotacao.anos} anos</p>}
-   {cotacao.status==='negociavel'&&<><p>Interesse: {cotacao.interesse==='favoravel'?'Favorável':'Moderado'} · saldo: {formatarEuro(cotacao.saldo)} · espaço salarial: {formatarEuro(cotacao.espacoSalarial)}</p><label>Proposta (€ mil)<input type="number" min="1" max={Math.min(cotacao.pedido,cotacao.saldo)} step="1" value={oferta} onChange={e=>OF(e.target.value)} disabled={ocupado}/></label><button type="button" disabled={ocupado||!Number.isSafeInteger(Number(oferta))||Number(oferta)<1||Number(oferta)>Math.min(cotacao.pedido,cotacao.saldo)} onClick={negociar}>{ocupado?'Salvando…':'Enviar proposta e confirmar contratação'}</button></>}
+   {cotacao.pedido!=null&&<p>Pedido: {formatarEuro(cotacao.pedido)} · salário mensal de referência: {formatarEuro(cotacao.salario)}</p>}
+   {cotacao.status==='negociavel'&&<><p>Interesse: {cotacao.interesse==='favoravel'?'Favorável':'Moderado'} · saldo: {formatarEuro(cotacao.saldo)} · espaço salarial: {formatarEuro(cotacao.espacoSalarial)}</p><label>Proposta (€ mil)<input type="number" min="1" max={Math.min(cotacao.pedido,cotacao.saldo)} step="1" value={oferta} onChange={e=>OF(e.target.value)} disabled={ocupado}/></label><div className="sch-filtros"><label>Duração<select value={anos} onChange={e=>AN(Number(e.target.value))} disabled={ocupado}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} ano(s)</option>)}</select></label><label>Salário mensal (€ mil)<input type="number" min="1" step="1" value={salario} onChange={e=>SL(e.target.value)} disabled={ocupado}/></label><label>Luvas (€ mil)<input type="number" min="0" step="1" value={luvas} onChange={e=>LV(e.target.value)} disabled={ocupado}/></label></div><p>Desembolso imediato: {formatarEuro(custoInicial)} · compromisso nominal total: {formatarEuro(custoTotal)}</p><small>O total inclui a transferência, as luvas e todos os salários do prazo inicial; salários futuros não são debitados imediatamente.</small>{mensagem&&avaliacao?.status==='agente'&&<button type="button" disabled={ocupado} onClick={()=>SL(String(avaliacao.contraproposta.salario))}>Ajustar salário à exigência do agente</button>}<button type="button" disabled={ocupado||!Number.isSafeInteger(termos.valor)||termos.valor<1||termos.valor>cotacao.pedido||!Number.isSafeInteger(termos.salario)||termos.salario<1||!Number.isSafeInteger(termos.luvas)||termos.luvas<0} onClick={negociar}>{ocupado?'Salvando…':'Enviar proposta e confirmar contratação'}</button></>}
    <button type="button" disabled={ocupado} onClick={()=>AL(null)}>Fechar negociação</button></section>}
   {comparacao.length>0&&<div className="sch-comparar"><h3>Comparação · {comparacao.length}/3</h3><div className="sch-cards">{comparacao.map(j=><article key={j.id}><b>{j.nome}</b><span>{j.clube||'Clube não informado'} · {j.posicao}</span><span>{j.idade??'—'} anos</span><strong>Faixa OVR: {faixa(j)}</strong><span>Valor: {j.valor==null?'—':formatarEuro(j.valor)} · contrato: {j.contrato??'—'}</span><small>{j.relatorio?j.relatorio.nivel==='aprofundado'?'Aprofundado':'Inicial':'Solicite relatório para comparar o nível'}</small><button type="button" onClick={()=>C(v=>v.filter(x=>x!==j.id))}>Retirar da comparação</button></article>)}</div></div>}
   <p aria-live="polite">{resultados.length.toLocaleString('pt-BR')} atleta(s) encontrado(s)</p>

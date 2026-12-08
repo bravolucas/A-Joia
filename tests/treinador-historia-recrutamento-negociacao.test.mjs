@@ -37,3 +37,25 @@ test('cotação é pura e limita proposta por janela, vendedor e finanças',()=>
  assert.equal(consultarCompraScoutingHistoria({...c,tecnico:{...c.tecnico,gestao:{...c.tecnico.gestao,saldo:0}}},q.id).status,'orcamento');
  assert.equal(consultarCompraScoutingHistoria({...c,tecnico:{...c.tecnico,gestao:{...c.tecnico.gestao,tetoSalarial:0}}},q.id).status,'salario');
 });
+
+test('contrato individual e luvas persistem no mesmo atleta e debitam somente o custo inicial',()=>{
+ const c=pronto(),q=candidato(c),valor=q.piso,salario=q.salario,anos=5;
+ const luvas=Math.min(10,q.saldo-valor);
+ assert.ok(luvas>=0);
+ const r=negociarElencoTecnico(c,'compra-scouting',q.id,{cotacao:q,valor,salario,anos,luvas});
+ assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
+ const p=r.mundo.jogadores.find(j=>String(j.id)===q.id),g=r.tecnico.gestao;
+ assert.equal(p.contrato,5);assert.equal(p.salario,salario);
+ assert.equal(g.saldo,c.tecnico.gestao.saldo-valor-luvas);
+ assert.equal(g.movimentos.at(-1).luvas,luvas);assert.equal(p.movimentos.at(-1).contrato,5);
+ assert.equal(r.mundo.transferencias.at(-1).valor,valor);
+ if(Number.isFinite(c.mundo.caixaClubes?.[q.origem]))assert.equal(r.mundo.caixaClubes[q.origem],c.mundo.caixaClubes[q.origem]+valor);
+ const recarga=JSON.parse(JSON.stringify(r));assert.equal(recarga.mundo.jogadores.find(j=>String(j.id)===q.id).contrato,5);
+});
+test('salário inválido e luvas sem caixa não fecham negócio',()=>{
+ const c=pronto(),q=candidato(c);
+ for(const termos of [{salario:0,anos:3,luvas:0},{salario:q.salario,anos:3,luvas:q.saldo+1}]){
+  const r=negociarElencoTecnico(c,'compra-scouting',q.id,{cotacao:q,valor:q.piso,...termos});
+  assert.equal(r.tecnico.avisoGestao.erro,true);assert.deepEqual(r.mundo,c.mundo);assert.equal(r.tecnico.gestao.saldo,c.tecnico.gestao.saldo);
+ }
+});

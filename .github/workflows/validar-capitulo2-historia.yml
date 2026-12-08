@@ -9,6 +9,8 @@ on:
       - 'src/treinador/CarreiraTecnico.jsx'
       - 'src/treinador/scoutingHistoria.js'
       - 'src/treinador/mercadoTecnico.js'
+      - 'src/treinador/contratoScoutingHistoria.js'
+      - 'src/simulacao/elencoUnificado.js'
       - 'src/treinador/ScoutingHistoria.*'
       - 'src/jogador/ModoRapido.jsx'
       - 'tests/treinador-historia-recrutamento*.test.mjs'
@@ -28,6 +30,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Testes puros de termos contratuais antes de instalar dependências
+        run: node --test tests/treinador-historia-recrutamento-contratos.test.mjs
+      - name: Instalar dependências (até 3 tentativas)
+        run: |
+          for tentativa in 1 2 3; do
+            if npm install --no-package-lock --no-audit --no-fund; then exit 0; fi
+            if [ "$tentativa" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
       - run: node --test tests/treinador-historia-recrutamento*.test.mjs tests/elenco-unificado.test.mjs tests/mercado-tecnico.test.mjs tests/express-mercado.test.mjs
       - run: npm run build

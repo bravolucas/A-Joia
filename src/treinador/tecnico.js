@@ -1,3 +1,4 @@
+import {cargaDaPartidaHistoria} from './condicaoFisicaHistoria.js';
 import {placarDinamicoHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
 import { registrarLigaHistoria } from './registroPartidaHistoria.js';
 import { preparoVigenteHistoria, preparoAdversarioHistoria } from './preparacaoHistoria.js';
@@ -1192,7 +1193,7 @@ export function prepararRodadaHistoria(c, proximo) {
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||proximo?.tipo!=='liga'
   ||proximo.adversario?.folga||!Number.isFinite(proximo.adversario?.forca))return null;
  const elenco=t.modoTreinadorRapido?elencoTaticoRapidoDoMundo(c.mundo,t.clube):null;
- const folha=escalacaoHistoricaTecnico(c,t);
+ const folha=escalacaoHistoricaTecnico(c,t,{data:proximo.data});
  const base={...t,forcasMundo:forcasDoMundo(c)};
  const confrontos=t.temporadaPausada?.confrontos||[];
  return Object.fromEntries(INTERVENCOES_TECNICO.map(({id})=>[
@@ -1299,7 +1300,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const intervencao=pausa&&pausa.tipo!=='parada'&&rodada===pausa.indice?pausa.escolha:null;
     const planoJogo=planoDaRodadaTecnico({...t,liga:ligaAtual},intervencao,confrontos);
     const estiloJogo=planoJogo.estilo;
-    const folhaRodada=t.modalidade==='historia'&&t.motorTecnicoVersao===2?escalacaoHistoricaTecnico(c,planoJogo,{registros:confrontos}):folhaJogo;
+    const folhaRodada=t.modalidade==='historia'&&t.motorTecnicoVersao===2?escalacaoHistoricaTecnico(c,planoJogo,{registros:confrontos,data:datasCalendario?.[rodada]}):folhaJogo;
     const odds = probabilidadesConfrontoTecnico(planoJogo, adversario, elencoRapido, folhaRodada);
     const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaRodada),rng,{escalacao:folhaRodada,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,planoJogo.liga,rodada+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
     const sorteioResultado=novoPlacar?null:rng();
@@ -1720,7 +1721,10 @@ const ESTRATEGIA_PADRAO_COPA=d=>d?.penaltis?'canto':'controlar';
 const ESTRATEGIAS_LIGA=new Set(INTERVENCOES_TECNICO.map(x=>x.id));
 function registrarRecenteTecnico(c,jogo){
  if(!jogo)return c;const t=c.tecnico;
- return {...c,tecnico:{...t,calendarioRecentes:[jogo,...(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano)].slice(0,8)}};
+ const historia=t.modalidade==='historia'&&t.motorTecnicoVersao===2;
+ const registro=historia&&jogo.partidaId?{...jogo,cargaFisicaHistoria:cargaDaPartidaHistoria(jogo,t.clube)}:jogo;
+ const recentes=(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano&&(!historia||!registro.partidaId||x.partidaId!==registro.partidaId));
+ return {...c,tecnico:{...t,calendarioRecentes:[registro,...recentes].slice(0,8)}};
 }
 /** Um passo do calendário. Devolve {c, jogou, data, tipo} ou null. */
 function passoCalendarioTecnico(c,estrategia,rng){
@@ -1749,7 +1753,7 @@ function passoCalendarioTecnico(c,estrategia,rng){
  if(novo===c)return null;
  if(d&&!d.penaltis){
   const agenda=novo.tecnico.copasEmJogo,cp=agenda?.campeonatos.find(x=>x.seed===prox.campanha.seed),r=cp?.resultado,j=r?.jogoExibido||r?.jogo;
-  if(j)novo=registrarRecenteTecnico(novo,{ano:t.ano,data:prox.data,competicao:prox.campanha.nome,tipoCompeticao:prox.campanha.tipo,fase:d.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,...(j.partidaId?{partidaId:j.partidaId,cronologia:j.cronologia,escalacao:j.escalacao}:{}),
+  if(j)novo=registrarRecenteTecnico(novo,{ano:t.ano,data:prox.data,competicao:prox.campanha.nome,tipoCompeticao:prox.campanha.tipo,fase:d.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,...(j.partidaId?{partidaId:j.partidaId,cronologia:j.cronologia,escalacao:j.escalacao,...(t.modalidade==='historia'&&t.motorTecnicoVersao===2?{cargaFisicaHistoria:cargaDaPartidaHistoria(j,t.clube)}:{})}:{}),
    resultado:r.penaltisPendentes?'E':r.venceu?'V':r.empate?'E':'D',...(estrategia&&!ESTRATEGIAS_LIGA.has(estrategia)?{estrategia}:{})});
  }
  return {c:novo,jogou:!!d&&!d.penaltis,data:prox.data,tipo:'copa'};

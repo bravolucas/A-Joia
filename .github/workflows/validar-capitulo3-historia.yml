@@ -17,6 +17,8 @@ on:
       - 'src/simulacao/nacionalidadeAcademiaHistoria.js'
       - 'src/treinador/FinancasClubeV2.jsx'
       - 'src/treinador/mercadoTecnico.js'
+      - 'src/treinador/comissaoNominalHistoria.js'
+      - 'src/treinador/ComissaoNominalHistoria.jsx'
       - 'src/comum/lib.js'
       - 'tests/treinador-historia-formacao*.test.mjs'
       - 'tests/treinador-historia-v2-carreira-real.test.mjs'

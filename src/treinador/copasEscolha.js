@@ -1,4 +1,4 @@
-import {prepararPenaltisHistoria,disputarPenaltisHistoria,PREFIXO_ORDEM_PENALTIS_HISTORIA} from './penaltisHistoria.js';
+import {prepararPenaltisHistoria,validarOrdemPenaltisHistoria,disputarPenaltisHistoria,PREFIXO_ORDEM_PENALTIS_HISTORIA} from './penaltisHistoria.js';
 import {REGRA_COPA_HISTORIA,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {iniciarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria} from './sessaoPartidaHistoria.js';
 import {simularDinamicaHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
@@ -533,6 +533,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
  if(preparoHistoria&&(ordemHistoria||['canto','forte','esperar'].includes(opcao))){
   let ids=preparoHistoria.ordemSugerida;
   if(ordemHistoria){try{ids=JSON.parse(opcao.slice(PREFIXO_ORDEM_PENALTIS_HISTORIA.length));}catch{return c;}}
+  if(!validarOrdemPenaltisHistoria(preparoHistoria,ids))return c;
   serieHistoria=disputarPenaltisHistoria(preparoHistoria,ids,chave,ordemHistoria?'canto':opcao);
  }
  const ordem=/^penalti-ordem-([1-5])$/.exec(opcao),zona=opcao.startsWith('penalti-zona-')?opcao.slice(13):null;

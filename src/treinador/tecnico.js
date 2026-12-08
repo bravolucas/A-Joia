@@ -16,7 +16,7 @@ import {clonarEstado} from '../simulacao/clonarEstado.js';
 import {gerarMundoJogadores,simularTemporadaMundo} from '../comum/lib.js';
 import {participacaoDesenvolvimentoHistoria} from '../simulacao/desenvolvimentoAtletaHistoria.js';
 import {estatisticasDasPartidas} from '../simulacao/estatisticasMundo.js';
-import {exigenciaClubeTecnico,avaliarDiretoriaTemporada,reavaliarDiretoriaTecnico} from './exigenciasTecnico.js';
+import {exigenciaClubeTecnico,avaliarDiretoriaTemporada,reavaliarDiretoriaTecnico,pactoDiretoriaHistoria,fixarPactoDiretoriaHistoria,meritoEsportivoHistoria} from './exigenciasTecnico.js';
 import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
 import {IDADE_MAXIMA_TECNICO,idadeTecnico,carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
 export {IDADE_MAXIMA_TECNICO,idadeTecnico,carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
@@ -318,7 +318,8 @@ export function painelEstabilidadeTecnico(t = {}) {
     diretoria: limitar(t.diretoria ?? 60, 0, 100),
     pressao: pressao.pressao,
     situacao: t.demitido ? 'Demitido' : t.desempregado ? 'Sem clube' : pressao.situacao,
-    ultimaTemporada: ult ? { posicao: ult.posicao, cumpriuObjetivo: !!ult.cumpriuObjetivo, promessaDescumprida: !!ult.promessaDescumprida } : null
+    ultimaTemporada: ult ? { posicao: ult.posicao, cumpriuObjetivo: !!ult.cumpriuObjetivo, promessaDescumprida: !!ult.promessaDescumprida } : null,
+    ...(t.modalidade==='historia'&&t.motorTecnicoVersao===2?{pacto:pactoDiretoriaHistoria(t),meritoUltimaTemporada:meritoEsportivoHistoria(ult)}:{})
   };
 }
 export function riscoDemissaoTecnico(t) {
@@ -353,6 +354,7 @@ export function rankingForcaLigaTecnico(t = {}) {
   return { rank: rivais.filter(f => f > perfil.forca).length + 1, total: rivais.length + 1, forcas: rivais };
 }
 export function objetivoTecnico(t) {
+   const pacto=pactoDiretoriaHistoria(t);if(pacto)return pacto.objetivo;
   if(t.tipoEquipe==='selecao') return {id:'selecao',nome:t.ano%4===2?'Avançar na Copa do Mundo':'Conquistar uma vaga na Copa',posicao:2};
   const perfil = perfilClubeTecnico(t);
   let i = perfil.perfil === 'elite' ? 1 : perfil.perfil === 'competitivo' ? 2 : perfil.perfil === 'intermediario' ? 3 : 4;
@@ -1267,6 +1269,9 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     return registrarHistoriaTecnico({...c, idade:idadeAtualTecnico(c)+1,ano:c.ano+1,tecnico:comMetas(novo)});
   }
   const ligaAtual = t.liga || CLUBES_CONVITES_TECNICO.find(x => x.nome === t.clube)?.liga;
+  if(!pausa&&t.modalidade==='historia'&&t.motorTecnicoVersao===2&&ligaAtual){
+    Object.assign(t,fixarPactoDiretoriaHistoria({...t,liga:ligaAtual},objetivoTecnico({...t,liga:ligaAtual})));
+  }
   const participantesLiga = calendarioLigaTecnico({ ...t, liga: ligaAtual });
   const nomesLiga = participantesLiga ? [...new Set(participantesLiga.flatMap(r => r.flatMap(j => [j.casa, j.fora])))] : null;
   const calendario = pausa?.calendario || calendarioAdversariosTecnico({ ...t, liga: ligaAtual });

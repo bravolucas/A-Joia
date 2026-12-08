@@ -1,3 +1,4 @@
+import {iniciarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria} from './sessaoPartidaHistoria.js';
 import {simularDinamicaHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
 import {simularFinalizacoesHistoria,nomearFinalizacoes} from '../simulacao/finalizacoesHistoria.js';
 import { registrarPartidaHistoria } from './registroPartidaHistoria.js';
@@ -500,6 +501,24 @@ function registrarMata(c,jogo,partidaIA){
   continuarChave(c,proximos,rng);
  }
 }
+// A sessão usa exatamente o perfil da campanha e a estratégia inicial de controle.
+export function iniciarSessaoCopaHistoria(c,folha){
+ const d=decisaoCopa(c);
+ if(!d||d.penaltis||c.motorTecnicoVersao!==2||folha?.clube!==c.usuario||folha.titulares?.length!==11||folha.titulares.some(t=>!t.jogador))return null;
+ const eu=equipeCampanha(c,c.usuario),rival=equipeCampanha(c,d.adversario),taxas=esperadosTecnicoCopa(eu,rival,'controlar',d.perfilAdversario,d.mando);
+ return iniciarSessaoPartidaHistoria({pro:taxas.a,contra:taxas.b},{escalacao:folha,pro:eu.nome,contra:rival.nome,semente:JSON.stringify(['historia','copa-manual',c.ano,c.nome,d.chave])});
+}
+export function copaExigeProrrogacaoHistoria(c,sessao){
+ const d=decisaoCopa(c);
+ if(!d||d.grupo||d.penaltis||d.perna==='ida'||sessao.estado.ate!==90)return false;
+ let pro=sessao.pro,contra=sessao.contra;
+ if(d.perna==='volta'){
+  const ida=c.pernaIda;if(!ida)return false;
+  pro+=ida.casa===c.usuario?ida.golsCasa:ida.golsFora;
+  contra+=ida.casa===c.usuario?ida.golsFora:ida.golsCasa;
+ }
+ return pro===contra&&temProrrogacao({nome:c.nome,tipo:c.tipo,ano:c.regrasMataMataVersao?c.ano:undefined,final:d.final,idaVolta:d.perna==='volta'});
+}
 export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
  const d=decisaoCopa(c);if(!d||d.chave!==chave)return c;
  const ordem=/^penalti-ordem-([1-5])$/.exec(opcao),zona=opcao.startsWith('penalti-zona-')?opcao.slice(13):null;
@@ -524,9 +543,16 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   delete novo.pernaIda;registrarMata(novo,j,partidaIA);novo.etapa++;return novo;
  }
  const eu=equipeCampanha(novo,novo.usuario),rival=equipeCampanha(novo,d.adversario);
- let j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando,contextoPenalti.registroHistoria?{escalacao:contextoPenalti.escalacao,pro:eu.nome,contra:rival.nome,semente:JSON.stringify(['historia','copa',novo.ano,novo.nome,d.chave])}:null);
+ const manual=contextoPenalti.sessaoManual;
+ let j;
+ if(manual){
+  if(!contextoPenalti.registroHistoria||manual.estado.pro!==eu.nome||manual.estado.contra!==rival.nome||manual.estado.semente!==JSON.stringify(['historia','copa-manual',novo.ano,novo.nome,d.chave]))throw new Error('Sessão incompatível com a copa.');
+  if(copaExigeProrrogacaoHistoria(c,manual))throw new Error('Prorrogação ainda pendente.');
+  const r=resultadoSessaoPartidaHistoria(manual);
+  j={casa:eu.nome,fora:rival.nome,golsCasa:r.pro,golsFora:r.contra,vencedor:r.pro>r.contra?eu.nome:r.pro<r.contra?rival.nome:null,res:r.resultado,finalizacoes:nomearFinalizacoes(r.finalizacoes,eu.nome,rival.nome),dinamicaHistoria:r.dinamicaHistoria,...(r.prorrogacao?{prorrogacao:{golsCasa:r.prorrogacao.pro,golsFora:r.prorrogacao.contra}}:{})};
+ }else j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando,contextoPenalti.registroHistoria?{escalacao:contextoPenalti.escalacao,pro:eu.nome,contra:rival.nome,semente:JSON.stringify(['historia','copa',novo.ano,novo.nome,d.chave])}:null);
  if(contextoPenalti.escalacao)j={...j,escalacao:contextoPenalti.escalacao};
- if(!d.casa){j={...j,casa:j.fora,fora:j.casa,golsCasa:j.golsFora,golsFora:j.golsCasa};}
+ if(!d.casa){j={...j,casa:j.fora,fora:j.casa,golsCasa:j.golsFora,golsFora:j.golsCasa,...(j.prorrogacao?{prorrogacao:{golsCasa:j.prorrogacao.golsFora,golsFora:j.prorrogacao.golsCasa}}:{})};}
  const decidir=x=>({...x,vencedor:x.golsCasa>x.golsFora?x.casa:x.golsFora>x.golsCasa?x.fora:null});
  const registrar=x=>contextoPenalti.registroHistoria
   ?registrarPartidaHistoria(x,['copa',novo.ano,novo.nome,d.chave]):x;
@@ -543,7 +569,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
  }
  if(d.perna==='volta'){
   const ida=novo.pernaIda,golsDe=(p,time)=>p.casa===time?p.golsCasa:p.golsFora;
-  if(golsDe(ida,novo.usuario)+golsDe(j,novo.usuario)===golsDe(ida,d.adversario)+golsDe(j,d.adversario)&&temProrrogacao({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:true}))j=decidir(prorrogar(j,eu,rival,rng,d.mando));
+  if(!manual&&golsDe(ida,novo.usuario)+golsDe(j,novo.usuario)===golsDe(ida,d.adversario)+golsDe(j,d.adversario)&&temProrrogacao({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:true}))j=decidir(prorrogar(j,eu,rival,rng,d.mando));
   if(novo.agendaIA&&novo.idaIA){
    const pares=novo.quadroMata.filter(par=>!par.includes(novo.usuario));
    novo.quadroIAPronto=disputarQuadroIA(novo,pares,partidaIA).jogos;
@@ -556,7 +582,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   if(novo.resultado.penaltisPendentes)return novo;
   delete novo.pernaIda;registrarMata(novo,agregado);novo.etapa++;return novo;
  }
- if(!d.grupo&&!j.vencedor&&temProrrogacao({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:false}))j=decidir(prorrogar(j,eu,rival,rng,d.mando));
+ if(!manual&&!d.grupo&&!j.vencedor&&temProrrogacao({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:false}))j=decidir(prorrogar(j,eu,rival,rng,d.mando));
  j=registrar(j);
  novo.resultado={jogo:j,escolha:opcao,revelacao,penaltisPendentes:!d.grupo&&!j.vencedor,venceu:j.vencedor===novo.usuario,empate:!j.vencedor,fase:d.fase,final:d.final};
  if(novo.resultado.penaltisPendentes)return novo;

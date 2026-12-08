@@ -1,0 +1,8 @@
+# Experimento de calibração da formação História
+Branch experimental, base be202e4. Nenhuma mudança na branch de formação nem na produção. Auditoria mundial integrada e Chromium em execução. OVR médio anterior caiu cerca de seis pontos em 30 anos; ainda não se sabe quanto decorre de composição dos elencos, seleção de jovens, potencial de entrada ou realização do potencial.
+
+## Desenho
+Fatorial 2x2: controle, crescimento profissional (+25% até 23, +20% até 26, +10% até pico, mesmos tetos), redistribuição do potencial de entrada (aumento de faixas intermediárias, raros 92–99 com probabilidade idêntica), combinado. 3 ambientes/estruturas (40/65/90), 2 sementes, 1.000 identidades por ambiente e semente, 3 cenários de minutos (25/50/80%). 72 coortes simuladas = 72.000 trajetórias, pareadas por identidade/semente; não 72.000 atletas únicos. Mesmas funções canônicas de geração, evolução e aposentadoria; flags experimentais nunca usadas pelo jogo. Fase juvenil até 19, promoção hipotética de todos; minutos fixos, sem lesões, seleção de elenco, transferências ou finanças. Mede potencial ao nascer, OVR em cada idade, pico, quantis e aposentadoria. Verifica que IDs excepcionais são idênticos nas quatro hipóteses. Valores experimentais próprios do jogo, não calibração empírica do futebol real.
+
+## Decisão
+Comparar efeitos marginais e interação nas coortes; não escolher variante pelo OVR médio isolado. Cruzar com distribuição por liga/idade/top11 e dívida da auditoria mundial; só então testar cenário candidato em universo completo com sementes controle/validação independentes. Não alterar Express, OVR dos saves existentes, frequência excepcional ou regras de mercado. CI pendente.

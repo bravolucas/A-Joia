@@ -48,7 +48,7 @@ export function usoDesenvolvimentoHistoria(p,registro){
  const cobertura=clamp(registro.observados/registro.possiveis,0,1);
  return {utilizacao:clamp((minutos+(registro.possiveis-registro.observados)*.5)/registro.possiveis,0,1),cobertura,minutos:registro.fichas?minutos:null};
 }
-export function evolucaoIndividualHistoria(p,{ano,seed='mundo',utilizacao=.5,estrutura=55,treino=0,variacao=0}={}){
+export function evolucaoIndividualHistoria(p,{ano,seed='mundo',utilizacao=.5,estrutura=55,treino=0,variacao=0,experimentoCrescimento=false}={}){
  const cap=capacidadeHistoria(p);if(!cap)return p.ovr;
  const atual=cap.atual,idade=numero(p.idade,25),pos=normalizarPosicao(p.posicao);
  const basePico=picoPos[pos]??28,pico=clamp(Math.round((numero(p.picoIdade,basePico)+basePico)/2),basePico-2,basePico+2);
@@ -63,7 +63,7 @@ export function evolucaoIndividualHistoria(p,{ano,seed='mundo',utilizacao=.5,est
   return Math.max(Math.min(atual,35),atual-queda);
  }
  if(cap.potencial===null||!cap.lacuna)return atual;
- const taxa=(idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*(.25+.75*uso)*mental*(.7+qualidade/200)*(1+.18*t);
+ const taxa=(idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*(.25+.75*uso)*mental*(.7+qualidade/200)*(1+.18*t)*(experimentoCrescimento?(idade<=23?1.25:idade<=26?1.20:1.10):1);
  const bruto=Math.min(cap.lacuna,idade<=20?6:idade<=23?4:idade<=26?3:2,cap.lacuna*taxa);
  const ganho=Math.floor(bruto)+(r<bruto%1?1:0);
  return Math.min(cap.potencial,atual+ganho);

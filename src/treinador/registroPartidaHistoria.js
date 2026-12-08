@@ -7,7 +7,7 @@ export function registrarPartidaHistoria(jogo, chave) {
  const partidaId=JSON.stringify(['historia',...chave]);
  const real=cronologiaDasFinalizacoes(jogo);
  if(real){
-  const disciplina=(jogo.dinamicaHistoria?.disciplina||[]).map(e=>({...e,lado:e.time===jogo.casa?'casa':'fora'}));
+  const disciplina=[...(jogo.dinamicaHistoria?.disciplina||[]),...(jogo.dinamicaHistoria?.emergencias||[])].map(e=>({...e,lado:e.time===jogo.casa?'casa':'fora'}));
   const registrado=atribuirAutoriaHistoria({...jogo,partidaId,cronologia:[...real,...disciplina]});
   return {...registrado,cronologia:ordenarEventosHistoria(registrado.cronologia)};
  }

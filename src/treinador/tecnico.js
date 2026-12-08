@@ -1,4 +1,5 @@
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
+import {definirPlanoTreinoHistoria,aplicarTreinoProjetadoHistoria} from './treinamentoHistoria.js';
 import {registrarLesoesHistoria} from './departamentoMedicoHistoria.js';
 import {cargaDaPartidaHistoria} from './condicaoFisicaHistoria.js';
 import {placarDinamicoHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
@@ -1750,7 +1751,7 @@ function registrarRecenteTecnico(c,jogo){
  const historia=t.modalidade==='historia'&&t.motorTecnicoVersao===2;
  const registro=historia&&jogo.partidaId?{...jogo,cargaFisicaHistoria:cargaDaPartidaHistoria(jogo,t.clube)}:jogo;
  const recentes=(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano&&(!historia||!registro.partidaId||x.partidaId!==registro.partidaId));
- const medico=historia?registrarLesoesHistoria(t,registro):t;
+ const medico=historia?registrarLesoesHistoria(aplicarTreinoProjetadoHistoria(t,registro.escalacao?.treinoHistoria),registro):t;
  return {...c,tecnico:{...medico,calendarioRecentes:[registro,...recentes].slice(0,8)}};
 }
 /** Um passo do calendário. Devolve {c, jogou, data, tipo} ou null. */
@@ -1818,6 +1819,11 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
   if(!passo?.jogou)throw new Error('Resultado manual não registrado. A partida anterior foi preservada.');
   const avancado=avancarMundoTecnico(passo.c,passo.data);
   return copa?avancado:apresentarLigaHistoria(avancado,t,prox,manual.estrategia);
+ }
+ if(acao.modo==='planoTreinoHistoria'){
+  if(t.fase!=='calendario'||t.resultadoLigaPendente)return c;
+  const prox=proximoCompromissoTecnico(t);if(!prox||!['liga','copa'].includes(prox.tipo)||prox.decisao?.penaltis)return c;
+  const tecnico=definirPlanoTreinoHistoria(t,acao.plano);return tecnico===t?c:{...c,tecnico};
  }
  if(acao.modo==='iniciarManualHistoria'){
   const prox=proximoCompromissoTecnico(t);

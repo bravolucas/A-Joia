@@ -1,3 +1,4 @@
+import {jogosLigaComRegistrosHistoria} from '../treinador/autoriaPartidaHistoria.js';
 import {chaveLances,compactarLances,completarDetalhesLances,atuacaoDoAtleta} from './lancesMundo.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {LIGAS} from '../dados/data.js';
@@ -26,7 +27,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
  for(const p of antes.jogadores){if(p.aposentado)continue;if(!times.has(p.clubeNome))times.set(p.clubeNome,[]);times.get(p.clubeNome).push(p);}
  const emprestados=new Set(Object.values(card.classificacoesMundo||{}).flatMap(t=>
   (t.decisoes||[]).filter(e=>e.tipo==='emprestimo').map(e=>String(e.atleta))));
- const competicoes=Object.entries(card.classificacoesMundo||{}).map(([liga,t])=>({nome:LIGAS[liga]?.nome||liga,jogos:t.jogos||[]}));
+ const competicoes=Object.entries(card.classificacoesMundo||{}).map(([liga,t])=>({nome:LIGAS[liga]?.nome||liga,jogos:liga===card.liga?jogosLigaComRegistrosHistoria(t.jogos,card.confrontos):t.jogos||[]}));
  for(const t of torneiosDaEdicao(card))competicoes.push({nome:t.nome,tipo:t.tipo,jogos:jogosDaCampanha(t)});
  const cobertos=new Set(competicoes.flatMap(t=>t.jogos.flatMap(j=>[j.casa,j.fora])));
  const legados=new Set(clubesLegados);
@@ -44,7 +45,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
    for(const [clube,gols,sofridos,ficha,lado]of [[jogo.casa,jogo.golsCasa,jogo.golsFora,jogo.sumula?.[0],0],[jogo.fora,jogo.golsFora,jogo.golsCasa,jogo.sumula?.[1],1]]){
     // A fully simulated AI side is authoritative. Do not assign its goals again.
     const salvo=jogo.lancesAtletas?.[lado];
-    if(salvo&&!(clube===card.clube&&(card.posicao||usuario.competicoes.has(comp.nome)||(card.porCompeticao||[]).some(t=>t.nome===comp.nome)))){
+    if(salvo&&((jogo.partidaId&&jogo.escalacao?.clube===clube)||!(clube===card.clube&&(card.posicao||usuario.competicoes.has(comp.nome)||(card.porCompeticao||[]).some(t=>t.nome===comp.nome))))){
      const classico=ehClassico(jogo.casa,jogo.fora);
      if(lados)lados[lado]=salvo;
      for(const k of salvo.ids){

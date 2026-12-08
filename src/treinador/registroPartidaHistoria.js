@@ -1,3 +1,4 @@
+import {atribuirAutoriaHistoria} from './autoriaPartidaHistoria.js';
 import { criarCronologiaPartida } from '../comum/cronologiaPartida.js';
 
 export function registrarPartidaHistoria(jogo, chave) {
@@ -13,7 +14,7 @@ export function registrarPartidaHistoria(jogo, chave) {
  const cronologia=[...gols,...(golsExtra||[]).map(e=>({
   ...e,minuto:e.minuto+90,golsCasa:e.golsCasa+regulamentar.golsCasa,golsFora:e.golsFora+regulamentar.golsFora,
  }))];
- return {...jogo,partidaId,cronologia};
+ return atribuirAutoriaHistoria({...jogo,partidaId,cronologia});
 }
 
 export function registrarLigaHistoria(t, adversario, rodada, placar, escalacao) {

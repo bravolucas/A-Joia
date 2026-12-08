@@ -1,3 +1,4 @@
+import {jogosLigaComRegistrosHistoria} from '../treinador/autoriaPartidaHistoria.js';
 import LZString from 'lz-string';
 import {indexarLances,retirarLances,chaveLances,compactarLances} from './lancesMundo.js';
 import {CLUBES_REGIONAIS_EXTRAS} from '../competicoes/estaduaisRapidos.js';
@@ -190,7 +191,7 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
       if(!jogosUnicos.has(chave))jogosUnicos.set(chave,jogo);
     }
     u.edicoes.push({ano:a.ano,nome:LIGAS[liga]?.nome||liga,tipo:'liga',
-      classificacao:t.classificacao,jogos:compactarJogos([...jogosUnicos.values()], {arquivarSumulas:true}),
+      classificacao:t.classificacao,jogos:compactarJogos(jogosLigaComRegistrosHistoria([...jogosUnicos.values()],a.liga===liga?a.confrontos:[]), {arquivarSumulas:true}),
       // Uma edição pendente (ex.: Série C ainda sem tabela) não tem campeão:
       // omitir a propriedade evita gerar `campeao: undefined` no save, que é
       // descartado na serialização JSON e quebra a idempotência da carreira.

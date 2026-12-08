@@ -25,7 +25,7 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
   <ol className="resumo-partida-lista">{eventos.map((e,i)=><li key={i} data-evento={e.tipo} data-lado={e.lado||'neutro'} data-participacao={e.participacao||'nenhuma'} className={e.participacao?'resumo-partida-destaque':''}>
    <time>{e.minuto}'</time><div className="resumo-evento">
     <span aria-hidden="true" className="resumo-partida-icone">{ICONES[e.tipo]||'·'}</span>
-    <div className="resumo-evento-texto"><strong>{e.time||'Partida'}</strong><span className="resumo-tipo-evento">{TIPOS[e.tipo]||'Lance'}</span><span className="resumo-descricao-evento">{e.descricao|| (e.tipo==='entrada'?'Você entrou em campo':e.participacao==='gol'?'Seu gol':e.participacao==='assistencia'?'Gol · com sua assistência':'Gol')}</span>
+    <div className="resumo-evento-texto"><strong>{e.time||'Partida'}</strong><span className="resumo-tipo-evento">{TIPOS[e.tipo]||'Lance'}</span><span className="resumo-descricao-evento">{e.autor?`${e.autor.nome}${e.assistencia?` · Assistência de ${e.assistencia.nome}`:''}`:e.descricao|| (e.tipo==='entrada'?'Você entrou em campo':e.participacao==='gol'?'Seu gol':e.participacao==='assistencia'?'Gol · com sua assistência':'Gol')}</span>
     {completo&&e.tipo==='gol'&&<b className="resumo-partida-placar" aria-label={`Placar ${e.golsCasa} a ${e.golsFora}`}>{e.golsCasa} × {e.golsFora}</b>}</div>
    </div>
   </li>)}</ol>

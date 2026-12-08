@@ -92,4 +92,15 @@ As escolhas da tela de partida do História v2 agora mostram a chance de vitóri
 
 O resultado da liga e cada perna das novas partidas interativas de copa gravam uma identidade por compromisso, o placar, a folha e os minutos simulados dos gols. O detalhe usa a chave da partida e não consome o gerador do placar. A tela de resultado, jogos recentes e histórico da temporada consultam o registro gravado. Prorrogação tem gols marcados após os 90 minutos e pênaltis são mantidos como decisão separada. Saves sem cronologia conservam o placar original.
 
-Esse recorte usa placar agregado como entrada da cronologia. A simulação de chances, autoria e assistências, substituições, cartões e sua vinculação a estatísticas individuais continuam pendentes no motor detalhado. O Express e os modos legados não geram os novos registros.
+Esse recorte usa placar agregado como entrada da cronologia. A simulação de chances, substituições e cartões continua pendente no motor detalhado. O Express e os modos legados não geram os novos registros.
+
+
+### Autoria e estatísticas do Capítulo 1
+
+Nas novas partidas do História v2, os gols do clube controlado recebem autores e assistências entre os jogadores de linha da escalação registrada. O sorteio separado pondera posição e qualidade; não altera placar ou minuto. Banco, goleiro e jogadores sem identidade não recebem esses gols. O registro mantém ID e nome da época. Sem uma escalação elegível, o gol continua sem autoria. Não há reconstrução de autoria em jogos antigos ou para o adversário sem folha salva.
+
+O fechamento anual de liga e copa reutiliza esses mesmos autores para jogos, gols e assistências. Os registros da liga são unidos ao calendário por rodada e mandos, sem duplicação e sem substituir placares conflitantes. O arquivo compacto conserva os lances individuais. O resumo mostra o autor e, quando houver, quem deu a assistência.
+
+Validação desta extensão: 80 testes dirigidos aprovados e build de produção concluído. Os testes cobrem ambos os mandos, recarga, prorrogação, ausência de folha, reservas, fechamento estatístico de liga e copa e compactação. O build mantém avisos anteriores de tamanho de chunks, script de atualização e chave duplicada em AJoiaGame.jsx. A conferência visual anterior não valida esta extensão.
+
+Ainda pendentes no capítulo: motor de chances e xG por finalização, substituições, cartões, defesas e calibração por competição. A autoria atual é uma atribuição aos gols já simulados, não um motor de lances que determina o placar.

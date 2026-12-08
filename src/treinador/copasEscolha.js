@@ -515,6 +515,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
  }
  const eu=equipeCampanha(novo,novo.usuario),rival=equipeCampanha(novo,d.adversario);
  let j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando);
+ if(contextoPenalti.escalacao)j={...j,escalacao:contextoPenalti.escalacao};
  if(!d.casa){j={...j,casa:j.fora,fora:j.casa,golsCasa:j.golsFora,golsFora:j.golsCasa};}
  const decidir=x=>({...x,vencedor:x.golsCasa>x.golsFora?x.casa:x.golsFora>x.golsCasa?x.fora:null});
  if(d.perna==='ida'){

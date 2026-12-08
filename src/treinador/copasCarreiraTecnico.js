@@ -1,4 +1,4 @@
-import { setoresDoOnzeHistoria } from './escalacaoHistoricaTecnico.js';
+import { escalacaoHistoricaTecnico, setoresDoOnzeHistoria } from './escalacaoHistoricaTecnico.js';
 import { preparoVigenteHistoria } from './preparacaoHistoria.js';
 import {avaliarForcaEquipe} from '../simulacao/forcaEquipe.js';
 import {perfilTaticoTecnico} from './taticasTecnico.js';
@@ -27,6 +27,20 @@ export function prepararCopasTecnico(t,forca,folha){
  for(const cp of campeonatos)cp.regiao=regiaoDaLiga(clube.liga);
  return criarAgenda(campeonatos,{ano:t.ano,clube:t.clube,liga:{nome:t.liga==='brasileirao'?'Brasileirão':t.liga==='serieB'?'Brasileirão Série B':'Campeonato nacional',europa:regiaoDaLiga(clube.liga)==='europa',brasil:clube.pais==='Brasil'}});
 }
+/** A decisão aberta usa o mesmo onze na prévia e na resolução. */
+export function prepararPartidaCopaHistoria(c, campanha) {
+ const t=c.tecnico;
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2
+  ||campanha?.motorTecnicoVersao!==2||campanha.usuario!==t.clube
+  ||c.tecnico.copasEmJogo?.pausa)return {campanha};
+ const decisao=decisaoCopa(campanha);
+ if(!decisao||decisao.penaltis)return {campanha};
+ const folha=escalacaoHistoricaTecnico(c,t);
+ if(!folha)return {campanha};
+ const {perfilTecnicoUsuario}=contextoMotor(t,campanha.forcaUsuario,folha);
+ return {campanha:{...campanha,perfilTecnicoUsuario},folha};
+}
+
 export function chaveCopaTecnico(t){if(t.copasEmJogo?.pausa)return chaveAgenda(t.copasEmJogo);const c=t.copasEmJogo?.campeonatos[t.copasEmJogo.indice];return c?(decisaoCopa(c)?.chave||`${c.seed}|resultado|${c.etapa}`):null;}
 // A agenda pode acabar antes da última rodada/ dos playoffs. Guarde seus
 // resultados no estado da temporada, mesmo depois de copasEmJogo virar null.
@@ -38,7 +52,10 @@ function preservarAgendaFinalizada(c,agenda){
 export function aplicarCopaTecnico(c,chave,opcao){
  const t=c?.tecnico,p=t?.copasEmJogo;if(!p||chaveCopaTecnico(t)!==chave)return c;
  if(p.pausa){if(opcao!=='continuar')return c;const proximo=avancarPausa(p),temporadas=t.temporadas.map(a=>a.ano===p.ano&&a.clube===p.clube?{...a,...(p.pausa.id==='fim'?{ligaCelebrada:true}:{}),...(!proximo?{vagasInternacionaisProxima:calcularVagasRapidas({ano:p.ano,classificacoesMundo:a.classificacoesMundo,torneios:a.torneios,ligasMundo:t.ligasMundo})}:{})}:a);return preservarAgendaFinalizada({...c,tecnico:{...t,temporadas,copasEmJogo:proximo}},p);}
- const cp=p.campeonatos[p.indice];let nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao);if(nova===cp)return c;
+ const original=p.campeonatos[p.indice];
+ const {campanha:cp,folha}=opcao==='continuar'?{campanha:original}:prepararPartidaCopaHistoria(c,original);
+ let nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao,undefined,{escalacao:folha});
+ if(nova===cp)return c;
  const copas=structuredClone(p);copas.campeonatos[p.indice]=nova;
  let tecnico={...t,copasEmJogo:copas};
  if(nova.fase==='fim'&&!nova.resultado){

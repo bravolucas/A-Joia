@@ -11,7 +11,7 @@ import {contextoAgenda} from '../competicoes/calendarioCopas.js';
 import CopaEscolha,{MarcoLiga} from './CopaEscolha.jsx';
 import CalendarioTemporada,{dadosCalendarioTecnico} from './CalendarioTemporada.jsx';
 import PartidaLiga from './PartidaLiga.jsx';
-import {chaveCopaTecnico} from './copasCarreiraTecnico.js';
+import {chaveCopaTecnico,prepararPartidaCopaHistoria} from './copasCarreiraTecnico.js';
 import { equipeTituloTecnico, CONTINENTAIS_TECNICO, SELECOES_TECNICO } from './selecoesTecnico.js';
 import PersonagemCinematico,{imagemPoseAtleta} from '../comum/PersonagemCinematico.jsx';
 import {FasesTemporada} from '../jogador/JornadaUI.jsx';
@@ -306,7 +306,8 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
     ...(copaSelecao ? [{ id: `${base}|copa`, tipo: 'copaSelecao' }] : []),
   ] : [];
   const titulosPendentesDaTemporada = eventosUltima.filter(e=>e.tipo==='titulo');
-  const copaAtual=t.copasEmJogo?.campeonatos[t.copasEmJogo.indice],agendaAberta=!!t.copasEmJogo||!!resultadoLiga;
+  const {campanha:copaAtual}=prepararPartidaCopaHistoria(c,t.copasEmJogo?.campeonatos[t.copasEmJogo.indice]);
+  const agendaAberta=!!t.copasEmJogo||!!resultadoLiga;
   const finalPendente = !agendaAberta && t.fase === 'resultado' && !simulando ? (t.finaisPendentes || [])[0] : null;
   const chaveFinal = t.ultimaFinal ? `${t.ultimaFinal.ano}|${t.ultimaFinal.nome}` : null;
   const mostrarResultadoFinal = !agendaAberta && !simulando && t.fase === 'resultado' && !finalPendente && !!t.ultimaFinal && !vistos.has('final|'+chaveFinal);

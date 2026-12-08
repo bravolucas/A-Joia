@@ -1,3 +1,4 @@
+import {indisponibilidadeMedicaHistoria,painelMedicoHistoria} from './departamentoMedicoHistoria.js';
 import {disponibilidadeFisicaHistoria,condicaoAtletaHistoria,overEmCampoHistoria} from './condicaoFisicaHistoria.js';
 import {disponibilidadeDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
@@ -27,7 +28,9 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  const disciplina=disponibilidadeDisciplinaHistoria(t,contexto);
  const suspensos=elenco.filter(j=>(disciplina.get(id(j))?.suspensao??0)>0).map(j=>({...resumo(j),jogosRestantes:disciplina.get(id(j)).suspensao}));
  const fadiga=disponibilidadeFisicaHistoria(t,contexto);
- const disponiveis=elenco.filter(j=>!(disciplina.get(id(j))?.suspensao>0));
+ const lesoes=indisponibilidadeMedicaHistoria(t,contexto);
+ const lesionados=painelMedicoHistoria(t,elenco,contexto).map(e=>({id:e.id,nome:e.nome,posicao:e.posicao,gravidade:e.gravidade,diasRestantes:e.diasRestantes}));
+ const disponiveis=elenco.filter(j=>!(disciplina.get(id(j))?.suspensao>0)&&!lesoes.has(id(j)));
  const usarCondicao=t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Number.isFinite(contexto.data);
  const previsao=escalarOnzePosicionalTecnico(usarCondicao?disponiveis.map(j=>condicaoAtletaHistoria(j,fadiga.get(id(j)))):disponiveis,t.formacao);
  const titulares=previsao.titulares.map(({posicao,jogador,secundaria})=>({
@@ -38,6 +41,7 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
   versao:1,clube:t.clube,formacao:previsao.formacao,
   titulares,banco,vagasAbertas:previsao.vagasAbertas,
   ...(suspensos.length?{suspensos}:{}),
+  ...(lesionados.length?{lesionados}:{}),
  };
 }
 

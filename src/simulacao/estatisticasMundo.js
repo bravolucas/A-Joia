@@ -1,3 +1,4 @@
+import {placarCampoHistoria} from './regrasPartidaHistoria.js';
 import {jogosLigaComRegistrosHistoria} from '../treinador/autoriaPartidaHistoria.js';
 import {chaveLances,compactarLances,completarDetalhesLances,atuacaoDoAtleta} from './lancesMundo.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
@@ -42,7 +43,8 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
    if(!Number.isFinite(jogo.golsCasa)||!Number.isFinite(jogo.golsFora))continue;
    const lados=arquivarLances?[null,null]:null;
    const participacao=usuario.mapa.get(chaveJogo(comp.nome,jogo))?.shift();
-   for(const [clube,gols,sofridos,ficha,lado]of [[jogo.casa,jogo.golsCasa,jogo.golsFora,jogo.sumula?.[0],0],[jogo.fora,jogo.golsFora,jogo.golsCasa,jogo.sumula?.[1],1]]){
+   const placarCampo=placarCampoHistoria(jogo);
+   for(const [clube,gols,sofridos,ficha,lado]of [[jogo.casa,placarCampo.golsCasa,placarCampo.golsFora,jogo.sumula?.[0],0],[jogo.fora,placarCampo.golsFora,placarCampo.golsCasa,jogo.sumula?.[1],1]]){
     // A fully simulated AI side is authoritative. Do not assign its goals again.
     const salvo=jogo.lancesAtletas?.[lado];
     if(salvo&&((jogo.partidaId&&jogo.escalacao?.clube===clube)||!(clube===card.clube&&(card.posicao||usuario.competicoes.has(comp.nome)||(card.porCompeticao||[]).some(t=>t.nome===comp.nome))))){

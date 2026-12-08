@@ -12,7 +12,10 @@ export function taxasPartidaTecnico(a,b,mando=0){
  const x=perfil(a),y=perfil(b),calibracao=perfilCalibracaoHistoria(a?.calibracaoHistoria??b?.calibracaoHistoria);
  const ritmo=e=>e.estilo==='ofensivo'?.09:e.estilo==='defensivo'?-.09:0;
  const tempo=ritmo(x)+ritmo(y),casa=clamp(num(mando,0)*(calibracao?calibracao.mando/.13:1),calibracao?-.25:-.2,calibracao?.mando? .25:.2),contexto=(x.forma+x.ajuste-y.forma-y.ajuste)*.022;
- const taxa=(delta,loc)=>clamp((calibracao?.baseGols??1.28)*Math.exp(.025*delta+loc+tempo),.16,5.5);
+ // Regularização fora da faixa central: o incremento de sensibilidade fica
+ // limitado a 15 pontos de diferença. A cauda mantém a inclinação original.
+ const efeitoForca=delta=>.025*delta+(calibracao?.coefForca!=null?(calibracao.coefForca-.025)*clamp(delta,-15,15):0);
+ const taxa=(delta,loc)=>clamp((calibracao?.baseGols??1.28)*Math.exp(efeitoForca(delta)+loc+tempo),.16,5.5);
  return {pro:taxa(x.ataque-y.defesa,casa+contexto),contra:taxa(y.ataque-x.defesa,-casa-contexto)};
 }
 function poisson(lambda,rng){

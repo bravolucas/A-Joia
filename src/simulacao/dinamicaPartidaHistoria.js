@@ -61,7 +61,7 @@ export function programarTrocaManualHistoria(estado,saiId,entraId){
  const entra=estado.escalacao?.banco?.find(p=>String(p.id)===String(entraId));
  if(!sai||!entra||(vagaEmMinutoHistoria(sai,Math.max(1,estado.ate))==='GOL')!==(entra.posicao==='GOL')||!podeAtuarNaVaga(entra,vagaEmMinutoHistoria(sai,Math.max(1,estado.ate)))||
   estado.participantes.some(p=>p.id===String(entraId))||
-  estado.plano.some(t=>t.sai.id===String(saiId)||t.entra.id===String(entraId)))throw new Error('Substituição inválida.');
+  estado.plano.some(t=>t.minuto>estado.ate&&(t.sai.id===String(saiId)||t.entra.id===String(entraId))))throw new Error('Substituição inválida.');
  const comprometidas=[...estado.substituicoes,...estado.plano.filter(t=>t.minuto>estado.ate)];
  if(comprometidas.length>=5)throw new Error('Limite de cinco substituições.');
  const janelas=new Set(comprometidas.map(t=>t.minuto));
@@ -138,7 +138,7 @@ function recomporGoleiroHistoria(estado,minuto,fim){
   const campo=ativos(lista,minuto);if(!campo.length||campo.some(p=>vagaEmMinutoHistoria(p,minuto)==='GOL'))continue;
   // Só reage à saída real do goleiro; uma folha inicial com vaga aberta não inventa atleta.
   if(!lista.some(p=>(p.vaga==='GOL'||Number.isInteger(p.goleiroDesde))&&(p.expulso||p.lesionado)))continue;
-  const candidato=[...campo].sort((a,b)=>Number(setorJogador({posicao:b.vaga})==='DEF')-Number(setorJogador({posicao:a.vaga})==='DEF')||overEmCampoHistoria(b)-overEmCampoHistoria(a)||String(a.id??a.slot).localeCompare(String(b.id??b.slot)))[0];
+  const candidato=[...campo].sort((a,b)=>Number(b.inicio<minuto)-Number(a.inicio<minuto)||Number(setorJogador({posicao:b.vaga})==='DEF')-Number(setorJogador({posicao:a.vaga})==='DEF')||overEmCampoHistoria(b)-overEmCampoHistoria(a)||String(a.id??a.slot).localeCompare(String(b.id??b.slot)))[0];
   const reserva=equipe==='pro'&&candidato.id!=null?reservaAptaHistoria(estado,'GOL'):null;
   if(reserva&&permiteTrocaHistoria(estado,minuto))trocaEmergencialHistoria(estado,candidato,reserva,'GOL',minuto,fim,'Recomposição do gol');
   else{

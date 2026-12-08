@@ -1812,7 +1812,7 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
   const limite=manual.sessao.estado.limiteManual??90;
   let sessao=avancarSessaoPartidaHistoria(manual.sessao,Math.min(limite,manual.sessao.estado.ate+15));
   if(copa&&sessao.estado.ate===90&&copaExigeProrrogacaoHistoria(prox.campanha,sessao))sessao=iniciarProrrogacaoManualHistoria(sessao);
-  if(sessao.estado.ate<(sessao.estado.limiteManual??90))return {...c,tecnico:{...t,partidaManualHistoria:{...manual,sessao}}};
+  if(!sessao.estado.encerramento&&sessao.estado.ate<(sessao.estado.limiteManual??90))return {...c,tecnico:{...t,partidaManualHistoria:{...manual,sessao}}};
   const {partidaManualHistoria,...tecnico}=t;
   const passo=passoCalendarioTecnico({...c,tecnico},manual.estrategia,rng,{...manual,sessao});
   if(!passo?.jogou)throw new Error('Resultado manual não registrado. A partida anterior foi preservada.');

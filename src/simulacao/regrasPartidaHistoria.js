@@ -1,6 +1,12 @@
+import {temProrrogacao} from '../competicoes/motorPartida.js';
 // Política fictícia v1, não regulamento disciplinar oficial de cada competição.
 export const REGRA_TROCAS_HISTORIA=Object.freeze({trocas:5,janelas:3,extraTrocas:0,extraJanelas:0});
 export const REGRA_COPA_HISTORIA=Object.freeze({...REGRA_TROCAS_HISTORIA,extraTrocas:1,extraJanelas:1});
+// Herda a regra de prorrogação da edição/fase já modelada no calendário.
+export function regraTrocasCompeticaoHistoria({nome,tipo,ano,final=false,idaVolta=false,grupo=false,ida=false}={}){
+ const extra=!grupo&&!ida&&tipo!=='liga'&&temProrrogacao({nome,tipo,ano,final,idaVolta});
+ return {...(extra?REGRA_COPA_HISTORIA:REGRA_TROCAS_HISTORIA),competicao:nome??null,ano:ano??null,prorrogacao:extra};
+}
 const intervalo=minuto=>[46,91,106].includes(minuto);
 export function saldoTrocasHistoria(estado,minuto,{incluirPlano=false}={}){
  const regra=estado.regraTrocasHistoria??REGRA_TROCAS_HISTORIA;

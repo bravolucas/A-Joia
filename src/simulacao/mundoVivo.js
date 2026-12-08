@@ -246,7 +246,7 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false}={}) {
     : null;
   const historia=validos.some(j=>j.partidaId&&j.finalizacoes)
     ? LZString.compressToUTF16(JSON.stringify(validos.map(j=>j.partidaId&&j.finalizacoes
-      ? Object.fromEntries(['partidaId','cronologia','escalacao','finalizacoes','participantesHistoria','substituicoes','prorrogacao','dinamicaHistoria'].filter(k=>j[k]!==undefined).map(k=>[k,j[k]])):null)))
+      ? Object.fromEntries(['partidaId','cronologia','escalacao','finalizacoes','participantesHistoria','substituicoes','prorrogacao','dinamicaHistoria','seriePenaltisHistoria'].filter(k=>j[k]!==undefined).map(k=>[k,j[k]])):null)))
     : null;
   const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
   return {nomes,partidas,...(historia?{registrosHistoria:historia}:{}),...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};

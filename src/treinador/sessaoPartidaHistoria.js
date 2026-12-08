@@ -1,4 +1,5 @@
 import {criarEstadoDinamicoHistoria,simularDinamicaHistoria,programarTrocaManualHistoria,definirTaticaManualHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
+import {saldoTrocasHistoria,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {vagaEmMinutoHistoria} from '../simulacao/papeisPartidaHistoria.js';
 import {condicaoDurantePartidaHistoria} from './condicaoFisicaHistoria.js';
 
@@ -9,7 +10,7 @@ export function iniciarSessaoPartidaHistoria(taxas,contexto){
  return {versao:1,taxas:{pro:taxas.pro,contra:taxas.contra},estado:criarEstadoDinamicoHistoria({...contexto,manual:true}),pro:0,contra:0,finalizacoes:[]};
 }
 export function decidirSessaoPartidaHistoria(sessao,decisao){
- if(sessao.estado.ate>=(sessao.estado.limiteManual??90))throw new Error('Partida concluída.');
+ if(sessao.estado.encerramento||sessao.estado.ate>=(sessao.estado.limiteManual??90))throw new Error('Partida concluída.');
  const estado=decisao?.tipo==='troca'?programarTrocaManualHistoria(sessao.estado,decisao.sai,decisao.entra):
   decisao?.tipo==='tatica'?definirTaticaManualHistoria(sessao.estado,decisao.estilo):null;
  if(!estado)throw new Error('Decisão inválida.');
@@ -22,18 +23,18 @@ export function avancarSessaoPartidaHistoria(sessao,ate,disciplina){
  return {...sessao,estado:r.dinamicaHistoria,pro:sessao.pro+r.pro,contra:sessao.contra+r.contra,finalizacoes:[...sessao.finalizacoes,...r.finalizacoes]};
 }
 export function iniciarProrrogacaoManualHistoria(sessao){
- if(sessao.estado.ate!==90||sessao.estado.limiteManual===120)throw new Error('Prorrogação indisponível.');
+ if(sessao.estado.encerramento||sessao.estado.ate!==90||sessao.estado.limiteManual===120)throw new Error('Prorrogação indisponível.');
  return {...sessao,placar90:{pro:sessao.pro,contra:sessao.contra},estado:{...sessao.estado,limiteManual:120}};
 }
 export function painelSessaoPartidaHistoria(sessao){
- const e=sessao.estado,m=Math.max(1,e.ate),comprometidas=[...e.substituicoes,...e.plano.filter(t=>t.minuto>e.ate)];
- return {minuto:e.ate,pro:sessao.pro,contra:sessao.contra,limite:e.limiteManual??90,encerrada:e.ate===(e.limiteManual??90),
+ const e=sessao.estado,m=Math.max(1,e.ate);
+ return {minuto:e.ate,pro:sessao.pro,contra:sessao.contra,limite:e.limiteManual??90,encerrada:!!e.encerramento||e.ate===(e.limiteManual??90),
   campo:e.participantes.filter(p=>!p.expulso&&!p.lesionado&&p.inicio<=m&&p.fim>=m).map(p=>({...p,vaga:vagaEmMinutoHistoria(p,m),condicaoAtual:condicaoDurantePartidaHistoria(p,m)})),
-  banco:(e.escalacao?.banco||[]).filter(p=>!e.participantes.some(x=>x.id===String(p.id))&&!e.plano.some(t=>t.entra.id===String(p.id))),
-  trocasRestantes:Math.max(0,5-comprometidas.length),janelasRestantes:Math.max(0,3-new Set(comprometidas.map(t=>t.minuto)).size)};
+  banco:(e.escalacao?.banco||[]).filter(p=>!e.participantes.some(x=>x.id===String(p.id))&&!e.plano.some(t=>t.minuto>e.ate&&t.entra.id===String(p.id))),
+  ...saldoTrocasHistoria(e,e.ate+1,{incluirPlano:true})};
 }
 export function resultadoSessaoPartidaHistoria(sessao){
- if(sessao.estado.ate!==(sessao.estado.limiteManual??90))throw new Error('Partida ainda não concluída.');
+ if(!sessao.estado.encerramento&&sessao.estado.ate!==(sessao.estado.limiteManual??90))throw new Error('Partida ainda não concluída.');
  return {pro:sessao.pro,contra:sessao.contra,resultado:sessao.pro>sessao.contra?'V':sessao.pro<sessao.contra?'D':'E',
-  finalizacoes:sessao.finalizacoes,dinamicaHistoria:sessao.estado,...(sessao.placar90?{prorrogacao:{pro:sessao.pro-sessao.placar90.pro,contra:sessao.contra-sessao.placar90.contra}}:{})};
+  finalizacoes:sessao.finalizacoes,dinamicaHistoria:sessao.estado,...placarAdministrativoHistoria(sessao.estado,sessao.pro,sessao.contra),...(sessao.placar90?{prorrogacao:{pro:sessao.pro-sessao.placar90.pro,contra:sessao.contra-sessao.placar90.contra}}:{})};
 }

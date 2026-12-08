@@ -73,3 +73,9 @@ A pesquisa documental e o experimento com 1.372 partidas de Bundesliga e La Liga
 O plano-base fica associado ao clube e à temporada. Ele altera ataque e defesa em direções distintas, sem alterar o elenco nominal ou a moral como recompensa imediata. Os coeficientes são hipóteses iniciais do A JOIA. O plano altera a projeção e o sorteio através do mesmo perfil de partida. Copas conservam uma fotografia do perfil ao criar a campanha. Saves anteriores sem plano seguem o cálculo existente. O Express de jogador e treinador continua com seu fluxo anual próprio.
 
 Esta entrega não implementa simulação de posses, gatilhos por zona, carga semanal ou treino individual. Esses efeitos exigem o estado de partida e o recorte de calendário das etapas 1B e 1C. O jogo continua usando o motor probabilístico atual.
+
+### Escalação por posição no motor
+
+O História v2 usa os onze registrados na folha de jogo para calcular ataque e defesa. Vagas abertas pesam conforme o setor. Um goleiro ausente afeta a defesa, e um atacante titular afeta sobretudo o ataque. A escalação existente já filtra atletas indisponíveis e atribui vagas uma única vez por jogador. O banco permanece no histórico para consulta. A base do clube e a preparação da temporada continuam compondo o perfil.
+
+A liga usa a folha calculada no avanço do calendário ou da etapa, com a mesma entrada para probabilidades e placar. As copas mantêm o perfil calculado ao abrir a campanha. Atualizar a folha dentro da campanha e preparar o clube especificamente para cada adversário seguem como etapas posteriores. Saves com campanha já iniciada conservam o perfil registrado. Os pesos posicionais e os limites dos ajustes são hipóteses de design a calibrar.

@@ -35,7 +35,7 @@ import {aplicarPretemporadaRapida,planoPretemporadaRapida,renovarVerbaPretempora
 import { vinculoAtivoTecnico, riscosIdolatriaTecnico, registrarRupturasTecnico } from './idolatriaTecnico.js';
 import { FORMACOES_TECNICO, perfilTaticoTecnico, riscoEstiloTecnico } from './taticasTecnico.js';
 import {elencoTaticoRapidoDoMundo} from './elencoRapidoMundo.js';
-import {escalacaoHistoricaTecnico} from './escalacaoHistoricaTecnico.js';
+import {escalacaoHistoricaTecnico,setoresDoOnzeHistoria} from './escalacaoHistoricaTecnico.js';
 import { CLUBES, CLASSICOS } from '../dados/data.js';
 import { EVENTOS_CONTEXTO_TECNICO } from './eventosTecnico.js';
 import { competicaoDoTitulo } from '../comum/tacas.js';
@@ -907,17 +907,17 @@ export function calendarioAdversariosTecnico(t = {}) {
     return { rodada: i + 1, nome: rival.nome, forca: rival.elenco, casa: i < 19 };
   });
 }
-function perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido=null){
+function perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido=null,folha=null){
  const tatica=perfilTaticoTecnico(t,elencoMundoRapido),forca=forcaClubeTecnico(t);
  const g=t.gestao?.clube===t.clube?t.gestao:null;
  const elenco=elencoMundoRapido?.length?elencoMundoRapido:g?.elenco;
- const setores=elenco?.length?avaliarForcaEquipe({base:forca,elenco,completo:true}):null;
+ const setores=setoresDoOnzeHistoria(t,forca,folha)??(elenco?.length?avaliarForcaEquipe({base:forca,elenco,completo:true}):null);
  const preparo=preparoVigenteHistoria(t);
  const ajuste=Math.max(-3,Math.min(3,tatica.ajuste+((t.moral??50)-50)*.035+(t.preparacaoTemporada||0)));
  return [{forca,ataque:forca+(setores?setores.ataque-setores.forca:0)+(preparo?.ataque??0),defesa:forca+(setores?setores.defesa-setores.forca:0)+(preparo?.defesa??0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},{forca:adversario?.forca??50},adversario?.casa ? .13 : -.13];
 }
-export function probabilidadesConfrontoTecnico(t, adversario, elencoMundoRapido=null) {
-  if(t.motorTecnicoVersao===2)return probabilidadesMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido));
+export function probabilidadesConfrontoTecnico(t, adversario, elencoMundoRapido=null, folha=null) {
+  if(t.motorTecnicoVersao===2)return probabilidadesMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido,folha));
   const tatica=perfilTaticoTecnico(t,elencoMundoRapido);
   const bruta = forcaClubeTecnico(t) + tatica.ajuste - (adversario?.forca ?? 50);
   // Favoritismo enorme rende menos: o pequeno se fecha e o gigante não vence sempre.
@@ -1112,8 +1112,8 @@ export function simularEtapaTecnico(c, rng = sorteio) {
       confrontos.push({ ...adversario });
       continue;
     }
-    const odds=probabilidadesConfrontoTecnico(t,adversario,elencoRapido);
-    const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido),rng):null;
+    const odds=probabilidadesConfrontoTecnico(t,adversario,elencoRapido,folhaJogo);
+    const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido,folhaJogo),rng):null;
     const r=novoPlacar?null:rng();
     const resultado=novoPlacar?.resultado??(r<odds.vitoria?'V':r<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') v++; else if (resultado === 'E') e++; else d++;
@@ -1227,7 +1227,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     ? calendario.map((j, i) => (!j.folga && j.nome === rivalInicial.clube ? i : -1)).filter(i => i >= 0).at(-1) ?? -1 : -1;
   let classico = pausa?.classico || null;
   const pausaComum = { ...(classico ? { classico } : {}), ...(pausa?.classicoFeito ? { classicoFeito: true } : {}) };
-  let copasCalendario = modoCalendario ? (pausa ? t.copasEmJogo || null : iniciarAgendaCalendarioTecnico(t)) : null;
+  let copasCalendario = modoCalendario ? (pausa ? t.copasEmJogo || null : iniciarAgendaCalendarioTecnico(t,folhaJogo)) : null;
   const datasCalendario = modoCalendario ? (pausa?.datas || datasRodadasTecnico(copasCalendario, ligaAtual, calendario.length)) : null;
   const mundoCalendario = modoCalendario ? (pausa ? pausa.mundo || null : criarMundoCalendarioTecnico(c, t, ligaAtual)) : null;
   for (let rodada = pausa?.indice ?? 0; rodada < calendario.length; rodada++) {
@@ -1276,8 +1276,8 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const estiloJogo=intervencao==='atacar'?'ofensivo':intervencao==='proteger'?'defensivo':t.estilo;
     const formaPartidaTecnico=t.motorTecnicoVersao===2?confrontos.filter(j=>!j.folga).slice(-6).reduce((forma,j)=>atualizarFormaTecnico(forma,j.golsPro,j.golsContra),0):0;
     const planoJogo={...t,liga:ligaAtual,estilo:estiloJogo,formaPartidaTecnico};
-    const odds = probabilidadesConfrontoTecnico(planoJogo, adversario, elencoRapido);
-    const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido),rng):null;
+    const odds = probabilidadesConfrontoTecnico(planoJogo, adversario, elencoRapido, folhaJogo);
+    const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaJogo),rng):null;
     const sorteioResultado=novoPlacar?null:rng();
     const resultado=novoPlacar?.resultado??(sorteioResultado<odds.vitoria?'V':sorteioResultado<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') vitorias++;
@@ -1392,10 +1392,10 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     if (continental) torneios.push(continental);
   }
   }
-  const copasEmJogo=modoCalendario?copasCalendario:t.copasEscolhaHabilitadas?prepararCopasTecnico(t,forcaClubeTecnico(t)):null;
+  const copasEmJogo=modoCalendario?copasCalendario:t.copasEscolhaHabilitadas?prepararCopasTecnico(t,forcaClubeTecnico(t),folhaJogo):null;
   if(copasEmJogo)torneios.splice(0,torneios.length,...copasEmJogo.campeonatos.map(resumoCampanhaCopa));
   else if(modoCalendario)torneios.push(...(pausa?.torneiosCalendario||[]));
-  else {const estadual=estadualAutomaticoTecnico(t,forcaClubeTecnico(t));if(estadual)torneios.push(estadual);}
+  else {const estadual=estadualAutomaticoTecnico(t,forcaClubeTecnico(t),folhaJogo);if(estadual)torneios.push(estadual);}
   temporada.torneios = torneios;
   // Finais em que o clube chegou viram decisão do treinador na tela; até lá, a taça fica em aberto.
   const finaisPendentes = opcoes.interativo&&!modoCalendario&&!copasEmJogo ? torneios.filter(x=>x.tipo!=='estadual').map(x => finalDoUsuarioTecnico(x, t.clube)).filter(Boolean).map(f => ({ ...f, ano: t.ano,
@@ -1634,8 +1634,8 @@ export function jogarTemporadaExpressaTecnico(c, opcaoId, rng = sorteio, opcoes 
    (estratégia padrão) ou simula até uma data sem paradas. As demais ligas do mundo
    andam junto com as datas. */
 const DATAS_LIGA_PADRAO={europa:{inicio:-4,fim:5.8},outras:{inicio:1.5,fim:12.05}};
-function iniciarAgendaCalendarioTecnico(t){
- const agenda=prepararCopasTecnico(t,forcaClubeTecnico(t));if(!agenda)return null;
+function iniciarAgendaCalendarioTecnico(t,folhaJogo){
+ const agenda=prepararCopasTecnico(t,forcaClubeTecnico(t),folhaJogo);if(!agenda)return null;
  // O próprio calendário mostra o andamento da liga; só o fim do campeonato vira marco.
  const vistos=agenda.eventos.filter(e=>e.tipo==='liga'&&e.id!=='fim').map(e=>e.id);
  return selecionarAgenda({...agenda,vistos:[...agenda.vistos,...vistos],pausa:null});

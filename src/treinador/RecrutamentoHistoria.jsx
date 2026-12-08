@@ -34,7 +34,7 @@ export default function RecrutamentoHistoria({c,data,onAcao,onNegociar}){
  {!g&&<p className="ctm-note">A gestão financeira e contratual ainda não foi inicializada para este clube/ano.</p>}</section>
  {aba==='planejamento'&&<PlanejamentoElencoHistoria c={c} data={data}/>}
  {aba==='scouting'&&<ScoutingHistoria c={c} onAcao={onAcao} onNegociar={onNegociar}/>}
- {j.janelaIntermediariaHabilitada&&<p className="ctm-note">Renovações em Elenco e ofertas; compras de livres e vinculados elegíveis da mesma liga em Scouting e negociações. Vendas, empréstimos e negócios com memória pendente ainda bloqueados.</p>}
+ {j.janelaIntermediariaHabilitada&&<p className="ctm-note">Renovações em Elenco e ofertas; compras de livres e vinculados elegíveis da mesma liga em Scouting e negociações. Venda definitiva elegível em Elenco; empréstimos e negócios com memória pendente ainda bloqueados.</p>}
  {aba==='gestao'&&(g?<>{pedidos.length>0&&<section className="ctm-panel" aria-label="Pedidos de saída"><h3>Pedidos de saída</h3><p>Jogadores com expectativas de minutos não atendidas. Podem atrair mais propostas definitivas na próxima janela, mas nenhuma venda é automática.</p><ul>{pedidos.map(p=><li key={p.id}><strong>{p.nome}</strong> · {p.posicao} · {p.anoOrigem} · {Math.round(p.proporcao*100)}% dos minutos (meta {Math.round(p.meta*100)}%)</li>)}</ul></section>}<GestaoElenco c={c} onNegociar={onNegociar} integrada/><Dispensas c={c} onNegociar={onNegociar}/></>:<section className="ctm-panel"><p>Elenco e contratos disponíveis após a preparação do clube.</p></section>)}
  {aba==='mundo'&&<CentralTransferencias c={c}/>}</div>;
 }

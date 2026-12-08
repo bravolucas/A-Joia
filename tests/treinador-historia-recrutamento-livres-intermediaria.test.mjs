@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {gerarMundoJogadores} from '../src/comum/lib.js';
 import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
-import {prepararGestaoTecnico,negociarElencoTecnico,consultarCompraScoutingHistoria} from '../src/treinador/mercadoTecnico.js';
+import {prepararGestaoTecnico,negociarElencoTecnico,consultarCompraScoutingHistoria,consultarVendaIntermediariaHistoria} from '../src/treinador/mercadoTecnico.js';
 import {pausaJanelaIntermediariaHistoria,fecharJanelaIntermediariaHistoria} from '../src/treinador/janelaRecrutamentoHistoria.js';
+import {jogadorDaGestao} from '../src/simulacao/elencoUnificado.js';
 import {estatisticasDasPartidas} from '../src/simulacao/estatisticasMundo.js';
 function fixture(){
  let c=prepararGestaoTecnico({nome:'Treinador',idade:45,ano:2030,mundo:gerarMundoJogadores(geradorTecnico('unificado')),tecnico:{modalidade:'historia',motorTecnicoVersao:2,clube:'Avaí',liga:'brasileirao',elenco:65,ano:2030,fase:'pretemporada',temporadas:[],personagens:[],reputacao:50,moral:50,diretoria:60,torcida:50}});
@@ -59,4 +60,19 @@ test('única participação comprovada pelo clube anterior não é atribuída ao
  const jogo={casa:'B',fora:'C',golsCasa:1,golsFora:0,lancesAtletas:[{ids:['1'],gols:[['1',null]],goleiro:null},null]};
  const r=estatisticasDasPartidas(mundo,antes,{ano:2030,clube:'A',classificacoesMundo:{teste:{jogos:[jogo]}}},'teste',{separarClubesHistoria:true}).jogadores[0];
  assert.deepEqual(r.porClubeTemporada,[['B',1,1,0]]);assert.equal(r.carreira.jogos,11);
+});
+
+test('venda intermediária: proposta identificada, caixa bilateral, cobertura e recusa de memória ativa',()=>{
+ let c=fixture();const t=c.tecnico,g=t.gestao,modelo=c.mundo.jogadores.find(p=>p.clubeNome===t.clube&&!p.aposentado&&p.posicao==='ATA');
+ const destino=c.mundo.jogadores.find(p=>p.clubeNome&&p.clubeNome!==t.clube&&p.liga===t.liga&&!p.aposentado).clubeNome;
+ const p={...modelo,id:'venda-fixture',nome:'Excedente venda',ovr:55,contrato:2,salario:5,valor:50,voce:false,emprestimo:undefined,movimentos:[]};
+ c={...c,mundo:{...c.mundo,jogadores:[...c.mundo.jogadores,p],caixaClubes:{[t.clube]:g.saldo,[destino]:100000},financasClubesV2:{[destino]:{tetoSalarial:100000}}},tecnico:{...t,gestao:{...g,elenco:[...g.elenco,jogadorDaGestao(p)]},calendarioRecentes:[{ano:t.ano,data:6.9}]}};
+ const q=consultarVendaIntermediariaHistoria(c,p.id);assert.equal(q.status,'negociavel',q.motivo);assert.equal(q.destino,destino);
+ const bloqueado={...c,tecnico:{...c.tecnico,calendarioRecentes:[{ano:t.ano,data:6.9,partidaId:'carga',escalacao:{clube:t.clube},cargaFisicaHistoria:[[p.id,90]]}]}};
+ assert.equal(consultarVendaIntermediariaHistoria(bloqueado,p.id).status,'memoria');
+ const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'venda-intermediaria',p.id,{cotacao:q});assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
+ assert.equal(JSON.stringify(c),antes);assert.equal(r.mundo.caixaClubes[destino],100000-q.valor);assert.equal(r.tecnico.gestao.saldo,g.saldo+q.valor);
+ assert.equal(r.mundo.jogadores.find(x=>x.id===p.id).clubeNome,destino);assert.equal(r.mundo.jogadores.find(x=>x.id===p.id).chegadaIntermediariaHistoria.origem,t.clube);
+ assert.equal(negociarElencoTecnico(r,'venda-intermediaria',p.id,{cotacao:q}).tecnico.avisoGestao.erro,true);
+ assert.equal(negociarElencoTecnico(c,'venda-intermediaria',p.id,{cotacao:{...q,valor:q.valor+1}}).tecnico.avisoGestao.erro,true);
 });

@@ -1,4 +1,5 @@
 import {CLUBES} from '../dados/data.js';
+import {contratoInicialTecnicoV2} from '../treinador/contratosIA_V2.js';
 import {avaliarClubeNoMundo,setorJogador} from './forcaEquipe.js';
 import {diagnosticarElenco,normalizarPosicao} from './profundidadeElenco.js';
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEuro} from './economia.js';
@@ -71,7 +72,7 @@ export function conectarElencoMundo(c,g,{legado=false}={}){
  let mundo={...migrarEconomiaMundo(c.mundo),cadastroElencos:1};
  // O elenco do treinador joga a liga atual do clube: o valor de mercado usa essa liga.
  const ligaClube=c.tecnico?.liga;
- mundo.jogadores=mundo.jogadores.map(({qualidade,mundoId,...p})=>{const q=ligaClube&&!p.aposentado&&p.clubeNome===g.clube?{...p,liga:ligaClube}:p;return {...q,...financeiro(q)};});
+ mundo.jogadores=mundo.jogadores.map(({qualidade,mundoId,...p})=>{let q=ligaClube&&!p.aposentado&&p.clubeNome===g.clube?{...p,liga:ligaClube}:p;if(c.tecnico?.motorTecnicoVersao===2&&!Number.isInteger(q.contrato))q={...q,contrato:contratoInicialTecnicoV2(q)};return {...q,...financeiro(q)};});
  if(!g.cadastroUnificado&&legado){
   const importados=g.elenco.map(j=>({...j,idLegadoGestao:j.id,id:j.mundoId??`gestao:${g.clube}:${g.ano}:${j.id}`,ovr:j.qualidade,posicao:j.posicao||({GOL:'GOL',DEF:'ZAG',MEI:'MC',ATA:'ATA'}[j.setor]),nac:j.nac||'BRA',clubeNome:g.clube,clubeOrigem:g.clube,liga:c.tecnico.liga||CLUBES.find(p=>p.nome===g.clube)?.liga,picoIdade:28,aposentado:false,carreira:{jogos:0,gols:0,assist:0,temporadas:0},...j.carreira&&{carreira:j.carreira}}));
   for(const p of importados)delete p.qualidade;
@@ -170,9 +171,9 @@ export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor}={}){
  if(alvo&&['compra','venda','emprestimo-saida','emprestimo-entrada'].includes(tipo)){
   const original=c.mundo.jogadores.find(p=>chave(p.id)===chave(id)),outro=venda?destino.nome:original.clubeNome;
   const quantia=venda?-valorNegocio:valorNegocio;
-  if(outro&&!emprestimo){if(mundo.gestoesClubes[outro])mundo.gestoesClubes[outro]={...mundo.gestoesClubes[outro],saldo:mundo.gestoesClubes[outro].saldo+quantia};else mundo.receitasMercado[outro]=(mundo.receitasMercado[outro]||0)+quantia;
+  if(outro&&!emprestimo){if(c.tecnico.motorTecnicoVersao===2&&Number.isFinite(mundo.caixaClubes?.[outro])){const saldo=mundo.caixaClubes[outro]+quantia;if(saldo<0)throw new Error('Caixa insuficiente do comprador.');mundo.caixaClubes[outro]=saldo;if(mundo.gestoesClubes[outro])mundo.gestoesClubes[outro]={...mundo.gestoesClubes[outro],saldo};}else{if(mundo.gestoesClubes[outro])mundo.gestoesClubes[outro]={...mundo.gestoesClubes[outro],saldo:mundo.gestoesClubes[outro].saldo+quantia};else mundo.receitasMercado[outro]=(mundo.receitasMercado[outro]||0)+quantia;
    // O caixa da IA usado pelo mercado do mundo também acompanha o negócio.
-   if(mundo.caixaClubes&&Number.isFinite(mundo.caixaClubes[outro]))mundo.caixaClubes[outro]+=quantia;}
+   if(mundo.caixaClubes&&Number.isFinite(mundo.caixaClubes[outro]))mundo.caixaClubes[outro]+=quantia;}}
   // Negócios do treinador aparecem na central de transferências do mundo.
   const atleta=jogadores.find(p=>chave(p.id)===chave(id));
   if(atleta)mundo.transferencias=podarCentral([...(c.mundo.transferencias||[]),registroCentral({ano,temporada:(c.mundo.temporada||0)+1,p:atleta,
@@ -180,6 +181,7 @@ export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor}={}){
  }
  g={...g,mercado:mercadoDoMundo(mundo,g)};
  mundo.gestoesClubes[g.clube]=metadadosGestao(g);
+ if(c.tecnico.motorTecnicoVersao===2&&mundo.caixaClubes)mundo.caixaClubes[g.clube]=g.saldo;
  const forcasMundo={...c.tecnico.forcasMundo};
  for(const nome of new Set([clube,destino?.nome,alvo?.clubeVendedor].filter(Boolean))){const cl=CLUBES.find(p=>p.nome===nome);if(cl)forcasMundo[nome]=avaliarClubeNoMundo({...c,mundo},cl).forca;}
  return atualizarProjecaoGestao({...c,mundo,tecnico:{...c.tecnico,gestao:g,forcasMundo}});

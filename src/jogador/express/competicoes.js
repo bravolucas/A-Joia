@@ -1,6 +1,7 @@
 // Regulamentos resumidos do Express, baseados em docs/auditoria-regulamentos-2026.md.
 // Não certifica sorteios oficiais, desempates completos nem eliminatórias. Participantes são entradas.
 import {rngExpress} from './motorAnual.js';
+import {placarMotorTecnico} from '../../simulacao/motorPartidaTecnico.js';
 function limitar(x,a,b){return Math.max(a,Math.min(b,x));}
 
 function poisson(lambda,rng){let p=1,n=0;do{n++;p*=rng();}while(p>Math.exp(-lambda));return n-1;}
@@ -9,7 +10,7 @@ function validar(equipes,n){if(!Array.isArray(equipes)||(n!=null&&equipes.length
 
 function embaralhar(equipes,rng){const a=[...equipes].sort((x,y)=>x.nome.localeCompare(y.nome));for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
-function partida(a,b,rng,mando=0){const d=(a.forca-b.forca)*.025;return {a:a.nome,b:b.nome,ga:poisson(limitar(1.3*Math.exp(d+mando),.25,4.5),rng),gb:poisson(limitar(1.3*Math.exp(-d-mando),.25,4.5),rng)};}
+function partida(a,b,rng,mando=0){if(a.motorTecnico===2&&b.motorTecnico===2){const p=placarMotorTecnico(a,b,mando,rng);return {a:a.nome,b:b.nome,ga:p.pro,gb:p.contra};}const d=(a.forca-b.forca)*.025;return {a:a.nome,b:b.nome,ga:poisson(limitar(1.3*Math.exp(d+mando),.25,4.5),rng),gb:poisson(limitar(1.3*Math.exp(-d-mando),.25,4.5),rng)};}
 
 function tabelaDe(equipes,jogos,rng,criterios=['pontos','saldo','golsPro']){
  const map=new Map(equipes.map(e=>[e.nome,{...e,jogos:0,vitorias:0,empates:0,derrotas:0,pontos:0,golsPro:0,golsContra:0,cleanSheets:0,saldo:0,sorte:rng()}]));
@@ -37,7 +38,7 @@ function mataMata(equipes,rng,pernas=()=>1){
 
 function resumoUsuario(jogos,usuario){const partidas=jogos.filter(j=>j.a===usuario||j.b===usuario);return {jogos:partidas.length,golsPro:partidas.reduce((s,j)=>s+(j.a===usuario?j.ga:j.gb),0),golsContra:partidas.reduce((s,j)=>s+(j.a===usuario?j.gb:j.ga),0),cleanSheets:partidas.filter(j=>(j.a===usuario?j.gb:j.ga)===0).length};}
 
-export function gruposExpress({equipes,semente,usuario,tamanho=4,avancam=2,terceiros=0,turnos=1,pernasMata=1,nome='Copa'}){
+export function gruposExpress({equipes,semente,usuario,tamanho=4,avancam=2,terceiros=0,turnos=1,pernasMata=1,nome='Copa',detalhar=false}){
  validar(equipes);
  if(!Number.isInteger(tamanho)||tamanho<3||equipes.length%tamanho||![1,2].includes(turnos)||avancam!==2)throw Error('Formato de grupos inválido.');
  const rng=rngExpress(semente),n=equipes.length/tamanho;
@@ -50,10 +51,10 @@ export function gruposExpress({equipes,semente,usuario,tamanho=4,avancam=2,terce
  const classificados=[...tabelas.flatMap(t=>t.slice(0,avancam)),...melhoresTerceiros];
  const mata=mataMata(embaralhar(classificados,rng),rng,n=>n===2?1:pernasMata);
  const faseUsuario=mata.campeao===usuario?'Campeão':mata.vice===usuario?'Vice-campeão':mata.fases.find(f=>f.eliminados.includes(usuario))?.tamanho||'Fase de grupos';
- return {nome,campeao:mata.campeao,vice:mata.vice,classificados:classificados.map(x=>x.nome),melhoresTerceiros:melhoresTerceiros.map(x=>x.nome),grupos:tabelas,fases:mata.fases,faseUsuario,usuario:resumoUsuario([...jogos,...mata.jogos],usuario)};
+ return {nome,campeao:mata.campeao,vice:mata.vice,classificados:classificados.map(x=>x.nome),melhoresTerceiros:melhoresTerceiros.map(x=>x.nome),grupos:tabelas,fases:mata.fases,faseUsuario,usuario:resumoUsuario([...jogos,...mata.jogos],usuario),...(detalhar?{partidas:[...jogos,...mata.jogos]}:{})};
 }
 
-export function copaMundoExpress({equipes,semente,usuario}){validar(equipes,48);return gruposExpress({equipes,semente,usuario,terceiros:8,nome:'Copa do Mundo'});}
+export function copaMundoExpress({equipes,semente,usuario,detalhar=false}){validar(equipes,48);return gruposExpress({equipes,semente,usuario,terceiros:8,nome:'Copa do Mundo',detalhar});}
 
 export function faseLigaUefaExpress({equipes,semente,usuario,nome='Champions League'}){
  validar(equipes,36);const rng=rngExpress(semente),lista=embaralhar(equipes,rng),rodadas=nome==='Conference League'?6:8,jogos=[];

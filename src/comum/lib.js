@@ -1,3 +1,9 @@
+import {contratoInicialTecnicoV2,propostaRenovacaoIAV2} from '../treinador/contratosIA_V2.js';
+import {atualizarAcademiasV2,evoluirAtletaV2,estruturaBaseV2} from '../treinador/baseFormacaoV2.js';
+import {prepararFinancasClubesV2,registrarMovimentoFinanceiroV2,finalizarFinancasClubesV2} from '../treinador/financasClubesV2.js';
+import {planejarReforcosTreinadorIA,podeLiberarPosicaoIA} from '../treinador/planejamentoElencosIA.js';
+import {perfilInstitucionalClube} from '../treinador/perfilInstitucional.js';
+import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {ajustarEvolucaoObservada, prepararProjetosClubes, finalizarProjetosClubes} from '../simulacao/planejamentoLigasRapidas.js';
 import {SETORES_FORCA, setorJogador} from '../simulacao/forcaEquipe.js';
 import {avaliarClubeNoMundo} from '../simulacao/forcaEquipe.js';
@@ -1938,8 +1944,10 @@ export function gerarMundoJogadores(rng = Math.random) {
   return { jogadores: completarCarenciasMundo(jogadores, CLUBES, rng), elencosCompletos:true, temporada: 0, historicoBolaDeOuro: [], calibracaoFortalezaElenco:'2026-v2' };
 }
 
-export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES, perfis = {}, clubeControlado = null, treinoClube = 0, ano = mundo.anoCalendario, registrarPremio = true, participacaoRapida = null} = {}) {
+export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES, perfis = {}, clubeControlado = null, treinoClube = 0, ano = mundo.anoCalendario, registrarPremio = true, participacaoRapida = null, mercadoTreinadorV2 = false, temporadaFinanceira = null, gestaoFinanceira = null} = {}) {
 
+  // Também cobre a entrada direta no motor sem passagem pela interface de gestão.
+  if(mercadoTreinadorV2)mundo={...mundo,jogadores:mundo.jogadores.map(p=>Number.isInteger(p.contrato)?p:{...p,contrato:contratoInicialTecnicoV2(p)})};
   const rand=(a,b)=>Math.floor(rng()*(b-a+1))+a;
   const pick=lista=>lista[Math.min(lista.length-1,Math.floor(rng()*lista.length))];
   const nomeMundo=nac=>gerarNomeRegional(nac,rng);
@@ -1948,13 +1956,21 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
   // Mercado da IA: cada clube tem caixa (€ mil) renovado a cada temporada; todo negócio
   // entra na central de transferências e no histórico do atleta.
   const temporadaNova=(mundo.temporada||0)+1;
-  const caixa=renovarCaixaClubes(mundo.caixaClubes,verbasPorClube(mundo.jogadores));
-  const projetos=participacaoRapida?prepararProjetosClubes(mundo,clubes,perfis,ano,caixa,participacaoRapida.clubeDoAtleta):null;
+  const forcasInstitucionais=mercadoTreinadorV2?new Map(CLUBES.map(c=>[c.nome,c.forca])):null;
+  const preparoFinanceiro=mercadoTreinadorV2?prepararFinancasClubesV2({mundo,clubes:clubes.map(c=>({...c,forcaInstitucional:forcasInstitucionais.get(c.nome)??c.forcaInstitucional??c.forca})),ano,temporada:temporadaFinanceira,clubeControlado,gestaoAtual:gestaoFinanceira}):null;
+  const caixa=preparoFinanceiro?.caixa||renovarCaixaClubes(mundo.caixaClubes,verbasPorClube(mundo.jogadores));
+  const projetos=participacaoRapida||mercadoTreinadorV2?prepararProjetosClubes(mundo,clubes,perfis,ano,caixa,mercadoTreinadorV2?clubeControlado:participacaoRapida.clubeDoAtleta):null;
+  const posicoesIA=new Map();
+  const ajustarPosicao=(nome,p,delta)=>{if(!mercadoTreinadorV2||!nome)return;const pos=normalizarPosicao(p.posicao);if(!pos)return;let cont=posicoesIA.get(nome);if(!cont){cont={};posicoesIA.set(nome,cont);}cont[pos]=(cont[pos]||0)+delta;};
+  if(mercadoTreinadorV2)for(const p of mundo.jogadores)if(!p.aposentado)ajustarPosicao(p.clubeNome,p,1);
+  if(mercadoTreinadorV2)for(const [nome,projeto] of Object.entries(projetos||{})){const perfil=perfilInstitucionalClube(nome);projeto.instituicao=perfil.id;if(preparoFinanceiro?.balancos[nome])projeto.teto=preparoFinanceiro.balancos[nome].tetoSalarial;if(perfil.id==='formador'&&projeto.objetivo==='competitividade')projeto.objetivo='formação';}
+  const podeSair=p=>!mercadoTreinadorV2||podeLiberarPosicaoIA(p,posicoesIA.get(p.clubeNome));
   const salarioDestino=(p,d)=>salarioMensalEuro({...p,liga:d.liga});
   const cabeNaFolha=(p,d)=>!projetos?.[d.nome]||projetos[d.nome].folha+salarioDestino(p,d)<=projetos[d.nome].teto;
   const atendeProjeto=(p,d)=>{
     const projeto=projetos?.[d.nome];
     if(!projeto)return true;
+    if(mercadoTreinadorV2){const pos=normalizarPosicao(p.posicao),perfil=perfilInstitucionalClube(d.nome);if((ocupacao.get(d.nome)||0)>=30)return false;if(pos&&(posicoesIA.get(d.nome)?.[pos]||0)<MINIMOS_ELENCO[pos])return true;if(perfil.id==='formador'&&p.idade>25)return false;}
     const setor=setorJogador(p);
     if(projeto.setores[setor]<SETORES_FORCA[setor]*2)return true;
     if(projeto.objetivo==='formação')return p.idade<=22;
@@ -1971,18 +1987,19 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     const anterior=p.clubeNome??null;
     ocupacao.set(anterior,(ocupacao.get(anterior)||1)-1);
     ocupacao.set(d.nome,(ocupacao.get(d.nome)||0)+1);
+    ajustarPosicao(anterior,p,-1);ajustarPosicao(d.nome,p,1);
     // Toda carreira mantém registro de transferências, inclusive o mundo
     // gerado antes da migração para o cadastro unificado do treinador.
     p.movimentos=[...(Array.isArray(p.movimentos)?p.movimentos:[]),{
       ano, temporada:temporadaNova, tipo,
       de:anterior, para:d.nome, valor, ...(valor!==null?{moeda:'EUR'}:{}),
     }].slice(-30);
-    if(valor>0){caixa[d.nome]=caixaDe(d)-valor;if(anterior)caixa[anterior]=(caixa[anterior]??0)+valor;}
+    if(valor>0){caixa[d.nome]=caixaDe(d)-valor;if(anterior)caixa[anterior]=(caixa[anterior]??0)+valor;if(preparoFinanceiro)registrarMovimentoFinanceiroV2(preparoFinanceiro.balancos,anterior,d.nome,valor);}
     central.push(registroCentral({ano,temporada:temporadaNova,p,de:anterior,para:d.nome,valor,tipo}));
-    if(projetos&&tipo!=='emprestimo'){
+    if(projetos&&(tipo!=='emprestimo'||mercadoTreinadorV2)){
       const setor=setorJogador(p), origem=projetos[anterior], destino=projetos[d.nome];
       if(origem){origem.folha=Math.max(0,origem.folha-(p.salario??salarioMensalEuro(p)));origem.setores[setor]--;if(valor>0)origem.vendas++;}
-      p.salario=tipo==='retornoEmprestimo'?(p.salario??salarioMensalEuro(p)):salarioDestino(p,d);
+      p.salario=tipo==='retornoEmprestimo'||tipo==='emprestimo'?(p.salario??salarioMensalEuro(p)):salarioDestino(p,d);
       if(destino){destino.folha+=p.salario;destino.setores[setor]++;if(valor>0)destino.compras++;}
     }
     p.clubeNome=d.nome;p.liga=d.liga;
@@ -2034,8 +2051,8 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
       : -rand(0, 2) - Math.max(0, Math.round((p.idade - p.picoIdade - 2) * 0.6));
     const jogosObservados=participacaoRapida?.jogosPorClube.get(p.clubeNome);
     const minutosObservados=participacaoRapida?.atletas.get(p.id);
-    p.ovr=clampR(p.ovr+ajustarEvolucaoObservada(p,variacao,minutosObservados,jogosObservados),40,99);
-    if(p.clubeNome===clubeControlado&&treinoClube&&p.idade<30)p.ovr=Math.min(99,Math.max(p.ovr,Math.min(p.potencial??99,p.ovr+Math.max(0,Math.min(1,treinoClube)))));
+    p.ovr=mercadoTreinadorV2?evoluirAtletaV2(p,{variacao,utilizacao:jogosObservados?Math.min(1,(minutosObservados?.minutos??0)/(90*jogosObservados)):Math.min(1,jogos/40),estrutura:mundo.academiasV2?.[p.clubeNome]?.estrutura??estruturaBaseV2({...clube,forcaInstitucional:forcasInstitucionais?.get(clube.nome)}).estrutura,treino:p.clubeNome===clubeControlado?treinoClube:0}):clampR(p.ovr+ajustarEvolucaoObservada(p,variacao,minutosObservados,jogosObservados),40,99);
+    if(!mercadoTreinadorV2&&p.clubeNome===clubeControlado&&treinoClube&&p.idade<30)p.ovr=Math.min(99,Math.max(p.ovr,Math.min(p.potencial??99,p.ovr+Math.max(0,Math.min(1,treinoClube)))));
     // O retrato sazonal é registrado antes de eventuais transferências ou
     // aposentadoria, preservando o clube no qual os números foram obtidos.
     p.historicoTemporadas = registrarHistoricoTemporada(p, {
@@ -2045,6 +2062,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     // aposentadoria
     if (p.idade >= 34 && (p.idade >= 41 || rng() < Math.min(0.8, 0.04 + (p.idade - 34) ** 2 * 0.018))) {
       p.aposentado = true;
+      ajustarPosicao(p.clubeNome,p,-1);
       const projeto=projetos?.[p.clubeNome];
       if(projeto){
         projeto.folha=Math.max(0,projeto.folha-(p.salario??salarioMensalEuro(p)));
@@ -2064,18 +2082,21 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     if(Number.isInteger(p.contrato)){
       p.contrato=Math.max(0,p.contrato-1);
       if(!p.contrato){
-        if(p.clubeNome===clubeControlado){p.movimentos=[...(p.movimentos||[]),{ano,tipo:'fim-contrato',de:p.clubeNome,para:null,valor:0}];p.clubeNome=null;return p;}
+        if(p.clubeNome===clubeControlado){ajustarPosicao(p.clubeNome,p,-1);if(mercadoTreinadorV2)ocupacao.set(p.clubeNome,Math.max(0,(ocupacao.get(p.clubeNome)||0)-1));p.movimentos=[...(p.movimentos||[]),{ano,tipo:'fim-contrato',de:p.clubeNome,para:null,valor:0}];p.clubeNome=null;return p;}
         const projeto=projetos?.[p.clubeNome];
         if(projeto){
           const atual=p.salario??salarioMensalEuro(p);
-          const proposta=Math.max(atual,salarioMensalEuro(p));
           const titular=!!jogosObservados&&(minutosObservados?.minutos??0)>=36*jogosObservados;
-          if((titular||p.idade<=23||p.ovr>=clube.forca)&&projeto.folha-atual+proposta<=projeto.teto){
+          const necessario=mercadoTreinadorV2&&!podeSair(p);
+          const renovacao=mercadoTreinadorV2?propostaRenovacaoIAV2(p,{folha:projeto.folha,teto:projeto.teto,necessario,titular,forca:clube.forca}):null;
+          const proposta=renovacao?.salario??Math.max(atual,salarioMensalEuro(p));
+          if(renovacao?renovacao.aceita:((titular||p.idade<=23||p.ovr>=clube.forca)&&projeto.folha-atual+proposta<=projeto.teto)){
             projeto.folha+=proposta-atual;projeto.renovacoes++;
             p.salario=proposta;p.contrato=duracaoContratoIA(p.idade,p.posicao);
             p.movimentos=[...(p.movimentos||[]),{ano,temporada:temporadaNova,tipo:'renovacao',de:p.clubeNome,para:p.clubeNome}].slice(-30);
           }else{
             const origem=p.clubeNome;
+            ajustarPosicao(origem,p,-1);
             projeto.folha=Math.max(0,projeto.folha-atual);projeto.setores[setorJogador(p)]--;
             ocupacao.set(origem,Math.max(0,(ocupacao.get(origem)||0)-1));
             p.movimentos=[...(p.movimentos||[]),{ano,temporada:temporadaNova,tipo:'fim-contrato',de:origem,para:null,valor:0}].slice(-30);
@@ -2093,7 +2114,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
         }
       }
     }
-    if(p.clubeNome===clubeControlado)return p;
+    if(p.clubeNome===clubeControlado||!podeSair(p))return p;
     // transferência: quem cresceu muito acima do clube tende a sair — traço de personalidade ajusta a chance e o destino
     const traco = TRACOS_MUNDO.find((t) => t.id === p.traco);
     const multTransf = (traco?.chanceTransferenciaMult ?? 1) * fatorMobilidadeVeteranoIA(p.idade,p.posicao);
@@ -2123,7 +2144,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     // Jovens sem espaço em clubes grandes saem emprestados por uma temporada.
     if(p.clubeNome===clubeTemporada&&p.idade<=21&&clube.forca>=74&&p.ovr<=clube.forca-9&&sorteioTransferencia(ano,p.id,'emprestimo')<0.3){
       const destinos=destinosTransferenciaIA(p,clubes,ocupacao,perfis,{clubeControlado,toleranciaOvr:5,limiteElenco:28}).filter(d=>d.forca<=clube.forca-4);
-      const d=escolherEstavel(destinos,ano,p.id,'destino-emprestimo');
+      const d=escolherEstavel(mercadoTreinadorV2?destinos.filter(d=>atendeProjeto(p,d)&&cabeNaFolha(p,d)):destinos,ano,p.id,'destino-emprestimo');
       if(d){const dono=p.clubeNome;mover(p,d,{tipo:'emprestimo',valor:0,manterContrato:true});p.emprestimo={dono,ateTemporada:temporadaNova+1};}
     }
     return p;
@@ -2147,7 +2168,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
   const novasAposentadorias=jogadores.filter(j=>j.aposentado&&!idsAposentados.has(j.id));
   // No cadastro unificado, completarCarenciasMundo já promove jovens somente
   // onde houver déficit real. Não substituir aposentados de elencos superlotados.
-  const reposicoesPorAposentadoria = mundo.cadastroElencos ? 0 : Math.max(0, aposentadosAgora);
+  const reposicoesPorAposentadoria = mundo.cadastroElencos||mercadoTreinadorV2 ? 0 : Math.max(0, aposentadosAgora);
   for (let i = 0; i < reposicoesPorAposentadoria; i++) {
     const aposentado=novasAposentadorias[i];
     const clube = clubesPorNome.get(aposentado?.clubeNome)||pick(mundo.cadastroElencos?clubes.filter(cl=>cl.nome!==clubeControlado&&(ocupacao.get(cl.nome)||0)<24):clubes)||{nome:null,forca:60,liga:null};
@@ -2167,7 +2188,15 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     jogadores.push(novoAtleta);
   }
   if(mundo.cadastroElencos)for(const p of jogadores)if(!Number.isInteger(p.contrato)){p.contrato=p.clubeNome?duracaoContratoIA(p.idade,p.posicao):0;p.salario=salarioMensalEuro(p);p.valor=valorMercadoEuro(p);p.economia=VERSAO_ECONOMIA;}
-  const jogadoresLimpos = completarCarenciasMundo(jogadores.filter((j) => !j.aposentado || j.idade <= 45), clubes, rng);
+  if(mercadoTreinadorV2&&projetos){
+    // Atualizar folha e setores após aposentadorias e contratos, antes das compras direcionadas.
+    for(const projeto of Object.values(projetos)){projeto.folha=0;for(const setor of Object.keys(projeto.setores))projeto.setores[setor]=0;}
+    for(const p of jogadores){const projeto=projetos[p.clubeNome];if(!p.aposentado&&projeto){projeto.folha+=p.salario??salarioMensalEuro(p);projeto.setores[setorJogador(p)]++;}}
+    planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clubeControlado,ano,temporada:temporadaNova,mover});
+  }
+  const ativosArquivados=jogadores.filter(j=>!j.aposentado||j.idade<=45);
+  const baseV2=mercadoTreinadorV2?atualizarAcademiasV2({jogadores:ativosArquivados,clubes:clubes.map(c=>({...c,forcaInstitucional:forcasInstitucionais.get(c.nome)??c.forcaInstitucional??c.forca})),academias:mundo.academiasV2,ano:ano+1}):null;
+  const jogadoresLimpos=baseV2?.jogadores||completarCarenciasMundo(ativosArquivados,clubes,rng);
   // Hall da fama: registra quem ficou no topo do ranking mundial nessa
   // temporada — histórico existia declarado, mas nunca era preenchido.
   const candidatos = jogadoresLimpos.filter((j) => !j.aposentado && j.jogos > 0);
@@ -2182,7 +2211,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
       clube: vencedor.clubeTemporada ?? vencedor.clubeNome,
     });
   }
-  return { ...mundo,...(Number.isFinite(ano)?{anoCalendario:ano+1}:{}), jogadores: jogadoresLimpos, temporada: temporadaNova, historicoBolaDeOuro, transferencias: podarCentral(central,temporadaNova), caixaClubes: caixa, ...(projetos?{projetosClubes:finalizarProjetosClubes(projetos,caixa,ano,jogadoresLimpos)}:{}) };
+  return { ...mundo,...(Number.isFinite(ano)?{anoCalendario:ano+1}:{}), jogadores: jogadoresLimpos, temporada: temporadaNova, historicoBolaDeOuro, transferencias: podarCentral(central,temporadaNova), caixaClubes: caixa, ...(baseV2?{academiasV2:baseV2.academias}:{}), ...(preparoFinanceiro?finalizarFinancasClubesV2(mundo,preparoFinanceiro,jogadoresLimpos):{}), ...(projetos?{projetosClubes:finalizarProjetosClubes(projetos,caixa,ano,jogadoresLimpos)}:{}) };
 }
 
 /** Peso da conquista esportiva (não soma todos os títulos como iguais). */

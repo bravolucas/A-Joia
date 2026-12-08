@@ -165,6 +165,11 @@
 @media(min-width:1000px){.ex-v6-resumo-col>.ex-v6-pular-mercado{display:none}}
 @media(max-width:480px){.ex-v6-seletor-conquistas{grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}}
 
+/* O treinador usa a mesma grade anual e os mesmos componentes de celebração do Express. */
+#ex-propostas-tecnico{min-width:0}.ex-etapa-tecnico .ex-focos .ex-foco{width:100%}.ex-etapa-tecnico .ex-v6-mercado{min-width:0}
+
+.ex-tec-cena{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,42%);min-height:190px;overflow:hidden;border:1px solid #41618a;border-radius:16px;background:radial-gradient(ellipse at 80% 20%,#345c8a,#0b1a32 68%);margin:12px 0;color:#eef6ff}.ex-tec-cena-texto{padding:24px 18px;z-index:1;align-self:center}.ex-tec-cena h2{font-size:clamp(20px,4vw,32px);margin:8px 0;overflow-wrap:anywhere}.ex-tec-cena p{color:#c0d4ed;font-size:13px}.ex-tec-retrato{position:relative;min-height:190px}.ex-tec-retrato .ex-v6-personagem{position:absolute;inset:5px 0 0;width:100%;height:100%;animation:ex-tec-entrada .5s ease-out both}.ex-tec-medalha{display:grid;place-items:center;width:100px;aspect-ratio:1;border:3px double #e6c57b;border-radius:50%;background:radial-gradient(#b18a3c,#182a45);color:#ffe5a4;font-size:52px;text-shadow:0 2px 7px #000}.ex-tec-podio{padding:16px;margin:12px 0;border:1px solid #3c5271;border-radius:12px;background:#101d32}.ex-tec-podio h2{font-size:18px}.ex-tec-podio ol{list-style:none;padding:0;margin:10px 0}.ex-tec-podio li{display:flex;align-items:center;gap:10px;border-bottom:1px solid #344963;padding:10px 0}.ex-tec-podio li[data-pos="1"]>strong{color:#e7c575}.ex-tec-podio li div{flex:1;min-width:0;display:grid;gap:3px}.ex-tec-podio li small{color:#adc4df}.ex-tec-podio li span{font-size:12px;white-space:nowrap}@keyframes ex-tec-entrada{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.ex-tec-retrato .ex-v6-personagem{animation:none}}
+
 /* #220: trajetória e próxima ação no mesmo fluxo. */
 .ex-v7-clube{display:flex;align-items:center;gap:6px;font-size:12px;color:#e1efff;margin-top:6px}
 .ex-v7-trajetoria{min-width:0;border:1px solid #80b5ea40;border-radius:12px;background:#102238;padding:12px;align-self:start;color:#e3efff;scroll-margin-top:12px}

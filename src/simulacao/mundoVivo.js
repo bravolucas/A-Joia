@@ -10,6 +10,7 @@ import { EIXOS_REPUTACAO_CLUBE, evoluirReputacoesClube } from './reputacoesClube
 import { geradorTecnico } from '../treinador/momentosTecnico.js';
 import {avaliarTecnicoClube,manchetesDoAno,registrarMercadoDoAno,preencherVagasTecnicos,novoTecnico} from './tecnicosMundo.js';
 import {premiosDaTemporada} from './premiosLiga.js';
+import {projetarTecnicosMundoV2} from '../treinador/mercadoTecnicosIA.js';
 import {registrarSelecoesDoAno} from './selecoesAtletas.js';
 const limitar=(n,a,b)=>Math.max(a,Math.min(b,n));
 const red=n=>Math.round(n*10)/10||0;
@@ -43,7 +44,7 @@ function campanhaClube(a,nome,porClube){
 }
 const jogosTorneio=jogosDaCampanha;
 /** Grava somente o ano que acaba de ocorrer. Retomar ou consultar não sorteia outra temporada. */
-export function registrarMundoVivo(c,a,{antesMundo}={}){
+export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={}){
   if(!Number.isFinite(a?.ano))return;
   const anterior=c.universo||c.tecnico?.universo||{versao:1,desde:a.ano,clubes:{},atletas:{},edicoes:[],anos:[]};
   if(anterior.anos?.includes(a.ano))return;
@@ -93,6 +94,8 @@ export function registrarMundoVivo(c,a,{antesMundo}={}){
   const clubeDoAno=typeof a.clube==='string'?a.clube:a.clube?.nome;
   if(clubeDoAno&&a.gols>0&&!c.tecnico&&!(artilheiros.get(clubeDoAno)?.gols>=a.gols))artilheiros.set(clubeDoAno,{nome:c.nome||'Você',id:'voce',gols:a.gols});
   const clubeUsuario=c.tecnico?.clube||(typeof a.clube==='string'?a.clube:a.clube?.nome);
+  const mercadoV2=c.tecnico?.motorTecnicoVersao===2&&c.tecnico.mercadoTecnicosIA?.comandoAno?.ano===a.ano?c.tecnico.mercadoTecnicosIA:null;
+  const projecao=mercadoV2?projetarTecnicosMundoV2(mercadoV2):null;
   for(const cl of clubesRegistrados){
     const p=u.clubes[cl.nome]||{mercado:0,estrutura:0,fase:0,reputacao:cl.forca,financas:50,historico:[]};
     const campanha=campanhaClube(a,cl.nome,campanhas),titulosClube=titulosPorClube.get(cl.nome)||[],tacas=titulosClube.map(t=>t.nome);
@@ -108,16 +111,18 @@ export function registrarMundoVivo(c,a,{antesMundo}={}){
     const estrutura=limitar(p.estrutura+receita*.025,-3,3);
     let fase=limitar(desempenho*2,-1.5,1.5);
     // Clube com campanha sem técnico registrado (primeira temporada do arquivo): contrata um agora.
-    if(campanha&&cl.nome!==clubeUsuario&&!tecnicos[cl.nome])tecnicos[cl.nome]=novoTecnico(cl,a.ano-1,semente);
-    const tecnicoDoAno=cl.nome===clubeUsuario&&c.tecnico?c.nome:tecnicos[cl.nome]?.nome||null;
+    if(!projecao&&campanha&&cl.nome!==clubeUsuario&&!tecnicos[cl.nome])tecnicos[cl.nome]=novoTecnico(cl,a.ano-1,semente);
+    const tecnicoDoAno=cl.nome===clubeUsuario&&c.tecnico?c.nome:(projecao?projecao.temporada[cl.nome]?.nome:tecnicos[cl.nome]?.nome)||null;
     if(campanha&&cl.nome!==clubeUsuario){
       desempenhos.set(cl.nome,desempenho);
+      if(!projecao){
       // Títulos do ano entram no currículo do técnico antes da avaliação.
       if(tecnicos[cl.nome]&&tacas.length)tecnicos[cl.nome]={...tecnicos[cl.nome],titulos:[...(tecnicos[cl.nome].titulos||[]),...tacas.map(nome=>({nome,ano:a.ano,clube:cl.nome}))]};
       const r=avaliarTecnicoClube(tecnicos[cl.nome],{clube:cl,ano:a.ano,desempenho,movimento,semente});
       // Técnico novo: o vestiário reage e a fase ruim é parcialmente recuperada.
       if(r.demitido){demitidos.push(r.demitido);vagas.push(cl.nome);trocas.push({clube:cl.nome,sai:r.demitido.nome});fase=limitar(fase+0.8,-1.5,1.5);}
       else tecnicos[cl.nome]=r.tecnico;
+      }
     }
     const motivos=[...(movimento?[movimento==='acesso'?'Acesso de divisão':'Rebaixamento']:[]),...(tacas.length?[`${tacas.length} título${tacas.length>1?'s':''} na temporada`]:[]),ajusteMercado>.45?'Planejamento do elenco fortaleceu o clube':ajusteMercado<-.45?'Planejamento do elenco deixou perdas':'Elenco passou por ajustes pontuais'];
     const antes=forcasAntes[cl.nome];
@@ -140,6 +145,8 @@ export function registrarMundoVivo(c,a,{antesMundo}={}){
     const velho=antigos.get(String(p.id)),clube=velho?.clubeNome||p.clubeTemporada||p.clubeNome;
     // Um aposentado já registrado não ganha mais uma temporada de estatísticas.
     if(p.aposentado&&(!velho||velho.aposentado))continue;
+    // A promoção ocorre após os jogos: registrar identidade, mas não criar campanha retroativa.
+    if(mercadoV2&&!velho&&p.anoPromocaoBase>a.ano){const id=String(p.id);u.atletas[id]={id,nome:p.nome,posicao:p.posicao,nac:p.nac,clube:p.clubeNome,aposentado:false,historico:u.atletas[id]?.historico||[],conquistas:u.atletas[id]?.conquistas||combinarConquistas(null,conquistasDoCadastroMundo(p))};continue;}
     const id=String(p.id),anteriorAtleta=u.atletas[id];
     const linha={ano:a.ano,clube,liga:velho?.liga||p.liga,jogos:p.jogos||0,gols:p.gols||0,assist:p.assist||0,...(p.posicao==='GOL'?{defesas:p.defesas||0,cleanSheets:p.cleanSheets||0}:{}),...(p.porCompeticao?{porCompeticao:p.porCompeticao}:{}),titulos:(p.titulosConquistados||[]).filter(r=>Array.isArray(r)&&r[1]===a.ano&&r[4]===clube).map(r=>r[3]),...(clube!==p.clubeNome?{destino:p.clubeNome}:{}),...(p.aposentado?{aposentou:true}:{})};
     u.atletas[id]={id,nome:p.nome,posicao:p.posicao,nac:p.nac,clube:p.clubeNome,aposentado:!!p.aposentado,
@@ -211,17 +218,18 @@ export function registrarMundoVivo(c,a,{antesMundo}={}){
   // partidas finalizadas, com distribuição fixa e identificada por competição.
   u=registrarPartidasDetalhadasUsuario(u,a);
   // Mercado de técnicos: livres e técnicos em alta preenchem as vagas abertas.
-  const mercadoTecnicos=preencherVagasTecnicos({tecnicos,livres:[...(anterior.tecnicosLivres||[]),...demitidos],vagas,clubes:new Map(clubesRegistrados.map(cl=>[cl.nome,cl])),desempenhos,ano:a.ano,semente,protegido:clubeUsuario});
+  const mercadoTecnicos=projecao?{tecnicos:projecao.tecnicos,livres:projecao.livres,movimentos:[]}:preencherVagasTecnicos({tecnicos,livres:[...(anterior.tecnicosLivres||[]),...demitidos],vagas,clubes:new Map(clubesRegistrados.map(cl=>[cl.nome,cl])),desempenhos,ano:a.ano,semente,protegido:clubeUsuario});
   for(const t of trocas){const m=mercadoTecnicos.movimentos.find(x=>x.clube===t.clube);t.entra=m?.entra||'—';t.de=m?.de||null;}
   for(const m of mercadoTecnicos.movimentos)if(m.de&&!trocas.some(t=>t.clube===m.clube))trocas.push({clube:m.clube,sai:null,entra:m.entra,de:m.de});
   u.tecnicos=mercadoTecnicos.tecnicos;u.tecnicosLivres=mercadoTecnicos.livres;
-  u.premiosLigas=premiosDaTemporada(anterior.premiosLigas,a,{jogadores:c.mundo?.jogadores||[],antesPorId,tecnicos:u.tecnicos,desempenhos,usuario:c.tecnico?null:{nome:c.nome,posicao:c.posicao,idade:c.idade,clube:clubeDoAno},tecnicoUsuario:c.tecnico?{nome:c.nome,clube:c.tecnico.clube}:null});
-  u.selecoes=registrarSelecoesDoAno(anterior.selecoes,a,c.mundo?.jogadores||[],semente);
+  if(mercadoV2){for(const e of mercadoV2.eventos.filter(e=>e.ano===a.ano+1&&e.tipo==='demissao-desempenho')){const sai=mercadoV2.tecnicos[e.tecnicoId]?.nome;if(sai&&projecao.tecnicos[e.clube])trocas.push({clube:e.clube,sai,entra:projecao.tecnicos[e.clube].nome});}}
+  u.premiosLigas=premiosDaTemporada(anterior.premiosLigas,a,{jogadores:c.mundo?.jogadores||[],antesPorId,tecnicos:projecao?.temporada||u.tecnicos,desempenhos,usuario:c.tecnico?null:{nome:c.nome,posicao:c.posicao,idade:c.idade,clube:clubeDoAno},tecnicoUsuario:c.tecnico?{nome:c.nome,clube:c.tecnico.clube}:null});
+  u.selecoes=registrarSelecoesDoAno(anterior.selecoes,a,c.mundo?.jogadores||[],semente,selecoesDaTemporada);
   u.mercadoClubes=registrarMercadoDoAno(anterior.mercadoClubes,(c.mundo?.transferencias||[]).filter(t=>t.temporada===c.mundo?.temporada),a.ano);
   const forcasManchetes=Object.fromEntries(Object.entries(forcasAntes).map(([n,v])=>[n,typeof v==='number'?v:v?.forca]).filter(([,v])=>Number.isFinite(v)));
   const manchetes=manchetesDoAno(a,{forcas:forcasManchetes,transferencias:(c.mundo?.transferencias||[]).filter(t=>t.temporada===c.mundo?.temporada),trocas,cairam:[...cairam]});
   const sobreVoce=(a.manchetes||[]).map(m=>({ano:a.ano,tipo:'voce',texto:m.texto,clube:typeof a.clube==='string'?a.clube:a.clube?.nome,...(m.torcida?{torcida:m.torcida}:{})}));
-  u.noticias=[...sobreVoce,...decisoesRapidas.slice(-12).map(e=>({ano:a.ano,tipo:e.tipo==='tecnico'?'tecnico':'mercado',texto:e.texto,clube:e.clube})),...manchetes,...(anterior.noticias||[]).filter(n=>n.ano!==a.ano)].slice(0,70);
+  u.noticias=[...sobreVoce,...decisoesRapidas.filter(e=>!mercadoV2||e.tipo!=='tecnico').slice(-12).map(e=>({ano:a.ano,tipo:e.tipo==='tecnico'?'tecnico':'mercado',texto:e.texto,clube:e.clube})),...manchetes,...(anterior.noticias||[]).filter(n=>n.ano!==a.ano)].slice(0,70);
   if(c.tecnico){delete c.universo;c.tecnico={...c.tecnico,universo:u,forcasMundo:forcasDoMundo({...c,universo:u})};}else c.universo=u;
 }
 

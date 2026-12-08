@@ -205,3 +205,5 @@ main.cx-hall button:focus-visible{outline:2px solid #d7b976;outline-offset:-2px}
 .cx-fundo-amostra{position:relative;display:block;width:100%;max-width:58px;aspect-ratio:240/296}
 .cx-fundo-amostra .cx-arte{position:absolute;inset:0;width:100%;height:100%}
 @media(min-width:760px){.cx-fundos-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.cx-carta[data-profissao=treinador] .cx-identidade strong::after{content:'REP';display:block;font-size:3cqi;letter-spacing:.12em;line-height:1}.cx-carta[data-profissao=treinador] .cx-rodape{padding-top:2px;gap:1px}.cx-carta[data-profissao=treinador] .cx-rodape small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cx-hall-profissao{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.cx-hall-profissao button{padding:8px 14px;border:1px solid #46668d;border-radius:8px;background:#152941;color:#e6f2ff}.cx-hall-profissao button[aria-pressed=true]{background:#245b94;border-color:#8ec9ff}

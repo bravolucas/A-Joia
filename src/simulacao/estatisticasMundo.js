@@ -55,7 +55,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
       if(!comps.has(comp.nome))comps.set(comp.nome,{nome:comp.nome,...vazio()});
       const st=comps.get(comp.nome);st.jogos++;st.gols+=atuacao.gols;st.assist+=atuacao.assistencias;
       if(salvo.cartoes){st.amarelos=(st.amarelos||0)+atuacao.amarelos;st.vermelhos=(st.vermelhos||0)+atuacao.vermelhos;}
-      if(atuacao.defesas!=null){st.defesas+=atuacao.defesas;st.cleanSheets+=atuacao.cleanSheets||0;st.golsSofridos+=sofridos;}
+      if(atuacao.defesas!=null){st.defesas+=atuacao.defesas;st.cleanSheets+=atuacao.cleanSheets||0;st.golsSofridos+=atuacao.golsSofridos??sofridos;}
       if(classico){st.jogosClassicos++;st.golsClassicos+=atuacao.gols;}
      }
      continue;

@@ -104,11 +104,15 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  await page.getByText('Recuperar carreira anterior',{exact:true}).click();
  await page.getByRole('button',{name:/Modo Express/}).click();
  await page.getByLabel('Nome do atleta').fill('Novo atleta');
+ await expect(page.locator('.ex-mini-campo button')).toHaveCount(15);
+ await page.getByRole('button',{name:'Ponta direita',exact:true}).click();
+ await page.getByLabel('Número da camisa').fill('27');
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
  await expect(page.locator('.ex-oferta')).toHaveCount(3);
  await page.locator('.ex-oferta').first().click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
  const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
+ expect(antes.perfil.numero).toBe(27);expect(antes.perfil.posicao).toBe('PD');expect(antes.temporadas[0].ovrAntes).toBe(50);
  await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Novo atleta/}).click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();

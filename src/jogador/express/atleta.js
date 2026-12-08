@@ -58,7 +58,7 @@ export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=fals
   // Evolução não é garantida; o talento continua limitando o teto individual.
   const r=rngExpress(`${semente}|copero-anual-v3`);
   const carreira=rngExpress(`${perfil.codigo}|ritmo-individual-v3`)();
-  const base=idade<19?3.65:idade<22?2.75:idade<25?2.05:idade<=pico?.25:-.55-(idade-pico)*.26;
+  const base=idade<19?4.35:idade<22?3.3:idade<25?2.6:idade<=pico?.8:-.25-(idade-pico)*.16;
   const maturacao=idade<=pico?(carreira-.5)*1.8+minutos*(idade<25?1.25:.65):0;
   const oscilacao=(r()+r()-1)*(idade<25?4.5:5.2);
   const evento=r();

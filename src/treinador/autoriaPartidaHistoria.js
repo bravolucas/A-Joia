@@ -1,3 +1,4 @@
+import {vagaEmMinutoHistoria,fichaGoleirosHistoria} from '../simulacao/papeisPartidaHistoria.js';
 import {participacaoPartidaHistoria} from './participacaoPartidaHistoria.js';
 import {completarDetalhesLances} from '../simulacao/lancesMundo.js';
 import {geradorTecnico} from './momentosTecnico.js';
@@ -24,7 +25,7 @@ export function atribuirAutoriaHistoria(jogo) {
  const gols=[];
  const cronologia=jogo.cronologia.map(e=>{
   if(!['gol','chute'].includes(e.tipo)||e.time!==folha.clube)return e;
-  const ativos=campo.filter(p=>e.minuto>=p.inicio&&e.minuto<=p.fim);
+  const ativos=campo.filter(p=>e.minuto>=p.inicio&&e.minuto<=p.fim&&vagaEmMinutoHistoria(p,e.minuto)!=='GOL');
   if(!ativos.length)return e;
   const autor=escolher(ativos,{ATA:7,MEI:3,DEF:1});
   const parceiros=ativos.filter(p=>p.id!==autor.id);
@@ -37,9 +38,9 @@ export function atribuirAutoriaHistoria(jogo) {
  if(!campo.length&&!Array.isArray(jogo.finalizacoes))return jogo;
  const ficha={ids:participantes.map(p=>p.id),gols,goleiro:null};
  if(Array.isArray(jogo.finalizacoes)){
-  const goleiro=participantes.find(p=>p.vaga==='GOL');
   const sofridos=lado===0?jogo.golsFora:jogo.golsCasa,marcados=lado===0?jogo.golsCasa:jogo.golsFora;
-  if(goleiro)ficha.goleiro=[goleiro.id,jogo.finalizacoes.filter(f=>f.time!==folha.clube&&f.desfecho==='defesa').length,sofridos===0?1:0];
+  const goleiros=fichaGoleirosHistoria(participantes,jogo.finalizacoes,folha.clube,jogo.prorrogacao?120:90);
+  if(goleiros.length){ficha.goleiros=goleiros;if(goleiros.length===1)ficha.goleiro=goleiros[0].slice(0,3);}
   completarDetalhesLances(ficha,null,marcados,sofridos,geradorTecnico(`notas-historia-v1|${jogo.partidaId}`));
   ficha.minutos=participantes.map(p=>p.fim-p.inicio+1);
  }
@@ -51,7 +52,7 @@ export function atribuirAutoriaHistoria(jogo) {
  const eventos=[...cronologia,...substituicoes].sort((a,b)=>a.minuto-b.minuto||(a.tipo==='substituicao'?-1:b.tipo==='substituicao'?1:0));
  let golsCasa=0,golsFora=0;
  const completa=eventos.map(e=>{if(e.tipo==='gol'){if(e.lado==='casa')golsCasa++;else golsFora++;}return {...e,golsCasa,golsFora};});
- return {...jogo,cronologia:completa,lancesAtletas,...(Array.isArray(jogo.finalizacoes)?{participantesHistoria:participantes.map(({id,nome,vaga,inicio,fim,titular,expulso})=>({id,nome,vaga,inicio,fim,titular,...(expulso?{expulso:true}:{})})),substituicoes}: {})};
+ return {...jogo,cronologia:completa,lancesAtletas,...(Array.isArray(jogo.finalizacoes)?{participantesHistoria:participantes.map(({id,nome,vaga,inicio,fim,titular,expulso,lesionado,goleiroDesde})=>({id,nome,vaga,inicio,fim,titular,...(expulso?{expulso:true}:{}),...(lesionado?{lesionado:true}:{}),...(Number.isInteger(goleiroDesde)?{goleiroDesde}:{})})),substituicoes}: {})};
 }
 
 // Resultados do calendário e registros do técnico representam a mesma partida.

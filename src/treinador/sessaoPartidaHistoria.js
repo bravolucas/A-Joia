@@ -31,7 +31,7 @@ export function painelSessaoPartidaHistoria(sessao){
  return {minuto:e.ate,pro:sessao.pro,contra:sessao.contra,limite:e.limiteManual??90,encerrada:!!e.encerramento||e.ate===(e.limiteManual??90),
   campo:e.participantes.filter(p=>!p.expulso&&!p.lesionado&&p.inicio<=m&&p.fim>=m).map(p=>({...p,vaga:vagaEmMinutoHistoria(p,m),condicaoAtual:condicaoDurantePartidaHistoria(p,m)})),
   banco:(e.escalacao?.banco||[]).filter(p=>!e.participantes.some(x=>x.id===String(p.id))&&!e.plano.some(t=>t.minuto>e.ate&&t.entra.id===String(p.id))),
-  ...saldoTrocasHistoria(e,e.ate+1,{incluirPlano:true})};
+  ...saldoTrocasHistoria(e,e.ate+1,{incluirPlano:true}),...(e.encerramento?{podeTrocar:false}:{})};
 }
 export function resultadoSessaoPartidaHistoria(sessao){
  if(!sessao.estado.encerramento&&sessao.estado.ate!==(sessao.estado.limiteManual??90))throw new Error('Partida ainda não concluída.');

@@ -38,7 +38,7 @@ import { competicaoDoTitulo } from '../comum/tacas.js';
 import {
   historicoProfissionalTecnico, objetivoTecnico,
   IDADE_MAXIMA_TECNICO, carreiraTecnicoEncerrada, titulosConquistadosTecnico, legadoCompletoTecnico,
-  competicaoTemporadaTecnico, salarioTecnico, calcularOvrTecnico, forcaClubeTecnico, prepararRodadaHistoria,
+  competicaoTemporadaTecnico, salarioTecnico, calcularOvrTecnico, forcaClubeTecnico, prepararRodadaHistoria, prepararSessaoLigaHistoria,
   INTERVENCOES_TECNICO, OPCOES_REUNIAO_TECNICO, previsaoTemporadaTecnico, metasDoTecnico,
   ENTREVISTAS_TECNICO, riscoNegociacaoTecnico, salarioNegociadoTecnico
 } from './tecnico.js';
@@ -375,7 +375,8 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
   const acaoCalendario = acao => executar(() => onCalendario?.(acao));
   const dadosLiga=dadosCalendarioTecnico(t,competicaoTemporadaTecnico({clube:t.clube,liga:t.liga}));
   const chaveLiga=emCalendario&&['liga','playoff'].includes(dadosLiga.proximo?.tipo)&&!dadosLiga.proximo.automatica&&!dadosLiga.proximo.adversario?.folga?`${t.ano}|${t.clube}|${dadosLiga.proximo.rodada}`:null;
-  const ligaPedida=!!chaveLiga&&ligaMinimizada!==chaveLiga;
+  const ligaPedida=!!t.partidaManualHistoria||!!chaveLiga&&ligaMinimizada!==chaveLiga;
+  const sessaoLigaDisponivel=!resultadoLiga&&!t.partidaManualHistoria&&ligaPedida&&!!prepararSessaoLigaHistoria(c,dadosLiga.proximo);
   const autoLigaRef=useRef(null);
   const autoLigaChave=emCalendario&&dadosLiga.proximo?.automatica?`${t.ano}|${t.clube}|${dadosLiga.proximo.rodada}`:null;
   useEffect(()=>{if(!autoLigaChave||simulando||resultadoLiga||autoLigaRef.current===autoLigaChave)return;autoLigaRef.current=autoLigaChave;acaoCalendario({modo:'principais'});},[autoLigaChave,simulando,resultadoLiga]);
@@ -408,7 +409,7 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
       </div></JanelaTreinador>;})()}
     {propostaPendente && <JanelaTreinador titulo="Decisão de legado" onFechar={() => setPropostaPendente(null)}><div className="ct-event-content"><h3>Assinar com {propostaPendente.nome}?</h3><p>Você é ídolo em {riscosIdolatriaTecnico(t,propostaPendente.nome).map(v=>v.clube).join(', ')}. Assinar com este rival rompe esse vínculo: você perde os benefícios de ídolo nas futuras propostas e retornos desses clubes. O novo projeto também começa com menos apoio da diretoria e da torcida. Seu histórico e suas conquistas permanecem.</p><button className="ct-primary" disabled={simulando} onClick={()=>iniciarProposta(propostaPendente.nome,true,propostaPendente.negociar)}>Confirmar transferência</button><button className="ct-primary" onClick={()=>setPropostaPendente(null)}>Manter meu legado</button></div></JanelaTreinador>}
 
-    {(resultadoLiga||(ligaPedida&&emCalendario&&['liga','playoff'].includes(dadosLiga.proximo?.tipo)))&&<PartidaLiga modoJogador={false} key={resultadoLiga?`tecnico-${resultadoLiga.resultado.ano}-${resultadoLiga.resultado.rodada}`:'tecnico-pre-jogo'} dados={resultadoLiga?{...dadosLiga,...resultadoLiga.dados,tabela:resultadoLiga.dados?.tabela?.length?resultadoLiga.dados.tabela:dadosLiga.tabela}:dadosLiga} resultado={resultadoLiga?.resultado} preparoRodada={resultadoLiga?null:prepararRodadaHistoria(c,dadosLiga.proximo)} ocupado={simulando} onEscolher={async estrategia=>{setSimulando(true);try{await onCalendario?.({modo:'jogar',estrategia,apresentarResultado:true});}finally{setSimulando(false);}}} onFechar={()=>{if(resultadoLiga){setLigaMinimizada(null);acaoCalendario({modo:'confirmarResultadoLiga'});}else setLigaMinimizada(chaveLiga);}}/>}
+    {(resultadoLiga||(ligaPedida&&emCalendario&&['liga','playoff'].includes(dadosLiga.proximo?.tipo)))&&<PartidaLiga modoJogador={false} key={resultadoLiga?`tecnico-${resultadoLiga.resultado.ano}-${resultadoLiga.resultado.rodada}`:'tecnico-pre-jogo'} dados={resultadoLiga?{...dadosLiga,...resultadoLiga.dados,tabela:resultadoLiga.dados?.tabela?.length?resultadoLiga.dados.tabela:dadosLiga.tabela}:dadosLiga} resultado={resultadoLiga?.resultado} preparoRodada={resultadoLiga?null:prepararRodadaHistoria(c,dadosLiga.proximo)} manual={t.partidaManualHistoria} manualDisponivel={sessaoLigaDisponivel} chaveManual={chaveLiga} onManual={acaoCalendario} ocupado={simulando} onEscolher={async estrategia=>{setSimulando(true);try{await onCalendario?.({modo:'jogar',estrategia,apresentarResultado:true});}finally{setSimulando(false);}}} onFechar={()=>{if(resultadoLiga){setLigaMinimizada(null);acaoCalendario({modo:'confirmarResultadoLiga'});}else if(!t.partidaManualHistoria)setLigaMinimizada(chaveLiga);}}/>}
     {!resultadoLiga&&!ligaPedida&&t.copasEmJogo?.pausa&&copasAbertas&&!simulando&&!emCalendario&&<MarcoLiga agenda={t.copasEmJogo} temporada={ultima} onMinimizar={()=>setCopasAbertas(false)} onContinuar={()=>onCopaEscolha?.(chaveCopaTecnico(t),'continuar')}/>}
     {!resultadoLiga&&!ligaPedida&&copaAtual&&copasAbertas&&!simulando&&(!emCalendario||copaPedida)&&<CopaEscolha calendario={contextoAgenda(t.copasEmJogo)} onMinimizar={()=>{setCopasAbertas(false);setCopaPedida(false);}} campanha={copaAtual} chave={chaveCopaTecnico(t)} ocupado={simulando} onEscolher={(chave,op)=>{onCopaEscolha?.(chave,op);if(op==='continuar'&&emCalendario)setCopaPedida(false);}}/>}
     {finalPendente && <PopUpFinal final={finalPendente} moral={t.moral} ocupado={simulando} onEscolher={op => executar(() => onFinal?.(finalPendente.nome, op))} />}

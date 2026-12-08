@@ -1,6 +1,6 @@
 // Comissão nominal História: contrato de uma temporada, pré-pago.
 // A gestão canônica é a fonte do vínculo; candidatos não ganham emprego fictício.
-import {comissaoAtivaGestao,propostaComissaoTecnico,CARGOS_COMISSAO_TECNICO} from './comissaoTecnico.js';
+import {comissaoAtivaGestao,CARGOS_COMISSAO_TECNICO} from './comissaoTecnico.js';
 export function vinculosComissaoHistoria(c,ano=c?.tecnico?.ano){
  const vinculos=new Map();
  const gestoes={...c?.mundo?.gestoesClubes};
@@ -24,12 +24,17 @@ export function candidatosComissaoDisponiveisHistoria(c){
   vistos.add(String(p.id));return true;
  });
 }
+export function salarioComissaoNominalHistoria(folha,cargo,reputacao){
+ const taxa=CARGOS_COMISSAO_TECNICO.find(c=>c.id===cargo)?.taxa;
+ if(!Number.isFinite(taxa)||!Number.isFinite(folha)||folha<0)return null;
+ const base=Math.max(2,Math.ceil(folha*taxa));
+ const r=Math.max(20,Math.min(62,Number.isFinite(reputacao)?reputacao:35));
+ return Math.max(2,Math.ceil(base*(.8+(r-20)/70)));
+}
 export function cotarComissaoNominalHistoria(c,id){
  const t=c?.tecnico,g=t?.gestao;
  const p=candidatosComissaoDisponiveisHistoria(c).find(p=>String(p.id)===String(id));
  if(!g||!p)return null;
- const base=propostaComissaoTecnico(g,p.cargo);
- const reputacao=Math.max(20,Math.min(62,Number.isFinite(p.reputacao)?p.reputacao:35));
- const salario=Math.max(2,Math.ceil(base.salario*(.8+(reputacao-20)/70)));
+ const salario=salarioComissaoNominalHistoria(g.elenco.reduce((n,j)=>n+j.salario,0),p.cargo,p.reputacao);
  return {id:String(p.id),atletaId:p.atletaId,nome:p.nome,cargo:p.cargo,clube:t.clube,ano:t.ano,salario,custo:12*salario,contrato:1,cargoOcupado:comissaoAtivaGestao(g).some(x=>x.id===p.cargo)};
 }

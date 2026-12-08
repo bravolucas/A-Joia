@@ -78,7 +78,7 @@ export function atualizarGestaoAnual(gestao, anoAlvo){
   g.tetoSalarial=Math.max(g.tetoSalarial,Math.ceil(g.elenco.reduce((n,j)=>n+j.salario,0)*1.25));
   }
   for(const p of equipe)g.movimentos.push({tipo:'fim-comissao',cargo:p.id,valor:0,ano});
-  if(g.comissao)g.comissao=[];
+  if(g.comissao)g.comissao=g.comissao.filter(p=>p.ano>=ano);
   g.ano=ano;
  }
  return g;

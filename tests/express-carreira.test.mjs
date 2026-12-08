@@ -61,3 +61,45 @@ test('campeões continentais têm prioridade para a temporada seguinte sem dupli
  assert.deepEqual(Object.values(vagas).map(v=>v.length),[36,36,36,32]);
  assert.equal(new Set(Object.values(vagas).flat()).size,140);
 });
+
+test('Express: escolher clube simula imediatamente e preserva a camisa entre temporadas',()=>{
+ const inicial=criarCarreiraExpress({codigo:'fluxo-direto',nome:'Atleta',nac:'BRA',posicao:'ATA',numero:'27'},cat);
+ const escolher=clube=>({tipo:'clube-e-simular',clube});
+ assert.equal(avancarCarreiraExpress(inicial,escolher('Clube inexistente'),cat),inicial);
+ const primeiro=avancarCarreiraExpress(inicial,escolher(inicial.ofertas[0].clube),cat);
+ assert.equal(primeiro.etapa,'resumo');
+ assert.equal(primeiro.temporadas.length,1);
+ assert.equal(primeiro.perfil.numero,27);
+ const segundo=avancarCarreiraExpress(primeiro,escolher(primeiro.clube),cat);
+ assert.equal(segundo.etapa,'resumo');
+ assert.equal(segundo.temporadas.length,2);
+ assert.equal(segundo.perfil.numero,27);
+ assert.equal(segundo.transferencias.length,1);
+});
+
+test('Fluxo direto: janelas jogáveis e renovação condicionada em carreiras completas',()=>{
+ let renovou=false, encerrouVinculo=false;
+ const variacoes=new Set();
+ for(const [i,posicao] of ['ATA','GOL','ZAG','MEI','LD','PE'].entries()){
+  let estado=criarCarreiraExpress({codigo:'janela-direta-'+i,nome:'Atleta',nac:i%2?'ARG':'BRA',posicao},cat);
+  estado=avancarCarreiraExpress(estado,{tipo:'clube-e-simular',clube:estado.ofertas[0].clube},cat);
+  while(estado.perfil.idade<40){
+   const janela=avancarCarreiraExpress(estado,{tipo:'continuar'},cat);
+   assert.equal(janela.etapa,'mercado');
+   assert.ok(janela.ofertas.length+Number(Boolean(janela.permanencia))<=3);
+   assert.ok(janela.ofertas.length||janela.permanencia);
+   renovou||=janela.permanencia==='renovacao';
+   encerrouVinculo||=janela.permanencia===null;
+   if(janela.permanencia===null)assert.equal(avancarCarreiraExpress(estado,{tipo:'clube-e-simular',clube:estado.clube},cat),estado);
+   const clube=janela.permanencia&&estado.ano%2?estado.clube:janela.ofertas[0]?.clube??estado.clube;
+   const proximo=avancarCarreiraExpress(estado,{tipo:'clube-e-simular',clube},cat);
+   assert.equal(proximo.perfil.idade,estado.perfil.idade+1);
+   variacoes.add(Math.sign(proximo.perfil.ovr-estado.perfil.ovr));
+   estado=proximo;
+  }
+  assert.equal(estado.temporadas.length,24);
+  assert.equal(avancarCarreiraExpress(estado,{tipo:'continuar'},cat).etapa,'fim');
+ }
+ assert.ok(renovou&&encerrouVinculo);
+ assert.deepEqual([...variacoes].sort(),[-1,0,1]);
+});

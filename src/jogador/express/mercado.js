@@ -64,13 +64,21 @@ export function pesoTransferenciaExpress({perfil,atual,destino,ultima={},pedido=
  return peso;
 }
 
-export function ofertasTransferenciaExpress({perfil,atual,clubes,ligas,ano,ultima={},pedido=null,recentes=[]}){
+export function interesseRenovacaoExpress({perfil,atual,ultima,ano}){
+ if(!atual)return false;
+ const diferenca=perfil.ovr-atual.forca;
+ const nota=ultima?.nota??6.6, jogos=ultima?.jogos??0;
+ const interesse=limitar(.62+diferenca*.025+(nota-6.6)*.18+(jogos>=25?.12:0)-(perfil.idade>=35?.16:0),.12,.96);
+ return rngExpress(`${perfil.codigo}|${ano}|renovar-express`)()<interesse;
+}
+
+export function ofertasTransferenciaExpress({perfil,atual,clubes,ligas,ano,ultima={},pedido=null,recentes=[],limite=null}){
  if(!atual||perfil.idade<17||perfil.idade>=40)return [];
  // Uma janela por ano, inclusive após transferência ou renovação. O desempenho
  // altera quantidade e qualidade das propostas, nunca a abertura do mercado.
  const rng=rngExpress(`${perfil.codigo}|${ano}|mercado-express`),todos=catalogo(clubes,ligas),diff=perfil.ovr-atual.forca;
  const atracao=limitar(.50+diff*.025+(ultima.nota??6.6)*.10-.66+(ultima.jogos>=25?.12:0)-(perfil.idade>=34?.12:0)+(pedido?.length?.10:0),.18,.92);
- const quantidade=1+Number(rng()<atracao)+Number(rng()<atracao*.60),out=[],ligasUsadas=new Set(),recentesSet=new Set(recentes);
+ const quantidade=limite??(1+Number(rng()<atracao)+Number(rng()<atracao*.60)),out=[],ligasUsadas=new Set(),recentesSet=new Set(recentes);
  const peso=c=>pesoTransferenciaExpress({perfil,atual,destino:c,ultima,pedido});
  let elegiveis=todos.filter(c=>peso(c)>0);
  let reserva=false;

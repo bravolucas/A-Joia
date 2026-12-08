@@ -6,13 +6,13 @@ function inteiro(rng,min,max){return min+Math.floor(rng()*(max-min+1));}
 
 function contar(n,p,rng){let total=0;for(let i=0;i<n;i++)if(rng()<p)total++;return total;}
 
-export function criarPerfilExpress({codigo,nome,posicao,nac,aparencia}){
+export function criarPerfilExpress({codigo,nome,posicao,nac,aparencia,numero}){
  if(!codigo||!nome||!posicao||!nac)throw new Error('Perfil incompleto.');
  const rng=rngExpress(`${codigo}|perfil-express`),r=rng();
  const classe=r<.08?'generacional':r<.30?'elite':r<.75?'promissor':'regular';
  const faixas={generacional:[91,98],elite:[83,91],promissor:[74,84],regular:[65,75]};
  const potencial=inteiro(rng,...faixas[classe]);
- return {codigo,nome,posicao,nac,...(aparencia?{aparencia:{...aparencia}}:{}),idade:16,ovr:limitar(potencial-inteiro(rng,22,31),44,69),potencial,classe,forma:0,moral:65,pico:0};
+ return {codigo,nome,posicao,nac,numero:Number.isInteger(Number(numero))&&Number(numero)>=1&&Number(numero)<=99?Number(numero):10,...(aparencia?{aparencia:{...aparencia}}:{}),idade:16,ovr:limitar(potencial-inteiro(rng,22,31),44,69),potencial,classe,forma:0,moral:65,pico:0};
 }
 
 export function papelExpress(ovr,forca,idade){
@@ -25,7 +25,7 @@ export function papelExpress(ovr,forca,idade){
  return {nome:'Pouco utilizado',share:.12};
 }
 
-export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=false,semente,equilibrioVersao=1}){
+export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=false,semente,equilibrioVersao=1,fluxoDireto=false}){
  const rng=rngExpress(`${semente}|evolucao`),idade=perfil.idade,ovr=perfil.ovr;
  const pico=perfil.posicao==='GOL'?32:['ZAG','VOL'].includes(perfil.posicao)?30:28;
  const bonus=treino==='evolucao'?1:treino==='preservar'?.3:0;
@@ -53,6 +53,12 @@ export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=fals
   delta+=adaptacao+(variacao-.5)*1.4;
   if(jogos<12&&idade>=19)delta-=.8;
  }
+ if(fluxoDireto){
+  // Variação anual própria do Express. A referência observada agrega três anos.
+  const oscilacao=rngExpress(`${semente}|variacao-express`);
+  const impacto=(oscilacao()+oscilacao()-1)*(idade<22?3.6:idade<=pico?4.8:3.4);
+  delta+=impacto;
+ }
  if(lesao)delta-=1.1;
  if(delta>0)delta*=limitar((perfil.potencial-ovr)/5,0,1);
  const novo=limitar(Math.round(ovr+delta),40,Math.max(ovr,perfil.potencial));
@@ -60,7 +66,7 @@ export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=fals
  return {...perfil,idade:idade+1,ovr:novo,pico:Math.max(perfil.pico||0,ovr,novo),forma:limitar((nota-6.7)*1.5,-3,3),moral:limitar(Math.round(moralAnterior+(nota-6.7)*4-(lesao?5:0)),0,100)};
 }
 
-export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,treino='equilibrio',situacao=null,equilibrioVersao=1}){
+export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,treino='equilibrio',situacao=null,equilibrioVersao=1,fluxoDireto=false}){
  const pos=posicoes.find(p=>p.id===perfil.posicao);
  if(!pos||!clube||!Number.isFinite(clube.forca)||!Array.isArray(competicoes)||!competicoes.every(c=>Number.isInteger(c.jogos)&&c.jogos>=0&&Number.isInteger(c.golsPro)&&c.golsPro>=0))throw new Error('Dados de temporada inválidos.');
  const rng=rngExpress(`${semente}|atleta`),papel=papelExpress(perfil.ovr,clube.forca,perfil.idade);
@@ -84,7 +90,7 @@ export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,
  const j=Math.max(1,totais.jogos),defensivo=['ZAG','LD','LE','VOL','ALE','ALD'].includes(perfil.posicao);
  const producao=perfil.posicao==='GOL'?limitar(totais.cleanSheets/j*.9+totais.defesas/j*.10,0,1.4):((totais.gols+totais.assist)/j)*(defensivo?2.4:1.65)+(defensivo?.22:0);
  const nota=totais.jogos?+limitar(6.05+(perfil.ovr-65)*.023+(perfil.ovr-clube.forca)*.014+producao+(rng()+rng()-1)*.6,5.2,9.6).toFixed(2):6;
- const proximo=evoluirExpress({perfil,jogos:totais.jogos,nota,treino,lesao,semente,equilibrioVersao});
+ const proximo=evoluirExpress({perfil,jogos:totais.jogos,nota,treino,lesao,semente,equilibrioVersao,fluxoDireto});
  if(situacao)proximo.moral=limitar(proximo.moral+situacao.moral,0,100);
  return {perfil:proximo,card:{...totais,porCompeticao,nota,lesao,papel:papel.nome,ovrAntes:perfil.ovr,ovrDepois:proximo.ovr}};
 }

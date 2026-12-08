@@ -1,0 +1,38 @@
+import React,{useMemo,useState} from 'react';
+import {janelaRecrutamentoHistoria} from './janelaRecrutamentoHistoria.js';
+import {resumoGestaoTecnico,consultarDispensaHistoria,ofertasPendentesTecnico,painelEmprestimosHistoria} from './mercadoTecnico.js';
+import {formatarEuro} from '../simulacao/economia.js';
+import {elencoPainelTecnico} from './painelTecnico.js';
+import {planejarElencoHistoria} from './planejamentoElencoHistoria.js';
+import PlanejamentoElencoHistoria from './PlanejamentoElencoHistoria.jsx';
+import ScoutingHistoria from './ScoutingHistoria.jsx';
+import GestaoElenco from './GestaoElenco.jsx';
+import CentralTransferencias from './CentralTransferencias.jsx';
+import './RecrutamentoHistoria.css';
+
+function Dispensas({c,onNegociar}){
+ const [alvo,A]=useState(''),[ocupado,O]=useState(false),[mensagem,M]=useState('');
+ const g=c.tecnico.gestao;
+ const q=useMemo(()=>alvo?consultarDispensaHistoria(c,alvo):null,[c,alvo]);
+ const dispensar=async()=>{if(ocupado||q?.status!=='negociavel')return;O(true);M('');try{const r=await onNegociar('dispensa-historia',alvo,{cotacao:q});M(r?.texto||'Operação não confirmada.');if(r&&!r.erro)A('');}catch(e){M(e.message);}finally{O(false);}};
+ return <section className="ctm-panel rh-dispensa" aria-label="Dispensa de atletas"><div className="ctm-panel-heading"><div><h3>Rescisões contratuais</h3><p>Libere um atleta mediante pagamento integral dos salários restantes. A operação é definitiva, não uma venda.</p></div></div>
+ <label>Atleta<select value={alvo} disabled={ocupado} onChange={e=>{A(e.target.value);M('');}}><option value="">Selecione</option>{g.elenco.filter(j=>!j.emprestimo).map(j=><option key={j.mundoId??j.id} value={j.mundoId??j.id}>{j.nome} · {j.posicao||j.setor}</option>)}</select></label>
+ {q&&<div className="rh-cotacao"><p>{q.motivo}</p>{Number.isFinite(q.custo)&&<p>Indenização: <strong>{formatarEuro(q.custo)}</strong> · Redução mensal da folha: {formatarEuro(q.salario)}</p>}{q.status==='negociavel'&&<button type="button" disabled={ocupado||!onNegociar} onClick={dispensar}>{ocupado?'Salvando…':'Confirmar rescisão e liberar atleta'}</button>}</div>}
+ {mensagem&&<p role="status">{mensagem}</p>}</section>;
+}
+export default function RecrutamentoHistoria({c,data,onAcao,onNegociar}){
+ const t=c.tecnico,[aba,A]=useState('planejamento'),j=janelaRecrutamentoHistoria(t);
+ const plano=useMemo(()=>planejarElencoHistoria(t,elencoPainelTecnico(c),{data}),[c,data,t]);
+ const g=j?.gestaoPronta?t.gestao:null,resumo=g?resumoGestaoTecnico(g):null;
+ const ofertas=g?ofertasPendentesTecnico(g).length:0,emprestimos=painelEmprestimosHistoria(c)?.length??0;
+ if(!j)return <CentralTransferencias c={c}/>;
+ const abas=[['planejamento','Planejamento'],['scouting','Scouting e negociações'],['gestao','Elenco e ofertas'],['mundo','Mercado mundial']];
+ return <div className="rh"><section className="ctm-panel rh-cabecalho" aria-label="Central de recrutamento"><div className="ctm-panel-heading"><div><span className="ctm-eyebrow">DEPARTAMENTO DE FUTEBOL · {t.ano}</span><h2>Central de recrutamento</h2><p>{t.clube} · {j.motivo}</p></div><span className={'rh-janela'+(j.aberta?' rh-aberta':'')}>{j.rotulo}</span></div>
+ <div className="rh-metricas">{[['Saldo de transferências',g?formatarEuro(g.saldo):'—'],['Folha mensal',resumo?formatarEuro(resumo.folha):'—'],['Margem salarial',resumo?formatarEuro(resumo.espacoSalarial):'—'],['Carências por posição',plano?.atual.totalFaltante??'—'],['Ofertas pendentes',g?ofertas:'—'],['Empréstimos ativos',emprestimos]].map(([k,v])=><article key={k}><small>{k}</small><strong>{v}</strong></article>)}</div>
+ <nav aria-label="Áreas de recrutamento" className="rh-abas">{abas.map(([id,nome])=><button type="button" key={id} aria-pressed={aba===id} onClick={()=>A(id)}>{nome}</button>)}</nav>
+ {!g&&<p className="ctm-note">A gestão financeira e contratual ainda não foi inicializada para este clube/ano.</p>}</section>
+ {aba==='planejamento'&&<PlanejamentoElencoHistoria c={c} data={data}/>}
+ {aba==='scouting'&&<ScoutingHistoria c={c} onAcao={onAcao} onNegociar={onNegociar}/>}
+ {aba==='gestao'&&(g?<><GestaoElenco c={c} onNegociar={onNegociar} integrada/><Dispensas c={c} onNegociar={onNegociar}/></>:<section className="ctm-panel"><p>Elenco e contratos disponíveis após a preparação do clube.</p></section>)}
+ {aba==='mundo'&&<CentralTransferencias c={c}/>}</div>;
+}

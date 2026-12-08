@@ -62,7 +62,7 @@ export function precoPedidoMundo(mundo,p,compradorForca){
   emprestavel:!titular&&p.idade<=23&&!p.emprestimo};
 }
 export function mercadoDoMundo(mundo,g){
- const usados=new Set(g.movimentos.filter(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada'].includes(m.tipo)).map(m=>chave(m.mundoId??m.jogador)));
+ const usados=new Set(g.movimentos.filter(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada','dispensa'].includes(m.tipo)).map(m=>chave(m.mundoId??m.jogador)));
  return ['GOL','DEF','MEI','ATA'].flatMap(setor=>mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome!==g.clube&&setorJogador(p)===setor&&!usados.has(chave(p.id))&&!p.emprestimo).sort((a,b)=>Math.abs(a.ovr-g.forcaMercado)-Math.abs(b.ovr-g.forcaMercado)||chave(a.id).localeCompare(chave(b.id))).slice(0,3).map(p=>({...jogadorDaGestao(p),id:p.id,clubeVendedor:p.clubeNome||null,...precoPedidoMundo(mundo,p,g.forcaMercado),origem:'mercado'})));
 }
 /** Migração explícita: o elenco administrado prevalece; atletas do cadastro antigo
@@ -155,6 +155,9 @@ export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor,termosCompra
    novo={...novo,clubeNome:null,contrato:0,
     movimentos:[...(p.movimentos||[]),{ano,tipo:'dispensa',de:destino.nome,para:null,valor:0,moeda:'EUR'}]};
   }
+  if(tipo==='dispensa'&&alvo&&chave(p.id)===chave(id)){
+   encontrado=true;return {...p,clubeNome:null,contrato:0,salario:0,valor:valorMercadoEuro({...p,contrato:0}),movimentos:[...(p.movimentos||[]),{ano,tipo:'dispensa',de:clube,para:null,valor:0,indenizacao:valorNegocio,moeda:'EUR'}]};
+  }
   if(alvo&&chave(p.id)===chave(id)){
    encontrado=true;const para=saida?destino.nome:clube;
    const movimento={ano,tipo:emprestimo?'emprestimo':tipo,de:p.clubeNome||null,para,valor:emprestimo?0:valorNegocio,moeda:'EUR',...(tipo==='compra'&&termosCompra?{contrato:termosCompra.anos,salario:termosCompra.salario,luvas:termosCompra.luvas}:{})};
@@ -178,6 +181,9 @@ export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor,termosCompra
   const atleta=jogadores.find(p=>chave(p.id)===chave(id));
   if(atleta)mundo.transferencias=podarCentral([...(c.mundo.transferencias||[]),registroCentral({ano,temporada:(c.mundo.temporada||0)+1,p:atleta,
    de:saida?clube:original.clubeNome||null,para:saida?destino.nome:clube,valor:emprestimo?0:valorNegocio,tipo:emprestimo?'emprestimo':!venda&&!original.clubeNome?'livre':'transferencia'})],(c.mundo.temporada||0)+1);
+ }
+ if(tipo==='dispensa'&&alvo){const atleta=jogadores.find(p=>chave(p.id)===chave(id));const temporada=(c.mundo.temporada||0)+1;
+  mundo.transferencias=podarCentral([...(c.mundo.transferencias||[]),{...registroCentral({ano,temporada,p:atleta,de:clube,para:null,valor:0,tipo:'dispensa'}),indenizacao:valorNegocio}],temporada);
  }
  g={...g,mercado:mercadoDoMundo(mundo,g)};
  mundo.gestoesClubes[g.clube]=metadadosGestao(g);

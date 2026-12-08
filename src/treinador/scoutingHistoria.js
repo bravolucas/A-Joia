@@ -16,9 +16,10 @@ function candidatos(c){
  if(!elegivel(c))return [];
  const t=c.tecnico,lista=Array.isArray(c.mundo?.jogadores)?c.mundo.jogadores:[];
  const proprio=new Set((t.gestao?.clube===t.clube?t.gestao.elenco||[]:[]).map(id));
+ const dispensados=new Set((t.gestao?.clube===t.clube?t.gestao.movimentos||[]:[]).filter(m=>m.ano===t.ano&&m.tipo==='dispensa').map(m=>String(m.mundoId??m.jogador)));
  const vistos=new Set(),res=[];
  for(const j of lista){
-  if(!j||identidade(j)==null||j.aposentado||j.voce||clube(j)===t.clube||proprio.has(id(j))||vistos.has(id(j)))continue;
+  if(!j||identidade(j)==null||j.aposentado||j.voce||clube(j)===t.clube||proprio.has(id(j))||dispensados.has(id(j))||vistos.has(id(j)))continue;
   const pos=normalizarPosicao(j.posicao);if(!pos)continue;
   vistos.add(id(j));res.push(j);
  }

@@ -79,3 +79,7 @@ Esta entrega não implementa simulação de posses, gatilhos por zona, carga sem
 O História v2 usa os onze registrados na folha de jogo para calcular ataque e defesa. Vagas abertas pesam conforme o setor. Um goleiro ausente afeta a defesa, e um atacante titular afeta sobretudo o ataque. A escalação existente já filtra atletas indisponíveis e atribui vagas uma única vez por jogador. O banco permanece no histórico para consulta. A base do clube e a preparação da temporada continuam compondo o perfil.
 
 A liga usa a folha calculada no avanço do calendário ou da etapa, com a mesma entrada para probabilidades e placar. As copas mantêm o perfil calculado ao abrir a campanha. Atualizar a folha dentro da campanha e preparar o clube especificamente para cada adversário seguem como etapas posteriores. Saves com campanha já iniciada conservam o perfil registrado. Os pesos posicionais e os limites dos ajustes são hipóteses de design a calibrar.
+
+### Escalação da próxima partida de copa
+
+A prévia e a resolução da partida de copa do História v2 usam uma projeção do elenco disponível no momento. Cada novo jogo registra a folha efetivamente usada, incluindo a volta de um confronto com ida e volta. A ida, os resultados já fechados e a disputa de pênaltis em andamento conservam seus registros. O perfil guardado na abertura da copa continua servindo como referência quando o save não contém um elenco verificável. A preparação específica para o adversário continua na etapa 1B.

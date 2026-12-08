@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {criarCampanhaCopa,decisaoCopa,escolherCopa,chancesDecisaoCopa,continuarCopa,simularCampanhaCopa} from '../src/treinador/copasEscolha.js';
 import {cartaPretemporadaRapida,aplicarPretemporadaRapida} from '../src/treinador/pretemporadaRapida.js';
 import {probabilidadesConfrontoTecnico} from "../src/treinador/tecnico.js";
-import {prepararCopasTecnico} from "../src/treinador/copasCarreiraTecnico.js";
+import {prepararCopasTecnico,prepararPartidaCopaHistoria,aplicarCopaTecnico} from "../src/treinador/copasCarreiraTecnico.js";
 const base={nome:'Copa teste',tipo:'copa',usuario:'A',forcaUsuario:75,clubes:[{nome:'A',forca:75},{nome:'B',forca:80}],ano:2030,formato:'mata',seed:'motor-v2',motorTecnicoVersao:2,perfilTecnicoUsuario:{estilo:'defensivo'}};
 test('copa v2 conserva perfil após serialização e revela odds da decisão',()=>{
  const c=JSON.parse(JSON.stringify(criarCampanhaCopa(base))),d=decisaoCopa(c);
@@ -66,4 +66,27 @@ test('a folha do História afeta o setor correspondente na liga e nas copas', ()
  assert.ok(perfil(folha).defesa>perfil(semGoleiro).defesa);
  const legado={...t,motorTecnicoVersao:1};
  assert.deepEqual(probabilidadesConfrontoTecnico(legado,adversario,null,semGoleiro),probabilidadesConfrontoTecnico(legado,adversario));
+});
+
+test('copa do História atualiza a prévia e registra o onze em campo sem alterar o histórico anterior', () => {
+ const cp=criarCampanhaCopa(base);
+ const anterior={casa:'A',fora:'Z',golsCasa:2,golsFora:0};
+ cp.jogosUsuario.push(anterior);
+ const tecnico={modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'A',moral:50,temporadas:[],
+  copasEmJogo:{clube:'A',ano:2030,indice:0,campeonatos:[cp]}};
+ const jogadores=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA'].map((posicao,id)=>({
+  id,nome:'Atleta '+id,clubeNome:'A',posicao,ovr:75,
+ }));
+ const c={tecnico,mundo:{jogadores}};
+ const desfalcado={...c,mundo:{jogadores:jogadores.map(j=>j.posicao==='GOL'?{...j,suspenso:true}:j)}};
+ const previa=estado=>decisaoCopa(prepararPartidaCopaHistoria(estado,cp).campanha);
+ const d=previa(desfalcado);
+ assert.equal(d.chave,previa(c).chave);
+ assert.ok(chancesDecisaoCopa(d,'controlar').derrota>chancesDecisaoCopa(previa(c),'controlar').derrota);
+ const atual=aplicarCopaTecnico(desfalcado,d.chave,'controlar').tecnico.copasEmJogo.campeonatos[0];
+ assert.deepEqual(atual.resultado.revelacao.probabilidades,chancesDecisaoCopa(d,'controlar'));
+ assert.equal(atual.resultado.jogo.escalacao.titulares[0].jogador,null);
+ assert.deepEqual(atual.jogosUsuario[0],anterior);
+ assert.equal(cp.resultado,null);
+ assert.equal(aplicarCopaTecnico(desfalcado,'chave-antiga','controlar'),desfalcado);
 });

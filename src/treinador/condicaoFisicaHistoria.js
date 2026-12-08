@@ -43,7 +43,7 @@ export function overEmCampoHistoria(j,alternativa=50){
 export function desgasteAdicionalHistoria(j,minuto,inicio=j?.inicio??1){
  if(!Number.isFinite(j?.condicaoHistoria)||!Number.isFinite(minuto)||!Number.isFinite(inicio))return 0;
  const minutos=Math.max(0,Math.floor((minuto-inicio)/15)*15);
- const carga=minutos/90*PARAMETROS_FADIGA_HISTORIA.carga90*(j.vaga==='GOL'||j.posicao==='GOL'?.35:1);
+ const carga=minutos/90*PARAMETROS_FADIGA_HISTORIA.carga90*((j.vaga==='GOL'||j.posicao==='GOL') ? .35 : 1);
  return Math.min(clamp(j.condicaoHistoria,0,100),carga);
 }
 export function condicaoDurantePartidaHistoria(j,minuto){

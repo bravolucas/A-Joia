@@ -279,12 +279,12 @@ export function avancarCarreiraExpress(estado,acao,cat){
  if(perfil.idade>=40||(acao.tipo==='aposentar'&&perfil.idade>=33))return {...estado,etapa:'fim'};
  if(acao.tipo==='aposentar')return estado;
  const clubes=clubesAtuais(estado,cat),atual=clubes.find(c=>c.nome===estado.clube);
- const mercado={perfil,atual,clubes,ligas:cat.ligas,ano:estado.ano,ultima:estado.temporadas.at(-1),recentes:estado.ultimasOfertas||[]};
+ const mercado={perfil,atual,clubes,ligas:cat.ligas,ano:estado.ano,ultima:estado.temporadas.at(-1),recentes:estado.ultimasOfertas||[],fluxoDireto:!!estado.fluxoDireto};
  const interesse=estado.fluxoDireto?interesseRenovacaoExpress(mercado):true;
  const ofertas=ofertasTransferenciaExpress({...mercado,limite:estado.fluxoDireto?(interesse?2:3):null});
  // Sem destino elegível, o vínculo atual continua para manter a carreira jogável.
  const permanencia=interesse?'renovacao':ofertas.length?null:'contrato';
- return {...estado,etapa:'mercado',ofertas,permanencia,ultimasOfertas:ofertas.map(o=>o.clube)};
+ return {...estado,etapa:'mercado',ofertas,permanencia,ultimasOfertas:estado.fluxoDireto?[...(estado.ultimasOfertas||[]),...ofertas.map(o=>o.clube)].slice(-9):ofertas.map(o=>o.clube)};
  }
  if(etapa==='mercado'&&acao.tipo==='clube'){
  if(acao.clube===estado.clube&&(!estado.fluxoDireto||estado.permanencia!==null))return {...estado,situacoesVersao:2,equilibrioVersao:estado.equilibrioVersao??2,etapa:'decisao',ofertas:[]};

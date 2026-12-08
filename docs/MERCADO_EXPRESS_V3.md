@@ -1,0 +1,7 @@
+# Express — mercado anual V3
+
+No fluxo direto do jogador, o mercado anual oferece três opções no total (duas externas e renovação, ou três externas se o clube não quiser renovar). Exceção: catálogo sem alternativas coerentes, quando não se inventam clubes nem se permite contratação impossível. Continuidade contratual somente como fallback de jogabilidade.
+
+A força do clube e o nível da liga definem o projeto. Nota, partidas, evolução, títulos e acesso afetam o mérito; uma temporada forte prioriza pelo menos uma oportunidade de ascensão quando houver destino elegível. Clubes recentes e repetição da liga recebem peso menor. A idade modifica os retornos ao mercado de origem. No auge europeu, OVR >=80, 23–31 anos, boa nota e participação, excluem-se segundas divisões e retornos espontâneos fora da primeira divisão europeia (exceto pedido explícito). A proteção permanece no fallback. A modalidade História e as rotinas de mercado do Treinador não foram alteradas.
+
+Validação direta das funções reais de mercado, com o catálogo de 407 registros extraído de data.js: 1380/1380 combinações idade/OVR com três opções; 900 ofertas no cenário Real Madrid, 26 anos, OVR 89, sem destinos incompatíveis, 20 clubes e 6 ligas; 50/50 primeiras propostas de ascensão após boa temporada no Santos. Estes são cenários sintéticos isolados, não carreiras completas nem prova de equivalência ao Copero. Testes automatizados adicionais incluídos.

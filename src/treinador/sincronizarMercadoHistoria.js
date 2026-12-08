@@ -49,7 +49,7 @@ export function sincronizarProjecoesMercadoHistoria(antes,depois,{diaFiscal}={})
   return {...e,elenco:f.forca,ataque:f.ataque,defesa:f.defesa};
  });
  for(const nome of afetados)if(!equipes.some(e=>e.nome===nome)){const f=avaliarClubeNoMundo(depois,{nome,forca:forcas[nome]??50});forcas[nome]=f.forca;}
- const copas=sincronizarCopasMercadoHistoria(t.copasEmJogo,v.transferencias,forcas,t.clube);if(!copas.ok)return copas;
+ const copas=v.transferencias.length?sincronizarCopasMercadoHistoria(t.copasEmJogo,v.transferencias,forcas,t.clube):{ok:true,agenda:t.copasEmJogo};if(!copas.ok)return copas;
  const calendario=p.calendario.map((e,i)=>i<p.indice||!afetados.has(e.nome)||!Number.isFinite(forcas[e.nome])?e:{...e,forca:forcas[e.nome]});
  return {ok:true,mudancas:v.mudancas,estado:{...depois,mundo:{...depois.mundo,ajustesSalariaisHistoria},tecnico:{...t,forcasMundo:forcas,...(copas.agenda?{copasEmJogo:copas.agenda}:{}),temporadaPausada:{...p,calendario,mundo:{...p.mundo,equipes,elencos}}}}};
 }

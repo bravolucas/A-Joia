@@ -42,6 +42,7 @@ import {aplicarPretemporadaRapida,planoPretemporadaRapida,renovarVerbaPretempora
 import { vinculoAtivoTecnico, riscosIdolatriaTecnico, registrarRupturasTecnico } from './idolatriaTecnico.js';
 import { FORMACOES_TECNICO, perfilTaticoTecnico, riscoEstiloTecnico } from './taticasTecnico.js';
 import {elencoTaticoRapidoDoMundo} from './elencoRapidoMundo.js';
+import {janelaIntermediariaAtivaHistoria,pausaJanelaIntermediariaHistoria,fecharJanelaIntermediariaHistoria} from './janelaRecrutamentoHistoria.js';
 import {escalacaoHistoricaTecnico,setoresDoOnzeHistoria} from './escalacaoHistoricaTecnico.js';
 import { CLUBES, CLASSICOS } from '../dados/data.js';
 import { EVENTOS_CONTEXTO_TECNICO } from './eventosTecnico.js';
@@ -1804,6 +1805,7 @@ function apresentarLigaHistoria(atual,t,antes,estrategia){
 export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  const t=c.tecnico;
  const manual=t.partidaManualHistoria;
+ if(janelaIntermediariaAtivaHistoria(t))return acao.modo==='fecharJanelaIntermediariaHistoria'?{...c,tecnico:fecharJanelaIntermediariaHistoria(t)}:c;
  if(manual){
   const prox=proximoCompromissoTecnico(t);
   const copa=manual.tipo==='copa';
@@ -1837,19 +1839,21 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  if(acao.modo==='decidirManualHistoria'||acao.modo==='avancarManualHistoria')return c;
  if(acao.modo==='confirmarResultadoLiga'){
   if(!t.resultadoLigaPendente)return c;
-  const {resultadoLigaPendente,...tecnico}=t;const novo={...c,tecnico};return t.simulacaoLiga==='principais'?avancarCalendarioTecnico(novo,{modo:'principais'},rng):novo;
+  const {resultadoLigaPendente,...tecnico}=t;const novo={...c,tecnico};return t.simulacaoLiga==='principais'?avancarCalendarioTecnico(novo,{modo:'principais',pausarMercadoHistoria:acao.pausarMercadoHistoria},rng):novo;
  }
  if(t.resultadoLigaPendente)return c;
  if(acao.modo==='ritmoLiga'){
   if(!['principais','jogo-a-jogo'].includes(acao.ritmo))return c;
   const novo={...c,simulacaoLiga:acao.ritmo,tecnico:{...t,simulacaoLiga:acao.ritmo}};
-  return acao.ritmo==='principais'?avancarCalendarioTecnico(novo,{modo:'principais'},rng):novo;
+  return acao.ritmo==='principais'?avancarCalendarioTecnico(novo,{modo:'principais',pausarMercadoHistoria:acao.pausarMercadoHistoria},rng):novo;
  }
  const antes=acao.apresentarResultado&&acao.modo==='jogar'?proximoCompromissoTecnico(t):null;
  let atual=c,ultimaData=null,jogou=false;const modo=acao.modo||'pular';
  for(let guarda=0;guarda<4000;guarda++){
   const prox=proximoCompromissoTecnico(atual.tecnico);
   if(!prox)break;
+  if(acao.pausarMercadoHistoria===true){const janela=pausaJanelaIntermediariaHistoria(atual.tecnico,prox);if(janela&&(modo!=='ate'||janela.data<acao.data)){atual={...atual,tecnico:{...atual.tecnico,janelaIntermediariaHistoria:janela}};ultimaData=Math.max(ultimaData??janela.data,janela.data);break;}}
+  if(modo==='verificarJanelaHistoria')break;
   if(modo==='principais'&&(prox.tipo!=='liga'||!prox.automatica))break;
   if(modo==='ate'&&prox.data>=acao.data)break;
   // Depois de um jogo, só conclui o que pertence a ele (pênaltis, tela de resultado da copa).
@@ -1888,7 +1892,7 @@ export function comprarMelhoriaTecnico(c,id){
 
 /** Escolhas de copa só atualizam a campanha guardada; nunca simulam outra liga. */
 export function resolverCopaEscolhaTecnico(c,chave,opcao,manual=null){
- if(c?.tecnico?.partidaManualHistoria)return c;
+ if(c?.tecnico?.partidaManualHistoria||janelaIntermediariaAtivaHistoria(c?.tecnico))return c;
  const t=c.tecnico,agenda=t.copasEmJogo,cp=agenda?.campeonatos?.[agenda.indice],d=decisaoCopa(cp);
  let novo=aplicarCopaTecnico(c,chave,opcao,manual);if(novo===c)return c;
  // A escolha direta pela tela e a simulação pelo calendário compartilham a carga.

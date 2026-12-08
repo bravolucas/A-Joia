@@ -1,5 +1,6 @@
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
-import {janelaRecrutamentoHistoria,custoDispensaHistoria} from './janelaRecrutamentoHistoria.js';
+import {sincronizarProjecoesMercadoHistoria} from './sincronizarMercadoHistoria.js';
+import {janelaRecrutamentoHistoria,custoDispensaHistoria,janelaIntermediariaAtivaHistoria} from './janelaRecrutamentoHistoria.js';
 import {avaliarEmprestimoHistoria,dividirSalarioEmprestimo,folhasSalariaisHistoria,opcaoCompraVigenteHistoria} from './emprestimoHistoria.js';
 import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
 import {atualizarAcademiasV2} from './baseFormacaoV2.js';
@@ -238,9 +239,11 @@ export function propostaRenovacaoTecnico(j,anos=3){
  const salario=Math.ceil(j.salario*1.1);
  return {salario,luvas:salario*2,contrato:anos};
 }
-export function renovarJogadorTecnico(c,id,anos=3){
- c=prepararGestaoTecnico(c);
- const t=c?.tecnico;validarJanela(t);const g=criarGestaoTecnico(t);
+export function renovarJogadorTecnico(c,id,anos=3,{intermediaria=false}={}){
+ const anterior=c;c=prepararGestaoTecnico(c);
+ const t=c?.tecnico,j=intermediaria?janelaIntermediariaAtivaHistoria(t):null;
+ if(intermediaria&&!j)throw new Error('Janela intermediária de renovação indisponível.');
+ if(!j)validarJanela(t);const g=criarGestaoTecnico(t);
  const alvo=g.elenco.find(j=>j.id===id);
  if(!alvo)throw new Error('Jogador não encontrado no elenco.');
  if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&alvo.emprestimo)throw new Error('Somente o clube proprietário pode renovar o contrato do atleta emprestado.');
@@ -252,7 +255,9 @@ export function renovarJogadorTecnico(c,id,anos=3){
  const gestao={...g,saldo:g.saldo-proposta.luvas,
   elenco:g.elenco.map(j=>j.id===id?{...j,salario:proposta.salario,contrato:proposta.contrato}:j),
   movimentos:[...g.movimentos,{tipo:'renovacao',jogador:id,nome:alvo.nome,valor:proposta.luvas,moeda:'EUR',salario:proposta.salario,contrato:proposta.contrato,ano:g.ano}]};
- return aplicarNegociacaoMundo(c,gestao,{tipo:'renovacao',alvo});
+ const novo=aplicarNegociacaoMundo(c,gestao,{tipo:'renovacao',alvo});
+ if(!j)return novo;
+ const r=sincronizarProjecoesMercadoHistoria(anterior,novo,{diaFiscal:j.diaFiscal});if(!r.ok)throw new Error(r.motivo);return r.estado;
 }
 
 export function contratarComissaoTecnico(c,id){
@@ -509,13 +514,13 @@ export function exercerOpcaoCompraHistoria(c,id,opcoes={}){
 
 export function negociarElencoTecnico(c,tipo,id,anos=3){
  try {
-  const extras={'opcao-compra-historia':()=>exercerOpcaoCompraHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'dispensa-historia':()=>dispensarJogadorHistoria(c,id,anos&&typeof anos==='object'?anos:{}),lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),'emprestimo-scouting':()=>pedirEmprestimoTecnico(c,id,anos&&typeof anos==='object'?anos:{}),
+  const extras={'renovacao-intermediaria':()=>renovarJogadorTecnico(c,id,anos,{intermediaria:true}),'opcao-compra-historia':()=>exercerOpcaoCompraHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'dispensa-historia':()=>dispensarJogadorHistoria(c,id,anos&&typeof anos==='object'?anos:{}),lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),'emprestimo-scouting':()=>pedirEmprestimoTecnico(c,id,anos&&typeof anos==='object'?anos:{}),
    'oferta-aceitar':()=>responderOfertaTecnico(c,id,'aceitar'),'oferta-recusar':()=>responderOfertaTecnico(c,id,'recusar'),
    'oferta-contra':()=>responderOfertaTecnico(c,id,'contraproposta',anos)};
   if(!['compra','compra-scouting','venda','renovacao','comissao',...Object.keys(extras)].includes(tipo))throw new Error('Operação inválida.');
   const {respostaOferta,...novo}=extras[tipo]?extras[tipo]():tipo==='compra'?contratarJogadorTecnico(c,id):tipo==='compra-scouting'?contratarJogadorTecnico(c,id,anos&&typeof anos==='object'?anos:{}):tipo==='venda'?venderJogadorTecnico(c,id):tipo==='comissao'?contratarComissaoTecnico(c,id):renovarJogadorTecnico(c,id,anos);
   const listado=tipo==='lista'&&(novo.tecnico.gestao.listaTransferencia||[]).map(String).includes(String(id));
-  const textos={'opcao-compra-historia':'Opção exercida; contratação definitiva concluída.','dispensa-historia':'Rescisão concluída; atleta liberado no mercado.',compra:'Contratação concluída.','compra-scouting':'Contratação concluída pela central de recrutamento.',venda:'Venda concluída.',comissao:'Comissão contratada.',renovacao:'Contrato renovado.',
+  const textos={'renovacao-intermediaria':'Contrato renovado na janela intermediária.','opcao-compra-historia':'Opção exercida; contratação definitiva concluída.','dispensa-historia':'Rescisão concluída; atleta liberado no mercado.',compra:'Contratação concluída.','compra-scouting':'Contratação concluída pela central de recrutamento.',venda:'Venda concluída.',comissao:'Comissão contratada.',renovacao:'Contrato renovado.',
    lista:listado?'Jogador colocado na lista de transferências. Veja as ofertas recebidas.':'Jogador retirado da lista de transferências.',
    emprestimo:'Empréstimo acertado até o fim da temporada.','emprestimo-scouting':'Empréstimo confirmado até o fim da temporada.','oferta-aceitar':'Negócio fechado.','oferta-recusar':'Oferta recusada.',
    'oferta-contra':respostaOferta==='aceita'?'O clube aceitou sua contraproposta. Confirme para fechar o negócio.':'O clube recusou a contraproposta e retirou a oferta.'};

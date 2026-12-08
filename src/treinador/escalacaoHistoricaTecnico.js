@@ -1,3 +1,4 @@
+import {disponibilidadeFisicaHistoria,condicaoAtletaHistoria,overEmCampoHistoria} from './condicaoFisicaHistoria.js';
 import {disponibilidadeDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
 import {escalarOnzePosicionalTecnico} from './escalacaoPosicionalTecnico.js';
@@ -7,6 +8,8 @@ const numero=v=>Number.isFinite(v)?v:null;
 const resumo=j=>({
  id:id(j),nome:j.nome||'Atleta sem nome',
  posicao:j.posicao||'—',ovr:numero(j.ovr??j.qualidade),
+ ...(Number.isFinite(j.condicaoHistoria)?{condicaoHistoria:j.condicaoHistoria}:{}),
+ ...(Number.isFinite(j.ovrEfetivoHistoria)?{ovrEfetivoHistoria:j.ovrEfetivoHistoria}:{}),
  ...(Array.isArray(j.posicoesSecundarias)?{posicoesSecundarias:j.posicoesSecundarias.filter(p=>p&&typeof p==='object'&&(p.apto===true||p.apta===true)).map(p=>({posicao:p.posicao??p.id,apto:true}))}:{}),
 });
 
@@ -23,7 +26,10 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  if(!elenco.length)return null;
  const disciplina=disponibilidadeDisciplinaHistoria(t,contexto);
  const suspensos=elenco.filter(j=>(disciplina.get(id(j))?.suspensao??0)>0).map(j=>({...resumo(j),jogosRestantes:disciplina.get(id(j)).suspensao}));
- const previsao=escalarOnzePosicionalTecnico(elenco.filter(j=>!(disciplina.get(id(j))?.suspensao>0)),t.formacao);
+ const fadiga=disponibilidadeFisicaHistoria(t,contexto);
+ const disponiveis=elenco.filter(j=>!(disciplina.get(id(j))?.suspensao>0));
+ const usarCondicao=t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Number.isFinite(contexto.data);
+ const previsao=escalarOnzePosicionalTecnico(usarCondicao?disponiveis.map(j=>condicaoAtletaHistoria(j,fadiga.get(id(j)))):disponiveis,t.formacao);
  const titulares=previsao.titulares.map(({posicao,jogador,secundaria})=>({
   vaga:posicao,jogador:jogador?{...resumo(jogador),...(secundaria?{secundaria:true}:{})}:null,
  }));
@@ -52,7 +58,7 @@ export function setoresDoOnzeHistoria(t, forca, folha) {
   if(!pesos)return null;
   // Em saves com atleta identificado mas sem OVR, a posição permanece neutra.
   const delta=jogador
-   ? (jogador.ovr??forca)-forca-(jogador.secundaria?1:0)
+   ? overEmCampoHistoria(jogador,forca)-forca-(jogador.secundaria?1:0)
    : -18;
   for(let i=0;i<2;i++){
    pesoTotal[i]+=pesos[i];

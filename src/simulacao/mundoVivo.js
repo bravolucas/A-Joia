@@ -1,5 +1,6 @@
 import {jogosLigaComRegistrosHistoria} from '../treinador/autoriaPartidaHistoria.js';
 import LZString from 'lz-string';
+import {compactarRegistroHistoria,expandirRegistroHistoria} from './codecRegistroHistoria.js';
 import {indexarLances,retirarLances,chaveLances,compactarLances} from './lancesMundo.js';
 import {CLUBES_REGIONAIS_EXTRAS} from '../competicoes/estaduaisRapidos.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
@@ -245,8 +246,7 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false}={}) {
     ? LZString.compressToUTF16(JSON.stringify(validos.map(j=>j.sumula??null)))
     : null;
   const historia=validos.some(j=>j.partidaId&&j.finalizacoes)
-    ? LZString.compressToUTF16(JSON.stringify(validos.map(j=>j.partidaId&&j.finalizacoes
-      ? Object.fromEntries(['partidaId','cronologia','escalacao','finalizacoes','participantesHistoria','substituicoes','prorrogacao','dinamicaHistoria','seriePenaltisHistoria'].filter(k=>j[k]!==undefined).map(k=>[k,j[k]])):null)))
+    ? LZString.compressToUTF16(JSON.stringify(validos.map(compactarRegistroHistoria)))
     : null;
   const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
   return {nomes,partidas,...(historia?{registrosHistoria:historia}:{}),...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
@@ -260,7 +260,7 @@ export function jogosDaEdicao(edicao, {incluirSumulas=true}={}) {
   return partidas.map(([a,b,golsCasa,golsFora,rodada,v,penaltis,fase,sumula],i)=>{
     const ficha=incluirSumulas&&(sumula??arquivadas?.[i]);
     const jogo={casa:nomes[a],fora:nomes[b],golsCasa,golsFora,rodada,vencedor:v==null?null:nomes[v],
-      penaltis:!!penaltis,...(fase?{fase}:{}),...(ficha?{sumula:ficha}:{}),...(historia?.[i]||{})};
+      penaltis:!!penaltis,...(fase?{fase}:{}),...(ficha?{sumula:ficha}:{}),...(expandirRegistroHistoria(historia?.[i])||{})};
     const detalhes=retirarLances(lances,jogo);return detalhes?{...jogo,lancesAtletas:detalhes}:jogo;
   });
 }

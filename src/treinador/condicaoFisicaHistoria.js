@@ -38,6 +38,17 @@ export function condicaoAtletaHistoria(jogador,fadiga){
 export function overEmCampoHistoria(j,alternativa=50){
  return Number.isFinite(j?.ovrEfetivoHistoria)?j.ovrEfetivoHistoria:Number.isFinite(j?.ovr)?j.ovr:alternativa;
 }
+// Desgaste adicional em blocos de 15 minutos; a condição inicial já integra
+// o perfil pré-jogo. Não se desconta a condição inicial uma segunda vez.
+export function desgasteAdicionalHistoria(j,minuto,inicio=j?.inicio??1){
+ if(!Number.isFinite(j?.condicaoHistoria)||!Number.isFinite(minuto)||!Number.isFinite(inicio))return 0;
+ const minutos=Math.max(0,Math.floor((minuto-inicio)/15)*15);
+ const carga=minutos/90*PARAMETROS_FADIGA_HISTORIA.carga90*(j.vaga==='GOL'||j.posicao==='GOL'?.35:1);
+ return Math.min(clamp(j.condicaoHistoria,0,100),carga);
+}
+export function condicaoDurantePartidaHistoria(j,minuto){
+ return Number.isFinite(j?.condicaoHistoria)?Math.round(Math.max(0,j.condicaoHistoria-desgasteAdicionalHistoria(j,minuto))):null;
+}
 export function disponibilidadeFisicaHistoria(t,contexto={}){
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2)return new Map();
  return fadigaEntrePartidasHistoria(contexto.recentes??t.calendarioRecentes,t.clube,t.ano,contexto.data);

@@ -119,13 +119,14 @@ export function elencoClubeTecnico(c,clube){
 function alvoContratacao(c,g,id){
  if(!g.cadastroUnificado)return gerarMercadoTecnico(c.tecnico).find(j=>j.id===id);
  const p=c.mundo?.jogadores.find(p=>!p.aposentado&&p.clubeNome!==g.clube&&String(p.id)===String(id));
- if(!p||p.emprestimo||g.movimentos.some(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada','dispensa'].includes(m.tipo)&&String(m.mundoId??m.jogador)===String(p.id)))return null;
+ if(!p||(c.tecnico.modalidade==='historia'&&c.tecnico.motorTecnicoVersao===2&&p.voce)||p.emprestimo||g.movimentos.some(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada','dispensa'].includes(m.tipo)&&String(m.mundoId??m.jogador)===String(p.id)))return null;
  return {...jogadorDaGestao(p),id:p.id,clubeVendedor:p.clubeNome||null,...precoPedidoMundo(c.mundo,p,g.forcaMercado),origem:'mercado'};
 }
 function validarJanela(t){
  if(!t?.clube||t.demitido||t.desempregado)throw new Error('Você precisa estar empregado para administrar o elenco.');
  if(t.fase!=='pretemporada'||t.andamento?.jogos||t.andamento?.rodadas||t.copasEmJogo||t.temporadaPausada)throw new Error('Negociações disponíveis apenas antes do início da temporada.');
  if(carreiraTecnicoEncerrada(t))throw new Error('A carreira de treinador já foi encerrada.');
+ if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&!janelaRecrutamentoHistoria(t)?.aberta)throw new Error('Janela de recrutamento fechada.');
 }
 /** Consulta de compra no História. Não altera o cadastro, caixa ou RNG. */
 export function consultarCompraScoutingHistoria(c,id){

@@ -15,7 +15,7 @@ function ScoutingClube({c,onAcao,onNegociar}){
  const [liga,LG]=useState(''),[nac,N]=useState(''),[contrato,CT]=useState(''),[valor,V]=useState(''),[ovr,OV]=useState(''),[ordem,Q]=useState('prioridade');
  const [alvo,AL]=useState(null),[oferta,OF]=useState(''),[ocupado,O]=useState(false),[mensagem,M]=useState('');
  const [salario,SL]=useState(''),[anos,AN]=useState(3),[luvas,LV]=useState('0');
- const [tipoNegocio,TN]=useState('compra'),[livres,LF]=useState(false);
+ const [tipoNegocio,TN]=useState('compra'),[livres,LF]=useState(false),[cotacaoInicial,CI]=useState(null);
  const emprestimos=useMemo(()=>painelEmprestimosHistoria(c)||[],[c]);
  const cotacao=useMemo(()=>alvo===null?null:tipoNegocio==='emprestimo'?consultarEmprestimoScoutingHistoria(c,alvo):consultarCompraScoutingHistoria(c,alvo),[c,alvo,tipoNegocio]);
  const termos={valor:Number(oferta),salario:Number(salario),anos:Number(anos),luvas:Number(luvas)};
@@ -30,8 +30,8 @@ function ScoutingClube({c,onAcao,onNegociar}){
  const restantes=CREDITOS_SCOUTING_HISTORIA-s.gastos;
  const acao=(tipo,id)=>onAcao({tipo,id,clube:s.clube,ano:s.ano});
  const mudar=(setter,v)=>{setter(v);L(30);};
- const abrir=(j,tipo='compra')=>{TN(tipo);const q=tipo==='emprestimo'?consultarEmprestimoScoutingHistoria(c,j.id):consultarCompraScoutingHistoria(c,j.id);AL(j.id);OF(q.pedido==null?'':String(Math.min(q.pedido,q.saldo)));SL(q.salario==null?'':String(q.salario));AN(3);LV('0');M('');};
- const negociar=async()=>{if(ocupado||!cotacao||cotacao.status!=='negociavel')return;O(true);M('');try{const aviso=await onNegociar(tipoNegocio==='emprestimo'?'emprestimo-scouting':'compra-scouting',alvo,{cotacao,...termos});M(aviso?.texto||'Resultado indisponível.');if(aviso&&!aviso.erro)AL(null);}catch(e){M(e.message||'Não foi possível confirmar a operação.');}finally{O(false);}};
+ const abrir=(j,tipo='compra')=>{TN(tipo);const q=tipo==='emprestimo'?consultarEmprestimoScoutingHistoria(c,j.id):consultarCompraScoutingHistoria(c,j.id);CI(q);AL(j.id);OF(q.pedido==null?'':String(Math.min(q.pedido,q.saldo)));SL(q.salario==null?'':String(q.salario));AN(3);LV('0');M('');};
+ const negociar=async()=>{if(ocupado||!cotacao||cotacao.status!=='negociavel')return;O(true);M('');try{const aviso=await onNegociar(tipoNegocio==='emprestimo'?'emprestimo-scouting':'compra-scouting',alvo,{cotacao:cotacaoInicial,...termos});M(aviso?.texto||'Resultado indisponível.');if(aviso&&!aviso.erro)AL(null);}catch(e){M(e.message||'Não foi possível confirmar a operação.');}finally{O(false);}};
  return <section className="ctm-panel sch" aria-label="Scouting e pesquisa de jogadores">
   <div className="ctm-panel-heading"><div><span className="ctm-eyebrow">RECRUTAMENTO · {s.ano}</span><h2>Central de scouting</h2><p>Pesquise atletas do cadastro mundial e avalie possíveis reforços. Relatórios não garantem contratação ou disponibilidade.</p></div></div>
   <div className="sch-resumo"><b>{restantes}/{CREDITOS_SCOUTING_HISTORIA} créditos de observação</b><span>{s.observados.length}/{LIMITE_OBSERVACAO_HISTORIA} na lista de observação</span></div>

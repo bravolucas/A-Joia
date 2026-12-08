@@ -1,5 +1,6 @@
 import React,{useState,useMemo} from 'react';
 import {gerarMercadoTecnico,resumoGestaoTecnico,elencoClubeTecnico,propostaRenovacaoTecnico,ofertasPendentesTecnico,SETORES_ELENCO} from './mercadoTecnico.js';
+import {janelaRecrutamentoHistoria} from './janelaRecrutamentoHistoria.js';
 import {LIGAS} from '../dados/data.js';
 import {JanelaTreinador,Escudo} from './uiTreinador.jsx';
 import {lerHistoricoTemporadas,lerPremiosIndividuais,lerTitulosAtleta} from '../simulacao/historicoJogadorMundo.js';
@@ -23,7 +24,7 @@ export default function GestaoElenco({c,onNegociar,integrada=false}){
   return comparacao||b.qualidade-a.qualidade||a.nome.localeCompare(b.nome,'pt-BR');
  }),[fonte,setor,busca,ordem]);
  if(!g?.cadastroUnificado||g.clube!==c.tecnico.clube)return <p>Preparando elenco…</p>;
- const resumo=resumoGestaoTecnico(g),aberta=c.tecnico.fase==='pretemporada'&&!c.tecnico.andamento?.jogos&&!c.tecnico.andamento?.rodadas&&!c.tecnico.copasEmJogo&&!c.tecnico.temporadaPausada;
+ const resumo=resumoGestaoTecnico(g),historia=c.tecnico.modalidade==='historia'&&c.tecnico.motorTecnicoVersao===2,aberta=historia?!!janelaRecrutamentoHistoria(c.tecnico)?.aberta:c.tecnico.fase==='pretemporada'&&!c.tecnico.andamento?.jogos&&!c.tecnico.andamento?.rodadas&&!c.tecnico.copasEmJogo&&!c.tecnico.temporadaPausada;
  const abrir=(tipo,j)=>{C({tipo,j});Y(3);E('');};
  const negociar=async()=>{if(ocupado||!confirmar)return;O(true);E('');try{const aviso=await onNegociar(confirmar.tipo,confirmar.j.id,anos);if(aviso?.erro)E(aviso.texto);else C(null);}catch(e){E(e.message);}finally{O(false);}};
  const mudarAba=id=>{A(id);B('');S('');P(null);};
@@ -31,7 +32,7 @@ export default function GestaoElenco({c,onNegociar,integrada=false}){
  const historicoPerfil=lerHistoricoTemporadas(perfil);
  const premiosPerfil=lerPremiosIndividuais(perfil),movimentosPerfil=historicoTransferenciasAtleta(perfil||{},historicoPerfil);
  const titulosPerfil=lerTitulosAtleta(perfil);
- const negociado=j=>g.movimentos.some(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada'].includes(m.tipo)&&String(m.mundoId??m.jogador)===String(j.mundoId??j.id));
+ const negociado=j=>g.movimentos.some(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada','dispensa'].includes(m.tipo)&&String(m.mundoId??m.jogador)===String(j.mundoId??j.id));
  const listados=new Set((g.listaTransferencia||[]).map(String)),listado=j=>listados.has(String(j.mundoId??j.id));
  const ofertas=ofertasPendentesTecnico(g),respondidas=g.ofertas?.ano===g.ano?g.ofertas.itens.filter(o=>o.status!=='pendente'):[];
  const agir=async(tipo,id,extra)=>{if(ocupado)return;O(true);E('');try{await onNegociar(tipo,id,extra);}catch(e){E(e.message);}finally{O(false);}};

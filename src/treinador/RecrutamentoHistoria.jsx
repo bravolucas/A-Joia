@@ -11,12 +11,12 @@ import CentralTransferencias from './CentralTransferencias.jsx';
 import './RecrutamentoHistoria.css';
 
 function Dispensas({c,onNegociar}){
- const [alvo,A]=useState(''),[ocupado,O]=useState(false),[mensagem,M]=useState('');
+ const [alvo,A]=useState(''),[ocupado,O]=useState(false),[mensagem,M]=useState(''),[cotacaoInicial,CI]=useState(null);
  const g=c.tecnico.gestao;
  const q=useMemo(()=>alvo?consultarDispensaHistoria(c,alvo):null,[c,alvo]);
- const dispensar=async()=>{if(ocupado||q?.status!=='negociavel')return;O(true);M('');try{const r=await onNegociar('dispensa-historia',alvo,{cotacao:q});M(r?.texto||'Operação não confirmada.');if(r&&!r.erro)A('');}catch(e){M(e.message);}finally{O(false);}};
+ const dispensar=async()=>{if(ocupado||q?.status!=='negociavel')return;O(true);M('');try{const r=await onNegociar('dispensa-historia',alvo,{cotacao:cotacaoInicial});M(r?.texto||'Operação não confirmada.');if(r&&!r.erro)A('');}catch(e){M(e.message);}finally{O(false);}};
  return <section className="ctm-panel rh-dispensa" aria-label="Dispensa de atletas"><div className="ctm-panel-heading"><div><h3>Rescisões contratuais</h3><p>Libere um atleta mediante pagamento integral dos salários restantes. A operação é definitiva, não uma venda.</p></div></div>
- <label>Atleta<select value={alvo} disabled={ocupado} onChange={e=>{A(e.target.value);M('');}}><option value="">Selecione</option>{g.elenco.filter(j=>!j.emprestimo).map(j=><option key={j.mundoId??j.id} value={j.mundoId??j.id}>{j.nome} · {j.posicao||j.setor}</option>)}</select></label>
+ <label>Atleta<select value={alvo} disabled={ocupado} onChange={e=>{A(e.target.value);CI(e.target.value?consultarDispensaHistoria(c,e.target.value):null);M('');}}><option value="">Selecione</option>{g.elenco.filter(j=>!j.emprestimo).map(j=><option key={j.mundoId??j.id} value={j.mundoId??j.id}>{j.nome} · {j.posicao||j.setor}</option>)}</select></label>
  {q&&<div className="rh-cotacao"><p>{q.motivo}</p>{Number.isFinite(q.custo)&&<p>Indenização: <strong>{formatarEuro(q.custo)}</strong> · Redução mensal da folha: {formatarEuro(q.salario)}</p>}{q.status==='negociavel'&&<button type="button" disabled={ocupado||!onNegociar} onClick={dispensar}>{ocupado?'Salvando…':'Confirmar rescisão e liberar atleta'}</button>}</div>}
  {mensagem&&<p role="status">{mensagem}</p>}</section>;
 }

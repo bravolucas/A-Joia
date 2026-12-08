@@ -38,7 +38,7 @@ import { competicaoDoTitulo } from '../comum/tacas.js';
 import {
   historicoProfissionalTecnico, objetivoTecnico,
   IDADE_MAXIMA_TECNICO, carreiraTecnicoEncerrada, titulosConquistadosTecnico, legadoCompletoTecnico,
-  competicaoTemporadaTecnico, salarioTecnico, calcularOvrTecnico, forcaClubeTecnico, prepararRodadaHistoria, prepararSessaoLigaHistoria,
+  competicaoTemporadaTecnico, salarioTecnico, calcularOvrTecnico, forcaClubeTecnico, prepararRodadaHistoria, prepararSessaoLigaHistoria, prepararSessaoCopaTecnicoHistoria,
   INTERVENCOES_TECNICO, OPCOES_REUNIAO_TECNICO, previsaoTemporadaTecnico, metasDoTecnico,
   ENTREVISTAS_TECNICO, riscoNegociacaoTecnico, salarioNegociadoTecnico
 } from './tecnico.js';
@@ -286,7 +286,7 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
   const [negociacao, setNegociacao] = useState(null);
   const [copasAbertas,setCopasAbertas]=useState(true);
   // No calendário contínuo a copa só abre quando o técnico escolhe jogar a partida.
-  const [copaPedida,setCopaPedida]=useState(false);
+  const [copaPedida,setCopaPedida]=useState(()=>t.partidaManualHistoria?.tipo==='copa');
   const [ligaMinimizada,setLigaMinimizada]=useState(null);
   const resultadoLiga=t.resultadoLigaPendente;
 
@@ -411,7 +411,7 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
 
     {(resultadoLiga||(ligaPedida&&emCalendario&&['liga','playoff'].includes(dadosLiga.proximo?.tipo)))&&<PartidaLiga modoJogador={false} key={resultadoLiga?`tecnico-${resultadoLiga.resultado.ano}-${resultadoLiga.resultado.rodada}`:'tecnico-pre-jogo'} dados={resultadoLiga?{...dadosLiga,...resultadoLiga.dados,tabela:resultadoLiga.dados?.tabela?.length?resultadoLiga.dados.tabela:dadosLiga.tabela}:dadosLiga} resultado={resultadoLiga?.resultado} preparoRodada={resultadoLiga?null:prepararRodadaHistoria(c,dadosLiga.proximo)} manual={t.partidaManualHistoria} manualDisponivel={sessaoLigaDisponivel} chaveManual={chaveLiga} onManual={acaoCalendario} ocupado={simulando} onEscolher={async estrategia=>{setSimulando(true);try{await onCalendario?.({modo:'jogar',estrategia,apresentarResultado:true});}finally{setSimulando(false);}}} onFechar={()=>{if(resultadoLiga){setLigaMinimizada(null);acaoCalendario({modo:'confirmarResultadoLiga'});}else setLigaMinimizada(chaveLiga);}}/>}
     {!resultadoLiga&&!ligaPedida&&t.copasEmJogo?.pausa&&copasAbertas&&!simulando&&!emCalendario&&<MarcoLiga agenda={t.copasEmJogo} temporada={ultima} onMinimizar={()=>setCopasAbertas(false)} onContinuar={()=>onCopaEscolha?.(chaveCopaTecnico(t),'continuar')}/>}
-    {!resultadoLiga&&!ligaPedida&&copaAtual&&copasAbertas&&!simulando&&(!emCalendario||copaPedida)&&<CopaEscolha calendario={contextoAgenda(t.copasEmJogo)} onMinimizar={()=>{setCopasAbertas(false);setCopaPedida(false);}} campanha={copaAtual} chave={chaveCopaTecnico(t)} ocupado={simulando} onEscolher={(chave,op)=>{onCopaEscolha?.(chave,op);if(op==='continuar'&&emCalendario)setCopaPedida(false);}}/>}
+    {!resultadoLiga&&!ligaPedida&&copaAtual&&copasAbertas&&!simulando&&(!emCalendario||copaPedida)&&<CopaEscolha calendario={contextoAgenda(t.copasEmJogo)} onMinimizar={()=>{setCopasAbertas(false);setCopaPedida(false);}} campanha={copaAtual} chave={chaveCopaTecnico(t)} manual={t.partidaManualHistoria?.tipo==='copa'?t.partidaManualHistoria:null} manualDisponivel={!t.partidaManualHistoria&&!!prepararSessaoCopaTecnicoHistoria(c,dadosLiga.proximo)} onManual={acaoCalendario} ocupado={simulando} onEscolher={(chave,op)=>{onCopaEscolha?.(chave,op);if(op==='continuar'&&emCalendario)setCopaPedida(false);}}/>}
     {finalPendente && <PopUpFinal final={finalPendente} moral={t.moral} ocupado={simulando} onEscolher={op => executar(() => onFinal?.(finalPendente.nome, op))} />}
     {mostrarResultadoFinal && <PopUpResultadoFinal uf={t.ultimaFinal} onFechar={() => registrarVisto('final|'+chaveFinal)} />}
     {conviteAberto && <PopUpConvite conv={t.conviteSelecao} ocupado={simulando} onResponder={aceitar => executar(() => onConviteSelecao?.(aceitar))} />}

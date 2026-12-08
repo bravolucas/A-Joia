@@ -4,6 +4,12 @@ on:
     branches: ['feat/historia-capitulo2-recrutamento']
     paths:
       - 'src/simulacao/perfilAtletaHistoria.js'
+      - 'src/simulacao/atributosAutoriaHistoria.js'
+      - 'src/simulacao/lancesMundo.js'
+      - 'src/treinador/escalacaoHistoricaTecnico.js'
+      - 'src/treinador/autoriaPartidaHistoria.js'
+      - 'src/jogador/escalacoesLigasRapido.js'
+      - 'src/treinador/sincronizarMercadoHistoria.js'
       - 'src/simulacao/desenvolvimentoAtletaHistoria.js'
       - 'src/treinador/CentroTreinador.jsx'
       - 'src/treinador/tecnico.js'

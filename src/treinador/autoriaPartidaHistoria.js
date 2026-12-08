@@ -1,3 +1,4 @@
+import {multiplicadorAutoriaHistoria} from '../simulacao/atributosAutoriaHistoria.js';
 import {placarCampoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {vagaEmMinutoHistoria,fichaGoleirosHistoria} from '../simulacao/papeisPartidaHistoria.js';
 import {participacaoPartidaHistoria} from './participacaoPartidaHistoria.js';
@@ -17,8 +18,8 @@ export function atribuirAutoriaHistoria(jogo) {
  const campo=participantes.filter(p=>setorJogador({posicao:p.vaga})!=='GOL'&&p.posicao!=='GOL');
  if(!titulares.length)return jogo;
  const rng=geradorTecnico(`autoria-historia-v1|${jogo.partidaId}`);
- const escolher=(lista,pesos)=>{
-  const peso=p=>(pesos[setorJogador({posicao:p.vaga})]||1)*Math.max(1,(p.ovr??50)-30);
+ const escolher=(lista,pesos,assistencia=false)=>{
+  const peso=p=>(pesos[setorJogador({posicao:p.vaga})]||1)*Math.max(1,(p.ovr??50)-30)*multiplicadorAutoriaHistoria(p,assistencia);
   let n=rng()*lista.reduce((s,p)=>s+peso(p),0);
   return lista.find(p=>(n-=peso(p))<0)||lista.at(-1);
  };
@@ -30,7 +31,7 @@ export function atribuirAutoriaHistoria(jogo) {
   if(!ativos.length)return e;
   const autor=escolher(ativos,{ATA:7,MEI:3,DEF:1});
   const parceiros=ativos.filter(p=>p.id!==autor.id);
-  const assistencia=e.tipo==='gol'&&parceiros.length&&rng()<.72?escolher(parceiros,{ATA:3,MEI:6,DEF:2}):null;
+  const assistencia=e.tipo==='gol'&&parceiros.length&&rng()<.72?escolher(parceiros,{ATA:3,MEI:6,DEF:2},true):null;
   if(e.tipo==='gol')gols.push([autor.id,assistencia?.id??null,e.minuto]);
   return {...e,autor:identidade(autor),assistencia:assistencia?identidade(assistencia):null};
  });

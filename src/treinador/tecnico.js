@@ -1712,7 +1712,7 @@ function criarMundoCalendarioTecnico(c,t,liga){
  const {clubes,ligasMundo}=participantesDaLigaLegadaTecnico(t,liga);
  const equipes=clubes.filter(x=>x.nome!==t.clube).map(x=>({...x,liga:ligasMundo[x.nome]||x.liga})).filter(x=>x.liga&&x.liga!==liga&&x.liga!=='serieD');
  if(!equipes.length)return null;
- const elencos=elencosParaLigasRapidas(c.mundo?.jogadores||[]);
+ const elencos=elencosParaLigasRapidas(c.mundo?.jogadores||[],{atributosHistoria:t.modalidade==='historia'&&t.motorTecnicoVersao===2});
  const mundo=criarCalendarioLigasRapido(equipes,`${c.codigo||c.nome||'tecnico'}|tecnico`,t.ano,
   Object.fromEntries(equipes.filter(x=>elencos[x.nome]).map(x=>[x.nome,elencos[x.nome]])),t.universo?.tecnicos||c.universo?.tecnicos||{});
  return t.modalidade==='historia'&&t.motorTecnicoVersao===2?{...mundo,mercadoCanonicoHistoria:true}:mundo;

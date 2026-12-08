@@ -1,4 +1,5 @@
 import LZString from 'lz-string';
+import {multiplicadorAutoriaHistoria} from './atributosAutoriaHistoria.js';
 // One compressed archive per competition. IDs rather than names survive transfers.
 export const chaveLances=j=>JSON.stringify([j.casa,j.fora,j.golsCasa,j.golsFora,j.rodada||j.fase||'']);
 export function compactarLances(registros){return LZString.compressToUTF16(JSON.stringify(registros));}
@@ -64,7 +65,7 @@ export function gerarLancesAoJogar(ficha,elenco,gols,sofridos,rng){
  if(gols&&!campo.length)return null;
  const d={ids,gols:[],goleiro:null};
  const intervalos=intervalosDaFicha(ficha,ids);
- const peso=(p,assist)=>Math.max(1,(p.ovr??50)-30)*((assist?{ATA:3,MEI:6,DEF:2}:{ATA:7,MEI:3,DEF:1})[p.setor]||1);
+ const peso=(p,assist)=>Math.max(1,(p.ovr??50)-30)*((assist?{ATA:3,MEI:6,DEF:2}:{ATA:7,MEI:3,DEF:1})[p.setor]||1)*multiplicadorAutoriaHistoria(p,assist);
  const gk=ids.map(id=>porId.get(id)).find(p=>p.setor==='GOL');
  if(gk)d.goleiro=[String(gk.id),Math.floor(1+rng()*6),sofridos===0?1:0];
  for(let i=0;i<gols;i++){

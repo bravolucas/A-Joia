@@ -1,3 +1,4 @@
+import {prepararPenaltisHistoria,disputarPenaltisHistoria,PREFIXO_ORDEM_PENALTIS_HISTORIA} from './penaltisHistoria.js';
 import {REGRA_COPA_HISTORIA,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {iniciarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria} from './sessaoPartidaHistoria.js';
 import {simularDinamicaHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
@@ -525,6 +526,15 @@ export function copaExigeProrrogacaoHistoria(c,sessao){
 }
 export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
  const d=decisaoCopa(c);if(!d||d.chave!==chave)return c;
+ const preparoHistoria=d.penaltis&&contextoPenalti.registroHistoria?prepararPenaltisHistoria(c):null;
+ const ordemHistoria=opcao.startsWith(PREFIXO_ORDEM_PENALTIS_HISTORIA);
+ if(ordemHistoria&&!preparoHistoria)return c;
+ let serieHistoria=null;
+ if(preparoHistoria&&(ordemHistoria||['canto','forte','esperar'].includes(opcao))){
+  let ids=preparoHistoria.ordemSugerida;
+  if(ordemHistoria){try{ids=JSON.parse(opcao.slice(PREFIXO_ORDEM_PENALTIS_HISTORIA.length));}catch{return c;}}
+  serieHistoria=disputarPenaltisHistoria(preparoHistoria,ids,chave,ordemHistoria?'canto':opcao);
+ }
  const ordem=/^penalti-ordem-([1-5])$/.exec(opcao),zona=opcao.startsWith('penalti-zona-')?opcao.slice(13):null;
  const interativo=d.penaltis&&(ordem||zona);
  let disputa=null;
@@ -535,15 +545,15 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   else {if(!anterior||!ZONAS_PENALTI.includes(zona)||anterior.status!=='escolher-zona')return c;disputa=avancarDisputa(anterior,zona);}
   if(disputa.status!=='concluida')return {...c,resultado:{...c.resultado,disputaPenaltis:disputa}};
  }
- const planos=[...(d.penaltis?PLANOS_PENALTIS:PLANOS_COPA),...escolhasCopa(c,d).opcoes];if(!interativo&&!planos.some(x=>x.id===opcao))throw new Error('Escolha inválida.');
- const plano=planos.find(x=>x.id===opcao),revelacao=interativo?null:{nome:plano.nome,...(contextoPenalti.registroHistoria&&!d.penaltis?{projecaoInicial:true}:{}),probabilidades:d.penaltis?{classificacao:chancePenaltis(d.forcaUsuario,d.forcaAdv,opcao,d.final)}:chancesDecisaoCopa(d,opcao)};
+ const planos=[...(d.penaltis?PLANOS_PENALTIS:PLANOS_COPA),...escolhasCopa(c,d).opcoes];if(!interativo&&!serieHistoria&&!planos.some(x=>x.id===opcao))throw new Error('Escolha inválida.');
+ const plano=planos.find(x=>x.id===opcao),revelacao=interativo||serieHistoria?null:{nome:plano.nome,...(contextoPenalti.registroHistoria&&!d.penaltis?{projecaoInicial:true}:{}),probabilidades:d.penaltis?{classificacao:chancePenaltis(d.forcaUsuario,d.forcaAdv,opcao,d.final)}:chancesDecisaoCopa(d,opcao)};
  const novo=structuredClone(c),rng=geradorTecnico(`${chave}|${opcao}`);
  // Campaigns saved before full brackets keep the opponent already shown on screen.
  if(!d.grupo&&!novo.quadroMata&&!novo.roteiroMundial){const outros=reduzirQuadro(novo.pool.filter(x=>x.nome!==novo.usuario&&x.nome!==d.adversario&&!novo.eliminados.includes(x.nome)&&(!novo.candidatosMata||novo.candidatosMata.includes(x.nome))),Math.max(0,novo.tamanho-2),geradorTecnico(`${novo.seed}|migracao-chave`)).sort((a,b)=>nivel(b)-nivel(a));novo.quadroMata=[[novo.usuario,d.adversario]];while(outros.length>1)novo.quadroMata.push([outros.shift().nome,outros.pop().nome]);if(outros.length)novo.quadroMata.push([outros[0].nome,null]);}
 
  if(d.penaltis){
-  const j={...novo.resultado.jogo,penaltis:true,vencedor:disputa?disputa.vencedor:rng()<chancePenaltis(d.forcaUsuario,d.forcaAdv,opcao,d.final)?novo.usuario:d.adversario,...(disputa?{disputaPenaltis:disputa}:{})};
-  novo.resultado={...novo.resultado,jogo:j,escolha:opcao,revelacao,...(disputa?{disputaPenaltis:disputa}:{}),penaltisPendentes:false,venceu:j.vencedor===novo.usuario,empate:false,fase:d.fase,final:d.final};
+  const j={...novo.resultado.jogo,penaltis:true,vencedor:serieHistoria?serieHistoria.vencedor:disputa?disputa.vencedor:rng()<chancePenaltis(d.forcaUsuario,d.forcaAdv,opcao,d.final)?novo.usuario:d.adversario,...(disputa?{disputaPenaltis:disputa}:{}),...(serieHistoria?{seriePenaltisHistoria:serieHistoria}:{})};
+  novo.resultado={...novo.resultado,jogo:j,escolha:opcao,revelacao,...(disputa?{disputaPenaltis:disputa}:{}),...(serieHistoria?{seriePenaltisHistoria:serieHistoria}:{}),penaltisPendentes:false,venceu:j.vencedor===novo.usuario,empate:false,fase:d.fase,final:d.final};
   delete novo.pernaIda;registrarMata(novo,j,partidaIA);novo.etapa++;return novo;
  }
  const eu=equipeCampanha(novo,novo.usuario),rival=equipeCampanha(novo,d.adversario);

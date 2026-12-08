@@ -40,7 +40,7 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
   {jogo.dinamicaHistoria&&<p className="resumo-partida-legado">Cartões: {jogo.casa} · 🟨 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.casa&&e.tipo==='amarelo').length} 🟥 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.casa&&e.tipo==='vermelho').length} | {jogo.fora} · 🟨 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.fora&&e.tipo==='amarelo').length} 🟥 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.fora&&e.tipo==='vermelho').length}</p>}
   {jogo.escalacao?.titulares?.length>0&&<details>
     <summary>Escalação · {jogo.escalacao.clube}</summary>
-    <ul>{jogo.escalacao.titulares.map(({vaga,jogador},i)=><li key={i}>{vaga} · {jogador?.nome||'Vaga aberta'}</li>)}</ul>
+    <ul>{jogo.escalacao.titulares.map(({vaga,jogador},i)=><li key={i}>{vaga} · {jogador?.nome||'Vaga aberta'}{Number.isFinite(jogador?.condicaoHistoria)?` · Condição inicial ${jogador.condicaoHistoria}%`:''}</li>)}</ul>
     {jogo.escalacao.suspensos?.length>0&&<><strong>Desfalques por suspensão nesta partida</strong><ul>{jogo.escalacao.suspensos.map(j=><li key={j.id}>{j.nome} · {j.posicao} · {j.jogosRestantes} jogo(s) restante(s) antes da partida</li>)}</ul></>}
   </details>}
   {!eventos.some(e=>e.tipo==='gol')&&jogo.golsCasa+jogo.golsFora===0&&<p className="resumo-partida-vazio">Nenhum gol na partida.</p>}

@@ -53,7 +53,7 @@ export function taxasDinamicasHistoria(taxas,estado,minuto,config=PARAMETROS_DIS
 // Uma decisão de interface só pode agir no próximo minuto ainda não resolvido.
 // Manual e automático são políticas distintas; não se misturam listas de trocas.
 export function programarTrocaManualHistoria(estado,saiId,entraId){
- if(!estado?.manual||estado.ate<0||estado.ate>=90)throw new Error('Janela de substituição indisponível.');
+ if(!estado?.manual||estado.ate<0||estado.ate>=(estado.limiteManual??90))throw new Error('Janela de substituição indisponível.');
  const minuto=estado.ate+1;
  const sai=ativos(estado.participantes,Math.max(1,estado.ate)).find(p=>p.id===String(saiId));
  const entra=estado.escalacao?.banco?.find(p=>String(p.id)===String(entraId));
@@ -67,7 +67,7 @@ export function programarTrocaManualHistoria(estado,saiId,entraId){
   sai:{id:sai.id,nome:sai.nome},entra:{id:String(entra.id),nome:entra.nome},descricao:`Entra ${entra.nome} · Sai ${sai.nome}`}]};
 }
 export function definirTaticaManualHistoria(estado,estilo){
- if(!estado?.manual||estado.ate<0||estado.ate>=90||!['manter','atacar','proteger'].includes(estilo))throw new Error('Instrução indisponível.');
+ if(!estado?.manual||estado.ate<0||estado.ate>=(estado.limiteManual??90)||!['manter','atacar','proteger'].includes(estilo))throw new Error('Instrução indisponível.');
  const minuto=estado.ate+1;
  return {...estado,intervencoes:[...(estado.intervencoes||[]).filter(e=>e.minuto!==minuto),{minuto,estilo}]};
 }

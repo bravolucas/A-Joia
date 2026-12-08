@@ -10,6 +10,8 @@ on:
       - 'src/treinador/CentroTreinador.jsx'
       - 'src/treinador/RecrutamentoHistoria.*'
       - 'src/treinador/janelaRecrutamentoHistoria.js'
+      - 'src/treinador/sincronizarMercadoHistoria.js'
+      - 'src/jogador/decisoesLigasRapidas.js'
       - 'src/treinador/CentralTransferencias.jsx'
       - 'src/treinador/CarreiraTecnico.jsx'
       - 'src/treinador/scoutingHistoria.js'

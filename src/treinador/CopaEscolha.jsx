@@ -47,7 +47,7 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
     {penaltis&&modoJogador?<DisputaPenaltis disputa={r?.disputaPenaltis} usuario={c.usuario} adversario={d.adversario} ocupado={ocupado||revelando} onEscolher={op=>onEscolher(chave,op)}/>:<>
     <p className="cce-situacao">{escolhasCopa(c,d).titulo} <span>{d.perfilAdversario?`Rival: ${d.perfilAdversario.nome}. `:''}As chances aparecem depois.</span></p>
     <CartasEstrategia opcoes={escolhasCopa(c,d).opcoes} ocupado={ocupado||revelando} onEscolher={escolher}/>{!penaltis&&manualDisponivel&&onManual&&<button type="button" className="ct-primary" disabled={ocupado||revelando} onClick={()=>onManual({modo:'iniciarManualHistoria',chave})}>Comandar partida · etapas de 15 min <span>→</span></button>}</>}
-    {penaltis&&r?.jogo&&<ResumoPartida jogo={r.jogoExibido||r.jogo} usuario={c.usuario} mostrarParticipacao={false} separarTimes/>}
+    {penaltis&&(r?.jogoExibido||r?.jogo)?.dinamicaHistoria?.manual&&<ResumoPartida jogo={r.jogoExibido||r.jogo} usuario={c.usuario} mostrarParticipacao={false} separarTimes/>}
     {penaltis&&<p className="cce-info">{final?'A taça será decidida na marca. A pressão reduz a vantagem do favorito.':'Um empate no mata-mata abre uma disputa própria. A força dos dois times continua contando.'}</p>}
    </>}
 

@@ -1,3 +1,4 @@
+import {overEmCampoHistoria} from './condicaoFisicaHistoria.js';
 import {geradorTecnico} from './momentosTecnico.js';
 import {podeAtuarNaVaga} from '../simulacao/escalacaoApta.js';
 
@@ -16,7 +17,7 @@ export function participacaoPartidaHistoria(jogo,titulares) {
  for(const base of [58,68,78]){
   const candidatos=participantes.filter(p=>p.titular&&p.fim===duracao&&p.vaga!=='GOL').flatMap(sai=>
    banco.filter(entra=>!usados.has(entra.id)&&entra.posicao!=='GOL'&&podeAtuarNaVaga(entra,sai.vaga))
-    .map(entra=>({sai,entra,ganho:(entra.ovr??50)-(sai.ovr??50)})))
+    .map(entra=>({sai,entra,ganho:overEmCampoHistoria(entra)-overEmCampoHistoria(sai)})))
     .sort((a,b)=>b.ganho-a.ganho||a.entra.id.localeCompare(b.entra.id)||a.sai.id.localeCompare(b.sai.id));
   const troca=candidatos[0];if(!troca)break;
   const minuto=base+Math.floor(rng()*5);

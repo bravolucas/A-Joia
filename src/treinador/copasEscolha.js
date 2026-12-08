@@ -1,5 +1,5 @@
 import {prepararPenaltisHistoria,validarOrdemPenaltisHistoria,disputarPenaltisHistoria,PREFIXO_ORDEM_PENALTIS_HISTORIA} from './penaltisHistoria.js';
-import {REGRA_COPA_HISTORIA,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
+import {regraTrocasCompeticaoHistoria,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {iniciarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria} from './sessaoPartidaHistoria.js';
 import {simularDinamicaHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
 import {simularFinalizacoesHistoria,nomearFinalizacoes} from '../simulacao/finalizacoesHistoria.js';
@@ -61,7 +61,7 @@ export function adversarioCopaPorFase(times,fase,rng){
 /** Uma partida com placar do motor de gols. `mando`: 1 = a em casa, -1 = b em casa, 0 = neutro. */
 function partida(a,b,rng,plano=null,final=false,perfil=null,mando=1,historia=false){
  const taxas=a.motorTecnico===2&&b.motorTecnico===2?esperadosTecnicoCopa(a,b,plano,perfil,mando):esperadosPlano(nivel(a),nivel(b),plano,final,perfil,mando);
- const eventos=historia?simularDinamicaHistoria({pro:taxas.a,contra:taxas.b},rng,{...historia,regraTrocasHistoria:REGRA_COPA_HISTORIA}):null;
+ const eventos=historia?simularDinamicaHistoria({pro:taxas.a,contra:taxas.b},rng,historia):null;
  const oficial=eventos?placarAdministrativoHistoria(eventos.dinamicaHistoria,eventos.pro,eventos.contra):null;
  const {golsA,golsB}=oficial?{golsA:oficial.pro,golsB:oficial.contra}:sortearPlacar(taxas,rng),res=golsA>golsB?'V':golsA===golsB?'E':'D';
  return {casa:a.nome,fora:b.nome,golsCasa:golsA,golsFora:golsB,vencedor:res==='E'?null:res==='V'?a.nome:b.nome,res,
@@ -511,7 +511,7 @@ export function iniciarSessaoCopaHistoria(c,folha){
  const d=decisaoCopa(c);
  if(!d||d.penaltis||c.motorTecnicoVersao!==2||folha?.clube!==c.usuario||folha.titulares?.length!==11||folha.titulares.some(t=>!t.jogador))return null;
  const eu=equipeCampanha(c,c.usuario),rival=equipeCampanha(c,d.adversario),taxas=esperadosTecnicoCopa(eu,rival,'controlar',d.perfilAdversario,d.mando);
- return iniciarSessaoPartidaHistoria({pro:taxas.a,contra:taxas.b},{escalacao:folha,pro:eu.nome,contra:rival.nome,regraTrocasHistoria:REGRA_COPA_HISTORIA,semente:JSON.stringify(['historia','copa-manual',c.ano,c.nome,d.chave])});
+ return iniciarSessaoPartidaHistoria({pro:taxas.a,contra:taxas.b},{escalacao:folha,pro:eu.nome,contra:rival.nome,regraTrocasHistoria:regraTrocasCompeticaoHistoria({nome:c.nome,tipo:c.tipo,ano:c.regrasMataMataVersao?c.ano:undefined,final:d.final,idaVolta:d.perna==='volta',grupo:d.grupo,ida:d.perna==='ida'}),semente:JSON.stringify(['historia','copa-manual',c.ano,c.nome,d.chave])});
 }
 export function copaExigeProrrogacaoHistoria(c,sessao){
  const d=decisaoCopa(c);
@@ -565,7 +565,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   if(copaExigeProrrogacaoHistoria(c,manual))throw new Error('Prorrogação ainda pendente.');
   const r=resultadoSessaoPartidaHistoria(manual);
   j={casa:eu.nome,fora:rival.nome,golsCasa:r.pro,golsFora:r.contra,vencedor:r.pro>r.contra?eu.nome:r.pro<r.contra?rival.nome:null,res:r.resultado,finalizacoes:nomearFinalizacoes(r.finalizacoes,eu.nome,rival.nome),dinamicaHistoria:r.dinamicaHistoria,...(r.prorrogacao?{prorrogacao:{golsCasa:r.prorrogacao.pro,golsFora:r.prorrogacao.contra}}:{})};
- }else j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando,contextoPenalti.registroHistoria?{escalacao:contextoPenalti.escalacao,pro:eu.nome,contra:rival.nome,semente:JSON.stringify(['historia','copa',novo.ano,novo.nome,d.chave])}:null);
+ }else j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando,contextoPenalti.registroHistoria?{escalacao:contextoPenalti.escalacao,pro:eu.nome,contra:rival.nome,regraTrocasHistoria:regraTrocasCompeticaoHistoria({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:d.perna==='volta',grupo:d.grupo,ida:d.perna==='ida'}),semente:JSON.stringify(['historia','copa',novo.ano,novo.nome,d.chave])}:null);
  if(contextoPenalti.escalacao)j={...j,escalacao:contextoPenalti.escalacao};
  if(!d.casa){j={...j,casa:j.fora,fora:j.casa,golsCasa:j.golsFora,golsFora:j.golsCasa,...(j.prorrogacao?{prorrogacao:{golsCasa:j.prorrogacao.golsFora,golsFora:j.prorrogacao.golsCasa}}:{})};}
  const decidir=x=>({...x,vencedor:x.golsCasa>x.golsFora?x.casa:x.golsFora>x.golsCasa?x.fora:null});

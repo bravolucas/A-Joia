@@ -1,7 +1,8 @@
 // Infraestrutura de janela intermediária, ainda sem autorizar transações.
 // Sincroniza apenas projeções futuras, sem reprocessar partidas, tabelas,
-// sementes, notícias ou decisões. Não resolve inscrições de copas.
+// sementes, notícias ou decisões. Copas usam política provisória de inscrição.
 import {elencosParaLigasRapidas} from '../jogador/escalacoesLigasRapido.js';
+import {sincronizarCopasMercadoHistoria,verificarSaidaDisponibilidadeHistoria} from './inscricoesMercadoHistoria.js';
 import {avaliarClubeNoMundo} from '../simulacao/forcaEquipe.js';
 const id=p=>String(p.id);
 const ids=lista=>lista.map(id).sort();
@@ -16,18 +17,22 @@ export function verificarSincroniaMercadoHistoria(antes,depois){
  const a=new Map(),b=new Map();
  for(const [lista,mapa] of [[antes.mundo.jogadores,a],[depois.mundo.jogadores,b]])for(const atleta of lista){if(atleta.id==null||mapa.has(id(atleta)))return falha('Identidade duplicada ou ausente.');mapa.set(id(atleta),atleta);}
  if(a.size!==b.size||[...a.keys()].some(k=>!b.has(k)))return falha('A operação não pode criar ou apagar identidades.');
- const mudancas=[],clubes=new Set();
+ const mudancas=[],transferencias=[],clubes=new Set();
  for(const [k,x] of a){const y=b.get(k);if(x.clubeNome===y.clubeNome&&x.ovr===y.ovr&&x.aposentado===y.aposentado)continue;
   if(x.aposentado!==y.aposentado)return falha('Aposentadoria não é uma operação de janela.');
   if(x.clubeNome!==y.clubeNome&&x.clubeNome&&y.clubeNome&&x.liga!==y.liga)return falha('Transferência entre ligas exige tradução da memória de rodadas.');
   // Memória da liga externa e do calendário do usuário são sistemas diferentes.
   if(x.clubeNome!==y.clubeNome&&(x.clubeNome===t.clube||y.clubeNome===t.clube)&&p.mundo.memoria?.[k])return falha('Atleta possui memória externa: exige conciliação disciplinar e física.');
+  if(x.clubeNome!==y.clubeNome){
+   if(x.clubeNome===t.clube){const data=Math.max(-Infinity,...(t.calendarioRecentes||[]).filter(j=>j.ano===t.ano&&Number.isFinite(j.data)).map(j=>j.data));const v=verificarSaidaDisponibilidadeHistoria(t,k,data);if(!v.ok)return v;}
+   transferencias.push({id:k,de:x.clubeNome,para:y.clubeNome});
+  }
   mudancas.push(k);for(const nome of [x.clubeNome,y.clubeNome])if(nome)clubes.add(nome);
  }
  const atual=elencosParaLigasRapidas(antes.mundo.jogadores),futuro=elencosParaLigasRapidas(depois.mundo.jogadores);
  const externas=new Set(p.mundo.equipes.map(e=>e.nome));
  for(const nome of clubes)if(externas.has(nome)&&!igual(ids(p.mundo.elencos?.[nome]||[]),ids(atual[nome]||[])))return falha('Projeção externa diverge do cadastro canônico.');
- return {ok:true,mudancas,clubes:[...clubes],futuro};
+ return {ok:true,mudancas,transferencias,clubes:[...clubes],futuro};
 }
 export function sincronizarProjecoesMercadoHistoria(antes,depois){
  const v=verificarSincroniaMercadoHistoria(antes,depois);if(!v.ok)return v;
@@ -40,6 +45,8 @@ export function sincronizarProjecoesMercadoHistoria(antes,depois){
   forcas[e.nome]=f.forca;
   return {...e,elenco:f.forca,ataque:f.ataque,defesa:f.defesa};
  });
+ for(const nome of afetados)if(!equipes.some(e=>e.nome===nome)){const f=avaliarClubeNoMundo(depois,{nome,forca:forcas[nome]??50});forcas[nome]=f.forca;}
+ const copas=sincronizarCopasMercadoHistoria(t.copasEmJogo,v.transferencias,forcas,t.clube);if(!copas.ok)return copas;
  const calendario=p.calendario.map((e,i)=>i<p.indice||!afetados.has(e.nome)||!Number.isFinite(forcas[e.nome])?e:{...e,forca:forcas[e.nome]});
- return {ok:true,mudancas:v.mudancas,estado:{...depois,tecnico:{...t,forcasMundo:forcas,temporadaPausada:{...p,calendario,mundo:{...p.mundo,equipes,elencos}}}}};
+ return {ok:true,mudancas:v.mudancas,estado:{...depois,tecnico:{...t,forcasMundo:forcas,...(copas.agenda?{copasEmJogo:copas.agenda}:{}),temporadaPausada:{...p,calendario,mundo:{...p.mundo,equipes,elencos}}}}};
 }

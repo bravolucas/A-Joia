@@ -178,7 +178,7 @@ test('o Histórico de liga e o pós-jogo reutilizam a cronologia salva',()=>{
  const resultado=c.tecnico.resultadoLigaPendente.resultado;
  assert.equal(resultado.partidaId,j.partidaId);
  assert.deepEqual(resultado.cronologia,j.cronologia);
- assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.golsCasa+j.golsFora);
+ assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.finalizacoes.filter(e=>e.desfecho==='gol').length);
  const reaberto=JSON.parse(JSON.stringify(c));
  assert.deepEqual(reaberto.tecnico.resultadoLigaPendente.resultado.cronologia,j.cronologia);
 });
@@ -196,7 +196,7 @@ test('História v2 fecha temporada com chances, trocas e defesas preservadas dep
  assert.deepEqual(a.confrontos.slice(0,jaSalvos.length),jaSalvos);
  for(const confronto of a.confrontos.filter(j=>!j.folga)){
   const j=confronto.registroPartida;assert.ok(Array.isArray(j.finalizacoes));
-  assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.golsCasa+j.golsFora);
+  assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.finalizacoes.filter(e=>e.desfecho==='gol').length);
   const titulares=j.escalacao.titulares.filter(x=>x.jogador).length;
   assert.equal(j.participantesHistoria.filter(p=>p.titular).length,titulares);
   assert.ok(j.participantesHistoria.length>=titulares);
@@ -231,6 +231,6 @@ test('História manual: partida parcial persiste e fecha uma única rodada e sú
  assert.ok(j.partidaId);assert.ok(j.dinamicaHistoria.manual);
  assert.deepEqual(j.dinamicaHistoria.intervencoes,[{minuto:16,estilo:'atacar'}]);
  assert.deepEqual(j.finalizacoes.filter(f=>f.minuto<=15).map(({time,...f})=>({...f,lado:time==='Real Madrid'?'pro':'contra'})),primeiros);
- assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.golsCasa+j.golsFora);
+ assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.finalizacoes.filter(e=>e.desfecho==='gol').length);
  assert.strictEqual(T.avancarCalendarioTecnico(c,{modo:'avancarManualHistoria',chave,minuto:75}),c);
 });

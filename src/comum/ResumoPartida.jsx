@@ -43,6 +43,7 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
     <ul>{jogo.escalacao.titulares.map(({vaga,jogador},i)=><li key={i}>{vaga} · {jogador?.nome||'Vaga aberta'}{Number.isFinite(jogador?.condicaoHistoria)?` · Condição inicial ${jogador.condicaoHistoria}%`:''}</li>)}</ul>
     {jogo.escalacao.suspensos?.length>0&&<><strong>Desfalques por suspensão nesta partida</strong><ul>{jogo.escalacao.suspensos.map(j=><li key={j.id}>{j.nome} · {j.posicao} · {j.jogosRestantes} jogo(s) restante(s) antes da partida</li>)}</ul></>}
   </details>}
+  {jogo.dinamicaHistoria?.manual&&<details><summary>Decisões do treinador durante a partida</summary>{jogo.dinamicaHistoria.intervencoes?.length?<ul>{jogo.dinamicaHistoria.intervencoes.map(e=><li key={e.minuto}>{e.minuto}′ · {({manter:'Manter plano',atacar:'Atacar',proteger:'Proteger'})[e.estilo]}</li>)}</ul>:<p>Plano inicial mantido.</p>}</details>}
   {!eventos.some(e=>e.tipo==='gol')&&jogo.golsCasa+jogo.golsFora===0&&<p className="resumo-partida-vazio">Nenhum gol na partida.</p>}
   {separarTimes&&<div className="resumo-duelo-cabecalho"><div data-lado="casa"><small>MANDANTE</small><strong>{jogo.casa}</strong></div><span aria-hidden="true">×</span><div data-lado="fora"><small>VISITANTE</small><strong>{jogo.fora}</strong></div></div>}
   <ol className="resumo-partida-lista">{eventos.map((e,i)=><li key={i} data-evento={e.tipo} data-lado={e.lado||'neutro'} data-participacao={e.participacao||'nenhuma'} className={e.participacao?'resumo-partida-destaque':''}>

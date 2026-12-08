@@ -1,0 +1,41 @@
+name: Auditar IndexedDB História 30 temporadas
+on:
+  pull_request:
+    branches: ['feat/historia-capitulo2-recrutamento']
+    paths:
+      - 'tests/historia-formacao-30-indexeddb.spec.mjs'
+      - '.github/workflows/auditar-formacao-historia-indexeddb.yml'
+      - 'src/simulacao/armazenamentoMundo.js'
+      - 'src/simulacao/arquivoHistoricoGzip.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Executar persistência em navegador
+        shell: bash
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/ajoia-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/A-Joia/ > /dev/null; then break; fi
+            sleep 1
+          done
+          npx playwright test tests/historia-formacao-30-indexeddb.spec.mjs --workers=1 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historia-indexeddb-30
+          path: test-results/
+          if-no-files-found: warn

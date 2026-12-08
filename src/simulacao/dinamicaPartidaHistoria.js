@@ -5,13 +5,14 @@ import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {participacaoPartidaHistoria} from '../treinador/participacaoPartidaHistoria.js';
 import {setorJogador} from './forcaEquipe.js';
 import {podeAtuarNaVaga} from './escalacaoApta.js';
+import {vagaEmMinutoHistoria} from './papeisPartidaHistoria.js';
 
 // Parâmetros de design versionados. Não representam regras oficiais de liga.
-export const PARAMETROS_DISCIPLINA_HISTORIA=Object.freeze({amareloPorMinuto:.022,vermelhoPorMinuto:.00055,repeticaoAmarelo:.4,ataqueExpulsao:.74,defesaExpulsao:1.3});
+export const PARAMETROS_DISCIPLINA_HISTORIA=Object.freeze({amareloPorMinuto:.022,vermelhoPorMinuto:.00055,repeticaoAmarelo:.4,ataqueExpulsao:.74,defesaExpulsao:1.3,cartaoGoleiro:.035,lesaoPorMinuto:.0007});
 const limitar=(n,a,b)=>Math.max(a,Math.min(b,n));
-const ativos=(lista,minuto)=>lista.filter(p=>p.inicio<=minuto&&p.fim>=minuto&&!p.expulso);
+const ativos=(lista,minuto)=>lista.filter(p=>p.inicio<=minuto&&p.fim>=minuto&&!p.expulso&&!p.lesionado);
 const pesos={GOL:[0,1.2],DEF:[.25,1],MEI:[.65,.6],ATA:[1,.2]};
-const peso=p=>pesos[setorJogador({posicao:p.vaga})];
+const peso=(p,minuto)=>pesos[setorJogador({posicao:vagaEmMinutoHistoria(p,minuto)})];
 const anonimos=()=>['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA'].map((vaga,slot)=>({slot,vaga,inicio:1,fim:90,amarelos:0}));
 
 export function criarEstadoDinamicoHistoria({escalacao,semente,pro,contra,manual=false}){
@@ -33,21 +34,22 @@ export function taxasDinamicasHistoria(taxas,estado,minuto,config=PARAMETROS_DIS
  for(const troca of estado.substituicoes){
   const entrou=estado.participantes.find(p=>p.id===troca.entra.id),saiu=estado.participantes.find(p=>p.id===troca.sai.id);
   if(!entrou||!saiu||entrou.inicio>minuto||entrou.fim<minuto)continue;
-  const [pa,pd]=peso(entrou),delta=overEmCampoHistoria(entrou)-overEmCampoHistoria(saiu);
+  const [pa,pd]=peso(entrou,minuto),delta=overEmCampoHistoria(entrou)-overEmCampoHistoria(saiu);
   ataque+=delta*pa/5;defesa+=delta*pd/6;
  }
  // O desgaste desde a entrada é adicional ao perfil inicial e ao delta da troca.
  for(const p of ativos(estado.participantes,minuto)){
   const queda=desgasteAdicionalHistoria(p,minuto)/10;
-  const [pa,pd]=peso(p);ataque-=queda*pa/5;defesa-=queda*pd/6;
+  const [pa,pd]=peso(p,minuto);ataque-=queda*pa/5;defesa-=queda*pd/6;
  }
  const tatica=(estado.intervencoes||[]).filter(e=>e.minuto<=minuto).at(-1)?.estilo;
  const fatores=tatica==='atacar'?{pro:1.12,contra:1.12}:tatica==='proteger'?{pro:.88,contra:.84}:{pro:1,contra:1};
+ const improviso=lado=>ativos(lado==='pro'?(estado.participantes.length?estado.participantes:estado.genericosPro):estado.oponentes,minuto).some(p=>Number.isInteger(p.goleiroDesde)&&p.goleiroDesde<=minuto)?1.35:1;
  const vermelhos=lado=>estado.disciplina.filter(e=>e.tipo==='vermelho'&&e.equipe===lado&&e.minuto<=minuto).length;
  const meus=vermelhos('pro'),deles=vermelhos('contra');
  return {
-  pro:limitar(taxas.pro*Math.exp(.025*limitar(ataque,-8,8))*config.ataqueExpulsao**meus*config.defesaExpulsao**deles*fatores.pro,0,5.5),
-  contra:limitar(taxas.contra*Math.exp(-.025*limitar(defesa,-8,8))*config.ataqueExpulsao**deles*config.defesaExpulsao**meus*fatores.contra,0,5.5),
+  pro:limitar(taxas.pro*Math.exp(.025*limitar(ataque,-8,8))*config.ataqueExpulsao**meus*config.defesaExpulsao**deles*fatores.pro*improviso('contra'),0,5.5),
+  contra:limitar(taxas.contra*Math.exp(-.025*limitar(defesa,-8,8))*config.ataqueExpulsao**deles*config.defesaExpulsao**meus*fatores.contra*improviso('pro'),0,5.5),
  };
 }
 // Uma decisão de interface só pode agir no próximo minuto ainda não resolvido.
@@ -57,11 +59,12 @@ export function programarTrocaManualHistoria(estado,saiId,entraId){
  const minuto=estado.ate+1;
  const sai=ativos(estado.participantes,Math.max(1,estado.ate)).find(p=>p.id===String(saiId));
  const entra=estado.escalacao?.banco?.find(p=>String(p.id)===String(entraId));
- if(!sai||!entra||sai.vaga==='GOL'||entra.posicao==='GOL'||!podeAtuarNaVaga(entra,sai.vaga)||
+ if(!sai||!entra||(vagaEmMinutoHistoria(sai,Math.max(1,estado.ate))==='GOL')!==(entra.posicao==='GOL')||!podeAtuarNaVaga(entra,vagaEmMinutoHistoria(sai,Math.max(1,estado.ate)))||
   estado.participantes.some(p=>p.id===String(entraId))||
   estado.plano.some(t=>t.sai.id===String(saiId)||t.entra.id===String(entraId)))throw new Error('Substituição inválida.');
- if(estado.plano.length>=5)throw new Error('Limite de cinco substituições.');
- const janelas=new Set(estado.plano.map(t=>t.minuto));
+ const comprometidas=[...estado.substituicoes,...estado.plano.filter(t=>t.minuto>estado.ate)];
+ if(comprometidas.length>=5)throw new Error('Limite de cinco substituições.');
+ const janelas=new Set(comprometidas.map(t=>t.minuto));
  if(!janelas.has(minuto)&&janelas.size>=3)throw new Error('Limite de três janelas de substituição.');
  return {...estado,plano:[...estado.plano,{tipo:'substituicao',time:estado.pro,minuto,manual:true,
   sai:{id:sai.id,nome:sai.nome},entra:{id:String(entra.id),nome:entra.nome},descricao:`Entra ${entra.nome} · Sai ${sai.nome}`}]};
@@ -76,19 +79,21 @@ function aplicarTrocas(estado,minuto,fim){
   const sai=ativos(estado.participantes,minuto).find(p=>p.id===troca.sai.id);
   const entra=estado.escalacao?.banco?.find(p=>String(p.id)===troca.entra.id);
   if(!sai||!entra||estado.participantes.some(p=>p.id===troca.entra.id))continue;
+  if(!permiteTrocaHistoria(estado,minuto)||!podeAtuarNaVaga(entra,vagaEmMinutoHistoria(sai,minuto)))continue;
   sai.fim=minuto-1;
-  estado.participantes.push({...entra,id:String(entra.id),vaga:sai.vaga,inicio:minuto,fim,titular:false,amarelos:0});
+  estado.participantes.push({...entra,id:String(entra.id),vaga:vagaEmMinutoHistoria(sai,minuto),inicio:minuto,fim,titular:false,amarelos:0});
   estado.substituicoes.push({...troca});
  }
 }
 function aplicarDisciplina(estado,minuto,config){
  for(const equipe of ['pro','contra']){
   const lista=equipe==='pro'?(estado.participantes.length?estado.participantes:estado.genericosPro):estado.oponentes;
-  // Goleiros e atletas fora de campo não entram neste modelo de infrações.
-  const campo=ativos(lista,minuto).filter(p=>p.vaga!=='GOL');if(!campo.length)continue;
+  const presentes=ativos(lista,minuto),campo=presentes.filter(p=>vagaEmMinutoHistoria(p,minuto)!=='GOL');
+  const goleiro=presentes.find(p=>vagaEmMinutoHistoria(p,minuto)==='GOL');if(!presentes.length)continue;
   const rng=geradorTecnico(`${estado.semente}|disciplina-v1|${minuto}|${equipe}`);
   const n=rng();if(n>=config.amareloPorMinuto+config.vermelhoPorMinuto)continue;
-  const p=campo[Math.floor(rng()*campo.length)];
+  const sorteio=rng(),gk=geradorTecnico(`${estado.semente}|cartao-goleiro-v1|${minuto}|${equipe}`)();
+  const p=goleiro&&(gk<(config.cartaoGoleiro??0)||!campo.length)?goleiro:campo[Math.floor(sorteio*campo.length)];if(!p)continue;
   const direto=n<config.vermelhoPorMinuto;
   if(!direto&&p.amarelos&&rng()>=config.repeticaoAmarelo)continue;
   const time=estado[equipe],atleta=p.id!=null?{id:p.id,nome:p.nome}:null;
@@ -101,6 +106,48 @@ function aplicarDisciplina(estado,minuto,config){
  }
 }
 
+function permiteTrocaHistoria(estado,minuto){
+ const janelas=new Set(estado.substituicoes.map(t=>t.minuto));
+ return estado.substituicoes.length<5&&(janelas.has(minuto)||janelas.size<3);
+}
+function reservaAptaHistoria(estado,vaga){
+ return (estado.escalacao?.banco||[]).filter(p=>p.id!=null&&!estado.participantes.some(x=>x.id===String(p.id))&&podeAtuarNaVaga(p,vaga)&&(vaga==='GOL')===(p.posicao==='GOL')).sort((a,b)=>overEmCampoHistoria(b)-overEmCampoHistoria(a)||String(a.id).localeCompare(String(b.id)))[0];
+}
+function trocaEmergencialHistoria(estado,sai,entra,vaga,minuto,fim,motivo){
+ const troca={tipo:'substituicao',time:estado.pro,minuto,emergencial:true,motivo,sai:{id:sai.id,nome:sai.nome},entra:{id:String(entra.id),nome:entra.nome},descricao:`Entra ${entra.nome} · Sai ${sai.nome} (${motivo})`};
+ sai.fim=minuto-1;
+ estado.participantes.push({...entra,id:String(entra.id),vaga,inicio:minuto,fim,titular:false,amarelos:0});
+ estado.substituicoes.push(troca);
+ // Cancela só as decisões futuras incompatíveis; não apaga trocas executadas.
+ estado.plano=estado.plano.filter(t=>t.minuto<=minuto||t.sai.id!==sai.id&&t.entra.id!==String(entra.id));
+}
+function aplicarLesaoHistoria(estado,minuto,fim,config){
+ const campo=ativos(estado.participantes,minuto).filter(p=>p.inicio<minuto&&Number.isFinite(p.condicaoHistoria));
+ if(!campo.length||!(config.lesaoPorMinuto>0))return;
+ const rng=geradorTecnico(`${estado.semente}|lesao-v1|${minuto}`);
+ if(rng()>=config.lesaoPorMinuto)return;
+ const p=campo[Math.floor(rng()*campo.length)],vaga=vagaEmMinutoHistoria(p,minuto);
+ p.lesionado=true;p.fim=minuto-1;
+ (estado.emergencias??=[]).push({tipo:'lesao',time:estado.pro,minuto,atleta:{id:p.id,nome:p.nome},descricao:`${p.nome} saiu lesionado`});
+ const reserva=reservaAptaHistoria(estado,vaga);
+ if(reserva&&permiteTrocaHistoria(estado,minuto))trocaEmergencialHistoria(estado,p,reserva,vaga,minuto,fim,'Lesão');
+}
+function recomporGoleiroHistoria(estado,minuto,fim){
+ for(const equipe of ['pro','contra']){
+  const lista=equipe==='pro'?(estado.participantes.length?estado.participantes:estado.genericosPro):estado.oponentes;
+  const campo=ativos(lista,minuto);if(!campo.length||campo.some(p=>vagaEmMinutoHistoria(p,minuto)==='GOL'))continue;
+  // Só reage à saída real do goleiro; uma folha inicial com vaga aberta não inventa atleta.
+  if(!lista.some(p=>(p.vaga==='GOL'||Number.isInteger(p.goleiroDesde))&&(p.expulso||p.lesionado)))continue;
+  const candidato=[...campo].sort((a,b)=>Number(setorJogador({posicao:b.vaga})==='DEF')-Number(setorJogador({posicao:a.vaga})==='DEF')||overEmCampoHistoria(b)-overEmCampoHistoria(a)||String(a.id??a.slot).localeCompare(String(b.id??b.slot)))[0];
+  const reserva=equipe==='pro'&&candidato.id!=null?reservaAptaHistoria(estado,'GOL'):null;
+  if(reserva&&permiteTrocaHistoria(estado,minuto))trocaEmergencialHistoria(estado,candidato,reserva,'GOL',minuto,fim,'Recomposição do gol');
+  else{
+   candidato.goleiroDesde=minuto;
+   (estado.emergencias??=[]).push({tipo:'recomposicao',time:estado[equipe],minuto,atleta:candidato.id!=null?{id:candidato.id,nome:candidato.nome}:null,descricao:`${candidato.nome||'Jogador de linha'} assume o gol`});
+  }
+ }
+}
+
 /** Avança apenas o período solicitado. A prorrogação continua o estado dos 90'. */
 export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
  const {inicio=0,duracao=90,fator=1,disciplina=PARAMETROS_DISCIPLINA_HISTORIA}=opcoes;
@@ -109,11 +156,13 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
  if(estado.ate!==inicio)throw new Error('Período da partida já simulado ou fora de sequência.');
  const fim=inicio+duracao;
  for(const lista of [estado.participantes,estado.genericosPro,estado.oponentes])for(const p of lista)
-  if(!contexto.estado||!p.expulso&&p.fim===inicio)p.fim=fim;
+  if(!contexto.estado||!p.expulso&&!p.lesionado&&p.fim===inicio)p.fim=fim;
  const finalizacoes=[];let pro=0,contra=0;
  for(let minuto=inicio+1;minuto<=fim;minuto++){
   aplicarTrocas(estado,minuto,fim);
   aplicarDisciplina(estado,minuto,disciplina);
+  aplicarLesaoHistoria(estado,minuto,fim,disciplina);
+  recomporGoleiroHistoria(estado,minuto,fim);
   const atuais=taxasDinamicasHistoria(taxas,estado,minuto,disciplina);
   const jogadores={pro:ativos(estado.participantes.length?estado.participantes:estado.genericosPro,minuto).length,contra:ativos(estado.oponentes,minuto).length};
   const anterior=estado.periodos.at(-1),taxasEfetivas={pro:atuais.pro*fator,contra:atuais.contra*fator};

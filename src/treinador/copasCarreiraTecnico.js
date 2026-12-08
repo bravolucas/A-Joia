@@ -1,3 +1,4 @@
+import { registrosCopaDisciplinaHistoria } from './disciplinaEntrePartidasHistoria.js';
 import { escalacaoHistoricaTecnico, setoresDoOnzeHistoria } from './escalacaoHistoricaTecnico.js';
 import { preparoVigenteHistoria } from './preparacaoHistoria.js';
 import {avaliarForcaEquipe} from '../simulacao/forcaEquipe.js';
@@ -35,7 +36,7 @@ export function prepararPartidaCopaHistoria(c, campanha) {
   ||c.tecnico.copasEmJogo?.pausa)return {campanha};
  const decisao=decisaoCopa(campanha);
  if(!decisao||decisao.penaltis)return {campanha};
- const folha=escalacaoHistoricaTecnico(c,t);
+ const folha=escalacaoHistoricaTecnico(c,t,{tipo:campanha.tipo??'copa',competicao:campanha.nome,registros:registrosCopaDisciplinaHistoria(campanha)});
  if(!folha)return {campanha};
  const {perfilTecnicoUsuario}=contextoMotor(t,campanha.forcaUsuario,folha);
  return {campanha:{...campanha,perfilTecnicoUsuario},folha};

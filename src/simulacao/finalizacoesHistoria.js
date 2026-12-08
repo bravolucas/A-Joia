@@ -56,7 +56,7 @@ export function estatisticasFinalizacoes(jogo){
 
 // Substituições e disciplina são resolvidas antes das finalizações do minuto.
 export function ordenarEventosHistoria(eventos){
- const ordem={substituicao:0,amarelo:1,vermelho:2};
+ const ordem={substituicao:0,amarelo:1,vermelho:2,lesao:2,recomposicao:2};
  let golsCasa=0,golsFora=0;
  return [...eventos].sort((a,b)=>a.minuto-b.minuto||(ordem[a.tipo]??3)-(ordem[b.tipo]??3)).map(e=>{
   if(e.tipo==='gol'){if(e.lado==='casa')golsCasa++;else golsFora++;}

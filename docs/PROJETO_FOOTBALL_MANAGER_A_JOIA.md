@@ -35,6 +35,19 @@ O Treinador História é uma carreira de gestão detalhada. Pode começar direto
 - [Transição e IndexedDB](https://github.com/bravolucas/A-Joia/actions/runs/47929430553): fluxo de aposentadoria, entrada como treinador e duas recargas aprovados.
 - [Histórico técnico da implementação](MODO_TREINADOR_2_0.md).
 
+## Linha de base do motor esportivo
+
+Executado localmente sobre `993e4ca`. Foram 13 testes dirigidos aprovados, incluindo probabilidades, copas e os casos Londrina e Guingamp. A amostra abaixo executou diretamente o motor compartilhado, com força de catálogo, mando de 0,13 e 50 repetições de cada par ordenado. Goleada significa diferença de pelo menos quatro gols.
+
+| Liga | Partidas | Gols por jogo | Empates | Goleadas |
+| --- | ---: | ---: | ---: | ---: |
+| Brasileirão | 19.000 | 2,69 | 23,8% | 5,9% |
+| Espanha | 19.000 | 2,77 | 22,6% | 7,9% |
+| Alemanha | 15.300 | 2,71 | 23,3% | 6,5% |
+| França | 15.300 | 2,73 | 22,4% | 7,2% |
+
+Em 10.000 partidas adicionais por cenário, a vitória do mandante foi de 45,3% com forças iguais, 75,8% com vantagem de 20 pontos e 94,3% com vantagem de 40 pontos. No cenário de 40 pontos, 48,5% terminaram em goleada. São cenários controlados para orientar calibração com resultados reais e revisão de força por setor. Nenhum coeficiente foi alterado.
+
 ## Próxima frente
 
 Medir o motor compartilhado antes de recalibrar. Comparar gols, empates, goleadas e zebras por faixa de força e competição com dados verificáveis. Verificar a coerência entre probabilidades exibidas, eventos persistidos e resultados. Manter os cenários Londrina e Guingamp como regressões para o mercado profissional.

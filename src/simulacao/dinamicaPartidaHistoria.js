@@ -53,11 +53,12 @@ export function taxasDinamicasHistoria(taxas,estado,minuto,config=PARAMETROS_DIS
   const queda=desgasteAdicionalHistoria(p,minuto)/10;
   const [pa,pd]=peso(p,minuto);ataque-=queda*pa/5;defesa-=queda*pd/6;
  }
- const tatica=(estado.intervencoes||[]).filter(e=>e.minuto<=minuto).at(-1)?.estilo;
+ const instrucoes=estado.intervencoes||[];let tatica;
+ for(let i=instrucoes.length-1;i>=0;i--)if(instrucoes[i].minuto<=minuto){tatica=instrucoes[i].estilo;break;}
  const fatores=tatica==='atacar'?{pro:1.12,contra:1.12}:tatica==='proteger'?{pro:.88,contra:.84}:{pro:1,contra:1};
- const improviso=lado=>ativos(lado==='pro'?(estado.participantes.length?estado.participantes:estado.genericosPro):estado.oponentes,minuto).some(p=>Number.isInteger(p.goleiroDesde)&&p.goleiroDesde<=minuto)?1.35:1;
- const vermelhos=lado=>estado.disciplina.filter(e=>e.tipo==='vermelho'&&e.equipe===lado&&e.minuto<=minuto).length;
- const meus=vermelhos('pro'),deles=vermelhos('contra');
+ const improviso=lado=>(lado==='pro'?(estado.participantes.length?estado.participantes:estado.genericosPro):estado.oponentes).some(p=>p.inicio<=minuto&&p.fim>=minuto&&!p.expulso&&!p.lesionado&&Number.isInteger(p.goleiroDesde)&&p.goleiroDesde<=minuto)?1.35:1;
+ let meus=0,deles=0;
+ for(const e of estado.disciplina)if(e.tipo==='vermelho'&&e.minuto<=minuto){if(e.equipe==='pro')meus++;else if(e.equipe==='contra')deles++;}
  return {
   pro:limitar(taxas.pro*Math.exp(.025*limitar(ataque,-8,8))*config.ataqueExpulsao**meus*config.defesaExpulsao**deles*fatores.pro*improviso('contra'),0,5.5),
   contra:limitar(taxas.contra*Math.exp(-.025*limitar(defesa,-8,8))*config.ataqueExpulsao**deles*config.defesaExpulsao**meus*fatores.contra*improviso('pro'),0,5.5),

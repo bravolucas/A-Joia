@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {criarPerfilExpress,evoluirExpress,simularAtletaExpress,papelExpress} from '../src/jogador/express/atleta.js';
+import {rngExpress} from '../src/jogador/express/motorAnual.js';
 import {painelCarreiraExpress} from '../src/jogador/express/painelCarreira.js';
 import {CLUBES,LIGAS,NACIONALIDADES,POSICOES,CONFEDERACAO_POR_NACAO} from '../src/dados/data.js';
 import {criarCarreiraExpress,avancarCarreiraExpress,vagasExpress} from '../src/jogador/express/carreira.js';
@@ -71,11 +73,13 @@ test('Express: escolher clube simula imediatamente e preserva a camisa entre tem
  assert.equal(primeiro.etapa,'resumo');
  assert.equal(primeiro.temporadas.length,1);
  assert.equal(primeiro.perfil.numero,27);
- const segundo=avancarCarreiraExpress(primeiro,escolher(primeiro.clube),cat);
+ const janela=avancarCarreiraExpress(primeiro,{tipo:'continuar'},cat);
+ const destino=janela.permanencia?primeiro.clube:janela.ofertas[0].clube;
+ const segundo=avancarCarreiraExpress(primeiro,escolher(destino),cat);
  assert.equal(segundo.etapa,'resumo');
  assert.equal(segundo.temporadas.length,2);
  assert.equal(segundo.perfil.numero,27);
- assert.equal(segundo.transferencias.length,1);
+ assert.equal(segundo.transferencias.length,1+Number(destino!==primeiro.clube));
 });
 
 test('Fluxo direto: janelas jogáveis e renovação condicionada em carreiras completas',()=>{
@@ -112,4 +116,44 @@ test('painel Express separa clube e seleção com histórico integral e sem muta
  assert.equal(r.anos.length,8);assert.equal(r.clubes.jogos,320);assert.equal(r.clubes.gols,80);assert.equal(r.selecao.jogos,5);assert.equal(r.selecao.gols,3);assert.equal(r.selecao.assist,2);assert.equal(r.convocacoes,1);assert.equal(r.internacionais[0].titulos.length,1);assert.equal(JSON.stringify(temporadas),anterior);
  const legado=painelCarreiraExpress([{...temporadas[4],porCompeticao:undefined}]);assert.equal(legado.incompleto,true);assert.equal(legado.anos[0].statsClube.jogos,null);assert.equal(legado.selecao.jogos,0);
  const g=painelCarreiraExpress([{ano:2030,jogos:40,defesas:100,cleanSheets:12,selecao:{nome:'Copa do Mundo',convocado:true},porCompeticao:[{nome:'Copa do Mundo',jogos:4,defesas:15,cleanSheets:2}]}]);assert.equal(g.clubes.defesas,85);assert.equal(g.clubes.cleanSheets,10);assert.equal(g.selecao.defesas,15);
+});
+
+test('Express V3: 1000 trajetórias individuais anuais, referência por idade e variação real',()=>{
+ const idades={},sinais=new Set(),picos=[];let quedasJovens=0,recuperacoes=0;
+ for(let i=0;i<1000;i++){
+  const codigo='cal-v3-'+i;
+  let perfil=criarPerfilExpress({codigo,nome:'Teste',posicao:['ATA','GOL','ZAG','MEI','LD','PE'][i%6],nac:'BRA',fluxoDireto:true});
+  assert.equal(perfil.ovr,50);
+  for(let idade=16;idade<=40;idade++){
+   (idades[idade]??=[]).push(perfil.ovr);
+   if(idade===40)break;
+   const r=rngExpress(codigo+'|fixture|'+idade),forca=Math.min(92,perfil.ovr+Math.round((r()-.5)*18));
+   const jogos=Math.round(50*papelExpress(perfil.ovr,forca,idade).share*(.75+r()*.45));
+   const nota=6.3+(perfil.ovr-65)*.023+(perfil.ovr-forca)*.014+r()*.8;
+   const entrada={perfil,jogos,nota,lesao:r()<.09,semente:codigo+'|'+idade,equilibrioVersao:2,fluxoDireto:true};
+   const novo=evoluirExpress(entrada);
+   assert.deepEqual(novo,evoluirExpress({...entrada,perfil:JSON.parse(JSON.stringify(perfil))}));
+   assert.equal(novo.idade,idade+1);assert.ok(novo.ovr>=40&&novo.ovr<=Math.max(perfil.ovr,perfil.potencial));
+   const delta=novo.ovr-perfil.ovr;sinais.add(Math.sign(delta));if(idade<25&&delta<0)quedasJovens++;if(idade>=33&&delta>0)recuperacoes++;
+   perfil=novo;
+  }
+  picos.push(perfil.pico);
+ }
+ const mediana=a=>[...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];
+ // Faixas de engenharia, não probabilidades internas do Copero.
+ for(const [idade,min,max] of [[19,60,67],[22,69,77],[25,73,83]])assert.ok(mediana(idades[idade])>=min&&mediana(idades[idade])<=max);
+ assert.deepEqual([...sinais].sort(),[-1,0,1]);assert.ok(quedasJovens>0&&recuperacoes>0);
+ assert.ok(Math.max(...picos)-Math.min(...picos)>=20);assert.ok(mediana(idades[40])<mediana(idades[28]));
+});
+test('Express V3: estreia OVR 50, estatísticas limitadas a partidas e recuperação determinística',()=>{
+ const base=criarCarreiraExpress({codigo:'express-v3-integrado',nome:'Atleta',nac:'BRA',posicao:'ATA',numero:23,fluxoDireto:true},cat);
+ assert.equal(base.perfil.ovr,50);assert.equal(base.fluxoDireto,true);
+ const acao={tipo:'clube-e-simular',clube:base.ofertas[0].clube};
+ const ano=avancarCarreiraExpress(base,acao,cat);assert.equal(ano.temporadas.length,1);
+ assert.deepEqual(ano,avancarCarreiraExpress(JSON.parse(JSON.stringify(base)),acao,cat));
+ const perfil=base.perfil,clube={forca:65},competicoes=[{nome:'Liga',jogos:38,golsPro:45,cleanSheets:10}];
+ for(let i=0;i<100;i++){
+  const {card}=simularAtletaExpress({perfil,clube,competicoes,posicoes:POSICOES,semente:'stat-v3-'+i,fluxoDireto:true,equilibrioVersao:2});
+  assert.ok(card.jogos>=0&&card.jogos<=38);assert.ok(card.gols+card.assist<=45);
+ }
 });

@@ -6,13 +6,13 @@ function inteiro(rng,min,max){return min+Math.floor(rng()*(max-min+1));}
 
 function contar(n,p,rng){let total=0;for(let i=0;i<n;i++)if(rng()<p)total++;return total;}
 
-export function criarPerfilExpress({codigo,nome,posicao,nac,aparencia,numero}){
+export function criarPerfilExpress({codigo,nome,posicao,nac,aparencia,numero,fluxoDireto=false}){
  if(!codigo||!nome||!posicao||!nac)throw new Error('Perfil incompleto.');
  const rng=rngExpress(`${codigo}|perfil-express`),r=rng();
  const classe=r<.08?'generacional':r<.30?'elite':r<.75?'promissor':'regular';
  const faixas={generacional:[91,98],elite:[83,91],promissor:[74,84],regular:[65,75]};
  const potencial=inteiro(rng,...faixas[classe]);
- return {codigo,nome,posicao,nac,numero:Number.isInteger(Number(numero))&&Number(numero)>=1&&Number(numero)<=99?Number(numero):10,...(aparencia?{aparencia:{...aparencia}}:{}),idade:16,ovr:limitar(potencial-inteiro(rng,22,31),44,69),potencial,classe,forma:0,moral:65,pico:0};
+ return {codigo,nome,posicao,nac,numero:Number.isInteger(Number(numero))&&Number(numero)>=1&&Number(numero)<=99?Number(numero):10,...(aparencia?{aparencia:{...aparencia}}:{}),idade:16,ovr:fluxoDireto?50:limitar(potencial-inteiro(rng,22,31),44,69),potencial,classe,forma:0,moral:65,pico:0};
 }
 
 export function papelExpress(ovr,forca,idade){
@@ -54,10 +54,19 @@ export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=fals
   if(jogos<12&&idade>=19)delta-=.8;
  }
  if(fluxoDireto){
-  // Variação anual própria do Express. A referência observada agrega três anos.
-  const oscilacao=rngExpress(`${semente}|variacao-express`);
-  const impacto=(oscilacao()+oscilacao()-1)*(idade<22?3.6:idade<=pico?4.8:3.4);
-  delta+=impacto;
+  // Calibração anual experimental: referência Copero em blocos de três anos.
+  // Evolução não é garantida; o talento continua limitando o teto individual.
+  const r=rngExpress(`${semente}|copero-anual-v3`);
+  const carreira=rngExpress(`${perfil.codigo}|ritmo-individual-v3`)();
+  const base=idade<19?3.65:idade<22?2.75:idade<25?2.05:idade<=pico?.25:-.55-(idade-pico)*.26;
+  const maturacao=idade<=pico?(carreira-.5)*1.8+minutos*(idade<25?1.25:.65):0;
+  const oscilacao=(r()+r()-1)*(idade<25?4.5:5.2);
+  const evento=r();
+  const choque=evento<.09?-(2+r()*3):evento>.91?2+r()*3:0;
+  const recuperacao=idade>pico&&carreira>.90?.65:0;
+  delta=base+maturacao+rendimento*.7+oscilacao+choque+recuperacao;
+  if(idade>=20&&idade<=pico&&jogos<12)delta-=.65;
+  delta=limitar(delta,-8,8);
  }
  if(lesao)delta-=1.1;
  if(delta>0)delta*=limitar((perfil.potencial-ovr)/5,0,1);
@@ -74,8 +83,12 @@ export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,
  const lesao=rng()<risco,disponibilidade=lesao?.55+rng()*.3:1;
  const confianca=equilibrioVersao===2?limitar(((perfil.moral??65)+(situacao?.moral||0)-65)/50,-1,.8):0;
  const forma=equilibrioVersao===2?limitar(perfil.forma??0,-3,3):0;
- const share=limitar(limitar(papel.share+(situacao?.share||0)+confianca*.055+forma*.012,0,1)*disponibilidade*(.85+rng()*.3),0,1);
- const qualidade=limitar((.35+(perfil.ovr-45)/48)*(1+confianca*.05+forma*.012),.25,1.45);
+ // Forma anual independente da semente de evolução: evita desempenho repetitivo.
+ const faseAnual=fluxoDireto?rngExpress(`${semente}|forma-anual-v3`)():.5;
+ const fatorParticipacao=fluxoDireto?.80+faseAnual*.36:1;
+ const fatorProducao=fluxoDireto?.78+faseAnual*.44:1;
+ const share=limitar(limitar(papel.share+(situacao?.share||0)+confianca*.055+forma*.012,0,1)*disponibilidade*(.85+rng()*.3)*fatorParticipacao,0,1);
+ const qualidade=limitar((.35+(perfil.ovr-45)/48)*(1+confianca*.05+forma*.012)*fatorProducao,.25,1.45);
  const ataque=treino==='ataque'?1.08:1;
  const porCompeticao=competicoes.map(c=>{
    const jogos=contar(c.jogos,share,rng);

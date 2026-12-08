@@ -73,7 +73,7 @@ function classificarMundial(selecoes,semente){
  return vagas.slice(0,48);
 }
 export function criarCarreiraExpress(dados,cat){
- const perfil=criarPerfilExpress(dados),estado={versao:1,etapa:'clube',ano:cat.anoInicio??2026,perfil,clube:null,temporadas:[],divisoes:{},transferencias:[],totais:{},recordes:{}};
+ const perfil=criarPerfilExpress(dados),estado={versao:1,etapa:'clube',...(dados.fluxoDireto?{fluxoDireto:true}:{}),ano:cat.anoInicio??2026,perfil,clube:null,temporadas:[],divisoes:{},transferencias:[],totais:{},recordes:{}};
  const clubes=clubesAtuais(estado,cat);
  return {...estado,vagas:vagasExpress(rankingInicial(clubes,cat.ligas),clubes),ofertas:clubesIniciaisExpress({perfil,clubes,ligas:cat.ligas})};
 }
@@ -133,7 +133,9 @@ function simularAno(estado,cat,treino,situacao=null){
  const clubes=fases?aplicarFasesClubesExpress(baseClubes,fases):baseClubes,clube=clubes.find(c=>c.nome===estado.clube);
  if(!clube)throw Error('Clube da carreira não encontrado.');
  const papel=papelExpress(perfil.ovr,clube.forca,perfil.idade);
- const efetiva={...clube,forca:limitar(clube.forca+(perfil.ovr-clube.forca+5)*papel.share*.16,10,99)};
+ // O atleta complementa o elenco; não recebe bônus coletivo gratuito por jogar.
+ const impacto=estado.fluxoDireto?(perfil.ovr-clube.forca)*papel.share*.09:(perfil.ovr-clube.forca+5)*papel.share*.16;
+ const efetiva={...clube,forca:limitar(clube.forca+impacto,10,99)};
  const {torneios,ranking,titulos,campanhas,stats,campeoes,estatisticas,divisoes,acesso,linha,nomeLiga}=simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed});
  const selecao=cat.selecoes?.find(n=>n.nac===perfil.nac);
  const mundial=ano%4===2?classificarMundial(cat.selecoes||[],seed+'|eliminatorias'):[];

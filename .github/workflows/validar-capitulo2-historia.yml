@@ -6,6 +6,10 @@ on:
       - 'src/treinador/planejamentoElencoHistoria.js'
       - 'src/treinador/PlanejamentoElencoHistoria.*'
       - 'src/treinador/CentroTreinador.jsx'
+      - 'src/treinador/CarreiraTecnico.jsx'
+      - 'src/treinador/scoutingHistoria.js'
+      - 'src/treinador/ScoutingHistoria.*'
+      - 'src/jogador/ModoRapido.jsx'
       - 'tests/treinador-historia-recrutamento*.test.mjs'
       - '.github/workflows/validar-capitulo2-historia.yml'
   workflow_dispatch:

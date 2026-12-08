@@ -16,8 +16,8 @@ export function avaliarContratoScoutingHistoria(q,termos={}){
  if(salario>q.espacoSalarial)return falha('salario','A contratação ultrapassa o teto salarial.');
  // Prazo de um ano exige prêmio mensal; outros prazos usam salário de referência.
  // Luvas compensam no máximo 10% da exigência salarial ao longo do contrato.
- const referencia=Math.ceil(q.salario*(anos===1?1.10:1));
- const minimo=Math.ceil(referencia*.90);
+ const referencia=anos===1?Math.ceil(q.salario*110/100):q.salario;
+ const minimo=Math.ceil(referencia*90/100);
  const equivalente=salario+Math.min(referencia*.10,luvas/(12*anos));
  const exigido=Math.max(minimo,Math.ceil(referencia-Math.min(referencia*.10,luvas/(12*anos))));
  if(salario<minimo||equivalente+1e-8<referencia)

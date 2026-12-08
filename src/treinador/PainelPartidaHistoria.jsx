@@ -8,7 +8,7 @@ export function PainelPartidaHistoria({manual,ocupado,onAcao}){
  const jogador=p.campo.find(j=>j.id===sai);
  const campo=p.campo.filter(j=>!sessao.estado.plano.some(t=>t.minuto>p.minuto&&t.sai.id===j.id));
  const reservas=p.banco.filter(j=>jogador&&(j.posicao==='GOL')===(jogador.vaga==='GOL')&&podeAtuarNaVaga(j,jogador.vaga));
- const trocaValida=p.trocasRestantes>0&&(p.janelasRestantes>0||sessao.estado.plano.some(t=>t.minuto===p.minuto+1))&&campo.some(j=>j.id===sai)&&reservas.some(j=>String(j.id)===entra);
+ const trocaValida=p.trocasRestantes>0&&(p.janelasRestantes>0||[...sessao.estado.plano,...sessao.estado.substituicoes].some(t=>t.minuto===p.minuto+1))&&campo.some(j=>j.id===sai)&&reservas.some(j=>String(j.id)===entra);
  const agir=(modo,extras={})=>onAcao?.({modo,chave,minuto:p.minuto,...extras});
  const instrucao=sessao.estado.intervencoes.at(-1)?.estilo||'manter';
  return <section className="historia-partida-manual" aria-label="Comando da partida História">

@@ -141,3 +141,26 @@ test('treinador pode alterar ritmo na temporada atual e persistir a opção',()=
  c=T.avancarCalendarioTecnico(JSON.parse(JSON.stringify(c)),{modo:'ritmoLiga',ritmo:'jogo-a-jogo'},()=>.4);
  assert.equal(c.tecnico.simulacaoLiga,'jogo-a-jogo');assert.deepEqual(c.tecnico.calendarioRecentes,antes);
 });
+
+test('História v2 mostra a projeção da estratégia que será aplicada à próxima rodada',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');
+ c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2,modalidade:'historia'}};
+ for(let i=0;i<80;i++){
+  const p=T.proximoCompromissoTecnico(c.tecnico);
+  if(p?.tipo==='liga'&&!p.adversario.folga)break;
+  c=T.avancarCalendarioTecnico(c,{modo:'pular'},()=>.4);
+ }
+ const prox=T.proximoCompromissoTecnico(c.tecnico);
+ assert.equal(prox.tipo,'liga');
+ const antes=JSON.stringify(c);
+ const previa=T.prepararRodadaHistoria(c,prox);
+ assert.notDeepEqual(previa.proteger,previa.atacar);
+ assert.equal(JSON.stringify(c),antes);
+ const rivalMaisForte={...prox,adversario:{...prox.adversario,forca:99}};
+ assert.notDeepEqual(T.prepararRodadaHistoria(c,rivalMaisForte).atacar,previa.atacar);
+ const n=T.avancarCalendarioTecnico(c,{modo:'jogar',estrategia:'proteger',apresentarResultado:true},()=>.4);
+ assert.deepEqual(n.tecnico.resultadoLigaPendente.resultado.probabilidades,previa.proteger);
+ assert.equal(n.tecnico.estilo,c.tecnico.estilo);
+ assert.equal(n.tecnico.estrategiaRodada,undefined);
+ assert.equal(T.prepararRodadaHistoria({...c,tecnico:{...c.tecnico,modalidade:'express'}},prox),null);
+});

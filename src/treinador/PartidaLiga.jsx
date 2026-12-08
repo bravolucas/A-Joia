@@ -63,7 +63,7 @@ function MiniClassificacao({dados,resultado}){
   {todas.length>linhas.length&&<button type="button" className="liga-tabela-expandir" aria-expanded={completa} onClick={()=>setCompleta(v=>!v)}>{completa?'Ver classificação resumida':'Ver classificação completa'} <span aria-hidden="true">{completa?'−':'→'}</span></button>}
  </section>;
 }
-export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar,modoJogador=true}){
+export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar,modoJogador=true,preparoRodada=null}){
  const {clube,nomeLiga,ano,proximo:p}=dados,tema=temaLiga(nomeLiga,dados.ligaId);
  const adv=typeof p?.adversario==='string'?{nome:p.adversario,casa:p.casa,forca:p.forca}:p?.adversario,mandante=resultado?.casa||(adv?.casa?clube:adv?.nome),visitante=resultado?.fora||(adv?.casa?adv?.nome:clube);
  const rodada=resultado?.rodada??p?.rodada,data=resultado?.data??p?.data;
@@ -95,8 +95,8 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
    {(resultado?.motivoImportancia||!resultado&&dados.proximo?.motivoImportancia)&&<p className="cce-pressao">JOGO IMPORTANTE · {resultado?.motivoImportancia||dados.proximo?.motivoImportancia}</p>}
    <div className={animar?"cce-conteudo cce-oculto":"cce-conteudo"}>
    {!resultado&&<><div className="cce-confronto liga-duelo">{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={76}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'} · <span className="liga-forca" data-lado={i===0?'casa':'fora'} aria-label={`Força de ${n}`}>Força {Number.isFinite(forcas[i])?Math.round(forcas[i]):'—'}</span></span></div></React.Fragment>)}</div>
-   <div className="cce-pressao cce-contexto-generico">QUAL VAI SER A SUA LEITURA DO JOGO?</div><p className="cce-situacao">Como encarar esta rodada? <span>As chances aparecem depois.</span></p>
-   <CartasEstrategia opcoes={cartas} ocupado={ocupado} onEscolher={escolher}/><div className="liga-classificacao-previa"><MiniClassificacao dados={dados} resultado={resultado}/></div></>}
+   <div className="cce-pressao cce-contexto-generico">QUAL VAI SER A SUA LEITURA DO JOGO?</div><p className="cce-situacao">Como encarar esta rodada? <span>{preparoRodada?'Compare as projeções para este adversário.':'As chances aparecem depois.'}</span></p>
+   <CartasEstrategia opcoes={preparoRodada?cartas.map(carta=>({...carta,risco:`${Math.round(preparoRodada[carta.id].vitoria*100)}% de chance de vitória` })):cartas} ocupado={ocupado} onEscolher={escolher}/><div className="liga-classificacao-previa"><MiniClassificacao dados={dados} resultado={resultado}/></div></>}
 
 
    {resultado&&<div className={`cce-resultado ${resultado.resultado==='V'?'cce-venceu':resultado.resultado==='D'?'cce-perdeu':'cce-empatou'}`} role="status">{modoJogador&&!playoff?<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances} mostrarParticipacao={false} separarTimes/>:<div className="cce-lances" aria-label="Desempenho da equipe"><small>DESEMPENHO DA EQUIPE</small><p><strong>{playoff?'Resultado do confronto de acesso':`${resultado.resultado==='V'?3:resultado.resultado==='E'?1:0} ponto(s) conquistado(s)`}</strong></p><p>{resultado.casa===clube?resultado.golsCasa:resultado.golsFora} gols marcados · {resultado.casa===clube?resultado.golsFora:resultado.golsCasa} sofridos</p><small>Estratégia: {INTERVENCOES_TECNICO.find(op=>op.id===resultado.estrategia)?.nome||'Manter o plano'}</small>{(resultado.lances?.cronologia||resultado.cronologia)&&<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances||{cronologia:resultado.cronologia}} mostrarParticipacao={false} separarTimes/>}</div>}<small className="liga-registro">Resultado registrado · a temporada continua</small></div>}

@@ -33,3 +33,18 @@ export function preparoVigenteHistoria(tecnico) {
 
   return PLANOS_PREPARACAO_HISTORIA.find(plano => plano.id === preparo.plano) ?? null;
 }
+
+/** Ajustes de uma partida, em função da diferença de força no calendário. */
+export function preparoAdversarioHistoria(tecnico, forca, adversario) {
+  if (tecnico.motorTecnicoVersao !== 2 || tecnico.modalidade !== 'historia'
+    || !Number.isFinite(adversario?.forca)) return null;
+
+  const diferenca = Math.max(-20, Math.min(20, forca - adversario.forca));
+  if (tecnico.estrategiaRodada === 'atacar') {
+    return {ataque: 0.9 + diferenca * 0.025, defesa: -1.1 + diferenca * 0.025};
+  }
+  if (tecnico.estrategiaRodada === 'proteger') {
+    return {ataque: -1.1, defesa: 0.9 - diferenca * 0.025};
+  }
+  return null;
+}

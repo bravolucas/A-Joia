@@ -83,3 +83,7 @@ A liga usa a folha calculada no avanço do calendário ou da etapa, com a mesma 
 ### Escalação da próxima partida de copa
 
 A prévia e a resolução da partida de copa do História v2 usam uma projeção do elenco disponível no momento. Cada novo jogo registra a folha efetivamente usada, incluindo a volta de um confronto com ida e volta. A ida, os resultados já fechados e a disputa de pênaltis em andamento conservam seus registros. O perfil guardado na abertura da copa continua servindo como referência quando o save não contém um elenco verificável. A preparação específica para o adversário continua na etapa 1B.
+
+### Preparação para o próximo adversário na liga
+
+As escolhas da tela de partida do História v2 agora mostram a chance de vitória antes da confirmação com o onze disponível, a forma recente, o mando e a força do adversário. Buscar a vitória ou proteger a equipe aplica um ajuste contextual pequeno no ataque e na defesa, válido apenas naquela partida. Delegar mantém o plano da temporada. O teste do calendário compara a probabilidade exibida com a registrada no resultado. Os parâmetros são hipóteses do A JOIA e serão avaliados no benchmark da etapa 1D. Este recorte cobre a liga do História. Preparação com carga semanal e análise tática de atributos do adversário continuam pendentes.

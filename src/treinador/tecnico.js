@@ -1,4 +1,4 @@
-import { preparoVigenteHistoria } from './preparacaoHistoria.js';
+import { preparoVigenteHistoria, preparoAdversarioHistoria } from './preparacaoHistoria.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {prepararGestaoTecnico} from './mercadoTecnico.js';
@@ -912,9 +912,9 @@ function perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido=null,folha=n
  const g=t.gestao?.clube===t.clube?t.gestao:null;
  const elenco=elencoMundoRapido?.length?elencoMundoRapido:g?.elenco;
  const setores=setoresDoOnzeHistoria(t,forca,folha)??(elenco?.length?avaliarForcaEquipe({base:forca,elenco,completo:true}):null);
- const preparo=preparoVigenteHistoria(t);
+ const preparo=preparoVigenteHistoria(t),preparoRodada=preparoAdversarioHistoria(t,forca,adversario);
  const ajuste=Math.max(-3,Math.min(3,tatica.ajuste+((t.moral??50)-50)*.035+(t.preparacaoTemporada||0)));
- return [{forca,ataque:forca+(setores?setores.ataque-setores.forca:0)+(preparo?.ataque??0),defesa:forca+(setores?setores.defesa-setores.forca:0)+(preparo?.defesa??0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},{forca:adversario?.forca??50},adversario?.casa ? .13 : -.13];
+ return [{forca,ataque:forca+(setores?setores.ataque-setores.forca:0)+(preparo?.ataque??0)+(preparoRodada?.ataque??0),defesa:forca+(setores?setores.defesa-setores.forca:0)+(preparo?.defesa??0)+(preparoRodada?.defesa??0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},{forca:adversario?.forca??50},adversario?.casa ? .13 : -.13];
 }
 export function probabilidadesConfrontoTecnico(t, adversario, elencoMundoRapido=null, folha=null) {
   if(t.motorTecnicoVersao===2)return probabilidadesMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido,folha));
@@ -1176,6 +1176,26 @@ export const INTERVENCOES_TECNICO=[
  {id:'atacar',nome:'Buscar a vitória',descricao:'Estilo ofensivo neste jogo: mais gols e mais riscos.'},
  {id:'proteger',nome:'Proteger a equipe',descricao:'Estilo defensivo neste jogo: menos gols e mais empates.'}
 ];
+function planoDaRodadaTecnico(t, estrategia, confrontos) {
+ const estilo=estrategia==='atacar'?'ofensivo':estrategia==='proteger'?'defensivo':t.estilo;
+ const formaPartidaTecnico=t.motorTecnicoVersao===2
+  ?confrontos.filter(j=>!j.folga).slice(-6).reduce((forma,j)=>atualizarFormaTecnico(forma,j.golsPro,j.golsContra),0):0;
+ return {...t,estilo,formaPartidaTecnico,estrategiaRodada:estrategia};
+}
+
+export function prepararRodadaHistoria(c, proximo) {
+ const t=c.tecnico;
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||proximo?.tipo!=='liga'
+  ||proximo.adversario?.folga||!Number.isFinite(proximo.adversario?.forca))return null;
+ const elenco=t.modoTreinadorRapido?elencoTaticoRapidoDoMundo(c.mundo,t.clube):null;
+ const folha=escalacaoHistoricaTecnico(c,t);
+ const base={...t,forcasMundo:forcasDoMundo(c)};
+ const confrontos=t.temporadaPausada?.confrontos||[];
+ return Object.fromEntries(INTERVENCOES_TECNICO.map(({id})=>[
+  id,probabilidadesConfrontoTecnico(planoDaRodadaTecnico(base,id,confrontos),proximo.adversario,elenco,folha),
+ ]));
+}
+
 export function definirAcompanhamentoTecnico(c,ativo){
  validarMudancaTatica(c?.tecnico);
  return {...c,tecnico:{...c.tecnico,acompanharJogo:!!ativo}};
@@ -1273,9 +1293,8 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
         temporadaPausada:{ano:t.ano,clube:t.clube,indice:rodada,calendario:structuredClone(calendario),confrontos,partidasLiga,classificacao,vitorias,empates,derrotas,golsPro,golsContra}}};
     }
     const intervencao=pausa&&pausa.tipo!=='parada'&&rodada===pausa.indice?pausa.escolha:null;
-    const estiloJogo=intervencao==='atacar'?'ofensivo':intervencao==='proteger'?'defensivo':t.estilo;
-    const formaPartidaTecnico=t.motorTecnicoVersao===2?confrontos.filter(j=>!j.folga).slice(-6).reduce((forma,j)=>atualizarFormaTecnico(forma,j.golsPro,j.golsContra),0):0;
-    const planoJogo={...t,liga:ligaAtual,estilo:estiloJogo,formaPartidaTecnico};
+    const planoJogo=planoDaRodadaTecnico({...t,liga:ligaAtual},intervencao,confrontos);
+    const estiloJogo=planoJogo.estilo;
     const odds = probabilidadesConfrontoTecnico(planoJogo, adversario, elencoRapido, folhaJogo);
     const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaJogo),rng):null;
     const sorteioResultado=novoPlacar?null:rng();

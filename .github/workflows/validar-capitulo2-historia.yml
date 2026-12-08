@@ -10,6 +10,9 @@ on:
       - 'src/treinador/scoutingHistoria.js'
       - 'src/treinador/mercadoTecnico.js'
       - 'src/treinador/contratoScoutingHistoria.js'
+      - 'src/treinador/convivenciaHistoria.js'
+      - 'src/treinador/ConvivenciaHistoria.jsx'
+      - 'src/treinador/tecnico.js'
       - 'src/simulacao/elencoUnificado.js'
       - 'src/treinador/ScoutingHistoria.*'
       - 'src/jogador/ModoRapido.jsx'
@@ -31,7 +34,7 @@ jobs:
         with:
           node-version: 22
       - name: Testes puros de termos contratuais antes de instalar dependências
-        run: node --test tests/treinador-historia-recrutamento-contratos.test.mjs
+        run: node --test tests/treinador-historia-recrutamento-contratos.test.mjs tests/treinador-historia-recrutamento-convivencia.test.mjs
       - name: Instalar dependências (até 3 tentativas)
         run: |
           for tentativa in 1 2 3; do

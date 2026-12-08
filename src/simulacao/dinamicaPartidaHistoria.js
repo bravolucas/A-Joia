@@ -1,3 +1,4 @@
+import {overEmCampoHistoria} from '../treinador/condicaoFisicaHistoria.js';
 import {simularFinalizacoesHistoria} from './finalizacoesHistoria.js';
 import {taxasPartidaTecnico} from './motorPartidaTecnico.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
@@ -31,7 +32,7 @@ export function taxasDinamicasHistoria(taxas,estado,minuto,config=PARAMETROS_DIS
  for(const troca of estado.substituicoes){
   const entrou=estado.participantes.find(p=>p.id===troca.entra.id),saiu=estado.participantes.find(p=>p.id===troca.sai.id);
   if(!entrou||!saiu||entrou.inicio>minuto||entrou.fim<minuto)continue;
-  const [pa,pd]=peso(entrou),delta=(entrou.ovr??50)-(saiu.ovr??50);
+  const [pa,pd]=peso(entrou),delta=overEmCampoHistoria(entrou)-overEmCampoHistoria(saiu);
   ataque+=delta*pa/5;defesa+=delta*pd/6;
  }
  const vermelhos=lado=>estado.disciplina.filter(e=>e.tipo==='vermelho'&&e.equipe===lado&&e.minuto<=minuto).length;

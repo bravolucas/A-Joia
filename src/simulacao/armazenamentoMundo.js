@@ -1,4 +1,4 @@
-import {SAVES_DE_CARREIRA} from './chavesCarreira.js';
+import {SAVES_DE_CARREIRA,SAVE_EXPRESS_ANUAL} from './chavesCarreira.js';
 import {clonarEstado} from './clonarEstado.js';
 import {serializarCarreira,lerCarreira} from './arquivoSave.js';
 import {codificarArquivoHistorico,decodificarArquivoHistorico} from './arquivoHistoricoGzip.js';
@@ -120,8 +120,18 @@ function restaurarCacheSeUltima(chave,snapshot){
 }
 function comunicar(chave,erro){if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('ajoia-salvamento',{detail:{chave,erro:erro||null}}));}
 export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
- const temArquivo=[valor?.ativo?.c,valor?.c,valor?.carreira,valor].some(c=>c?.universo||c?.tecnico?.universo||c?.mundo?.jogadores);
- if(!banco||storage!==globalThis.localStorage||!temArquivo){storage.setItem(chave,serializarCarreira(valor));return {ok:true};}
+ // O Treinador Express também mantém um mundo persistente: universoCompacto,
+ // mercadoTecnicosIA e edições acumuladas. O formato antigo gravava tudo no
+ // localStorage e atingia a cota antes da aposentadoria.
+ const expressTecnico=chave===SAVE_EXPRESS_ANUAL&&!!valor?.tecnicoExpress;
+ const temArquivo=expressTecnico||[valor?.ativo?.c,valor?.c,valor?.carreira,valor].some(c=>c?.universo||c?.tecnico?.universo||c?.mundo?.jogadores);
+ if(!banco||storage!==globalThis.localStorage||!temArquivo){
+  try{storage.setItem(chave,serializarCarreira(valor));return {ok:true};}
+  catch(e){
+   if(expressTecnico&&e?.name==='QuotaExceededError')throw new Error('O navegador não disponibilizou espaço para salvar a carreira. A última temporada salva foi preservada. Reabra o jogo em uma janela normal, sem apagar os dados do site, e tente novamente.');
+   throw e;
+  }
+ }
  // O banco clona ao gravar. A cópia isola o estado mutável; o arquivo histórico
  // (universo) é imutável e fica compartilhado, em vez de mais uma cópia de dezenas
  // de MB a cada clique (ver selecoesAtletas: o arquivo nunca é alterado no lugar).

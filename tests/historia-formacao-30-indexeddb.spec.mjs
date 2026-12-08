@@ -54,6 +54,8 @@ test('30 temporadas História: IndexedDB conserva mundo, formação e arquivo ap
  // Contexto de navegador real, sem carregar a aplicação React em paralelo
  // com o fixture; verifica o mesmo módulo de persistência usado pelo jogo.
  await page.route('**/auditoria-formacao-idb.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Auditoria IndexedDB</title>'}));
+ // Vite preview may resolve late-created assets through its SPA fallback. Serve the generated fixture explicitly.
+ await page.route('**/auditoria-formacao-30.json',r=>r.fulfill({path:FIXTURE,contentType:'application/json'}));
  await page.setViewportSize({width:390,height:844});await page.goto(URL+'auditoria-formacao-idb.html');await iniciar(page);
  const gravacao=await page.evaluate(async chave=>{
   const t=performance.now(),r=await fetch('./auditoria-formacao-30.json');if(!r.ok)throw Error('Fixture indisponível '+r.status);

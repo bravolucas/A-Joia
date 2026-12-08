@@ -3,6 +3,7 @@ import {sincronizarProjecoesMercadoHistoria} from './sincronizarMercadoHistoria.
 import {janelaRecrutamentoHistoria,custoDispensaHistoria,janelaIntermediariaAtivaHistoria} from './janelaRecrutamentoHistoria.js';
 import {avaliarEmprestimoHistoria,dividirSalarioEmprestimo,folhasSalariaisHistoria,opcaoCompraVigenteHistoria} from './emprestimoHistoria.js';
 import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
+import {cotarObraAcademiaHistoria} from './investimentoAcademiaHistoria.js';
 import {atualizarAcademiasV2,promoverJovemBaseV2} from './baseFormacaoV2.js';
 import {conectarElencoMundo,aplicarNegociacaoMundo,destinoDaVenda,jogadorDaGestao,converterGestaoEconomia,migrarEconomiaMundo,precoPedidoMundo,metadadosGestao} from '../simulacao/elencoUnificado.js';
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEuro} from '../simulacao/economia.js';
@@ -551,7 +552,7 @@ export function consultarInvestimentoBaseHistoria(c){
  if(!ctx)return {status:'janela',motivo:'Investimentos disponíveis na pré-temporada.'};
  const {t,g,a}=ctx,estrutura=a.estrutura;
  if(!Number.isInteger(estrutura)||estrutura<30||estrutura>=95||a.projetoEstrutura||a.ultimoInvestimento?.ano===t.ano)return {status:'indisponivel',motivo:'Já existe um projeto ou a estrutura atingiu o limite.'};
- const alvo=Math.min(95,estrutura+5),custo=Math.ceil((alvo-estrutura)*estrutura*estrutura/20);
+ const {alvo,custo}=cotarObraAcademiaHistoria(estrutura);
  const q={clube:t.clube,ano:t.ano,estrutura,alvo,custo,anoConclusao:t.ano+1};
  if(!Number.isFinite(g.saldo)||g.saldo<custo)return {...q,status:'orcamento',motivo:'Orçamento insuficiente para a obra.'};
  return {...q,status:'negociavel',motivo:'Melhoria de infraestrutura concluída na próxima edição; sem garantia de talentos excepcionais.'};

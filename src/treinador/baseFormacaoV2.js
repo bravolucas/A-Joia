@@ -1,5 +1,6 @@
 // Academia anual fictícia, exclusiva do treinador História v2.
 import {MINIMOS_ELENCO,diagnosticarElenco} from '../simulacao/profundidadeElenco.js';
+import {nacionalidadeAcademiaHistoria} from '../simulacao/nacionalidadeAcademiaHistoria.js';
 import {nacionalidadeNovoAtletaLiga} from '../simulacao/nacionalidadesLiga.js';
 import {gerarNomeRegional} from '../simulacao/nomesRegionais.js';
 import {posicoesSecundariasNewgen} from '../simulacao/posicoesSecundariasNewgen.js';
@@ -36,7 +37,7 @@ export function criarJovemBaseV2(clube,ano,posicao,id,seed='base',opcoes={}){
  const forca=clube.forcaInstitucional??clube.forca??60;
  const vantagem=clamp(Math.round((forca-60)*.32),-4,10);
  const potencial=opcoes.historia?potencialNewgenHistoria(rng,opcoes.estrutura??base.estrutura):clamp(potencialNewgenV2(rng,base.estrutura)+vantagem,40,99);
- const idade=inteiro(rng,16,18),nac=nacionalidadeNovoAtletaLiga(clube.liga,rng),ovr=clamp(potencial-inteiro(rng,10,22)+(idade-16),35,Math.min(73,potencial));
+ const idade=inteiro(rng,16,18),nac=opcoes.historia?nacionalidadeAcademiaHistoria(clube.liga,rng,opcoes.estrutura??base.estrutura):nacionalidadeNovoAtletaLiga(clube.liga,rng),ovr=clamp(potencial-inteiro(rng,10,22)+(idade-16),35,Math.min(73,potencial));
  const p={id,nome:gerarNomeRegional(nac,rng),nac,posicao,idade,ovr,potencial,picoIdade:inteiro(rng,26,30)+(posicao==='GOL'?2:0),clubeNome:clube.nome,clubeOrigem:clube.nome,liga:clube.liga,daBase:true,origem:'base',anoEntradaBase:ano,profissionalismo:inteiro(rng,35,90),traco:'',estilo:'',gols:0,assist:0,jogos:0,nota:0,carreira:{gols:0,assist:0,jogos:0,titulos:0,bolasDeOuro:0,premios:0,temporadas:0},aposentado:false,contrato:3};
  p.salario=salarioMensalEuro(p);p.valor=valorMercadoEuro(p);p.economia=VERSAO_ECONOMIA;
  const alternativas=posicoesSecundariasNewgen(p);if(alternativas.length)p.posicoesSecundarias=alternativas;

@@ -29,7 +29,7 @@ export function escalarVagasAptas(jogadores=[],vagas=[],{improvisar=false}={}) {
    const jogador=atletas[i];
    if(!podeAtuarNaVaga(jogador,vaga.posicao))continue;
    const principal=normalizarPosicao(jogador.posicao)===vaga.posicao;
-   const pontuacao=(Number(jogador.ovr)||0)+(jogador.voce?((jogador.titularidade??100)-70)*0.25:0);
+   const pontuacao=(Number.isFinite(jogador.ovrEfetivoHistoria)?jogador.ovrEfetivoHistoria:Number(jogador.ovr)||0)+(jogador.voce?((jogador.titularidade??100)-70)*0.25:0);
    vaga.candidatos.push({i,principal,pontuacao});
  }
  for(const vaga of porVaga)vaga.candidatos.sort((a,b)=>

@@ -57,7 +57,7 @@ export function programarTrocaManualHistoria(estado,saiId,entraId){
  const minuto=estado.ate+1;
  const sai=ativos(estado.participantes,Math.max(1,estado.ate)).find(p=>p.id===String(saiId));
  const entra=estado.escalacao?.banco?.find(p=>String(p.id)===String(entraId));
- if(!sai||!entra||!podeAtuarNaVaga(entra,sai.vaga)||(sai.vaga==='GOL')!==(entra.posicao==='GOL')||
+ if(!sai||!entra||sai.vaga==='GOL'||entra.posicao==='GOL'||!podeAtuarNaVaga(entra,sai.vaga)||
   estado.participantes.some(p=>p.id===String(entraId))||
   estado.plano.some(t=>t.sai.id===String(saiId)||t.entra.id===String(entraId)))throw new Error('Substituição inválida.');
  if(estado.plano.length>=5)throw new Error('Limite de cinco substituições.');

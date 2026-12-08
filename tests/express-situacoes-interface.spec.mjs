@@ -45,3 +45,18 @@ for(const width of [320,390,1366])for(const posicao of ['ATA','GOL'])test('Expre
  await expect(simular).toHaveCount(0);
  expect(erros).toEqual([]);
 });
+
+for(const width of [320,390,1366])test('Express histórico integral e seleção separados '+width+'px',async({page})=>{
+ const base=criar('ATA');
+ const temporadas=Array.from({length:8},(_,i)=>({ano:2026+i,idade:16+i,clube:base.clube,ovrAntes:60+i,ovrDepois:61+i,jogos:40,gols:10,assist:5,nota:7,papel:'Titular',titulos:[],campanhas:[]}));
+ temporadas[4]={...temporadas[4],jogos:45,gols:13,assist:7,selecao:{nome:'Copa do Mundo',convocado:true},porCompeticao:[{nome:'Liga',jogos:40,gols:10,assist:5},{nome:'Copa do Mundo',jogos:5,gols:3,assist:2}],campanhas:[{nome:'Copa do Mundo',tipo:'selecao',resultado:'Campeão'}],titulos:[{nome:'Copa do Mundo',tipo:'selecao'}]};
+ const estado={...base,ano:2034,perfil:{...base.perfil,idade:24,ovr:68},temporadas};
+ await page.setViewportSize({width,height:850});await page.goto(url);await instalarSave(page,estado,SAVE_EXPRESS_ANUAL);await page.reload();
+ await page.getByRole('button',{name:/Modo Express.*Atleta Contextual/}).click();
+ const tabela=page.getByRole('table',{name:'Temporadas por clubes'}),selecao=page.getByRole('region',{name:'Estatísticas da seleção'});
+ await expect(tabela.locator('tbody tr')).toHaveCount(8);
+ await expect(tabela).toContainText('2026');await expect(tabela).toContainText('2033');
+ await expect(selecao).toContainText('1 convocação');await expect(selecao).toContainText('2030');await expect(selecao).toContainText('5 J');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.reload();await page.getByRole('button',{name:/Modo Express.*Atleta Contextual/}).click();await expect(tabela).toContainText('2026');
+});

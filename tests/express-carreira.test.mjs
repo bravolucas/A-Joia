@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {painelCarreiraExpress} from '../src/jogador/express/painelCarreira.js';
 import {CLUBES,LIGAS,NACIONALIDADES,POSICOES,CONFEDERACAO_POR_NACAO} from '../src/dados/data.js';
 import {criarCarreiraExpress,avancarCarreiraExpress,vagasExpress} from '../src/jogador/express/carreira.js';
 const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,selecoes:NACIONALIDADES.map(n=>({nome:n.label,nac:n.id,forca:n.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[n.id]||'UEFA'})),anoInicio:2026};
@@ -102,4 +103,13 @@ test('Fluxo direto: janelas jogáveis e renovação condicionada em carreiras co
  }
  assert.ok(renovou&&encerrouVinculo);
  assert.deepEqual([...variacoes].sort(),[-1,0,1]);
+});
+
+test('painel Express separa clube e seleção com histórico integral e sem mutar o save',()=>{
+ const temporadas=Array.from({length:8},(_,i)=>({ano:2026+i,clube:'Clube',jogos:40,gols:10,assist:5,defesas:0,cleanSheets:0,titulos:[]}));
+ temporadas[4]={...temporadas[4],jogos:45,gols:13,assist:7,selecao:{nome:'Copa do Mundo',convocado:true},porCompeticao:[{nome:'Liga',jogos:40,gols:10,assist:5},{nome:'Copa do Mundo',jogos:5,gols:3,assist:2}],campanhas:[{nome:'Copa do Mundo',tipo:'selecao',resultado:'Campeão'}],titulos:[{nome:'Copa do Mundo',tipo:'selecao'}]};
+ const anterior=JSON.stringify(temporadas),r=painelCarreiraExpress(temporadas);
+ assert.equal(r.anos.length,8);assert.equal(r.clubes.jogos,320);assert.equal(r.clubes.gols,80);assert.equal(r.selecao.jogos,5);assert.equal(r.selecao.gols,3);assert.equal(r.selecao.assist,2);assert.equal(r.convocacoes,1);assert.equal(r.internacionais[0].titulos.length,1);assert.equal(JSON.stringify(temporadas),anterior);
+ const legado=painelCarreiraExpress([{...temporadas[4],porCompeticao:undefined}]);assert.equal(legado.incompleto,true);assert.equal(legado.anos[0].statsClube.jogos,null);assert.equal(legado.selecao.jogos,0);
+ const g=painelCarreiraExpress([{ano:2030,jogos:40,defesas:100,cleanSheets:12,selecao:{nome:'Copa do Mundo',convocado:true},porCompeticao:[{nome:'Copa do Mundo',jogos:4,defesas:15,cleanSheets:2}]}]);assert.equal(g.clubes.defesas,85);assert.equal(g.clubes.cleanSheets,10);assert.equal(g.selecao.defesas,15);
 });

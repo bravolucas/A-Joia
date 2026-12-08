@@ -12,6 +12,7 @@ import {criarCarreiraExpress,avancarCarreiraExpress,PLANOS_TREINADOR_EXPRESS} fr
 import ColecaoExpress,{ColecaoTreinadorExpress} from './express/CartaExpress.jsx';
 import {personalizarCarta} from './express/cartas.js';
 import {registrarAcervoExpress} from './express/acervo.js';
+import {painelCarreiraExpress} from './express/painelCarreira.js';
 import SeletorAparencia from '../comum/SeletorAparencia.jsx';
 import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
 import './Carreiras.css';
@@ -90,16 +91,21 @@ function Numeros({dados={},goleiro=false}){
  return <dl className="expresso-numeros">{itens.map(([nome,n])=><div key={nome}><dt>{nome}</dt><dd>{n??0}</dd></div>)}</dl>;
 }
 function TrajetoriaRapida({estado,onHistorico}){
- const p=estado.perfil,anos=estado.temporadas.slice(-5).reverse(),goleiro=p.posicao==='GOL';
- const totais=estado.totais??Object.fromEntries(['jogos','gols','assist','defesas','cleanSheets'].map(k=>[k,estado.temporadas.reduce((n,a)=>n+(Number.isFinite(a[k])?a[k]:0),0)]));
- return <section className="ex-v7-trajetoria" aria-label="Trajetória recente">
- <header><h2>Carreira</h2><button type="button" onClick={onHistorico}>Ver histórico completo</button></header>
- <div className="ex-v7-totais"><Numeros dados={totais} goleiro={goleiro}/><span>{estado.temporadas.length} temporadas · {estado.temporadas.reduce((n,a)=>n+(a.titulos||[]).length,0)} títulos</span></div>
- <div className="ex-v7-linha ex-v7-colunas"><span>Ano</span><span>Clube</span><span>J</span><span>{goleiro?'D':'G'}</span><span>{goleiro?'SG':'A'}</span><span>OVR</span></div>
- {anos.map(a=><div className="ex-v7-linha" key={a.ano}><span>{a.ano}</span><span className="ex-v7-equipe"><EscudoExpress nome={a.clube} size={25}/><span>{a.clube}</span></span><b>{a.jogos??0}</b><b>{(goleiro?a.defesas:a.gols)??0}</b><b>{(goleiro?a.cleanSheets:a.assist)??0}</b><b>{a.ovrDepois??'—'}</b>{!!conquistas(a).length&&<span className="ex-v7-tacas">{conquistas(a).map((t,i)=><span key={i} title={t.nome}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={22}/></span>)}</span>}</div>)}
+ const p=estado.perfil,goleiro=p.posicao==='GOL';
+ const dados=useMemo(()=>painelCarreiraExpress(estado.temporadas),[estado.temporadas]);
+ const anos=[...dados.anos].reverse(),nacao=NACIONALIDADES.find(n=>n.id===p.nac)?.label||p.nac;
+ const campos=goleiro?['jogos','defesas','cleanSheets']:['jogos','gols','assist'];
+ return <section className="ex-v7-trajetoria" aria-label="Trajetória recente e histórico completo">
+ <header><h2>Histórico de carreira</h2><button type="button" onClick={onHistorico}>Ver histórico completo</button></header>
+ <div className="ex-v7-totais"><span>Totais por clubes{dados.incompleto?' (registros disponíveis)':''}</span><Numeros dados={dados.clubes} goleiro={goleiro}/><span>{anos.length} temporadas · {estado.temporadas.reduce((n,a)=>n+(a.titulos||[]).filter(t=>t.tipo!=='selecao').length,0)} títulos por clubes</span></div>
+ <table className="ex-historico-compacto" aria-label="Temporadas por clubes"><thead><tr><th scope="col">Ano</th><th scope="col">Clube</th><th scope="col">J</th><th scope="col">{goleiro?'D':'G'}</th><th scope="col">{goleiro?'SG':'A'}</th><th scope="col">OVR</th></tr></thead><tbody>{anos.map(a=><React.Fragment key={a.ano}><tr><td>{a.ano}</td><td><span className="ex-v7-equipe"><EscudoExpress nome={a.clube} size={23}/><span>{a.clube}</span></span></td>{campos.map(k=><td key={k}>{a.statsClube[k]??'—'}</td>)}<td>{a.ovrDepois??'—'}</td></tr>{conquistas(a).some(t=>t.tipo!=='selecao')&&<tr className="ex-historico-tacas"><td/><td colSpan={5}><span className="ex-v7-tacas">{conquistas(a).filter(t=>t.tipo!=='selecao').map((t,i)=><span key={i} title={t.nome} aria-label={t.nome}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={22}/></span>)}</span></td></tr>}</React.Fragment>)}</tbody></table>
  {!anos.length&&<p>Sua primeira temporada aparecerá aqui.</p>}
+ <section className="ex-selecao-resumo" aria-label="Estatísticas da seleção"><header><h2>Seleção · {nacao}</h2><small>{dados.convocacoes} {dados.convocacoes===1?'convocação':'convocações'}</small></header><Numeros dados={dados.selecao} goleiro={goleiro}/>{dados.internacionais.length>0?<ul className="ex-selecao-campanhas">{[...dados.internacionais].reverse().map(a=><li key={a.ano}><span><strong>{a.ano} · {a.nome||'Seleção'}</strong><small>{a.resultado||'Convocado'} · {a.incompleto?'Estatísticas indisponíveis':a.stats.jogos+' J'}</small></span>{a.titulos.map((t,i)=><span key={i} title={t.nome} aria-label={t.nome}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={28}/></span>)}</li>)}</ul>:<p>Nenhuma convocação registrada.</p>}
+ {dados.incompleto&&<p>Algumas temporadas antigas não separam os números de clube e seleção. Totais exibem apenas os registros identificados.</p>}
+ </section>
  </section>;
 }
+
 function Criacao({criar,ocupado}){
  const [nome,setNome]=useState(''),[posicao,setPosicao]=useState('ATA');
  const [aparencia,setAparencia]=useState({tom:'original',cabelo:'original'});
@@ -151,6 +157,7 @@ function Resumo({card,estado,acao,ocupado}){
  const p=estado.perfil,delta=card.ovrDepois-card.ovrAntes;
  return <><h1>Resumo da temporada</h1>
  <div className="ex-ovr-resumo">OVR <strong>{card.ovrDepois}</strong><span className={delta>0?'ex-ovr-positivo':delta<0?'ex-ovr-negativo':''}>{delta>0?'+'+delta:delta}</span></div>
+ <p className="ex-estatisticas-rotulo">Desempenho anual · clube e seleção</p>
  <Numeros dados={card} goleiro={p.posicao==='GOL'}/>
  <details className="ex-detalhes-temporada"><summary>Conquistas e resultados</summary>
  <Encerramento key={card.ano} card={card} ocupado={ocupado} perfil={p}/>

@@ -21,11 +21,12 @@ function Placar({j,clube,nomeLiga}){
 /** Dados do calendário do treinador para o painel. */
 export function dadosCalendarioTecnico(t,nomeLiga){
  const p=t.temporadaPausada;
- return {ano:t.ano,clube:t.clube,simulacaoLiga:t.simulacaoLiga||'jogo-a-jogo',forca:forcaClubeTecnico(t),nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
+ return {ano:t.ano,clube:t.clube,...(t.partidaManualHistoria?{manualEmCurso:t.partidaManualHistoria.sessao.estado.ate}:{}),simulacaoLiga:t.simulacaoLiga||'jogo-a-jogo',forca:forcaClubeTecnico(t),nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
   recentes:(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano),totalJogos:p?.calendario?.filter(x=>!x.folga).length,mundo:p?.mundo};
 }
 export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,modoJogador=false}){
- const {ano,clube,nomeLiga,proximo:prox,agenda=[],tabela=[],recentes=[],totalJogos,mundo}=dados;
+ const {ano,clube,nomeLiga,proximo:prox,agenda=[],tabela=[],recentes=[],totalJogos,mundo,manualEmCurso}=dados;
+ const manualPendente=Number.isInteger(manualEmCurso);
  const t={ano,clube};
  const [verTodas,setVerTodas]=useState(false);
  const minha=tabela.find(x=>x.meuClube);
@@ -55,17 +56,18 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
    {['momento','selecao','marco'].includes(prox.tipo)&&<p className="cal-folga">{prox.tipo==='momento'?'Um lance decisivo espera por você.':prox.tipo==='selecao'?'Compromisso com a seleção.':prox.marco?.titulo||'Marco do calendário.'}</p>}
    {prox.automatica&&<button className="ct-primary" disabled={ocupado} onClick={()=>acao({modo:'principais'})}>Avançar até o próximo jogo importante →</button>}
    {prox.motivoImportancia&&<p className="cal-instrucao">Jogo importante · {prox.motivoImportancia}</p>}
-   {adv&&!adv.folga&&!prox.automatica&&onAbrirLiga&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirLiga}>Retomar partida <span aria-hidden="true">→</span></button>}
+   {adv&&!adv.folga&&!prox.automatica&&onAbrirLiga&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirLiga}>{manualPendente?`Retomar comando · ${manualEmCurso}′`:'Retomar partida'} <span aria-hidden="true">→</span></button>}
    {adv&&!adv.folga&&!prox.automatica&&!onAbrirLiga&&<><p className="cal-instrucao">{modoJogador?'Jogar a partida: escolha como o time vai encarar o jogo.':'Jogar a partida: escolha a estratégia.'}</p><div className="ct-decisions cal-estrategias">{INTERVENCOES_TECNICO.map(op=><button key={op.id} disabled={ocupado} onClick={()=>acao({modo:'jogar',estrategia:op.id})}><strong>{op.nome}</strong><span>{op.descricao}</span></button>)}</div></>}
    {!['liga','playoff'].includes(prox.tipo)&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirCopa}>{prox.tipo==='copa'?(d?'Jogar e escolher a estratégia':'Ver resultado e continuar'):'Abrir'}<span aria-hidden="true">→</span></button>}
+   {manualPendente&&<p className="cal-instrucao">Partida em andamento. Retome o comando antes de avançar o calendário.</p>}
    <div className="cal-pulos">
-    <button type="button" disabled={ocupado} onClick={()=>acao({modo:'pular'})}>{adv?.folga?'Avançar a rodada':'Pular próxima partida'}<small>Estratégia padrão</small></button>
-    <button type="button" disabled={ocupado} onClick={()=>acao({modo:"ritmoLiga",ritmo:"principais"})}>Simular jogos importantes<small>Para nas decisões e copas</small></button>
-    <button type="button" disabled={ocupado} onClick={()=>acao({modo:'ate',data:Infinity})}>Simular até o fim da temporada<small>Sem paradas</small></button>
+    <button type="button" disabled={ocupado||manualPendente} onClick={()=>acao({modo:'pular'})}>{adv?.folga?'Avançar a rodada':'Pular próxima partida'}<small>Estratégia padrão</small></button>
+    <button type="button" disabled={ocupado||manualPendente} onClick={()=>acao({modo:"ritmoLiga",ritmo:"principais"})}>Simular jogos importantes<small>Para nas decisões e copas</small></button>
+    <button type="button" disabled={ocupado||manualPendente} onClick={()=>acao({modo:'ate',data:Infinity})}>Simular até o fim da temporada<small>Sem paradas</small></button>
    </div>
   </div>}
 
-  {!prox&&modoJogador&&<button className="ct-primary" disabled={ocupado} onClick={()=>acao({modo:'ate',data:Infinity})}>Finalizar temporada<span aria-hidden="true">→</span></button>}
+  {!prox&&modoJogador&&<button className="ct-primary" disabled={ocupado||manualPendente} onClick={()=>acao({modo:'ate',data:Infinity})}>Finalizar temporada<span aria-hidden="true">→</span></button>}
 
   <details className="cal-lista" open>
    <summary>Calendário · simular até uma data</summary>
@@ -76,7 +78,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
      <time>{rotuloDia(x.data,t.ano).split(' ')[0]}</time>
      <span className="cal-item-jogo">{x.tipo==='copa'?<><LinkEntidade tipo="competicao" nome={x.campanha.nome}/>{x.decisao?<> · <LinkEntidade tipo="clube" nome={x.decisao.adversario}/></>:''}</>
       :x.adversario?.folga?<em>Folga · rodada {x.rodada}</em>:<>{x.tipo==='playoff'?`Playoff · ${x.fase}`:`${nomeLiga} ${x.rodada}ª`} · {(x.adversario?.casa??x.casa)?'vs':'em'} <LinkEntidade tipo="clube" nome={x.adversario?.nome??x.adversario}/></>}</span>
-     {primeiro?<span className="cal-hoje">Próximo</span>:<button type="button" disabled={ocupado} onClick={()=>acao({modo:'ate',data:x.data})} aria-label={`Simular até ${rotuloDia(x.data,t.ano)}`}>Ir para este dia</button>}
+     {primeiro?<span className="cal-hoje">Próximo</span>:<button type="button" disabled={ocupado||manualPendente} onClick={()=>acao({modo:'ate',data:x.data})} aria-label={`Simular até ${rotuloDia(x.data,t.ano)}`}>Ir para este dia</button>}
     </li>;})}</ol></div>)}
    {lista.length>8&&<button type="button" className="cal-mais" onClick={()=>setVerTodas(v=>!v)}>{verTodas?'Mostrar menos':`Ver calendário completo (${lista.length} datas)`}</button>}
    <p className="cal-nota">As partidas de copa entram no calendário assim que o sorteio e a fase anterior definem a data.</p>

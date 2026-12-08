@@ -16,6 +16,7 @@ on:
       - 'src/treinador/mercadoTecnico.js'
       - 'src/comum/lib.js'
       - 'tests/treinador-historia-formacao*.test.mjs'
+      - 'tests/treinador-historia-v2-carreira-real.test.mjs'
       - '.github/workflows/validar-capitulo3-historia.yml'
   workflow_dispatch:
 permissions:

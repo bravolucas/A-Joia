@@ -1,5 +1,5 @@
 // Capítulo 3: projeção de atributos de jogo, sem inventar medições reais.
-// O OVR do cadastro permanece canônico; não consome RNG global nem cresce o save.
+// O OVR do cadastro permanece canônico; evolução opcional em formato compacto.
 import {normalizarPosicao} from './profundidadeElenco.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const GRUPOS_ATRIBUTOS_HISTORIA=Object.freeze({
@@ -37,22 +37,59 @@ export function personalidadeAtletaHistoria(p){
  const chave=String(p?.mundoId??p?.id??'');
  return {profissionalismo:Number.isFinite(p?.profissionalismo)?clamp(Math.round(p.profissionalismo),1,99):35+hash(chave+'|profissionalismo')%56,determinacao:35+hash(chave+'|determinacao')%56,adaptabilidade:35+hash(chave+'|adaptabilidade')%56};
 }
+// 15 valores inteiros em 30 caracteres ASCII; leitura tolerante de saves antigos.
+// O prefixo identifica a versão e nunca é interpretado como dado de outra versão.
+export function codificarAtributosHistoria(atributos){
+ if(!atributos||!chaves.every(k=>Number.isInteger(atributos[k])&&atributos[k]>=1&&atributos[k]<=99))return null;
+ return '1:'+chaves.map(k=>atributos[k].toString(36).padStart(2,'0')).join('');
+}
+export function decodificarAtributosHistoria(valor){
+ if(typeof valor!=='string'||!/^1:[0-9a-z]{30}$/.test(valor))return null;
+ const a=Object.fromEntries(chaves.map((k,i)=>[k,parseInt(valor.slice(2+i*2,4+i*2),36)]));
+ return chaves.every(k=>a[k]>=1&&a[k]<=99)?a:null;
+}
+function ajustarAtributosAoOvr(base,posicao,atual){
+ const w=pesos[posicao];if(!w)return null;
+ const total=w.reduce((s,v)=>s+v,0);
+ const nota=offset=>Math.round(base.reduce((s,v,i)=>s+w[i]*clamp(Math.round(v+offset),1,99),0)/total);
+ let baixo=-140,alto=140;
+ while(baixo<=alto){const meio=Math.floor((baixo+alto)/2),v=nota(meio);if(v===atual)return Object.fromEntries(chaves.map((k,i)=>[k,clamp(Math.round(base[i]+meio),1,99)]));if(v<atual)baixo=meio+1;else alto=meio-1;}
+ return Object.fromEntries(chaves.map(k=>[k,atual]));
+}
 export function perfilAtletaHistoria(p){
  const cap=capacidadeHistoria(p),posicao=normalizarPosicao(p?.posicao),w=pesos[posicao];
  const identidade=p?.mundoId??p?.id;if(!cap||!w||identidade==null)return null;
  const chave=String(identidade);
- const base=chaves.map((k,i)=>cap.atual+(w[i]-3)*4+(hash(chave+'|atributo|'+k)%17-8));
- const construir=offset=>Object.fromEntries(chaves.map((k,i)=>[k,clamp(Math.round(base[i]+offset),1,99)]));
- // Média ponderada monotônica, sempre alcança o OVR (todos os atributos
- // relevantes podem atingir 1 ou 99). Busca inteira, sem rerrolar atributos.
- let baixo=-140,alto=140,atributos=null;
- while(baixo<=alto){const meio=Math.floor((baixo+alto)/2),a=construir(meio),v=calcularOvrPerfilHistoria(a,posicao);if(v===cap.atual){atributos=a;break;}if(v<cap.atual)baixo=meio+1;else alto=meio-1;}
- if(!atributos)atributos=Object.fromEntries(chaves.map(k=>[k,cap.atual]));
+ const salvo=decodificarAtributosHistoria(p.atributosHistoria);
+ const base=salvo?chaves.map(k=>salvo[k]):chaves.map((k,i)=>cap.atual+(w[i]-3)*4+(hash(chave+'|atributo|'+k)%17-8));
+ const atributos=salvo&&calcularOvrPerfilHistoria(salvo,posicao)===cap.atual?salvo:ajustarAtributosAoOvr(base,posicao,cap.atual);
  const personalidade=personalidadeAtletaHistoria(p);
- return {versao:1,posicao,capacidade:cap,atributos,personalidade,origem:'projecao-simulada'};
+ return {versao:1,posicao,capacidade:cap,atributos,personalidade,origem:salvo?'evolucao-simulada':'projecao-simulada'};
 }
 // O teto exato e os traços internos não são entregues à interface pública.
 export function potencialObservadoHistoria(p){
  const cap=capacidadeHistoria(p);if(!cap||cap.potencial===null)return 'Não avaliado';
  return cap.potencial>=90?'Excepcional':cap.potencial>=82?'Destaque':cap.potencial>=71?'Promissor':cap.potencial>=62?'Em desenvolvimento':'Incerto';
+}
+
+// Perfil acumulado: o OVR anual é o orçamento agregado; habilidades podem
+// subir/descer em velocidades distintas, inclusive quando o OVR não muda.
+// Normalização preserva o nível canônico e não consome o RNG da temporada.
+export function evoluirAtributosHistoria(anterior,atual,{ano,seed='mundo',utilizacao=.5,treino=0}={}){
+ const perfil=perfilAtletaHistoria(anterior),cap=capacidadeHistoria(atual),pos=normalizarPosicao(atual?.posicao);
+ if(!perfil||!cap||!pesos[pos]||!Number.isInteger(ano)||String(anterior.id)!==String(atual.id))return null;
+ const idade=Number.isFinite(atual.idade)?atual.idade:25,delta=cap.atual-perfil.capacidade.atual;
+ const uso=clamp(Number.isFinite(utilizacao)?utilizacao:.5,0,1),t=clamp(Number.isFinite(treino)?treino:0,0,1);
+ const experiencia=idade>=27&&uso>=.4?1:0;
+ const desgaste=idade>=32?Math.min(4,1+Math.floor((idade-32)/3)):idade>=29?1:0;
+ const base=chaves.map((k,i)=>{
+  const grupo=GRUPOS_ATRIBUTOS_HISTORIA.fisico.includes(k)?'fisico':GRUPOS_ATRIBUTOS_HISTORIA.mental.includes(k)?'mental':'tecnico';
+  const variacao=hash(seed+'|'+ano+'|'+anterior.id+'|'+k+'|atributos-v1')%3-1;
+  let ajuste=variacao;
+  if(grupo==='fisico')ajuste+=idade<=21&&delta>0?1:-(pos==='GOL'?Math.floor(desgaste/2):desgaste);
+  if(grupo==='mental')ajuste+=experiencia;
+  if(grupo==='tecnico'&&t>=.5&&pesos[pos][i]>=4&&delta>=0)ajuste+=1;
+  return clamp(perfil.atributos[k]+delta+ajuste,1,99);
+ });
+ return codificarAtributosHistoria(ajustarAtributosAoOvr(base,pos,cap.atual));
 }

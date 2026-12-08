@@ -1,5 +1,6 @@
 // Academia anual fictícia, exclusiva do treinador História v2.
 import {MINIMOS_ELENCO,diagnosticarElenco} from '../simulacao/profundidadeElenco.js';
+import {evoluirAtributosHistoria} from '../simulacao/perfilAtletaHistoria.js';
 import {nacionalidadeAcademiaHistoria} from '../simulacao/nacionalidadeAcademiaHistoria.js';
 import {nacionalidadeNovoAtletaLiga} from '../simulacao/nacionalidadesLiga.js';
 import {gerarNomeRegional} from '../simulacao/nomesRegionais.js';
@@ -63,7 +64,7 @@ export function atualizarAcademiasV2({jogadores,clubes,academias={},ano,seed='ba
   if(!c.nome||processados.has(c.nome))continue;processados.add(c.nome);
   const anterior=academias[c.nome],projeto=historia?anterior?.projetoEstrutura:null,concluido=projeto&&ano>=projeto.anoConclusao,estrutura=concluido?projeto.alvo:anterior?.estrutura??estruturaBaseV2(c).estrutura,elenco=porClube.get(c.nome)||[],rng=gerador(seed+'|'+c.nome+'|'+ano),novoAno=anterior?.ultimoAno!==ano;
   let candidatos=(anterior?.candidatos||[]).map(p=>({...p,liga:c.liga}));
-  if(novoAno){const delta=anterior?Math.max(1,ano-anterior.ultimoAno):0;candidatos=candidatos.map(p=>{const q={...p,idade:p.idade+delta};return {...q,ovr:evoluirAtletaV2(q,{utilizacao:.65,estrutura})};}).filter(p=>p.idade<=20);}
+  if(novoAno){const delta=anterior?Math.max(1,ano-anterior.ultimoAno):0;candidatos=candidatos.map(p=>{const q={...p,idade:p.idade+delta};q.ovr=evoluirAtletaV2(q,{utilizacao:.65,estrutura});if(historia){const atributos=evoluirAtributosHistoria(p,q,{ano,seed,utilizacao:.65});if(atributos)q.atributosHistoria=atributos;}return q;}).filter(p=>p.idade<=20);}
   let seq=anterior?.ultimoAno===ano?anterior.sequencia||0:0;
   const gerar=pos=>{let id;do{id='base-v2:'+encodeURIComponent(c.nome)+':'+ano+':'+seq++;}while(ids.has(id));ids.add(id);return criarJovemBaseV2(c,ano,pos,id,seed,{historia,estrutura});};
   if(novoAno){const turma=estruturaBaseV2(c).turma;for(let i=0;i<turma;i++)candidatos.push(gerar(posicoes[inteiro(rng,0,posicoes.length-1)]));}

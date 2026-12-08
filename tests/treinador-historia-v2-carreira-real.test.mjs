@@ -36,7 +36,9 @@ async function verificar(c,ano){
  for(const [nome,f] of financas){
   assert.equal(f.ultimoAno,ano);assert.ok(Number.isFinite(f.saldo)&&f.saldo>=0&&Number.isFinite(f.divida)&&f.divida>=0,'caixa/dívida inválidos: '+nome);
   const b=f.historico.at(-1);
-  assert.equal(b.saldo,b.abertura+b.resultado+b.novoCredito-b.amortizacao-b.compras+b.vendas,'balanço não fecha: '+nome);
+  const obra=b.investimentoAcademiaIA??0;assert.ok(Number.isInteger(obra)&&obra>=0,'obra inválida: '+nome);
+  assert.equal(b.saldo,b.abertura+b.resultado+b.novoCredito-b.amortizacao-b.compras+b.vendas-obra,'balanço não fecha: '+nome);
+  if(obra>0){const a=m.academiasV2[nome];assert.equal(a.projetoEstrutura?.custo,obra);assert.equal(a.projetoEstrutura?.origem,'ia');assert.equal(a.projetoEstrutura?.anoConclusao,ano+2);}
   assert.equal(new Set(f.historico.map(x=>x.ano)).size,f.historico.length);
  }
  for(const [nome,a] of academias){

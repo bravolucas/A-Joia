@@ -514,7 +514,7 @@ export function iniciarSessaoCopaHistoria(c,folha){
 }
 export function copaExigeProrrogacaoHistoria(c,sessao){
  const d=decisaoCopa(c);
- if(!d||d.grupo||d.penaltis||d.perna==='ida'||sessao.estado.encerramento||sessao.estado.ate!==90)return false;
+ if(!d||d.grupo||d.penaltis||d.perna==='ida'||sessao.estado.encerramento||sessao.estado.ate!==90||sessao.estado.limiteManual===120)return false;
  let pro=sessao.pro,contra=sessao.contra;
  if(d.perna==='volta'){
   const ida=c.pernaIda;if(!ida)return false;

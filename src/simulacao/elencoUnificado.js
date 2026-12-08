@@ -140,7 +140,7 @@ export function destinoDaVenda(c,j){
   dispensarIds:escolhido.dispensarIds};
 }
 /** Uma negociação altera o mesmo atleta, sem recriá-lo nem perder estatísticas. */
-export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor,termosCompra}={}){
+export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor,termosCompra,emprestimoHistoria=false}={}){
  if(!g.cadastroUnificado)return {...c,tecnico:{...c.tecnico,gestao:g}};
  const clube=g.clube,ano=g.ano,id=alvo&&idMundo(alvo),venda=tipo==='venda';
  // Empréstimos: o atleta joga a próxima temporada fora e volta ao clube dono depois dela.
@@ -160,7 +160,7 @@ export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor,termosCompra
    const movimento={ano,tipo:emprestimo?'emprestimo':tipo,de:p.clubeNome||null,para,valor:emprestimo?0:valorNegocio,moeda:'EUR',...(tipo==='compra'&&termosCompra?{contrato:termosCompra.anos,salario:termosCompra.salario,luvas:termosCompra.luvas}:{})};
    const dono=tipo==='emprestimo-saida'?clube:tipo==='emprestimo-entrada'?p.clubeNome:null;
    novo={...novo,clubeNome:para,liga:saida?destino.liga:(c.tecnico.liga||CLUBES.find(cl=>cl.nome===clube)?.liga),contrato:emprestimo||tipo==='renovacao'?novo.contrato:tipo==='compra'?(termosCompra?.anos??3):venda?3:novo.contrato,movimentos:[...(p.movimentos||[]),movimento]};
-   if(dono)novo.emprestimo={dono,ateTemporada:temporadaEmprestimo};else if(tipo==='compra'||venda)delete novo.emprestimo;
+   if(dono)novo.emprestimo={dono,ateTemporada:temporadaEmprestimo,...(emprestimoHistoria?{historiaV1:true}:{})};else if(tipo==='compra'||venda)delete novo.emprestimo;
   }
   // Liga e contrato podem ter mudado nesta negociação: o valor acompanha.
   return novo===p?p:{...novo,valor:valorMercadoEuro({...novo,contrato:novo.contrato})};

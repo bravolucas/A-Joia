@@ -12,6 +12,8 @@ on:
       - 'src/treinador/scoutingHistoria.js'
       - 'src/treinador/mercadoTecnico.js'
       - 'src/treinador/contratoScoutingHistoria.js'
+      - 'src/treinador/emprestimoHistoria.js'
+      - 'src/comum/lib.js'
       - 'src/treinador/convivenciaHistoria.js'
       - 'src/treinador/ConvivenciaHistoria.jsx'
       - 'src/treinador/tecnico.js'

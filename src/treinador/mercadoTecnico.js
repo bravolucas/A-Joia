@@ -1,3 +1,4 @@
+import {avaliarEmprestimoHistoria} from './emprestimoHistoria.js';
 import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
 import {atualizarAcademiasV2} from './baseFormacaoV2.js';
 import {conectarElencoMundo,aplicarNegociacaoMundo,destinoDaVenda,jogadorDaGestao,converterGestaoEconomia,migrarEconomiaMundo,precoPedidoMundo,metadadosGestao} from '../simulacao/elencoUnificado.js';
@@ -207,6 +208,7 @@ export function renovarJogadorTecnico(c,id,anos=3){
  const t=c?.tecnico;validarJanela(t);const g=criarGestaoTecnico(t);
  const alvo=g.elenco.find(j=>j.id===id);
  if(!alvo)throw new Error('Jogador não encontrado no elenco.');
+ if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&alvo.emprestimo)throw new Error('Somente o clube proprietário pode renovar o contrato do atleta emprestado.');
  if(alvo.contrato>2)throw new Error('A renovação fica disponível nos últimos dois anos de contrato.');
  if(g.movimentos.some(m=>m.tipo==='renovacao'&&m.jogador===id&&m.ano===g.ano))throw new Error('Esse contrato já foi renovado nesta janela.');
  const proposta=propostaRenovacaoTecnico(alvo,anos);
@@ -388,21 +390,48 @@ export function responderOfertaTecnico(c,idOferta,acao,pedido=1.15){
 }
 
 /** Pede por empréstimo um jovem fora do time titular de outro clube (sem taxa; o salário entra na folha). */
-export function pedirEmprestimoTecnico(c,id){
+/** Consulta sem alterar o mundo. A negociação efetiva usa a operação canônica. */
+export function consultarEmprestimoScoutingHistoria(c,id){
+ const t=c?.tecnico,g=t?.gestao;
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!g?.cadastroUnificado||g.clube!==t.clube||g.ano!==t.ano)
+  return {status:'indisponivel',motivo:'Gestão do clube ainda não está disponível.'};
+ try{validarJanela(t);}catch(e){return {status:'janela',motivo:e.message};}
+ const alvo=alvoContratacao(c,g,id);
+ if(!alvo||!alvo.clubeVendedor||!alvo.emprestavel)return {status:'indisponivel',motivo:'O clube só empresta jovens fora do time titular.'};
+ const p=c.mundo.jogadores.find(j=>String(j.id)===String(id));
+ const base={id:String(id),clube:t.clube,ano:t.ano,origem:alvo.clubeVendedor,salario:alvo.salario,contrato:p?.contrato,ateTemporada:(c.mundo.temporada||0)+1,espacoSalarial:resumoGestaoTecnico(g).espacoSalarial};
+ const bloquear=(status,motivo)=>({...base,status,motivo});
+ if(!Number.isInteger(p?.contrato)||p.contrato<2)return bloquear('contrato','O vínculo com o proprietário precisa durar além do empréstimo.');
+ const elenco=c.mundo.jogadores.filter(j=>!j.aposentado&&j.clubeNome===base.origem);
+ const antes=diagnosticarElenco(elenco,{contarSecundarias:true}),depois=diagnosticarElenco(elenco.filter(j=>String(j.id)!==String(id)),{contarSecundarias:true});
+ if(depois.totalFaltante>antes.totalFaltante)return bloquear('vendedor','O clube precisa manter cobertura suficiente nesta posição.');
+ if(g.elenco.length>=30)return bloquear('inscricao','Limite de 30 jogadores atingido.');
+ if(!Number.isSafeInteger(base.salario)||base.salario<1||!Number.isFinite(base.espacoSalarial)||base.espacoSalarial<base.salario)return bloquear('salario','O empréstimo ultrapassa o teto salarial.');
+ return {...base,status:'negociavel',motivo:'Cessão até o fim da temporada, sem taxa, com salário integral.'};
+}
+export function painelEmprestimosHistoria(c){
+ const t=c?.tecnico;
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!t.clube||t.demitido||t.desempregado)return null;
+ const registros=(c.mundo?.jogadores||[]).filter(p=>!p.aposentado&&p.emprestimo&&(p.clubeNome===t.clube||p.emprestimo.dono===t.clube));
+ return registros.map(p=>({id:String(p.id),nome:p.nome,posicao:p.posicao,direcao:p.clubeNome===t.clube?'entrada':'saida',clube:p.clubeNome===t.clube?p.emprestimo.dono:p.clubeNome,contrato:p.contrato,ateTemporada:p.emprestimo.ateTemporada,temporadasRestantes:Number.isInteger(p.emprestimo.ateTemporada)?Math.max(0,p.emprestimo.ateTemporada-(c.mundo.temporada||0)):null}));
+}
+
+export function pedirEmprestimoTecnico(c,id,opcoesScouting=null){
  c=prepararGestaoTecnico(c);const t=c.tecnico;validarJanela(t);const g=criarGestaoTecnico(t);
  if(!g.cadastroUnificado)throw new Error('Empréstimos exigem o cadastro unificado do mundo.');
  const alvo=alvoContratacao(c,g,id);if(!alvo)throw new Error('Jogador indisponível no mercado.');
  if(!alvo.emprestavel)throw new Error('O clube só empresta jovens que não são titulares.');
+ if(opcoesScouting){const r=avaliarEmprestimoHistoria(consultarEmprestimoScoutingHistoria(c,id),opcoesScouting.cotacao);if(!r.aceita)throw new Error(r.motivo);}
  if(g.elenco.length>=30)throw new Error('O elenco já tem 30 jogadores.');
  if(resumoGestaoTecnico(g).folha+alvo.salario>g.tetoSalarial)throw new Error('O empréstimo ultrapassa o teto salarial.');
  const gestao={...g,elenco:[...g.elenco,{...alvo,emprestimo:{dono:alvo.clubeVendedor}}],
   movimentos:[...g.movimentos,{tipo:'emprestimo-entrada',jogador:id,mundoId:alvo.mundoId,nome:alvo.nome,valor:0,moeda:'EUR',ano:g.ano,origem:alvo.clubeVendedor}]};
- return aplicarNegociacaoMundo(c,gestao,{tipo:'emprestimo-entrada',alvo});
+ return aplicarNegociacaoMundo(c,gestao,{tipo:'emprestimo-entrada',alvo,...(opcoesScouting?{emprestimoHistoria:true}:{})});
 }
 
 export function negociarElencoTecnico(c,tipo,id,anos=3){
  try {
-  const extras={lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),
+  const extras={lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),'emprestimo-scouting':()=>pedirEmprestimoTecnico(c,id,anos&&typeof anos==='object'?anos:{}),
    'oferta-aceitar':()=>responderOfertaTecnico(c,id,'aceitar'),'oferta-recusar':()=>responderOfertaTecnico(c,id,'recusar'),
    'oferta-contra':()=>responderOfertaTecnico(c,id,'contraproposta',anos)};
   if(!['compra','compra-scouting','venda','renovacao','comissao',...Object.keys(extras)].includes(tipo))throw new Error('Operação inválida.');
@@ -410,7 +439,7 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
   const listado=tipo==='lista'&&(novo.tecnico.gestao.listaTransferencia||[]).map(String).includes(String(id));
   const textos={compra:'Contratação concluída.','compra-scouting':'Contratação concluída pela central de recrutamento.',venda:'Venda concluída.',comissao:'Comissão contratada.',renovacao:'Contrato renovado.',
    lista:listado?'Jogador colocado na lista de transferências. Veja as ofertas recebidas.':'Jogador retirado da lista de transferências.',
-   emprestimo:'Empréstimo acertado até o fim da temporada.','oferta-aceitar':'Negócio fechado.','oferta-recusar':'Oferta recusada.',
+   emprestimo:'Empréstimo acertado até o fim da temporada.','emprestimo-scouting':'Empréstimo confirmado até o fim da temporada.','oferta-aceitar':'Negócio fechado.','oferta-recusar':'Oferta recusada.',
    'oferta-contra':respostaOferta==='aceita'?'O clube aceitou sua contraproposta. Confirme para fechar o negócio.':'O clube recusou a contraproposta e retirou a oferta.'};
   const delta=mediaElenco(novo.tecnico.gestao)-mediaElenco(criarGestaoTecnico(c.tecnico));
   novo.tecnico.gestao.ajusteNumerico=(c.tecnico.gestao?.ajusteNumerico||0)+delta;

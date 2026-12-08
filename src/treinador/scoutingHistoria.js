@@ -45,7 +45,7 @@ function publico(j,s,mapa,observados){
   emprestado:!!j.emprestimo,observado:observados.has(id(j)),disponivelParaRelatorio:nota(j)!==null,
   relatorio:vigente?r:null,relatorioAnterior:!vigente&&r?{ano:r.ano,clube:r.clube}:null};
 }
-export function pesquisarScoutingHistoria(c,{busca='',posicao='',idadeMax=null,apenasObservados=false,prioridades=[],liga='',nacionalidade='',contratoMax=null,valorMax=null,ovrMin=null,ordem='prioridade'}={}){
+export function pesquisarScoutingHistoria(c,{busca='',posicao='',idadeMax=null,apenasObservados=false,prioridades=[],liga='',nacionalidade='',contratoMax=null,valorMax=null,ovrMin=null,ordem='prioridade',somenteLivres=false}={}){
  const s=estadoScoutingHistoria(c);if(!s)return [];
  const pos=posicao?normalizarPosicao(posicao):null;if(posicao&&!pos)return [];
  const q=limpar(busca),ranking=new Map(prioridades.map((p,i)=>[p,i]));
@@ -54,7 +54,7 @@ export function pesquisarScoutingHistoria(c,{busca='',posicao='',idadeMax=null,a
   (!q||limpar(nome(j)+' '+(clube(j)||'')).includes(q))&&
   (idadeMax==null||(Number.isFinite(j.idade)&&j.idade<=idadeMax))&&
   (!apenasObservados||obs.has(id(j)))).map(j=>publico(j,s,mapa,obs))
-  .filter(j=>(!liga||j.liga===liga)&&(!nacionalidade||j.nac===nacionalidade)&&
+   .filter(j=>(!somenteLivres||(!j.clube&&!j.emprestado))&&(!liga||j.liga===liga)&&(!nacionalidade||j.nac===nacionalidade)&&
    (contratoMax==null||(j.contrato!==null&&j.contrato<=contratoMax))&&(valorMax==null||(j.valor!==null&&j.valor<=valorMax))&&
    (ovrMin==null||(j.relatorio&&j.relatorio.faixa[0]>=ovrMin)))
   .sort((a,b)=>(ordem==='valor'?(a.valor??Infinity)-(b.valor??Infinity):ordem==='idade'?(a.idade??Infinity)-(b.idade??Infinity):ordem==='nome'?0:(ranking.get(a.posicao)??999)-(ranking.get(b.posicao)??999))||a.nome.localeCompare(b.nome,'pt-BR')||a.id.localeCompare(b.id));

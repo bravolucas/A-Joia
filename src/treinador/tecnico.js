@@ -921,7 +921,7 @@ function perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido=null,folha=n
  const setores=setoresDoOnzeHistoria(t,forca,folha)??(elenco?.length?avaliarForcaEquipe({base:forca,elenco,completo:true}):null);
  const preparo=preparoVigenteHistoria(t),preparoRodada=preparoAdversarioHistoria(t,forca,adversario);
  const ajuste=Math.max(-3,Math.min(3,tatica.ajuste+((t.moral??50)-50)*.035+(t.preparacaoTemporada||0)));
- return [{forca,ataque:forca+(setores?setores.ataque-setores.forca:0)+(preparo?.ataque??0)+(preparoRodada?.ataque??0),defesa:forca+(setores?setores.defesa-setores.forca:0)+(preparo?.defesa??0)+(preparoRodada?.defesa??0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},{forca:adversario?.forca??50},adversario?.casa ? .13 : -.13];
+ return [{forca,...(t.modalidade==='historia'&&t.motorTecnicoVersao===2?{calibracaoHistoria:t.liga}:{}),ataque:forca+(setores?setores.ataque-setores.forca:0)+(preparo?.ataque??0)+(preparoRodada?.ataque??0),defesa:forca+(setores?setores.defesa-setores.forca:0)+(preparo?.defesa??0)+(preparoRodada?.defesa??0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},{forca:adversario?.forca??50},adversario?.casa ? .13 : -.13];
 }
 export function probabilidadesConfrontoTecnico(t, adversario, elencoMundoRapido=null, folha=null) {
   if(t.motorTecnicoVersao===2)return probabilidadesMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido,folha));
@@ -1218,7 +1218,7 @@ export function prepararSessaoLigaHistoria(c,proximo=proximoCompromissoTecnico(c
  const elenco=t.modoTreinadorRapido?elencoTaticoRapidoDoMundo(c.mundo,t.clube):null;
  const perfis=perfisConfrontoMotorTecnico(plano,proximo.adversario,elenco,folha);
  const chave=chaveLigaManualHistoria(t,proximo);
- const sessao=iniciarSessaoPartidaHistoria(taxasPartidaTecnico(...perfis),{escalacao:folha,pro:t.clube,contra:proximo.adversario.nome,semente:JSON.stringify(['historia-manual-liga',c.codigo||c.nome||'carreira',t.ano,t.liga,proximo.rodada,t.clube,proximo.adversario.nome])});
+ const sessao=iniciarSessaoPartidaHistoria(taxasPartidaTecnico(...perfis),{escalacao:folha,pro:t.clube,contra:proximo.adversario.nome,calibracaoHistoria:t.liga,semente:JSON.stringify(['historia-manual-liga',c.codigo||c.nome||'carreira',t.ano,t.liga,proximo.rodada,t.clube,proximo.adversario.nome])});
  return {chave,ano:t.ano,clube:t.clube,rodada:proximo.rodada,data:proximo.data,estrategia:'manter',probabilidades:probabilidadesMotorTecnico(...perfis),sessao};
 }
 export function prepararSessaoCopaTecnicoHistoria(c,prox=proximoCompromissoTecnico(c.tecnico)){

@@ -1,0 +1,28 @@
+name: Validar Capítulo 2 História
+on:
+  pull_request:
+    branches: ['feat/historia-preparo-adversario']
+    paths:
+      - 'src/treinador/planejamentoElencoHistoria.js'
+      - 'src/treinador/PlanejamentoElencoHistoria.*'
+      - 'src/treinador/CentroTreinador.jsx'
+      - 'tests/treinador-historia-recrutamento*.test.mjs'
+      - '.github/workflows/validar-capitulo2-historia.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: capitulo2-historia-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  recrutamento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/treinador-historia-recrutamento*.test.mjs
+      - run: npm run build

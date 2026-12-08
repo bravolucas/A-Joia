@@ -17,7 +17,7 @@ export const FORMACOES_POSICIONAIS_TECNICO=Object.freeze({
 const disponivel=j=>j&&!j.aposentado&&!j.indisponivel&&!j.suspenso&&
  !(typeof j.lesao==='object'&&j.lesao?.jogosRestantes>0);
 const identidade=j=>String(j.mundoId??j.id);
-const over=j=>Number.isFinite(j.ovr)?j.ovr:Number.isFinite(j.qualidade)?j.qualidade:0;
+const over=j=>Number.isFinite(j.ovrEfetivoHistoria)?j.ovrEfetivoHistoria:Number.isFinite(j.ovr)?j.ovr:Number.isFinite(j.qualidade)?j.qualidade:0;
 
 /**
  * Onze individualizado por posição, com banco de no máximo sete atletas

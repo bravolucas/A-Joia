@@ -34,3 +34,14 @@ export function folhasSalariaisHistoria(jogadores=[],salario=p=>p.salario){
  for(const p of jogadores)for(const [clube,valor] of parcelasSalariaisHistoria(p,salario(p)))folhas.set(clube,(folhas.get(clube)||0)+valor);
  return folhas;
 }
+
+// Direito facultativo, não obrigação. Exercício somente na pré-temporada após retorno.
+export function opcaoCompraVigenteHistoria(p,temporada,clube){
+ const o=p?.opcaoCompraHistoria;
+ return o?.versao===1&&o.comprador===clube&&o.vendedor===p.clubeNome&&!p.aposentado&&!p.emprestimo&&o.temporada===temporada&&Number.isSafeInteger(o.valor)&&o.valor>0?o:null;
+}
+export function opcaoAposRetornoHistoria(p,temporada){
+ const o=p?.emprestimo?.opcaoCompra;
+ if(p?.emprestimo?.historiaV1!==true||!o||!Number.isSafeInteger(o.valor)||o.valor<1||!p.clubeNome||!p.emprestimo.dono)return null;
+ return {versao:1,comprador:p.clubeNome,vendedor:p.emprestimo.dono,valor:o.valor,temporada};
+}

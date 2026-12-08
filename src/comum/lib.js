@@ -1,4 +1,4 @@
-import {contratoAposEmprestimoHistoria,parcelasSalariaisHistoria,folhasSalariaisHistoria} from '../treinador/emprestimoHistoria.js';
+import {contratoAposEmprestimoHistoria,parcelasSalariaisHistoria,folhasSalariaisHistoria,opcaoAposRetornoHistoria} from '../treinador/emprestimoHistoria.js';
 import {contratoInicialTecnicoV2,propostaRenovacaoIAV2} from '../treinador/contratosIA_V2.js';
 import {atualizarAcademiasV2,evoluirAtletaV2,estruturaBaseV2} from '../treinador/baseFormacaoV2.js';
 import {prepararFinancasClubesV2,registrarMovimentoFinanceiroV2,finalizarFinancasClubesV2} from '../treinador/financasClubesV2.js';
@@ -2078,7 +2078,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     // Fim do empréstimo: o atleta volta ao clube dono depois da temporada cedida.
     if(p.emprestimo){
       if((p.emprestimo.ateTemporada??0)<=temporadaNova){
-        const dono=clubesPorNome.get(p.emprestimo.dono);if(mercadoTreinadorV2&&dono){p.contrato=contratoAposEmprestimoHistoria(p);if(p.emprestimo.historiaV1===true){const total=p.salario??salarioMensalEuro(p);for(const [nome,valor] of parcelasSalariaisHistoria(p,total))if(projetos?.[nome])projetos[nome].folha=Math.max(0,projetos[nome].folha-valor);if(projetos?.[p.clubeNome])projetos[p.clubeNome].folha+=total;}}delete p.emprestimo;
+        const dono=clubesPorNome.get(p.emprestimo.dono);if(mercadoTreinadorV2&&dono){const opcao=opcaoAposRetornoHistoria(p,temporadaNova);if(opcao)p.opcaoCompraHistoria=opcao;p.contrato=contratoAposEmprestimoHistoria(p);if(p.emprestimo.historiaV1===true){const total=p.salario??salarioMensalEuro(p);for(const [nome,valor] of parcelasSalariaisHistoria(p,total))if(projetos?.[nome])projetos[nome].folha=Math.max(0,projetos[nome].folha-valor);if(projetos?.[p.clubeNome])projetos[p.clubeNome].folha+=total;}}delete p.emprestimo;
         if(dono)mover(p,dono,{tipo:'retornoEmprestimo',valor:0,manterContrato:true});
       }
       return p;

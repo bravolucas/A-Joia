@@ -174,3 +174,49 @@
 .ex-v7-principal,.ex-v6-principal{scroll-margin-top:12px}.ex-v7-carreira .ex-v6-cabecalho{padding:10px 12px}.ex-v7-carreira .ex-v6-cabecalho h1{font-size:clamp(22px,3vw,28px)}
 @media(min-width:1000px){.ex-anual .ex-v7.ex-v7-carreira{max-width:1170px;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);align-items:start}.ex-v7-carreira>.ex-v6-cabecalho,.ex-v7-carreira>.ex-v6-nav{grid-column:1/-1}.ex-v7-carreira>.ex-v6-principal{grid-column:1}.ex-v7-carreira>.ex-v7-trajetoria{grid-column:2}.ex-v7-carreira .ex-v6-com-mercado{display:block}.ex-v7-carreira .ex-v6-com-mercado .ex-v6-mercado{position:static;margin-top:12px;padding:12px 0 0;border-left:0;border-top:1px solid #87b6e74a}.ex-v7-carreira .ex-v6-resumo-col>.ex-v6-pular-mercado{display:flex}}
 @media(max-width:380px){.ex-v7-trajetoria{padding:9px}.ex-v7-linha{grid-template-columns:33px minmax(0,1fr) repeat(4,22px);gap:3px;font-size:10px}}
+
+.ex-aviso-titulo {
+ position: fixed;
+ z-index: 100;
+ right: max(1rem, env(safe-area-inset-right));
+ bottom: max(1rem, env(safe-area-inset-bottom));
+ display: flex;
+ align-items: flex-start;
+ gap: .5rem;
+ width: min(23rem, calc(100vw - 2rem));
+ padding: .8rem;
+ color: #eff7ff;
+ background: linear-gradient(125deg, #193b6b, #102346 70%);
+ border: 1px solid #6aa8e1;
+ border-radius: 1rem;
+ box-shadow: 0 14px 35px #041128a8;
+}
+.ex-aviso-titulo-conteudo {
+ display: flex;
+ flex: 1;
+ align-items: center;
+ min-width: 0;
+ gap: .85rem;
+ animation: ex-entrada-titulo .25s ease-out both;
+}
+.ex-aviso-titulo-conteudo > div { display: grid; gap: .15rem; overflow-wrap: anywhere; }
+.ex-aviso-titulo-conteudo span { color: #ffdc87; text-transform: uppercase; font-weight: 800; font-size: .76rem; }
+.ex-aviso-titulo-conteudo small { color: #c4daf4; }
+.ex-aviso-titulo > button {
+ width: 2.75rem;
+ height: 2.75rem;
+ flex: 0 0 auto;
+ border: 1px solid #6598cb;
+ border-radius: .65rem;
+ color: inherit;
+ background: #122d51;
+ font-size: 1.35rem;
+}
+.ex-aviso-titulo > button:focus-visible { outline: 2px solid #ffdc87; outline-offset: 2px; }
+@keyframes ex-entrada-titulo {
+ from { opacity: 0; transform: translateY(.4rem); }
+ to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .ex-aviso-titulo-conteudo { animation: none; }
+}

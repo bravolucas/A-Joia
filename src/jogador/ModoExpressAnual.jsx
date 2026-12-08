@@ -1,4 +1,4 @@
-import React, {useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Gema} from '../comum/components.jsx';
 import {escudoDe} from '../comum/arte.js';
 import {TacaCompeticao} from '../comum/trofeus.jsx';
@@ -63,6 +63,23 @@ function galeria(anos){
 function Trofeus({itens,titulo='Conquistas'}){
  if(!itens.length)return null;
  return <section className="ex-conquistas"><h2>{titulo}</h2><ul className="ex-vitrine">{itens.map((t,i)=><li key={t.tipo+':'+t.nome+':'+i}><TacaCompeticao tipo={t.tipo} nome={t.nome} size={78}/><strong>{t.nome}{t.quantidade>1?' ×'+t.quantidade:''}</strong></li>)}</ul></section>;
+}
+function AvisoTitulo({temporada,onFechar}){
+ const [indice,setIndice]=useState(0);
+ const titulo=temporada.titulos[indice];
+ const ultimo=indice===temporada.titulos.length-1;
+ const avancar=()=>ultimo?onFechar():setIndice(indice+1);
+ useEffect(()=>{
+  const timer=setTimeout(()=>ultimo?onFechar():setIndice(i=>i+1),3600);
+  return ()=>clearTimeout(timer);
+ },[indice,ultimo,onFechar]);
+ return <aside className="ex-aviso-titulo" aria-label="Celebração de título">
+  <div className="ex-aviso-titulo-conteudo" key={indice} role="status">
+   <TacaCompeticao tipo={titulo.tipo} nome={titulo.nome} size={66}/>
+   <div><span>Campeão</span><strong>{titulo.nome}</strong><small>{temporada.ano}{temporada.titulos.length>1&&` · ${indice+1}/${temporada.titulos.length}`}</small></div>
+  </div>
+  <button type="button" aria-label={ultimo?'Fechar celebração':'Ver próximo título'} onClick={avancar}>{ultimo?'×':'›'}</button>
+ </aside>;
 }
 function Numeros({dados={},goleiro=false}){
  const itens=goleiro?[['Jogos',dados.jogos],['Defesas',dados.defesas],['Sem sofrer gols',dados.cleanSheets]]:[['Jogos',dados.jogos],['Gols',dados.gols],['Assistências',dados.assist]];
@@ -145,13 +162,20 @@ function Resumo({card,estado,acao,ocupado}){
 export default function ModoExpressAnual({onSair,nova}){
  const [estado,setEstado]=useState(()=>{if(nova)return null;const s=lerPersistente(SAVE_EXPRESS_ANUAL);return s?.versao===1?s:null;});
  const [ocupado,setOcupado]=useState(false),[erro,setErro]=useState(''),[aba,setAba]=useState('carreira');
+ const [avisoTitulo,setAvisoTitulo]=useState(null);
+ const fecharAviso=React.useCallback(()=>setAvisoTitulo(null),[]);
  const lock=useRef(false),painel=useRef(null);
  async function enviar(fn,{focar=true}={}){
  if(lock.current)return;lock.current=true;setOcupado(true);setErro('');
  try{await new Promise(r=>setTimeout(r,0));const prox=fn();if(prox!==estado){
  // Antes de substituir o slot, preservar a carreira anterior; se falhar, não sobrescrever.
  if(!estado){const anterior=lerPersistente(SAVE_EXPRESS_ANUAL);if(anterior)registrarAcervoExpress(anterior);}
- const salvo=gravarPersistente(SAVE_EXPRESS_ANUAL,prox);if(!salvo.ok)throw Error('Não foi possível salvar.');if(salvo.pendente)await salvo.pendente;setEstado(prox);if(focar){setAba('carreira');painel.current?.focus({preventScroll:true});painel.current?.scrollIntoView({block:'start',behavior:'instant'});}
+ const salvo=gravarPersistente(SAVE_EXPRESS_ANUAL,prox);if(!salvo.ok)throw Error('Não foi possível salvar.');if(salvo.pendente)await salvo.pendente;setEstado(prox);
+ if(prox.temporadas.length>(estado?.temporadas.length??0)){
+  const novaTemporada=prox.temporadas.at(-1);
+  setAvisoTitulo(novaTemporada?.titulos?.length?novaTemporada:null);
+ }
+ if(focar){setAba('carreira');painel.current?.focus({preventScroll:true});painel.current?.scrollIntoView({block:'start',behavior:'instant'});}
  try{registrarAcervoExpress(prox);}catch(e){setErro('Carreira salva. Não foi possível atualizar o acervo: '+e.message);}}}
  catch(e){setErro(e.message||'Não foi possível avançar.');}finally{lock.current=false;setOcupado(false);}
  }
@@ -159,7 +183,7 @@ export default function ModoExpressAnual({onSair,nova}){
  const personalizar=(id,visual)=>enviar(()=>personalizarCarta(estado,id,visual),{focar:false});
  const janela=useMemo(()=>estado?.etapa==='resumo'&&estado.perfil.idade<40?avancarCarreiraExpress(estado,{tipo:'continuar'},CAT):null,[estado]);
  const p=estado?.perfil,card=estado?.temporadas.at(-1),clube=estado&&CLUBES.find(c=>c.nome===estado.clube),ligaId=estado?.divisoes?.[estado.clube]||clube?.liga;
- return <div className="expresso ex-anual"><header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>Modo Express</span></header><main className={'expresso-layout ex-v6 ex-v7 ex-etapa-'+(estado?.etapa||'criacao')+(p&&estado.etapa!=='fim'&&aba==='carreira'?' ex-v7-carreira':'')}>
+ return <div className="expresso ex-anual">{avisoTitulo&&<AvisoTitulo key={avisoTitulo.ano} temporada={avisoTitulo} onFechar={fecharAviso}/>}<header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>Modo Express</span></header><main className={'expresso-layout ex-v6 ex-v7 ex-etapa-'+(estado?.etapa||'criacao')+(p&&estado.etapa!=='fim'&&aba==='carreira'?' ex-v7-carreira':'')}>
  {p&&<div className="ex-v6-cabecalho"><div><span className="expresso-kicker">CARREIRA EXPRESS</span><h1>{p.nome}</h1><p>{p.idade} anos · {p.posicao} · {p.nac}</p>{estado.clube&&<span className="ex-v7-clube"><EscudoExpress nome={estado.clube} size={23}/>{estado.clube}</span>}</div><div className="ex-v6-ovr"><small>OVR</small><strong>{p.ovr}</strong></div></div>}
  {p&&estado.etapa!=='fim'&&<nav className="ex-v6-nav" aria-label="Navegação da carreira">{[['carreira','Carreira'],['historico','Histórico'],['titulos','Títulos'],['cartas','Cartas']].map(([id,nome])=><button key={id} type="button" disabled={ocupado} aria-pressed={aba===id} onClick={()=>setAba(id)}>{nome}</button>)}</nav>}
  <section hidden={!!p&&estado.etapa!=='fim'&&aba!=='carreira'} className="expresso-painel ex-v6-principal" ref={painel} tabIndex={-1} aria-busy={ocupado}><span className="expresso-kicker">{estado?.etapa==='resumo'?'Temporada '+card.ano:estado?'Temporada '+estado.ano:'Nova carreira'}</span>

@@ -11,6 +11,7 @@ for(const width of [320,390,1366])for(const quantidade of [0,1,3])test('Encerram
  await page.goto(url);await instalarSave(page,estado,SAVE_EXPRESS_ANUAL);await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Atleta do Palco/}).click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
+ await page.getByText('Conquistas e resultados',{exact:true}).click();
  const palco=page.getByRole('region',{name:'Encerramento da temporada'});
  await expect(palco).toBeVisible();
  await expect(palco.locator('.ex-palco-tacas li')).toHaveCount(quantidade);
@@ -19,14 +20,13 @@ for(const width of [320,390,1366])for(const quantidade of [0,1,3])test('Encerram
  if(quantidade===3){await palco.getByRole('button',{name:/Bola de Ouro/}).click();await expect(palco.locator('.ex-v6-cena')).toHaveAttribute('data-cena','gala');await expect(palco.locator('.ex-v6-personagem')).toHaveAttribute('data-pose','premio-1');await palco.getByRole('button',{name:/Libertadores/}).click();await expect(palco.locator('.ex-v6-personagem')).toHaveAttribute('data-pose','comemoracao');}}
  else await expect(palco).toContainText('Sem títulos ou prêmios');
  await expect(palco.locator('.ex-fim-ovr')).toContainText('+2');
- const avancar=page.getByRole('button',{name:/Permanecer no/});
+ const avancar=page.getByRole('region',{name:'Propostas da próxima temporada'}).getByRole('button').first();
  await expect(avancar).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  await expect(page.locator('.ex-campanha')).toBeVisible();
  await info.attach('palco-'+width+'-'+quantidade,{body:await palco.screenshot({animations:'disabled'}),contentType:'image/png'});
  await avancar.click();
- await expect(page.getByRole('heading',{name:'Como você vai jogar?'})).toBeVisible();
- expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas).toHaveLength(1);
+ await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.length).toBe(2);
  expect(erros).toEqual([]);
 });
 
@@ -36,6 +36,7 @@ test('Vice-campeonato exibe cena própria sem registrar título fictício',async
  const e={versao:1,etapa:'resumo',ano:2033,clube:'Flamengo',perfil:{codigo:'vice-v6',nome:'Atleta Vice',nac:'BRA',posicao:'ATA',idade:23,ovr:86,potencial:95,aparencia:{modelo:'modelo-01',tom:'original'}},temporadas:[card],totais:{jogos:48,gols:24,assist:10},ofertas:[],transferencias:[],divisoes:{}};
  await page.goto(url);await instalarSave(page,e,SAVE_EXPRESS_ANUAL);await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Atleta Vice/}).click();
+ await page.getByText('Conquistas e resultados',{exact:true}).click();
  const palco=page.getByRole('region',{name:'Encerramento da temporada'});
  await expect(palco.getByRole('heading',{name:'Vice-campeão'})).toBeVisible();
  await expect(palco.locator('.ex-v6-personagem')).toHaveAttribute('data-pose','decepcao');

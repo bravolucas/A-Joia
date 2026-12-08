@@ -109,7 +109,7 @@ test('o registro guarda os gols da prorrogação após o minuto 90 e é idempote
 
 import {avancarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
 import {PARAMETROS_DISCIPLINA_HISTORIA as DISC} from '../src/simulacao/dinamicaPartidaHistoria.js';
-const SEM={...DISC,amareloPorMinuto:0,vermelhoPorMinuto:0};
+const SEM={...DISC,amareloPorMinuto:0,vermelhoPorMinuto:0,lesaoPorMinuto:0};
 const vagas=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA'];
 const folhaManual={clube:'A',titulares:vagas.map((vaga,i)=>({vaga,jogador:{id:'p'+i,nome:'Atleta '+i,posicao:vaga,ovr:75,condicaoHistoria:100}})),banco:[{id:'r',nome:'Reserva',posicao:'ATA',ovr:76,condicaoHistoria:100}]};
 const sessaoSemGols=cp=>{const s=iniciarSessaoCopaHistoria(cp,folhaManual);assert.ok(s);return {...s,taxas:{pro:0,contra:0}};};

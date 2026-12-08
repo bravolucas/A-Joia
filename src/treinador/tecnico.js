@@ -1861,7 +1861,7 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  for(let guarda=0;guarda<4000;guarda++){
   const prox=proximoCompromissoTecnico(atual.tecnico);
   if(!prox)break;
-  if(acao.pausarMercadoHistoria===true){const janela=pausaJanelaIntermediariaHistoria(atual.tecnico,prox);if(janela&&(modo!=='ate'||janela.data<acao.data)){atual={...atual,tecnico:{...atual.tecnico,janelaIntermediariaHistoria:janela}};ultimaData=Math.max(ultimaData??janela.data,janela.data);break;}}
+  if(acao.pausarMercadoHistoria===true&&!(jogou&&['liga','playoff'].includes(antes?.tipo))){const janela=pausaJanelaIntermediariaHistoria(atual.tecnico,prox);if(janela&&(modo!=='ate'||janela.data<acao.data)){atual={...atual,tecnico:{...atual.tecnico,janelaIntermediariaHistoria:janela}};ultimaData=Math.max(ultimaData??janela.data,janela.data);break;}}
   if(modo==='verificarJanelaHistoria')break;
   if(modo==='principais'&&(prox.tipo!=='liga'||!prox.automatica))break;
   if(modo==='ate'&&prox.data>=acao.data)break;

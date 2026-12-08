@@ -4,6 +4,8 @@ on:
     branches: ['feat/historia-preparo-adversario']
     paths:
       - 'src/treinador/planejamentoElencoHistoria.js'
+      - 'src/treinador/planejamentoElencosIA.js'
+      - 'tests/planejamento-elencos-treinador-v2.test.mjs'
       - 'src/treinador/PlanejamentoElencoHistoria.*'
       - 'src/treinador/CentroTreinador.jsx'
       - 'src/treinador/CarreiraTecnico.jsx'
@@ -42,5 +44,5 @@ jobs:
             if [ "$tentativa" -lt 3 ]; then sleep 10; fi
           done
           exit 1
-      - run: node --test tests/treinador-historia-recrutamento*.test.mjs tests/elenco-unificado.test.mjs tests/mercado-tecnico.test.mjs tests/express-mercado.test.mjs
+      - run: node --test tests/treinador-historia-recrutamento*.test.mjs tests/elenco-unificado.test.mjs tests/mercado-tecnico.test.mjs tests/express-mercado.test.mjs tests/planejamento-elencos-treinador-v2.test.mjs tests/mercado-elencos-minimos.test.mjs tests/financas-clubes-v2.test.mjs
       - run: npm run build

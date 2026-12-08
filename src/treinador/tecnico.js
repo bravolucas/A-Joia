@@ -1114,6 +1114,7 @@ export function simularEtapaTecnico(c, rng = sorteio) {
       confrontos.push({ ...adversario });
       continue;
     }
+    const folhaJogo=escalacaoHistoricaTecnico(c,t,{registros:confrontos});
     const odds=probabilidadesConfrontoTecnico(t,adversario,elencoRapido,folhaJogo);
     const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido,folhaJogo),rng,{escalacao:folhaJogo,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,t.liga,i+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
     const r=novoPlacar?null:rng();
@@ -1298,6 +1299,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const intervencao=pausa&&pausa.tipo!=='parada'&&rodada===pausa.indice?pausa.escolha:null;
     const planoJogo=planoDaRodadaTecnico({...t,liga:ligaAtual},intervencao,confrontos);
     const estiloJogo=planoJogo.estilo;
+    const folhaJogo=escalacaoHistoricaTecnico(c,planoJogo,{registros:confrontos});
     const odds = probabilidadesConfrontoTecnico(planoJogo, adversario, elencoRapido, folhaJogo);
     const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaJogo),rng,{escalacao:folhaJogo,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,planoJogo.liga,rodada+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
     const sorteioResultado=novoPlacar?null:rng();

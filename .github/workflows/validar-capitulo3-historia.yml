@@ -4,6 +4,9 @@ on:
     branches: ['feat/historia-capitulo2-recrutamento']
     paths:
       - 'src/simulacao/perfilAtletaHistoria.js'
+      - 'src/simulacao/desenvolvimentoAtletaHistoria.js'
+      - 'src/treinador/CentroTreinador.jsx'
+      - 'src/treinador/tecnico.js'
       - 'src/treinador/PerfilFormacaoHistoria.*'
       - 'src/treinador/AcademiaClubeV2.jsx'
       - 'src/treinador/baseFormacaoV2.js'

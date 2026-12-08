@@ -33,6 +33,10 @@ export function calcularOvrPerfilHistoria(atributos,posicao){
  let soma=0,total=0;for(let i=0;i<chaves.length;i++){if(!w[i])continue;const v=atributos[chaves[i]];if(!Number.isFinite(v)||v<1||v>99)return null;soma+=w[i]*v;total+=w[i];}
  return Math.round(soma/total);
 }
+export function personalidadeAtletaHistoria(p){
+ const chave=String(p?.mundoId??p?.id??'');
+ return {profissionalismo:Number.isFinite(p?.profissionalismo)?clamp(Math.round(p.profissionalismo),1,99):35+hash(chave+'|profissionalismo')%56,determinacao:35+hash(chave+'|determinacao')%56,adaptabilidade:35+hash(chave+'|adaptabilidade')%56};
+}
 export function perfilAtletaHistoria(p){
  const cap=capacidadeHistoria(p),posicao=normalizarPosicao(p?.posicao),w=pesos[posicao];
  const identidade=p?.mundoId??p?.id;if(!cap||!w||identidade==null)return null;
@@ -44,8 +48,7 @@ export function perfilAtletaHistoria(p){
  let baixo=-140,alto=140,atributos=null;
  while(baixo<=alto){const meio=Math.floor((baixo+alto)/2),a=construir(meio),v=calcularOvrPerfilHistoria(a,posicao);if(v===cap.atual){atributos=a;break;}if(v<cap.atual)baixo=meio+1;else alto=meio-1;}
  if(!atributos)atributos=Object.fromEntries(chaves.map(k=>[k,cap.atual]));
- const profissionalismo=Number.isFinite(p.profissionalismo)?clamp(Math.round(p.profissionalismo),1,99):35+hash(chave+'|profissionalismo')%56;
- const personalidade={profissionalismo,determinacao:35+hash(chave+'|determinacao')%56,adaptabilidade:35+hash(chave+'|adaptabilidade')%56};
+ const personalidade=personalidadeAtletaHistoria(p);
  return {versao:1,posicao,capacidade:cap,atributos,personalidade,origem:'projecao-simulada'};
 }
 // O teto exato e os traços internos não são entregues à interface pública.

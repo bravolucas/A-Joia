@@ -1,5 +1,6 @@
 import {contratoAposEmprestimoHistoria,parcelasSalariaisHistoria,folhasSalariaisHistoria,opcaoAposRetornoHistoria} from '../treinador/emprestimoHistoria.js';
 import {contratoInicialTecnicoV2,propostaRenovacaoIAV2} from '../treinador/contratosIA_V2.js';
+import {aposentarAtletaHistoria} from '../treinador/transicaoAtletaHistoria.js';
 import {evoluirAtributosHistoria} from '../simulacao/perfilAtletaHistoria.js';
 import {evolucaoIndividualHistoria,usoDesenvolvimentoHistoria} from '../simulacao/desenvolvimentoAtletaHistoria.js';
 import {investirAcademiasIAHistoria} from '../treinador/investimentoAcademiaHistoria.js';
@@ -2026,7 +2027,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     const pos = POSICOES.find((x) => x.id === p.posicao) || POSICOES[0];
     if(!p.clubeNome){
       p.idade++;p.jogos=0;p.gols=0;p.assist=0;p.defesas=0;p.cleanSheets=0;p.clubeTemporada=null;p.porCompeticao=[];p.nota=0;p.temporadaEstatisticas=(mundo.temporada||0)+1;
-      if(p.idade>=41)p.aposentado=true;
+      if(desenvolvimentoHistoria&&mercadoTreinadorV2?aposentarAtletaHistoria(p,{ano,seed:desenvolvimentoHistoria.seed,utilizacao:0}):p.idade>=41){p.aposentado=true;if(desenvolvimentoHistoria&&mercadoTreinadorV2)p.aposentadoriaHistoria={ano,clube:null};}
       else if(rng()<.35){const destinos=destinosTransferenciaIA(p,clubes,ocupacao,perfis,{clubeControlado,limiteElenco:24,toleranciaOvr:10});const viaveis=destinos.filter(d=>cabeNaFolha(p,d)&&atendeProjeto(p,d));if(viaveis.length){mover(p,pick(viaveis),{tipo:'livre',valor:0});p.contrato=duracaoContratoIA(p.idade,p.posicao);}}
       return p;
     }
@@ -2070,9 +2071,10 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
       clube: clubeTemporada, liga: ligaTemporada, idadeInicial, ovrInicial,
     });
     // aposentadoria
-    if (p.idade >= 34 && (p.idade >= 41 || rng() < Math.min(0.8, 0.04 + (p.idade - 34) ** 2 * 0.018))) {
+    if (contextoDesenvolvimento?aposentarAtletaHistoria(p,contextoDesenvolvimento):(p.idade >= 34 && (p.idade >= 41 || rng() < Math.min(0.8, 0.04 + (p.idade - 34) ** 2 * 0.018)))) {
       if(mercadoTreinadorV2)for(const [nome,valor] of parcelasSalariaisHistoria(p,p.salario??salarioMensalEuro(p)))if(projetos?.[nome])projetos[nome].folha=Math.max(0,projetos[nome].folha-valor);
       p.aposentado = true;
+      if(contextoDesenvolvimento)p.aposentadoriaHistoria={ano,clube:clubeTemporada};
       ajustarPosicao(p.clubeNome,p,-1);
       const projeto=projetos?.[p.clubeNome];
       if(projeto){

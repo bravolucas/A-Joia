@@ -1,3 +1,4 @@
+import {simularFinalizacoesHistoria,nomearFinalizacoes} from '../simulacao/finalizacoesHistoria.js';
 import { registrarPartidaHistoria } from './registroPartidaHistoria.js';
 import {iniciarDisputa,avancarDisputa,ZONAS_PENALTI} from '../competicoes/disputaPenaltis.js';
 import {paulistaoA1,potesPaulista,calendarioPaulista,ordenarPaulista,paresPaulista} from '../competicoes/paulista.js';
@@ -54,16 +55,23 @@ export function adversarioCopaPorFase(times,fase,rng){
  return vivos.length?vivos[Math.floor(rng()*vivos.length)]:null;
 }
 /** Uma partida com placar do motor de gols. `mando`: 1 = a em casa, -1 = b em casa, 0 = neutro. */
-function partida(a,b,rng,plano=null,final=false,perfil=null,mando=1){
- const {golsA,golsB}=sortearPlacar(a.motorTecnico===2&&b.motorTecnico===2?esperadosTecnicoCopa(a,b,plano,perfil,mando):esperadosPlano(nivel(a),nivel(b),plano,final,perfil,mando),rng),res=golsA>golsB?'V':golsA===golsB?'E':'D';
- return {casa:a.nome,fora:b.nome,golsCasa:golsA,golsFora:golsB,vencedor:res==='E'?null:res==='V'?a.nome:b.nome,res};
+function partida(a,b,rng,plano=null,final=false,perfil=null,mando=1,historia=false){
+ const taxas=a.motorTecnico===2&&b.motorTecnico===2?esperadosTecnicoCopa(a,b,plano,perfil,mando):esperadosPlano(nivel(a),nivel(b),plano,final,perfil,mando);
+ const eventos=historia?simularFinalizacoesHistoria({pro:taxas.a,contra:taxas.b},rng):null;
+ const {golsA,golsB}=eventos?{golsA:eventos.pro,golsB:eventos.contra}:sortearPlacar(taxas,rng),res=golsA>golsB?'V':golsA===golsB?'E':'D';
+ return {casa:a.nome,fora:b.nome,golsCasa:golsA,golsFora:golsB,vencedor:res==='E'?null:res==='V'?a.nome:b.nome,res,
+  ...(eventos?{finalizacoes:nomearFinalizacoes(eventos.finalizacoes,a.nome,b.nome)}:{})};
 }
-/** Prorrogação de 30 minutos somada ao placar do jogo (quando o regulamento prevê). */
+/** A prorrogação acrescenta chances próprias e nunca repete as dos 90 minutos. */
 function prorrogar(j,a,b,rng,mando=1){
- const {golsA,golsB}=sortearProrrogacao(a.motorTecnico===2&&b.motorTecnico===2?esperadosTecnicoCopa(a,b,null,null,mando):golsEsperados(nivel(a),nivel(b),{mando}),rng),casaA=j.casa===a.nome;
+ const taxas=a.motorTecnico===2&&b.motorTecnico===2?esperadosTecnicoCopa(a,b,null,null,mando):golsEsperados(nivel(a),nivel(b),{mando});
+ const eventos=j.finalizacoes?simularFinalizacoesHistoria({pro:taxas.a,contra:taxas.b},rng,{duracao:30,inicio:90,fator:.9}):null;
+ const {golsA,golsB}=eventos?{golsA:eventos.pro,golsB:eventos.contra}:sortearProrrogacao(taxas,rng),casaA=j.casa===a.nome;
  const golsCasa=j.golsCasa+(casaA?golsA:golsB),golsFora=j.golsFora+(casaA?golsB:golsA);
- return {...j,golsCasa,golsFora,prorrogacao:{golsCasa:casaA?golsA:golsB,golsFora:casaA?golsB:golsA}};
+ return {...j,golsCasa,golsFora,prorrogacao:{golsCasa:casaA?golsA:golsB,golsFora:casaA?golsB:golsA},
+  ...(eventos?{finalizacoes:[...j.finalizacoes,...nomearFinalizacoes(eventos.finalizacoes,a.nome,b.nome)]}:{})};
 }
+
 function tabela(times,jogos,usuario){const tab=new Map(times.map(c=>[c.nome,{nome:c.nome,jogos:0,pontos:0,vitorias:0,empates:0,derrotas:0,golsPro:0,golsContra:0,meuClube:c.nome===usuario}]));for(const j of jogos){const a=tab.get(j.casa),b=tab.get(j.fora);if(!a||!b)continue;a.jogos++;b.jogos++;a.golsPro+=j.golsCasa;a.golsContra+=j.golsFora;b.golsPro+=j.golsFora;b.golsContra+=j.golsCasa;if(j.vencedor){const v=tab.get(j.vencedor),d=tab.get(j.vencedor===a.nome?b.nome:a.nome);v.vitorias++;v.pontos+=3;d.derrotas++;}else{a.empates++;b.empates++;a.pontos++;b.pontos++;}}
  return [...tab.values()].sort((a,b)=>b.pontos-a.pontos||(b.golsPro-b.golsContra)-(a.golsPro-a.golsContra)||b.golsPro-a.golsPro||b.vitorias-a.vitorias||a.nome.localeCompare(b.nome)).map((x,i)=>({...x,posicao:i+1,saldoGols:x.golsPro-x.golsContra}));}
 function calendario(times,rodadas){const anel=[...times],primeiro=[];if(anel.length%2)anel.push(null);const n=anel.length;for(let r=0;r<n-1;r++){const jogos=[];for(let i=0;i<n/2;i++){let a=anel[i],b=anel[n-1-i];if(!a||!b)continue;if(r%2)[a,b]=[b,a];jogos.push({casa:a.nome,fora:b.nome});}primeiro.push(jogos);anel.splice(1,0,anel.pop());}return Array.from({length:rodadas},(_,r)=>primeiro[r%primeiro.length].map(j=>Math.floor(r/primeiro.length)%2?{casa:j.fora,fora:j.casa}:{...j}));}
@@ -515,7 +523,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   delete novo.pernaIda;registrarMata(novo,j,partidaIA);novo.etapa++;return novo;
  }
  const eu=equipeCampanha(novo,novo.usuario),rival=equipeCampanha(novo,d.adversario);
- let j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando);
+ let j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando,!!contextoPenalti.registroHistoria);
  if(contextoPenalti.escalacao)j={...j,escalacao:contextoPenalti.escalacao};
  if(!d.casa){j={...j,casa:j.fora,fora:j.casa,golsCasa:j.golsFora,golsFora:j.golsCasa};}
  const decidir=x=>({...x,vencedor:x.golsCasa>x.golsFora?x.casa:x.golsFora>x.golsCasa?x.fora:null});

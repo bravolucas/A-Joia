@@ -2,8 +2,28 @@ import React from 'react';
 import {coresDaPartida} from './coresPartida.js';
 import {resumoPartida} from './cronologiaPartida.js';
 import './ResumoPartida.css';
+import {estatisticasFinalizacoes} from '../simulacao/finalizacoesHistoria.js';
+import {atuacaoDoAtleta} from '../simulacao/lancesMundo.js';
 const TIPOS={gol:'Gol',entrada:'Entrada em campo',substituicao:'Substituição',var:'VAR',amarelo:'Cartão amarelo',vermelho:'Cartão vermelho',lesao:'Lesão',defesa:'Defesa',chance:'Chance',chute:'Chute',falta:'Falta',lance:'Lance'};
 const ICONES={gol:'⚽',entrada:'↗',substituicao:'↔',var:'📺',amarelo:'🟨',vermelho:'🟥',lesao:'✚',defesa:'🛡',chance:'!',chute:'•',falta:'•',lance:'·'};
+
+export function FichaEquipeHistoria({jogo}){
+ const resumo=estatisticasFinalizacoes(jogo);
+ const lado=jogo.escalacao?.clube===jogo.casa?0:1;
+ const ficha=jogo.lancesAtletas?.[lado];
+ return <>
+  {resumo&&<section className="resumo-chances" aria-label="Estatísticas das finalizações">
+   <header><strong>CHANCES CRIADAS</strong><small>xG: soma das probabilidades de gol das finalizações</small></header>
+   <div className="resumo-chances-times">{resumo.map((r,i)=><div key={r.time} data-lado={i?'fora':'casa'}><strong>{r.time}</strong><dl><div><dt>Finalizações</dt><dd>{r.finalizacoes}</dd></div><div><dt>No alvo</dt><dd>{r.noAlvo}</dd></div><div><dt>xG</dt><dd>{r.xg.toFixed(2)}</dd></div></dl></div>)}</div>
+  </section>}
+  {jogo.participantesHistoria?.length>0&&ficha&&<details className="resumo-ficha-equipe"><summary>Participação · {jogo.escalacao.clube}</summary>
+   <div className="resumo-tabela-scroll"><table><caption>Jogadores que entraram em campo</caption><thead><tr><th scope="col">Atleta</th><th scope="col">Min</th><th scope="col">G</th><th scope="col">A</th><th scope="col">Nota</th></tr></thead><tbody>{jogo.participantesHistoria.map(p=>{
+    const a=atuacaoDoAtleta(ficha,p.id);return <tr key={p.id}><th scope="row">{p.nome}<small>{p.vaga} · {p.titular?'Titular':`Entrou aos ${p.inicio}′`}{p.fim<(jogo.prorrogacao?120:90)?` · Saiu aos ${p.fim+1}′`:''}</small></th><td>{a?.minutos??'—'}</td><td>{a?.gols??0}</td><td>{a?.assistencias??0}</td><td>{Number.isFinite(a?.nota)?a.nota.toFixed(1):'—'}</td></tr>;
+   })}</tbody></table></div>
+   {ficha.goleiro&&<p className="resumo-goleiro">{jogo.participantesHistoria.find(p=>p.id===ficha.goleiro[0])?.nome}: {ficha.goleiro[1]} defesa(s){ficha.goleiro[2]?' · Sem sofrer gols':''}</p>}
+  </details>}
+ </>;
+}
 
 export function ParticipacaoJogador({lances}){
  return <div className="resumo-partida-individual" aria-label="Sua participação na partida"><small>{!lances?'Participação não registrada':!lances.jogou?'Você não entrou em campo':lances.titular?'Titular':lances.titular===false&&Number.isFinite(lances.minutos)?`Entrou no segundo tempo · ${lances.minutos} minutos`:'Participação registrada'}</small>{lances&&<div><span><b>{lances.minutos??'—'}</b>Minutos</span><span><b>{lances.gols||0}</b>Gols</span><span><b>{lances.assist||0}</b>Assistências</span></div>}</div>;
@@ -16,6 +36,7 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
  return <section className={`resumo-partida${separarTimes?' resumo-partida-duelo':''}`} style={separarTimes?coresDaPartida(jogo.casa,jogo.fora,jogo.corCasa,jogo.corFora):undefined} aria-label="Resumo da partida" data-cronologia={completo?'completa':'parcial'}>
   <header className="resumo-partida-topo"><strong>LANCES DA PARTIDA</strong><small>{jogo.casa} · {jogo.fora}</small></header>
   {mostrarParticipacao&&<ParticipacaoJogador lances={lances}/>}
+  <FichaEquipeHistoria jogo={jogo}/>
   {jogo.escalacao?.titulares?.length>0&&<details>
     <summary>Escalação · {jogo.escalacao.clube}</summary>
     <ul>{jogo.escalacao.titulares.map(({vaga,jogador},i)=><li key={i}>{vaga} · {jogador?.nome||'Vaga aberta'}</li>)}</ul>
@@ -26,6 +47,7 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
    <time>{e.minuto}'</time><div className="resumo-evento">
     <span aria-hidden="true" className="resumo-partida-icone">{ICONES[e.tipo]||'·'}</span>
     <div className="resumo-evento-texto"><strong>{e.time||'Partida'}</strong><span className="resumo-tipo-evento">{TIPOS[e.tipo]||'Lance'}</span><span className="resumo-descricao-evento">{e.autor?`${e.autor.nome}${e.assistencia?` · Assistência de ${e.assistencia.nome}`:''}`:e.descricao|| (e.tipo==='entrada'?'Você entrou em campo':e.participacao==='gol'?'Seu gol':e.participacao==='assistencia'?'Gol · com sua assistência':'Gol')}</span>
+    {Number.isFinite(e.xg)&&<small className="resumo-evento-xg">xG {e.xg.toFixed(2)}{e.desfecho==='defesa'?' · Defendida':e.desfecho==='fora'?' · Para fora':''}</small>}
     {completo&&e.tipo==='gol'&&<b className="resumo-partida-placar" aria-label={`Placar ${e.golsCasa} a ${e.golsFora}`}>{e.golsCasa} × {e.golsFora}</b>}</div>
    </div>
   </li>)}</ol>

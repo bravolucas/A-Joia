@@ -178,7 +178,27 @@ test('o Histórico de liga e o pós-jogo reutilizam a cronologia salva',()=>{
  const resultado=c.tecnico.resultadoLigaPendente.resultado;
  assert.equal(resultado.partidaId,j.partidaId);
  assert.deepEqual(resultado.cronologia,j.cronologia);
- assert.equal(j.cronologia.length,j.golsCasa+j.golsFora);
+ assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.golsCasa+j.golsFora);
  const reaberto=JSON.parse(JSON.stringify(c));
  assert.deepEqual(reaberto.tecnico.resultadoLigaPendente.resultado.cronologia,j.cronologia);
+});
+
+test('História v2 fecha temporada com chances, trocas e defesas preservadas depois de recarregar',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');
+ const posicoes=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA','ATA','MC','ZAG','GOL'];
+ c={...c,mundo:{temporada:1,jogadores:posicoes.map((posicao,id)=>({id,nome:`Atleta ${id}`,clubeNome:'Real Madrid',liga:'espanha',posicao,ovr:75,idade:25,potencial:80,carreira:{}}))},tecnico:{...c.tecnico,motorTecnicoVersao:2,modalidade:'historia'}};
+ c=T.avancarCalendarioTecnico(c,{modo:'ate',data:c.tecnico.temporadaPausada.datas[10]},()=>.4);
+ const jaSalvos=JSON.parse(JSON.stringify(c.tecnico.temporadaPausada.confrontos));
+ c=JSON.parse(JSON.stringify(c));
+ c=T.avancarCalendarioTecnico(c,{modo:'ate',data:Infinity},()=>.4);
+ const a=c.tecnico.temporadas.at(-1);
+ assert.equal(c.tecnico.fase,'resultado');assert.equal(a.jogos,38);
+ assert.deepEqual(a.confrontos.slice(0,jaSalvos.length),jaSalvos);
+ for(const confronto of a.confrontos.filter(j=>!j.folga)){
+  const j=confronto.registroPartida;assert.ok(Array.isArray(j.finalizacoes));
+  assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.golsCasa+j.golsFora);
+  assert.ok(j.participantesHistoria.length>=11);
+  const f=j.lancesAtletas[j.casa==='Real Madrid'?0:1];assert.equal(f.minutos.reduce((s,n)=>s+n,0),990);
+ }
+ assert.ok(c.mundo.jogadores.some(p=>p.jogos>0&&p.posicao==='GOL'));
 });

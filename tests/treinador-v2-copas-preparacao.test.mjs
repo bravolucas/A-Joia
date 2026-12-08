@@ -88,7 +88,7 @@ test('copa do História atualiza a prévia e registra o onze em campo sem altera
  assert.deepEqual(atual.resultado.revelacao.probabilidades,chancesDecisaoCopa(d,'controlar'));
  assert.equal(atual.resultado.jogo.escalacao.titulares[0].jogador,null);
  assert.ok(atual.resultado.jogo.partidaId);
- assert.equal(atual.resultado.jogo.cronologia.length,atual.resultado.jogo.golsCasa+atual.resultado.jogo.golsFora);
+ assert.equal(atual.resultado.jogo.cronologia.filter(e=>e.tipo==='gol').length,atual.resultado.jogo.golsCasa+atual.resultado.jogo.golsFora);
  assert.deepEqual(atual.jogosUsuario[0],anterior);
  assert.equal(cp.resultado,null);
  assert.equal(aplicarCopaTecnico(desfalcado,'chave-antiga','controlar'),desfalcado);

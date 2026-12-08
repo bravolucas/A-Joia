@@ -1,0 +1,55 @@
+import {taxasPartidaTecnico} from './motorPartidaTecnico.js';
+
+// Hipóteses de design do A JOIA, ainda sujeitas à calibração por competição.
+// O número de chances é Poisson(lambda / E[xG]); a conversão de cada chance
+// usa seu próprio xG. Por thinning, os gols mantêm a distribuição Poisson(lambda)
+// usada pelas probabilidades pré-jogo. Não se parte de um placar já sorteado.
+const XG_MEDIO=.5*.06+.35*.16+.15*.32;
+const sorteio=rng=>Math.max(0,Math.min(1-Number.EPSILON,Number(rng())||0));
+function poisson(media,rng){
+ let n=0,p=1;const limite=Math.exp(-Math.max(0,media));
+ do{n++;p*=sorteio(rng);}while(p>limite&&n<256);
+ return n-1;
+}
+export function simularFinalizacoesHistoria(taxas,rng,{duracao=90,inicio=0,fator=1}={}) {
+ const finalizacoes=[];const gols={pro:0,contra:0};
+ for(const lado of ['pro','contra']){
+  const taxa=Number.isFinite(taxas[lado])?Math.max(0,Math.min(5.5,taxas[lado])):0;
+  const n=poisson(taxa*(duracao/90)*fator/XG_MEDIO,rng);
+  for(let i=0;i<n;i++){
+   const minuto=inicio+1+Math.floor(sorteio(rng)*duracao);
+   const qualidade=sorteio(rng),xg=qualidade<.5?.06:qualidade<.85?.16:.32;
+   const gol=sorteio(rng)<xg;
+   const desfecho=gol?'gol':sorteio(rng)<.38?'defesa':'fora';
+   if(gol)gols[lado]++;
+   finalizacoes.push({lado,minuto,xg,desfecho});
+  }
+ }
+ finalizacoes.sort((a,b)=>a.minuto-b.minuto);
+ return {...gols,resultado:gols.pro>gols.contra?'V':gols.pro<gols.contra?'D':'E',finalizacoes};
+}
+export function placarFinalizacoesHistoria(a,b,mando,rng){
+ return simularFinalizacoesHistoria(taxasPartidaTecnico(a,b,mando),rng);
+}
+export function nomearFinalizacoes(finalizacoes,pro,contra){
+ return finalizacoes.map(({lado,...f})=>({...f,time:lado==='pro'?pro:contra}));
+}
+export function cronologiaDasFinalizacoes(jogo){
+ if(!Array.isArray(jogo.finalizacoes))return null;
+ const fs=jogo.finalizacoes;
+ if(fs.some(f=>![jogo.casa,jogo.fora].includes(f.time)||!Number.isInteger(f.minuto)||f.minuto<1||f.minuto>120||!['gol','defesa','fora'].includes(f.desfecho)||!Number.isFinite(f.xg)||f.xg<=0||f.xg>=1))return null;
+ if(fs.filter(f=>f.time===jogo.casa&&f.desfecho==='gol').length!==jogo.golsCasa||fs.filter(f=>f.time===jogo.fora&&f.desfecho==='gol').length!==jogo.golsFora)return null;
+ let golsCasa=0,golsFora=0;
+ return [...fs].sort((a,b)=>a.minuto-b.minuto).map(f=>{
+  const lado=f.time===jogo.casa?'casa':'fora',gol=f.desfecho==='gol';
+  if(gol){if(lado==='casa')golsCasa++;else golsFora++;}
+  return {...f,lado,tipo:gol?'gol':'chute',golsCasa,golsFora,descricao:gol?'Gol':f.desfecho==='defesa'?'Finalização defendida':'Finalização para fora'};
+ });
+}
+export function estatisticasFinalizacoes(jogo){
+ if(!Array.isArray(jogo.finalizacoes))return null;
+ return ['casa','fora'].map(lado=>{
+  const fs=jogo.finalizacoes.filter(f=>f.time===jogo[lado]);
+  return {time:jogo[lado],finalizacoes:fs.length,noAlvo:fs.filter(f=>f.desfecho!=='fora').length,xg:Math.round(fs.reduce((s,f)=>s+f.xg,0)*100)/100};
+ });
+}

@@ -6,6 +6,7 @@ const numero=v=>Number.isFinite(v)?v:null;
 const resumo=j=>({
  id:id(j),nome:j.nome||'Atleta sem nome',
  posicao:j.posicao||'—',ovr:numero(j.ovr??j.qualidade),
+ ...(Array.isArray(j.posicoesSecundarias)?{posicoesSecundarias:j.posicoesSecundarias.filter(p=>p&&typeof p==='object'&&(p.apto===true||p.apta===true)).map(p=>({posicao:p.posicao??p.id,apto:true}))}:{}),
 });
 
 /**

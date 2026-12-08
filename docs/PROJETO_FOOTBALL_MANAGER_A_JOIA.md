@@ -103,4 +103,27 @@ O fechamento anual de liga e copa reutiliza esses mesmos autores para jogos, gol
 
 Validação desta extensão: 80 testes dirigidos aprovados e build de produção concluído. Os testes cobrem ambos os mandos, recarga, prorrogação, ausência de folha, reservas, fechamento estatístico de liga e copa e compactação. O build mantém avisos anteriores de tamanho de chunks, script de atualização e chave duplicada em AJoiaGame.jsx. A conferência visual anterior não valida esta extensão.
 
-Ainda pendentes no capítulo: motor de chances e xG por finalização, substituições, cartões, defesas e calibração por competição. A autoria atual é uma atribuição aos gols já simulados, não um motor de lances que determina o placar.
+Esse foi o estado do recorte de autoria. O bloco integrado abaixo substitui o sorteio direto de placar nas novas partidas de liga e nas copas interativas do História v2. Os registros anteriores permanecem como foram salvos.
+
+
+### Bloco integrado — chances, banco, goleiros e arquivo
+
+Nas novas partidas do História v2 dos fluxos de liga e copa interativa, o motor gera as finalizações e testa a conversão de cada uma. O placar é a contagem dos gols desses eventos. A interface mostra finalizações, chutes no alvo, xG acumulado, autor do lance e tabela de participação com minutos, gols, assistências e nota. O xG de cada lance é uma probabilidade do modelo do A JOIA; os coeficientes ainda precisam de calibração esportiva.
+
+O motor conserva as taxas de gols derivadas de ataque, defesa, mando, forma e plano de jogo. Usa uma mistura de chances de 0,06, 0,16 e 0,32, com pesos 50%, 35% e 15%. O número de oportunidades é Poisson com média igual à taxa de gols dividida pelo xG médio. O sorteio de conversão mantém a distribuição de gols usada pelo modelo pré-jogo. As probabilidades das copas ainda têm o truncamento legado em 14 gols; a cauda extrema é uma diferença residual a tratar na calibração.
+
+A gestão automática pode realizar até três trocas no segundo tempo, priorizando reservas aptos para a vaga e a diferença de qualidade. Cada atleta tem intervalo de participação. Quem sai não pode finalizar ou assistir depois da saída; quem entra só participa a partir da entrada. Os minutos somam 990 para onze jogadores em 90 minutos e 1.320 em 120 minutos. Goleiros não são trocados automaticamente nesta versão. As substituições influenciam os participantes e as estatísticas individuais; ainda não recalculam a taxa coletiva de criação durante o jogo.
+
+Defesas são contadas nas finalizações adversárias defendidas. As fichas de liga e copa alimentam o fechamento anual com os mesmos gols, assistências, jogos e defesas. O arquivo comprimido agora preserva chances, escalações, nomes da época, cronologia, trocas e prorrogação. A leitura leve continua dispensando esses detalhes.
+
+A prorrogação gera 30 minutos adicionais com o fator de desgaste já adotado pelo jogo. Ida e volta permanecem partidas distintas. Cobranças da disputa de pênaltis não entram nas finalizações, no xG ou no placar da partida. Express, partidas de IA e saves antigos mantêm seus fluxos anteriores. Playoffs e jogos automáticos especiais ainda precisam de cobertura própria para o novo motor detalhado.
+
+Validação: 91 testes dirigidos, incluindo uma temporada completa do História após recarga, build de produção e conferência do componente de resumo em Chromium nas larguras 390 e 1366 px. Sem erro de JavaScript ou rolagem horizontal nos dois cenários. Capturas e limitações em `docs/historia-finalizacoes/README.md`. O benchmark reproduzível de 72.000 jogos está em `docs/BENCHMARK_FINALIZACOES_HISTORIA.json` e pode ser executado com `node scripts/benchmark-finalizacoes-historia.mjs`.
+
+| Cenário | Vitória prevista | Vitória observada | Gols pró previstos | Gols pró observados |
+| --- | ---: | ---: | ---: | ---: |
+| Equilibrado | 36,68% | 36,84% | 1,280 | 1,282 |
+| Favorito mandante | 77,55% | 77,79% | 2,630 | 2,635 |
+| Azarão visitante | 9,08% | 9,42% | 0,623 | 0,627 |
+
+A amostra verifica consistência com o modelo matemático; não substitui comparação com futebol real. Para fechar o capítulo ainda faltam disciplina com consequências, mudanças de força durante a partida, calibração por competição e homologação integral dos fluxos especiais. As notas por partida usam a fórmula existente e não representam uma avaliação posicional avançada.

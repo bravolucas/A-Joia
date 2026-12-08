@@ -1,3 +1,4 @@
+import {placarFinalizacoesHistoria} from '../simulacao/finalizacoesHistoria.js';
 import { registrarLigaHistoria } from './registroPartidaHistoria.js';
 import { preparoVigenteHistoria, preparoAdversarioHistoria } from './preparacaoHistoria.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
@@ -1114,7 +1115,7 @@ export function simularEtapaTecnico(c, rng = sorteio) {
       continue;
     }
     const odds=probabilidadesConfrontoTecnico(t,adversario,elencoRapido,folhaJogo);
-    const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido,folhaJogo),rng):null;
+    const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarFinalizacoesHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido,folhaJogo),rng):null;
     const r=novoPlacar?null:rng();
     const resultado=novoPlacar?.resultado??(r<odds.vitoria?'V':r<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') v++; else if (resultado === 'E') e++; else d++;
@@ -1298,7 +1299,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const planoJogo=planoDaRodadaTecnico({...t,liga:ligaAtual},intervencao,confrontos);
     const estiloJogo=planoJogo.estilo;
     const odds = probabilidadesConfrontoTecnico(planoJogo, adversario, elencoRapido, folhaJogo);
-    const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaJogo),rng):null;
+    const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarFinalizacoesHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaJogo),rng):null;
     const sorteioResultado=novoPlacar?null:rng();
     const resultado=novoPlacar?.resultado??(sorteioResultado<odds.vitoria?'V':sorteioResultado<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') vitorias++;

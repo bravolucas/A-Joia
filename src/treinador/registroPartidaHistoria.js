@@ -1,9 +1,12 @@
+import {nomearFinalizacoes,cronologiaDasFinalizacoes} from '../simulacao/finalizacoesHistoria.js';
 import {atribuirAutoriaHistoria} from './autoriaPartidaHistoria.js';
 import { criarCronologiaPartida } from '../comum/cronologiaPartida.js';
 
 export function registrarPartidaHistoria(jogo, chave) {
  if(jogo.partidaId||jogo.agregado)return jogo;
  const partidaId=JSON.stringify(['historia',...chave]);
+ const real=cronologiaDasFinalizacoes(jogo);
+ if(real)return atribuirAutoriaHistoria({...jogo,partidaId,cronologia:real});
  const extra=jogo.prorrogacao;
  const regulamentar=extra?{
   ...jogo,golsCasa:jogo.golsCasa-extra.golsCasa,golsFora:jogo.golsFora-extra.golsFora,
@@ -25,5 +28,6 @@ export function registrarLigaHistoria(t, adversario, rodada, placar, escalacao) 
   casa,fora,golsCasa:adversario.casa?placar.pro:placar.contra,
   golsFora:adversario.casa?placar.contra:placar.pro,
   ...(escalacao?{escalacao}:{}),
+  ...(placar.finalizacoes?{finalizacoes:nomearFinalizacoes(placar.finalizacoes,t.clube,adversario.nome)}:{}),
  },['liga',t.ano,t.liga,rodada,casa,fora]);
 }

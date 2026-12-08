@@ -1,0 +1,106 @@
+{
+  "versao": 1,
+  "objetivo": "Verificar consistência matemática das chances com o modelo pré-jogo; não é calibração com partidas reais.",
+  "semente": "benchmark|forcaA|forcaB",
+  "partidas": 72000,
+  "resultados": [
+    {
+      "nome": "equilibrado",
+      "partidas": 24000,
+      "a": {
+        "forca": 70
+      },
+      "b": {
+        "forca": 70
+      },
+      "mando": 0,
+      "taxas": {
+        "pro": 1.28,
+        "contra": 1.28
+      },
+      "probabilidades": {
+        "vitoria": 0.36684161651350256,
+        "empate": 0.26631676697299494,
+        "derrota": 0.36684161651350256
+      },
+      "observado": {
+        "pro": 1.282208,
+        "contra": 1.283167,
+        "V": 0.368375,
+        "E": 0.263958,
+        "D": 0.367667,
+        "xgPro": 1.283206,
+        "chutesPro": 9.571583,
+        "zeroAZero": 0.075625,
+        "goleadas": 0.029792
+      },
+      "milissegundos": 68
+    },
+    {
+      "nome": "favorito-mandante",
+      "partidas": 24000,
+      "a": {
+        "forca": 85,
+        "estilo": "ofensivo"
+      },
+      "b": {
+        "forca": 65
+      },
+      "mando": 0.13,
+      "taxas": {
+        "pro": 2.6296745096241763,
+        "contra": 0.7459177630387067
+      },
+      "probabilidades": {
+        "vitoria": 0.7755203535706516,
+        "empate": 0.14229335229692397,
+        "derrota": 0.08218629413242448
+      },
+      "observado": {
+        "pro": 2.634958,
+        "contra": 0.739,
+        "V": 0.777875,
+        "E": 0.140125,
+        "D": 0.082,
+        "xgPro": 2.623908,
+        "chutesPro": 19.613542,
+        "zeroAZero": 0.033417,
+        "goleadas": 0.1835
+      },
+      "milissegundos": 82
+    },
+    {
+      "nome": "azarão-visitante",
+      "partidas": 24000,
+      "a": {
+        "forca": 60
+      },
+      "b": {
+        "forca": 80,
+        "estilo": "defensivo"
+      },
+      "mando": -0.13,
+      "taxas": {
+        "pro": 0.6230428876287638,
+        "contra": 2.196488783596619
+      },
+      "probabilidades": {
+        "vitoria": 0.09083149002915206,
+        "empate": 0.17379324713011088,
+        "derrota": 0.7353752628407371
+      },
+      "observado": {
+        "pro": 0.626542,
+        "contra": 2.181833,
+        "V": 0.094167,
+        "E": 0.173125,
+        "D": 0.732708,
+        "xgPro": 0.623787,
+        "chutesPro": 4.648625,
+        "zeroAZero": 0.060958,
+        "goleadas": 0.12175
+      },
+      "milissegundos": 56
+    }
+  ]
+}

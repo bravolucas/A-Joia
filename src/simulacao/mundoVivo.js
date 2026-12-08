@@ -244,18 +244,23 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false}={}) {
   const sumulas=arquivarSumulas&&validos.some(j=>j.sumula)
     ? LZString.compressToUTF16(JSON.stringify(validos.map(j=>j.sumula??null)))
     : null;
+  const historia=validos.some(j=>j.partidaId&&j.finalizacoes)
+    ? LZString.compressToUTF16(JSON.stringify(validos.map(j=>j.partidaId&&j.finalizacoes
+      ? Object.fromEntries(['partidaId','cronologia','escalacao','finalizacoes','participantesHistoria','substituicoes','prorrogacao'].filter(k=>j[k]!==undefined).map(k=>[k,j[k]])):null)))
+    : null;
   const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
-  return {nomes,partidas,...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
+  return {nomes,partidas,...(historia?{registrosHistoria:historia}:{}),...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
 }
 export function jogosDaEdicao(edicao, {incluirSumulas=true}={}) {
   if(Array.isArray(edicao?.jogos))return edicao.jogos;
-  const {nomes=[],partidas=[],sumulas}=edicao?.jogos||{};
+  const {nomes=[],partidas=[],sumulas,registrosHistoria}=edicao?.jogos||{};
+  const historia=incluirSumulas&&registrosHistoria?JSON.parse(LZString.decompressFromUTF16(registrosHistoria)):null;
   const arquivadas=incluirSumulas&&sumulas ? JSON.parse(LZString.decompressFromUTF16(sumulas)) : null;
   const lances=incluirSumulas?indexarLances(edicao):null;
   return partidas.map(([a,b,golsCasa,golsFora,rodada,v,penaltis,fase,sumula],i)=>{
     const ficha=incluirSumulas&&(sumula??arquivadas?.[i]);
     const jogo={casa:nomes[a],fora:nomes[b],golsCasa,golsFora,rodada,vencedor:v==null?null:nomes[v],
-      penaltis:!!penaltis,...(fase?{fase}:{}),...(ficha?{sumula:ficha}:{})};
+      penaltis:!!penaltis,...(fase?{fase}:{}),...(ficha?{sumula:ficha}:{}),...(historia?.[i]||{})};
     const detalhes=retirarLances(lances,jogo);return detalhes?{...jogo,lancesAtletas:detalhes}:jogo;
   });
 }

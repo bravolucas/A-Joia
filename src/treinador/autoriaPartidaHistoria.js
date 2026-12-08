@@ -1,16 +1,19 @@
+import {participacaoPartidaHistoria} from './participacaoPartidaHistoria.js';
+import {completarDetalhesLances} from '../simulacao/lancesMundo.js';
 import {geradorTecnico} from './momentosTecnico.js';
 import {setorJogador} from '../simulacao/forcaEquipe.js';
 
-// Usa somente os titulares da folha salva e um sorteio próprio: não interfere
-// no placar, nos minutos nem na sequência aleatória da temporada.
+// Usa somente atletas em campo no minuto do lance. A atribuição individual
+// tem sorteio próprio e não altera o placar nem a sequência da temporada.
 export function atribuirAutoriaHistoria(jogo) {
  const folha=jogo.escalacao;
  const lado=folha?.clube===jogo.casa?0:folha?.clube===jogo.fora?1:null;
  if(lado===null||!Array.isArray(jogo.cronologia))return jogo;
  const titulares=[...new Map((folha.titulares||[]).filter(x=>x.jogador?.id!=null)
   .map(x=>[String(x.jogador.id),{...x.jogador,id:String(x.jogador.id),vaga:x.vaga}])).values()];
- const campo=titulares.filter(p=>setorJogador({posicao:p.vaga})!=='GOL'&&p.posicao!=='GOL');
- if(!campo.length)return jogo;
+ const {participantes,substituicoes}=participacaoPartidaHistoria(jogo,titulares);
+ const campo=participantes.filter(p=>setorJogador({posicao:p.vaga})!=='GOL'&&p.posicao!=='GOL');
+ if(!titulares.length)return jogo;
  const rng=geradorTecnico(`autoria-historia-v1|${jogo.partidaId}`);
  const escolher=(lista,pesos)=>{
   const peso=p=>(pesos[setorJogador({posicao:p.vaga})]||1)*Math.max(1,(p.ovr??50)-30);
@@ -20,16 +23,31 @@ export function atribuirAutoriaHistoria(jogo) {
  const identidade=p=>({id:p.id,nome:p.nome});
  const gols=[];
  const cronologia=jogo.cronologia.map(e=>{
-  if(e.tipo!=='gol'||e.time!==folha.clube)return e;
-  const autor=escolher(campo,{ATA:7,MEI:3,DEF:1});
-  const parceiros=campo.filter(p=>p.id!==autor.id);
-  const assistencia=parceiros.length&&rng()<.72?escolher(parceiros,{ATA:3,MEI:6,DEF:2}):null;
-  gols.push([autor.id,assistencia?.id??null,e.minuto]);
+  if(!['gol','chute'].includes(e.tipo)||e.time!==folha.clube)return e;
+  const ativos=campo.filter(p=>e.minuto>=p.inicio&&e.minuto<=p.fim);
+  if(!ativos.length)return e;
+  const autor=escolher(ativos,{ATA:7,MEI:3,DEF:1});
+  const parceiros=ativos.filter(p=>p.id!==autor.id);
+  const assistencia=e.tipo==='gol'&&parceiros.length&&rng()<.72?escolher(parceiros,{ATA:3,MEI:6,DEF:2}):null;
+  if(e.tipo==='gol')gols.push([autor.id,assistencia?.id??null,e.minuto]);
   return {...e,autor:identidade(autor),assistencia:assistencia?identidade(assistencia):null};
  });
  const lancesAtletas=[...(jogo.lancesAtletas||[null,null])];
- lancesAtletas[lado]={ids:titulares.map(p=>p.id),gols,goleiro:null};
- return {...jogo,cronologia,lancesAtletas};
+ // Sem jogador de linha, preserve a ausência de autoria dos saves anteriores.
+ if(!campo.length&&!Array.isArray(jogo.finalizacoes))return jogo;
+ const ficha={ids:participantes.map(p=>p.id),gols,goleiro:null};
+ if(Array.isArray(jogo.finalizacoes)){
+  const goleiro=participantes.find(p=>p.vaga==='GOL');
+  const sofridos=lado===0?jogo.golsFora:jogo.golsCasa,marcados=lado===0?jogo.golsCasa:jogo.golsFora;
+  if(goleiro)ficha.goleiro=[goleiro.id,jogo.finalizacoes.filter(f=>f.time!==folha.clube&&f.desfecho==='defesa').length,sofridos===0?1:0];
+  completarDetalhesLances(ficha,null,marcados,sofridos,geradorTecnico(`notas-historia-v1|${jogo.partidaId}`));
+  ficha.minutos=participantes.map(p=>p.fim-p.inicio+1);
+ }
+ lancesAtletas[lado]=ficha;
+ const eventos=[...cronologia,...substituicoes].sort((a,b)=>a.minuto-b.minuto||(a.tipo==='substituicao'?-1:b.tipo==='substituicao'?1:0));
+ let golsCasa=0,golsFora=0;
+ const completa=eventos.map(e=>{if(e.tipo==='gol'){if(e.lado==='casa')golsCasa++;else golsFora++;}return {...e,golsCasa,golsFora};});
+ return {...jogo,cronologia:completa,lancesAtletas,...(Array.isArray(jogo.finalizacoes)?{participantesHistoria:participantes.map(({id,nome,vaga,inicio,fim,titular})=>({id,nome,vaga,inicio,fim,titular})),substituicoes}: {})};
 }
 
 // Resultados do calendário e registros do técnico representam a mesma partida.

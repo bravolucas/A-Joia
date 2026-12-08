@@ -192,7 +192,8 @@
 }
 .ex-aviso-titulo[open]{display:grid;gap:18px}
 .ex-aviso-titulo::backdrop {background: #030913cb; backdrop-filter: blur(3px);}
-.ex-aviso-titulo-conteudo {display:grid; justify-items:center; gap:8px; min-width:0; animation:ex-revelar-taca .38s ease-out both;}
+/* Reserva uma faixa exclusiva para fechar; o conteúdo animado não pode interceptar toques. */
+.ex-aviso-titulo-conteudo {position:relative;z-index:0;display:grid; justify-items:center; gap:8px; min-width:0; padding-top:32px; animation:ex-revelar-taca .38s ease-out both;}
 .ex-celebracao-kicker {color:#e5c675; font-size:11px; font-weight:800; letter-spacing:.14em; padding:0 18px;}
 .ex-aviso-titulo h2 {color:#ffe3a1; font-size:clamp(30px,8vw,48px); font-weight:900; line-height:1; margin:4px 0; letter-spacing:.025em;}
 .ex-celebracao-taca {display:grid; place-items:center; width:min(100%,208px); height:clamp(100px,25dvh,206px); background:radial-gradient(ellipse,#e4bf622c,transparent 70%);}
@@ -200,12 +201,12 @@
 .ex-celebracao-nome{font-size:clamp(20px,5.5vw,28px);line-height:1.15;overflow-wrap:anywhere;}
 .ex-celebracao-equipe{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:#d5e4fa;overflow-wrap:anywhere}
 .ex-celebracao-contador{color:#b6c9e4;font-size:12px}
-.ex-aviso-titulo .ex-celebracao-fechar{position:absolute;top:8px;right:8px;width:40px;height:40px;border:1px solid #6882a6;border-radius:10px;color:#fff;background:#10223e;font-size:25px;line-height:1;cursor:pointer;}
-.ex-aviso-titulo .ex-celebracao-avancar{min-height:46px;border:1px solid #edcf84;border-radius:10px;background:linear-gradient(100deg,#d3a84f,#ffe0a0);color:#14213a;font-size:15px;font-weight:800;cursor:pointer;}
+.ex-aviso-titulo .ex-celebracao-fechar{position:absolute;z-index:3;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;touch-action:manipulation;border:1px solid #6882a6;border-radius:10px;color:#fff;background:#10223e;font-size:25px;line-height:1;cursor:pointer;}
+.ex-aviso-titulo .ex-celebracao-avancar{position:relative;z-index:1;touch-action:manipulation;min-height:46px;border:1px solid #edcf84;border-radius:10px;background:linear-gradient(100deg,#d3a84f,#ffe0a0);color:#14213a;font-size:15px;font-weight:800;cursor:pointer;}
 .ex-aviso-titulo button:focus-visible{outline:3px solid #b8e1ff;outline-offset:3px}
 @keyframes ex-entrada-titulo{from{opacity:0;transform:scale(.91)}to{opacity:1;transform:scale(1)}}
 @keyframes ex-revelar-taca{from{opacity:.35;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-@media(max-height:500px){.ex-aviso-titulo[open]{gap:8px;padding:16px}.ex-aviso-titulo-conteudo{gap:4px}.ex-celebracao-taca{height:100px}.ex-aviso-titulo h2{font-size:28px}}
+@media(max-height:620px){.ex-aviso-titulo[open]{gap:8px;padding:16px}.ex-aviso-titulo-conteudo{gap:4px;padding-top:38px}.ex-celebracao-taca{height:100px}.ex-aviso-titulo h2{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.ex-aviso-titulo,.ex-aviso-titulo-conteudo{animation:none}}
 .ex-posicoes { margin: 1rem 0; border: 0; padding: 0; min-width: 0; }
 .ex-posicoes legend { margin-bottom: .5rem; }

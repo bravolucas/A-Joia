@@ -24,6 +24,7 @@ async function iniciar(page,inicial,clube){
  await expect(page.locator('.ex-v6-resumo-col h1')).toBeVisible({timeout:30000});
 }
 for(const width of [320,390,1366])test('Celebração central, múltiplos títulos, sem desaparecer em '+width+'px',async({page},info)=>{
+ test.setTimeout(60000);
  await page.setViewportSize({width,height:width===320?568:850});
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  const inicial=criar('validacao-independente-v3-2'),clube=inicial.ofertas[2].clube;
@@ -40,11 +41,22 @@ for(const width of [320,390,1366])test('Celebração central, múltiplos título
  await page.waitForTimeout(5500);await expect(dialog).toBeVisible();
  await info.attach('celebracao-'+width,{body:await dialog.screenshot({animations:'disabled'}),contentType:'image/png'});
  await dialog.getByRole('button',{name:'Próxima conquista'}).click();await expect(dialog).toContainText(c.titulos[1].nome);
- await dialog.getByRole('button',{name:'Fechar celebração'}).click();
+ const fechar=dialog.getByRole('button',{name:'Fechar celebração',exact:true});
+ // Confirmar que o X recebe eventos reais mesmo quando o novo troféu está animado.
+ await expect.poll(()=>fechar.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),{timeout:5000}).toBe(true);
+ await fechar.click({timeout:5000});
  await expect(dialog).toHaveCount(0);await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
  expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas).toHaveLength(1);
  await page.reload();await page.getByRole('button',{name:/Modo Express.*Atleta Celebração/}).click();await expect(dialog).toHaveCount(0);
  expect(erros).toEqual([]);
+ // Repetir a carreira e fechar pelo botão principal após a última conquista.
+ await instalarSave(page,inicial,SAVE_EXPRESS_ANUAL);await page.reload();
+ await page.getByRole('button',{name:/Modo Express.*Atleta Celebração/}).click();
+ await page.locator('.ex-oferta').filter({hasText:clube}).first().click();
+ await expect(dialog).toBeVisible();
+ await dialog.getByRole('button',{name:'Próxima conquista'}).click();
+ await dialog.getByRole('button',{name:'Continuar carreira'}).click({timeout:5000});
+ await expect(dialog).toHaveCount(0);
 });
 for(const sinal of [1,-1,0])for(const width of [390,1366])test('OVR '+sinal+' em '+width+'px',async({page},info)=>{
  await page.setViewportSize({width,height:850});

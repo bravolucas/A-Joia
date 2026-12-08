@@ -120,7 +120,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
   const carreira={...p.carreira};for(const k of ['jogos','gols','assist','defesas','cleanSheets','golsSofridos'])carreira[k]=Math.max(0,(original?.carreira?.[k]||0)+total[k]);
   if(porCompeticao.some(t=>Number.isFinite(t.amarelos)))for(const chave of ['amarelos','vermelhos']){total[chave]=porCompeticao.reduce((s,t)=>s+(t[chave]||0),0);carreira[chave]=(original?.carreira?.[chave]||0)+total[chave];}
   const atualizado={...p,...total,carreira,porCompeticao,origemEstatisticas:'partidas'};
-  if(separarClubesHistoria){delete atualizado.porClubeTemporada;if(clubes.size>1)atualizado.porClubeTemporada=[...clubes.values()].map(({clube,jogos,gols,assist})=>[clube,jogos,gols,assist]);}
+  if(separarClubesHistoria){delete atualizado.porClubeTemporada;if(clubes.size>1||(chegada&&clubes.size===1&&!clubes.has(original?.clubeNome)))atualizado.porClubeTemporada=[...clubes.values()].map(({clube,jogos,gols,assist})=>[clube,jogos,gols,assist]);}
   // O motor anual registra a linha do tempo antes de conhecer os placares.
   // Ao substituir projeções pelas estatísticas reais da temporada, sincronize
   // o registro mantendo clube, idade e OVR de origem (pré-transferência).

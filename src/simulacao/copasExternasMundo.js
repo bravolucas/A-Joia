@@ -1,3 +1,4 @@
+import {catalogoSelecoesV2} from '../treinador/selecoesDinamicasV2.js';
 import {SELECOES_TECNICO,CONTINENTAIS_TECNICO} from '../treinador/selecoesTecnico.js';
 import {simularCampanhaCopa,resumoCampanhaCopa,jogoEliminatorio} from '../treinador/copasEscolha.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
@@ -12,6 +13,7 @@ const campeaoConfirmado=t=>typeof t?.campeao==='string'&&!!t.campeao;
 export function simularSelecoesMundo(c,a){
  // Uma campanha do jogador não representa o campeão da edição inteira.
  // Só bloqueia o calendário externo quando existe vencedor confirmado.
+ const v2=c.tecnico?.motorTecnicoVersao===2,catalogo=v2?catalogoSelecoesV2(SELECOES_TECNICO,c.tecnico.selecoesV2):SELECOES_TECNICO;
  const pessoal=copaPessoal(a,'copaMundo');
  const conhecidas=ocupadas({...a,copa:campeaoConfirmado(a.copa)?a.copa:null}),torneios=[];
  const conf=SELECOES_TECNICO.find(n=>n.nac===(c.nac||c.nacionalidade||c.tecnico?.selecao))?.confederacao;
@@ -20,7 +22,7 @@ export function simularSelecoesMundo(c,a){
  if(a.continentalSelecaoResultado&&!a.continentalSelecaoResultado.nome)conhecidas.add(CONTINENTAIS_TECNICO[conf]);
  const simular=(nome,tipo,pool,formato)=>{
   if(conhecidas.has(nome)||pool.length<2)return;
-  const eu=pool[0],camp=simularCampanhaCopa({nome,tipo,usuario:eu.nome,forcaUsuario:eu.elenco,clubes:pool.map(n=>({...n,forca:n.elenco})),ano:a.ano,formato,seed:semente(c,a,nome)});
+  const eu=pool[0],camp=simularCampanhaCopa({nome,tipo,usuario:eu.nome,forcaUsuario:eu.elenco,clubes:pool.map(n=>({...n,forca:n.elenco})),ano:a.ano,formato,seed:semente(c,a,nome),...(v2?{motorTecnicoVersao:2}:{})});
   if(camp.fase!=='fim'||!camp.campeao)throw new Error(`A simulação de ${nome} ${a.ano} não foi concluída.`);
   torneios.push({...resumoCampanhaCopa(camp),selecao:true,origem:'calendario-mundo'});
  };
@@ -48,11 +50,11 @@ export function simularSelecoesMundo(c,a){
   // Quem já foi eliminado não pode reaparecer campeão numa segunda simulação.
   const fora=[...(eliminada?[eliminada]:[]),
     ...(pessoal?.fim&&pessoal.convocado&&!pessoal.campeao?[pessoal.nac||c.nac]:[])];
-  simular('Copa do Mundo','copaMundo',classificadosCopaDoMundo(a.ano,{
-    semente:semente(c,a,'eliminatorias'),fora,selecoes:SELECOES_TECNICO
-  }).classificadas,'copa48');
+  const ids=v2&&c.tecnico.vagasCopaV2?.ano===a.ano?c.tecnico.vagasCopaV2.ids:null;
+  const pool=ids&&!fora.some(id=>ids.includes(id))?ids.map(id=>catalogo.find(n=>n.nac===id)).filter(Boolean):classificadosCopaDoMundo(a.ano,{semente:v2?c.tecnico.sementeSelecoesV2||'mundo':semente(c,a,'eliminatorias'),fora,selecoes:catalogo}).classificadas;
+  simular('Copa do Mundo','copaMundo',pool,'copa48');
  }
- for(const [conf,nome] of Object.entries(CONTINENTAIS_TECNICO))if(continentalAno(conf,a.ano))simular(nome,'continentalSelecao',participantesContinentalSelecoes(conf,SELECOES_TECNICO),'selecaoGrupos');
+ for(const [conf,nome] of Object.entries(CONTINENTAIS_TECNICO))if(continentalAno(conf,a.ano))simular(nome,'continentalSelecao',participantesContinentalSelecoes(conf,catalogo),'selecaoGrupos');
  return torneios;
 }
 

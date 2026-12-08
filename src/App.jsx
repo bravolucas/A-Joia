@@ -104,7 +104,7 @@ export default function App() {
         <div className="menu-grade">
           <AcessoModo titulo="Modo Express" descricao="Uma decisão por temporada." icone="⚡" salvo={salvos.express} onAbrir={nova => abrir('express', nova)} />
 
-          <AcessoModo titulo="Modo Treinador" descricao="Comece direto no comando." icone="📋" salvo={salvos.treinador} onAbrir={nova => abrir('treinador', nova)} />
+          <AcessoModo titulo="Modo Treinador" descricao="Treinador História · gestão e carreira independente." icone="📋" salvo={salvos.treinador} onAbrir={nova => abrir('treinador', nova)} />
         </div>
       </section>
     </main>

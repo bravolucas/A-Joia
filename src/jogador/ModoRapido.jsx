@@ -3,7 +3,7 @@ import {SAVE_HISTORIA, SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
 import './Carreiras.css';
 import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
-import {prepararElencoTecnico} from '../treinador/tecnico.js';
+import {prepararElencoTecnico,candidatarTecnico} from '../treinador/tecnico.js';
 import {negociarElencoTecnico} from '../treinador/mercadoTecnico.js';
 import {RevelacaoTela} from '../comum/efeitos/Movimento.jsx';
 import {BotaoMuseuPessoal,MuseuFimCarreira} from '../museu/MuseuPessoal.jsx';
@@ -2622,11 +2622,12 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const [estado, alterarEstado] = useState(() => {
     const salvo = comecarDoZero ? null : carregarRapido(chaveSave);
     if (!salvo) return {etapa: 'criacao'};
-    if (treinadorDireto) return salvo;
+    const classificado=salvo.c?.tecnico&&!salvo.c.tecnico.modalidade?{...salvo,c:{...salvo.c,tecnico:{...salvo.c.tecnico,modalidade:'historia',origem:treinadorDireto?'treinador-independente':'historia-jogador'}}}:salvo;
+    if (treinadorDireto) return classificado;
     const historia = limparClassicosAvulsos({
-      ...salvo,
-      ...(salvo.etapa === 'evento' && salvo.c.ritmo !== ritmoInicial ? {auto: false} : {}),
-      c: {...salvo.c, ritmo: ritmoInicial},
+      ...classificado,
+      ...(classificado.etapa === 'evento' && classificado.c.ritmo !== ritmoInicial ? {auto: false} : {}),
+      c: {...classificado.c, ritmo: ritmoInicial},
     });
     return historia.resultadoLiga && historia.card ? historia : atualizarFluxoCopasJogador(historia);
   });
@@ -2700,7 +2701,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     const base = criarJogador({nome, nac, posicao: 'MC', ritmo: 'intenso'});
     const perfil = {...base, idade, paisInicioTecnico: pais, clubeNome: null, primeiroClube: null,
       torcida: {}, jornada: undefined, rival: null, museuId: criarIdMuseu()};
-    return {etapa: 'tecnico', c: iniciarCarreiraTecnicoDireta(perfil, estilo)};
+    const carreira=iniciarCarreiraTecnicoDireta(perfil,estilo);
+    return {etapa:'tecnico',c:{...carreira,tecnico:{...carreira.tecnico,motorTecnicoVersao:2}}};
   });
 
   // depois da temporada: estouros visuais e o caminho até a próxima ação
@@ -2900,7 +2902,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     const t={ano:c.ano,de:c.emprestimo?.destino||c.clubeNome,para:c.clubeNome,tipo:'aposentadoria',valor:0,encerramento:true};t.cena=cenaDespedida(cc,t);setApresentacao({c:cc,clube:clubeDe(t.de),curto:true,mudanca:t});
   };
   const nova = () => {setSolicitacaoMuseuFinal(0);setEstado({ etapa: "criacao" });};
-  const comecarTecnico = () => {setSolicitacaoMuseuFinal(0);setEstado((st) => ({ ...st, etapa: "tecnico", c: iniciarCarreiraTecnico(st.c) }));};
+  const comecarTecnico = () => {setSolicitacaoMuseuFinal(0);setEstado((st) => ({ ...st, etapa: "tecnico", c: st.c.tecnico?st.c:(()=>{const carreira=iniciarCarreiraTecnico(st.c);return {...carreira,tecnico:{...carreira.tecnico,motorTecnicoVersao:2}};})() }));};
 
   const infoChegada=c&&c.camisas?.clubes?.[c.emprestimo?.destino||c.clubeNome]&&c.flags?.baseEscolhida&&!c.tecnico&&!c.aposentado&&etapa==='evento'&&evento?.id!=='base'?camisaInfo(c):null;
   const faltaPlano=!!(infoChegada&&infoChegada.chegada>0&&!c.jornada?.espacoClubes?.[c.emprestimo?.destino||c.clubeNome]?.plano&&c.lojaAnoEmCurso!==c.ano);
@@ -3009,7 +3011,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           <button className="expresso-primario" onClick={onSair}>Voltar ao menu</button>
         </section>}
         {etapa === "fim" && !treinadorDireto && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={onSair} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
-        {etapa === "tecnico" && <CarreiraTecnico c={c} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
+        {etapa === "tecnico" && <CarreiraTecnico c={c} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}
           onEscolhaRapida={(chave,op) => setEstado(st => ({...st,c:escolherPretemporadaRapidaTecnico(st.c,chave,op,undefined,{interativo:true,copasInterativas:true,calendario:true})}))}
           onParada={(chave, op) => setEstado(st => ({ ...st, c: responderParadaTecnico(st.c, chave, op) }))}

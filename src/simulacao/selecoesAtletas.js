@@ -19,7 +19,7 @@ function escolher(lista, rng, peso) {
   return lista.find(p => (x -= peso(p)) < 0) || lista.at(-1);
 }
 
-export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente = 'mundo') {
+export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente = 'mundo', snapshot = null) {
   const selecoes = {};
   for (const [nome, s] of Object.entries(anterior || {})) selecoes[nome] = {...s, atletas: {...s.atletas}};
   const torneios = [...(a?.torneiosMundo || []), ...(a?.torneios || [])].filter(torneioDeSelecoes);
@@ -30,9 +30,10 @@ export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente
     if (!porNac.has(p.nac)) porNac.set(p.nac, []);
     porNac.get(p.nac).push(p);
   }
-  const elencos = new Map();
+  const elencos = new Map(),porNomeSnapshot=new Map(Object.values(snapshot?.selecoes||{}).map(s=>[s.nome,s.convocados||[]]));
   const elencoDe = nome => {
     if (elencos.has(nome)) return elencos.get(nome);
+    if(porNomeSnapshot.has(nome)){const lista=porNomeSnapshot.get(nome);elencos.set(nome,lista);return lista;}
     const nac = LABEL.get(nome), lista = (porNac.get(nac) || []).sort((x, y) => (y.ovr || 0) - (x.ovr || 0)).slice(0, 23);
     elencos.set(nome, lista);
     return lista;
@@ -55,13 +56,15 @@ export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente
   for (const t of torneios) {
     if (vistos.has(`${t.nome}|${a.ano}`)) continue;
     vistos.add(`${t.nome}|${a.ano}`);
-    const rng = geradorTecnico(`${semente}|${a.ano}|${t.nome}|selecoes-atletas`);
+    const rng = geradorTecnico(`${semente}|${a.ano}|${t.nome}|selecoes-atletas`),participantes=new Map();
     for (const jogo of jogosDaCampanha(t)) {
       for (const [lado, gols] of [[jogo.casa, jogo.golsCasa], [jogo.fora, jogo.golsFora]]) {
         const elenco = elencoDe(lado);
         if (!elenco.length || !Number.isFinite(gols)) continue;
         const reg = selecoes[lado] ??= {atletas: {}};
-        const titulares = elenco.map(p => ({p, peso: (p.ovr || 60) + rng() * 10})).sort((x, y) => y.peso - x.peso).slice(0, 11).map(x => x.p);
+        const ordenados=elenco.map(p => ({p, peso: (p.ovr || 60) + rng() * 10})).sort((x, y) => y.peso - x.peso).map(x=>x.p);
+        const titulares=snapshot?Object.entries({GOL:1,DEF:4,MEI:3,ATA:3}).flatMap(([s,q])=>ordenados.filter(p=>setorJogador(p)===s).slice(0,q)):ordenados.slice(0,11);
+        if(snapshot){if(!participantes.has(lado))participantes.set(lado,new Set());for(const p of titulares)participantes.get(lado).add(String(p.id));}
         for (const p of titulares) {
           const r = registroDe(reg, p);
           r.jogos++;
@@ -80,7 +83,7 @@ export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente
     if (t.campeao && !t.finalPendente && selecoes[t.campeao]) {
       for (const p of elencoDe(t.campeao)) {
         const existente = selecoes[t.campeao].atletas[p.id];
-        if (existente?.anos.includes(a.ano) && !existente.titulos.some(x => x.nome === t.nome && x.ano === a.ano)) registroDe(selecoes[t.campeao], p).titulos.push({nome: t.nome, ano: a.ano});
+        if (existente?.anos.includes(a.ano) && (!snapshot||participantes.get(t.campeao)?.has(String(p.id))) && !existente.titulos.some(x => x.nome === t.nome && x.ano === a.ano)) registroDe(selecoes[t.campeao], p).titulos.push({nome: t.nome, ano: a.ano});
       }
     }
   }

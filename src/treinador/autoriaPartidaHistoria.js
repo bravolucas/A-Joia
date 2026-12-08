@@ -1,3 +1,4 @@
+import {placarCampoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {vagaEmMinutoHistoria,fichaGoleirosHistoria} from '../simulacao/papeisPartidaHistoria.js';
 import {participacaoPartidaHistoria} from './participacaoPartidaHistoria.js';
 import {completarDetalhesLances} from '../simulacao/lancesMundo.js';
@@ -38,7 +39,8 @@ export function atribuirAutoriaHistoria(jogo) {
  if(!campo.length&&!Array.isArray(jogo.finalizacoes))return jogo;
  const ficha={ids:participantes.map(p=>p.id),gols,goleiro:null};
  if(Array.isArray(jogo.finalizacoes)){
-  const sofridos=lado===0?jogo.golsFora:jogo.golsCasa,marcados=lado===0?jogo.golsCasa:jogo.golsFora;
+  const campo=placarCampoHistoria(jogo);
+  const sofridos=lado===0?campo.golsFora:campo.golsCasa,marcados=lado===0?campo.golsCasa:campo.golsFora;
   const goleiros=fichaGoleirosHistoria(participantes,jogo.finalizacoes,folha.clube,jogo.prorrogacao?120:90);
   if(goleiros.length){ficha.goleiros=goleiros;if(goleiros.length===1)ficha.goleiro=goleiros[0].slice(0,3);}
   completarDetalhesLances(ficha,null,marcados,sofridos,geradorTecnico(`notas-historia-v1|${jogo.partidaId}`));

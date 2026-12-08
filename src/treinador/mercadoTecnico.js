@@ -1,3 +1,4 @@
+import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {janelaRecrutamentoHistoria,custoDispensaHistoria} from './janelaRecrutamentoHistoria.js';
 import {avaliarEmprestimoHistoria} from './emprestimoHistoria.js';
 import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
@@ -335,7 +336,7 @@ const ligaAtual=(t,nome,padrao)=>t.ligasMundo?.[nome]||padrao;
 export function gerarOfertasTecnico(c){
  const t=c.tecnico,g=t?.gestao;
  if(!g?.cadastroUnificado||!c.mundo?.jogadores||t.tipoEquipe==='selecao')return [];
- const listados=new Set((g.listaTransferencia||[]).map(String));
+ const listados=new Set((g.listaTransferencia||[]).map(String)),pedidos=new Set(pedidosSaidaHistoria(t).map(p=>p.id));
  const media=g.elenco.reduce((n,j)=>n+j.qualidade,0)/Math.max(1,g.elenco.length);
  const ocupacao=new Map();for(const p of c.mundo.jogadores)if(!p.aposentado&&p.clubeNome)ocupacao.set(p.clubeNome,(ocupacao.get(p.clubeNome)||0)+1);
  const forcaClube=Number(t.elenco)||g.forcaMercado||60;
@@ -343,26 +344,26 @@ export function gerarOfertasTecnico(c){
  const ofertas=[];
  for(const j of g.elenco){
   if(j.emprestimo)continue;
-  const id=idAtleta(j),listado=listados.has(id);
+  const id=idAtleta(j),listado=listados.has(id),pedido=pedidos.has(id);
   const destaque=Math.max(0,Math.min(.25,(j.qualidade-media)*.03));
   const promessa=j.idade<=23&&(j.potencial??j.qualidade)-j.qualidade>=6?.08:0;
-  if(sorteioTransferencia(g.ano,g.clube,id,'interesse')>=(listado?.9:.1+destaque+promessa))continue;
+  if(sorteioTransferencia(g.ano,g.clube,id,'interesse')>=(listado?.9:pedido?.8:.1+destaque+promessa))continue;
   const jovemSemEspaco=j.idade<=22&&j.qualidade<media-2;
-  const emprestimo=jovemSemEspaco&&sorteioTransferencia(g.ano,g.clube,id,'tipo')<.6;
+  const emprestimo=!pedido&&jovemSemEspaco&&sorteioTransferencia(g.ano,g.clube,id,'tipo')<.6;
   const candidatos=CLUBES.map(cl=>({...cl,liga:ligaAtual(t,cl.nome,cl.liga)})).filter(cl=>cl.nome!==g.clube&&!LIGAS[cl.liga]?.naoJogavel&&(ocupacao.get(cl.nome)||0)<30&&(emprestimo
    ?cl.forca<=forcaClube-3&&cl.forca>=j.qualidade-6
    :cl.forca>=j.qualidade-10&&cl.forca<=j.qualidade+8&&caixa(cl)*.6>=j.valor*.7));
-  for(let n=0;n<(listado?2:1)&&candidatos.length;n++){
+  for(let n=0;n<(listado||pedido?2:1)&&candidatos.length;n++){
    const cl=escolherEstavel(candidatos,g.ano,id,'clube',n);candidatos.splice(candidatos.indexOf(cl),1);
    const s=sorteioTransferencia(g.ano,id,cl.nome,'valor');
    // Sondagens espontâneas pagam ágio para convencer; atletas listados atraem ofertas abaixo do valor.
-   const valor=emprestimo?0:Math.min(Math.floor(caixa(cl)*.6),Math.round(j.valor*(listado?.7+.3*s:.95+.35*s)));
+   const valor=emprestimo?0:Math.min(Math.floor(caixa(cl)*.6),Math.round(j.valor*(listado?.7+.3*s:pedido?.8+.25*s:.95+.35*s)));
    ofertas.push({id:`${g.ano}|${id}|${cl.nome}`,mundoId:id,nome:j.nome,setor:j.setor,idade:j.idade,qualidade:j.qualidade,
     clube:cl.nome,liga:cl.liga,tipo:emprestimo?'emprestimo':'definitiva',valor,valorMercado:j.valor,
-    ...(emprestimo?{salarioPago:sorteioTransferencia(g.ano,id,cl.nome,'salario')<.5?100:50}:{}),status:'pendente'});
+    ...(emprestimo?{salarioPago:sorteioTransferencia(g.ano,id,cl.nome,'salario')<.5?100:50}:{}),...(pedido?{motivo:'pedido-saida'}:{}),status:'pendente'});
   }
  }
- return ofertas.sort((a,b)=>b.valor-a.valor||a.nome.localeCompare(b.nome,'pt-BR')).slice(0,12);
+ return ofertas.sort((a,b)=>Number(b.motivo==='pedido-saida')-Number(a.motivo==='pedido-saida')||b.valor-a.valor||a.nome.localeCompare(b.nome,'pt-BR')).slice(0,12);
 }
 /** Mantém decisões já tomadas e acrescenta novas ofertas da mesma janela. */
 export function sincronizarOfertasTecnico(c,{apenas=null}={}){
@@ -412,6 +413,14 @@ export function responderOfertaTecnico(c,idOferta,acao,pedido=1.15){
  const j=g.elenco.find(x=>idAtleta(x)===String(o.mundoId));
  if(!j)throw new Error('Jogador não encontrado no elenco.');
  if(g.elenco.filter(x=>x.setor===j.setor).length<=MINIMO_SETOR[j.setor])throw new Error('A saída deixaria o setor sem jogadores suficientes.');
+ if(t.modalidade==='historia'&&t.motorTecnicoVersao===2){
+  const antes=diagnosticarElenco(g.elenco,{contarSecundarias:true}),depois=diagnosticarElenco(g.elenco.filter(x=>x!==j),{contarSecundarias:true});
+  if(depois.totalFaltante>antes.totalFaltante)throw new Error('A saída compromete a cobertura mínima por posição.');
+  const destinoAtual=c.mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome===o.clube);
+  if(destinoAtual.length>=30)throw new Error('O clube interessado atingiu o limite de elenco.');
+  const teto=c.mundo.financasClubesV2?.[o.clube]?.tetoSalarial;
+  if(Number.isFinite(teto)&&destinoAtual.reduce((s,p)=>s+(p.salario??salarioMensalEuro(p)),0)+j.salario>teto)throw new Error('O clube interessado não possui margem salarial.');
+ }
  const base=CLUBES.find(cl=>cl.nome===o.clube);if(!base)throw new Error('Clube da proposta não encontrado.');
  const destino={...base,liga:ligaAtual(t,base.nome,base.liga),dispensarIds:[]};
  const definitiva=o.tipo==='definitiva';

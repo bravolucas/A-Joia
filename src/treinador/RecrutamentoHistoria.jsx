@@ -1,4 +1,5 @@
 import React,{useMemo,useState} from 'react';
+import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {janelaRecrutamentoHistoria} from './janelaRecrutamentoHistoria.js';
 import {resumoGestaoTecnico,consultarDispensaHistoria,ofertasPendentesTecnico,painelEmprestimosHistoria} from './mercadoTecnico.js';
 import {formatarEuro} from '../simulacao/economia.js';
@@ -24,15 +25,15 @@ export default function RecrutamentoHistoria({c,data,onAcao,onNegociar}){
  const t=c.tecnico,[aba,A]=useState('planejamento'),j=janelaRecrutamentoHistoria(t);
  const plano=useMemo(()=>planejarElencoHistoria(t,elencoPainelTecnico(c),{data}),[c,data,t]);
  const g=j?.gestaoPronta?t.gestao:null,resumo=g?resumoGestaoTecnico(g):null;
- const ofertas=g?ofertasPendentesTecnico(g).length:0,emprestimos=painelEmprestimosHistoria(c)?.length??0;
+ const pedidos=pedidosSaidaHistoria(t),ofertas=g?ofertasPendentesTecnico(g).length:0,emprestimos=painelEmprestimosHistoria(c)?.length??0;
  if(!j)return <CentralTransferencias c={c}/>;
  const abas=[['planejamento','Planejamento'],['scouting','Scouting e negociações'],['gestao','Elenco e ofertas'],['mundo','Mercado mundial']];
  return <div className="rh"><section className="ctm-panel rh-cabecalho" aria-label="Central de recrutamento"><div className="ctm-panel-heading"><div><span className="ctm-eyebrow">DEPARTAMENTO DE FUTEBOL · {t.ano}</span><h2>Central de recrutamento</h2><p>{t.clube} · {j.motivo}</p></div><span className={'rh-janela'+(j.aberta?' rh-aberta':'')}>{j.rotulo}</span></div>
- <div className="rh-metricas">{[['Saldo de transferências',g?formatarEuro(g.saldo):'—'],['Folha mensal',resumo?formatarEuro(resumo.folha):'—'],['Margem salarial',resumo?formatarEuro(resumo.espacoSalarial):'—'],['Carências por posição',plano?.atual.totalFaltante??'—'],['Ofertas pendentes',g?ofertas:'—'],['Empréstimos ativos',emprestimos]].map(([k,v])=><article key={k}><small>{k}</small><strong>{v}</strong></article>)}</div>
+ <div className="rh-metricas">{[['Saldo de transferências',g?formatarEuro(g.saldo):'—'],['Folha mensal',resumo?formatarEuro(resumo.folha):'—'],['Margem salarial',resumo?formatarEuro(resumo.espacoSalarial):'—'],['Carências por posição',plano?.atual.totalFaltante??'—'],['Ofertas pendentes',g?ofertas:'—'],['Empréstimos ativos',emprestimos],['Pedidos de saída',pedidos.length]].map(([k,v])=><article key={k}><small>{k}</small><strong>{v}</strong></article>)}</div>
  <nav aria-label="Áreas de recrutamento" className="rh-abas">{abas.map(([id,nome])=><button type="button" key={id} aria-pressed={aba===id} onClick={()=>A(id)}>{nome}</button>)}</nav>
  {!g&&<p className="ctm-note">A gestão financeira e contratual ainda não foi inicializada para este clube/ano.</p>}</section>
  {aba==='planejamento'&&<PlanejamentoElencoHistoria c={c} data={data}/>}
  {aba==='scouting'&&<ScoutingHistoria c={c} onAcao={onAcao} onNegociar={onNegociar}/>}
- {aba==='gestao'&&(g?<><GestaoElenco c={c} onNegociar={onNegociar} integrada/><Dispensas c={c} onNegociar={onNegociar}/></>:<section className="ctm-panel"><p>Elenco e contratos disponíveis após a preparação do clube.</p></section>)}
+ {aba==='gestao'&&(g?<>{pedidos.length>0&&<section className="ctm-panel" aria-label="Pedidos de saída"><h3>Pedidos de saída</h3><p>Jogadores com expectativas de minutos não atendidas. Podem atrair mais propostas definitivas na próxima janela, mas nenhuma venda é automática.</p><ul>{pedidos.map(p=><li key={p.id}><strong>{p.nome}</strong> · {p.posicao} · {p.anoOrigem} · {Math.round(p.proporcao*100)}% dos minutos (meta {Math.round(p.meta*100)}%)</li>)}</ul></section>}<GestaoElenco c={c} onNegociar={onNegociar} integrada/><Dispensas c={c} onNegociar={onNegociar}/></>:<section className="ctm-panel"><p>Elenco e contratos disponíveis após a preparação do clube.</p></section>)}
  {aba==='mundo'&&<CentralTransferencias c={c}/>}</div>;
 }

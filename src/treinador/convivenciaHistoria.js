@@ -4,7 +4,7 @@ export const PAPEIS_CONVIVENCIA=Object.freeze({titular:{nome:'Titular',minimo:.7
 const id=j=>String(j?.mundoId??j?.id);
 const habilitado=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado&&Number.isInteger(t.ano);
 const elenco=t=>t.gestao?.clube===t.clube&&Array.isArray(t.gestao.elenco)?t.gestao.elenco.filter(j=>j&&!j.aposentado&&(j.id!=null||j.mundoId!=null)):[];
-const base=t=>({versao:1,clube:t.clube,ano:t.ano,acordos:[],partidas:[]});
+const base=t=>({versao:1,clube:t.clube,ano:t.ano,acordos:[],partidas:[],pedidosAnteriores:pedidosSaidaHistoria(t).filter(p=>p.anoOrigem===t.ano-1).map(({id,anoOrigem,proporcao,meta})=>({id,anoOrigem,proporcao,meta})).slice(0,30)});
 export function estadoConvivenciaHistoria(t){
  if(!habilitado(t))return null;
  const s=t.convivenciaHistoria;
@@ -64,4 +64,21 @@ export function painelConvivenciaHistoria(t,atletas=[]){
  const porId=new Map(s.acordos.map(a=>[a.id,a]));
  const unicos=new Map(atletas.filter(j=>j&&!j.aposentado&&(j.id!=null||j.mundoId!=null)).map(j=>[id(j),j]));
  return [...unicos].map(([id,j])=>{const acordo=porId.get(id);return {id,nome:j.nome,posicao:j.posicao,acordo:acordo||null,avaliacao:acordo?avaliarExpectativaHistoria(acordo):null};});
+}
+
+// Pedidos da última edição sobrevivem até a janela imediatamente seguinte.
+// Não levam promessas ou minutos de um ano ao outro. Apenas atletas ainda
+// pertencentes ao clube e sem empréstimo são elegíveis para a pauta de mercado.
+export function pedidosSaidaHistoria(t){
+ if(!habilitado(t))return [];
+ const s=t.convivenciaHistoria;
+ if(s?.versao!==1||s.clube!==t.clube||![t.ano,t.ano-1].includes(s.ano)||!Array.isArray(s.acordos))return [];
+ const ativos=new Map(elenco(t).filter(j=>!j.emprestimo&&!j.voce).map(j=>[id(j),j]));
+ const atuais=s.acordos.flatMap(a=>{
+  const j=ativos.get(a.id),v=avaliarExpectativaHistoria(a);
+  return j&&v.status==='pedido_transferencia'?[{id:a.id,nome:j.nome,posicao:j.posicao,anoOrigem:s.ano,proporcao:v.proporcao,meta:PAPEIS_CONVIVENCIA[a.papel].minimo}]:[];
+ });
+ const ids=new Set(atuais.map(p=>p.id));
+ const anteriores=s.ano===t.ano&&Array.isArray(s.pedidosAnteriores)?s.pedidosAnteriores.flatMap(p=>{const j=ativos.get(p.id);const atual=s.acordos.find(a=>a.id===p.id);return j&&!ids.has(p.id)&&p.anoOrigem===t.ano-1&&(!atual||avaliarExpectativaHistoria(atual).status!=='satisfeito')?[{...p,nome:j.nome,posicao:j.posicao}]:[];}):[];
+ return [...atuais,...anteriores].slice(0,30);
 }

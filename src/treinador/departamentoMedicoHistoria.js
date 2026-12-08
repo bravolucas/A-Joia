@@ -9,7 +9,7 @@ export function classificarLesaoHistoria(sorteio){
 export function lesoesDaPartidaHistoria(jogo,clube){
  if(!jogo?.partidaId||jogo.escalacao?.clube!==clube)return [];
  const eventos=jogo.dinamicaHistoria?.emergencias??jogo.cronologia??[];
- return eventos.filter(e=>e.tipo==='lesao'&&e.time===clube&&e.atleta?.id!=null&&Number.isInteger(e.recuperacao?.dias)&&e.recuperacao.dias>0&&e.recuperacao.dias<=90).map(e=>({id:String(e.atleta.id),nome:e.atleta.nome||'Atleta',gravidade:e.recuperacao.gravidade,dias:e.recuperacao.dias,minuto:e.minuto}));
+ return eventos.filter(e=>e.tipo==='lesao'&&e.time===clube&&e.atleta?.id!=null&&Number.isInteger(e.recuperacao?.dias)&&e.recuperacao.dias>0&&e.recuperacao.dias<=90).map(e=>({id:String(e.atleta.id),nome:e.atleta.nome||'Atleta',gravidade:e.recuperacao.gravidade,dias:e.recuperacao.dias,...(Number.isInteger(e.minuto)?{minuto:e.minuto}:{}),...(e.origem?{origem:e.origem}:{})}));
 }
 // Estado compacto separado das últimas oito partidas. Conserva apenas afastamentos
 // ainda relevantes no último dia confirmado e nunca retrocede ao receber replay.
@@ -19,7 +19,7 @@ export function registrarLesoesHistoria(t,jogo){
  if(dia===null)return t;
  const anterior=t.medicoHistoria;
  if(Number.isFinite(anterior?.dia)&&dia<anterior.dia)return t;
- const ativos=new Map((anterior?.ativos||[]).filter(x=>x.retorno>dia).map(x=>[x.id,x]));
+ const ativos=new Map((anterior?.ativos||[]).filter(x=>x.retorno+7>dia).map(x=>[x.id,x]));
  const clube=jogo.escalacao?.clube;
  for(const e of lesoesDaPartidaHistoria(jogo,clube)){
   const velho=ativos.get(e.id),retorno=dia+e.dias;
@@ -38,4 +38,11 @@ export function indisponibilidadeMedicaHistoria(t,{data,ano=t?.ano}={}){
 export function painelMedicoHistoria(t,elenco,contexto){
  const indisponiveis=indisponibilidadeMedicaHistoria(t,contexto);
  return (elenco||[]).flatMap(j=>{const e=indisponiveis.get(String(j.mundoId??j.id));return e?[{...e,nome:j.nome||e.nome,posicao:j.posicao||'—'}]:[];}).sort((a,b)=>b.diasRestantes-a.diasRestantes||a.nome.localeCompare(b.nome));
+}
+
+// O atleta está liberado no dia de retorno, mas recupera ritmo gradualmente.
+export function reabilitacaoHistoria(t,{data,ano=t?.ano}={}){
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2)return new Map();
+ const dia=diaMedicoHistoria(ano,data);if(dia===null)return new Map();
+ return new Map((t.medicoHistoria?.ativos||[]).filter(e=>e.retorno<=dia&&dia<e.retorno+7).map(e=>[e.id,{...e,diasRestantes:e.retorno+7-dia,penalidade:Math.ceil((e.gravidade==='grave'?20:e.gravidade==='moderada'?14:8)*(e.retorno+7-dia)/7)}]));
 }

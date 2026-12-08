@@ -1,3 +1,4 @@
+import {disponibilidadeDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
 import {escalarOnzePosicionalTecnico} from './escalacaoPosicionalTecnico.js';
 
@@ -16,11 +17,13 @@ const resumo=j=>({
  * após transferências ou aposentadoria. Não embute o mundo nem o atleta inteiro
  * no histórico. Sem elenco comprovável retorna null: não cria novos jogadores.
  */
-export function escalacaoHistoricaTecnico(c={},t=c?.tecnico) {
+export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  if(!t?.clube||t.tipoEquipe==='selecao')return null;
  const elenco=elencoPainelTecnico({...c,tecnico:t});
  if(!elenco.length)return null;
- const previsao=escalarOnzePosicionalTecnico(elenco,t.formacao);
+ const disciplina=disponibilidadeDisciplinaHistoria(t,contexto);
+ const suspensos=elenco.filter(j=>(disciplina.get(id(j))?.suspensao??0)>0).map(j=>({...resumo(j),jogosRestantes:disciplina.get(id(j)).suspensao}));
+ const previsao=escalarOnzePosicionalTecnico(elenco.filter(j=>!(disciplina.get(id(j))?.suspensao>0)),t.formacao);
  const titulares=previsao.titulares.map(({posicao,jogador,secundaria})=>({
   vaga:posicao,jogador:jogador?{...resumo(jogador),...(secundaria?{secundaria:true}:{})}:null,
  }));
@@ -28,6 +31,7 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico) {
  return {
   versao:1,clube:t.clube,formacao:previsao.formacao,
   titulares,banco,vagasAbertas:previsao.vagasAbertas,
+  ...(suspensos.length?{suspensos}:{}),
  };
 }
 

@@ -1776,7 +1776,7 @@ function passoCalendarioTecnico(c,estrategia,rng,manualLigaHistoria=null){
  const d=prox.decisao,opcao=!d?'continuar':d.penaltis?ESTRATEGIA_PADRAO_COPA(d):(estrategia&&!ESTRATEGIAS_LIGA.has(estrategia)?estrategia:ESTRATEGIA_PADRAO_COPA(d));
  let novo=resolverCopaEscolhaTecnico(c,prox.chave,opcao,manualLigaHistoria?.tipo==='copa'?manualLigaHistoria:null);
  if(novo===c)return null;
- if(d&&!d.penaltis){
+ if(d&&!d.penaltis&&!(t.modalidade==='historia'&&t.motorTecnicoVersao===2)){
   const agenda=novo.tecnico.copasEmJogo,cp=agenda?.campeonatos.find(x=>x.seed===prox.campanha.seed),r=cp?.resultado,j=r?.jogoExibido||r?.jogo;
   if(j)novo=registrarRecenteTecnico(novo,{ano:t.ano,data:prox.data,competicao:prox.campanha.nome,tipoCompeticao:prox.campanha.tipo,fase:d.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,...(j.partidaId?{partidaId:j.partidaId,cronologia:j.cronologia,escalacao:j.escalacao,...(t.modalidade==='historia'&&t.motorTecnicoVersao===2?{cargaFisicaHistoria:cargaDaPartidaHistoria(j,t.clube)}:{})}:{}),
    resultado:r.penaltisPendentes?'E':r.venceu?'V':r.empate?'E':'D',...(estrategia&&!ESTRATEGIAS_LIGA.has(estrategia)?{estrategia}:{})});
@@ -1878,7 +1878,14 @@ export function comprarMelhoriaTecnico(c,id){
 /** Escolhas de copa só atualizam a campanha guardada; nunca simulam outra liga. */
 export function resolverCopaEscolhaTecnico(c,chave,opcao,manual=null){
  if(c?.tecnico?.partidaManualHistoria)return c;
- let novo=aplicarCopaTecnico(c,chave,opcao,manual);if(novo===c)return c;novo=reavaliarDiretoriaTecnico(novo);
+ const t=c.tecnico,agenda=t.copasEmJogo,cp=agenda?.campeonatos?.[agenda.indice],d=decisaoCopa(cp);
+ let novo=aplicarCopaTecnico(c,chave,opcao,manual);if(novo===c)return c;
+ // A escolha direta pela tela e a simulação pelo calendário compartilham a carga.
+ if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&d&&!d.penaltis&&d.chave===chave&&Number.isFinite(agenda?.dataAtual)){
+  const r=novo.tecnico.copasEmJogo?.campeonatos?.find(x=>x.seed===cp.seed)?.resultado,j=r?.jogoExibido||r?.jogo;
+  if(j?.partidaId)novo=registrarRecenteTecnico(novo,{ano:t.ano,data:agenda.dataAtual,competicao:cp.nome,tipoCompeticao:cp.tipo,fase:d.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,partidaId:j.partidaId,cronologia:j.cronologia,escalacao:j.escalacao,cargaFisicaHistoria:cargaDaPartidaHistoria(j,t.clube),resultado:j.golsCasa===j.golsFora?'E':(j.golsCasa>j.golsFora?j.casa:j.fora)===t.clube?'V':'D',estrategia:opcao});
+ }
+ novo=reavaliarDiretoriaTecnico(novo);
  if(!novo.tecnico.copasEmJogo){novo.tecnico=comMetas({...novo.tecnico,propostas:gerarPropostasTecnico(novo.tecnico,geradorTecnico(`${novo.tecnico.ano}|${novo.tecnico.clube}|copas-encerradas`))});}
  return registrarHistoriaTecnico(novo);
 }

@@ -1,6 +1,7 @@
 // Infraestrutura de janela intermediária, ainda sem autorizar transações.
 // Sincroniza apenas projeções futuras, sem reprocessar partidas, tabelas,
 // sementes, notícias ou decisões. Copas usam política provisória de inscrição.
+import {registrarAjusteSalarialHistoria} from './ajustesSalariaisHistoria.js';
 import {elencosParaLigasRapidas} from '../jogador/escalacoesLigasRapido.js';
 import {sincronizarCopasMercadoHistoria,verificarSaidaDisponibilidadeHistoria} from './inscricoesMercadoHistoria.js';
 import {avaliarClubeNoMundo} from '../simulacao/forcaEquipe.js';
@@ -34,9 +35,11 @@ export function verificarSincroniaMercadoHistoria(antes,depois){
  for(const nome of clubes)if(externas.has(nome)&&!igual(ids(p.mundo.elencos?.[nome]||[]),ids(atual[nome]||[])))return falha('Projeção externa diverge do cadastro canônico.');
  return {ok:true,mudancas,transferencias,clubes:[...clubes],futuro};
 }
-export function sincronizarProjecoesMercadoHistoria(antes,depois){
+export function sincronizarProjecoesMercadoHistoria(antes,depois,{diaFiscal}={}){
  const v=verificarSincroniaMercadoHistoria(antes,depois);if(!v.ok)return v;
  const t=depois.tecnico,p=t.temporadaPausada,afetados=new Set(v.clubes);
+ let ajustesSalariaisHistoria;
+ try{ajustesSalariaisHistoria=registrarAjusteSalarialHistoria(antes.mundo,depois.mundo,{ano:t.ano,diaFiscal});}catch(e){return {ok:false,motivo:e.message};}
  const elencos={...p.mundo.elencos},forcas={...t.forcasMundo};
  const equipes=p.mundo.equipes.map(e=>{
   if(!afetados.has(e.nome))return e;
@@ -48,5 +51,5 @@ export function sincronizarProjecoesMercadoHistoria(antes,depois){
  for(const nome of afetados)if(!equipes.some(e=>e.nome===nome)){const f=avaliarClubeNoMundo(depois,{nome,forca:forcas[nome]??50});forcas[nome]=f.forca;}
  const copas=sincronizarCopasMercadoHistoria(t.copasEmJogo,v.transferencias,forcas,t.clube);if(!copas.ok)return copas;
  const calendario=p.calendario.map((e,i)=>i<p.indice||!afetados.has(e.nome)||!Number.isFinite(forcas[e.nome])?e:{...e,forca:forcas[e.nome]});
- return {ok:true,mudancas:v.mudancas,estado:{...depois,tecnico:{...t,forcasMundo:forcas,...(copas.agenda?{copasEmJogo:copas.agenda}:{}),temporadaPausada:{...p,calendario,mundo:{...p.mundo,equipes,elencos}}}}};
+ return {ok:true,mudancas:v.mudancas,estado:{...depois,mundo:{...depois.mundo,ajustesSalariaisHistoria},tecnico:{...t,forcasMundo:forcas,...(copas.agenda?{copasEmJogo:copas.agenda}:{}),temporadaPausada:{...p,calendario,mundo:{...p.mundo,equipes,elencos}}}}};
 }

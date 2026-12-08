@@ -11,6 +11,8 @@ on:
       - 'src/treinador/RecrutamentoHistoria.*'
       - 'src/treinador/janelaRecrutamentoHistoria.js'
       - 'src/treinador/sincronizarMercadoHistoria.js'
+      - 'src/treinador/ajustesSalariaisHistoria.js'
+      - 'src/treinador/financasClubesV2.js'
       - 'src/treinador/inscricoesMercadoHistoria.js'
       - 'src/treinador/copasCarreiraTecnico.js'
       - 'src/treinador/escalacaoHistoricaTecnico.js'

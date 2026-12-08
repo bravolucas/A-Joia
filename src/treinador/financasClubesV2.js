@@ -1,5 +1,6 @@
 // Balanço ficcional simplificado, em € mil. Não representa contas reais.
 import {valorBaseOvr,fatorLiga,salarioMensalEuro,valorMercadoEuro,verbaTransferenciasEuro} from '../simulacao/economia.js';
+import {despesaSalarialAnualHistoria} from './ajustesSalariaisHistoria.js';
 import {folhasSalariaisHistoria} from './emprestimoHistoria.js';
 import {perfilInstitucionalClube} from './perfilInstitucional.js';
 const n=(v,d=0)=>Number.isFinite(v)?v:d;
@@ -18,6 +19,7 @@ export function prepararFinancasClubesV2({mundo,clubes,ano,temporada,clubeContro
   premios.set(t.campeao,(premios.get(t.campeao)||0)+premio);
  }
  const folhas=folhasSalariaisHistoria(mundo.jogadores,p=>p.salario??salarioMensalEuro(p));
+ const custosAnuais=mundo.ajustesSalariaisHistoria?despesaSalarialAnualHistoria(mundo,ano):null;
  for(const c of clubes){
   if(!c.nome||Object.hasOwn(caixa,c.nome))continue;
   const nome=c.nome,elenco=elencos.get(nome)||[],ant=mundo.financasClubesV2?.[nome],r=resultados.get(nome),perfil=perfilInstitucionalClube(nome);
@@ -37,7 +39,7 @@ export function prepararFinancasClubesV2({mundo,clubes,ano,temporada,clubeContro
   // A abertura já é líquida do custo de comissão contratado na pré-temporada.
   // Reconhece a despesa anual no demonstrativo, mas cobra só a parcela não paga.
   const equipe=(g?.comissao||[]).filter(p=>p.ano===ano);
-  const salariosJogadores=12*(folhas.get(nome)||0);
+  const salariosJogadores=custosAnuais?(custosAnuais.get(nome)||0):12*(folhas.get(nome)||0);
   const salariosComissao=12*equipe.reduce((s,p)=>s+money(p.salario),0);
   const comissaoPrePaga=equipe.reduce((s,p)=>s+Math.min(12*money(p.salario),money(p.custo)),0);
   const salarios=salariosJogadores+salariosComissao-comissaoPrePaga,operacao=money(referencia*.065);
@@ -46,7 +48,7 @@ export function prepararFinancasClubesV2({mundo,clubes,ano,temporada,clubeContro
   const divida=dividaInicial+novoCredito-amortizacao,saldoAntesMercado=money(disponivel+novoCredito-amortizacao);
   const tetoSalarial=money((receitaTV+bilheteria+patrocinio)*(['economico','vendedor'].includes(perfil.id)?.66:.76)/12);
   caixa[nome]=saldoAntesMercado;
-  balancos[nome]={ano,liga,forcaInstitucional,forcaComercial,referenciaComercial:Math.round(referencia),posicao:r?.posicao??null,abertura,receitaTV,bilheteria,patrocinio,premiacoes,receita,salarios,salariosJogadores,salariosComissao,comissaoPrePaga,operacao,juros,resultado,dividaInicial,novoCredito,amortizacao,divida,saldoAntesMercado,tetoSalarial,compras:0,vendas:0};
+  balancos[nome]={ano,liga,forcaInstitucional,forcaComercial,referenciaComercial:Math.round(referencia),posicao:r?.posicao??null,abertura,receitaTV,bilheteria,patrocinio,premiacoes,receita,salarios,salariosJogadores,...(custosAnuais?{ajusteSalarialIntermediario:salariosJogadores-12*(folhas.get(nome)||0)}:{}),salariosComissao,comissaoPrePaga,operacao,juros,resultado,dividaInicial,novoCredito,amortizacao,divida,saldoAntesMercado,tetoSalarial,compras:0,vendas:0};
  }
  return {caixa,balancos};
 }
@@ -62,5 +64,5 @@ export function finalizarFinancasClubesV2(mundo,preparo,jogadores){
   if(g)gestoes[nome]={...g,saldo,tetoSalarial:b.tetoSalarial,orcamentoInicial:saldo,financasAno:b.ano};
   delete receitasMercado[nome];
  }
- return {financasClubesV2:financas,gestoesClubes:gestoes,receitasMercado};
+ return {financasClubesV2:financas,gestoesClubes:gestoes,receitasMercado,...(mundo.ajustesSalariaisHistoria?{ajustesSalariaisHistoria:null}:{})};
 }

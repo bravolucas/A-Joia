@@ -11,9 +11,11 @@ export function indexarLances(edicao){
  return mapa;
 }
 export function retirarLances(mapa,jogo){return mapa?.get(chaveLances(jogo))?.shift()||null;}
+export function goleirosDaFicha(ficha){return ficha?.goleiros??(ficha?.goleiro?[ficha.goleiro]:[]);}
 export function atuacaoDoAtleta(ficha,id){
  if(!ficha?.ids.includes(String(id)))return null;
- return {...(ficha.cartoes?{amarelos:ficha.cartoes.amarelos.filter(k=>k===String(id)).length,vermelhos:ficha.cartoes.vermelhos.filter(k=>k===String(id)).length}:{}),gols:ficha.gols.filter(g=>g[0]===String(id)).length,assistencias:ficha.gols.filter(g=>g[1]===String(id)).length,defesas:ficha.goleiro?.[0]===String(id)?ficha.goleiro[1]:null,cleanSheets:ficha.goleiro?.[0]===String(id)?ficha.goleiro[2]:null,nota:ficha.notas?.[ficha.ids.indexOf(String(id))]??null,minutos:ficha.minutos?.[ficha.ids.indexOf(String(id))]??null};
+ const gk=goleirosDaFicha(ficha).find(g=>g[0]===String(id));
+ return {...(ficha.cartoes?{amarelos:ficha.cartoes.amarelos.filter(k=>k===String(id)).length,vermelhos:ficha.cartoes.vermelhos.filter(k=>k===String(id)).length}:{}),gols:ficha.gols.filter(g=>g[0]===String(id)).length,assistencias:ficha.gols.filter(g=>g[1]===String(id)).length,defesas:gk?.[1]??null,cleanSheets:gk?.[2]??null,...(Number.isFinite(gk?.[3])?{golsSofridos:gk[3]}:{}),nota:ficha.notas?.[ficha.ids.indexOf(String(id))]??null,minutos:ficha.minutos?.[ficha.ids.indexOf(String(id))]??null};
 }
 
 /** Derive additional detail with an independent RNG; never change the score. */
@@ -38,7 +40,7 @@ export function completarDetalhesLances(d,ficha,gols,sofridos,rng){
  d.minutos=d.ids.map(id=>ficha?.minutos?.some((v,i)=>i%2===0&&String(v)===id)?(()=>{const [a,b]=intervalos.get(id);return b-a+1;})():null);
  d.notas=d.ids.map(id=>{
   const g=d.gols.filter(x=>x[0]===id).length,a=d.gols.filter(x=>x[1]===id).length;
-  const def=d.goleiro?.[0]===id?d.goleiro[1]:0,sg=d.goleiro?.[0]===id?d.goleiro[2]:0;
+  const gk=goleirosDaFicha(d).find(g=>g[0]===id),def=gk?.[1]??0,sg=gk?.[2]??0;
   return Math.round(Math.max(3,Math.min(10,6.3+Math.sign(gols-sofridos)*.24+(rng()-.5)*.8+g*1.05+a*.7+def*.12+sg*.35))*10)/10;
  });
  return d;

@@ -1,4 +1,5 @@
-import {indisponibilidadeMedicaHistoria,painelMedicoHistoria} from './departamentoMedicoHistoria.js';
+import {projetarTreinoHistoria,aplicarTreinoProjetadoHistoria,ajustarCondicaoTreinoHistoria} from './treinamentoHistoria.js';
+import {indisponibilidadeMedicaHistoria,painelMedicoHistoria,reabilitacaoHistoria} from './departamentoMedicoHistoria.js';
 import {disponibilidadeFisicaHistoria,condicaoAtletaHistoria,overEmCampoHistoria} from './condicaoFisicaHistoria.js';
 import {disponibilidadeDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
@@ -10,6 +11,7 @@ const resumo=j=>({
  id:id(j),nome:j.nome||'Atleta sem nome',
  posicao:j.posicao||'—',ovr:numero(j.ovr??j.qualidade),
  ...(Number.isFinite(j.condicaoHistoria)?{condicaoHistoria:j.condicaoHistoria,...Object.fromEntries(['finalizacao','moral','defesa'].flatMap(k=>Number.isFinite(j[k]??j.atributos?.[k])?[[k,j[k]??j.atributos[k]]]:[]))}:{}),
+ ...(Number.isFinite(j.reabilitacaoHistoria)?{reabilitacaoHistoria:j.reabilitacaoHistoria}:{}),
  ...(Number.isFinite(j.ovrEfetivoHistoria)?{ovrEfetivoHistoria:j.ovrEfetivoHistoria}:{}),
  ...(Array.isArray(j.posicoesSecundarias)?{posicoesSecundarias:j.posicoesSecundarias.filter(p=>p&&typeof p==='object'&&(p.apto===true||p.apta===true)).map(p=>({posicao:p.posicao??p.id,apto:true}))}:{}),
 });
@@ -28,11 +30,12 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  const disciplina=disponibilidadeDisciplinaHistoria(t,contexto);
  const suspensos=elenco.filter(j=>(disciplina.get(id(j))?.suspensao??0)>0).map(j=>({...resumo(j),jogosRestantes:disciplina.get(id(j)).suspensao}));
  const fadiga=disponibilidadeFisicaHistoria(t,contexto);
- const lesoes=indisponibilidadeMedicaHistoria(t,contexto);
- const lesionados=painelMedicoHistoria(t,elenco,contexto).map(e=>({id:e.id,nome:e.nome,posicao:e.posicao,gravidade:e.gravidade,diasRestantes:e.diasRestantes}));
+ const treino=projetarTreinoHistoria(t,elenco,contexto),medico=aplicarTreinoProjetadoHistoria(t,treino),reabilitando=reabilitacaoHistoria(medico,contexto);
+ const lesoes=indisponibilidadeMedicaHistoria(medico,contexto);
+ const lesionados=painelMedicoHistoria(medico,elenco,contexto).map(e=>({id:e.id,nome:e.nome,posicao:e.posicao,gravidade:e.gravidade,diasRestantes:e.diasRestantes}));
  const disponiveis=elenco.filter(j=>!(disciplina.get(id(j))?.suspensao>0)&&!lesoes.has(id(j)));
  const usarCondicao=t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Number.isFinite(contexto.data);
- const previsao=escalarOnzePosicionalTecnico(usarCondicao?disponiveis.map(j=>condicaoAtletaHistoria(j,fadiga.get(id(j)))):disponiveis,t.formacao);
+ const previsao=escalarOnzePosicionalTecnico(usarCondicao?disponiveis.map(j=>{const base=condicaoAtletaHistoria(j,fadiga.get(id(j)));return treino||reabilitando.has(id(j))?ajustarCondicaoTreinoHistoria(base,treino,reabilitando.get(id(j))):base;}):disponiveis,t.formacao);
  const titulares=previsao.titulares.map(({posicao,jogador,secundaria})=>({
   vaga:posicao,jogador:jogador?{...resumo(jogador),...(secundaria?{secundaria:true}:{})}:null,
  }));
@@ -42,6 +45,7 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
   titulares,banco,vagasAbertas:previsao.vagasAbertas,
   ...(suspensos.length?{suspensos}:{}),
   ...(lesionados.length?{lesionados}:{}),
+  ...(treino?{treinoHistoria:treino}:{}),
  };
 }
 

@@ -1,0 +1,10 @@
+# Ajuste final da calibração V3
+
+Comparação com a referência observacional Copero (50 carreiras): OVR mediano aos 19/22/25 anos 63,5/73/79. O primeiro lote integrado do A JOIA apresentava 61/69/75. Ajuste escolhido entre duas curvas: formação moderadamente acelerada e desgaste tardio reduzido, sem alterar potencial, sorteio, lesões ou fluxo legado. A alternativa mais permissiva foi descartada pela maior estabilidade e OVR tardio.
+
+Execução de 50 carreiras de calibração e 50 carreiras com sementes distintas (mesmas estratégias de mercado, catálogo e funções reais do jogador). Invariantes: progressão, número da camisa, somas de estatísticas, títulos comprovados por campanhas e participação, janelas com três escolhas e soma do painel. Sem browser nem rotinas do treinador.
+
+Calibração: {"n":50,"anos":1200,"awards":3,"awarded":2,"top3":12,"peak90":7,"titles":185,"withTitles":42,"conv":348,"clubes":297,"ages":{"19":62,"22":73,"25":78,"28":77,"31":75,"34":75,"37":69,"40":62},"trienios":{"up":177,"down":160,"flat":63},"windows":1150,"three":1150,"youngDown":18,"olderUp":60,"popup":{"i":2,"j":20,"clube":"Real Madrid","ano":2046,"titulos":["La Liga","Copa del Rey"]}}
+Validação independente: {"n":50,"anos":1200,"awards":4,"awarded":3,"top3":14,"peak90":5,"titles":190,"withTitles":43,"conv":281,"clubes":303,"ages":{"19":64,"22":73,"25":75,"28":75,"31":73,"34":72,"37":70,"40":65},"trienios":{"up":163,"down":169,"flat":68},"windows":1150,"three":1150,"youngDown":21,"olderUp":80,"popup":{"i":2,"j":0,"clube":"River Plate","ano":2026,"titulos":["Liga Profesional","Libertadores"]}}
+
+A distribuição de transições trienais ainda difere da amostra Copero, que não tem a mesma distribuição etária. Não se afirma replicação exata. OVR inicial 50 e aposentadoria aos 40 mantidos. A frequência de títulos e prêmios segue amostral. Os testes Playwright foram ampliados para verificar 15 posições, camisa e OVR inicial, mas ainda precisam ser executados pelo CI. Não alterar novamente a branch apenas para consultar status: aguardar a conclusão do workflow desta revisão antes de decidir publicação.

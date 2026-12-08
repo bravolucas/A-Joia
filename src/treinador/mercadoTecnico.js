@@ -3,7 +3,7 @@ import {sincronizarProjecoesMercadoHistoria} from './sincronizarMercadoHistoria.
 import {janelaRecrutamentoHistoria,custoDispensaHistoria,janelaIntermediariaAtivaHistoria} from './janelaRecrutamentoHistoria.js';
 import {avaliarEmprestimoHistoria,dividirSalarioEmprestimo,folhasSalariaisHistoria,opcaoCompraVigenteHistoria} from './emprestimoHistoria.js';
 import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
-import {atualizarAcademiasV2} from './baseFormacaoV2.js';
+import {atualizarAcademiasV2,promoverJovemBaseV2} from './baseFormacaoV2.js';
 import {conectarElencoMundo,aplicarNegociacaoMundo,destinoDaVenda,jogadorDaGestao,converterGestaoEconomia,migrarEconomiaMundo,precoPedidoMundo,metadadosGestao} from '../simulacao/elencoUnificado.js';
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEuro} from '../simulacao/economia.js';
 import {carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
@@ -310,7 +310,7 @@ export function prepararGestaoTecnico(c){
  const g=unido.tecnico.gestao;
  if(g.baseIntegradaAno!==g.ano&&t.motorTecnicoVersao===2&&!legado){
   const clube={nome:g.clube,liga:t.liga||g.liga,forca:g.forcaMercado,forcaInstitucional:CLUBES.find(c=>c.nome===g.clube)?.forca??g.forcaMercado};
-  const base=atualizarAcademiasV2({jogadores:unido.mundo.jogadores,clubes:[clube],academias:unido.mundo.academiasV2,ano:g.ano});
+  const base=atualizarAcademiasV2({jogadores:unido.mundo.jogadores,clubes:[clube],academias:unido.mundo.academiasV2,ano:g.ano,historia:t.modalidade==='historia'});
   unido=conectarElencoMundo({...unido,mundo:{...unido.mundo,jogadores:base.jogadores,academiasV2:base.academias}},{...g,baseIntegradaAno:g.ano});
  }else if(g.baseIntegradaAno!==g.ano){
   const rng=gerador(`${g.clube}|${g.ano}|base-unificada`),novos=[];
@@ -527,15 +527,66 @@ export function exercerOpcaoCompraHistoria(c,id,opcoes={}){
  return aplicarNegociacaoMundo(c,gestao,{tipo:'compra',alvo,valor:q.pedido,termosCompra:{anos:3,salario:q.salario,luvas:0}});
 }
 
+// Ações da academia só na pré-temporada História V2. Cotações não alteram
+// o save, e confirmação sempre revalida a situação real.
+function contextoAcademiaHistoria(c){
+ const t=c?.tecnico,g=t?.gestao,a=c?.mundo?.academiasV2?.[t?.clube];
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!janelaRecrutamentoHistoria(t)?.aberta||!g?.cadastroUnificado||g.clube!==t.clube||g.ano!==t.ano||a?.ultimoAno!==t.ano)return null;
+ return {t,g,a};
+}
+export function consultarPromocaoBaseHistoria(c,id){
+ const ctx=contextoAcademiaHistoria(c);
+ if(!ctx)return {status:'janela',motivo:'Promoções voluntárias disponíveis na pré-temporada.'};
+ const {t,g,a}=ctx,p=a.candidatos.find(j=>String(j.id)===String(id));
+ if(!p||p.clubeNome!==t.clube||p.aposentado||p.voce||p.emprestimo||p.idade<16||p.idade>20||c.mundo.jogadores.some(j=>String(j.id)===String(id)))return {status:'indisponivel',motivo:'Jovem indisponível para promoção.'};
+ const atleta=promoverJovemBaseV2(p,t.ano,{nome:t.clube,liga:t.liga});
+ const salario=atleta.salario;
+ const q={id:String(id),clube:t.clube,ano:t.ano,ovr:p.ovr,salario,contrato:3};
+ if(g.elenco.length>=30)return {...q,status:'elenco',motivo:'Limite de 30 profissionais atingido.'};
+ if(!Number.isFinite(salario)||salario<1||resumoGestaoTecnico(g).espacoSalarial<salario)return {...q,status:'salario',motivo:'Margem salarial insuficiente.'};
+ return {...q,status:'negociavel',motivo:'Promoção definitiva, sem taxa, contrato de 3 anos.'};
+}
+export function consultarInvestimentoBaseHistoria(c){
+ const ctx=contextoAcademiaHistoria(c);
+ if(!ctx)return {status:'janela',motivo:'Investimentos disponíveis na pré-temporada.'};
+ const {t,g,a}=ctx,estrutura=a.estrutura;
+ if(!Number.isInteger(estrutura)||estrutura<30||estrutura>=95||a.projetoEstrutura||a.ultimoInvestimento?.ano===t.ano)return {status:'indisponivel',motivo:'Já existe um projeto ou a estrutura atingiu o limite.'};
+ const alvo=Math.min(95,estrutura+5),custo=Math.ceil((alvo-estrutura)*estrutura*estrutura/20);
+ const q={clube:t.clube,ano:t.ano,estrutura,alvo,custo,anoConclusao:t.ano+1};
+ if(!Number.isFinite(g.saldo)||g.saldo<custo)return {...q,status:'orcamento',motivo:'Orçamento insuficiente para a obra.'};
+ return {...q,status:'negociavel',motivo:'Melhoria de infraestrutura concluída na próxima edição; sem garantia de talentos excepcionais.'};
+}
+function validarCotacaoAcademia(q,anterior,chaves){
+ if(q.status!=='negociavel')throw Error(q.motivo);
+ if(!anterior||anterior.status!=='negociavel'||chaves.some(k=>q[k]!==anterior[k]))throw Error('A cotação da academia mudou. Consulte novamente.');
+}
+export function promoverBaseHistoria(c,id,opcoes={}){
+ const q=consultarPromocaoBaseHistoria(c,id);validarCotacaoAcademia(q,opcoes.cotacao,['id','clube','ano','ovr','salario','contrato']);
+ const {t,g,a}=contextoAcademiaHistoria(c),p=a.candidatos.find(j=>String(j.id)===q.id);
+ const atleta=promoverJovemBaseV2(p,t.ano,{nome:t.clube,liga:t.liga});
+ const academia={...a,candidatos:a.candidatos.filter(j=>String(j.id)!==q.id),promocoes:[...(a.promocoes||[]),{id:p.id,nome:p.nome,posicao:p.posicao,ano:t.ano,ovr:p.ovr,potencial:p.potencial,manual:true}].slice(-60)};
+ const mundo={...c.mundo,jogadores:[...c.mundo.jogadores,atleta],academiasV2:{...c.mundo.academiasV2,[t.clube]:academia}};
+ const gestao={...g,movimentos:[...g.movimentos,{tipo:'promocao-base',jogador:p.id,mundoId:p.id,nome:p.nome,valor:0,ano:t.ano,moeda:'EUR'}]};
+ return conectarElencoMundo({...c,mundo},gestao);
+}
+export function investirBaseHistoria(c,opcoes={}){
+ const q=consultarInvestimentoBaseHistoria(c);validarCotacaoAcademia(q,opcoes.cotacao,['clube','ano','estrutura','alvo','custo','anoConclusao']);
+ const {t,g,a}=contextoAcademiaHistoria(c),saldo=g.saldo-q.custo;
+ const academia={...a,projetoEstrutura:{alvo:q.alvo,custo:q.custo,anoConclusao:q.anoConclusao},ultimoInvestimento:{ano:q.ano,custo:q.custo}};
+ const gestao={...g,saldo,movimentos:[...g.movimentos,{tipo:'investimento-base',ano:t.ano,nome:'Infraestrutura de formação',valor:q.custo,moeda:'EUR'}]};
+ const mundo={...c.mundo,academiasV2:{...c.mundo.academiasV2,[t.clube]:academia},gestoesClubes:{...c.mundo.gestoesClubes,[t.clube]:metadadosGestao(gestao)},...(c.mundo.caixaClubes?{caixaClubes:{...c.mundo.caixaClubes,[t.clube]:saldo}}:{})};
+ return {...c,mundo,tecnico:{...t,gestao}};
+}
+
 export function negociarElencoTecnico(c,tipo,id,anos=3){
  try {
-  const extras={'renovacao-intermediaria':()=>renovarJogadorTecnico(c,id,anos,{intermediaria:true}),'opcao-compra-historia':()=>exercerOpcaoCompraHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'dispensa-historia':()=>dispensarJogadorHistoria(c,id,anos&&typeof anos==='object'?anos:{}),lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),'emprestimo-scouting':()=>pedirEmprestimoTecnico(c,id,anos&&typeof anos==='object'?anos:{}),
+  const extras={'promocao-base-historia':()=>promoverBaseHistoria(c,id,anos),'investimento-base-historia':()=>investirBaseHistoria(c,anos),'renovacao-intermediaria':()=>renovarJogadorTecnico(c,id,anos,{intermediaria:true}),'opcao-compra-historia':()=>exercerOpcaoCompraHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'dispensa-historia':()=>dispensarJogadorHistoria(c,id,anos&&typeof anos==='object'?anos:{}),lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),'emprestimo-scouting':()=>pedirEmprestimoTecnico(c,id,anos&&typeof anos==='object'?anos:{}),
    'oferta-aceitar':()=>responderOfertaTecnico(c,id,'aceitar'),'oferta-recusar':()=>responderOfertaTecnico(c,id,'recusar'),
    'oferta-contra':()=>responderOfertaTecnico(c,id,'contraproposta',anos)};
   if(!['compra','compra-scouting','venda','renovacao','comissao',...Object.keys(extras)].includes(tipo))throw new Error('Operação inválida.');
   const {respostaOferta,...novo}=extras[tipo]?extras[tipo]():tipo==='compra'?contratarJogadorTecnico(c,id):tipo==='compra-scouting'?contratarJogadorTecnico(c,id,anos&&typeof anos==='object'?anos:{}):tipo==='venda'?venderJogadorTecnico(c,id):tipo==='comissao'?contratarComissaoTecnico(c,id):renovarJogadorTecnico(c,id,anos);
   const listado=tipo==='lista'&&(novo.tecnico.gestao.listaTransferencia||[]).map(String).includes(String(id));
-  const textos={'renovacao-intermediaria':'Contrato renovado na janela intermediária.','opcao-compra-historia':'Opção exercida; contratação definitiva concluída.','dispensa-historia':'Rescisão concluída; atleta liberado no mercado.',compra:'Contratação concluída.','compra-scouting':'Contratação concluída pela central de recrutamento.',venda:'Venda concluída.',comissao:'Comissão contratada.',renovacao:'Contrato renovado.',
+  const textos={'promocao-base-historia':'Jovem promovido ao elenco profissional.','investimento-base-historia':'Investimento contratado; conclusão na próxima edição.','renovacao-intermediaria':'Contrato renovado na janela intermediária.','opcao-compra-historia':'Opção exercida; contratação definitiva concluída.','dispensa-historia':'Rescisão concluída; atleta liberado no mercado.',compra:'Contratação concluída.','compra-scouting':'Contratação concluída pela central de recrutamento.',venda:'Venda concluída.',comissao:'Comissão contratada.',renovacao:'Contrato renovado.',
    lista:listado?'Jogador colocado na lista de transferências. Veja as ofertas recebidas.':'Jogador retirado da lista de transferências.',
    emprestimo:'Empréstimo acertado até o fim da temporada.','emprestimo-scouting':'Empréstimo confirmado até o fim da temporada.','oferta-aceitar':'Negócio fechado.','oferta-recusar':'Oferta recusada.',
    'oferta-contra':respostaOferta==='aceita'?'O clube aceitou sua contraproposta. Confirme para fechar o negócio.':'O clube recusou a contraproposta e retirou a oferta.'};

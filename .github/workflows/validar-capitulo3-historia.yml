@@ -10,6 +10,7 @@ on:
       - 'src/treinador/PerfilFormacaoHistoria.*'
       - 'src/treinador/AcademiaClubeV2.jsx'
       - 'src/treinador/baseFormacaoV2.js'
+      - 'src/treinador/mercadoTecnico.js'
       - 'src/comum/lib.js'
       - 'tests/treinador-historia-formacao*.test.mjs'
       - '.github/workflows/validar-capitulo3-historia.yml'

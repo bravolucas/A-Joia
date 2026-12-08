@@ -1,13 +1,18 @@
-import React from 'react';
+import React,{useState} from 'react';
+import {consultarPromocaoBaseHistoria,consultarInvestimentoBaseHistoria} from './mercadoTecnico.js';
+import {formatarEuro} from '../simulacao/economia.js';
 import PerfilFormacaoHistoria from './PerfilFormacaoHistoria.jsx';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
-export default function AcademiaClubeV2({c}){
+export default function AcademiaClubeV2({c,onNegociar}){
+ const [cotacao,Q]=useState(null),[ocupado,O]=useState(false),[mensagem,M]=useState('');
  const t=c.tecnico,a=c.mundo?.academiasV2?.[t.clube];
  if(t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!t.clube)return null;
  if(!a)return <p className="ctm-note">A academia será organizada na próxima preparação do elenco.</p>;
- const candidatos=a.candidatos||[],promocoes=a.promocoes||[];
+ const candidatos=a.candidatos||[],promocoes=a.promocoes||[],historia=t.modalidade==='historia';
+ const confirmar=async()=>{if(!cotacao||ocupado||!onNegociar)return;O(true);M('');try{const r=await onNegociar(cotacao.id?'promocao-base-historia':'investimento-base-historia',cotacao.id??'estrutura',{cotacao});M(r?.texto||'Operação não confirmada.');if(r&&!r.erro)Q(null);}catch(e){M(e.message);}finally{O(false);}};
  return <><section className="ctm-panel" aria-label="Categoria de base"><div className="ctm-panel-heading"><div><span className="ctm-eyebrow">FORMAÇÃO DE ATLETAS</span><h3>Academia · {t.clube}</h3><p>Turma {a.ultimoAno} · estrutura {a.estrutura}/100 · {candidatos.length} jovens em formação.</p></div></div>
- <div className="ctm-table-scroll"><table className="ctm-table"><caption>Jovens ainda não promovidos</caption><thead><tr><th>Atleta</th><th>Posição</th><th>Idade</th><th>Nível atual</th><th>Projeção</th></tr></thead><tbody>{candidatos.map(p=><tr key={p.id}><td>{p.nome}</td><td>{p.posicao}</td><td>{p.idade}</td><td>{p.ovr}</td><td>{p.potencial>=82?'Destaque':p.potencial>=71?'Promissor':p.potencial>=62?'Em desenvolvimento':'Incerto'}</td></tr>)}</tbody></table></div>
+ <div className="ctm-table-scroll"><table className="ctm-table"><caption>Jovens ainda não promovidos</caption><thead><tr><th>Atleta</th><th>Posição</th><th>Idade</th><th>Nível atual</th><th>Projeção</th>{historia&&onNegociar&&<th>Ação</th>}</tr></thead><tbody>{candidatos.map(p=><tr key={p.id}><td>{p.nome}</td><td>{p.posicao}</td><td>{p.idade}</td><td>{p.ovr}</td><td>{p.potencial>=82?'Destaque':p.potencial>=71?'Promissor':p.potencial>=62?'Em desenvolvimento':'Incerto'}</td>{historia&&onNegociar&&<td><button type="button" disabled={ocupado} onClick={()=>{Q(consultarPromocaoBaseHistoria(c,p.id));M('');}}>Consultar promoção</button></td>}</tr>)}</tbody></table></div>
+ {historia&&onNegociar&&<div className="ctm-panel" aria-label="Investimento e promoção">{a.projetoEstrutura?<p>Melhoria para {a.projetoEstrutura.alvo}/100 · conclusão em {a.projetoEstrutura.anoConclusao}</p>:<button type="button" disabled={ocupado} onClick={()=>{Q(consultarInvestimentoBaseHistoria(c));M('');}}>Consultar investimento na formação</button>}{cotacao&&<div><p>{cotacao.motivo}</p>{Number.isFinite(cotacao.custo)&&<p>Investimento: {formatarEuro(cotacao.custo)} · {cotacao.estrutura} → {cotacao.alvo}</p>}{Number.isFinite(cotacao.salario)&&<p>Salário mensal: {formatarEuro(cotacao.salario)} · contrato: {cotacao.contrato} anos</p>}{cotacao.status==='negociavel'&&<button type="button" disabled={ocupado} onClick={confirmar}>Confirmar {cotacao.id?'promoção':'investimento'}</button>}<button type="button" disabled={ocupado} onClick={()=>Q(null)}>Cancelar</button></div>}{mensagem&&<p role="status">{mensagem}</p>}</div>}
  {!candidatos.length&&<p className="ctm-note">Sem candidatos nesta turma.</p>}
  <details><summary>Promoções registradas · {promocoes.length}</summary><div className="ctm-table-scroll"><table className="ctm-table"><thead><tr><th>Ano</th><th>Jogador</th><th>Posição</th><th>Nível na promoção</th></tr></thead><tbody>{[...promocoes].reverse().map(p=><tr key={p.id}><td>{p.ano}</td><td><LinkEntidade tipo="jogador" id={p.id} nome={p.nome}/></td><td>{p.posicao}</td><td>{p.ovr}</td></tr>)}</tbody></table></div></details>
  <p className="ctm-note">A projeção indica uma faixa de potencial, não uma promessa de evolução. A promoção automática cobre carências após o mercado; jovens fora do elenco não recebem estatísticas profissionais.</p></section><PerfilFormacaoHistoria c={c} atletas={candidatos}/></>;

@@ -41,6 +41,7 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
   {jogo.escalacao?.titulares?.length>0&&<details>
     <summary>Escalação · {jogo.escalacao.clube}</summary>
     <ul>{jogo.escalacao.titulares.map(({vaga,jogador},i)=><li key={i}>{vaga} · {jogador?.nome||'Vaga aberta'}{Number.isFinite(jogador?.condicaoHistoria)?` · Condição inicial ${jogador.condicaoHistoria}%`:''}</li>)}</ul>
+    {jogo.escalacao.lesionados?.length>0&&<><strong>Desfalques médicos nesta partida</strong><ul>{jogo.escalacao.lesionados.map(j=><li key={j.id}>{j.nome} · {j.posicao} · {j.diasRestantes} dia(s) estimado(s)</li>)}</ul></>}
     {jogo.escalacao.suspensos?.length>0&&<><strong>Desfalques por suspensão nesta partida</strong><ul>{jogo.escalacao.suspensos.map(j=><li key={j.id}>{j.nome} · {j.posicao} · {j.jogosRestantes} jogo(s) restante(s) antes da partida</li>)}</ul></>}
   </details>}
   {jogo.dinamicaHistoria?.manual&&<details><summary>Decisões do treinador durante a partida</summary>{jogo.dinamicaHistoria.intervencoes?.length?<ul>{jogo.dinamicaHistoria.intervencoes.map(e=><li key={e.minuto}>{e.minuto}′ · {({manter:'Manter plano',atacar:'Atacar',proteger:'Proteger'})[e.estilo]}</li>)}</ul>:<p>Plano inicial mantido.</p>}</details>}

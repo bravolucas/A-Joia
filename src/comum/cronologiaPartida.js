@@ -35,7 +35,8 @@ export function comCronologiaPartida(j,usuario,lances,chave){
 // times: show the recorded contributions plus the unrecorded goal counts.
 export function resumoPartida(j,usuario,lances){
  if(!valido(j))return null;
- const c=lances?.cronologia;
+ const c=j.partidaId&&Array.isArray(j.cronologia)?j.cronologia:lances?.cronologia;
+ if(j.dinamicaHistoria?.encerramento&&Array.isArray(c))return {eventos:c,completo:true};
  if(Array.isArray(c)&&c.filter(x=>x.tipo==='gol'&&x.lado==='casa').length===j.golsCasa&&c.filter(x=>x.tipo==='gol'&&x.lado==='fora').length===j.golsFora)
   return {eventos:c,completo:true};
  const lado=j.casa===usuario?'casa':j.fora===usuario?'fora':null;

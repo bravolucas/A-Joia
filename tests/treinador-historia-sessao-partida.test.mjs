@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {iniciarSessaoPartidaHistoria as iniciar,avancarSessaoPartidaHistoria as avancar,decidirSessaoPartidaHistoria as decidir,resultadoSessaoPartidaHistoria as resultado,painelSessaoPartidaHistoria as painel} from '../src/treinador/sessaoPartidaHistoria.js';
 import {PARAMETROS_DISCIPLINA_HISTORIA as D,taxasDinamicasHistoria,criarEstadoDinamicoHistoria} from '../src/simulacao/dinamicaPartidaHistoria.js';
-const sem={...D,amareloPorMinuto:0,vermelhoPorMinuto:0};
+const sem={...D,amareloPorMinuto:0,vermelhoPorMinuto:0,lesaoPorMinuto:0};
 const vagas=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA'];
 const titulares=vagas.map((vaga,i)=>({vaga,jogador:{id:String(i),nome:'Titular '+i,posicao:vaga,ovr:70,condicaoHistoria:100}}));
 const banco=['ATA','MC','ZAG','LE','LD','GOL'].map((posicao,i)=>({id:'r'+i,nome:'Reserva '+i,posicao,ovr:85,condicaoHistoria:100}));
@@ -51,4 +51,43 @@ test('cinco trocas e três janelas, sem retorno de substituído',()=>{
  assert.equal(painel(s).trocasRestantes,0);assert.equal(painel(s).janelasRestantes,0);
  assert.throws(()=>decidir(s,{tipo:'troca',sai:'0',entra:'r5'}));
  assert.equal(avancar(s,90,sem).estado.substituicoes.length,5);
+});
+
+import {vagaEmMinutoHistoria,fichaGoleirosHistoria} from '../src/simulacao/papeisPartidaHistoria.js';
+test('troca de goleiro preserva os intervalos e reparte as defesas',()=>{
+ let s=avancar(iniciar(taxas,contexto),45,sem);
+ s=decidir(s,{tipo:'troca',sai:'0',entra:'r5'});
+ s=avancar(s,90,sem);
+ const ps=s.estado.participantes;
+ assert.equal(ps.find(p=>p.id==='0').fim,45);assert.equal(ps.find(p=>p.id==='r5').inicio,46);
+ const f=fichaGoleirosHistoria(ps,[{time:'B',minuto:30,desfecho:'defesa'},{time:'B',minuto:70,desfecho:'defesa'},{time:'B',minuto:80,desfecho:'gol'}],'A',90);
+ assert.deepEqual(f,[['0',1,0,0],['r5',1,0,1]]);
+});
+test('goleiro expulso: reserva entra no lugar de atleta de linha, sem restaurar onze',()=>{
+ const s=avancar(iniciar(taxas,contexto),1,{...sem,vermelhoPorMinuto:1,cartaoGoleiro:1});
+ const e=s.estado,expulso=e.participantes.find(p=>p.id==='0');
+ assert.ok(expulso.expulso);assert.equal(expulso.fim,0);
+ assert.equal(e.substituicoes.length,1);assert.equal(e.substituicoes[0].entra.id,'r5');
+ assert.equal(e.periodos[0].jogadores.pro,10);
+ assert.equal(painel(s).trocasRestantes,4);
+ assert.equal(e.participantes.filter(p=>p.inicio<=1&&p.fim>=1&&vagaEmMinutoHistoria(p,1)==='GOL').length,1);
+});
+test('sem goleiro reserva, improvisação não cria atleta nem recupera expulso',()=>{
+ const ctx={...contexto,escalacao:{...contexto.escalacao,banco:[]}};
+ const s=avancar(iniciar(taxas,ctx),1,{...sem,vermelhoPorMinuto:1,cartaoGoleiro:1});
+ assert.equal(s.estado.participantes.length,11);assert.equal(s.estado.substituicoes.length,0);
+ assert.ok(s.estado.participantes.some(p=>p.goleiroDesde===1));
+ assert.equal(s.estado.periodos[0].jogadores.pro,10);
+ const n=avancar(JSON.parse(JSON.stringify(s)),15,sem);
+ assert.equal(n.estado.participantes.find(p=>p.id==='0').fim,0);
+});
+test('lesão encerra participação e não reativa atleta na próxima etapa',()=>{
+ const ctx={...contexto,escalacao:{...contexto.escalacao,banco:[]}};
+ let s=avancar(iniciar(taxas,ctx),1,sem);
+ s=avancar(s,2,{...sem,lesaoPorMinuto:1});
+ const p=s.estado.participantes.find(p=>p.lesionado);
+ assert.ok(p);assert.equal(p.fim,1);assert.equal(s.estado.emergencias.filter(e=>e.tipo==='lesao').length,1);
+ assert.equal(s.estado.periodos.at(-1).jogadores.pro,10);
+ s=avancar(JSON.parse(JSON.stringify(s)),15,sem);
+ assert.equal(s.estado.participantes.find(x=>x.id===p.id).fim,1);
 });

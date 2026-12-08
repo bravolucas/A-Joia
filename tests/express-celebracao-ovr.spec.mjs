@@ -35,9 +35,16 @@ for(const width of [320,390,1366])test('Celebração central, múltiplos título
  await expect(dialog).toBeVisible();await expect(dialog.getByRole('heading')).toHaveText('CAMPEÃO!');
  await expect(dialog).toContainText(c.titulos[0].nome);
  await expect(dialog.locator('[data-origem-taca]')).toHaveCount(1);
- // A animação termina antes de aferir centralização geométrica.
- await expect.poll(async()=>{const b=await dialog.boundingBox();return b&&Math.abs(b.x+b.width/2-width/2)<2&&Math.abs(b.y+b.height/2-(width===320?568:850)/2)<2;}).toBe(true);
- const box=await dialog.boundingBox();expect(box.width).toBeGreaterThanOrEqual(Math.min(width-30,400));
+ // A posição e a largura devem ser aferidas juntas, depois da animação.
+ // O centro não se desloca durante o scale(), mas a largura muda.
+ await expect.poll(async()=>dialog.evaluate(el=>{
+  const b=el.getBoundingClientRect();
+  return el.getAnimations().every(a=>a.playState!=='running')
+   &&Math.abs(b.x+b.width/2-window.innerWidth/2)<2
+   &&Math.abs(b.y+b.height/2-window.innerHeight/2)<2
+   &&b.width>=Math.min(window.innerWidth-30,400)
+   &&b.left>=0&&b.right<=window.innerWidth&&b.top>=0&&b.bottom<=window.innerHeight;
+ }),{timeout:10000}).toBe(true);
  await page.waitForTimeout(5500);await expect(dialog).toBeVisible();
  await info.attach('celebracao-'+width,{body:await dialog.screenshot({animations:'disabled'}),contentType:'image/png'});
  await dialog.getByRole('button',{name:'Próxima conquista'}).click();await expect(dialog).toContainText(c.titulos[1].nome);

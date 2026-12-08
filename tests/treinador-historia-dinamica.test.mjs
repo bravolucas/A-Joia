@@ -53,7 +53,7 @@ test('cartões pertencem a quem estava em campo, segundo amarelo expulsa e não 
   }
   assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.golsCasa+j.golsFora);
   const faltantes=d.disciplina.filter(e=>e.equipe==='pro'&&e.tipo==='vermelho').reduce((s,e)=>s+91-e.minuto,0);
-  assert.equal(j.lancesAtletas[0].minutos.reduce((s,n)=>s+n,0),990-faltantes);
+  assert.equal(j.lancesAtletas[0].minutos.reduce((s,n)=>s+n,0),d.periodos.reduce((s,p)=>s+(p.fim-p.inicio+1)*p.jogadores.pro,0));
  }
  assert.ok(diretos>0&&segundos>0&&canceladas>0);
 });

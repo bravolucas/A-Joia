@@ -1,3 +1,4 @@
+import {PainelPartidaHistoria} from './PainelPartidaHistoria.jsx';
 import {CartasEstrategia,Revelacao} from './CartasEstrategia.jsx';
 import ResumoPartida from '../comum/ResumoPartida.jsx';
 import SimulacaoCopa from './SimulacaoCopa.jsx';
@@ -18,7 +19,7 @@ import './CopaEscolha.css';
 import './Paulista.css';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import SorteioCopa,{sorteioPendente} from './SorteioCopa.jsx';
-export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinimizar,modoJogador=false,calendario}){
+export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinimizar,modoJogador=false,calendario,manual=null,manualDisponivel=false,onManual=null}){
  const d=decisaoCopa(c),r=c.resultado,penaltis=d?.penaltis,disputaPenaltis=!!(d?.penaltis||r?.jogo?.penaltis),final=d?.final||r?.final,tema=temaCopa(c);
  const jogoExibido=r?.jogoExibido||r?.jogo,partidaVencida=jogoExibido?.vencedor===c.usuario;
  const resultadoAnimacao=r?{...r,jogo:jogoExibido,venceu:partidaVencida,penaltisPendentes:false}:null;
@@ -36,7 +37,7 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
    <CenaFotografica className="cce-foto" cena={cenaCopa(c,d)}/><div className="cce-ambiente" aria-hidden="true"><i/><i/><i/><i/><i/></div>
    <div className="cce-topo"><TacaCompeticao nome={c.nome} tipo={c.tipo} size={62}/><div><small>{calendario?.data||`TEMPORADA ${c.ano}`} · {modoJogador?'MODO HISTÓRIA · JOGADOR':tema.lema}</small><h2><LinkEntidade tipo="competicao" nome={c.nome}/></h2><p>{d?.fase||r?.fase||c.faseUsuario}{nomePerna?` · ${nomePerna}`:''}</p></div></div>
    {calendario?.liga&&<div className="cce-agenda"><span>Calendário da temporada</span><b>{calendario.data}</b><span>Entre as rodadas de {calendario.liga}</span></div>}
-   {sorteio?<SorteioCopa campanha={c} sorteio={sorteio} onConcluir={()=>setSorteio(null)}/>:<div className={revelando?'cce-conteudo cce-oculto':'cce-conteudo'}>
+   {manual?<PainelPartidaHistoria manual={manual} ocupado={ocupado} onAcao={onManual}/>:sorteio?<SorteioCopa campanha={c} sorteio={sorteio} onConcluir={()=>setSorteio(null)}/>:<div className={revelando?'cce-conteudo cce-oculto':'cce-conteudo'}>
    {d&&<>
     {d.perna&&!penaltis&&<div className="cce-etapa" aria-label="Etapa do confronto"><span className={d.perna==='ida'?'atual':''}>1 · JOGO DE IDA</span><span className={d.perna==='volta'?'atual':''}>2 · JOGO DE VOLTA</span></div>}
     {d.perna==='volta'&&d.idaAnterior&&!penaltis&&<div className="cce-placar-anterior" aria-label="Resultado do jogo de ida"><small>JOGO DE IDA · RESULTADO CONFIRMADO</small><strong>{d.idaAnterior.casa} {d.idaAnterior.golsCasa} × {d.idaAnterior.golsFora} {d.idaAnterior.fora}</strong><p>Agora é uma nova partida: escolha a estratégia para os 90 minutos da volta.</p></div>}
@@ -45,7 +46,8 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
     <div className={`cce-pressao ${final?'cce-final':!penaltis?'cce-contexto-generico':''}`}>{penaltis?'EMPATE · DECISÃO NOS PÊNALTIS':final?'FINAL · PRESSÃO MÁXIMA':'QUAL VAI SER A SUA LEITURA DO JOGO?'}</div>
     {penaltis&&modoJogador?<DisputaPenaltis disputa={r?.disputaPenaltis} usuario={c.usuario} adversario={d.adversario} ocupado={ocupado||revelando} onEscolher={op=>onEscolher(chave,op)}/>:<>
     <p className="cce-situacao">{escolhasCopa(c,d).titulo} <span>{d.perfilAdversario?`Rival: ${d.perfilAdversario.nome}. `:''}As chances aparecem depois.</span></p>
-    <CartasEstrategia opcoes={escolhasCopa(c,d).opcoes} ocupado={ocupado||revelando} onEscolher={escolher}/></>}
+    <CartasEstrategia opcoes={escolhasCopa(c,d).opcoes} ocupado={ocupado||revelando} onEscolher={escolher}/>{!penaltis&&manualDisponivel&&onManual&&<button type="button" className="ct-primary" disabled={ocupado||revelando} onClick={()=>onManual({modo:'iniciarManualHistoria',chave})}>Comandar partida · etapas de 15 min <span>→</span></button>}</>}
+    {penaltis&&r?.jogo&&<ResumoPartida jogo={r.jogoExibido||r.jogo} usuario={c.usuario} mostrarParticipacao={false} separarTimes/>}
     {penaltis&&<p className="cce-info">{final?'A taça será decidida na marca. A pressão reduz a vantagem do favorito.':'Um empate no mata-mata abre uma disputa própria. A força dos dois times continua contando.'}</p>}
    </>}
 

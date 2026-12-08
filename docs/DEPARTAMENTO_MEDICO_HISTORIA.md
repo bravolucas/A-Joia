@@ -1,0 +1,5 @@
+# Departamento médico História v1
+
+Lesões de partida recebem duração simulada determinística, classificada como leve (4–7 dias), moderada (10–28), grave (35–85). A condição física baixa aumenta o risco relativo de lesão. Não são diagnósticos médicos reais nem taxas calibradas. A duração fica no evento canônico; o estado médico compacto usa ID do atleta, partida e data prevista de retorno, sem depender da janela de oito partidas. A escalação de liga/copa datada exclui afastados do XI e banco e mostra o desfalque na súmula. Calendário mostra desfalques da próxima data. O relógio usa os mesmos meses fictícios de 28 dias, incluindo datas europeias negativas. Lesão vence automaticamente na data estimada de retorno. Replays não prolongam afastamento. Dados sem data/duração não são reconstruídos retroativamente.
+
+Escopo: partidas de clube do História v2 no calendário, atletas identificados. Não inclui lesões de treino, equipes IA/seleções, reabilitação gradual, intervenção médica, fluxos sem data ou regulamentos reais de cada competição. Sem alteração dirigida ao Express. Validação de integração, visual e IndexedDB pendente.

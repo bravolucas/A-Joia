@@ -1,4 +1,5 @@
 import {criarEstadoDinamicoHistoria,simularDinamicaHistoria,programarTrocaManualHistoria,definirTaticaManualHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
+import {vagaEmMinutoHistoria} from '../simulacao/papeisPartidaHistoria.js';
 import {condicaoDurantePartidaHistoria} from './condicaoFisicaHistoria.js';
 
 // Sessão serializável. A semente é independente da segmentação e de recargas.
@@ -25,11 +26,11 @@ export function iniciarProrrogacaoManualHistoria(sessao){
  return {...sessao,placar90:{pro:sessao.pro,contra:sessao.contra},estado:{...sessao.estado,limiteManual:120}};
 }
 export function painelSessaoPartidaHistoria(sessao){
- const e=sessao.estado,m=Math.max(1,e.ate);
+ const e=sessao.estado,m=Math.max(1,e.ate),comprometidas=[...e.substituicoes,...e.plano.filter(t=>t.minuto>e.ate)];
  return {minuto:e.ate,pro:sessao.pro,contra:sessao.contra,limite:e.limiteManual??90,encerrada:e.ate===(e.limiteManual??90),
-  campo:e.participantes.filter(p=>!p.expulso&&p.inicio<=m&&p.fim>=m).map(p=>({...p,condicaoAtual:condicaoDurantePartidaHistoria(p,m)})),
+  campo:e.participantes.filter(p=>!p.expulso&&!p.lesionado&&p.inicio<=m&&p.fim>=m).map(p=>({...p,vaga:vagaEmMinutoHistoria(p,m),condicaoAtual:condicaoDurantePartidaHistoria(p,m)})),
   banco:(e.escalacao?.banco||[]).filter(p=>!e.participantes.some(x=>x.id===String(p.id))&&!e.plano.some(t=>t.entra.id===String(p.id))),
-  trocasRestantes:5-e.plano.length,janelasRestantes:3-new Set(e.plano.map(t=>t.minuto)).size};
+  trocasRestantes:Math.max(0,5-comprometidas.length),janelasRestantes:Math.max(0,3-new Set(comprometidas.map(t=>t.minuto)).size)};
 }
 export function resultadoSessaoPartidaHistoria(sessao){
  if(sessao.estado.ate!==(sessao.estado.limiteManual??90))throw new Error('Partida ainda não concluída.');

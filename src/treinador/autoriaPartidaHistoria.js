@@ -43,11 +43,15 @@ export function atribuirAutoriaHistoria(jogo) {
   completarDetalhesLances(ficha,null,marcados,sofridos,geradorTecnico(`notas-historia-v1|${jogo.partidaId}`));
   ficha.minutos=participantes.map(p=>p.fim-p.inicio+1);
  }
+ if(jogo.dinamicaHistoria){
+  const eventos=jogo.dinamicaHistoria.disciplina.filter(e=>e.time===folha.clube&&e.atleta);
+  ficha.cartoes={amarelos:eventos.filter(e=>e.tipo==='amarelo').map(e=>e.atleta.id),vermelhos:eventos.filter(e=>e.tipo==='vermelho').map(e=>e.atleta.id)};
+ }
  lancesAtletas[lado]=ficha;
  const eventos=[...cronologia,...substituicoes].sort((a,b)=>a.minuto-b.minuto||(a.tipo==='substituicao'?-1:b.tipo==='substituicao'?1:0));
  let golsCasa=0,golsFora=0;
  const completa=eventos.map(e=>{if(e.tipo==='gol'){if(e.lado==='casa')golsCasa++;else golsFora++;}return {...e,golsCasa,golsFora};});
- return {...jogo,cronologia:completa,lancesAtletas,...(Array.isArray(jogo.finalizacoes)?{participantesHistoria:participantes.map(({id,nome,vaga,inicio,fim,titular})=>({id,nome,vaga,inicio,fim,titular})),substituicoes}: {})};
+ return {...jogo,cronologia:completa,lancesAtletas,...(Array.isArray(jogo.finalizacoes)?{participantesHistoria:participantes.map(({id,nome,vaga,inicio,fim,titular,expulso})=>({id,nome,vaga,inicio,fim,titular,...(expulso?{expulso:true}:{})})),substituicoes}: {})};
 }
 
 // Resultados do calendário e registros do técnico representam a mesma partida.

@@ -1,4 +1,4 @@
-import {placarFinalizacoesHistoria} from '../simulacao/finalizacoesHistoria.js';
+import {placarDinamicoHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
 import { registrarLigaHistoria } from './registroPartidaHistoria.js';
 import { preparoVigenteHistoria, preparoAdversarioHistoria } from './preparacaoHistoria.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
@@ -1115,7 +1115,7 @@ export function simularEtapaTecnico(c, rng = sorteio) {
       continue;
     }
     const odds=probabilidadesConfrontoTecnico(t,adversario,elencoRapido,folhaJogo);
-    const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarFinalizacoesHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido,folhaJogo),rng):null;
+    const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido,folhaJogo),rng,{escalacao:folhaJogo,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,t.liga,i+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
     const r=novoPlacar?null:rng();
     const resultado=novoPlacar?.resultado??(r<odds.vitoria?'V':r<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') v++; else if (resultado === 'E') e++; else d++;
@@ -1299,7 +1299,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const planoJogo=planoDaRodadaTecnico({...t,liga:ligaAtual},intervencao,confrontos);
     const estiloJogo=planoJogo.estilo;
     const odds = probabilidadesConfrontoTecnico(planoJogo, adversario, elencoRapido, folhaJogo);
-    const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarFinalizacoesHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaJogo),rng):null;
+    const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaJogo),rng,{escalacao:folhaJogo,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,planoJogo.liga,rodada+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
     const sorteioResultado=novoPlacar?null:rng();
     const resultado=novoPlacar?.resultado??(sorteioResultado<odds.vitoria?'V':sorteioResultado<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') vitorias++;

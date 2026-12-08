@@ -59,7 +59,7 @@ export function fecharHistoricoExpress({estado,card,perfilNovo}){
  * Nomes e clubes podem ser fornecidos por um catálogo de candidatos da carreira.
  * A amostra varia por ano, sem perpetuar atletas reais aposentados.
  */
-export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=32,campeoes=[],posicoesCatalogo=[],estatisticas={}}){
+export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=32,campeoes=[],posicoesCatalogo=[],estatisticas={},fluxoDireto=false}){
  const rng=rngExpress(`${semente}|rivais-premios`);
  const pool=clubes.filter(c=>c.nome&&Number.isFinite(c.forca)&&c.forca>=74&&ligas[c.liga]&&!ligas[c.liga].naoJogavel).sort((a,b)=>a.nome.localeCompare(b.nome));
  const usados=new Set(),out=[];
@@ -85,7 +85,7 @@ export function gerarRivaisPremiosExpress({clubes,ligas,semente,quantidade=32,ca
    const competicoes=estatisticas[c.nome];
    // Quando a temporada fornece dados de campo, usar o mesmo motor individual
    // do usuário. Não comparar notas artificiais de escalas diferentes.
-   const simulado=competicoes?.length&&posicoesCatalogo.some(p=>p.id===posicao)?simularAtletaExpress({perfil:perfilRival,clube:c,competicoes,posicoes:posicoesCatalogo,semente:semente+'|rival|'+i}).card:null;
+   const simulado=competicoes?.length&&posicoesCatalogo.some(p=>p.id===posicao)?simularAtletaExpress({perfil:perfilRival,clube:c,competicoes,posicoes:posicoesCatalogo,semente:semente+'|rival|'+i,fluxoDireto,equilibrioVersao:fluxoDireto?2:1}).card:null;
    out.push({id:'rival-'+i,nome:nomes[Math.floor(rng()*nomes.length)]+' '+sobrenomes[Math.floor(rng()*sobrenomes.length)],clube:c.nome,posicao,ovr,jogos,nota,gols,assist,defesas:g==='GOL'?Math.round(jogos*(2+rng()*2)):0,cleanSheets:g==='GOL'?Math.round(jogos*(.2+rng()*.35)):0,...(simulado?{jogos:simulado.jogos,nota:simulado.nota,gols:simulado.gols,assist:simulado.assist,defesas:simulado.defesas,cleanSheets:simulado.cleanSheets}:{}),nivelLiga:ligas[c.liga].mult??.75,titulos:titulosPorClube.get(c.nome)||[],ficticio:true});
  }
  return out;

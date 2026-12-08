@@ -13,7 +13,7 @@ export function indexarLances(edicao){
 export function retirarLances(mapa,jogo){return mapa?.get(chaveLances(jogo))?.shift()||null;}
 export function atuacaoDoAtleta(ficha,id){
  if(!ficha?.ids.includes(String(id)))return null;
- return {gols:ficha.gols.filter(g=>g[0]===String(id)).length,assistencias:ficha.gols.filter(g=>g[1]===String(id)).length,defesas:ficha.goleiro?.[0]===String(id)?ficha.goleiro[1]:null,cleanSheets:ficha.goleiro?.[0]===String(id)?ficha.goleiro[2]:null,nota:ficha.notas?.[ficha.ids.indexOf(String(id))]??null,minutos:ficha.minutos?.[ficha.ids.indexOf(String(id))]??null};
+ return {...(ficha.cartoes?{amarelos:ficha.cartoes.amarelos.filter(k=>k===String(id)).length,vermelhos:ficha.cartoes.vermelhos.filter(k=>k===String(id)).length}:{}),gols:ficha.gols.filter(g=>g[0]===String(id)).length,assistencias:ficha.gols.filter(g=>g[1]===String(id)).length,defesas:ficha.goleiro?.[0]===String(id)?ficha.goleiro[1]:null,cleanSheets:ficha.goleiro?.[0]===String(id)?ficha.goleiro[2]:null,nota:ficha.notas?.[ficha.ids.indexOf(String(id))]??null,minutos:ficha.minutos?.[ficha.ids.indexOf(String(id))]??null};
 }
 
 /** Derive additional detail with an independent RNG; never change the score. */

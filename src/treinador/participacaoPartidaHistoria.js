@@ -5,6 +5,7 @@ import {podeAtuarNaVaga} from '../simulacao/escalacaoApta.js';
 // somente com aptidão documentada. Sem substituir goleiro ou quem já entrou.
 export function participacaoPartidaHistoria(jogo,titulares) {
  const duracao=jogo.prorrogacao?120:90;
+ if(jogo.dinamicaHistoria)return {participantes:jogo.dinamicaHistoria.participantes,substituicoes:jogo.dinamicaHistoria.substituicoes.map(e=>({...e,lado:e.time===jogo.casa?'casa':'fora'})),duracao};
  const participantes=titulares.map(p=>({...p,inicio:1,fim:duracao,titular:true}));
  const substituicoes=[];
  if(!Array.isArray(jogo.finalizacoes))return {participantes,substituicoes,duracao};

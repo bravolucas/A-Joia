@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CLUBES,LIGAS,NACIONALIDADES} from '../src/dados/data.js';
-import {clubesIniciaisExpress,ofertasTransferenciaExpress,pesoTransferenciaExpress} from '../src/jogador/express/mercado.js';
+import {clubesIniciaisExpress,ofertasTransferenciaExpress,pesoTransferenciaExpress,interesseRenovacaoExpress} from '../src/jogador/express/mercado.js';
 const p={codigo:'teste',idade:16,ovr:56,potencial:86,nac:'BRA'};
 test('três clubes iniciais jogáveis, distintos e reproduzíveis para cada nacionalidade',()=>{
  for(const n of NACIONALIDADES){
@@ -56,5 +56,36 @@ test('janela anual tem ao menos uma proposta em todas as idades e níveis jogáv
  assert.equal(new Set(ofertas.map(o=>o.clube)).size,ofertas.length);
  assert.ok(ofertas.every(o=>o.clube!==atual.nome&&!LIGAS[o.ligaId].naoJogavel&&(idade>=27||o.ligaId!=='arabia')));
  assert.deepEqual(ofertas,ofertasTransferenciaExpress(args));
+ }
+});
+
+test('Express direto V3: três opções por janela quando há catálogo, sem retorno incoerente no auge',()=>{
+ const jogaveis=CLUBES.filter(c=>LIGAS[c.liga]&&!LIGAS[c.liga].naoJogavel);
+ for(let idade=17;idade<40;idade++)for(let ovr=40;ovr<=99;ovr++){
+  const atual=jogaveis[(idade*ovr)%jogaveis.length],perfil={...p,codigo:'direto-'+idade+'-'+ovr,idade,ovr,potencial:Math.max(ovr,87)};
+  const args={perfil,atual,clubes:CLUBES,ligas:LIGAS,ano:2026+idade-16,ultima:{jogos:35,nota:7.5},fluxoDireto:true};
+  const fica=interesseRenovacaoExpress(args);
+  const a=ofertasTransferenciaExpress({...args,limite:fica?2:3});
+  assert.equal(a.length+Number(fica),3,idade+' anos, OVR '+ovr);
+  assert.equal(new Set(a.map(o=>o.clube)).size,a.length);
+  assert.ok(a.every(o=>o.clube!==atual.nome&&!LIGAS[o.ligaId].naoJogavel&&(idade>=27||o.ligaId!=='arabia')));
+  assert.deepEqual(a,ofertasTransferenciaExpress({...args,limite:fica?2:3}));
+ }
+});
+test('Express direto V3: elite europeia, diversidade e avanço por desempenho',()=>{
+ const atual=CLUBES.find(c=>c.nome==='Real Madrid'),destinos=new Set(),ligas=new Set();
+ for(let i=0;i<300;i++){
+  const perfil={...p,codigo:'elite-direto-'+i,idade:26,ovr:89,potencial:95};
+  const args={perfil,atual,clubes:CLUBES,ligas:LIGAS,ano:2036,ultima:{nota:7.8,jogos:45},fluxoDireto:true,limite:3};
+  const a=ofertasTransferenciaExpress(args);
+  assert.equal(a.length,3);
+  for(const o of a){assert.ok(['inglaterra','espanha','italia','alemanha','franca','portugal','holanda','turquia'].includes(o.ligaId));assert.ok(o.forca>=79);destinos.add(o.clube);ligas.add(o.ligaId);}
+ }
+ assert.ok(destinos.size>=15&&ligas.size>=4);
+ const base=CLUBES.find(c=>c.nome==='Santos');
+ for(let i=0;i<50;i++){
+  const perfil={...p,codigo:'salto-direto-'+i,idade:23,ovr:85,potencial:94};
+  const a=ofertasTransferenciaExpress({perfil,atual:base,clubes:CLUBES,ligas:LIGAS,ano:2033,ultima:{nota:8,jogos:45,titulos:[{tipo:'liga'}],ovrAntes:81,ovrDepois:85},fluxoDireto:true,limite:3});
+  assert.equal(a[0].tipo,'Salto de carreira');
  }
 });

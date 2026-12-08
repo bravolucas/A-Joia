@@ -18,7 +18,7 @@ export function FichaEquipeHistoria({jogo}){
   </section>}
   {jogo.participantesHistoria?.length>0&&ficha&&<details className="resumo-ficha-equipe"><summary>Participação · {jogo.escalacao.clube}</summary>
    <div className="resumo-tabela-scroll"><table><caption>Jogadores que entraram em campo</caption><thead><tr><th scope="col">Atleta</th><th scope="col">Min</th><th scope="col">G</th><th scope="col">A</th><th scope="col">Nota</th></tr></thead><tbody>{jogo.participantesHistoria.map(p=>{
-    const a=atuacaoDoAtleta(ficha,p.id);return <tr key={p.id}><th scope="row">{p.nome}<small>{p.vaga} · {p.titular?'Titular':`Entrou aos ${p.inicio}′`}{p.fim<(jogo.prorrogacao?120:90)?` · Saiu aos ${p.fim+1}′`:''}</small></th><td>{a?.minutos??'—'}</td><td>{a?.gols??0}</td><td>{a?.assistencias??0}</td><td>{Number.isFinite(a?.nota)?a.nota.toFixed(1):'—'}</td></tr>;
+    const a=atuacaoDoAtleta(ficha,p.id);return <tr key={p.id}><th scope="row">{p.nome}<small>{p.vaga} · {p.titular?'Titular':`Entrou aos ${p.inicio}′`}{p.fim<(jogo.prorrogacao?120:90)?` · ${p.expulso?'Expulso':'Saiu'} aos ${p.fim+1}′`:''}{a?.amarelos>0?` · 🟨 ${a.amarelos}`:''}{a?.vermelhos>0?' · 🟥':''}</small></th><td>{a?.minutos??'—'}</td><td>{a?.gols??0}</td><td>{a?.assistencias??0}</td><td>{Number.isFinite(a?.nota)?a.nota.toFixed(1):'—'}</td></tr>;
    })}</tbody></table></div>
    {ficha.goleiro&&<p className="resumo-goleiro">{jogo.participantesHistoria.find(p=>p.id===ficha.goleiro[0])?.nome}: {ficha.goleiro[1]} defesa(s){ficha.goleiro[2]?' · Sem sofrer gols':''}</p>}
   </details>}
@@ -37,6 +37,7 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
   <header className="resumo-partida-topo"><strong>LANCES DA PARTIDA</strong><small>{jogo.casa} · {jogo.fora}</small></header>
   {mostrarParticipacao&&<ParticipacaoJogador lances={lances}/>}
   <FichaEquipeHistoria jogo={jogo}/>
+  {jogo.dinamicaHistoria&&<p className="resumo-partida-legado">Cartões: {jogo.casa} · 🟨 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.casa&&e.tipo==='amarelo').length} 🟥 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.casa&&e.tipo==='vermelho').length} | {jogo.fora} · 🟨 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.fora&&e.tipo==='amarelo').length} 🟥 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.fora&&e.tipo==='vermelho').length}</p>}
   {jogo.escalacao?.titulares?.length>0&&<details>
     <summary>Escalação · {jogo.escalacao.clube}</summary>
     <ul>{jogo.escalacao.titulares.map(({vaga,jogador},i)=><li key={i}>{vaga} · {jogador?.nome||'Vaga aberta'}</li>)}</ul>

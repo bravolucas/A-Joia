@@ -246,7 +246,7 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false}={}) {
     : null;
   const historia=validos.some(j=>j.partidaId&&j.finalizacoes)
     ? LZString.compressToUTF16(JSON.stringify(validos.map(j=>j.partidaId&&j.finalizacoes
-      ? Object.fromEntries(['partidaId','cronologia','escalacao','finalizacoes','participantesHistoria','substituicoes','prorrogacao'].filter(k=>j[k]!==undefined).map(k=>[k,j[k]])):null)))
+      ? Object.fromEntries(['partidaId','cronologia','escalacao','finalizacoes','participantesHistoria','substituicoes','prorrogacao','dinamicaHistoria'].filter(k=>j[k]!==undefined).map(k=>[k,j[k]])):null)))
     : null;
   const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
   return {nomes,partidas,...(historia?{registrosHistoria:historia}:{}),...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
@@ -269,11 +269,11 @@ export function resumirTabelas(classificacoes) {
 }
 
 // Linhas compactas mantêm décadas de carreiras pequenas também durante a simulação.
-function compactarLinhaAtleta(a){return [a.ano,a.clube,a.jogos,a.gols,a.assist,a.defesas??null,a.cleanSheets??null,a.titulos||[],a.destino||null,a.aposentou?1:0,(a.porCompeticao||[]).map(t=>[t.nome,t.jogos,t.gols,t.assist,t.defesas||0,t.cleanSheets||0,...(t.jogosClassicos?[t.jogosClassicos,t.golsClassicos||0]:[])])];}
+function compactarLinhaAtleta(a){return [a.ano,a.clube,a.jogos,a.gols,a.assist,a.defesas??null,a.cleanSheets??null,a.titulos||[],a.destino||null,a.aposentou?1:0,(a.porCompeticao||[]).map(t=>[t.nome,t.jogos,t.gols,t.assist,t.defesas||0,t.cleanSheets||0,...(Number.isFinite(t.amarelos)?[t.jogosClassicos||0,t.golsClassicos||0,t.amarelos,t.vermelhos||0]:t.jogosClassicos?[t.jogosClassicos,t.golsClassicos||0]:[])])];}
 const historicosLidos=new WeakMap();
 export function historicoAtleta(p){
  if(!p)return [];
  if(historicosLidos.has(p))return historicosLidos.get(p);
- const linhas=(p.historico||[]).map(a=>!Array.isArray(a)?a:{ano:a[0],clube:a[1],jogos:a[2],gols:a[3],assist:a[4],defesas:a[5],cleanSheets:a[6],titulos:a[7],destino:a[8],aposentou:!!a[9],porCompeticao:(a[10]||[]).map(t=>({nome:t[0],jogos:t[1],gols:t[2],assist:t[3],defesas:t[4],cleanSheets:t[5],...(t.length>6?{jogosClassicos:t[6],golsClassicos:t[7]}:{})}))});
+ const linhas=(p.historico||[]).map(a=>!Array.isArray(a)?a:{ano:a[0],clube:a[1],jogos:a[2],gols:a[3],assist:a[4],defesas:a[5],cleanSheets:a[6],titulos:a[7],destino:a[8],aposentou:!!a[9],porCompeticao:(a[10]||[]).map(t=>({nome:t[0],jogos:t[1],gols:t[2],assist:t[3],defesas:t[4],cleanSheets:t[5],...(t.length>6?{jogosClassicos:t[6],golsClassicos:t[7]}:{}),...(t.length>8?{amarelos:t[8],vermelhos:t[9]}:{})}))});
  historicosLidos.set(p,linhas);return linhas;
 }

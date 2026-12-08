@@ -127,3 +127,15 @@ Validação: 91 testes dirigidos, incluindo uma temporada completa do História 
 | Azarão visitante | 9,08% | 9,42% | 0,623 | 0,627 |
 
 A amostra verifica consistência com o modelo matemático; não substitui comparação com futebol real. Para fechar o capítulo ainda faltam disciplina com consequências, mudanças de força durante a partida, calibração por competição e homologação integral dos fluxos especiais. As notas por partida usam a fórmula existente e não representam uma avaliação posicional avançada.
+
+### Bloco integrado — disciplina e efeitos coletivos
+
+O estado de partida passa a avançar por minuto nas novas ligas e copas interativas do História. Trocas, amarelos, expulsão direta e segundo amarelo são resolvidos antes das chances daquele minuto. A substituição muda ataque e proteção conforme setor e diferença de qualidade; a expulsão reduz a criação e aumenta a exposição da equipe. O atleta expulso sai da população elegível de lances e não pode ser substituído. As mudanças preservam o passado da partida.
+
+A prorrogação continua o estado disciplinar e os participantes dos 90 minutos. A ficha e o histórico comprimido registram cartões, intervalos de participação e períodos de força. Os cartões individuais também entram no fechamento anual e no arquivo por competição. A interface identifica a chance de vitória como projeção inicial, anterior às mudanças durante o jogo.
+
+A validação reúne 99 testes dirigidos, build e conferência do resumo em Chromium no celular e desktop. O diagnóstico compara 12.000 partidas sintéticas com referências agregadas de 1.372 partidas reais. Há diferenças de volume de cartões entre Bundesliga e La Liga e entre temporadas; não se declarou um ajuste universal concluído. Fonte, métricas, método, capturas e limites estão em `docs/historia-dinamica/README.md`.
+
+Para fechar a etapa disciplinar ainda faltam acúmulo e suspensões por competição, infrações de goleiros e casos de abandono. A calibração esportiva também continua aberta: os coeficientes de efeito das expulsões não podem ser inferidos causalmente apenas dos agregados disponíveis. Playoffs, fadiga acumulada e homologação integral permanecem no roteiro.
+
+A base do capítulo foi sincronizada com `main` após a publicação independente do Express (PR #226). A integração ocorreu sem conflitos e passou em 118 testes dirigidos e no build de produção. O PR #231 continua sendo a entrega do História, ainda aberta.

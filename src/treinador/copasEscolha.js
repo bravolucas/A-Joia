@@ -1,3 +1,4 @@
+import {simularDinamicaHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
 import {simularFinalizacoesHistoria,nomearFinalizacoes} from '../simulacao/finalizacoesHistoria.js';
 import { registrarPartidaHistoria } from './registroPartidaHistoria.js';
 import {iniciarDisputa,avancarDisputa,ZONAS_PENALTI} from '../competicoes/disputaPenaltis.js';
@@ -57,19 +58,19 @@ export function adversarioCopaPorFase(times,fase,rng){
 /** Uma partida com placar do motor de gols. `mando`: 1 = a em casa, -1 = b em casa, 0 = neutro. */
 function partida(a,b,rng,plano=null,final=false,perfil=null,mando=1,historia=false){
  const taxas=a.motorTecnico===2&&b.motorTecnico===2?esperadosTecnicoCopa(a,b,plano,perfil,mando):esperadosPlano(nivel(a),nivel(b),plano,final,perfil,mando);
- const eventos=historia?simularFinalizacoesHistoria({pro:taxas.a,contra:taxas.b},rng):null;
+ const eventos=historia?simularDinamicaHistoria({pro:taxas.a,contra:taxas.b},rng,historia):null;
  const {golsA,golsB}=eventos?{golsA:eventos.pro,golsB:eventos.contra}:sortearPlacar(taxas,rng),res=golsA>golsB?'V':golsA===golsB?'E':'D';
  return {casa:a.nome,fora:b.nome,golsCasa:golsA,golsFora:golsB,vencedor:res==='E'?null:res==='V'?a.nome:b.nome,res,
-  ...(eventos?{finalizacoes:nomearFinalizacoes(eventos.finalizacoes,a.nome,b.nome)}:{})};
+  ...(eventos?{finalizacoes:nomearFinalizacoes(eventos.finalizacoes,a.nome,b.nome),dinamicaHistoria:eventos.dinamicaHistoria}:{})};
 }
 /** A prorrogação acrescenta chances próprias e nunca repete as dos 90 minutos. */
 function prorrogar(j,a,b,rng,mando=1){
  const taxas=a.motorTecnico===2&&b.motorTecnico===2?esperadosTecnicoCopa(a,b,null,null,mando):golsEsperados(nivel(a),nivel(b),{mando});
- const eventos=j.finalizacoes?simularFinalizacoesHistoria({pro:taxas.a,contra:taxas.b},rng,{duracao:30,inicio:90,fator:.9}):null;
+ const eventos=j.dinamicaHistoria?simularDinamicaHistoria({pro:taxas.a,contra:taxas.b},rng,{estado:j.dinamicaHistoria},{duracao:30,inicio:90,fator:.9}):j.finalizacoes?simularFinalizacoesHistoria({pro:taxas.a,contra:taxas.b},rng,{duracao:30,inicio:90,fator:.9}):null;
  const {golsA,golsB}=eventos?{golsA:eventos.pro,golsB:eventos.contra}:sortearProrrogacao(taxas,rng),casaA=j.casa===a.nome;
  const golsCasa=j.golsCasa+(casaA?golsA:golsB),golsFora=j.golsFora+(casaA?golsB:golsA);
  return {...j,golsCasa,golsFora,prorrogacao:{golsCasa:casaA?golsA:golsB,golsFora:casaA?golsB:golsA},
-  ...(eventos?{finalizacoes:[...j.finalizacoes,...nomearFinalizacoes(eventos.finalizacoes,a.nome,b.nome)]}:{})};
+  ...(eventos?{finalizacoes:[...j.finalizacoes,...nomearFinalizacoes(eventos.finalizacoes,a.nome,b.nome)],...(eventos.dinamicaHistoria?{dinamicaHistoria:eventos.dinamicaHistoria}:{})}:{})};
 }
 
 function tabela(times,jogos,usuario){const tab=new Map(times.map(c=>[c.nome,{nome:c.nome,jogos:0,pontos:0,vitorias:0,empates:0,derrotas:0,golsPro:0,golsContra:0,meuClube:c.nome===usuario}]));for(const j of jogos){const a=tab.get(j.casa),b=tab.get(j.fora);if(!a||!b)continue;a.jogos++;b.jogos++;a.golsPro+=j.golsCasa;a.golsContra+=j.golsFora;b.golsPro+=j.golsFora;b.golsContra+=j.golsCasa;if(j.vencedor){const v=tab.get(j.vencedor),d=tab.get(j.vencedor===a.nome?b.nome:a.nome);v.vitorias++;v.pontos+=3;d.derrotas++;}else{a.empates++;b.empates++;a.pontos++;b.pontos++;}}
@@ -512,7 +513,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   if(disputa.status!=='concluida')return {...c,resultado:{...c.resultado,disputaPenaltis:disputa}};
  }
  const planos=[...(d.penaltis?PLANOS_PENALTIS:PLANOS_COPA),...escolhasCopa(c,d).opcoes];if(!interativo&&!planos.some(x=>x.id===opcao))throw new Error('Escolha inválida.');
- const plano=planos.find(x=>x.id===opcao),revelacao=interativo?null:{nome:plano.nome,probabilidades:d.penaltis?{classificacao:chancePenaltis(d.forcaUsuario,d.forcaAdv,opcao,d.final)}:chancesDecisaoCopa(d,opcao)};
+ const plano=planos.find(x=>x.id===opcao),revelacao=interativo?null:{nome:plano.nome,...(contextoPenalti.registroHistoria&&!d.penaltis?{projecaoInicial:true}:{}),probabilidades:d.penaltis?{classificacao:chancePenaltis(d.forcaUsuario,d.forcaAdv,opcao,d.final)}:chancesDecisaoCopa(d,opcao)};
  const novo=structuredClone(c),rng=geradorTecnico(`${chave}|${opcao}`);
  // Campaigns saved before full brackets keep the opponent already shown on screen.
  if(!d.grupo&&!novo.quadroMata&&!novo.roteiroMundial){const outros=reduzirQuadro(novo.pool.filter(x=>x.nome!==novo.usuario&&x.nome!==d.adversario&&!novo.eliminados.includes(x.nome)&&(!novo.candidatosMata||novo.candidatosMata.includes(x.nome))),Math.max(0,novo.tamanho-2),geradorTecnico(`${novo.seed}|migracao-chave`)).sort((a,b)=>nivel(b)-nivel(a));novo.quadroMata=[[novo.usuario,d.adversario]];while(outros.length>1)novo.quadroMata.push([outros.shift().nome,outros.pop().nome]);if(outros.length)novo.quadroMata.push([outros[0].nome,null]);}
@@ -523,7 +524,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   delete novo.pernaIda;registrarMata(novo,j,partidaIA);novo.etapa++;return novo;
  }
  const eu=equipeCampanha(novo,novo.usuario),rival=equipeCampanha(novo,d.adversario);
- let j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando,!!contextoPenalti.registroHistoria);
+ let j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando,contextoPenalti.registroHistoria?{escalacao:contextoPenalti.escalacao,pro:eu.nome,contra:rival.nome,semente:JSON.stringify(['historia','copa',novo.ano,novo.nome,d.chave])}:null);
  if(contextoPenalti.escalacao)j={...j,escalacao:contextoPenalti.escalacao};
  if(!d.casa){j={...j,casa:j.fora,fora:j.casa,golsCasa:j.golsFora,golsFora:j.golsCasa};}
  const decidir=x=>({...x,vencedor:x.golsCasa>x.golsFora?x.casa:x.golsFora>x.golsCasa?x.fora:null});

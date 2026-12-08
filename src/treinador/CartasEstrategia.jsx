@@ -10,5 +10,5 @@ export function Revelacao({dados}){
  // Largest remainder rounding: no visible 99%/101% totals.
  const base=valores.map(x=>Math.floor(x*100));
  if(valores.every(Number.isFinite)){let sobra=100-base.reduce((s,n)=>s+n,0);const ordem=valores.map((x,i)=>({i,r:x*100-base[i]})).sort((a,b)=>b.r-a.r);for(let i=0;i<sobra&&i<ordem.length;i++)base[ordem[i].i]++;}
- return <div className="cce-revelacao"><small>PLANO ESCOLHIDO · {dados.nome}</small><div>{p.classificacao!=null?<b>{pct(p.classificacao)} <span>para passar / ser campeão</span></b>:<><b>{base[0]}% <span>vitória</span></b><b>{base[1]}% <span>empate</span></b><b>{base[2]}% <span>derrota</span></b></>}</div></div>;
+ return <div className="cce-revelacao"><small>PLANO ESCOLHIDO · {dados.nome}</small><div>{p.classificacao!=null?<b>{pct(p.classificacao)} <span>para passar / ser campeão</span></b>:<><b>{base[0]}% <span>vitória</span></b><b>{base[1]}% <span>empate</span></b><b>{base[2]}% <span>derrota</span></b></>}</div>{dados.projecaoInicial&&<small>Projeção antes do jogo. Cartões e trocas alteram o cenário.</small>}</div>;
 }

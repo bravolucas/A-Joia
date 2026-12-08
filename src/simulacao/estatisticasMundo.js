@@ -54,6 +54,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
       if(!linhas.has(id))linhas.set(id,new Map());const comps=linhas.get(id);
       if(!comps.has(comp.nome))comps.set(comp.nome,{nome:comp.nome,...vazio()});
       const st=comps.get(comp.nome);st.jogos++;st.gols+=atuacao.gols;st.assist+=atuacao.assistencias;
+      if(salvo.cartoes){st.amarelos=(st.amarelos||0)+atuacao.amarelos;st.vermelhos=(st.vermelhos||0)+atuacao.vermelhos;}
       if(atuacao.defesas!=null){st.defesas+=atuacao.defesas;st.cleanSheets+=atuacao.cleanSheets||0;st.golsSofridos+=sofridos;}
       if(classico){st.jogosClassicos++;st.golsClassicos+=atuacao.gols;}
      }
@@ -107,6 +108,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
   const comps=linhas.get(String(p.id));if(!comps&&(!zerarSemPartidas||!cobertos.has(original?.clubeNome)))return p;
   const porCompeticao=[...(comps?.values()||[])],total=porCompeticao.reduce((s,t)=>{for(const k of Object.keys(s))s[k]+=t[k];return s;},vazio());
   const carreira={...p.carreira};for(const k of ['jogos','gols','assist','defesas','cleanSheets','golsSofridos'])carreira[k]=Math.max(0,(original?.carreira?.[k]||0)+total[k]);
+  if(porCompeticao.some(t=>Number.isFinite(t.amarelos)))for(const chave of ['amarelos','vermelhos']){total[chave]=porCompeticao.reduce((s,t)=>s+(t[chave]||0),0);carreira[chave]=(original?.carreira?.[chave]||0)+total[chave];}
   const atualizado={...p,...total,carreira,porCompeticao,origemEstatisticas:'partidas'};
   // O motor anual registra a linha do tempo antes de conhecer os placares.
   // Ao substituir projeções pelas estatísticas reais da temporada, sincronize

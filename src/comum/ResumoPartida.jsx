@@ -41,6 +41,7 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
   {jogo.escalacao?.titulares?.length>0&&<details>
     <summary>Escalação · {jogo.escalacao.clube}</summary>
     <ul>{jogo.escalacao.titulares.map(({vaga,jogador},i)=><li key={i}>{vaga} · {jogador?.nome||'Vaga aberta'}</li>)}</ul>
+    {jogo.escalacao.suspensos?.length>0&&<><strong>Desfalques por suspensão nesta partida</strong><ul>{jogo.escalacao.suspensos.map(j=><li key={j.id}>{j.nome} · {j.posicao} · {j.jogosRestantes} jogo(s) restante(s) antes da partida</li>)}</ul></>}
   </details>}
   {!eventos.some(e=>e.tipo==='gol')&&jogo.golsCasa+jogo.golsFora===0&&<p className="resumo-partida-vazio">Nenhum gol na partida.</p>}
   {separarTimes&&<div className="resumo-duelo-cabecalho"><div data-lado="casa"><small>MANDANTE</small><strong>{jogo.casa}</strong></div><span aria-hidden="true">×</span><div data-lado="fora"><small>VISITANTE</small><strong>{jogo.fora}</strong></div></div>}

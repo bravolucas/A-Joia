@@ -29,6 +29,7 @@ async function verificar(c,ano){
  assert.equal(new Set(transicoes.map(p=>String(p.atletaId))).size,transicoes.length,'ex-atleta duplicado em funções técnicas');
  assert.ok(comissao.length<=64,'cadastro de comissão excedeu limite');
  for(const p of transicoes){assert.equal(p.id,'ex-atleta:'+String(p.atletaId));assert.ok(p.anoEntrada<=ano+1&&p.anoEntrada>0);if(p.cargo==='treinador'&&p.anoEntrada===ano+1){assert.equal(p.temporadas,0);assert.equal(p.titulos,0);}}
+ const contratosIA=Object.values(m.gestoesClubes||{}).flatMap(g=>(g.comissao||[]).filter(p=>p.ano===ano+1&&p.origem==='ia'));assert.equal(new Set(contratosIA.map(p=>p.profissionalId)).size,contratosIA.length,'profissional da comissão em dois clubes');
  const ids=m.jogadores.map(p=>String(p.id));assert.equal(new Set(ids).size,ids.length,'ID profissional duplicado');
  const todosIds=new Set(ids),porClube=new Map();
  for(const p of m.jogadores)if(p.clubeNome&&!p.aposentado){
@@ -44,7 +45,7 @@ async function verificar(c,ano){
   assert.equal(f.ultimoAno,ano);assert.ok(Number.isFinite(f.saldo)&&f.saldo>=0&&Number.isFinite(f.divida)&&f.divida>=0,'caixa/dívida inválidos: '+nome);
   const b=f.historico.at(-1);
   const obra=b.investimentoAcademiaIA??0;assert.ok(Number.isInteger(obra)&&obra>=0,'obra inválida: '+nome);
-  assert.equal(b.saldo,b.abertura+b.resultado+b.novoCredito-b.amortizacao-b.compras+b.vendas-obra,'balanço não fecha: '+nome);
+  assert.equal(b.saldo,b.abertura+b.resultado+b.novoCredito-b.amortizacao-b.compras+b.vendas-obra-(b.comissaoIAProxima??0),'balanço não fecha: '+nome);
   if(obra>0){obras++;despesaObras+=obra;const a=m.academiasV2[nome];assert.equal(a.projetoEstrutura?.custo,obra);assert.equal(a.projetoEstrutura?.origem,'ia');assert.equal(a.projetoEstrutura?.anoConclusao,ano+2);}
   assert.equal(new Set(f.historico.map(x=>x.ano)).size,f.historico.length);
  }

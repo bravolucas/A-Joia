@@ -3,8 +3,8 @@ import {coresDaPartida} from './coresPartida.js';
 import {resumoPartida} from './cronologiaPartida.js';
 import './ResumoPartida.css';
 import {estatisticasFinalizacoes} from '../simulacao/finalizacoesHistoria.js';
-import {atuacaoDoAtleta} from '../simulacao/lancesMundo.js';
-const TIPOS={gol:'Gol',entrada:'Entrada em campo',substituicao:'Substituição',var:'VAR',amarelo:'Cartão amarelo',vermelho:'Cartão vermelho',lesao:'Lesão',defesa:'Defesa',chance:'Chance',chute:'Chute',falta:'Falta',lance:'Lance'};
+import {atuacaoDoAtleta,goleirosDaFicha} from '../simulacao/lancesMundo.js';
+const TIPOS={gol:'Gol',entrada:'Entrada em campo',substituicao:'Substituição',var:'VAR',amarelo:'Cartão amarelo',vermelho:'Cartão vermelho',recomposicao:'Recomposição',lesao:'Lesão',defesa:'Defesa',chance:'Chance',chute:'Chute',falta:'Falta',lance:'Lance'};
 const ICONES={gol:'⚽',entrada:'↗',substituicao:'↔',var:'📺',amarelo:'🟨',vermelho:'🟥',lesao:'✚',defesa:'🛡',chance:'!',chute:'•',falta:'•',lance:'·'};
 
 export function FichaEquipeHistoria({jogo}){
@@ -18,9 +18,9 @@ export function FichaEquipeHistoria({jogo}){
   </section>}
   {jogo.participantesHistoria?.length>0&&ficha&&<details className="resumo-ficha-equipe"><summary>Participação · {jogo.escalacao.clube}</summary>
    <div className="resumo-tabela-scroll"><table><caption>Jogadores que entraram em campo</caption><thead><tr><th scope="col">Atleta</th><th scope="col">Min</th><th scope="col">G</th><th scope="col">A</th><th scope="col">Nota</th></tr></thead><tbody>{jogo.participantesHistoria.map(p=>{
-    const a=atuacaoDoAtleta(ficha,p.id);return <tr key={p.id}><th scope="row">{p.nome}<small>{p.vaga} · {p.titular?'Titular':`Entrou aos ${p.inicio}′`}{p.fim<(jogo.prorrogacao?120:90)?` · ${p.expulso?'Expulso':'Saiu'} aos ${p.fim+1}′`:''}{a?.amarelos>0?` · 🟨 ${a.amarelos}`:''}{a?.vermelhos>0?' · 🟥':''}</small></th><td>{a?.minutos??'—'}</td><td>{a?.gols??0}</td><td>{a?.assistencias??0}</td><td>{Number.isFinite(a?.nota)?a.nota.toFixed(1):'—'}</td></tr>;
+    const a=atuacaoDoAtleta(ficha,p.id);return <tr key={p.id}><th scope="row">{p.nome}<small>{p.vaga} · {p.titular?'Titular':`Entrou aos ${p.inicio}′`}{p.fim<(jogo.prorrogacao?120:90)?` · ${p.expulso?'Expulso':p.lesionado?'Lesionado':'Saiu'} aos ${p.fim+1}′`:''}{a?.amarelos>0?` · 🟨 ${a.amarelos}`:''}{a?.vermelhos>0?' · 🟥':''}</small></th><td>{a?.minutos??'—'}</td><td>{a?.gols??0}</td><td>{a?.assistencias??0}</td><td>{Number.isFinite(a?.nota)?a.nota.toFixed(1):'—'}</td></tr>;
    })}</tbody></table></div>
-   {ficha.goleiro&&<p className="resumo-goleiro">{jogo.participantesHistoria.find(p=>p.id===ficha.goleiro[0])?.nome}: {ficha.goleiro[1]} defesa(s){ficha.goleiro[2]?' · Sem sofrer gols':''}</p>}
+   {goleirosDaFicha(ficha).map(g=><p key={g[0]} className="resumo-goleiro">{jogo.participantesHistoria.find(p=>p.id===g[0])?.nome}: {g[1]} defesa(s){g[2]?' · Sem sofrer gols':''}</p>)}
   </details>}
  </>;
 }

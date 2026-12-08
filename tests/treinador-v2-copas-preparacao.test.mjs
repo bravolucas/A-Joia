@@ -1,7 +1,7 @@
 import { registrarPartidaHistoria } from "../src/treinador/registroPartidaHistoria.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {criarCampanhaCopa,decisaoCopa,escolherCopa,chancesDecisaoCopa,continuarCopa,simularCampanhaCopa} from '../src/treinador/copasEscolha.js';
+import {criarCampanhaCopa,decisaoCopa,escolherCopa,chancesDecisaoCopa,continuarCopa,simularCampanhaCopa,iniciarSessaoCopaHistoria,copaExigeProrrogacaoHistoria} from '../src/treinador/copasEscolha.js';
 import {cartaPretemporadaRapida,aplicarPretemporadaRapida} from '../src/treinador/pretemporadaRapida.js';
 import {probabilidadesConfrontoTecnico} from "../src/treinador/tecnico.js";
 import {prepararCopasTecnico,prepararPartidaCopaHistoria,aplicarCopaTecnico} from "../src/treinador/copasCarreiraTecnico.js";
@@ -105,4 +105,56 @@ test('o registro guarda os gols da prorrogação após o minuto 90 e é idempote
  assert.equal(n.cronologia.at(-1).golsFora,2);
  assert.equal(registrarPartidaHistoria(n,chave),n);
  assert.equal(jogo.cronologia,undefined);
+});
+
+import {avancarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
+import {PARAMETROS_DISCIPLINA_HISTORIA as DISC} from '../src/simulacao/dinamicaPartidaHistoria.js';
+const SEM={...DISC,amareloPorMinuto:0,vermelhoPorMinuto:0};
+const vagas=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA'];
+const folhaManual={clube:'A',titulares:vagas.map((vaga,i)=>({vaga,jogador:{id:'p'+i,nome:'Atleta '+i,posicao:vaga,ovr:75,condicaoHistoria:100}})),banco:[{id:'r',nome:'Reserva',posicao:'ATA',ovr:76,condicaoHistoria:100}]};
+const sessaoSemGols=cp=>{const s=iniciarSessaoCopaHistoria(cp,folhaManual);assert.ok(s);return {...s,taxas:{pro:0,contra:0}};};
+test('copa manual: empate em final exige prorrogação, sem reescrever 90 minutos',()=>{
+ const c=criarCampanhaCopa(base),d=decisaoCopa(c);
+ let s=avancarSessaoPartidaHistoria(sessaoSemGols(c),90,SEM);
+ assert.equal(copaExigeProrrogacaoHistoria(c,s),true);
+ assert.throws(()=>escolherCopa(c,d.chave,'controlar',undefined,{escalacao:folhaManual,registroHistoria:true,sessaoManual:s}));
+ const original=JSON.stringify(s.finalizacoes);
+ s=iniciarProrrogacaoManualHistoria(s);
+ s=decidirSessaoPartidaHistoria(s,{tipo:'troca',sai:'p9',entra:'r'});
+ s=avancarSessaoPartidaHistoria(s,105,SEM);
+ s=avancarSessaoPartidaHistoria(JSON.parse(JSON.stringify(s)),120,SEM);
+ assert.equal(JSON.stringify(s.finalizacoes.filter(f=>f.minuto<=90)),original);
+ assert.equal(s.estado.participantes.find(p=>p.id==='r').inicio,91);
+ const n=escolherCopa(c,d.chave,'controlar',undefined,{escalacao:folhaManual,registroHistoria:true,sessaoManual:s});
+ assert.equal(n.resultado.penaltisPendentes,true);
+ const j=n.resultado.jogo;
+ assert.equal(j.dinamicaHistoria.ate,120);assert.equal(j.golsCasa+j.golsFora,0);
+ assert.deepEqual(j.prorrogacao,{golsCasa:0,golsFora:0});
+ const fim=escolherCopa(n,decisaoCopa(n).chave,'canto');
+ assert.ok(fim.campeao);assert.equal(fim.resultado.jogo.partidaId,j.partidaId);
+ assert.deepEqual(fim.resultado.jogo.finalizacoes,j.finalizacoes);
+});
+test('Copa do Brasil 2030: empate regulamentar segue a regra sem prorrogação',()=>{
+ const c=criarCampanhaCopa({...base,nome:'Copa do Brasil'}),d=decisaoCopa(c);
+ const s=avancarSessaoPartidaHistoria(sessaoSemGols(c),90,SEM);
+ assert.equal(copaExigeProrrogacaoHistoria(c,s),false);
+ const n=escolherCopa(c,d.chave,'controlar',undefined,{escalacao:folhaManual,registroHistoria:true,sessaoManual:s});
+ assert.equal(n.resultado.jogo.dinamicaHistoria.ate,90);assert.equal(n.resultado.jogo.prorrogacao,undefined);
+ if(d.perna==='ida')assert.equal(n.resultado.jogoIda,true);else assert.equal(n.resultado.penaltisPendentes,true);
+});
+test('volta manual usa agregado, conserva a ida e identifica cada súmula',()=>{
+ const clubes=Array.from({length:16},(_,i)=>({nome:i===0?'A':'Rival '+i,forca:75}));
+ const c=criarCampanhaCopa({...base,nome:'Copa Libertadores',tipo:'continental',clubes,entrada:'principal',formato:'mata'});
+ const d=decisaoCopa(c);assert.equal(d.perna,'ida');
+ const ida=avancarSessaoPartidaHistoria(sessaoSemGols(c),90,SEM);
+ const n=escolherCopa(c,d.chave,'controlar',undefined,{escalacao:folhaManual,registroHistoria:true,sessaoManual:ida});
+ assert.equal(n.resultado.jogoIda,true);const salvo=JSON.parse(JSON.stringify(n.pernaIda));
+ const volta=continuarCopa(JSON.parse(JSON.stringify(n))),dv=decisaoCopa(volta);
+ assert.equal(dv.perna,'volta');
+ const sv=avancarSessaoPartidaHistoria(sessaoSemGols(volta),90,SEM);
+ assert.equal(copaExigeProrrogacaoHistoria(volta,sv),false);
+ const resultado=escolherCopa(volta,dv.chave,'controlar',undefined,{escalacao:folhaManual,registroHistoria:true,sessaoManual:sv});
+ assert.deepEqual(resultado.resultado.jogo.partidas[0],salvo);
+ assert.notEqual(resultado.resultado.jogo.partidas[1].partidaId,salvo.partidaId);
+ assert.equal(resultado.resultado.penaltisPendentes,true);
 });

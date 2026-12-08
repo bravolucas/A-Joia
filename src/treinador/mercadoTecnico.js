@@ -137,6 +137,17 @@ function livreIntermediarioHistoria(c,id){
   !(p.movimentos||[]).some(m=>m.ano===t.ano||m.temporada===(c.mundo.temporada||0)+1)&&
   !t.temporadaPausada?.mundo?.memoria?.[String(id)]?p:null;
 }
+// Piloto de vinculados: somente mesma liga, sem memória externa a migrar,
+// sem transferência anterior nesta edição e com projeção canônica verificável.
+function vinculadoIntermediarioHistoria(c,id){
+ const t=c.tecnico,p=c.mundo?.jogadores?.find(j=>String(j.id)===String(id)),m=t.temporadaPausada?.mundo;
+ if(!p||p.aposentado||p.voce||!p.clubeNome||p.clubeNome===t.clube||p.emprestimo||!Number.isInteger(p.contrato)||p.contrato<1||p.liga!==t.liga||!m?.mercadoCanonicoHistoria)return null;
+ if((p.movimentos||[]).some(x=>x.ano===t.ano||x.temporada===(c.mundo.temporada||0)+1)||m.memoria?.[String(id)])return null;
+ // Nunca inventar a presença de um clube num calendário externo. Se a
+ // origem é externa, exigir o atleta na projeção que será sincronizada.
+ if(m.equipes?.some(e=>e.nome===p.clubeNome)&&!m.elencos?.[p.clubeNome]?.some(x=>String(x.id)===String(id)))return null;
+ return p;
+}
 /** Consulta de compra no História. Não altera o cadastro, caixa ou RNG. */
 export function consultarCompraScoutingHistoria(c,id){
  const t=c?.tecnico,g=t?.gestao;
@@ -145,7 +156,8 @@ export function consultarCompraScoutingHistoria(c,id){
  const janela=janelaIntermediariaAtivaHistoria(t);
  if(!janela){try{validarJanela(t);}catch(e){return {status:'janela',motivo:e.message};}}
  const livre=janela?livreIntermediarioHistoria(c,id):null;
- if(janela&&!livre)return {status:'janela',motivo:'Nesta janela, somente atletas livres desde o início da temporada podem ser contratados.'};
+ const vinculado=janela&&!livre?vinculadoIntermediarioHistoria(c,id):null;
+ if(janela&&!livre&&!vinculado)return {status:'janela',motivo:'Nesta janela são elegíveis atletas livres desde o início da edição ou vinculados da mesma liga sem memória pendente e sem transferência anterior.'};
  let alvo=alvoContratacao(c,g,id);
  if(alvo&&livre){const salario=Math.max(1,salarioMensalEuro({...livre,liga:t.liga}));alvo={...alvo,salario,valor:salario*2};}
  if(!alvo||g.elenco.some(j=>String(j.mundoId??j.id)===String(id)))return {status:'indisponivel',motivo:'Atleta indisponível nesta janela.'};
@@ -172,6 +184,7 @@ export function consultarCompraScoutingHistoria(c,id){
  const desconto=origem?(alvo.titular?.04:alvo.contrato<=1?.18:.10):0;
  const piso=Math.max(1,Math.ceil(base.pedido*(1-desconto)));
  if(base.saldo<piso)return bloquear('orcamento','O orçamento não comporta a negociação.');
+ if(janela&&vinculado){const projetado={...c,mundo:{...c.mundo,jogadores:c.mundo.jogadores.map(p=>String(p.id)===String(id)?{...p,clubeNome:t.clube,liga:t.liga,salario:base.salario}:p)}};const r=sincronizarProjecoesMercadoHistoria(c,projetado,{diaFiscal:janela.diaFiscal});if(!r.ok)return bloquear('janela',r.motivo);}
  return {...base,status:'negociavel',interesse,piso,motivo:'Negociação disponível; defina o prazo, salário e luvas.'};
 }
 function validarOfertaScoutingHistoria(c,id,opcoes){
@@ -201,7 +214,7 @@ export function contratarJogadorTecnico(c,id,opcoesScouting=null){
  const novo=aplicarNegociacaoMundo(c,gestao,{tipo:'compra',alvo,valor,...(opcoesScouting?{termosCompra:{anos,salario,luvas}}:{})});
  if(!janela)return novo;
  const r=sincronizarProjecoesMercadoHistoria(anterior,novo,{diaFiscal:janela.diaFiscal});if(!r.ok)throw new Error(r.motivo);
- return {...r.estado,mundo:{...r.estado.mundo,jogadores:r.estado.mundo.jogadores.map(p=>String(p.id)===String(id)?{...p,chegadaIntermediariaHistoria:{ano:t.ano,clube:t.clube,diaFiscal:janela.diaFiscal}}:p)}};
+ return {...r.estado,mundo:{...r.estado.mundo,jogadores:r.estado.mundo.jogadores.map(p=>String(p.id)===String(id)?{...p,chegadaIntermediariaHistoria:{ano:t.ano,clube:t.clube,diaFiscal:janela.diaFiscal,...(alvo.clubeVendedor?{origem:alvo.clubeVendedor}:{})}}:p)}};
 }
 export function venderJogadorTecnico(c,id){
  c=prepararGestaoTecnico(c);

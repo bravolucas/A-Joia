@@ -24,8 +24,8 @@ test('agente livre entra por scouting, sem duplicação e com ajuste de salário
  assert.equal(negociarElencoTecnico(r,'compra-scouting',id,termos).tecnico.avisoGestao.erro,true);
  assert.equal(negociarElencoTecnico({...c,tecnico:fecharJanelaIntermediariaHistoria(c.tecnico)},'compra-scouting',id,termos).tecnico.avisoGestao.erro,true);
 });
-test('contratação de atleta vinculado ou liberado nesta edição fica bloqueada',()=>{
- const c=fixture(),p=c.mundo.jogadores.find(p=>p.clubeNome&&p.clubeNome!==c.tecnico.clube);assert.equal(consultarCompraScoutingHistoria(c,p.id).status,'janela');
+test('contratação de vinculado de outra liga ou liberado nesta edição fica bloqueada',()=>{
+ const c=fixture(),p=c.mundo.jogadores.find(p=>p.clubeNome&&p.clubeNome!==c.tecnico.clube&&p.liga!==c.tecnico.liga);assert.equal(consultarCompraScoutingHistoria(c,p.id).status,'janela');
  const r={...c,mundo:{...c.mundo,jogadores:c.mundo.jogadores.map(p=>p.id==='livre-fixture'?{...p,movimentos:[{ano:2030,de:'B',para:null}]}:p)}};
  assert.equal(consultarCompraScoutingHistoria(r,'livre-fixture').status,'janela');
 });
@@ -37,4 +37,26 @@ test('reconstrução não atribui jogos antigos sem ficha a reforço intermediá
  const r=estatisticasDasPartidas(mundo,antes,card,'teste',{separarClubesHistoria:true}).jogadores[0];
  assert.equal(r.jogos,1);assert.equal(r.gols,1);assert.equal(r.carreira.jogos,11);
  const z=estatisticasDasPartidas(mundo,antes,{...card,classificacoesMundo:{teste:{jogos:[jogo]}}},'teste',{separarClubesHistoria:true}).jogadores[0];assert.equal(z.jogos,0);assert.equal(z.gols,0);
+});
+
+test('vinculado da mesma liga pode ser comprado sem memória a migrar; vendedor recebe preço',()=>{
+ let c=fixture();const modelo=c.mundo.jogadores.find(p=>p.clubeNome&&p.clubeNome!==c.tecnico.clube&&p.liga===c.tecnico.liga);
+ assert.ok(modelo);
+ const origem=modelo.clubeNome,p={...modelo,id:'vinculado-fixture',nome:'Excedente',ovr:45,potencial:65,idade:23,contrato:2,emprestimo:undefined,movimentos:[],aposentado:false,voce:false};
+ c={...c,mundo:{...c.mundo,jogadores:[...c.mundo.jogadores,p],caixaClubes:{...c.mundo.caixaClubes,[origem]:5000}}};
+ const q=consultarCompraScoutingHistoria(c,p.id);assert.equal(q.status,'negociavel',q.motivo);
+ const termos={cotacao:q,valor:q.pedido,salario:q.salario,anos:3,luvas:0};
+ const bloqueado={...c,tecnico:{...c.tecnico,temporadaPausada:{...c.tecnico.temporadaPausada,mundo:{...c.tecnico.temporadaPausada.mundo,memoria:{[p.id]:{carga:30,rodada:5}}}}}};
+ assert.equal(consultarCompraScoutingHistoria(bloqueado,p.id).status,'janela');
+ const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'compra-scouting',p.id,termos);assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
+ assert.equal(JSON.stringify(c),antes);assert.equal(r.mundo.caixaClubes[origem],5000+q.pedido);
+ const atleta=r.mundo.jogadores.find(x=>x.id===p.id);assert.equal(atleta.clubeNome,c.tecnico.clube);assert.equal(atleta.chegadaIntermediariaHistoria.origem,origem);assert.equal(r.mundo.jogadores.filter(x=>x.id===p.id).length,1);
+ assert.equal(negociarElencoTecnico(r,'compra-scouting',p.id,termos).tecnico.avisoGestao.erro,true);
+});
+test('única participação comprovada pelo clube anterior não é atribuída ao destino',()=>{
+ const p={id:1,nome:'Reforço',clubeNome:'A',posicao:'ATA',ovr:70,idade:23,carreira:{jogos:10,gols:2},chegadaIntermediariaHistoria:{ano:2030,clube:'A',origem:'B',diaFiscal:168}};
+ const antes={jogadores:[p]},mundo={temporada:1,jogadores:[{...p,jogos:30,gols:8}]};
+ const jogo={casa:'B',fora:'C',golsCasa:1,golsFora:0,lancesAtletas:[{ids:['1'],gols:[['1',null]],goleiro:null},null]};
+ const r=estatisticasDasPartidas(mundo,antes,{ano:2030,clube:'A',classificacoesMundo:{teste:{jogos:[jogo]}}},'teste',{separarClubesHistoria:true}).jogadores[0];
+ assert.deepEqual(r.porClubeTemporada,[['B',1,1,0]]);assert.equal(r.carreira.jogos,11);
 });

@@ -5,7 +5,7 @@ export function janelaRecrutamentoHistoria(t){
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!t.clube||t.demitido||t.desempregado||carreiraTecnicoEncerrada(t))return null;
  const intermediaria=janelaIntermediariaAtivaHistoria(t);
  const aberta=t.fase==='pretemporada'&&!t.andamento?.jogos&&!t.andamento?.rodadas&&!t.copasEmJogo&&!t.temporadaPausada&&!t.partidaManualHistoria&&!t.resultadoLigaPendente;
- return {aberta,ano:t.ano,clube:t.clube,gestaoPronta:!!(t.gestao?.cadastroUnificado&&t.gestao.clube===t.clube&&t.gestao.ano===t.ano),rotulo:aberta?'Pré-temporada · janela aberta':intermediaria?'Janela intermediária · operações limitadas':'Janela fechada',motivo:aberta?'Negociações antes do início da temporada.':intermediaria?'Piloto: renovações e contratação de agentes livres via scouting. Transferências entre clubes permanecem bloqueadas.':'Consulta disponível; novas operações na próxima pré-temporada.',janelaIntermediariaHabilitada:!!intermediaria};
+ return {aberta,ano:t.ano,clube:t.clube,gestaoPronta:!!(t.gestao?.cadastroUnificado&&t.gestao.clube===t.clube&&t.gestao.ano===t.ano),rotulo:aberta?'Pré-temporada · janela aberta':intermediaria?'Janela intermediária · operações limitadas':'Janela fechada',motivo:aberta?'Negociações antes do início da temporada.':intermediaria?'Renovações e compras via scouting: livres e vinculados elegíveis da mesma liga. Vendas, empréstimos e transferências com memória pendente continuam bloqueados.':'Consulta disponível; novas operações na próxima pré-temporada.',janelaIntermediariaHabilitada:!!intermediaria};
 }
 // Rescisão simulada pelo pagamento integral do salário nominal remanescente.
 // Sem dívida, desconto de multa ou compensação por futura contratação.
@@ -29,7 +29,7 @@ export function pausaJanelaIntermediariaHistoria(t,prox){
  if(!habilitado(t)||t.partidaManualHistoria||t.resultadoLigaPendente||t.temporadaPausada.playoffSerieBPendente||!Number.isFinite(prox?.data))return null;
  const anterior=t.janelaIntermediariaHistoria;
  if(anterior?.clube===t.clube&&anterior?.ano===t.ano)return null;
- if(t.copasEmJogo?.pausa||t.copasEmJogo?.campeonatos?.some(c=>c.fase!=='fim'&&(c.resultado||c.pernaIda)))return null;
+ if(t.copasEmJogo?.pausa||t.copasEmJogo?.campeonatos?.some(c=>c.fase!=='fim'&&c.etapa!=='fim'&&(c.resultado||c.pernaIda)))return null;
  const inicio=regiaoDaLiga(t.liga)==='europa'?1:7;
  if(prox.data<inicio||prox.data>=inicio+1)return null;
  const ultima=Math.max(inicio,...(t.calendarioRecentes||[]).filter(j=>j.ano===t.ano&&Number.isFinite(j.data)).map(j=>j.data),...(t.temporadaPausada.datas||[]).slice(0,t.temporadaPausada.indice).filter(Number.isFinite));

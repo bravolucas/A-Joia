@@ -124,17 +124,64 @@ function validarJanela(t){
  if(t.fase!=='pretemporada'||t.andamento?.jogos||t.andamento?.rodadas||t.copasEmJogo||t.temporadaPausada)throw new Error('Negociações disponíveis apenas antes do início da temporada.');
  if(carreiraTecnicoEncerrada(t))throw new Error('A carreira de treinador já foi encerrada.');
 }
-export function contratarJogadorTecnico(c,id){
+/** Consulta de compra no História. Não altera o cadastro, caixa ou RNG. */
+export function consultarCompraScoutingHistoria(c,id){
+ const t=c?.tecnico,g=t?.gestao;
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!g?.cadastroUnificado||g.clube!==t.clube||g.ano!==t.ano)
+  return {status:'indisponivel',motivo:'Gestão do clube ainda não está disponível.'};
+ try{validarJanela(t);}catch(e){return {status:'janela',motivo:e.message};}
+ const alvo=alvoContratacao(c,g,id);
+ if(!alvo||g.elenco.some(j=>String(j.mundoId??j.id)===String(id)))return {status:'indisponivel',motivo:'Atleta indisponível nesta janela.'};
+ const origem=alvo.clubeVendedor||null;
+ const base={id:String(id),clube:t.clube,ano:t.ano,origem,pedido:alvo.valor,salario:alvo.salario,anos:3,
+  saldo:g.saldo,espacoSalarial:resumoGestaoTecnico(g).espacoSalarial};
+ const bloquear=(status,motivo)=>({...base,status,motivo});
+ if(!Number.isFinite(base.pedido)||!Number.isFinite(base.salario)||!Number.isFinite(base.saldo)||!Number.isFinite(base.espacoSalarial))return bloquear('indisponivel','Dados financeiros incompletos.');
+ if(alvo.negociavel===false)return bloquear('vendedor','O clube vendedor não aceita negociar este titular.');
+ if(origem){
+  const elenco=c.mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome===origem);
+  const antes=diagnosticarElenco(elenco,{contarSecundarias:true}),depois=diagnosticarElenco(elenco.filter(p=>String(p.id)!==String(id)),{contarSecundarias:true});
+  if(depois.totalFaltante>antes.totalFaltante)return bloquear('vendedor','O vendedor não possui cobertura suficiente para liberar o atleta.');
+ }
+ const forcaComprador=t.forcasMundo?.[t.clube]??g.forcaMercado;
+ const forcaOrigem=origem?(t.forcasMundo?.[origem]??CLUBES.find(x=>x.nome===origem)?.forca):null;
+ // Critérios provisórios de design: diferença esportiva, titularidade e reputação do treinador.
+ const queda=Number.isFinite(forcaOrigem)&&Number.isFinite(forcaComprador)?forcaOrigem-forcaComprador:0;
+ const reputacao=Number.isFinite(t.reputacao)?t.reputacao:50;
+ const interesse=queda>=18&&alvo.titular&&reputacao<80?'baixo':queda>=10?'moderado':'favoravel';
+ if(interesse==='baixo')return bloquear('jogador','O jogador não está interessado em uma mudança deste porte.');
+ if(g.elenco.length>=30)return bloquear('inscricao','Limite de 30 jogadores atingido.');
+ if(base.espacoSalarial<base.salario)return bloquear('salario','O salário ultrapassa o teto mensal.');
+ const desconto=origem?(alvo.titular?.04:alvo.contrato<=1?.18:.10):0;
+ const piso=Math.max(1,Math.ceil(base.pedido*(1-desconto)));
+ if(base.saldo<piso)return bloquear('orcamento','O orçamento não comporta a negociação.');
+ return {...base,status:'negociavel',interesse,piso,motivo:'Negociação disponível; contrato inicial de três anos.'};
+}
+function validarOfertaScoutingHistoria(c,id,opcoes){
+ const q=consultarCompraScoutingHistoria(c,id);
+ if(q.status!=='negociavel')throw new Error(q.motivo);
+ const anterior=opcoes?.cotacao;
+ if(!anterior||['id','clube','ano','origem','pedido','salario','piso','interesse'].some(k=>anterior[k]!==q[k]))
+  throw new Error('A cotação mudou. Consulte novamente antes de enviar a proposta.');
+ const valor=opcoes.valor;
+ if(!Number.isSafeInteger(valor)||valor<1||valor>q.pedido)throw new Error('Informe uma oferta válida, em milhares de euros, até o valor pedido.');
+ if(valor<q.piso)throw new Error('Proposta recusada pelo vendedor. Faça uma nova oferta.');
+ if(valor>q.saldo)throw new Error('Orçamento insuficiente para esta contratação.');
+ return valor;
+}
+
+export function contratarJogadorTecnico(c,id,opcoesScouting=null){
  c=prepararGestaoTecnico(c);
  const t=c?.tecnico;validarJanela(t);const g=criarGestaoTecnico(t);
  if(g.elenco.some(j=>j.id===id))throw new Error('Esse jogador já está no elenco.');
  const alvo=alvoContratacao(c,g,id);if(!alvo)throw new Error('Jogador indisponível no mercado.');
  if(alvo.negociavel===false)throw new Error(`O ${alvo.clubeVendedor} não negocia um titular com um clube de menor porte.`);
  if(g.elenco.length>=30)throw new Error('O elenco já tem 30 jogadores.');
- if(g.saldo<alvo.valor)throw new Error('Orçamento insuficiente para esta contratação.');
+ const valor=opcoesScouting?validarOfertaScoutingHistoria(c,id,opcoesScouting):alvo.valor;
+ if(g.saldo<valor)throw new Error('Orçamento insuficiente para esta contratação.');
  if(resumoGestaoTecnico(g).folha+alvo.salario>g.tetoSalarial)throw new Error('A contratação ultrapassa o teto salarial.');
- const gestao={...g,saldo:g.saldo-alvo.valor,elenco:[...g.elenco,{...alvo,contrato:3}],movimentos:[...g.movimentos,{tipo:'compra',jogador:id,mundoId:alvo.mundoId,nome:alvo.nome,valor:alvo.valor,moeda:'EUR',ano:g.ano}]};
- return aplicarNegociacaoMundo(c,gestao,{tipo:'compra',alvo});
+ const gestao={...g,saldo:g.saldo-valor,elenco:[...g.elenco,{...alvo,contrato:3}],movimentos:[...g.movimentos,{tipo:'compra',jogador:id,mundoId:alvo.mundoId,nome:alvo.nome,valor,moeda:'EUR',ano:g.ano}]};
+ return aplicarNegociacaoMundo(c,gestao,{tipo:'compra',alvo,valor});
 }
 export function venderJogadorTecnico(c,id){
  c=prepararGestaoTecnico(c);
@@ -358,10 +405,10 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
   const extras={lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),
    'oferta-aceitar':()=>responderOfertaTecnico(c,id,'aceitar'),'oferta-recusar':()=>responderOfertaTecnico(c,id,'recusar'),
    'oferta-contra':()=>responderOfertaTecnico(c,id,'contraproposta',anos)};
-  if(!['compra','venda','renovacao','comissao',...Object.keys(extras)].includes(tipo))throw new Error('Operação inválida.');
-  const {respostaOferta,...novo}=extras[tipo]?extras[tipo]():tipo==='compra'?contratarJogadorTecnico(c,id):tipo==='venda'?venderJogadorTecnico(c,id):tipo==='comissao'?contratarComissaoTecnico(c,id):renovarJogadorTecnico(c,id,anos);
+  if(!['compra','compra-scouting','venda','renovacao','comissao',...Object.keys(extras)].includes(tipo))throw new Error('Operação inválida.');
+  const {respostaOferta,...novo}=extras[tipo]?extras[tipo]():tipo==='compra'?contratarJogadorTecnico(c,id):tipo==='compra-scouting'?contratarJogadorTecnico(c,id,anos&&typeof anos==='object'?anos:{}):tipo==='venda'?venderJogadorTecnico(c,id):tipo==='comissao'?contratarComissaoTecnico(c,id):renovarJogadorTecnico(c,id,anos);
   const listado=tipo==='lista'&&(novo.tecnico.gestao.listaTransferencia||[]).map(String).includes(String(id));
-  const textos={compra:'Contratação concluída.',venda:'Venda concluída.',comissao:'Comissão contratada.',renovacao:'Contrato renovado.',
+  const textos={compra:'Contratação concluída.','compra-scouting':'Contratação concluída pela central de recrutamento.',venda:'Venda concluída.',comissao:'Comissão contratada.',renovacao:'Contrato renovado.',
    lista:listado?'Jogador colocado na lista de transferências. Veja as ofertas recebidas.':'Jogador retirado da lista de transferências.',
    emprestimo:'Empréstimo acertado até o fim da temporada.','oferta-aceitar':'Negócio fechado.','oferta-recusar':'Oferta recusada.',
    'oferta-contra':respostaOferta==='aceita'?'O clube aceitou sua contraproposta. Confirme para fechar o negócio.':'O clube recusou a contraproposta e retirou a oferta.'};

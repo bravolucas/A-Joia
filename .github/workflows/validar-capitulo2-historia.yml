@@ -8,6 +8,7 @@ on:
       - 'src/treinador/CentroTreinador.jsx'
       - 'src/treinador/CarreiraTecnico.jsx'
       - 'src/treinador/scoutingHistoria.js'
+      - 'src/treinador/mercadoTecnico.js'
       - 'src/treinador/ScoutingHistoria.*'
       - 'src/jogador/ModoRapido.jsx'
       - 'tests/treinador-historia-recrutamento*.test.mjs'
@@ -28,5 +29,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-package-lock --no-audit --no-fund
-      - run: node --test tests/treinador-historia-recrutamento*.test.mjs
+      - run: node --test tests/treinador-historia-recrutamento*.test.mjs tests/elenco-unificado.test.mjs tests/mercado-tecnico.test.mjs tests/express-mercado.test.mjs
       - run: npm run build

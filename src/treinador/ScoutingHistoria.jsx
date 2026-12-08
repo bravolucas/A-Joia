@@ -5,18 +5,26 @@ import {planejarElencoHistoria} from './planejamentoElencoHistoria.js';
 import {estadoScoutingHistoria,pesquisarScoutingHistoria,compararScoutingHistoria,CREDITOS_SCOUTING_HISTORIA,LIMITE_OBSERVACAO_HISTORIA} from './scoutingHistoria.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import './ScoutingHistoria.css';
+import {consultarCompraScoutingHistoria} from './mercadoTecnico.js';
+import {formatarEuro} from '../simulacao/economia.js';
+import {LIGAS,NACIONALIDADES} from '../dados/data.js';
 const faixa=j=>j.relatorio?j.relatorio.faixa.join('–'):j.relatorioAnterior?'Desatualizado':'Não avaliado';
-function ScoutingClube({c,onAcao}){
+function ScoutingClube({c,onAcao,onNegociar}){
  const s=estadoScoutingHistoria(c),[busca,B]=useState(''),[posicao,P]=useState(''),[idade,I]=useState(''),[somente,S]=useState(false),[limite,L]=useState(30),[ids,C]=useState([]);
+ const [liga,LG]=useState(''),[nac,N]=useState(''),[contrato,CT]=useState(''),[valor,V]=useState(''),[ovr,OV]=useState(''),[ordem,Q]=useState('prioridade');
+ const [alvo,AL]=useState(null),[oferta,OF]=useState(''),[ocupado,O]=useState(false),[mensagem,M]=useState('');
+ const cotacao=useMemo(()=>alvo===null?null:consultarCompraScoutingHistoria(c,alvo),[c,alvo]);
  const plano=useMemo(()=>planejarElencoHistoria(c.tecnico,elencoPainelTecnico(c)),[c]);
  const necessidades=plano?.necessidades.filter(n=>n.prioridade!=='coberta')||[];
- const resultados=useMemo(()=>pesquisarScoutingHistoria(c,{busca,posicao,idadeMax:idade?Number(idade):null,apenasObservados:somente,prioridades:plano?.necessidades.filter(n=>n.prioridade!=='coberta').map(n=>n.posicao)||[]}),[c,busca,posicao,idade,somente,plano]);
+ const resultados=useMemo(()=>pesquisarScoutingHistoria(c,{busca,posicao,idadeMax:idade?Number(idade):null,apenasObservados:somente,liga,nacionalidade:nac,contratoMax:contrato===''?null:Number(contrato),valorMax:valor===''?null:Number(valor),ovrMin:ovr===''?null:Number(ovr),ordem,prioridades:plano?.necessidades.filter(n=>n.prioridade!=='coberta').map(n=>n.posicao)||[]}),[c,busca,posicao,idade,somente,plano,liga,nac,contrato,valor,ovr,ordem]);
  const observadosValidos=useMemo(()=>new Set(pesquisarScoutingHistoria(c,{apenasObservados:true}).map(j=>j.id)),[c]);
  const obsoletos=s.observados.filter(id=>!observadosValidos.has(id));
  const comparacao=useMemo(()=>compararScoutingHistoria(c,ids),[c,ids]);
  const restantes=CREDITOS_SCOUTING_HISTORIA-s.gastos;
  const acao=(tipo,id)=>onAcao({tipo,id,clube:s.clube,ano:s.ano});
  const mudar=(setter,v)=>{setter(v);L(30);};
+ const abrir=j=>{const q=consultarCompraScoutingHistoria(c,j.id);AL(j.id);OF(q.pedido==null?'':String(Math.min(q.pedido,q.saldo)));M('');};
+ const negociar=async()=>{if(ocupado||!cotacao||cotacao.status!=='negociavel')return;O(true);M('');try{const aviso=await onNegociar('compra-scouting',alvo,{cotacao,valor:Number(oferta)});M(aviso?.texto||'Resultado indisponível.');if(aviso&&!aviso.erro)AL(null);}catch(e){M(e.message||'Não foi possível confirmar a operação.');}finally{O(false);}};
  return <section className="ctm-panel sch" aria-label="Scouting e pesquisa de jogadores">
   <div className="ctm-panel-heading"><div><span className="ctm-eyebrow">RECRUTAMENTO · {s.ano}</span><h2>Central de scouting</h2><p>Pesquise atletas do cadastro mundial e avalie possíveis reforços. Relatórios não garantem contratação ou disponibilidade.</p></div></div>
   <div className="sch-resumo"><b>{restantes}/{CREDITOS_SCOUTING_HISTORIA} créditos de observação</b><span>{s.observados.length}/{LIMITE_OBSERVACAO_HISTORIA} na lista de observação</span></div>
@@ -28,14 +36,28 @@ function ScoutingClube({c,onAcao}){
    <label>Idade máxima<select value={idade} onChange={e=>mudar(I,e.target.value)}><option value="">Qualquer</option>{[18,21,23,25,28,30,35].map(n=><option key={n} value={n}>{n} anos</option>)}</select></label>
    <label className="sch-check"><input type="checkbox" checked={somente} onChange={e=>mudar(S,e.target.checked)}/>Só observados</label>
   </div>
-  {comparacao.length>0&&<div className="sch-comparar"><h3>Comparação · {comparacao.length}/3</h3><div className="sch-cards">{comparacao.map(j=><article key={j.id}><b>{j.nome}</b><span>{j.clube||'Clube não informado'} · {j.posicao}</span><span>{j.idade??'—'} anos</span><strong>Faixa OVR: {faixa(j)}</strong><small>{j.relatorio?j.relatorio.nivel==='aprofundado'?'Aprofundado':'Inicial':'Solicite relatório para comparar o nível'}</small><button type="button" onClick={()=>C(v=>v.filter(x=>x!==j.id))}>Retirar da comparação</button></article>)}</div></div>}
+  <details className="sch-avancados"><summary>Filtros avançados</summary><div className="sch-filtros">
+   <label>Liga<select value={liga} onChange={e=>mudar(LG,e.target.value)}><option value="">Todas</option>{Object.entries(LIGAS).map(([id,l])=><option key={id} value={id}>{l.nome}</option>)}</select></label>
+   <label>Nacionalidade<select value={nac} onChange={e=>mudar(N,e.target.value)}><option value="">Todas</option>{NACIONALIDADES.map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label>
+   <label>Contrato até<select value={contrato} onChange={e=>mudar(CT,e.target.value)}><option value="">Qualquer</option>{[0,1,2,3,4,5].map(n=><option key={n} value={n}>{n===0?'Sem contrato':n+' ano(s)'}</option>)}</select></label>
+   <label>Valor máximo (€ mil)<input type="number" min="0" value={valor} onChange={e=>mudar(V,e.target.value)}/></label>
+   <label>OVR mínimo confirmado<select value={ovr} onChange={e=>mudar(OV,e.target.value)}><option value="">Qualquer</option>{[40,50,60,65,70,75,80,85,90].map(n=><option key={n}>{n}</option>)}</select></label>
+   <label>Ordenar<select value={ordem} onChange={e=>mudar(Q,e.target.value)}><option value="prioridade">Necessidade do elenco</option><option value="nome">Nome</option><option value="valor">Menor valor</option><option value="idade">Menor idade</option></select></label>
+  </div><small>Filtros financeiros excluem dados desconhecidos. OVR mínimo usa apenas a faixa inferior de relatório vigente.</small></details>
+  {mensagem&&<p role="status">{mensagem}</p>}
+  {cotacao&&<section className="sch-negociacao" aria-label="Negociação de contratação"><h3>Proposta por {resultados.find(j=>j.id===alvo)?.nome||comparacao.find(j=>j.id===alvo)?.nome||'atleta selecionado'}</h3><p>{cotacao.motivo}</p>
+   {cotacao.pedido!=null&&<p>Pedido: {formatarEuro(cotacao.pedido)} · salário mensal: {formatarEuro(cotacao.salario)} · contrato: {cotacao.anos} anos</p>}
+   {cotacao.status==='negociavel'&&<><p>Interesse: {cotacao.interesse==='favoravel'?'Favorável':'Moderado'} · saldo: {formatarEuro(cotacao.saldo)} · espaço salarial: {formatarEuro(cotacao.espacoSalarial)}</p><label>Proposta (€ mil)<input type="number" min="1" max={Math.min(cotacao.pedido,cotacao.saldo)} step="1" value={oferta} onChange={e=>OF(e.target.value)} disabled={ocupado}/></label><button type="button" disabled={ocupado||!Number.isSafeInteger(Number(oferta))||Number(oferta)<1||Number(oferta)>Math.min(cotacao.pedido,cotacao.saldo)} onClick={negociar}>{ocupado?'Salvando…':'Enviar proposta e confirmar contratação'}</button></>}
+   <button type="button" disabled={ocupado} onClick={()=>AL(null)}>Fechar negociação</button></section>}
+  {comparacao.length>0&&<div className="sch-comparar"><h3>Comparação · {comparacao.length}/3</h3><div className="sch-cards">{comparacao.map(j=><article key={j.id}><b>{j.nome}</b><span>{j.clube||'Clube não informado'} · {j.posicao}</span><span>{j.idade??'—'} anos</span><strong>Faixa OVR: {faixa(j)}</strong><span>Valor: {j.valor==null?'—':formatarEuro(j.valor)} · contrato: {j.contrato??'—'}</span><small>{j.relatorio?j.relatorio.nivel==='aprofundado'?'Aprofundado':'Inicial':'Solicite relatório para comparar o nível'}</small><button type="button" onClick={()=>C(v=>v.filter(x=>x!==j.id))}>Retirar da comparação</button></article>)}</div></div>}
   <p aria-live="polite">{resultados.length.toLocaleString('pt-BR')} atleta(s) encontrado(s)</p>
   <div className="sch-lista">{resultados.slice(0,limite).map(j=><article key={j.id}>
    <div><strong><LinkEntidade tipo="jogador" id={j.id} nome={j.nome}/></strong><small>{j.clube||'Clube não informado'} · {j.posicao} · {j.idade??'—'} anos</small></div>
-   <div><b>{faixa(j)}</b><small>{j.relatorio?j.relatorio.nivel==='aprofundado'?'Aprofundado':'Inicial':j.relatorioAnterior?'Solicite atualização':'Faixa OVR não conhecida'}</small></div>
+   <div><b>{faixa(j)}</b><small>Valor: {j.valor==null?'—':formatarEuro(j.valor)} · contrato: {j.contrato??'—'}</small><small>{j.relatorio?j.relatorio.nivel==='aprofundado'?'Aprofundado':'Inicial':j.relatorioAnterior?'Solicite atualização':'Faixa OVR não conhecida'}</small></div>
    <div className="sch-acoes">
     <button type="button" aria-pressed={j.observado} disabled={!j.observado&&s.observados.length>=LIMITE_OBSERVACAO_HISTORIA} onClick={()=>acao(j.observado?'remover':'observar',j.id)}>{j.observado?'Remover':'Observar'}</button>
     {!j.relatorio?<button type="button" disabled={restantes<1||!j.disponivelParaRelatorio} onClick={()=>acao('relatorio',j.id)}>Relatório (1)</button>:j.relatorio.nivel==='inicial'?<button type="button" disabled={restantes<2} onClick={()=>acao('aprofundar',j.id)}>Aprofundar (2)</button>:null}
+    {onNegociar&&<button type="button" disabled={ocupado} onClick={()=>abrir(j)}>Consultar contratação</button>}
     <button type="button" aria-pressed={ids.includes(j.id)} disabled={!ids.includes(j.id)&&ids.length>=3} onClick={()=>C(v=>v.includes(j.id)?v.filter(x=>x!==j.id):v.length<3?[...v,j.id]:v)}>Comparar</button>
    </div>
   </article>)}</div>
@@ -44,7 +66,7 @@ function ScoutingClube({c,onAcao}){
   {obsoletos.length>0&&<details><summary>Observações fora do cadastro elegível</summary>{obsoletos.map(id=><button key={id} type="button" onClick={()=>acao('remover',id)}>Remover registro {id}</button>)}</details>}
  </section>;
 }
-export default function ScoutingHistoria({c,onAcao}){
+export default function ScoutingHistoria({c,onAcao,onNegociar}){
  const s=estadoScoutingHistoria(c);
- return s&&onAcao?<ScoutingClube key={s.clube+'|'+s.ano} c={c} onAcao={onAcao}/>:null;
+ return s&&onAcao?<ScoutingClube key={s.clube+'|'+s.ano} c={c} onAcao={onAcao} onNegociar={onNegociar}/>:null;
 }

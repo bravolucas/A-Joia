@@ -1,3 +1,4 @@
+import {VERSAO_ECONOMIA} from '../simulacao/economia.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {elegivelPlanejamentoHistoria} from './planejamentoElencoHistoria.js';
 
@@ -38,10 +39,13 @@ function publico(j,s,mapa,observados){
  const r=mapa.get(id(j)),vigente=valido(r,j,s);
  return {id:id(j),nome:nome(j),clube:clube(j),posicao:normalizarPosicao(j.posicao),
   idade:Number.isFinite(j.idade)&&j.idade>0?j.idade:null,nac:typeof j.nac==='string'?j.nac:null,
-  observado:observados.has(id(j)),disponivelParaRelatorio:nota(j)!==null,
+  liga:typeof j.liga==='string'?j.liga:null,contrato:Number.isInteger(j.contrato)&&j.contrato>=0?j.contrato:null,
+  valor:j.economia===VERSAO_ECONOMIA&&Number.isFinite(j.valor)&&j.valor>=0?j.valor:null,
+  salario:j.economia===VERSAO_ECONOMIA&&Number.isFinite(j.salario)&&j.salario>=0?j.salario:null,
+  emprestado:!!j.emprestimo,observado:observados.has(id(j)),disponivelParaRelatorio:nota(j)!==null,
   relatorio:vigente?r:null,relatorioAnterior:!vigente&&r?{ano:r.ano,clube:r.clube}:null};
 }
-export function pesquisarScoutingHistoria(c,{busca='',posicao='',idadeMax=null,apenasObservados=false,prioridades=[]}={}){
+export function pesquisarScoutingHistoria(c,{busca='',posicao='',idadeMax=null,apenasObservados=false,prioridades=[],liga='',nacionalidade='',contratoMax=null,valorMax=null,ovrMin=null,ordem='prioridade'}={}){
  const s=estadoScoutingHistoria(c);if(!s)return [];
  const pos=posicao?normalizarPosicao(posicao):null;if(posicao&&!pos)return [];
  const q=limpar(busca),ranking=new Map(prioridades.map((p,i)=>[p,i]));
@@ -50,7 +54,10 @@ export function pesquisarScoutingHistoria(c,{busca='',posicao='',idadeMax=null,a
   (!q||limpar(nome(j)+' '+(clube(j)||'')).includes(q))&&
   (idadeMax==null||(Number.isFinite(j.idade)&&j.idade<=idadeMax))&&
   (!apenasObservados||obs.has(id(j)))).map(j=>publico(j,s,mapa,obs))
-  .sort((a,b)=>(ranking.get(a.posicao)??999)-(ranking.get(b.posicao)??999)||a.nome.localeCompare(b.nome,'pt-BR')||a.id.localeCompare(b.id));
+  .filter(j=>(!liga||j.liga===liga)&&(!nacionalidade||j.nac===nacionalidade)&&
+   (contratoMax==null||(j.contrato!==null&&j.contrato<=contratoMax))&&(valorMax==null||(j.valor!==null&&j.valor<=valorMax))&&
+   (ovrMin==null||(j.relatorio&&j.relatorio.faixa[0]>=ovrMin)))
+  .sort((a,b)=>(ordem==='valor'?(a.valor??Infinity)-(b.valor??Infinity):ordem==='idade'?(a.idade??Infinity)-(b.idade??Infinity):ordem==='nome'?0:(ranking.get(a.posicao)??999)-(ranking.get(b.posicao)??999))||a.nome.localeCompare(b.nome,'pt-BR')||a.id.localeCompare(b.id));
 }
 // Faixas por bandas aninhadas, não probabilidades estatísticas nem previsão de potencial.
 function faixa(ovr,nivel){

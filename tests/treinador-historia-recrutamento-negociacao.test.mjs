@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {consultarCompraScoutingHistoria,negociarElencoTecnico,prepararGestaoTecnico} from '../src/treinador/mercadoTecnico.js';
+import {pesquisarScoutingHistoria,agirScoutingHistoria} from '../src/treinador/scoutingHistoria.js';
+import {gerarMundoJogadores} from '../src/comum/lib.js';
+import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
+import {VERSAO_ECONOMIA} from '../src/simulacao/economia.js';
+function pronto(){return prepararGestaoTecnico({nome:'Treinador',idade:45,ano:2030,mundo:gerarMundoJogadores(geradorTecnico('unificado')),tecnico:{modalidade:'historia',motorTecnicoVersao:2,clube:'Avaí',liga:'brasileirao',elenco:65,ano:2030,fase:'pretemporada',temporadas:[],personagens:[],reputacao:50,moral:50,diretoria:60,torcida:50}});}
+function candidato(c){for(const p of c.mundo.jogadores){if(!p.clubeNome||p.clubeNome===c.tecnico.clube||p.aposentado||p.emprestimo)continue;const q=consultarCompraScoutingHistoria(c,p.id);if(q.status==='negociavel'&&q.piso<q.pedido)return q;}throw Error('Fixture sem candidato negociável');}
+const ofertar=(c,q,valor)=>negociarElencoTecnico(c,'compra-scouting',q.id,{cotacao:q,valor});
+test('filtros não presumem informações financeiras e usam somente a faixa observada',()=>{
+ let c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,clube:'A',ano:2030},mundo:{jogadores:[{id:1,nome:'Um',clubeNome:'B',posicao:'ATA',ovr:78,idade:22,nac:'BRA',liga:'brasileirao',contrato:1,valor:900,economia:VERSAO_ECONOMIA},{id:2,nome:'Dois',clubeNome:'B',posicao:'ATA',ovr:99,valor:100,contrato:1,liga:'brasileirao',nac:'BRA'}]}};
+ assert.deepEqual(pesquisarScoutingHistoria(c,{liga:'brasileirao',nacionalidade:'BRA',contratoMax:1,valorMax:1000}).map(j=>j.id),['1']);
+ assert.equal(pesquisarScoutingHistoria(c,{ovrMin:70}).length,0);
+ c=agirScoutingHistoria(c,{tipo:'relatorio',id:'1',clube:'A',ano:2030});
+ assert.deepEqual(pesquisarScoutingHistoria(c,{ovrMin:76}).map(j=>j.id),['1']);
+ assert.equal(pesquisarScoutingHistoria(c,{ovrMin:79}).length,0);
+});
+test('proposta aceita credita preço efetivo e não duplica jogador nem transação',()=>{
+ const c=pronto(),q=candidato(c),antes=structuredClone(c),valor=q.piso,r=ofertar(c,q,valor);
+ assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
+ assert.deepEqual(c,antes);assert.equal(r.tecnico.gestao.saldo,c.tecnico.gestao.saldo-valor);
+ const p=r.mundo.jogadores.filter(p=>String(p.id)===q.id);assert.equal(p.length,1);assert.equal(p[0].clubeNome,c.tecnico.clube);
+ assert.equal(r.mundo.transferencias.at(-1).valor,valor);assert.equal(r.tecnico.gestao.movimentos.at(-1).valor,valor);
+ if(Number.isFinite(c.mundo.caixaClubes?.[q.origem]))assert.equal(r.mundo.caixaClubes[q.origem],c.mundo.caixaClubes[q.origem]+valor);
+ const repetida=ofertar(r,q,valor);assert.equal(repetida.tecnico.avisoGestao.erro,true);assert.deepEqual(repetida.mundo,r.mundo);
+});
+test('recusa, valor inválido, cotação alterada e janela fechada não movem caixa nem atleta',()=>{
+ const c=pronto(),q=candidato(c);
+ for(const [estado,cotacao,valor] of [[c,q,0],[c,q,q.piso-1],[c,{...q,pedido:q.pedido+1},q.piso],[{...c,tecnico:{...c.tecnico,fase:'resultado'}},q,q.piso],[{...c,tecnico:{...c.tecnico,modalidade:'express'}},q,q.piso]]){
+  const r=ofertar(estado,cotacao,valor);assert.equal(r.tecnico.avisoGestao.erro,true);assert.deepEqual(r.mundo,estado.mundo);assert.equal(r.tecnico.gestao.saldo,estado.tecnico.gestao.saldo);
+ }
+});
+test('cotação é pura e limita proposta por janela, vendedor e finanças',()=>{
+ const c=pronto(),q=candidato(c),antes=structuredClone(c);assert.deepEqual(consultarCompraScoutingHistoria(c,q.id),q);assert.deepEqual(c,antes);
+ assert.equal(consultarCompraScoutingHistoria({...c,tecnico:{...c.tecnico,fase:'resultado'}},q.id).status,'janela');
+ assert.equal(consultarCompraScoutingHistoria({...c,tecnico:{...c.tecnico,gestao:{...c.tecnico.gestao,saldo:0}}},q.id).status,'orcamento');
+ assert.equal(consultarCompraScoutingHistoria({...c,tecnico:{...c.tecnico,gestao:{...c.tecnico.gestao,tetoSalarial:0}}},q.id).status,'salario');
+});

@@ -130,8 +130,10 @@ test('copa manual: empate em final exige prorrogação, sem reescrever 90 minuto
  const j=n.resultado.jogo;
  assert.equal(j.dinamicaHistoria.ate,120);assert.equal(j.golsCasa+j.golsFora,0);
  assert.deepEqual(j.prorrogacao,{golsCasa:0,golsFora:0});
- const fim=escolherCopa(n,decisaoCopa(n).chave,'canto');
+ const fim=escolherCopa(n,decisaoCopa(n).chave,'canto',undefined,{registroHistoria:true});
  assert.ok(fim.campeao);assert.equal(fim.resultado.jogo.partidaId,j.partidaId);
+ assert.ok(fim.resultado.seriePenaltisHistoria);assert.equal(fim.resultado.jogo.seriePenaltisHistoria.vencedor,fim.campeao);
+ assert.ok(!fim.resultado.seriePenaltisHistoria.ordem.includes('p9'));assert.ok(fim.resultado.seriePenaltisHistoria.ordem.includes('r'));
  assert.deepEqual(fim.resultado.jogo.finalizacoes,j.finalizacoes);
 });
 test('Copa do Brasil 2030: empate regulamentar segue a regra sem prorrogação',()=>{

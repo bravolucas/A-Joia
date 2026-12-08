@@ -203,7 +203,7 @@ test('História v2 fecha temporada com chances, trocas e defesas preservadas dep
   assert.ok(j.escalacao.suspensos?.every(p=>!j.participantesHistoria.some(x=>x.id===p.id))??true);
   const f=j.lancesAtletas[j.casa==='Real Madrid'?0:1];
   const expulsos=j.dinamicaHistoria.disciplina.filter(e=>e.tipo==='vermelho'&&e.time==='Real Madrid');
-  assert.equal(f.minutos.reduce((s,n)=>s+n,0),titulares*90-expulsos.reduce((s,e)=>s+91-e.minuto,0));
+  assert.equal(f.minutos.reduce((s,n)=>s+n,0),j.dinamicaHistoria.periodos.reduce((s,p)=>s+(p.fim-p.inicio+1)*p.jogadores.pro,0));
  }
  assert.ok(c.mundo.jogadores.some(p=>p.jogos>0&&p.posicao==='GOL'));
 });

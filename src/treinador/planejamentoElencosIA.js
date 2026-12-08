@@ -1,4 +1,5 @@
 // Janela de reforços do treinador História v2. Nenhum jogador criado aqui.
+import {folhasSalariaisHistoria} from './emprestimoHistoria.js';
 import {MINIMOS_ELENCO,normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {salarioMensalEuro,fatorLiga} from '../simulacao/economia.js';
 import {valorTransferenciaMundo,sorteioTransferencia} from '../simulacao/transferenciasMundo.js';
@@ -41,9 +42,9 @@ function atletaJaMovidoIA(p,temporada){
 
 // O callback mover é o mesmo do mercado central: baixa/credita caixa e grava históricos.
 export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clubeControlado=null,ano,temporada,mover,maxCompras=3}){
- const clubesMapa=new Map(clubes.map(c=>[c.nome,c])),contagens=new Map(),folhas=new Map(),totais=new Map(),porPos=new Map();
+ const clubesMapa=new Map(clubes.map(c=>[c.nome,c])),contagens=new Map(),folhas=folhasSalariaisHistoria(jogadores,salario),totais=new Map(),porPos=new Map();
  const add=(nome,pos,d)=>{if(!nome)return;let c=contagens.get(nome);if(!c){c={};contagens.set(nome,c);}if(pos)c[pos]=(c[pos]||0)+d;totais.set(nome,(totais.get(nome)||0)+d);};
- for(const p of jogadores){if(!ativos(p))continue;const pos=normalizarPosicao(p.posicao);add(p.clubeNome,pos,1);if(p.clubeNome)folhas.set(p.clubeNome,(folhas.get(p.clubeNome)||0)+salario(p));if(pos){if(!porPos.has(pos))porPos.set(pos,[]);porPos.get(pos).push(p);}}
+ for(const p of jogadores){if(!ativos(p))continue;const pos=normalizarPosicao(p.posicao);add(p.clubeNome,pos,1);if(pos){if(!porPos.has(pos))porPos.set(pos,[]);porPos.get(pos).push(p);}}
  // Priorizar carências graves. Empates variam por ano, sem favorecer ordem alfabética.
  const ordem=clubes.filter(c=>c.nome!==clubeControlado&&projetos[c.nome]).map(c=>({c,falta:Object.entries(MINIMOS_ELENCO).reduce((s,[p,n])=>s+Math.max(0,n-(contagens.get(c.nome)?.[p]||0)),0)})).sort((a,b)=>b.falta-a.falta||sorteioTransferencia(ano,a.c.nome,'ordem')-sorteioTransferencia(ano,b.c.nome,'ordem'));
  const movidos=new Set(),negocios=[],comprasPorClube=new Map();

@@ -1,3 +1,4 @@
+import {folhasSalariaisHistoria} from '../treinador/emprestimoHistoria.js';
 import {CLUBES} from '../dados/data.js';
 import {contratoInicialTecnicoV2} from '../treinador/contratosIA_V2.js';
 import {avaliarClubeNoMundo,setorJogador} from './forcaEquipe.js';
@@ -6,7 +7,7 @@ import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEu
 import {registroCentral,podarCentral} from './transferenciasMundo.js';
 const chave=id=>String(id);
 const idMundo=j=>j.mundoId??j.id;
-export const metadadosGestao=g=>{const {elenco,mercado,...meta}=g;return meta;};
+export const metadadosGestao=g=>{const {elenco,mercado,folhaJogadoresHistoria,...meta}=g;return meta;};
 const ativos=(mundo,clube)=>mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome===clube);
 // Valores em € mil. O valor de mercado é sempre recalculado (idade, nível, liga e
 // contrato mudam); o salário fica salvo a partir da economia em euros (renovações).
@@ -82,6 +83,7 @@ export function conectarElencoMundo(c,g,{legado=false}={}){
  }
  const anteriores=new Map(g.elenco.filter(j=>j.mundoId!==undefined).map(j=>[chave(j.mundoId),j]));
  g={...g,cadastroUnificado:1,elenco:ativos(mundo,g.clube).map(p=>jogadorDaGestao(p,anteriores.get(chave(p.id))))};
+ if(c.tecnico?.modalidade==='historia'&&c.tecnico.motorTecnicoVersao===2)g.folhaJogadoresHistoria=folhasSalariaisHistoria(mundo.jogadores,p=>financeiro(p).salario).get(g.clube)||0;
  g.mercado=mercadoDoMundo(mundo,g);
  mundo.gestoesClubes={...mundo.gestoesClubes,[g.clube]:metadadosGestao(g)};
  const forcasMundo={...c.tecnico.forcasMundo};
@@ -140,7 +142,7 @@ export function destinoDaVenda(c,j){
   dispensarIds:escolhido.dispensarIds};
 }
 /** Uma negociação altera o mesmo atleta, sem recriá-lo nem perder estatísticas. */
-export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor,termosCompra,emprestimoHistoria=false}={}){
+export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor,termosCompra,emprestimoHistoria=false,percentualEmprestimo=100}={}){
  if(!g.cadastroUnificado)return {...c,tecnico:{...c.tecnico,gestao:g}};
  const clube=g.clube,ano=g.ano,id=alvo&&idMundo(alvo),venda=tipo==='venda';
  // Empréstimos: o atleta joga a próxima temporada fora e volta ao clube dono depois dela.
@@ -163,7 +165,7 @@ export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor,termosCompra
    const movimento={ano,tipo:emprestimo?'emprestimo':tipo,de:p.clubeNome||null,para,valor:emprestimo?0:valorNegocio,moeda:'EUR',...(tipo==='compra'&&termosCompra?{contrato:termosCompra.anos,salario:termosCompra.salario,luvas:termosCompra.luvas}:{})};
    const dono=tipo==='emprestimo-saida'?clube:tipo==='emprestimo-entrada'?p.clubeNome:null;
    novo={...novo,clubeNome:para,liga:saida?destino.liga:(c.tecnico.liga||CLUBES.find(cl=>cl.nome===clube)?.liga),contrato:emprestimo||tipo==='renovacao'?novo.contrato:tipo==='compra'?(termosCompra?.anos??3):venda?3:novo.contrato,movimentos:[...(p.movimentos||[]),movimento]};
-   if(dono)novo.emprestimo={dono,ateTemporada:temporadaEmprestimo,...(emprestimoHistoria?{historiaV1:true}:{})};else if(tipo==='compra'||venda)delete novo.emprestimo;
+   if(dono)novo.emprestimo={dono,ateTemporada:temporadaEmprestimo,...(emprestimoHistoria?{historiaV1:true,percentual:percentualEmprestimo}:{})};else if(tipo==='compra'||venda)delete novo.emprestimo;
   }
   // Liga e contrato podem ter mudado nesta negociação: o valor acompanha.
   return novo===p?p:{...novo,valor:valorMercadoEuro({...novo,contrato:novo.contrato})};
@@ -200,6 +202,7 @@ export function atualizarProjecaoGestao(c){
  g=converterGestaoEconomia(g,ativos(mundo,g.clube),t.liga);
  const antigos=new Map(g.elenco.map(j=>[chave(idMundo(j)),j]));
  const gestao={...g,elenco:ativos(mundo,g.clube).map(p=>jogadorDaGestao(p,antigos.get(chave(p.id))))};
+ if(t.modalidade==='historia'&&t.motorTecnicoVersao===2)gestao.folhaJogadoresHistoria=folhasSalariaisHistoria(mundo.jogadores,p=>financeiro(p).salario).get(g.clube)||0;
  gestao.mercado=mercadoDoMundo(mundo,gestao);
  return {...c,mundo,tecnico:{...t,gestao}};
 }

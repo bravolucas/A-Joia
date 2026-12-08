@@ -1,6 +1,6 @@
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {janelaRecrutamentoHistoria,custoDispensaHistoria} from './janelaRecrutamentoHistoria.js';
-import {avaliarEmprestimoHistoria} from './emprestimoHistoria.js';
+import {avaliarEmprestimoHistoria,dividirSalarioEmprestimo,folhasSalariaisHistoria} from './emprestimoHistoria.js';
 import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
 import {atualizarAcademiasV2} from './baseFormacaoV2.js';
 import {conectarElencoMundo,aplicarNegociacaoMundo,destinoDaVenda,jogadorDaGestao,converterGestaoEconomia,migrarEconomiaMundo,precoPedidoMundo,metadadosGestao} from '../simulacao/elencoUnificado.js';
@@ -102,7 +102,7 @@ export function criarGestaoTecnico(t){
 }
 export function resumoGestaoTecnico(g){
  const setores=SETORES_ELENCO.map(s=>{const jogadores=g.elenco.filter(j=>j.setor===s.id);return {...s,jogadores:jogadores.length,media:jogadores.length?Math.round(jogadores.reduce((n,j)=>n+j.qualidade,0)/jogadores.length):0};});
- const folhaJogadores=g.elenco.reduce((n,j)=>n+j.salario,0);
+ const folhaJogadores=g.folhaJogadoresHistoria??g.elenco.reduce((n,j)=>n+j.salario,0);
  const folhaComissao=comissaoAtivaGestao(g).reduce((n,p)=>n+p.salario,0);
  const folha=folhaJogadores+folhaComissao;
  return {folhaJogadores,folhaComissao,setores,jogadores:g.elenco.length,folha,tetoSalarial:g.tetoSalarial,espacoSalarial:g.tetoSalarial-folha,saldo:g.saldo};
@@ -349,7 +349,7 @@ export function gerarOfertasTecnico(c){
   const promessa=j.idade<=23&&(j.potencial??j.qualidade)-j.qualidade>=6?.08:0;
   if(sorteioTransferencia(g.ano,g.clube,id,'interesse')>=(listado?.9:pedido?.8:.1+destaque+promessa))continue;
   const jovemSemEspaco=j.idade<=22&&j.qualidade<media-2;
-  const emprestimo=!pedido&&jovemSemEspaco&&sorteioTransferencia(g.ano,g.clube,id,'tipo')<.6;
+  const emprestimo=!pedido&&jovemSemEspaco&&(!(t.modalidade==='historia'&&t.motorTecnicoVersao===2)||j.contrato>=2)&&sorteioTransferencia(g.ano,g.clube,id,'tipo')<.6;
   const candidatos=CLUBES.map(cl=>({...cl,liga:ligaAtual(t,cl.nome,cl.liga)})).filter(cl=>cl.nome!==g.clube&&!LIGAS[cl.liga]?.naoJogavel&&(ocupacao.get(cl.nome)||0)<30&&(emprestimo
    ?cl.forca<=forcaClube-3&&cl.forca>=j.qualidade-6
    :cl.forca>=j.qualidade-10&&cl.forca<=j.qualidade+8&&caixa(cl)*.6>=j.valor*.7));
@@ -419,17 +419,19 @@ export function responderOfertaTecnico(c,idOferta,acao,pedido=1.15){
   const destinoAtual=c.mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome===o.clube);
   if(destinoAtual.length>=30)throw new Error('O clube interessado atingiu o limite de elenco.');
   const teto=c.mundo.financasClubesV2?.[o.clube]?.tetoSalarial;
-  if(Number.isFinite(teto)&&destinoAtual.reduce((s,p)=>s+(p.salario??salarioMensalEuro(p)),0)+j.salario>teto)throw new Error('O clube interessado não possui margem salarial.');
+  if(Number.isFinite(teto)&&(folhasSalariaisHistoria(c.mundo.jogadores,p=>p.salario??salarioMensalEuro(p)).get(o.clube)||0)+(o.tipo==='emprestimo'&&j.contrato>=2?dividirSalarioEmprestimo(j.salario,o.salarioPago===50?50:100).cessionario:j.salario)>teto)throw new Error('O clube interessado não possui margem salarial.');
  }
  const base=CLUBES.find(cl=>cl.nome===o.clube);if(!base)throw new Error('Clube da proposta não encontrado.');
  const destino={...base,liga:ligaAtual(t,base.nome,base.liga),dispensarIds:[]};
  const definitiva=o.tipo==='definitiva';
+ const novoEmprestimo=!definitiva&&t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Number.isInteger(j.contrato)&&j.contrato>=2;
+ const percentual=novoEmprestimo&&o.salarioPago===50?50:100;
  g=comOferta(g,o.id,x=>({...x,status:'aceita'}));
  g={...g,ofertas:{...g.ofertas,itens:g.ofertas.itens.map(x=>x.status==='pendente'&&String(x.mundoId)===String(o.mundoId)?{...x,status:'encerrada'}:x)},
   listaTransferencia:(g.listaTransferencia||[]).filter(x=>String(x)!==String(o.mundoId)),
   saldo:g.saldo+(definitiva?o.valor:0),elenco:g.elenco.filter(x=>x!==j),
   movimentos:[...g.movimentos,{tipo:definitiva?'venda':'emprestimo-saida',jogador:j.id,mundoId:j.mundoId,nome:j.nome,valor:definitiva?o.valor:0,moeda:'EUR',ano:g.ano,destino:o.clube}]};
- return aplicarNegociacaoMundo(c,g,{tipo:definitiva?'venda':'emprestimo-saida',alvo:j,destino,valor:definitiva?o.valor:0});
+ return aplicarNegociacaoMundo(c,g,{tipo:definitiva?'venda':'emprestimo-saida',alvo:j,destino,valor:definitiva?o.valor:0,...(novoEmprestimo?{emprestimoHistoria:true,percentualEmprestimo:percentual}:{})});
 }
 
 /** Pede por empréstimo um jovem fora do time titular de outro clube (sem taxa; o salário entra na folha). */
@@ -449,14 +451,14 @@ export function consultarEmprestimoScoutingHistoria(c,id){
  const antes=diagnosticarElenco(elenco,{contarSecundarias:true}),depois=diagnosticarElenco(elenco.filter(j=>String(j.id)!==String(id)),{contarSecundarias:true});
  if(depois.totalFaltante>antes.totalFaltante)return bloquear('vendedor','O clube precisa manter cobertura suficiente nesta posição.');
  if(g.elenco.length>=30)return bloquear('inscricao','Limite de 30 jogadores atingido.');
- if(!Number.isSafeInteger(base.salario)||base.salario<1||!Number.isFinite(base.espacoSalarial)||base.espacoSalarial<base.salario)return bloquear('salario','O empréstimo ultrapassa o teto salarial.');
- return {...base,status:'negociavel',motivo:'Cessão até o fim da temporada, sem taxa, com salário integral.'};
+ if(!Number.isSafeInteger(base.salario)||base.salario<1||!Number.isFinite(base.espacoSalarial)||base.espacoSalarial<Math.ceil(base.salario/2))return bloquear('salario','Mesmo 50% do salário ultrapassa o teto salarial.');
+ return {...base,status:'negociavel',motivo:'Cessão até o fim da temporada, sem taxa. Escolha 50% ou 100% do salário.'};
 }
 export function painelEmprestimosHistoria(c){
  const t=c?.tecnico;
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!t.clube||t.demitido||t.desempregado)return null;
  const registros=(c.mundo?.jogadores||[]).filter(p=>!p.aposentado&&p.emprestimo&&(p.clubeNome===t.clube||p.emprestimo.dono===t.clube));
- return registros.map(p=>({id:String(p.id),nome:p.nome,posicao:p.posicao,direcao:p.clubeNome===t.clube?'entrada':'saida',clube:p.clubeNome===t.clube?p.emprestimo.dono:p.clubeNome,contrato:p.contrato,ateTemporada:p.emprestimo.ateTemporada,temporadasRestantes:Number.isInteger(p.emprestimo.ateTemporada)?Math.max(0,p.emprestimo.ateTemporada-(c.mundo.temporada||0)):null}));
+ return registros.map(p=>({id:String(p.id),nome:p.nome,posicao:p.posicao,direcao:p.clubeNome===t.clube?'entrada':'saida',clube:p.clubeNome===t.clube?p.emprestimo.dono:p.clubeNome,contrato:p.contrato,percentual:p.emprestimo.historiaV1===true?p.emprestimo.percentual??100:100,ateTemporada:p.emprestimo.ateTemporada,temporadasRestantes:Number.isInteger(p.emprestimo.ateTemporada)?Math.max(0,p.emprestimo.ateTemporada-(c.mundo.temporada||0)):null}));
 }
 
 export function pedirEmprestimoTecnico(c,id,opcoesScouting=null){
@@ -464,12 +466,13 @@ export function pedirEmprestimoTecnico(c,id,opcoesScouting=null){
  if(!g.cadastroUnificado)throw new Error('Empréstimos exigem o cadastro unificado do mundo.');
  const alvo=alvoContratacao(c,g,id);if(!alvo)throw new Error('Jogador indisponível no mercado.');
  if(!alvo.emprestavel)throw new Error('O clube só empresta jovens que não são titulares.');
- if(opcoesScouting){const r=avaliarEmprestimoHistoria(consultarEmprestimoScoutingHistoria(c,id),opcoesScouting.cotacao);if(!r.aceita)throw new Error(r.motivo);}
+ const termos=opcoesScouting?avaliarEmprestimoHistoria(consultarEmprestimoScoutingHistoria(c,id),opcoesScouting.cotacao,opcoesScouting.percentual??100):null;
+ if(termos&&!termos.aceita)throw new Error(termos.motivo);
  if(g.elenco.length>=30)throw new Error('O elenco já tem 30 jogadores.');
- if(resumoGestaoTecnico(g).folha+alvo.salario>g.tetoSalarial)throw new Error('O empréstimo ultrapassa o teto salarial.');
+ if(resumoGestaoTecnico(g).folha+(termos?.cessionario??alvo.salario)>g.tetoSalarial)throw new Error('O empréstimo ultrapassa o teto salarial.');
  const gestao={...g,elenco:[...g.elenco,{...alvo,emprestimo:{dono:alvo.clubeVendedor}}],
   movimentos:[...g.movimentos,{tipo:'emprestimo-entrada',jogador:id,mundoId:alvo.mundoId,nome:alvo.nome,valor:0,moeda:'EUR',ano:g.ano,origem:alvo.clubeVendedor}]};
- return aplicarNegociacaoMundo(c,gestao,{tipo:'emprestimo-entrada',alvo,...(opcoesScouting?{emprestimoHistoria:true}:{})});
+ return aplicarNegociacaoMundo(c,gestao,{tipo:'emprestimo-entrada',alvo,...(opcoesScouting?{emprestimoHistoria:true,percentualEmprestimo:termos.percentual}:{})});
 }
 
 export function negociarElencoTecnico(c,tipo,id,anos=3){

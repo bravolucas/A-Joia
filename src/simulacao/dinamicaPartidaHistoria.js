@@ -6,6 +6,7 @@ import {participacaoPartidaHistoria} from '../treinador/participacaoPartidaHisto
 import {setorJogador} from './forcaEquipe.js';
 import {podeAtuarNaVaga} from './escalacaoApta.js';
 import {vagaEmMinutoHistoria} from './papeisPartidaHistoria.js';
+import {classificarLesaoHistoria} from '../treinador/departamentoMedicoHistoria.js';
 
 // Parâmetros de design versionados. Não representam regras oficiais de liga.
 export const PARAMETROS_DISCIPLINA_HISTORIA=Object.freeze({amareloPorMinuto:.022,vermelhoPorMinuto:.00055,repeticaoAmarelo:.4,ataqueExpulsao:.74,defesaExpulsao:1.3,cartaoGoleiro:.035,lesaoPorMinuto:.0007});
@@ -125,10 +126,14 @@ function aplicarLesaoHistoria(estado,minuto,fim,config){
  const campo=ativos(estado.participantes,minuto).filter(p=>p.inicio<minuto&&Number.isFinite(p.condicaoHistoria));
  if(!campo.length||!(config.lesaoPorMinuto>0))return;
  const rng=geradorTecnico(`${estado.semente}|lesao-v1|${minuto}`);
- if(rng()>=config.lesaoPorMinuto)return;
+ const chance=rng();
  const p=campo[Math.floor(rng()*campo.length)],vaga=vagaEmMinutoHistoria(p,minuto);
+ const condicao=Math.max(0,p.condicaoHistoria-desgasteAdicionalHistoria(p,minuto));
+ const risco=Math.min(1,config.lesaoPorMinuto*(1+(100-condicao)/100*.75));
+ if(chance>=risco)return;
+ const recuperacao=classificarLesaoHistoria(geradorTecnico(`${estado.semente}|gravidade-lesao-v1|${minuto}|${p.id}`)());
  p.lesionado=true;p.fim=minuto-1;
- (estado.emergencias??=[]).push({tipo:'lesao',time:estado.pro,minuto,atleta:{id:p.id,nome:p.nome},descricao:`${p.nome} saiu lesionado`});
+ (estado.emergencias??=[]).push({tipo:'lesao',time:estado.pro,minuto,atleta:{id:p.id,nome:p.nome},recuperacao,descricao:`${p.nome} saiu lesionado · ${recuperacao.dias} dias estimados`});
  const reserva=reservaAptaHistoria(estado,vaga);
  if(reserva&&permiteTrocaHistoria(estado,minuto))trocaEmergencialHistoria(estado,p,reserva,vaga,minuto,fim,'Lesão');
 }

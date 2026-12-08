@@ -1,3 +1,4 @@
+import {placarCampoHistoria} from './regrasPartidaHistoria.js';
 import {taxasPartidaTecnico} from './motorPartidaTecnico.js';
 
 // Hipóteses de design do A JOIA, ainda sujeitas à calibração por competição.
@@ -38,7 +39,8 @@ export function cronologiaDasFinalizacoes(jogo){
  if(!Array.isArray(jogo.finalizacoes))return null;
  const fs=jogo.finalizacoes;
  if(fs.some(f=>![jogo.casa,jogo.fora].includes(f.time)||!Number.isInteger(f.minuto)||f.minuto<1||f.minuto>120||!['gol','defesa','fora'].includes(f.desfecho)||!Number.isFinite(f.xg)||f.xg<=0||f.xg>=1))return null;
- if(fs.filter(f=>f.time===jogo.casa&&f.desfecho==='gol').length!==jogo.golsCasa||fs.filter(f=>f.time===jogo.fora&&f.desfecho==='gol').length!==jogo.golsFora)return null;
+ const campo=placarCampoHistoria(jogo);
+ if(fs.filter(f=>f.time===jogo.casa&&f.desfecho==='gol').length!==campo.golsCasa||fs.filter(f=>f.time===jogo.fora&&f.desfecho==='gol').length!==campo.golsFora)return null;
  let golsCasa=0,golsFora=0;
  return [...fs].sort((a,b)=>a.minuto-b.minuto).map(f=>{
   const lado=f.time===jogo.casa?'casa':'fora',gol=f.desfecho==='gol';

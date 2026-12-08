@@ -13,10 +13,11 @@ import './CalendarioTemporada.css';
 const ROTULO_RESULTADO={V:'V',E:'E',D:'D'};
 function Placar({j,clube,nomeLiga}){
  const meu=j.casa===clube?'casa':'fora';
+ const [aberto,setAberto]=useState(false);
  return <li className={`cal-recente cal-${j.resultado||'E'}`}><small>{rotuloDia(j.data,j.ano)} · {j.competicao==='liga'?`${nomeLiga||"Liga"} · rodada ${j.rodada}`:<LinkEntidade tipo="competicao" nome={j.competicao}/>}</small>
   <span><b className={meu==='casa'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.casa}/></b> <strong>{j.golsCasa} × {j.golsFora}</strong> <b className={meu==='fora'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.fora}/></b></span>
   <i aria-label={j.resultado==='V'?'Vitória':j.resultado==='D'?'Derrota':'Empate'}>{ROTULO_RESULTADO[j.resultado]||'E'}</i>
-  {j.lances&&<small>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}{(j.lances||j.cronologia)&&<details className="cal-resumo-partida" style={{gridColumn:'1/-1'}}><summary>Ver resumo da partida</summary><ResumoPartida jogo={j} usuario={clube} lances={j.lances||{cronologia:j.cronologia}} mostrarParticipacao={!!j.lances} penaltis={j.penaltis} vencedor={j.vencedor}/></details>}</li>;
+  {j.lances&&<small>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}{(j.lances||j.cronologia)&&<details className="cal-resumo-partida" style={{gridColumn:'1/-1'}} onToggle={e=>setAberto(e.currentTarget.open)}><summary>Ver resumo da partida</summary>{aberto&&<ResumoPartida jogo={j} usuario={clube} lances={j.lances||{cronologia:j.cronologia}} mostrarParticipacao={!!j.lances} penaltis={j.penaltis} vencedor={j.vencedor}/>}</details>}</li>;
 }
 /** Dados do calendário do treinador para o painel. */
 export function dadosCalendarioTecnico(t,nomeLiga){
@@ -84,7 +85,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
    <p className="cal-nota">As partidas de copa entram no calendário assim que o sorteio e a fase anterior definem a data.</p>
   </details>
 
-  {recentes.length>0&&<section className="cal-bloco" aria-label="Últimos resultados"><h3>Últimos resultados</h3><ol className="cal-recentes">{recentes.slice(0,5).map((j,i)=><Placar key={i} j={j} clube={t.clube} nomeLiga={nomeLiga}/>)}</ol></section>}
+  {recentes.length>0&&<section className="cal-bloco" aria-label="Últimos resultados"><h3>Últimos resultados</h3><ol className="cal-recentes">{recentes.slice(0,5).map((j,i)=><Placar key={j.partidaId??`${j.ano}|${j.data}|${j.competicao}|${j.casa}|${j.fora}|${i}`} j={j} clube={t.clube} nomeLiga={nomeLiga}/>)}</ol></section>}
 
   {tabela.length>0&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{nomeLiga}</h3><table className="cal-tabela"><thead><tr><th>#</th><th>Clube</th><th>J</th><th>SG</th><th>Pts</th></tr></thead><tbody>
    {tabela.filter((x,i)=>i<6||x.meuClube).map(x=><tr key={x.nome} className={x.meuClube?'cal-eu':''}><td>{x.posicao}</td><td><LinkEntidade tipo="clube" nome={x.nome}/></td><td>{x.jogos}</td><td>{x.saldoGols??(x.golsPro??0)-(x.golsContra??0)}</td><td><b>{x.pontos}</b></td></tr>)}

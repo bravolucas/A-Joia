@@ -16,6 +16,10 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
  return <section className={`resumo-partida${separarTimes?' resumo-partida-duelo':''}`} style={separarTimes?coresDaPartida(jogo.casa,jogo.fora,jogo.corCasa,jogo.corFora):undefined} aria-label="Resumo da partida" data-cronologia={completo?'completa':'parcial'}>
   <header className="resumo-partida-topo"><strong>LANCES DA PARTIDA</strong><small>{jogo.casa} · {jogo.fora}</small></header>
   {mostrarParticipacao&&<ParticipacaoJogador lances={lances}/>}
+  {jogo.escalacao?.titulares?.length>0&&<details>
+    <summary>Escalação · {jogo.escalacao.clube}</summary>
+    <ul>{jogo.escalacao.titulares.map(({vaga,jogador},i)=><li key={i}>{vaga} · {jogador?.nome||'Vaga aberta'}</li>)}</ul>
+  </details>}
   {!eventos.some(e=>e.tipo==='gol')&&jogo.golsCasa+jogo.golsFora===0&&<p className="resumo-partida-vazio">Nenhum gol na partida.</p>}
   {separarTimes&&<div className="resumo-duelo-cabecalho"><div data-lado="casa"><small>MANDANTE</small><strong>{jogo.casa}</strong></div><span aria-hidden="true">×</span><div data-lado="fora"><small>VISITANTE</small><strong>{jogo.fora}</strong></div></div>}
   <ol className="resumo-partida-lista">{eventos.map((e,i)=><li key={i} data-evento={e.tipo} data-lado={e.lado||'neutro'} data-participacao={e.participacao||'nenhuma'} className={e.participacao?'resumo-partida-destaque':''}>

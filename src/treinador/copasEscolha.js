@@ -1,3 +1,4 @@
+import { registrarPartidaHistoria } from './registroPartidaHistoria.js';
 import {iniciarDisputa,avancarDisputa,ZONAS_PENALTI} from '../competicoes/disputaPenaltis.js';
 import {paulistaoA1,potesPaulista,calendarioPaulista,ordenarPaulista,paresPaulista} from '../competicoes/paulista.js';
 import {desempatarGrupoCopa48} from '../competicoes/regulamentoCopa48.js';
@@ -518,7 +519,10 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
  if(contextoPenalti.escalacao)j={...j,escalacao:contextoPenalti.escalacao};
  if(!d.casa){j={...j,casa:j.fora,fora:j.casa,golsCasa:j.golsFora,golsFora:j.golsCasa};}
  const decidir=x=>({...x,vencedor:x.golsCasa>x.golsFora?x.casa:x.golsFora>x.golsCasa?x.fora:null});
+ const registrar=x=>contextoPenalti.registroHistoria
+  ?registrarPartidaHistoria(x,['copa',novo.ano,novo.nome,d.chave]):x;
  if(d.perna==='ida'){
+  j=registrar(j);
   // A ida fica salva no estado da campanha. Não simular a volta nem avançar a chave.
   novo.pernaIda={...j,etapa:'Ida',escolha:opcao};
   if(novo.agendaIA){
@@ -535,7 +539,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
    const pares=novo.quadroMata.filter(par=>!par.includes(novo.usuario));
    novo.quadroIAPronto=disputarQuadroIA(novo,pares,partidaIA).jogos;
   }
-  const volta={...j,etapa:'Volta',escolha:opcao};
+  const volta={...registrar(j),etapa:'Volta',escolha:opcao};
   const meus=golsDe(ida,novo.usuario)+golsDe(volta,novo.usuario);
   const deles=golsDe(ida,d.adversario)+golsDe(volta,d.adversario);
   const agregado={casa:novo.usuario,fora:d.adversario,golsCasa:meus,golsFora:deles,vencedor:meus>deles?novo.usuario:deles>meus?d.adversario:null,agregado:true,partidas:[ida,volta]};
@@ -544,6 +548,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   delete novo.pernaIda;registrarMata(novo,agregado);novo.etapa++;return novo;
  }
  if(!d.grupo&&!j.vencedor&&temProrrogacao({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:false}))j=decidir(prorrogar(j,eu,rival,rng,d.mando));
+ j=registrar(j);
  novo.resultado={jogo:j,escolha:opcao,revelacao,penaltisPendentes:!d.grupo&&!j.vencedor,venceu:j.vencedor===novo.usuario,empate:!j.vencedor,fase:d.fase,final:d.final};
  if(novo.resultado.penaltisPendentes)return novo;
  if(d.grupo)avancarLiga(novo,j,partidaIA);else registrarMata(novo,j,partidaIA);novo.etapa++;return novo;

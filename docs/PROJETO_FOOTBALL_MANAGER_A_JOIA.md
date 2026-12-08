@@ -87,3 +87,9 @@ A prévia e a resolução da partida de copa do História v2 usam uma projeção
 ### Preparação para o próximo adversário na liga
 
 As escolhas da tela de partida do História v2 agora mostram a chance de vitória antes da confirmação com o onze disponível, a forma recente, o mando e a força do adversário. Buscar a vitória ou proteger a equipe aplica um ajuste contextual pequeno no ataque e na defesa, válido apenas naquela partida. Delegar mantém o plano da temporada. O teste do calendário compara a probabilidade exibida com a registrada no resultado. Os parâmetros são hipóteses do A JOIA e serão avaliados no benchmark da etapa 1D. Este recorte cobre a liga do História. Preparação com carga semanal e análise tática de atributos do adversário continuam pendentes.
+
+### Registro de jogo do História
+
+O resultado da liga e cada perna das novas partidas interativas de copa gravam uma identidade por compromisso, o placar, a folha e os minutos simulados dos gols. O detalhe usa a chave da partida e não consome o gerador do placar. A tela de resultado, jogos recentes e histórico da temporada consultam o registro gravado. Prorrogação tem gols marcados após os 90 minutos e pênaltis são mantidos como decisão separada. Saves sem cronologia conservam o placar original.
+
+Esse recorte usa placar agregado como entrada da cronologia. A simulação de chances, autoria e assistências, substituições, cartões e sua vinculação a estatísticas individuais continuam pendentes no motor detalhado. O Express e os modos legados não geram os novos registros.

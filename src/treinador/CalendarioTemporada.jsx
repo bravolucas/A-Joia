@@ -16,7 +16,7 @@ function Placar({j,clube,nomeLiga}){
  return <li className={`cal-recente cal-${j.resultado||'E'}`}><small>{rotuloDia(j.data,j.ano)} · {j.competicao==='liga'?`${nomeLiga||"Liga"} · rodada ${j.rodada}`:<LinkEntidade tipo="competicao" nome={j.competicao}/>}</small>
   <span><b className={meu==='casa'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.casa}/></b> <strong>{j.golsCasa} × {j.golsFora}</strong> <b className={meu==='fora'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.fora}/></b></span>
   <i aria-label={j.resultado==='V'?'Vitória':j.resultado==='D'?'Derrota':'Empate'}>{ROTULO_RESULTADO[j.resultado]||'E'}</i>
-  {j.lances&&<small>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}{j.lances&&<details className="cal-resumo-partida" style={{gridColumn:'1/-1'}}><summary>Ver resumo da partida</summary><ResumoPartida jogo={j} usuario={clube} lances={j.lances} penaltis={j.penaltis} vencedor={j.vencedor}/></details>}</li>;
+  {j.lances&&<small>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}{(j.lances||j.cronologia)&&<details className="cal-resumo-partida" style={{gridColumn:'1/-1'}}><summary>Ver resumo da partida</summary><ResumoPartida jogo={j} usuario={clube} lances={j.lances||{cronologia:j.cronologia}} mostrarParticipacao={!!j.lances} penaltis={j.penaltis} vencedor={j.vencedor}/></details>}</li>;
 }
 /** Dados do calendário do treinador para o painel. */
 export function dadosCalendarioTecnico(t,nomeLiga){

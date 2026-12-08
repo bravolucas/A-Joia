@@ -54,7 +54,7 @@ export function aplicarCopaTecnico(c,chave,opcao){
  if(p.pausa){if(opcao!=='continuar')return c;const proximo=avancarPausa(p),temporadas=t.temporadas.map(a=>a.ano===p.ano&&a.clube===p.clube?{...a,...(p.pausa.id==='fim'?{ligaCelebrada:true}:{}),...(!proximo?{vagasInternacionaisProxima:calcularVagasRapidas({ano:p.ano,classificacoesMundo:a.classificacoesMundo,torneios:a.torneios,ligasMundo:t.ligasMundo})}:{})}:a);return preservarAgendaFinalizada({...c,tecnico:{...t,temporadas,copasEmJogo:proximo}},p);}
  const original=p.campeonatos[p.indice];
  const {campanha:cp,folha}=opcao==='continuar'?{campanha:original}:prepararPartidaCopaHistoria(c,original);
- let nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao,undefined,{escalacao:folha});
+ let nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao,undefined,{escalacao:folha,registroHistoria:t.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.clube===cp.usuario});
  if(nova===cp)return c;
  const copas=structuredClone(p);copas.campeonatos[p.indice]=nova;
  let tecnico={...t,copasEmJogo:copas};

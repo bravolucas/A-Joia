@@ -1,3 +1,4 @@
+import { registrarPartidaHistoria } from "../src/treinador/registroPartidaHistoria.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarCampanhaCopa,decisaoCopa,escolherCopa,chancesDecisaoCopa,continuarCopa,simularCampanhaCopa} from '../src/treinador/copasEscolha.js';
@@ -86,7 +87,22 @@ test('copa do História atualiza a prévia e registra o onze em campo sem altera
  const atual=aplicarCopaTecnico(desfalcado,d.chave,'controlar').tecnico.copasEmJogo.campeonatos[0];
  assert.deepEqual(atual.resultado.revelacao.probabilidades,chancesDecisaoCopa(d,'controlar'));
  assert.equal(atual.resultado.jogo.escalacao.titulares[0].jogador,null);
+ assert.ok(atual.resultado.jogo.partidaId);
+ assert.equal(atual.resultado.jogo.cronologia.length,atual.resultado.jogo.golsCasa+atual.resultado.jogo.golsFora);
  assert.deepEqual(atual.jogosUsuario[0],anterior);
  assert.equal(cp.resultado,null);
  assert.equal(aplicarCopaTecnico(desfalcado,'chave-antiga','controlar'),desfalcado);
+});
+
+test('o registro guarda os gols da prorrogação após o minuto 90 e é idempotente',()=>{
+ const jogo={casa:'A',fora:'B',golsCasa:3,golsFora:2,prorrogacao:{golsCasa:2,golsFora:1},penaltis:true};
+ const chave=['copa',2030,'Teste','volta'];
+ const n=registrarPartidaHistoria(jogo,chave);
+ assert.deepEqual(n,registrarPartidaHistoria(jogo,chave));
+ assert.equal(n.cronologia.filter(e=>e.minuto<=90).length,2);
+ assert.equal(n.cronologia.filter(e=>e.minuto>90&&e.minuto<=120).length,3);
+ assert.equal(n.cronologia.at(-1).golsCasa,3);
+ assert.equal(n.cronologia.at(-1).golsFora,2);
+ assert.equal(registrarPartidaHistoria(n,chave),n);
+ assert.equal(jogo.cronologia,undefined);
 });

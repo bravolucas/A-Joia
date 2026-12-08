@@ -1,3 +1,4 @@
+import { registrarLigaHistoria } from './registroPartidaHistoria.js';
 import { preparoVigenteHistoria, preparoAdversarioHistoria } from './preparacaoHistoria.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
@@ -1118,7 +1119,8 @@ export function simularEtapaTecnico(c, rng = sorteio) {
     const resultado=novoPlacar?.resultado??(r<odds.vitoria?'V':r<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') v++; else if (resultado === 'E') e++; else d++;
     const placar=novoPlacar||placarTecnico(resultado,rng,t.estilo);
-    confrontos.push({ ...adversario, estilo: perfilTaticoTecnico(t).estilo, formacao: perfilTaticoTecnico(t).formacao, ...(folhaJogo?{escalacao:folhaJogo}:{}), resultado, golsPro: placar.pro, golsContra: placar.contra });
+    const registroPartida=registrarLigaHistoria(t,adversario,i+1,placar,folhaJogo);
+    confrontos.push({ ...adversario, ...(registroPartida?{registroPartida}:{}), estilo: perfilTaticoTecnico(t).estilo, formacao: perfilTaticoTecnico(t).formacao, ...(folhaJogo?{escalacao:folhaJogo}:{}), resultado, golsPro: placar.pro, golsContra: placar.contra });
   }
   const pontos = v * 3 + e;
   const jogosDisputados = confrontos.filter(j => !j.folga).length;
@@ -1305,7 +1307,8 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const placar = novoPlacar||placarTecnico(resultado, rng, estiloJogo);
     golsPro += placar.pro;
     golsContra += placar.contra;
-    confrontos.push({ ...adversario, estilo: perfilTaticoTecnico(planoJogo).estilo, formacao: perfilTaticoTecnico(planoJogo).formacao, ...(folhaJogo?{escalacao:folhaJogo}:{}), ...(intervencao?{intervencao}:{}), ...(modoCalendario?{probabilidades:odds,forcaUsuario:forcaClubeTecnico(planoJogo)}:{}), resultado, golsPro: placar.pro, golsContra: placar.contra });
+    const registroPartida=registrarLigaHistoria(planoJogo,adversario,rodada+1,placar,folhaJogo);
+    confrontos.push({ ...adversario, ...(registroPartida?{registroPartida}:{}), estilo: perfilTaticoTecnico(planoJogo).estilo, formacao: perfilTaticoTecnico(planoJogo).formacao, ...(folhaJogo?{escalacao:folhaJogo}:{}), ...(intervencao?{intervencao}:{}), ...(modoCalendario?{probabilidades:odds,forcaUsuario:forcaClubeTecnico(planoJogo)}:{}), resultado, golsPro: placar.pro, golsContra: placar.contra });
     if (pausa?.tipo === 'rival' && rodada === pausa.indice) classico = { rodada: rodada + 1, rival: rivalInicial?.nome, clube: adversario.nome, escolha: pausa.escolha, resultado, golsPro: placar.pro, golsContra: placar.contra };
     classificacao = simularRodadaRivaisTecnico({ ...t, liga: ligaAtual }, classificacao, adversario.nome, resultado, rng, rodada + 1, placar, jogo=>partidasLiga.push(jogo));
   }
@@ -1734,7 +1737,7 @@ function passoCalendarioTecnico(c,estrategia,rng){
   const p=t.temporadaPausada,escolha=!prox.adversario.folga&&ESTRATEGIAS_LIGA.has(estrategia)&&estrategia!=='manter'?estrategia:undefined;
   let novo=simularTemporadaTecnico({...c,tecnico:{...t,temporadaPausada:{...p,escolha}}},rng,{calendario:true,pararNaRodada:p.indice+1});
   const j=novo.tecnico.temporadaPausada?.confrontos?.at(-1)||novo.tecnico.temporadas?.at(-1)?.confrontos?.at(-1);
-  if(!prox.adversario.folga&&j)novo=registrarRecenteTecnico(novo,{ano:t.ano,data:prox.data,competicao:'liga',rodada:prox.rodada,casa:j.casa?t.clube:j.nome,fora:j.casa?j.nome:t.clube,golsCasa:j.casa?j.golsPro:j.golsContra,golsFora:j.casa?j.golsContra:j.golsPro,resultado:j.resultado,forcaCasa:j.casa?j.forcaUsuario:j.forca,forcaFora:j.casa?j.forca:j.forcaUsuario,...(escolha?{estrategia:escolha}:{}),...(j.probabilidades?{probabilidades:j.probabilidades}:{})});
+  if(!prox.adversario.folga&&j)novo=registrarRecenteTecnico(novo,{ano:t.ano,data:prox.data,competicao:'liga',rodada:prox.rodada,casa:j.casa?t.clube:j.nome,fora:j.casa?j.nome:t.clube,golsCasa:j.casa?j.golsPro:j.golsContra,golsFora:j.casa?j.golsContra:j.golsPro,resultado:j.resultado,forcaCasa:j.casa?j.forcaUsuario:j.forca,forcaFora:j.casa?j.forca:j.forcaUsuario,...j.registroPartida,...(escolha?{estrategia:escolha}:{}),...(j.probabilidades?{probabilidades:j.probabilidades}:{})});
   return {c:novo,jogou:!prox.adversario.folga,data:prox.data,tipo:'liga'};
  }
  if(prox.tipo==='marco')return {c:resolverCopaEscolhaTecnico(c,prox.chave,'continuar'),jogou:false,data:prox.data,tipo:'marco'};
@@ -1743,7 +1746,7 @@ function passoCalendarioTecnico(c,estrategia,rng){
  if(novo===c)return null;
  if(d&&!d.penaltis){
   const agenda=novo.tecnico.copasEmJogo,cp=agenda?.campeonatos.find(x=>x.seed===prox.campanha.seed),r=cp?.resultado,j=r?.jogoExibido||r?.jogo;
-  if(j)novo=registrarRecenteTecnico(novo,{ano:t.ano,data:prox.data,competicao:prox.campanha.nome,tipoCompeticao:prox.campanha.tipo,fase:d.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,
+  if(j)novo=registrarRecenteTecnico(novo,{ano:t.ano,data:prox.data,competicao:prox.campanha.nome,tipoCompeticao:prox.campanha.tipo,fase:d.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,...(j.partidaId?{partidaId:j.partidaId,cronologia:j.cronologia,escalacao:j.escalacao}:{}),
    resultado:r.penaltisPendentes?'E':r.venceu?'V':r.empate?'E':'D',...(estrategia&&!ESTRATEGIAS_LIGA.has(estrategia)?{estrategia}:{})});
  }
  return {c:novo,jogou:!!d&&!d.penaltis,data:prox.data,tipo:'copa'};

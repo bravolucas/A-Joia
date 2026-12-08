@@ -164,3 +164,21 @@ test('História v2 mostra a projeção da estratégia que será aplicada à pró
  assert.equal(n.tecnico.estrategiaRodada,undefined);
  assert.equal(T.prepararRodadaHistoria({...c,tecnico:{...c.tecnico,modalidade:'express'}},prox),null);
 });
+
+test('o Histórico de liga e o pós-jogo reutilizam a cronologia salva',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');
+ c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2,modalidade:'historia'}};
+ for(let i=0;i<80;i++){
+  const p=T.proximoCompromissoTecnico(c.tecnico);
+  if(p?.tipo==='liga'&&!p.adversario.folga)break;
+  c=T.avancarCalendarioTecnico(c,{modo:'pular'},()=>.4);
+ }
+ c=T.avancarCalendarioTecnico(c,{modo:'jogar',estrategia:'atacar',apresentarResultado:true},()=>.4);
+ const j=c.tecnico.temporadaPausada.confrontos.at(-1).registroPartida;
+ const resultado=c.tecnico.resultadoLigaPendente.resultado;
+ assert.equal(resultado.partidaId,j.partidaId);
+ assert.deepEqual(resultado.cronologia,j.cronologia);
+ assert.equal(j.cronologia.length,j.golsCasa+j.golsFora);
+ const reaberto=JSON.parse(JSON.stringify(c));
+ assert.deepEqual(reaberto.tecnico.resultadoLigaPendente.resultado.cronologia,j.cronologia);
+});

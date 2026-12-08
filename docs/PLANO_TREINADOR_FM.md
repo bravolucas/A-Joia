@@ -30,7 +30,7 @@ Observações:
 - O mundo tem **407 clubes em 22 ligas** e ~**9,5 mil atletas ativos**; um atleta recém-gerado ocupa ~380 bytes de JSON, ~1 KB depois de algumas temporadas (histórico próprio).
 - O mundo cresce ~1,7 MB por ano e o heap ~17 MB por ano. O peso grande continua sendo o arquivo histórico (já separado no IndexedDB).
 - "Serializar" inclui a compactação LZ do arquivo inteiro; no navegador o arquivo só é regravado no fechamento da temporada.
-- Linha de base dos testes: `npm run test:rapido` rodado nesta sessão (resultado na seção 8).
+- Linha de base dos testes: seção 8.
 
 ### Orçamento que me comprometo a respeitar
 
@@ -127,4 +127,4 @@ Dentro da F1, a sequência de PRs internos (se precisar dividir):
 
 ## 8. Linha de base dos testes
 
-Preenchida ao fim da Fase 0 (ver registro do PR).
+`npm run test:rapido` no `main` (`993e4ca`), nesta máquina: **1.425 testes, 1.425 aprovados, 0 falhas**, 25 min 27 s. `npm test` completo e os testes de navegador ficam para a CI do PR.

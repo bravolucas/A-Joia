@@ -49,3 +49,21 @@ test('plano História muda as probabilidades em liga e copa e sobrevive à recar
    probabilidadesConfrontoTecnico({...alterado, preparoHistoria: null}, adversario));
  }
 });
+
+test('a folha do História afeta o setor correspondente na liga e nas copas', () => {
+ const t={motorTecnicoVersao:2,modalidade:'historia',clube:'Corinthians',liga:'brasileirao',ano:2030,elenco:75,moral:50};
+ const adversario={forca:75,casa:true};
+ const titulares=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA']
+  .map((vaga,id)=>({vaga,jogador:{id,ovr:75}}));
+ const folha={clube:t.clube,titulares,banco:[]};
+ const semGoleiro={...folha,titulares:[{vaga:'GOL',jogador:null},...titulares.slice(1)]};
+ const forte=probabilidadesConfrontoTecnico(t,adversario,null,folha);
+ const fraca=probabilidadesConfrontoTecnico(t,adversario,null,semGoleiro);
+ assert.ok(fraca.derrota>forte.derrota);
+ assert.deepEqual(probabilidadesConfrontoTecnico(t,adversario,null,{...folha,banco:[{ovr:99}]}),forte);
+ const perfil=f=>prepararCopasTecnico(t,75,f).campeonatos[0].perfilTecnicoUsuario;
+ assert.equal(perfil(folha).ataque,perfil(semGoleiro).ataque);
+ assert.ok(perfil(folha).defesa>perfil(semGoleiro).defesa);
+ const legado={...t,motorTecnicoVersao:1};
+ assert.deepEqual(probabilidadesConfrontoTecnico(legado,adversario,null,semGoleiro),probabilidadesConfrontoTecnico(legado,adversario));
+});

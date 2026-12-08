@@ -29,3 +29,31 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico) {
   titulares,banco,vagasAbertas:previsao.vagasAbertas,
  };
 }
+
+const PESOS_ONZE = {
+ GOL:[0,1], LD:[0.5,1], LE:[0.5,1], ZAG:[0,1],
+ VOL:[0.4,0.8], MC:[0.7,0.5], MEI:[0.9,0.2],
+ PD:[1,0.1], PE:[1,0.1], ATA:[1,0],
+};
+
+/** Projeta a folha histórica no perfil de partida. Banco e vagas sem jogador são distintos. */
+export function setoresDoOnzeHistoria(t, forca, folha) {
+ if(t.motorTecnicoVersao!==2||t.modalidade!=='historia'
+  ||!folha||folha.clube!==t.clube||folha.titulares?.length!==11)return null;
+
+ const pesoTotal=[0,0], diferenca=[0,0];
+ for(const {vaga,jogador} of folha.titulares){
+  const pesos=PESOS_ONZE[vaga];
+  if(!pesos)return null;
+  // Em saves com atleta identificado mas sem OVR, a posição permanece neutra.
+  const delta=jogador
+   ? (jogador.ovr??forca)-forca-(jogador.secundaria?1:0)
+   : -18;
+  for(let i=0;i<2;i++){
+   pesoTotal[i]+=pesos[i];
+   diferenca[i]+=delta*pesos[i];
+  }
+ }
+ const ajuste=i=>Math.max(-6,Math.min(6,diferenca[i]/pesoTotal[i]));
+ return {forca,ataque:forca+ajuste(0),defesa:forca+ajuste(1)};
+}

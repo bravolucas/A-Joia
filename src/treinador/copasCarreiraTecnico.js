@@ -1,3 +1,4 @@
+import { preparoVigenteHistoria } from './preparacaoHistoria.js';
 import {avaliarForcaEquipe} from '../simulacao/forcaEquipe.js';
 import {perfilTaticoTecnico} from './taticasTecnico.js';
 import {clubesDoMundo} from '../simulacao/mundoVivo.js';
@@ -12,8 +13,8 @@ import {torneiosDoHistorico} from '../competicoes/sorteio.js';
 function contextoMotor(t,forca){
  if(t.motorTecnicoVersao!==2)return {};
  const g=t.gestao?.clube===t.clube?t.gestao:null,elenco=g?.elenco||[],setores=elenco.length?avaliarForcaEquipe({base:forca,elenco,completo:true}):null;
- const tatica=perfilTaticoTecnico(t,elenco);
- return {motorTecnicoVersao:2,perfilTecnicoUsuario:{ataque:forca+(setores?setores.ataque-setores.forca:0),defesa:forca+(setores?setores.defesa-setores.forca:0),estilo:tatica.estilo,ajuste:Math.max(-3,Math.min(3,tatica.ajuste+((t.moral??50)-50)*.035+(t.preparacaoTemporada||0)))}};
+ const tatica=perfilTaticoTecnico(t,elenco),preparo=preparoVigenteHistoria(t);
+ return {motorTecnicoVersao:2,perfilTecnicoUsuario:{ataque:forca+(setores?setores.ataque-setores.forca:0)+(preparo?.ataque??0),defesa:forca+(setores?setores.defesa-setores.forca:0)+(preparo?.defesa??0),estilo:tatica.estilo,ajuste:Math.max(-3,Math.min(3,tatica.ajuste+((t.moral??50)-50)*.035+(t.preparacaoTemporada||0)))}};
 }
 export function prepararCopasTecnico(t,forca){
  const clubes=clubesDoMundo({tecnico:t},clubesParaCopas(t.ligasMundo)),clube=clubes.find(c=>c.nome===t.clube);if(!clube||t.tipoEquipe==='selecao')return null;

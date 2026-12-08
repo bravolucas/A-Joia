@@ -1,3 +1,4 @@
+import { preparoVigenteHistoria } from './preparacaoHistoria.js';
 import {MenuCentroTreinador,CabecalhoCentro,ConteudoCentro} from './CentroTreinador.jsx';
 import CentralTecnicosIA from './CentralTecnicosIA.jsx';
 import {anoPainelTecnico} from './painelTecnico.js';
@@ -372,6 +373,7 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
   useEffect(()=>{if(!autoLigaChave||simulando||resultadoLiga||autoLigaRef.current===autoLigaChave)return;autoLigaRef.current=autoLigaChave;acaoCalendario({modo:'principais'});},[autoLigaChave,simulando,resultadoLiga]);
   const faseTemporada = t.fase === 'pretemporada' && !primeira && !encerrada && !t.reuniaoPendente;
   const cartaRapida=cartaPretemporadaRapida(t,1);
+  const preparoHistoria=preparoVigenteHistoria(t);
   const retomando=!!(t.andamento?.rodadas||t.andamento?.jogos);
   const mostrarDecisao=!!cartaRapida&&!retomando;
   const anualDisponivel=!!onSimularAno&&!retomando&&!t.temporadaPausada&&!agendaAberta&&!semClube;
@@ -442,7 +444,7 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
           : t.reuniaoPendente ? <><div className="vf-hero-diretoria" style={{backgroundImage:`url(${CENARIOS.diretoriaMobile})`}} /><h2>Conversa com a diretoria</h2><p>A pressão aumentou. Sua resposta define os próximos passos.</p><div className="ct-decisions">{OPCOES_REUNIAO_TECNICO.map(op => <button key={op.id} disabled={simulando} onClick={() => executar(() => { onReuniao?.(op.id); onJogar?.(); })}><strong>{op.nome}</strong><span>{op.descricao}</span></button>)}</div></>
           : t.fase === 'parada' && t.paradaPendente ? <PainelParada p={t.paradaPendente} ocupado={simulando} onEscolher={op => executar(() => onParada?.(t.paradaPendente.chave, op))} />
           : t.fase === 'intervencao' && t.intervencaoPendente ? <><h2>Jogo importante</h2><p>Rodada {t.intervencaoPendente.rodada} · {t.intervencaoPendente.jogos} jogos disputados · {t.intervencaoPendente.pontos} pontos</p><div className="ct-season-preview"><Escudo nome={t.intervencaoPendente.adversario.nome} size={52} /><div><strong>{t.intervencaoPendente.adversario.nome}</strong><span>{t.intervencaoPendente.adversario.casa ? 'Em casa' : 'Fora de casa'} · Força {t.intervencaoPendente.adversario.forca}</span></div></div><p>Escolha o plano para esta partida. Depois dela, a temporada continua com a sua tática habitual.</p><div className="ct-decisions">{INTERVENCOES_TECNICO.map(op => <button key={op.id} disabled={simulando} onClick={() => executar(() => onIntervir?.(t.intervencaoPendente.chave, op.id))}><strong>{op.nome}</strong><span>{op.descricao}</span></button>)}</div></>
-          : emCalendario ? <CalendarioTemporada dados={dadosCalendarioTecnico(t, competicaoTemporadaTecnico({ clube: t.clube, liga: t.liga }))} ocupado={simulando} onAcao={acaoCalendario} onAbrirLiga={()=>{setCopaPedida(false);setLigaMinimizada(null);}} onAbrirCopa={()=>{setCopasAbertas(true);setCopaPedida(true);}} />
+          : emCalendario ? <>{preparoHistoria&&<p className="ct-quick-baseline">Plano da temporada · {preparoHistoria.nome}</p>}<CalendarioTemporada dados={dadosCalendarioTecnico(t, competicaoTemporadaTecnico({ clube: t.clube, liga: t.liga }))} ocupado={simulando} onAcao={acaoCalendario} onAbrirLiga={()=>{setCopaPedida(false);setLigaMinimizada(null);}} onAbrirCopa={()=>{setCopasAbertas(true);setCopaPedida(true);}} /></>
           : faseTemporada ? <>
             <h2>Temporada {t.ano}</h2>
             <div className="ct-season-preview"><Escudo nome={t.clube} size={52}/><div><strong>{t.clube}</strong><span>{competicaoTemporadaTecnico({clube:t.clube,liga:t.liga})}</span><span>Diretoria {t.diretoria??60}% · Torcida {t.torcida??55}%</span></div></div>

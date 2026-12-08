@@ -1,3 +1,4 @@
+import { preparoVigenteHistoria } from './preparacaoHistoria.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {prepararGestaoTecnico} from './mercadoTecnico.js';
@@ -911,8 +912,9 @@ function perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido=null){
  const g=t.gestao?.clube===t.clube?t.gestao:null;
  const elenco=elencoMundoRapido?.length?elencoMundoRapido:g?.elenco;
  const setores=elenco?.length?avaliarForcaEquipe({base:forca,elenco,completo:true}):null;
+ const preparo=preparoVigenteHistoria(t);
  const ajuste=Math.max(-3,Math.min(3,tatica.ajuste+((t.moral??50)-50)*.035+(t.preparacaoTemporada||0)));
- return [{forca,ataque:forca+(setores?setores.ataque-setores.forca:0),defesa:forca+(setores?setores.defesa-setores.forca:0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},{forca:adversario?.forca??50},adversario?.casa ? .13 : -.13];
+ return [{forca,ataque:forca+(setores?setores.ataque-setores.forca:0)+(preparo?.ataque??0),defesa:forca+(setores?setores.defesa-setores.forca:0)+(preparo?.defesa??0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},{forca:adversario?.forca??50},adversario?.casa ? .13 : -.13];
 }
 export function probabilidadesConfrontoTecnico(t, adversario, elencoMundoRapido=null) {
   if(t.motorTecnicoVersao===2)return probabilidadesMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido));
@@ -1563,7 +1565,7 @@ export function proximaTemporadaTecnico(c) {
   const base = (t.tipoEquipe!=='selecao'?(t.gestao?.clube===t.clube?(t.gestao.forcaReferencia??t.gestao.forcaMercado):t.forcasMundo?.[t.clube]):undefined) ?? (t.tipoEquipe === 'selecao' ? SELECOES_TECNICO.find(x=>x.nac===t.selecao) : CLUBES_CONVITES_TECNICO.find(x => x.nome === t.clube))?.elenco ?? t.elenco ?? 50;
   const herdado = limitar(Math.round(((t.elenco ?? base) - (t.gestao?.cadastroUnificado?(t.gestao.ajusteNumerico||0):0) - base) * 0.3), -6, 5);
   const proximo = { ...t, ...(mercadoTecnicosIA?{mercadoTecnicosIA}:{}), ...(t.gestao?.cadastroUnificado?{gestao:{...t.gestao,ajusteNumerico:0}}:{}), ...(t.modoTreinadorRapido?{verbaRapida:renovarVerbaPretemporada(t)}:{}), historicoCartas, decisoes: [], andamento: null, reuniaoPendente: false, fase: 'pretemporada', ultimaNegociacao: null,
-    efeitosPendentes: pendentes, efeitosRecebidos: vencidos, ajusteTurno: null, preparacaoTemporada:0, paradasTemporada: [], conviteSelecao: null,
+    efeitosPendentes: pendentes, efeitosRecebidos: vencidos, ajusteTurno: null, preparacaoTemporada:0, preparoHistoria:null, paradasTemporada: [], conviteSelecao: null,
     elenco: limitar(t.motorTecnicoVersao===2?base:base + herdado + soma('elenco'), 10, 99),
     moral: limitar(Math.round(55 + ((t.moral ?? 50) - 55) * 0.7) + 2 + soma('moral'), 10, 95),
     diretoria: limitar(Math.round(60 + ((t.diretoria ?? 60) - 60) * 0.75) + soma('diretoria'), 0, 100),

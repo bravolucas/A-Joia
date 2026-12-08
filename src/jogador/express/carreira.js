@@ -11,6 +11,7 @@ import {criarPerfilExpress,simularAtletaExpress,papelExpress} from './atleta.js'
 import {clubesIniciaisExpress,ofertasTransferenciaExpress,interesseRenovacaoExpress} from './mercado.js';
 import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress} from './competicoes.js';
 import {fecharHistoricoExpress,rankingPremioExpress,gerarRivaisPremiosExpress} from './legado.js';
+import {selecaoComplementarExpress} from './selecoesJogadorExpress.js';
 
 import {resolverSituacaoExpress,situacaoExpress} from './situacoes.js';
 export const TREINOS_EXPRESS=[
@@ -140,11 +141,16 @@ function simularAno(estado,cat,treino,situacao=null){
  const selecao=cat.selecoes?.find(n=>n.nac===perfil.nac);
  const mundial=ano%4===2?classificarMundial(cat.selecoes||[],seed+'|eliminatorias'):[];
  const selecaoRes=mundial.length===48?temporadaSelecaoExpress({ano,perfil,selecao,equipes:mundial,ultima:estado.temporadas.at(-1),semente:seed+'|mundial'}):null;
- if(selecaoRes?.convocado){campanhas.push({nome:selecaoRes.nome,tipo:'selecao',resultado:fase(selecaoRes.resultado),campeao:selecaoRes.campeao});stats.push({nome:selecaoRes.nome,...selecaoRes.usuario});}
+ const complementar=estado.fluxoDireto?selecaoComplementarExpress({ano,perfil,selecao,catalogo:cat.selecoes,ultima:estado.temporadas.at(-1),semente:seed+'|internacional',mundial:selecaoRes}):null;
+ const internacionais=[selecaoRes,complementar].filter(Boolean);
+ for(const r of internacionais)if(r.convocado&&r.usuario){
+  campanhas.push({nome:r.nome,tipo:'selecao',resultado:fase(r.resultado),...(r.campeao?{campeao:r.campeao}:{})});
+  stats.push({nome:r.nome,...r.usuario});
+ }
  const atleta=simularAtletaExpress({perfil,clube,competicoes:stats,posicoes:cat.posicoes,semente:seed,treino,situacao,equilibrioVersao:estado.equilibrioVersao??1,fluxoDireto:estado.fluxoDireto});
  // Título de seleção exige pelo menos um jogo do atleta; convocação sozinha não basta.
- if(selecaoRes?.titulo&&atleta.card.porCompeticao.find(x=>x.nome===selecaoRes.nome)?.jogos>0)titulos.push({nome:selecaoRes.nome,tipo:'selecao',clube:selecao.nome});
- const card={...atleta.card,...(fases?{forcaClube:clube.forca,faseClube:fases[clube.nome]}:{}),ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos,campanhas,acesso,selecao:selecaoRes,treino,situacao:situacao?{id:situacao.id,titulo:situacao.titulo,opcao:situacao.opcao,nome:situacao.nome}:{id:situacaoExpress(estado)?.id||null,opcao:null},campeoes:campeoes.map(t=>({...t}))};
+ for(const r of internacionais)if(r.titulo&&atleta.card.porCompeticao.find(x=>x.nome===r.nome)?.jogos>0)titulos.push({nome:r.nome,tipo:'selecao',clube:selecao.nome});
+ const card={...atleta.card,...(fases?{forcaClube:clube.forca,faseClube:fases[clube.nome]}:{}),ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos,campanhas,acesso,selecao:selecaoRes,...(estado.fluxoDireto?{selecoes:internacionais}:{}),treino,situacao:situacao?{id:situacao.id,titulo:situacao.titulo,opcao:situacao.opcao,nome:situacao.nome}:{id:situacaoExpress(estado)?.id||null,opcao:null},campeoes:campeoes.map(t=>({...t}))};
  const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed,campeoes,posicoesCatalogo:cat.posicoes,estatisticas});
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed});
  card.premios=premio.premios;card.bolaOuro=premio;

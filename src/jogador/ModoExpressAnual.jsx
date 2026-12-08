@@ -68,8 +68,9 @@ function Trofeus({itens,titulo='Conquistas'}){
 function AvisoTitulo({temporada,onFechar}){
  const [indice,setIndice]=useState(0);
  const [ponteiro,setPonteiro]=useState(false),[foco,setFoco]=useState(false);
- const titulo=temporada.titulos[indice];
- const ultimo=indice===temporada.titulos.length-1;
+ const itens=conquistas(temporada);
+ const titulo=itens[indice];
+ const ultimo=indice===itens.length-1;
  const avancar=()=>ultimo?onFechar():setIndice(indice+1);
  useEffect(()=>{
   if(ponteiro||foco)return;
@@ -81,7 +82,7 @@ function AvisoTitulo({temporada,onFechar}){
   onFocus={()=>setFoco(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFoco(false);}}>
   <div className="ex-aviso-titulo-conteudo" key={indice} role="status">
    <TacaCompeticao tipo={titulo.tipo} nome={titulo.nome} size={66}/>
-   <div><span>Campeão</span><strong>{titulo.nome}</strong><small>{temporada.ano}{temporada.titulos.length>1&&` · ${indice+1}/${temporada.titulos.length}`}</small></div>
+   <div><span>{titulo.tipo==='premio'?'Premiado':'Campeão'}</span><strong>{titulo.nome}</strong><small>{temporada.ano}{itens.length>1&&` · ${indice+1}/${itens.length}`}</small></div>
   </div>
   <button type="button" aria-label={ultimo?'Fechar celebração':'Ver próximo título'} onClick={avancar}>{ultimo?'×':'›'}</button>
  </aside>;
@@ -100,7 +101,7 @@ function TrajetoriaRapida({estado,onHistorico}){
  <div className="ex-v7-totais"><span>Totais por clubes{dados.incompleto?' (registros disponíveis)':''}</span><Numeros dados={dados.clubes} goleiro={goleiro}/><span>{anos.length} temporadas · {estado.temporadas.reduce((n,a)=>n+(a.titulos||[]).filter(t=>t.tipo!=='selecao').length,0)} títulos por clubes</span></div>
  <table className="ex-historico-compacto" aria-label="Temporadas por clubes"><thead><tr><th scope="col">Ano</th><th scope="col">Clube</th><th scope="col">J</th><th scope="col">{goleiro?'D':'G'}</th><th scope="col">{goleiro?'SG':'A'}</th><th scope="col">OVR</th></tr></thead><tbody>{anos.map(a=><React.Fragment key={a.ano}><tr><td>{a.ano}</td><td><span className="ex-v7-equipe"><EscudoExpress nome={a.clube} size={23}/><span>{a.clube}</span></span></td>{campos.map(k=><td key={k}>{a.statsClube[k]??'—'}</td>)}<td>{a.ovrDepois??'—'}</td></tr>{conquistas(a).some(t=>t.tipo!=='selecao')&&<tr className="ex-historico-tacas"><td/><td colSpan={5}><span className="ex-v7-tacas">{conquistas(a).filter(t=>t.tipo!=='selecao').map((t,i)=><span key={i} title={t.nome} aria-label={t.nome}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={22}/></span>)}</span></td></tr>}</React.Fragment>)}</tbody></table>
  {!anos.length&&<p>Sua primeira temporada aparecerá aqui.</p>}
- <section className="ex-selecao-resumo" aria-label="Estatísticas da seleção"><header><h2>Seleção · {nacao}</h2><small>{dados.convocacoes} {dados.convocacoes===1?'convocação':'convocações'}</small></header><Numeros dados={dados.selecao} goleiro={goleiro}/>{dados.internacionais.length>0?<ul className="ex-selecao-campanhas">{[...dados.internacionais].reverse().map(a=><li key={a.ano}><span><strong>{a.ano} · {a.nome||'Seleção'}</strong><small>{a.resultado||'Convocado'} · {a.incompleto?'Estatísticas indisponíveis':a.stats.jogos+' J'}</small></span>{a.titulos.map((t,i)=><span key={i} title={t.nome} aria-label={t.nome}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={28}/></span>)}</li>)}</ul>:<p>Nenhuma convocação registrada.</p>}
+ <section className="ex-selecao-resumo" aria-label="Estatísticas da seleção"><header><h2>Seleção · {nacao}</h2><small>{dados.convocacoes} {dados.convocacoes===1?'convocação':'convocações'}</small></header><Numeros dados={dados.selecao} goleiro={goleiro}/>{dados.internacionais.length>0?<ul className="ex-selecao-campanhas">{[...dados.internacionais].reverse().map(a=><li key={a.ano+'|'+a.nome}><span><strong>{a.ano} · {a.nome||'Seleção'}</strong><small>{a.resultado||'Convocado'} · {a.incompleto?'Estatísticas indisponíveis':a.stats.jogos+' J'}</small></span>{a.titulos.map((t,i)=><span key={i} title={t.nome} aria-label={t.nome}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={28}/></span>)}</li>)}</ul>:<p>Nenhuma convocação registrada.</p>}
  {dados.incompleto&&<p>Algumas temporadas antigas não separam os números de clube e seleção. Totais exibem apenas os registros identificados.</p>}
  </section>
  </section>;
@@ -160,6 +161,7 @@ function Resumo({card,estado,acao,ocupado}){
  <p className="ex-estatisticas-rotulo">Desempenho anual · clube e seleção</p>
  <Numeros dados={card} goleiro={p.posicao==='GOL'}/>
  <details className="ex-detalhes-temporada"><summary>Conquistas e resultados</summary>
+ {(card.selecoes||[card.selecao]).filter(r=>r?.convocado).map(r=><p className="ex-nota" key={r.nome}>Convocado · {r.nome} · {r.resultado||'Participação'}</p>)}
  <Encerramento key={card.ano} card={card} ocupado={ocupado} perfil={p}/>
  {card.situacao?.opcao&&<p className="ex-nota">Decisão: {card.situacao.nome}</p>}
  {Number.isFinite(card.forcaClube)&&<p className="ex-nota">Força do clube na temporada: {Math.round(card.forcaClube)} · {card.faseClube>=3?'Boa fase':card.faseClube<=-3?'Fase difícil':'Estabilidade esportiva'}</p>}
@@ -218,7 +220,7 @@ export default function ModoExpressAnual({onSair,nova}){
  const salvo=gravarPersistente(SAVE_EXPRESS_ANUAL,prox);if(!salvo.ok)throw Error('Não foi possível salvar.');if(salvo.pendente)await salvo.pendente;setEstado(prox);
  if(prox.temporadas.length>(estado?.temporadas.length??0)){
   const novaTemporada=prox.temporadas.at(-1);
-  setAvisoTitulo(novaTemporada?.titulos?.length?novaTemporada:null);
+  setAvisoTitulo(novaTemporada&&conquistas(novaTemporada).length?novaTemporada:null);
  }
  if(focar){setAba('carreira');painel.current?.focus({preventScroll:true});painel.current?.scrollIntoView({block:'start',behavior:'instant'});}
  try{registrarAcervoExpress(prox);}catch(e){setErro('Carreira salva. Não foi possível atualizar o acervo: '+e.message);}}}

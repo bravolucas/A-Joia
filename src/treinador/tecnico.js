@@ -1907,6 +1907,12 @@ export function comprarMelhoriaTecnico(c,id){
 export function resolverCopaEscolhaTecnico(c,chave,opcao,manual=null){
  if(c?.tecnico?.partidaManualHistoria||janelaIntermediariaAtivaHistoria(c?.tecnico))return c;
  const t=c.tecnico,agenda=t.copasEmJogo,cp=agenda?.campeonatos?.[agenda.indice],d=decisaoCopa(cp);
+ // A tela de copa não pode jogar antes da rodada de liga que o relógio
+ // confirmou como próxima. Mantém os atalhos legados fora de História V2.
+ if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&temCalendarioTecnico(t)){
+  const prox=proximoCompromissoTecnico(t);
+  if(!prox||!['copa','marco'].includes(prox.tipo)||prox.chave!==chave||t.resultadoLigaPendente)return c;
+ }
  let novo=aplicarCopaTecnico(c,chave,opcao,manual);if(novo===c)return c;
  // A escolha direta pela tela e a simulação pelo calendário compartilham a carga.
  if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&d&&!d.penaltis&&d.chave===chave&&Number.isFinite(agenda?.dataAtual)){

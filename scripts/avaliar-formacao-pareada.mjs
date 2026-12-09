@@ -9,17 +9,20 @@ function ler(origem,modelo,semente){
  const linhas=fs.readFileSync(arquivo,'utf8').split(/\r?\n/);
  const objetos=linhas.filter(x=>/^\s*(?:#\s*)?\{"/.test(x)).map(x=>JSON.parse(x.slice(x.indexOf('{'))));
  const codigo='F'+semente.at(-1)+(origem==='direta'?'D':'L')+'-AUD26';
- const sem=objetos.find(x=>x.sementeEfetiva);assert.equal(sem?.sementeEfetiva,codigo);
+ const sementesRegistradas=objetos.filter(x=>x.sementeEfetiva);assert.equal(sementesRegistradas.length,1,'semente duplicada ou ausente: '+arquivo);
+ const sem=sementesRegistradas[0];assert.equal(sem.sementeEfetiva,codigo);assert.equal(sem.sementeSolicitada,semente);assert.equal(sem.origem,origem);
+ assert.ok(linhas.some(l=>/^# fail 0\s*$/.test(l.trim())),'execução sem confirmação de zero falhas: '+arquivo);
  const anuais=objetos.filter(x=>x.origem===codigo&&Number.isFinite(x.ovrMedio)),diagnosticos=objetos.filter(x=>x.diagnosticoFormacao).map(x=>x.diagnosticoFormacao);
  assert.equal(anuais.length,45);assert.equal(diagnosticos.length,45);
  for(let i=0;i<45;i++){assert.equal(anuais[i].ano,anuais[0].ano+i);assert.equal(diagnosticos[i].ano,anuais[i].ano);}
- const metricas=anuais.map((a,i)=>({ano:a.ano,ovr:a.ovrMedio,top11:diagnosticos[i].top11.media,elite:diagnosticos[i].formados.elite,divida:diagnosticos[i].dividaAcimaReceita,dividaTotal:a.dividaTotal,folha:a.folhaSobreReceita}));
+ const metricas=anuais.map((a,i)=>({ano:a.ano,ovr:a.ovrMedio,top11:diagnosticos[i].top11.media,elite:diagnosticos[i].formados.elite,divida:diagnosticos[i].dividaAcimaReceita,dividaTotal:a.dividaTotal,folha:a.folhaSobreReceita,populacao:a.ativos,idade:a.idadeMedia,saveBytes:a.bytes,arquivoOriginal:a.arquivoOriginal,arquivoCompactado:a.arquivoCompactado}));
  for(const m of metricas)assert.ok(Object.values(m).every(Number.isFinite));
  const ultima=metricas.at(-1),cinco=metricas.slice(-5);
- return {codigo,ultima,ultimas5:Object.fromEntries(Object.keys(ultima).filter(k=>k!=='ano').map(k=>[k,media(cinco,k)]))};
+ return {codigo,primeiroAno:metricas[0].ano,ultima,ultimas5:Object.fromEntries(Object.keys(ultima).filter(k=>k!=='ano').map(k=>[k,media(cinco,k)]))};
 }
 for(const origem of origens)for(const semente of sementes)pares.push({origem,semente,modelos:Object.fromEntries(modelos.map(m=>[m,ler(origem,m,semente)]))});
-const agregado=Object.fromEntries(modelos.map(m=>[m,Object.fromEntries(['ultima','ultimas5'].map(k=>[k,Object.fromEntries(['ovr','top11','elite','divida','dividaTotal','folha'].map(f=>[f,media(pares.map(p=>p.modelos[m][k]),f)]))]))]));
+for(const p of pares){const c=p.modelos.controle;for(const m of modelos){assert.equal(p.modelos[m].primeiroAno,c.primeiroAno,'edições iniciais não pareadas');assert.equal(p.modelos[m].ultima.ano,c.ultima.ano,'edições finais não pareadas');}}
+const agregado=Object.fromEntries(modelos.map(m=>[m,Object.fromEntries(['ultima','ultimas5'].map(k=>[k,Object.fromEntries(['ovr','top11','elite','divida','dividaTotal','folha','populacao','idade','saveBytes','arquivoOriginal','arquivoCompactado'].map(f=>[f,media(pares.map(p=>p.modelos[m][k]),f)]))]))]));
 const c=agregado.controle.ultimas5,criterios={};
 for(const modelo of modelos.slice(1)){
  const m=agregado[modelo].ultimas5;

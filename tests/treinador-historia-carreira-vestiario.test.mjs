@@ -303,3 +303,40 @@ test('desemprego prolongado reduz crédito recente sem apagar títulos ou penali
  assert.equal(cinco.elite,true);assert.equal(cinco.contexto.ligas[0].titulos,1);
  const exp={...t,modalidade:'express'};assert.equal(perfilMercadoTecnico(exp).prestigio,perfilMercadoTecnico({...exp,anosDesempregado:5}).prestigio);
 });
+
+import {delegacaoEscalacaoHistoria,ajusteRotacaoAuxiliarHistoria} from '../src/treinador/delegacaoHistoria.js';
+import {escalacaoHistoricaTecnico} from '../src/treinador/escalacaoHistoricaTecnico.js';
+test('auxiliar decide rotação somente com mandato vigente, sem custo ou alteração tática',()=>{
+ const t={...base,fase:'calendario',formacao:'4-3-3',gestao:{clube:base.clube,ano:base.ano,saldo:100,elenco:[],comissao:[{id:'auxiliar',ano:base.ano,profissionalId:'aux-1'}]}};
+ const c={tecnico:t},ctx={clube:t.clube,ano:t.ano};
+ const n=negociarElencoTecnico(c,'delegacao-escalacao-historia','auxiliar',ctx);
+ assert.equal(n.tecnico.avisoGestao.erro,false);
+ assert.equal(n.tecnico.gestao,t.gestao);assert.equal(n.tecnico.formacao,t.formacao);
+ assert.equal(delegacaoEscalacaoHistoria(n.tecnico).responsavel,'aux-1');
+ assert.deepEqual(delegacaoEscalacaoHistoria(JSON.parse(JSON.stringify(n.tecnico))),delegacaoEscalacaoHistoria(n.tecnico));
+ for(const mod of [{ano:2031},{clube:'B'},{modalidade:'express'},{gestao:{...t.gestao,comissao:[]}}])assert.equal(delegacaoEscalacaoHistoria({...n.tecnico,...mod}),null);
+ for(const mod of [{partidaManualHistoria:{}},{resultadoLigaPendente:{}},{copasEmJogo:{pausa:{}}}])assert.equal(negociarElencoTecnico({tecnico:{...t,...mod}},'delegacao-escalacao-historia','auxiliar',ctx).tecnico.avisoGestao.erro,true);
+ const r=negociarElencoTecnico(n,'delegacao-escalacao-historia','manual',ctx);
+ assert.equal(delegacaoEscalacaoHistoria(r.tecnico),null);assert.equal(t.delegacaoEscalacaoHistoria,undefined);
+ assert.equal(ajusteRotacaoAuxiliarHistoria({condicaoHistoria:0}),-3);assert.equal(ajusteRotacaoAuxiliarHistoria({condicaoHistoria:100}),0);
+});
+test('rotação delegada altera a escolha real do onze, não o OVR nem os registros existentes',()=>{
+ const pos=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MEI','PD','PE','ATA'];
+ const jogadores=pos.map((posicao,i)=>({id:'p'+i,nome:'Atleta '+i,clubeNome:base.clube,posicao,ovr:70,idade:25}));
+ jogadores.find(j=>j.posicao==='ATA').ovr=73;
+ const titular=jogadores.find(j=>j.posicao==='ATA'),reserva={...titular,id:'reserva-ata',nome:'Reserva',ovr:70};
+ jogadores.push(reserva);
+ const t={...base,fase:'calendario',formacao:'4-3-3',gestao:{clube:base.clube,ano:base.ano,elenco:[],comissao:[{id:'auxiliar',ano:base.ano,profissionalId:'aux-1'}]},calendarioRecentes:[{partidaId:'partida-a',ano:base.ano,data:7,escalacao:{clube:base.clube},cargaFisicaHistoria:[[titular.id,90]]}]};
+ const c={tecnico:t,mundo:{jogadores}},ctx={clube:t.clube,ano:t.ano};
+ const antes=JSON.stringify(c),manual=escalacaoHistoricaTecnico(c,t,{data:7.01});
+ const n=negociarElencoTecnico(c,'delegacao-escalacao-historia','auxiliar',ctx);
+ const folha=escalacaoHistoricaTecnico(n,n.tecnico,{data:7.01});
+ const ata=f=>f.titulares.find(x=>x.vaga==='ATA').jogador;
+ assert.equal(ata(manual).id,titular.id);assert.equal(ata(folha).id,reserva.id);
+ assert.equal(ata(folha).ovr,reserva.ovr);assert.equal(folha.formacao,manual.formacao);
+ assert.equal(folha.delegacaoEscalacaoHistoria.responsavel,'aux-1');
+ const ids=[...folha.titulares.map(x=>x.jogador?.id).filter(Boolean),...folha.banco.map(x=>x.id)];assert.equal(new Set(ids).size,ids.length);
+ assert.equal(JSON.stringify(c),antes);
+ assert.deepEqual(escalacaoHistoricaTecnico(JSON.parse(JSON.stringify(n)),JSON.parse(JSON.stringify(n.tecnico)),{data:7.01}),folha);
+ const r=negociarElencoTecnico(n,'delegacao-escalacao-historia','manual',ctx);assert.deepEqual(escalacaoHistoricaTecnico(r,r.tecnico,{data:7.01}),manual);
+});

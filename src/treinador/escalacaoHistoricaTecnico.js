@@ -1,3 +1,4 @@
+import {delegacaoEscalacaoHistoria,ajusteRotacaoAuxiliarHistoria} from './delegacaoHistoria.js';
 import {pesosAutoriaHistoria} from '../simulacao/atributosAutoriaHistoria.js';
 import {projetarTreinoHistoria,aplicarTreinoProjetadoHistoria,ajustarCondicaoTreinoHistoria} from './treinamentoHistoria.js';
 import {indisponibilidadeMedicaHistoria,painelMedicoHistoria,reabilitacaoHistoria} from './departamentoMedicoHistoria.js';
@@ -38,7 +39,8 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  const lesionados=painelMedicoHistoria(medico,elenco,contexto).map(e=>({id:e.id,nome:e.nome,posicao:e.posicao,gravidade:e.gravidade,diasRestantes:e.diasRestantes}));
  const disponiveis=elenco.filter(j=>!(disciplina.get(id(j))?.suspensao>0)&&!lesoes.has(id(j)));
  const usarCondicao=t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Number.isFinite(contexto.data);
- const previsao=escalarOnzePosicionalTecnico(usarCondicao?disponiveis.map(j=>{const base=condicaoAtletaHistoria(j,fadiga.get(id(j)));return treino||reabilitando.has(id(j))?ajustarCondicaoTreinoHistoria(base,treino,reabilitando.get(id(j))):base;}):disponiveis,t.formacao);
+ const delegacao=usarCondicao?delegacaoEscalacaoHistoria(t):null;
+ const previsao=escalarOnzePosicionalTecnico(usarCondicao?disponiveis.map(j=>{const base=condicaoAtletaHistoria(j,fadiga.get(id(j)));return treino||reabilitando.has(id(j))?ajustarCondicaoTreinoHistoria(base,treino,reabilitando.get(id(j))):base;}):disponiveis,t.formacao,{ajustePontuacao:delegacao?ajusteRotacaoAuxiliarHistoria:null});
  const resumoPartida=j=>{const r=resumo(j);if(t.modalidade==='historia'&&t.motorTecnicoVersao===2){const pesos=pesosAutoriaHistoria(j);if(pesos)r.pesosAutoriaHistoria=pesos;}return r;};
  const titulares=previsao.titulares.map(({posicao,jogador,secundaria})=>({
   vaga:posicao,jogador:jogador?{...resumoPartida(jogador),...(secundaria?{secundaria:true}:{})}:null,
@@ -50,6 +52,7 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
   ...(suspensos.length?{suspensos}:{}),
   ...(lesionados.length?{lesionados}:{}),
   ...(treino?{treinoHistoria:treino}:{}),
+  ...(delegacao?{delegacaoEscalacaoHistoria:{responsavel:delegacao.responsavel,politica:delegacao.politica}}:{}),
  };
 }
 

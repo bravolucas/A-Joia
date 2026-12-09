@@ -1,0 +1,43 @@
+import {test,expect} from '@playwright/test';
+import {build} from 'esbuild';
+const URL='http://127.0.0.1:4173/A-Joia/',CHAVE='ajoia_treinador_v1',OUTRO='ajoia_rapido_v1';
+let bundle;
+test.beforeAll(async()=>{bundle=(await build({entryPoints:['src/simulacao/armazenamentoMundo.js'],bundle:true,write:false,platform:'browser',format:'iife',globalName:'__abertura',logLevel:'silent'})).outputFiles[0].text;});
+async function iniciar(page){
+ await page.route('**/abertura-auditoria.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Auditoria</title>'}));
+ await page.goto(URL+'abertura-auditoria.html');await page.addScriptTag({content:bundle});await page.evaluate(()=>window.__abertura.prepararArmazenamento());
+}
+const base={etapa:'tecnico',c:{nome:'Auditoria',codigo:'ABERTURA-1',tecnico:{modalidade:'historia',motorTecnicoVersao:2,origem:'treinador-independente',fase:'resultado',ano:2027,temporadas:[{ano:2026}],universo:{versao:1,anos:[2026],edicoes:[],historico:'História 🏆 '.repeat(40000)}}}};
+test('abertura lê somente referências vigentes, preserva arquivos sem referência e ponto móvel',async({page})=>{
+ await iniciar(page);
+ const r=await page.evaluate(async({CHAVE,OUTRO,base})=>{
+  const api=window.__abertura;
+  await api.gravarPersistente(CHAVE,base).pendente;
+  const outro=structuredClone(base);outro.c.codigo='ORFAO-1';outro.c.tecnico.origem='historia-jogador';await api.gravarPersistente(OUTRO,outro).pendente;localStorage.removeItem(OUTRO);
+  const db=await new Promise((ok,no)=>{const r=indexedDB.open('ajoia-carreiras',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  const arquivoAntigo=CHAVE+'::universo-antigo',isolado='ajoia_save_5::universo-sem-principal';
+  await new Promise((ok,no)=>{const tx=db.transaction('saves','readwrite'),l=tx.objectStore('saves');l.put({versao:1,anos:[1900],historico:'arquivo preservado'},arquivoAntigo);l.put({formatoArquivo:'ajoia-universo-gzip-v1',dados:new Uint8Array([1,2,3]),bytesOriginais:100},isolado);tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});
+  const get=IDBObjectStore.prototype.get,leituras=[];
+  IDBObjectStore.prototype.get=function(k){leituras.push(String(k));return get.call(this,k);};
+  try{await api.prepararArmazenamento();}finally{IDBObjectStore.prototype.get=get;}
+  const count=k=>new Promise((ok,no)=>{const r=db.transaction('saves').objectStore('saves').count(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  const preservados=await Promise.all([count(arquivoAntigo),count(isolado)]);
+  db.close();
+  return {leituras,preservados,igual:JSON.stringify(api.consultarPersistente(CHAVE))===JSON.stringify(base),orfao:api.diagnosticarRecuperacao().find(x=>x.chave===OUTRO),ponto:JSON.stringify(await api.exportarPontoRecuperacaoHistoria(CHAVE))===JSON.stringify(base)};
+ },{CHAVE,OUTRO,base});
+ expect(r.igual).toBe(true);expect(r.ponto).toBe(true);expect(r.preservados).toEqual([1,1]);expect(r.orfao.status).toBe('orfao');
+ expect(r.leituras.filter(k=>k===CHAVE+'::c.tecnico.universo')).toHaveLength(1);
+ expect(r.leituras.filter(k=>k===OUTRO+'::c.tecnico.universo')).toHaveLength(1);
+ expect(r.leituras.some(k=>k.includes('universo-antigo')||k.includes('universo-sem-principal')||k.includes('checkpoint-v1::principal')||k.includes('checkpoint-v1::arquivo-'))).toBe(false);
+});
+test('principal não pode hidratar o próprio checkpoint como universo ativo',async({page})=>{
+ await iniciar(page);
+ const r=await page.evaluate(async({CHAVE,base})=>{
+  const api=window.__abertura;await api.gravarPersistente(CHAVE,base).pendente;
+  const db=await new Promise((ok,no)=>{const r=indexedDB.open('ajoia-carreiras',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  await new Promise((ok,no)=>{const tx=db.transaction('saves','readwrite'),l=tx.objectStore('saves'),r=l.get(CHAVE);r.onsuccess=()=>{const v=r.result;v.c.tecnico.universo.arquivoSeparado=CHAVE+'::checkpoint-v1::arquivo-0';l.put(v,CHAVE);};tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});db.close();
+  let erro;try{await api.prepararArmazenamento();}catch(e){erro=e.message;}
+  return {erro,origem:api.diagnosticarRecuperacao().find(x=>x.chave===CHAVE),ponto:await api.exportarPontoRecuperacaoHistoria(CHAVE)};
+ },{CHAVE,base});
+ expect(r.erro).toContain('preservados');expect(r.origem.status).toBe('indisponivel');expect(r.ponto).toEqual(base);
+});

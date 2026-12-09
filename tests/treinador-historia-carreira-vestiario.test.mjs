@@ -144,3 +144,42 @@ test('copas preservam sorteio e prévia coerente com resolução e recarga',()=>
  const legado=criarCampanhaCopa({...op,motorTecnicoVersao:1,estilosIAHistoria:estilos});
  assert.equal(legado.estilosIAHistoria,undefined);
 });
+
+import {adaptarPerfilIAHistoria} from '../src/treinador/identidadeTaticaIAHistoria.js';
+import {taxasPartidaTecnico} from '../src/simulacao/motorPartidaTecnico.js';
+import {configurarDelegacaoHistoria,delegacaoTreinoHistoria,recomendarTreinoDelegadoHistoria} from '../src/treinador/delegacaoHistoria.js';
+import {definirPlanoTreinoHistoria,projetarTreinoHistoria,aplicarTreinoProjetadoHistoria} from '../src/treinador/treinamentoHistoria.js';
+import {negociarElencoTecnico} from '../src/treinador/mercadoTecnico.js';
+test('adaptação pré-jogo é limitada, simétrica e preserva perfil permanente',()=>{
+ const a=perfilEstiloIAHistoria(75,'equilibrado'),b=perfilEstiloIAHistoria(55,'ofensivo'),original=structuredClone(a);
+ assert.equal(adaptarPerfilIAHistoria(a,b).ataque,75.6);
+ assert.equal(adaptarPerfilIAHistoria(b,a).ataque,55.6);
+ assert.deepEqual(a,original);
+ const x=taxasPartidaTecnico(a,b,.13),y=taxasPartidaTecnico(b,a,-.13);
+ assert.ok(Math.abs(x.pro-y.contra)<1e-12&&Math.abs(x.contra-y.pro)<1e-12);
+ const neutro={forca:75};assert.equal(adaptarPerfilIAHistoria(neutro,b),neutro);
+ for(const forca of [10,99]){const p=adaptarPerfilIAHistoria(perfilEstiloIAHistoria(forca,'ofensivo'),b);assert.ok(p.ataque>=10&&p.ataque<=99&&p.defesa>=10&&p.defesa<=99);}
+});
+test('delegação exige contrato vigente, contexto correto e permite revogação',()=>{
+ const t={...base,fase:'pretemporada',gestao:{clube:base.clube,ano:base.ano,comissao:[{id:'preparador',ano:base.ano,profissionalId:'p1'}],saldo:100,elenco:[]},elenco:70};
+ const c={tecnico:t},ctx={clube:t.clube,ano:t.ano},n=negociarElencoTecnico(c,'delegacao-treino-historia','preparador',ctx);
+ assert.equal(n.tecnico.avisoGestao.erro,false);assert.equal(n.tecnico.gestao,t.gestao);assert.equal(n.tecnico.elenco,70);
+ assert.equal(delegacaoTreinoHistoria(n.tecnico).responsavel,'p1');assert.equal(t.delegacaoTreinoHistoria,undefined);
+ assert.equal(delegacaoTreinoHistoria({...n.tecnico,ano:t.ano+1}),null);
+ assert.equal(delegacaoTreinoHistoria({...n.tecnico,gestao:{...t.gestao,comissao:[]}}),null);
+ assert.equal(delegacaoTreinoHistoria({...n.tecnico,modalidade:'express'}),null);
+ assert.equal(delegacaoTreinoHistoria(definirPlanoTreinoHistoria(n.tecnico,'equilibrado')),null);
+ assert.equal(delegacaoTreinoHistoria(configurarDelegacaoHistoria(n,'manual',ctx).tecnico),null);
+ assert.throws(()=>configurarDelegacaoHistoria(c,'preparador',{...ctx,ano:1}));
+ assert.throws(()=>configurarDelegacaoHistoria({tecnico:{...t,partidaManualHistoria:{}}},'preparador',ctx));
+});
+test('treinamento delegado seleciona plano e mantém projeção determinística',()=>{
+ const t={...base,fase:'calendario',gestao:{clube:base.clube,ano:base.ano,comissao:[{id:'preparador',ano:base.ano}]},calendarioRecentes:[{ano:base.ano,data:7,partidaId:'j1',escalacao:{clube:base.clube},cargaFisicaHistoria:[['a',90]]}]};
+ const n=configurarDelegacaoHistoria({tecnico:t},'preparador',{clube:t.clube,ano:t.ano}).tecnico;
+ assert.equal(recomendarTreinoDelegadoHistoria(n,{dias:1,fadiga:[20],lesionados:0,atletas:1}).id,'recuperacao');
+ assert.equal(recomendarTreinoDelegadoHistoria(n,{dias:6,fadiga:[0],lesionados:0,atletas:1}).id,'intenso');
+ assert.equal(recomendarTreinoDelegadoHistoria(n,{dias:6,fadiga:[],lesionados:0,atletas:1}).id,'equilibrado');
+ const elenco=[{id:'a',nome:'Atleta'}],p=projetarTreinoHistoria(n,elenco,{data:7.25});
+ assert.ok(p?.delegado);assert.deepEqual(p,projetarTreinoHistoria(JSON.parse(JSON.stringify(n)),elenco,{data:7.25}));
+ const aplicado=aplicarTreinoProjetadoHistoria(n,p);assert.equal(aplicado.ultimoTreinoHistoria.chave,p.chave);assert.equal(aplicarTreinoProjetadoHistoria(aplicado,p),aplicado);
+});

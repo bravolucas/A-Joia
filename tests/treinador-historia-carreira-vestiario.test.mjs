@@ -112,3 +112,35 @@ test('prévia de liga distingue estilos da IA e mantém probabilidades normaliza
  for(const p of [of,de]){assert.ok(Object.values(p).every(x=>x>=0&&x<=1));assert.ok(Math.abs(Object.values(p).reduce((x,y)=>x+y,0)-1)<1e-9);}
  assert.deepEqual(probabilidadesConfrontoTecnico({...com(ids.ofensivo),modalidade:'express'},a),probabilidadesConfrontoTecnico({...t,modalidade:'express'},a));
 });
+
+import {estilosCopasIAHistoria,perfilEstiloIAHistoria} from '../src/treinador/identidadeTaticaIAHistoria.js';
+import {criarCampanhaCopa,decisaoCopa,chancesDecisaoCopa,escolherCopa} from '../src/treinador/copasEscolha.js';
+test('snapshot de copa inclui somente técnicos vigentes e não é criado no Express',()=>{
+ const t={...base,mercadoTecnicosIA:{postos:{A:{tecnicoId:'ia-1',desde:2030},B:{tecnicoId:null},C:{tecnicoId:'ia-3',desde:2031},Londrina:{tecnicoId:'usuario'}},tecnicos:{'ia-1':{id:'ia-1',nome:'IA',clube:'A'},'ia-3':{id:'ia-3',nome:'IA 3',clube:'C'}}}};
+ assert.deepEqual(estilosCopasIAHistoria(t),{A:identidadeTaticaIAHistoria({id:'ia-1'}).estilo});
+ assert.equal(estilosCopasIAHistoria({...t,modalidade:'express'}),undefined);
+ assert.deepEqual(perfilEstiloIAHistoria(70,'invalido'),{forca:70});
+});
+test('copas preservam sorteio e prévia coerente com resolução e recarga',()=>{
+ const clubes=Array.from({length:16},(_,i)=>({nome:'Clube '+i,forca:70,pais:'Brasil'}));
+ const op={nome:'Copa teste',usuario:clubes[0].nome,forcaUsuario:70,clubes,ano:2030,formato:'mata',motorTecnicoVersao:2,seed:'cap4-copa'};
+ const neutro=criarCampanhaCopa(op);
+ const estilos=Object.fromEntries(clubes.map(c=>[c.nome,'ofensivo']));estilos['Fora da copa']='defensivo';
+ const of=criarCampanhaCopa({...op,estilosIAHistoria:estilos});
+ const de=criarCampanhaCopa({...op,estilosIAHistoria:Object.fromEntries(clubes.map(c=>[c.nome,'defensivo']))});
+ const d=decisaoCopa(of),n=decisaoCopa(neutro);
+ assert.ok(d&&!d.penaltis);
+ assert.equal(d.adversario,n.adversario);assert.equal(d.chave,n.chave);
+ assert.deepEqual(of.quadroMata,neutro.quadroMata);
+ assert.equal(Object.keys(of.estilosIAHistoria).length,15);
+ assert.equal(of.estilosIAHistoria['Fora da copa'],undefined);
+ assert.equal(d.perfilTecnicoAdversario.estilo,'ofensivo');
+ assert.deepEqual(d.perfilTecnicoAdversario,perfilEstiloIAHistoria(d.forcaAdv,'ofensivo'));
+ assert.notDeepEqual(chancesDecisaoCopa(d),chancesDecisaoCopa(decisaoCopa(de)));
+ assert.deepEqual(chancesDecisaoCopa(d),chancesDecisaoCopa(decisaoCopa(JSON.parse(JSON.stringify(of)))));
+ const r=escolherCopa(of,d.chave,'controlar');
+ assert.deepEqual(r.resultado.revelacao.probabilidades,chancesDecisaoCopa(d,'controlar'));
+ assert.equal(n.perfilTecnicoAdversario,undefined);
+ const legado=criarCampanhaCopa({...op,motorTecnicoVersao:1,estilosIAHistoria:estilos});
+ assert.equal(legado.estilosIAHistoria,undefined);
+});

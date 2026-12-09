@@ -76,3 +76,39 @@ test('título francês não oferece segunda divisão brasileira, mesmo com pouca
  assert.equal(perfilMercadoTecnico(express).contexto,undefined);
  assert.ok(selecionarProjetosTecnico({tecnico:express,clubes,referencia:ref,vagas,rng:()=>.5}).every(c=>!Object.hasOwn(c,'afinidadeProjeto')));
 });
+
+import {identidadeTaticaIAHistoria,tecnicoAdversarioHistoria,perfilAdversarioIAHistoria} from '../src/treinador/identidadeTaticaIAHistoria.js';
+import {probabilidadesConfrontoTecnico} from '../src/treinador/tecnico.js';
+test('identidade tática é estável por profissional e varia entre técnicos',()=>{
+ const estilos=new Set(),formacoes=new Set();
+ for(let i=0;i<500;i++){
+  const p={id:'ia-'+i,nome:'Técnico '+i,clube:'A'},a=identidadeTaticaIAHistoria(p);
+  estilos.add(a.estilo);formacoes.add(a.formacao);
+  assert.deepEqual(a,identidadeTaticaIAHistoria({...p,clube:'B',idade:75,reputacao:99}));
+  assert.deepEqual(a,identidadeTaticaIAHistoria(JSON.parse(JSON.stringify(p))));
+ }
+ assert.equal(estilos.size,3);assert.equal(formacoes.size,3);
+ assert.equal(identidadeTaticaIAHistoria({id:'usuario'}),null);
+});
+test('adversário usa apenas treinador canônico vigente; Express e vagas neutros',()=>{
+ const nome='Guingamp',p={id:'ia-1',nome:'Técnico IA',clube:nome},mercado={postos:{[nome]:{tecnicoId:p.id,desde:2030}},tecnicos:{[p.id]:p}};
+ const t={...base,mercadoTecnicosIA:mercado};
+ assert.equal(tecnicoAdversarioHistoria(t,nome).id,p.id);
+ const a=perfilAdversarioIAHistoria(t,{nome,forca:70});
+ assert.ok(Math.abs(a.ataque+a.defesa-140)<1e-9);
+ assert.deepEqual(perfilAdversarioIAHistoria({...t,modalidade:'express'},{nome,forca:70}),{forca:70});
+ assert.deepEqual(perfilAdversarioIAHistoria({...t,tipoEquipe:'selecao'},{nome,forca:70}),{forca:70});
+ assert.equal(tecnicoAdversarioHistoria({...t,ano:2029},nome),null);
+ assert.equal(tecnicoAdversarioHistoria({...t,mercadoTecnicosIA:{...mercado,postos:{[nome]:{tecnicoId:null}}}},nome),null);
+ assert.equal(tecnicoAdversarioHistoria({...t,mercadoTecnicosIA:{...mercado,tecnicos:{[p.id]:{...p,clube:'B'}}}},nome),null);
+});
+test('prévia de liga distingue estilos da IA e mantém probabilidades normalizadas',()=>{
+ const nome='Guingamp',a={nome,forca:70,casa:true};
+ const ids=Object.fromEntries(['ofensivo','defensivo','equilibrado'].map(estilo=>[estilo,Array.from({length:100},(_,i)=>'ia-'+i).find(id=>identidadeTaticaIAHistoria({id}).estilo===estilo)]));
+ const t={...base,elenco:70,moral:50,reputacao:60,estilo:'equilibrado'};
+ const com=id=>({...t,mercadoTecnicosIA:{postos:{[nome]:{tecnicoId:id,desde:2030}},tecnicos:{[id]:{id,nome:'IA',clube:nome}}}});
+ const of=probabilidadesConfrontoTecnico(com(ids.ofensivo),a),de=probabilidadesConfrontoTecnico(com(ids.defensivo),a);
+ assert.notDeepEqual(of,de);
+ for(const p of [of,de]){assert.ok(Object.values(p).every(x=>x>=0&&x<=1));assert.ok(Math.abs(Object.values(p).reduce((x,y)=>x+y,0)-1)<1e-9);}
+ assert.deepEqual(probabilidadesConfrontoTecnico({...com(ids.ofensivo),modalidade:'express'},a),probabilidadesConfrontoTecnico({...t,modalidade:'express'},a));
+});

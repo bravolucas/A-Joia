@@ -635,6 +635,37 @@ export function simularCampanhaCopa(opcoes){let c=criarCampanhaCopa(opcoes);for(
 /** O usuário chega ao playoff como terceiro comprovado da Libertadores.
  * Simula uma única fase de grupos independente, antes do playoff, sem
  * inscrever o usuário ou os demais clubes da Libertadores nesses grupos. */
+// Preliminares externas: política do jogo, não reprodução integral do regulamento.
+// Os classificados diretos são preservados; as vagas restantes são decididas
+// em duelos de ida/volta. Nenhum atleta do usuário é simulado neste caminho.
+export function preliminaresLibertadoresHistoria({clubes=[],ano,seed,usuario=null,estilosIAHistoria={}}={}){
+ if(!Number.isInteger(ano)||typeof seed!=='string'||!seed||!Array.isArray(clubes)||clubes.some(x=>typeof x?.nome!=='string'||!x.nome||!Number.isFinite(x.forca)||!['principal','pre'].includes(x.entrada))||new Set(clubes.map(x=>x.nome)).size!==clubes.length)return null;
+ const diretos=clubes.filter(x=>x.entrada==='principal').sort((a,b)=>a.nome.localeCompare(b.nome));
+ let vivos=clubes.filter(x=>x.entrada==='pre').sort((a,b)=>a.nome.localeCompare(b.nome));
+ const vagas=32-diretos.length;
+ if(vagas<0||vivos.length<vagas||(vagas===0&&vivos.length)||vivos.some(x=>x.nome===usuario))return null;
+ const fases=[],eliminados=[];
+ const perfil=x=>({...x,motorTecnico:2,...(estilosIAHistoria[x.nome]?perfilEstiloIAHistoria(x.forca,estilosIAHistoria[x.nome]):{})});
+ for(let rodada=1;vivos.length>vagas;rodada++){
+  const rng=geradorTecnico(seed+'|pre-externa|'+rodada),ordem=embaralharSorteio(vivos,rng),n=Math.min(Math.floor(vivos.length/2),vivos.length-vagas);
+  if(!n)return null;
+  const fase='Pré-classificação continental · rodada '+rodada,jogos=[],proximos=ordem.slice(n*2);
+  for(let i=0;i<n*2;i+=2){
+   const a=ordem[i],b=ordem[i+1],x=perfil(a),y=perfil(b);
+   const ctx={nome:'Libertadores',tipo:'continental',ano,regrasMataMataVersao:1,tamanho:2,preContinental:true};
+   const j=fecharDuelo(ctx,x,y,rng,partida(x,y,rng));
+   jogos.push({...j,fase});
+   proximos.push(j.vencedor===a.nome?a:b);
+   eliminados.push(j.vencedor===a.nome?b.nome:a.nome);
+  }
+  fases.push({fase,jogos});vivos=proximos;
+ }
+ return {ano,versao:1,politica:'vagas-32-ida-volta',clubes:[...diretos,...vivos],fases,eliminados,classificados:vivos.map(x=>x.nome)};
+}
+export function anexarPreliminaresLibertadoresHistoria(c,pre){
+ if(!c||!pre||pre.ano!==c.ano||c.preContinental)return c;
+ return {...c,fases:[...pre.fases,...c.fases],eliminados:[...new Set([...pre.eliminados,...c.eliminados])],preliminaresHistoria:{versao:pre.versao,politica:pre.politica,classificados:pre.classificados,eliminados:pre.eliminados}};
+}
 export function criarRepescagemSulHistoria({libertadores,clubes,ano,usuario,forcaUsuario,seed,historico=[],estilosIAHistoria}={}){
  if(!libertadores||libertadores.eliminadoPre||libertadores.usuario!==usuario||!libertadores.repescagemSulamericana)return null;
  const terceiros=provaTerceirosLibertadoresHistoria(libertadores,ano);
@@ -658,4 +689,4 @@ export function criarRepescagemSulHistoria({libertadores,clubes,ano,usuario,forc
  return preparar(c);
 }
 
-export function resumoCampanhaCopa(c){return {nome:c.nome,tipo:c.tipo,ano:c.ano,...(c.selecao?{selecao:c.selecao}:{}),participantes:c.participantes||c.pool?.length||0,...(paulistaoA1(c)?{regulamento:c.regulamento,rebaixados:c.rebaixados||[]}:{}),campeao:c.campeao,vice:c.vice,...(c.terceiro?{terceiro:c.terceiro,quarto:c.quarto}:{}),faseUsuario:c.faseUsuario,formato:c.formato,grupos:c.grupos||[],classificacao:c.classificacao||[],fases:c.fases||[],jogosUsuario:c.jogosUsuario||[],...(c.repescagemSulamericana?{repescagemSulamericana:true}:{}),...(c.repescagemOrigemHistoria?{repescagemOrigemHistoria:c.repescagemOrigemHistoria}:{}),...(c.repescagemReal?{repescagemReal:true,classificadosRepescagem:c.classificadosRepescagem||[],repescagemIncompleta:!c.classificadosRepescagem?.length}:{})};}
+export function resumoCampanhaCopa(c){return {nome:c.nome,tipo:c.tipo,ano:c.ano,...(c.selecao?{selecao:c.selecao}:{}),participantes:c.participantes||c.pool?.length||0,...(paulistaoA1(c)?{regulamento:c.regulamento,rebaixados:c.rebaixados||[]}:{}),campeao:c.campeao,vice:c.vice,...(c.terceiro?{terceiro:c.terceiro,quarto:c.quarto}:{}),faseUsuario:c.faseUsuario,formato:c.formato,grupos:c.grupos||[],classificacao:c.classificacao||[],fases:c.fases||[],jogosUsuario:c.jogosUsuario||[],...(c.repescagemSulamericana?{repescagemSulamericana:true}:{}),...(c.preliminaresHistoria?{preliminaresHistoria:c.preliminaresHistoria}:{}),...(c.repescagemOrigemHistoria?{repescagemOrigemHistoria:c.repescagemOrigemHistoria}:{}),...(c.repescagemReal?{repescagemReal:true,classificadosRepescagem:c.classificadosRepescagem||[],repescagemIncompleta:!c.classificadosRepescagem?.length}:{})};}

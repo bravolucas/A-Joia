@@ -91,3 +91,28 @@ test('lesão encerra participação e não reativa atleta na próxima etapa',()=
  s=avancar(JSON.parse(JSON.stringify(s)),15,sem);
  assert.equal(s.estado.participantes.find(x=>x.id===p.id).fim,1);
 });
+
+const comAuxiliar=()=>{
+ const ctx=structuredClone(contexto);
+ ctx.escalacao.titulares.forEach(t=>{if(t.vaga!=='GOL')t.jogador.condicaoHistoria=65;});
+ const s=iniciar(taxas,ctx);
+ return {...s,estado:{...s.estado,auxiliarTrocasHistoria:{responsavel:'aux-1',politica:'desgaste-prudente',ativo:true}}};
+};
+test('trocas delegadas respeitam minuto, posição, limite e recarga',()=>{
+ const s=comAuxiliar(),meio=avancar(s,45,sem),fim=avancar(meio,90,sem),inteira=avancar(s,90,sem);
+ assert.equal(meio.estado.substituicoes.length,0);
+ assert.ok(fim.estado.substituicoes.length>=1&&fim.estado.substituicoes.length<=3);
+ assert.ok(fim.estado.substituicoes.every(t=>t.delegada&&[46,61,76].includes(t.minuto)));
+ assert.deepEqual(resultado(fim),resultado(inteira));
+ assert.deepEqual(resultado(avancar(JSON.parse(JSON.stringify(meio)),90,sem)),resultado(fim));
+ assert.deepEqual(fim.finalizacoes.filter(f=>f.minuto<=45),meio.finalizacoes);
+ assert.ok(painel(fim).trocasRestantes>=1);
+ assert.equal(s.estado.substituicoes.length,0);
+});
+test('treinador pode suspender delegação e suas trocas têm prioridade',()=>{
+ const meio=avancar(comAuxiliar(),45,sem),pausa=decidir(meio,{tipo:'delegacao-trocas',ativo:false});
+ assert.equal(avancar(pausa,90,sem).estado.substituicoes.length,0);
+ const manual=decidir(meio,{tipo:'troca',sai:'9',entra:'r0'}),r=avancar(manual,60,sem);
+ assert.equal(r.estado.substituicoes.length,1);assert.equal(r.estado.substituicoes[0].manual,true);
+ assert.equal(avancar(decidir(pausa,{tipo:'delegacao-trocas',ativo:true}),60,sem).estado.substituicoes[0].delegada,true);
+});

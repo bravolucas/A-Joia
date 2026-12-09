@@ -1,9 +1,10 @@
 // Infraestrutura de janela intermediária, ainda sem autorizar transações.
 // Sincroniza apenas projeções futuras, sem reprocessar partidas, tabelas,
 // sementes, notícias ou decisões. Copas usam política provisória de inscrição.
+import {rotaIntermediariaHistoria,dataOperacaoMercadoHistoria} from './rotasMercadoIntermediarioHistoria.js';
 import {registrarAjusteSalarialHistoria} from './ajustesSalariaisHistoria.js';
 import {elencosParaLigasRapidas} from '../jogador/escalacoesLigasRapido.js';
-import {sincronizarCopasMercadoHistoria,verificarSaidaDisponibilidadeHistoria} from './inscricoesMercadoHistoria.js';
+import {sincronizarCopasMercadoHistoria,verificarSaidaDisponibilidadeHistoria,verificarEntradaMemoriaHistoria} from './inscricoesMercadoHistoria.js';
 import {avaliarClubeNoMundo} from '../simulacao/forcaEquipe.js';
 const id=p=>String(p.id);
 const ids=lista=>lista.map(id).sort();
@@ -21,11 +22,14 @@ export function verificarSincroniaMercadoHistoria(antes,depois){
  const mudancas=[],transferencias=[],clubes=new Set();
  for(const [k,x] of a){const y=b.get(k);if(x.clubeNome===y.clubeNome&&x.ovr===y.ovr&&x.aposentado===y.aposentado)continue;
   if(x.aposentado!==y.aposentado)return falha('Aposentadoria não é uma operação de janela.');
-  if(x.clubeNome!==y.clubeNome&&x.clubeNome&&y.clubeNome&&x.liga!==y.liga)return falha('Transferência entre ligas exige tradução da memória de rodadas.');
-  // Memória da liga externa e do calendário do usuário são sistemas diferentes.
-  if(x.clubeNome!==y.clubeNome&&(x.clubeNome===t.clube||y.clubeNome===t.clube)&&p.mundo.memoria?.[k])return falha('Atleta possui memória externa: exige conciliação disciplinar e física.');
+  if(x.clubeNome!==y.clubeNome){const rota=rotaIntermediariaHistoria(t,x,y);if(!rota.ok)return rota;}
+  // Compra com memória já recuperada não exige tradução de estado ativo.
+  if(x.clubeNome!==y.clubeNome&&p.mundo.memoria?.[k]){
+   if(y.clubeNome===t.clube&&x.clubeNome){const entrada=verificarEntradaMemoriaHistoria(t,x);if(!entrada.ok)return entrada;}
+   else if(x.clubeNome===t.clube||y.clubeNome===t.clube)return falha('Atleta possui memória externa: exige conciliação disciplinar e física.');
+  }
   if(x.clubeNome!==y.clubeNome){
-   if(x.clubeNome===t.clube){const data=Math.max(-Infinity,...(t.calendarioRecentes||[]).filter(j=>j.ano===t.ano&&Number.isFinite(j.data)).map(j=>j.data));const v=verificarSaidaDisponibilidadeHistoria(t,k,data);if(!v.ok)return v;}
+   if(x.clubeNome===t.clube){const data=dataOperacaoMercadoHistoria(t);const v=verificarSaidaDisponibilidadeHistoria(t,k,data);if(!v.ok)return v;}
    transferencias.push({id:k,de:x.clubeNome,para:y.clubeNome});
   }
   mudancas.push(k);for(const nome of [x.clubeNome,y.clubeNome])if(nome)clubes.add(nome);

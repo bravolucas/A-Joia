@@ -26,7 +26,7 @@ const over=j=>Number.isFinite(j.ovrEfetivoHistoria)?j.ovrEfetivoHistoria:Number.
  * Atletas históricos sem posição comprovável ficam no banco, não viram
  * automaticamente laterais ou centroavantes.
  */
-export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2'){
+export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2',{ajustePontuacao=null}={}){
  const idFormacao=Object.hasOwn(FORMACOES_POSICIONAIS_TECNICO,formacao)?formacao:'4-4-2';
  const vagas=FORMACOES_POSICIONAIS_TECNICO[idFormacao];
  const atletas=[],identidades=new Set();
@@ -37,7 +37,7 @@ export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2'){
   identidades.add(id);
   atletas.push(atleta);
  }
- const correspondencias=escalarVagasAptas(atletas,vagas);
+ const correspondencias=escalarVagasAptas(atletas,vagas,{ajustePontuacao});
  const titulares=correspondencias.map((j,i)=>({
    posicao:vagas[i],
    jogador:j?{...j}:null,

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {dispensarCelebracaoExpress} from './helpers/celebracao-express.mjs';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
 import {criarCarreiraExpress,avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
@@ -24,6 +25,7 @@ for(const width of [320,390,1366])for(const posicao of ['ATA','GOL'])test('Expre
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await info.attach('retomada',{body:await simular.screenshot({animations:'disabled'}),contentType:'image/png'});
  await simular.click();
+ await dispensarCelebracaoExpress(page);
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible({timeout:30000});
  await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.length).toBe(1);
  await page.reload();await entrar();

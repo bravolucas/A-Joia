@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {criarJogador} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarCarreiraTecnico,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico,proximaTemporadaTecnico,aceitarPropostaTecnico,passarAnoDesempregado} from '../src/treinador/tecnico.js';
 import {decodificarAtributosHistoria,calcularOvrPerfilHistoria} from '../src/simulacao/perfilAtletaHistoria.js';
@@ -7,12 +8,12 @@ import {diagnosticarElenco} from '../src/simulacao/profundidadeElenco.js';
 import {codificarArquivoHistorico,decodificarArquivoHistorico} from '../src/simulacao/arquivoHistoricoGzip.js';
 const duracao=Number(process.env.HISTORIA_AUDIT_ANOS||6);
 const origens=process.env.HISTORIA_AUDIT_ORIGEM?[process.env.HISTORIA_AUDIT_ORIGEM]:['direta','legado'];
-assert.ok(Number.isInteger(duracao)&&duracao>=1&&duracao<=30);
+assert.ok(Number.isInteger(duracao)&&duracao>=1&&duracao<=45);
 assert.ok(origens.every(o=>['direta','legado'].includes(o)));
 function iniciar(origem){
  const semente=process.env.HISTORIA_AUDIT_SEMENTE;
  const codigo=semente?('F'+semente.at(-1)+(origem==='direta'?'D':'L')+'-AUD26'):'HISTORIA-V2-'+origem;
- if(semente)assert.ok(['universo-validacao-C','universo-validacao-D','universo-validacao-E','universo-validacao-F','universo-validacao-G','universo-validacao-H'].includes(semente),'semente desconhecida');
+ if(semente)assert.ok(['universo-validacao-C','universo-validacao-D','universo-validacao-E','universo-validacao-F','universo-validacao-G','universo-validacao-H','universo-validacao-I','universo-validacao-J'].includes(semente),'semente desconhecida');
  const base=criarJogador({nome:'Auditoria História '+origem,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo});
  if(semente){assert.equal(base.codigo,codigo,'semente truncada ou normalizada');console.log(JSON.stringify({sementeSolicitada:semente,sementeEfetiva:base.codigo,origem}));}
  const perfil={...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null};
@@ -62,8 +63,9 @@ async function verificar(c,ano){
  assert.equal(t.selecoesV2.ano,ano+1);
  for(const s of Object.values(t.selecoesV2.selecoes)){assert.ok(Number.isFinite(s.forca)&&s.convocados.length<=26);assert.equal(new Set(s.convocados.map(p=>String(p.id))).size,s.convocados.length);assert.ok(s.convocados.every(p=>p.nac===s.nac&&todosIds.has(String(p.id))));}
  const arquivo=await codificarArquivoHistorico(u);const arquivoOriginal=Buffer.byteLength(JSON.stringify(u));
- const arquivoCompactado=arquivo.dados?.byteLength??arquivoOriginal;
- assert.deepEqual(JSON.parse(JSON.stringify(await decodificarArquivoHistorico(arquivo))),JSON.parse(JSON.stringify(u)));
+ const arquivoCompactado=arquivo.dados?.byteLength??arquivo.dados?.size??arquivoOriginal;
+ const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+ assert.equal(hash(await decodificarArquivoHistorico(arquivo)),hash(u),'arquivo histórico divergente após decodificação');
  const ativos=[...porClube.values()].flat(),media=(lista,chave)=>lista.reduce((n,p)=>n+p[chave],0)/Math.max(1,lista.length);
  // Quantis e composição da população, sem alterar o motor.
  const estatistica=lista=>{const valores=lista.map(p=>p.ovr).filter(Number.isFinite).sort((a,b)=>a-b),n=valores.length;if(!n)return {n:0};const q=f=>valores[Math.floor((n-1)*f)];return {n,media:valores.reduce((a,b)=>a+b,0)/n,p10:q(.1),p50:q(.5),p90:q(.9),elite:valores.filter(v=>v>=85).length};};
@@ -99,5 +101,5 @@ for(const origem of origens)test('História v2: '+duracao+' anos completos, fina
   assert.equal(JSON.stringify(c.temporadas),legado,'legado do jogador alterado');
   c=JSON.parse(JSON.stringify(c));
  }
- assert.equal(c.tecnico.ano,primeiro+duracao);assert.ok(campanhas>=1);
+ assert.equal(c.tecnico.ano,primeiro+duracao);if(duracao===45)assert.equal(c.tecnico.idade,85);assert.ok(campanhas>=1);
 });

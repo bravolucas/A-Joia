@@ -1,0 +1,29 @@
+name: Auditar calibração História holdout 2025-26
+on:
+  pull_request:
+    branches: [feat/historia-preparo-adversario]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  holdout:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'experimento/historia-calibracao-confrontos'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Baixar placares da fonte original
+        run: |
+          mkdir -p /tmp/calibracao-historia
+          for temporada in 2223 2324 2425 2526; do
+            for liga in D1 SP1; do
+              curl --fail --location --retry 2 --max-time 60 "https://www.football-data.co.uk/mmz4281/$temporada/$liga.csv" -o "/tmp/calibracao-historia/$temporada-$liga.csv"
+            done
+          done
+      - name: Verificar invariantes
+        run: node --test tests/treinador-historia-calibracao-confrontos.test.mjs
+      - name: Avaliar holdout congelado
+        run: node scripts/auditar-calibracao-holdout.mjs

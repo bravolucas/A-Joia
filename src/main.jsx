@@ -4,7 +4,6 @@ import {aplicarVisualSalvo} from './comum/Personalizacao.jsx';
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
-import ImportarBackupHistoria from './comum/ImportarBackupHistoria.jsx';
 import LimiteDeErro from "./LimiteDeErro.jsx";
 import "./index.css";
 import "./comum/VisualFutebol.css";
@@ -50,5 +49,7 @@ iniciar().catch(erro=>{
   lista.append(linha);
  }
  painel.append(lista);const importacao=document.createElement('div');painel.append(importacao);raiz.append(painel);
- ReactDOM.createRoot(importacao).render(<ImportarBackupHistoria/>);
+ import('./comum/ImportarBackupHistoria.jsx').then(({default:ImportarBackupHistoria})=>{
+  ReactDOM.createRoot(importacao).render(<ImportarBackupHistoria/>);
+ }).catch(()=>{importacao.textContent='Não foi possível carregar a importação de backup. Tente novamente. As opções de exportação acima continuam disponíveis.';});
 });

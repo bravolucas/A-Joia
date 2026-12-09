@@ -35,3 +35,25 @@ test('projeção não altera legado, Express ou modo jogador e aceita saves vazi
  for(const t of [{...c.tecnico,modalidade:'express'},{...c.tecnico,motorTecnicoVersao:1},undefined])assert.equal(feedHistoria({tecnico:t}),null);
  assert.deepEqual(feedHistoria({tecnico:{modalidade:'historia',motorTecnicoVersao:2}}),{fatos:[],legados:[],anos:[]});
 });
+
+import {provaTituloSerieCHistoria,campeaoLigaArquivoHistoria} from '../src/simulacao/provaTituloSerieCHistoria.js';
+const decisao={campeao:'B',vice:'C',criterio:'saldo-agregado',agregado:{B:3,C:1},jogos:[{casa:'B',fora:'C',fase:'ida',golsCasa:2,golsFora:0},{casa:'C',fora:'B',fase:'volta',golsCasa:1,golsFora:1}]};
+test('Série C: comprovação pela final, nunca pelo líder regular',()=>{
+ const edicao={campeao:'B',vice:'C',final:decisao};
+ assert.equal(campeaoLigaArquivoHistoria('serieC',{edicaoSerieC:edicao,classificacao:[{nome:'A'}]}),'B');
+ assert.equal(campeaoLigaArquivoHistoria('serieC',{classificacao:[{nome:'A'}]}),null);
+ assert.equal(campeaoLigaArquivoHistoria('serieC',{edicaoSerieC:{campeao:'A'},classificacao:[{nome:'A'}]}),null);
+ for(const final of [{...decisao,jogos:decisao.jogos.slice(0,1)},{...decisao,agregado:{B:2,C:1}},{...decisao,criterio:'penaltis'},{...decisao,finalPendente:true}])assert.equal(provaTituloSerieCHistoria({final}),null);
+ assert.equal(provaTituloSerieCHistoria({...edicao,campeao:'A'}),null);
+ const empate={...decisao,criterio:'penaltis',agregado:{B:2,C:2},jogos:[decisao.jogos[0],{...decisao.jogos[1],golsCasa:2,golsFora:0}]};
+ assert.equal(provaTituloSerieCHistoria({final:empate}).campeao,'B');
+});
+test('feed confirma final da Série C mesmo quando campo legado contém líder errado',()=>{
+ const x=structuredClone(c);
+ x.tecnico.universo.edicoes=[{ano:2030,nome:'Brasileirão Série C',tipo:'liga',campeao:'A',serieC:{final:decisao},classificacao:[{nome:'A'}]}];
+ const original=JSON.stringify(x),n=feedHistoria(x).fatos.find(n=>n.fonte.tipo==='edicao');
+ assert.equal(n.clube,'B');assert.equal(n.fonte.vice,'C');assert.deepEqual(n.fonte.agregado,{B:3,C:1});
+ assert.equal(JSON.stringify(x),original);
+ x.tecnico.universo.edicoes[0].serieC={};
+ assert.equal(feedHistoria(x).fatos.filter(n=>n.fonte.tipo==='edicao').length,0);
+});

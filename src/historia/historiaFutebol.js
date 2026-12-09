@@ -1,3 +1,4 @@
+import {historiaV2Titulo,nomeSerieCHistoria,provaTituloSerieCHistoria} from '../simulacao/provaTituloSerieCHistoria.js';
 import {CLUBES_REGIONAIS_EXTRAS} from '../competicoes/estaduaisRapidos.js';
 import {HISTORICO_LIGAS,totalLigaHistorica} from '../dados/ligasHistoricas.js';
 import {HISTORICO_COPAS_NACIONAIS,totalCopaNacionalHistorica} from '../dados/copasNacionaisHistoricas.js';
@@ -179,7 +180,8 @@ function eventosTemporada(c,a,treinador=false){
  for(const valor of [...(a.titulosConquistados||[]),...(a.titulosLista||[])]){const limpo=nomeCanonico(valor),nome=limpo==='Copa Nacional'?nomes.copa:limpo;if(!tituloCopaInvalido(a,nome,clube)&&!/Copa do Mundo|Eurocopa|Copa América|Bola de Ouro|Bota de Ouro/i.test(nome))out.push({ano:a.ano,nome,clube,voce:true});}
  const vencedor=vencedorLigaRegistrado(a,treinador);if(vencedor)out.push({ano:a.ano,nome:a.ligaNome||LIGAS[a.ligaId||a.liga]?.nome||nomes.liga,clube:vencedor,tipo:'liga',voce:clubeCanonico(clube)===vencedor});
  for(const [campo,tipo]of [['copaNacional','copa'],['continental','continental'],['mundial','mundial'],['estadual','estadual']])if(a[campo]?.titulo&&!tituloCopaInvalido(a,a[campo].nome||nomes[tipo],clube))out.push({ano:a.ano,nome:a[campo].nome||nomes[tipo]||(tipo==='estadual'?ESTADUAIS[CLUBES.find(cl=>cl.nome===clube)?.estado]:null),clube,tipo,voce:true});
- for(const [liga,t]of Object.entries(a.classificacoesMundo||{})){const campeao=t.edicaoSerieC?.campeao||t.classificacao?.[0]?.nome;if(campeao)out.push({ano:a.ano,nome:LIGAS[liga]?.nome||liga,tipo:'liga',clube:campeao,voce:campeao===clube});}
+ for(const [liga,t]of Object.entries(a.classificacoesMundo||{})){const campeao=historiaV2Titulo(c.tecnico)&&liga==='serieC'?provaTituloSerieCHistoria(t.edicaoSerieC)?.campeao:t.edicaoSerieC?.campeao||t.classificacao?.[0]?.nome;if(campeao)out.push({ano:a.ano,nome:LIGAS[liga]?.nome||liga,tipo:'liga',clube:campeao,voce:campeao===clube});}
+ if(historiaV2Titulo(c.tecnico)&&a.classificacoesMundo?.serieC){const prova=provaTituloSerieCHistoria(a.classificacoesMundo.serieC.edicaoSerieC);return out.filter(e=>!nomeSerieCHistoria(e.nome)||(prova&&e.clube===prova.campeao));}
  return out;
 }
 /** Um título legado da liga não pode contrariar a posição efetiva do clube na edição. */
@@ -400,6 +402,7 @@ export function registrarAnoHistoria(c,a,{modo='rapido'}={}){
  for(const e of anteriores)if(e.ano!==a.ano||!tituloCopaInvalido(a,e.nome,e.clube))inserir(mapa,e);
  for(const [id,e] of mapa)if(e.ano===a.ano&&tituloCopaInvalido(a,e.nome,e.clube))mapa.delete(id);
  for(const e of eventosTemporada(c,a))inserir(mapa,e);
+ if(historiaV2Titulo(c.tecnico)&&a.classificacoesMundo?.serieC){const prova=provaTituloSerieCHistoria(a.classificacoesMundo.serieC.edicaoSerieC);for(const [id,e] of mapa)if(e.ano===a.ano&&nomeSerieCHistoria(e.nome)&&(!prova||e.clube!==prova.campeao))mapa.delete(id);}
  const novos=[...mapa.values()].filter(e=>e.ano===a.ano&&e.voce&&acervoInicial(e.clube).tacas.some(t=>chave(t.nome)===chave(e.nome)&&t.historicoConhecido&&t.inicial===0)&&!anteriores.some(t=>t.clube===e.clube&&chave(t.nome)===chave(e.nome)&&t.ano<e.ano));
  a.feitosHistoricos=novos.map(e=>({id:`primeiro|${e.clube}|${chave(e.nome)}`,titulo:`A primeira ${e.nome} do ${e.clube}`,texto:`Você participou do primeiro título desta competição no acervo do clube.`,ano:a.ano,clube:e.clube,nome:e.nome}));
  c.historiaFutebol={...(c.historiaFutebol||{}),versao:1,desde:c.historiaFutebol?.desde??a.ano,anos:[...(c.historiaFutebol?.anos||[]),a.ano],titulos:[...mapa.values()]};

@@ -1,3 +1,4 @@
+import {provaTituloSerieCHistoria,nomeSerieCHistoria} from './provaTituloSerieCHistoria.js';
 // Projeção somente de leitura. Notícias não são fonte de resultados nem alteram o save.
 const texto=v=>typeof v==='string'&&v.trim().length>0;
 const anoValido=v=>Number.isInteger(v)&&v>0;
@@ -17,14 +18,17 @@ export function feedHistoria(c={}){
  // Edição e placar são fontes distintas. Não inferir um título pela primeira
  // posição de uma tabela, por um rumor ou por uma fase ainda pendente.
  for(const e of u.edicoes||[]){
-  if(!anoValido(e?.ano)||!texto(e.nome)||!texto(e.campeao)||e.finalPendente||
+  if(!anoValido(e?.ano)||!texto(e.nome)||e.finalPendente||
     ['eliminatorias','amistoso'].includes(e.tipo))continue;
   // Série C tem fase classificatória, quadrangulares e final; o legado pode
   // preencher campeão provisório com o líder. Não noticiar sem prova explícita.
-  if(e.serieC)continue;
+  const serieC=!!e.serieC||nomeSerieCHistoria(e.nome);
+  const prova=serieC?provaTituloSerieCHistoria(e.serieC):null;
+  const campeao=serieC?prova?.campeao:e.campeao;
+  if(!texto(campeao))continue;
   const id=chave('edicao',e.ano,e.nome);
-  adicionar(id,{id,ano:e.ano,tipo:e.tipo==='liga'?'liga':'titulo',clube:e.campeao,
-   texto:e.campeao+' é campeão · '+e.nome,fonte:{tipo:'edicao',ano:e.ano,nome:e.nome,campeao:e.campeao}});
+  adicionar(id,{id,ano:e.ano,tipo:serieC||e.tipo==='liga'?'liga':'titulo',clube:campeao,
+   texto:campeao+' é campeão · '+e.nome,fonte:{tipo:'edicao',ano:e.ano,nome:e.nome,campeao,...(prova?{vice:prova.vice,criterio:prova.criterio,agregado:prova.agregado}:{})}});
  }
  // A central legada conserva recordes, não o universo de todas as negociações.
  // Uma maior compra ou venda comprovada não deve ser apresentada como "maior do ano".

@@ -1,5 +1,5 @@
 import {geradorTecnico} from './momentosTecnico.js';
-import {recomendarTreinoDelegadoHistoria} from './delegacaoHistoria.js';
+import {delegacaoTreinoHistoria,recomendarTreinoDelegadoHistoria} from './delegacaoHistoria.js';
 import {disponibilidadeFisicaHistoria} from './condicaoFisicaHistoria.js';
 import {diaMedicoHistoria,registrarLesoesHistoria,indisponibilidadeMedicaHistoria,reabilitacaoHistoria} from './departamentoMedicoHistoria.js';
 export const PLANOS_TREINO_HISTORIA=Object.freeze([
@@ -15,8 +15,8 @@ export function planoTreinoVigenteHistoria(t){
 }
 export function definirPlanoTreinoHistoria(t,plano){
  if(!historia(t)||t.partidaManualHistoria||!PLANOS_TREINO_HISTORIA.some(p=>p.id===plano))return t;
- if(t.planoTreinoHistoria?.ano===t.ano&&t.planoTreinoHistoria?.clube===t.clube&&t.planoTreinoHistoria?.id===plano)return t;
- return {...t,planoTreinoHistoria:{ano:t.ano,clube:t.clube,id:plano}};
+ if(!delegacaoTreinoHistoria(t)&&t.planoTreinoHistoria?.ano===t.ano&&t.planoTreinoHistoria?.clube===t.clube&&t.planoTreinoHistoria?.id===plano)return t;
+ return {...t,planoTreinoHistoria:{ano:t.ano,clube:t.clube,id:plano},...(delegacaoTreinoHistoria(t)?{delegacaoTreinoHistoria:null}:{})};
 }
 // Projeção pura. Prévia e execução usam a mesma janela e semente.
 export function projetarTreinoHistoria(t,elenco,{data}={}){
@@ -27,9 +27,12 @@ export function projetarTreinoHistoria(t,elenco,{data}={}){
  const dias=Math.min(7,dia-anterior-1),fator=dias/7;
  const dataTreino=data-1/28,lesionados=indisponibilidadeMedicaHistoria(t,{data:dataTreino}),reabilitando=reabilitacaoHistoria(t,{data:dataTreino});
  const aptos=[...new Map((elenco||[]).filter(j=>j.id!=null||j.mundoId!=null).map(j=>[id(j),j])).values()].filter(j=>!lesionados.has(id(j))&&!reabilitando.has(id(j))).sort((a,b)=>id(a).localeCompare(id(b)));
- const fadiga=disponibilidadeFisicaHistoria(t,{data:dataTreino});
- const ativos=[...new Set((elenco||[]).filter(j=>j.id!=null||j.mundoId!=null).map(id))];
- const recomendacao=recomendarTreinoDelegadoHistoria(t,{dias,fadiga:ativos.map(k=>fadiga.get(k)??0),lesionados:ativos.filter(k=>lesionados.has(k)||reabilitando.has(k)).length,atletas:ativos.length});
+ let recomendacao=null;
+ if(delegacaoTreinoHistoria(t)){
+  const fadiga=disponibilidadeFisicaHistoria(t,{data:dataTreino}),ativos=[...new Set((elenco||[]).filter(j=>j.id!=null||j.mundoId!=null).map(id))];
+  const amostra=Array.isArray(ultimo?.cargaFisicaHistoria)&&ultimo.cargaFisicaHistoria.length?ativos.map(k=>fadiga.get(k)??0):[];
+  recomendacao=recomendarTreinoDelegadoHistoria(t,{dias,fadiga:amostra,lesionados:ativos.filter(k=>lesionados.has(k)||reabilitando.has(k)).length,atletas:ativos.length});
+ }
  const plano=recomendacao?PLANOS_TREINO_HISTORIA.find(p=>p.id===recomendacao.id):planoTreinoVigenteHistoria(t);
  const chave=JSON.stringify(['treino-historia-v1',t.clube,t.ano,anterior,dia]),rng=geradorTecnico(chave);
  const lesoes=[];

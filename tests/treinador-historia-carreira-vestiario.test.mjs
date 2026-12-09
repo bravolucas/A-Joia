@@ -183,3 +183,48 @@ test('treinamento delegado seleciona plano e mantém projeção determinística'
  assert.ok(p?.delegado);assert.deepEqual(p,projetarTreinoHistoria(JSON.parse(JSON.stringify(n)),elenco,{data:7.25}));
  const aplicado=aplicarTreinoProjetadoHistoria(n,p);assert.equal(aplicado.ultimoTreinoHistoria.chave,p.chave);assert.equal(aplicarTreinoProjetadoHistoria(aplicado,p),aplicado);
 });
+
+import {agirConvivenciaHistoria,painelVestiarioHistoria,moralIndividualHistoria,ajusteVestiarioHistoria,registrarConvivenciaHistoria} from '../src/treinador/convivenciaHistoria.js';
+const elencoVestiario=Array.from({length:11},(_,i)=>({id:'v'+i,mundoId:'v'+i,nome:'Atleta '+i,idade:20+i,qualidade:70,posicao:'MC'}));
+const acordosVestiario=(minutos=0)=>elencoVestiario.slice(0,3).map(j=>({id:j.id,papel:'titular',jogos:Array.from({length:8},()=>({minutos,duracao:90})),conversa:false}));
+const vestiario=(minutos=0)=>({...base,fase:'calendario',moral:55,gestao:{clube:base.clube,ano:base.ano,elenco:elencoVestiario},convivenciaHistoria:{versao:1,clube:base.clube,ano:base.ano,acordos:acordosVestiario(minutos),partidas:[]}});
+const folhaVestiario={clube:base.clube,titulares:elencoVestiario.map(j=>({jogador:{id:j.id,ovr:70}}))};
+test('moral e coesão refletem compromissos reais sem alterar OVR ou repetir moral coletiva',()=>{
+ const t=vestiario(),antes=structuredClone(t),p=painelVestiarioHistoria(t);
+ assert.equal(p.avaliados,3);assert.equal(p.insatisfeitos,3);assert.equal(p.coesao,2);
+ assert.equal(p.jogadores[0].moral.valor,31);assert.equal(p.jogadores[5].moral.valor,55);
+ assert.equal(ajusteVestiarioHistoria(t,folhaVestiario),-.6);
+ assert.ok(ajusteVestiarioHistoria(vestiario(90),folhaVestiario)>0);
+ assert.equal(ajusteVestiarioHistoria({...t,modalidade:'express'},folhaVestiario),0);
+ assert.equal(ajusteVestiarioHistoria(t,{...folhaVestiario,clube:'Outro'}),0);
+ assert.equal(ajusteVestiarioHistoria({...t,convivenciaHistoria:{...t.convivenciaHistoria,acordos:t.convivenciaHistoria.acordos.slice(0,2)}},folhaVestiario),0);
+ assert.deepEqual(t,antes);
+ assert.deepEqual(painelVestiarioHistoria(JSON.parse(JSON.stringify(t))),p);
+ assert.deepEqual(moralIndividualHistoria(t,{...t.convivenciaHistoria.acordos[0],conversa:true}),moralIndividualHistoria(t,t.convivenciaHistoria.acordos[0]));
+});
+test('capitania é única, revinculada à temporada e não concede bônus artificial',()=>{
+ const t=vestiario(),c={tecnico:t},acao={tipo:'capitao',clube:t.clube,ano:t.ano,id:'v0'};
+ const n=agirConvivenciaHistoria(c,acao);
+ assert.equal(painelVestiarioHistoria(n.tecnico).capitao.id,'v0');
+ assert.equal(agirConvivenciaHistoria(n,acao),n);
+ const trocado=agirConvivenciaHistoria(n,{...acao,id:'v1'});
+ assert.equal(painelVestiarioHistoria(trocado.tecnico).capitao.id,'v1');
+ assert.equal(painelVestiarioHistoria(trocado.tecnico).jogadores.filter(j=>j.capitao).length,1);
+ assert.equal(ajusteVestiarioHistoria(trocado.tecnico,folhaVestiario),ajusteVestiarioHistoria(t,folhaVestiario));
+ assert.equal(painelVestiarioHistoria({...trocado.tecnico,ano:t.ano+1}).capitao,null);
+ const sem={...trocado.tecnico,gestao:{...t.gestao,elenco:t.gestao.elenco.filter(j=>j.id!=='v1')}};
+ assert.equal(painelVestiarioHistoria(sem).capitao,null);
+ assert.equal(agirConvivenciaHistoria(c,{...acao,id:'inexistente'}),c);
+ assert.equal(agirConvivenciaHistoria(c,{...acao,ano:2029}),c);
+ const jogo={tecnico:{...t,partidaManualHistoria:{}}};assert.equal(agirConvivenciaHistoria(jogo,acao),jogo);
+});
+test('minutos comprovados recuperam a moral; suspensão não gera falta de participação',()=>{
+ let t=vestiario();
+ const reg={ano:t.ano,partidaId:'v-jogo',escalacao:{...folhaVestiario,banco:[],suspensos:[{id:'v2'}]},cargaFisicaHistoria:[['v0',90],['v1',90]]};
+ const n=registrarConvivenciaHistoria(t,reg);assert.notEqual(n,t);
+ assert.equal(registrarConvivenciaHistoria(n,reg),n);
+ assert.deepEqual(n.convivenciaHistoria.acordos[2],t.convivenciaHistoria.acordos[2]);
+ for(let i=1;i<=8;i++)t=registrarConvivenciaHistoria(t,{...reg,partidaId:'v-'+i});
+ assert.equal(painelVestiarioHistoria(t).jogadores[0].moral.valor,63);
+ assert.equal(painelVestiarioHistoria(t).jogadores[2].moral.valor,31);
+});

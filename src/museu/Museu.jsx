@@ -1,4 +1,3 @@
-import {lerPersistente} from '../simulacao/armazenamentoMundo.js';
 import Personalizacao from '../comum/Personalizacao.jsx';
 import { CamisaPremium, MedalhaFeito } from '../comum/VisualFutebol.jsx';
 import Icone from '../comum/Icone.jsx';
@@ -38,8 +37,7 @@ function Detalhe({ aba, item, conquista, progresso, onFechar }) {
   </dialog>;
 }
 
-export function ColecaoPermanente({ onVoltar, destino='menu' }) {
-  const [carreiraAtual]=useState(()=>{try{return lerPersistente('ajoia_rapido_v1')?.c||null;}catch{return null;}});
+export function ColecaoPermanente({ onVoltar, destino='menu', carreiraAtual }) {
   const [museu, setMuseu] = useState(() => lerMuseu());
   const [aba, setAba] = useState('tacas');
   const [filtro, setFiltro] = useState('todos');
@@ -103,6 +101,6 @@ export function ColecaoPermanente({ onVoltar, destino='menu' }) {
 export default function Museu({onVoltar}) {
  const [carreiras]=useState(()=>carreirasDisponiveis()),[selecionada,S]=useState(carreiras[0]?.id),[colecao,C]=useState(false);
  const carreira=carreiras.find(c=>c.id===selecionada);
- if(colecao)return <ColecaoPermanente destino="museu" onVoltar={()=>C(false)}/>;
- return <><MuseuPessoal key={carreira?.id||'vazio'} c={carreira?.c} temporadas={carreira?.temporadas} modo={carreira?.modo} onVoltar={onVoltar} onColecao={()=>C(true)} carreiras={carreiras} onCarreira={S}/><Personalizacao/></>;
+ if(colecao)return <ColecaoPermanente destino="museu" onVoltar={()=>C(false)} carreiraAtual={carreira?.modo==='rapido'?carreira.c:null}/>;
+ return <><MuseuPessoal key={carreira?.id||'vazio'} c={carreira?.c} temporadas={carreira?.temporadas} modo={carreira?.modo} perfilInicial={carreira?.perfilInicial} onVoltar={onVoltar} onColecao={()=>C(true)} carreiras={carreiras} onCarreira={S}/><Personalizacao/></>;
 }

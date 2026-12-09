@@ -1,8 +1,24 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {construirMuseuPessoal,identidadeMuseuPessoal,lerCuradoria,salvarCuradoria,carreirasDisponiveis,CHAVE_CURADORIA} from '../src/museu/museuPessoal.js';
+import {construirMuseuPessoal,identidadeMuseuPessoal,lerCuradoria,salvarCuradoria,carreirasDisponiveis,registrarMuseuEncerrado,CHAVE_CURADORIA} from '../src/museu/museuPessoal.js';
+import {SAVE_EXPRESS,SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
 const storage=()=>{const m=new Map();return{getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),m};};
 function carreira(){return{nome:'Memória',nac:'BRA',museuId:'pessoal',temporadas:[{ano:2025,clube:'Santos',jogos:20,gols:8,assist:5,numero:9},{ano:2026,clube:'Santos',jogos:30,gols:14,assist:7,numero:11},{ano:2027,clube:'Barcelona',jogos:40,gols:20,assist:10},{ano:2028,clube:'Santos',jogos:25,gols:11,assist:6,numero:7}],lista:[{nome:'Brasileirão',ano:2026,clube:'Santos',tipo:'liga'},{nome:'Brasileirão',ano:2028,clube:'Santos',tipo:'liga'}]};}
+test('museu pessoal lista Express e Treinador direto e preserva o Express arquivado após uma nova carreira',()=>{
+ const s=storage();
+ const express={...carreira(),nome:'Express encerrado',museuId:'express-encerrado',aposentado:true};
+ const tecnico={nome:'Treinador direto',museuId:'direto',temporadas:[],tecnico:{temporadas:[]}};
+ s.setItem(SAVE_EXPRESS,JSON.stringify({c:express}));
+ s.setItem(SAVE_TREINADOR,JSON.stringify({c:tecnico}));
+ assert.deepEqual(carreirasDisponiveis(s).map(c=>[c.rotuloModo,c.perfilInicial]),[['Express clássico','jogador'],['Treinador','treinador']]);
+
+ assert.equal(registrarMuseuEncerrado(express,{chaveSave:SAVE_EXPRESS},s),true);
+ assert.equal(carreirasDisponiveis(s).length,2);
+ s.setItem(SAVE_EXPRESS,JSON.stringify({c:{...carreira(),nome:'Novo Express',museuId:'express-novo'}}));
+ const arquivada=carreirasDisponiveis(s).find(c=>c.nome==='Express encerrado');
+ assert.equal(arquivada.rotuloModo,'Express clássico');
+ assert.equal(construirMuseuPessoal(arquivada.c).totais.tacas,2);
+});
 test('museu pessoal: passagens, retorno e números históricos preservam fatos sem alterar save',()=>{const c=carreira(),antes=structuredClone(c),m=construirMuseuPessoal(c),camisas=m.objetos.filter(o=>o.tipo==='camisa');assert.equal(camisas.length,3);assert.equal(camisas[0].de,2025);assert.equal(camisas[0].ate,2026);assert.deepEqual(camisas[0].numeros,[9,11]);assert.equal(camisas[1].numero,null);assert.equal(camisas[2].retorno,true);assert.deepEqual(camisas[0].stats,{jogos:50,gols:22,assist:12});assert.deepEqual(c,antes);});
 test('museu pessoal: duas edições na mesma taça e apenas títulos próprios',()=>{const c=carreira();c.lista.push({...c.lista[0]});c.historiaFutebol={titulos:[{nome:'Champions League',ano:2026,clube:'Real Madrid'}]};const m=construirMuseuPessoal(c),t=m.objetos.find(o=>o.tipo==='taca');assert.equal(t.quantidade,2);assert.deepEqual(t.edicoes.map(e=>e.ano),[2026,2028]);assert.equal(m.totais.tacas,2);assert.ok(!m.titulos.some(t=>t.clube==='Real Madrid'));assert.equal(t.edicoes[0].placar,null);});
 test('museu pessoal: final documentada é exibida sem criar placar para outra edição',()=>{const c=carreira();c.temporadas[1].torneios=[{nome:'Brasileirão',fases:[{fase:'Final',jogos:[{casa:'Santos',fora:'Palmeiras',golsCasa:2,golsFora:1}]}]}];const t=construirMuseuPessoal(c).titulos;assert.equal(t[0].placar,'Santos 2 × 1 Palmeiras');assert.equal(t[1].placar,null);});

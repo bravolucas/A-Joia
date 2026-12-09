@@ -239,7 +239,7 @@ function TrajetoriaCentro({temporadas,idadeInicio,aberta,setAberta,encerrada,atu
         <footer className="ct-timeline-total"><Bandeira pais={t.pais || 'Brasil'} /><strong>{temporadas.length} temporadas · até {IDADE_MAXIMA_TECNICO} anos</strong><span>{historico.aproveitamento}% aproveitamento</span></footer>
       </section>);}
 
-export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, onSimularTemporada, onSimularAno, onAvancar, onAvancarESimular, onAceitarProposta, onEscolherClubeInicial, onEsperar, onSair, onLegado, onAposentar, onPedirDemissao, onReuniao, onJogar, onIntervir, onEscolhaRapida, onComprarMelhoria, onParada, onFinal, onConviteSelecao, onCopaEscolha, onCalendario, onCandidatarTecnico, rotuloLegado = '← Ver legado como jogador' }) {
+export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegociarElenco, onSimularTemporada, onSimularAno, onAvancar, onAvancarESimular, onAceitarProposta, onEscolherClubeInicial, onEsperar, onSair, onLegado, onAposentar, onPedirDemissao, onReuniao, onJogar, onIntervir, onEscolhaRapida, onComprarMelhoria, onParada, onFinal, onConviteSelecao, onCopaEscolha, onCalendario, onCandidatarTecnico, rotuloLegado = '← Ver legado como jogador' }) {
   const t = c.tecnico;
   const temporadas = t.temporadas || [];
   const ultima = temporadas.at(-1);
@@ -482,7 +482,7 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
     {abaCentro==='carreira'&&<TrajetoriaCentro temporadas={temporadas} idadeInicio={idadeInicio} aberta={aberta} setAberta={setAberta} encerrada={encerrada} atualRef={atualRef} idade={idade} simulando={simulando} primeira={primeira} faseResultado={faseResultado} t={t} historico={historico}/>}
       </div>
     </div>
-    {encerrada&&<MuseuFimCarreira c={c} fase="treinador"/>}
-    <footer className="ct-footer">{!encerrada&&!primeira&&!semClube&&t.clube&&onPedirDemissao&&<button type="button" disabled={simulando} onClick={()=>setDemissaoAberta(true)}>Pedir demissão</button>}{!encerrada&&onAposentar&&<button type="button" onClick={()=>setAposentadoriaAberta(true)}>Aposentar como treinador</button>}<button type="button" onClick={onLegado}>{rotuloLegado}</button><button type="button" onClick={onSair}>Voltar ao início</button></footer>
+    {encerrada&&<MuseuFimCarreira c={c} chaveSave={chaveSave} fase="treinador"/>}
+    <footer className="ct-footer">{!encerrada&&!primeira&&!semClube&&t.clube&&onPedirDemissao&&<button type="button" disabled={simulando} onClick={()=>setDemissaoAberta(true)}>Pedir demissão</button>}{!encerrada&&onAposentar&&<button type="button" onClick={()=>setAposentadoriaAberta(true)}>Aposentar como treinador</button>}<button type="button" disabled={simulando} onClick={onLegado}>{rotuloLegado}</button><button type="button" onClick={onSair}>Voltar ao início</button></footer>
   </div>;
 }

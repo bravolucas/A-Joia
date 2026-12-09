@@ -1,11 +1,12 @@
 import {test, expect} from '@playwright/test';
 import {dispensarCelebracaoExpress} from './helpers/celebracao-express.mjs';
 import {instalarSave, lerSave} from './helpers/save-browser.mjs';
-import {criarJogador} from '../src/jogador/rapido.js';
+import {aposentar,criarJogador} from '../src/jogador/rapido.js';
 import {avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
 import {CLUBES,LIGAS,POSICOES} from '../src/dados/data.js';
 const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES};
 import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
+import {iniciarCarreiraTecnicoDireta} from '../src/treinador/tecnico.js';
 
 const url = 'http://127.0.0.1:4173/A-Joia/';
 
@@ -69,6 +70,13 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   expect(express.ano).toBe(antiga.ano + 1);
   await page.getByRole('button', {name: 'Voltar ao menu'}).click();
 
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', {name: 'Nova carreira · Modo Express'}).click();
+  await expect(page.getByRole('heading', {name: 'Crie seu atleta'})).toBeVisible();
+  await page.getByRole('button', {name: 'Voltar ao menu'}).click();
+  await expect(page.getByRole('button', {name: /Modo Express.*Atleta Express/})).toBeVisible();
+  expect((await lerSave(page, SAVE_EXPRESS_ANUAL)).temporadas).toHaveLength(1);
+
   await page.getByRole('button', {name: /Modo Treinador/}).click();
   await page.getByLabel('Nome do treinador').fill('Treinador Direto');
   await page.getByLabel('Idade inicial').fill('32');
@@ -85,6 +93,12 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   expect(treinador.c.temporadas).toHaveLength(0);
   expect((await lerSave(page, SAVE_HISTORIA)).c.nome).toBe('Atleta da História');
   expect((await lerSave(page, SAVE_EXPRESS_ANUAL)).perfil.nome).toBe('Atleta Express');
+
+  await page.getByRole('button', {name: 'Ver legado como treinador'}).click();
+  await expect(page.getByText('Legado no banco')).toBeVisible();
+  expect((await lerSave(page, SAVE_TREINADOR)).etapa).toBe('tecnico');
+  await page.getByRole('button', {name: 'Voltar à carreira'}).click();
+  await expect(page.getByRole('button', {name: /Simular sem escolher|Simular temporada completa/})).toBeVisible();
   await page.getByRole('button', {name: /Simular sem escolher|Simular temporada completa/}).click();
   await expect.poll(async () => {
     const t = (await lerSave(page, SAVE_TREINADOR)).c.tecnico;
@@ -172,4 +186,38 @@ for(const width of [390,1366]) test('Express abre mercado em quatro temporadas c
   expect(depois.transferencias.length).toBe(antes.transferencias.length+Number(!fica));
  }
  expect(erros).toEqual([]);
+});
+
+test('retoma um treinador ativo que a versão anterior deixou na tela de legado', async ({page}) => {
+  const base = criarJogador({nome: 'Treinador Recuperado', nac: 'BRA', posicao: 'MC', ritmo: 'intenso'});
+  const c = iniciarCarreiraTecnicoDireta({...base, idade: 30, clubeNome: null}, 'ofensivo');
+  await page.goto(url);
+  await instalarSave(page, {v: 1, etapa: 'fim', c}, SAVE_TREINADOR);
+  await page.reload();
+  await page.getByRole('button', {name: /Modo Treinador.*Continuar · Treinador Recuperado/}).click();
+  await expect(page.getByRole('heading', {name: 'Oferta inicial'})).toBeVisible();
+  await expect.poll(async () => (await lerSave(page, SAVE_TREINADOR)).etapa).toBe('tecnico');
+});
+
+test('Meu museu lista Express e Treinador direto e arquiva o legado do Express', async ({page}) => {
+  const express = criarJogador({nome: 'Atleta do Acervo', nac: 'BRA', posicao: 'ATA'});
+  express.museuId = 'express-acervo';
+  const tecnico = iniciarCarreiraTecnicoDireta({...express, nome: 'Técnico do Acervo', museuId: 'tecnico-acervo', idade: 30}, 'ofensivo');
+  await page.goto(url);
+  await instalarSave(page, {v: 1, etapa: 'fim', c: aposentar(express)}, SAVE_EXPRESS);
+  await instalarSave(page, {v: 1, etapa: 'tecnico', c: tecnico}, SAVE_TREINADOR);
+  await page.reload();
+  await page.getByText('Recuperar carreira anterior', {exact:true}).click();
+  await page.getByRole('button', {name: 'Abrir carreira arquivada · Atleta do Acervo'}).click();
+  const dialogo = page.getByRole('dialog', {name: 'Museu pessoal da carreira'});
+  await expect(dialogo).toBeVisible();
+  await dialogo.getByRole('button', {name: 'Fechar museu pessoal'}).click();
+  await page.getByRole('button', {name: 'Voltar ao menu', exact: true}).click();
+  await page.getByRole('button', {name: 'Meu museu', exact: true}).click();
+
+  const seletor = page.getByLabel('Carreira em exposição');
+  await expect(seletor.getByRole('option')).toHaveText(['Atleta do Acervo · Express clássico', 'Técnico do Acervo · Treinador']);
+  await seletor.selectOption({label: 'Técnico do Acervo · Treinador'});
+  await expect(page.getByRole('tab', {name: 'Treinador'})).toHaveAttribute('aria-selected', 'true');
+  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ajoia_museus_encerrados_v1')).carreiras))).toContain('rapido:express-acervo');
 });

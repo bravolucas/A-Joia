@@ -1,5 +1,6 @@
 import {feitoEstadualHistoricoValido} from '../dados/estaduaisHistoricos.js';
 import {lerPersistente} from '../simulacao/armazenamentoMundo.js';
+import {SAVE_HISTORIA,SAVE_EXPRESS,SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
 import {podioTemporada,destaquesMuseu,marcasMuseu} from './curadoriaMuseu.js';
 import {conquistouLiga} from '../historia/historiaFutebol.js';
 import {anoRegistroTemporada,CLUBES,NACIONALIDADES,LIGAS,nomeDosTitulos} from '../dados/data.js';
@@ -81,6 +82,11 @@ export function construirMuseuPessoal(c={}, {modo='rapido',temporadas}={}){
  return {destaques:destaquesMuseu(objetos),marcas,id:identidadeMuseuPessoal(c,modo,ts),nome,nac,nacao,fase,frase,temporadas:ts,objetos,titulos,capitulos,visita,totais:{...total,tacas,camisas:passagens.length,lembrancas:objetos.filter(o=>o.sala==='lembrancas').length},clubeAtual:c.tecnico?.clube||c.emprestimo?.destino||c.clubeNome||c.clube?.nome||null,aposentado:!!c.aposentado,modo};
 }
 export const CHAVE_MUSEUS_ENCERRADOS='ajoia_museus_encerrados_v1';
+const ROTULOS_CARREIRA = {
+ [SAVE_HISTORIA]: 'História',
+ [SAVE_EXPRESS]: 'Express clássico',
+ [SAVE_TREINADOR]: 'Treinador',
+};
 function lerAcervos(storage){const bruto=JSON.parse(storage?.getItem(CHAVE_MUSEUS_ENCERRADOS)||'{"versao":1,"carreiras":{}}');if(bruto?.versao!==1||!bruto.carreiras||typeof bruto.carreiras!=='object'||Array.isArray(bruto.carreiras))throw new Error('Acervo inválido');return bruto;}
 const selecionar=(obj,campos)=>Object.fromEntries(campos.filter(k=>obj?.[k]!==undefined).map(k=>[k,obj[k]]));
 function temporadaDoAcervo(t){const r=selecionar(t,['ano','idade','clube','ligaId','liga','ligaNome','temporadaLabel','jogos','gols','assist','defesas','cleanSheets','numero','torcidaFim','torcida','titulosLista','campeaoLiga','vencedorLiga','feitosHistoricos','lesao','rebaixado','premios','numeroSelecao','destaques','vitorias','empates','derrotas','posicao','titulosConquistados','campeao','competicao','interrompida','pediuDemissao','objetivo','bola','rankingBO','postoBO','ovr','ovrAntes','ovrDepois']);
@@ -92,22 +98,37 @@ function temporadaDoAcervo(t){const r=selecionar(t,['ano','idade','clube','ligaI
 }
 export function museuEncerradoVisto(id,fase,storage=armazenamento()){try{return !!lerAcervos(storage).carreiras[id]?.vistos?.includes(fase);}catch{return false;}}
 /** Arquivo factual próprio: não escreve nem remove saves ou a coleção permanente. */
-export function registrarMuseuEncerrado(c,{modo='rapido',temporadas,fase='jogador',visto=false}={},storage=armazenamento()){
+export function registrarMuseuEncerrado(c,{modo='rapido',chaveSave,temporadas,fase='jogador',visto=false}={},storage=armazenamento()){
  try{if(!storage||!c)return false;const ts=(temporadas||c.temporadas||[]).map(temporadaDoAcervo),id=identidadeMuseuPessoal(c,modo,temporadas||c.temporadas||[]),todos=lerAcervos(storage),anterior=todos.carreiras[id];
  const copia=selecionar(c,['nome','nac','nacionalidade','posicao','museuId','codigo','primeiroClube','aposentado','clubeNome','clube','lista','selecao','titulosSelecao','torcida','torcidaPorClube','camisaPorClube','marcos','transferencias']);copia.temporadas=ts;
  if(c.jornada)copia.jornada=selecionar(c.jornada,['memorias','primeiros','mentor','duplas']);
  if(c.rival)copia.rival=selecionar(c.rival,['nome','clube','clubeAtual','ficticio']);
  if(c.tecnico)copia.tecnico=Array.isArray(c.tecnico.temporadas)?{...selecionar(c.tecnico,['clube','aposentado','saidasVoluntarias']),temporadas:c.tecnico.temporadas.map(temporadaDoAcervo),memoriaJogador:{auxiliar:c.tecnico.memoriaJogador?.auxiliar}}:selecionar(c.tecnico,['nome','estilo','prestigio','temporadas']);
  if(c.tecnicoSelecao)copia.tecnicoSelecao=selecionar(c.tecnicoSelecao,['nome','estilo','prestigio']);
- const registro={id,c:copia,temporadas:ts,modo,nome:c.nome||'Sua carreira',encerrada:true,vistos:[...new Set([...(Array.isArray(anterior?.vistos)?anterior.vistos:[]),...(visto?[fase]:[])])]};
+ const registro={id,c:copia,temporadas:ts,modo,chaveSave:chaveSave??anterior?.chaveSave,nome:c.nome||'Sua carreira',encerrada:true,vistos:[...new Set([...(Array.isArray(anterior?.vistos)?anterior.vistos:[]),...(visto?[fase]:[])])]};
  todos.carreiras[id]=registro;storage.setItem(CHAVE_MUSEUS_ENCERRADOS,JSON.stringify(todos));return true;
  }catch{return false;}
 }
 export function carreirasDisponiveis(storage=armazenamento()){
- const lista=[],ids=new Set();const incluir=(s,modo)=>{const c=modo==='rapido'?s?.c:s?.fim?.c||s?.carreira;if(!c)return;const carreira={...c,nome:c.nome||s.nome,nacionalidade:c.nacionalidade||s.nacionalidade,...(s.fim?{aposentado:true}:{})},temporadas=modo==='rapido'?c.temporadas||[]:s.temporadas||[],id=identidadeMuseuPessoal(carreira,modo,temporadas);if(ids.has(id))return;ids.add(id);lista.push({id,c:carreira,modo,temporadas,nome:carreira.nome||'Sua carreira'});};
- try{incluir(lerPersistente('ajoia_rapido_v1',storage),'rapido');}catch{}
+ const lista=[],ids=new Set();
+ const incluirRegistro=r=>{
+  if(!r?.c||!r.id||ids.has(r.id))return;
+  ids.add(r.id);
+  const chave=r.chaveSave||(r.c.tecnico?.temporadas&&!r.c.aposentado?SAVE_TREINADOR:SAVE_HISTORIA);
+  lista.push({...r,nome:r.nome||r.c.nome||'Sua carreira',
+   rotuloModo:r.modo==='completo'?'Completo':ROTULOS_CARREIRA[chave],
+   perfilInicial:chave===SAVE_TREINADOR?'treinador':'jogador'});
+ };
+ const incluir=(s,modo,chaveSave)=>{
+  const c=modo==='rapido'?s?.c:s?.fim?.c||s?.carreira;
+  if(!c)return;
+  const carreira={...c,nome:c.nome||s.nome,nacionalidade:c.nacionalidade||s.nacionalidade,...(s.fim?{aposentado:true}:{})};
+  const temporadas=modo==='rapido'?c.temporadas||[]:s.temporadas||[];
+  incluirRegistro({id:identidadeMuseuPessoal(carreira,modo,temporadas),c:carreira,modo,chaveSave,temporadas});
+ };
+ for(const chave of [SAVE_HISTORIA,SAVE_EXPRESS,SAVE_TREINADOR])try{incluir(lerPersistente(chave,storage),'rapido',chave);}catch{}
  for(const slot of ['auto','1','2','3','4','5'])try{incluir(lerPersistente(`ajoia_save_${slot}`,storage),'completo');}catch{}
- try{for(const r of Object.values(lerAcervos(storage).carreiras))if(r?.c&&r.id&&!ids.has(r.id)){ids.add(r.id);lista.push({...r,nome:r.nome||r.c.nome||'Sua carreira'});}}catch{}
+ try{for(const r of Object.values(lerAcervos(storage).carreiras))incluirRegistro(r);}catch{}
  return lista;
 }
 

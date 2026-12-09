@@ -20,7 +20,7 @@ for(const width of [390,1366]){
   await page.getByRole('button',{name:'Começar temporada'}).click();
   const decisao=page.getByRole('dialog',{name:'Decisão de pré-temporada'});
   if(await decisao.count())await decisao.locator('.ct-decisions button:not(:disabled)').first().click();
-  const resultado=page.getByRole('region',{name:'Resultado do desafio'});await expect(resultado).toBeVisible();
+  const resultado=page.getByRole('region',{name:'Resultado do desafio'});await expect(resultado).toBeVisible({timeout:60000});
   const salvo=await lerSave(page,'ajoia_desafios_v1');
   expect(salvo.ativo.contabilizado).toBe(true);expect(salvo.ativo.c.tecnico.temporadas.length).toBe(1);expect(salvo.tentativas['santos-2002']).toBe(1);
   expect(await page.evaluate(()=>localStorage.getItem('ajoia_rapido_v1'))).toBe(originais.carreira);

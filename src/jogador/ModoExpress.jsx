@@ -6,6 +6,7 @@ import {imagemLogoLiga} from '../competicoes/logosLigas.js';
 import {temaLiga} from '../competicoes/temasLigas.js';
 import {NACIONALIDADES, PERSONALIDADES, POSICOES} from '../dados/data.js';
 import {criarIdMuseu} from '../museu/museu.js';
+import {MuseuFimCarreira} from '../museu/MuseuPessoal.jsx';
 import {SAVE_EXPRESS} from '../simulacao/chavesCarreira.js';
 import {aposentadoriaForcada, carregarRapido, clubeDe, ligaDe, opcoesPretemporada, ovrDe, PES, podeAposentar, salvarRapidoConfirmado} from './rapido.js';
 import {avancarExpress, criarExpress} from './express.js';
@@ -159,7 +160,7 @@ export default function ModoExpress({onSair, nova}) {
 
   return <div className="expresso">
     <header className="expresso-barra">
-      <button onClick={onSair} disabled={ocupado}><Gema size={24} /> Voltar ao menu</button>
+      <button onClick={onSair} disabled={ocupado} aria-label="Voltar ao menu"><Gema size={24} /> Voltar ao menu</button>
       <span>Modo Express</span>
     </header>
     <main className="expresso-layout">
@@ -190,7 +191,7 @@ export default function ModoExpress({onSair, nova}) {
             {podeAposentar(c) && !aposentadoriaForcada(c) && <button disabled={ocupado} onClick={() => acao('aposentar')}>Aposentar</button>}
           </div>
         </>}
-        {etapa === 'fim' && <><h1>{c.legado.nivel.nome}</h1><p>{resultado || c.legado.nivel.desc}</p><Placar dados={c.totais} /><TacasExpress titulo="Galeria de conquistas" titulos={conquistasCarreira(c.temporadas)}/><button className="expresso-primario" onClick={onSair}>Voltar ao menu</button></>}
+        {etapa === 'fim' && <><h1>{c.legado.nivel.nome}</h1><p>{resultado || c.legado.nivel.desc}</p><Placar dados={c.totais} /><TacasExpress titulo="Galeria de conquistas" titulos={conquistasCarreira(c.temporadas)}/><MuseuFimCarreira c={c} chaveSave={SAVE_EXPRESS} /></>}
         {erro && <p role="alert">{erro}</p>}
       </section>
       {c && <aside className="expresso-painel expresso-trajetoria" aria-label="Trajetória">

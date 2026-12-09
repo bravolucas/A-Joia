@@ -1,3 +1,4 @@
+import {historiaV2Titulo,campeaoLigaArquivoHistoria,provaTituloSerieCHistoria} from './provaTituloSerieCHistoria.js';
 import {jogosLigaComRegistrosHistoria} from '../treinador/autoriaPartidaHistoria.js';
 import LZString from 'lz-string';
 import {compactarRegistroHistoria,expandirRegistroHistoria} from './codecRegistroHistoria.js';
@@ -178,6 +179,9 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
         ...jogo, rodada: 39 + indice, fase: `playoff-${confronto.chave}-${jogo.fase}`
       })));
     const edicaoC=t.edicaoSerieC;
+    const cHistoria=historiaV2Titulo(c.tecnico)&&liga==='serieC';
+    const tituloC=cHistoria?provaTituloSerieCHistoria(edicaoC):null;
+    const campeao=cHistoria?campeaoLigaArquivoHistoria(liga,t):(edicaoC?.campeao||t.classificacao?.[0]?.nome);
     const inicioQuadrangular=edicaoC?.regulamento?.rodadas??0;
     const jogosQuadrangulares=(edicaoC?.quadrangulares||[]).flatMap(grupo=>
       (grupo.jogos||[]).map(j=>({...j,rodada:inicioQuadrangular+j.rodada,
@@ -196,8 +200,7 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
       // Uma edição pendente (ex.: Série C ainda sem tabela) não tem campeão:
       // omitir a propriedade evita gerar `campeao: undefined` no save, que é
       // descartado na serialização JSON e quebra a idempotência da carreira.
-      ...((edicaoC?.campeao||t.classificacao?.[0]?.nome)
-        ? {campeao:edicaoC?.campeao||t.classificacao?.[0]?.nome} : {}),
+      ...(campeao?{campeao}:{}),...(tituloC?{vice:tituloC.vice}:{}),...(cHistoria&&!tituloC?{historicoIncompleto:true}:{}),
       ...(t.playoffs ? { playoffs:t.playoffs } : {}),
       ...(edicaoC ? { serieC:{
         regulamento:edicaoC.regulamento, promovidos:edicaoC.promovidos,
@@ -207,7 +210,7 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
         })),
       }} : {})});
   }
-  if(!a.classificacoesMundo?.[a.ligaId||a.liga]&&(a.classificacao?.length||a.tabelaLiga?.length))u.edicoes.push({ano:a.ano,nome:a.ligaNome||LIGAS[a.ligaId||a.liga]?.nome||a.liga,tipo:'liga',classificacao:a.classificacao||a.tabelaLiga.map((nome,i)=>({nome,posicao:i+1})),jogos:compactarJogos(a.jogosLiga||[]),campeao:a.vencedorLiga||a.classificacao?.[0]?.nome||a.tabelaLiga?.[0]});
+  if(!(historiaV2Titulo(c.tecnico)&&(a.ligaId||a.liga)==='serieC')&&!a.classificacoesMundo?.[a.ligaId||a.liga]&&(a.classificacao?.length||a.tabelaLiga?.length))u.edicoes.push({ano:a.ano,nome:a.ligaNome||LIGAS[a.ligaId||a.liga]?.nome||a.liga,tipo:'liga',classificacao:a.classificacao||a.tabelaLiga.map((nome,i)=>({nome,posicao:i+1})),jogos:compactarJogos(a.jogosLiga||[]),campeao:a.vencedorLiga||a.classificacao?.[0]?.nome||a.tabelaLiga?.[0]});
   for(const t of torneiosDaEdicao(a))if(t.campeao&&!t.finalPendente)u.edicoes.push({ano:a.ano,nome:t.nome,tipo:t.tipo,campeao:t.campeao,vice:t.vice,classificacao:t.classificacao||[],grupos:(t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),jogos:compactarJogos(jogosTorneio(t),{arquivarSumulas:true})});
   u.edicoes=[...new Map(u.edicoes.map(e=>[`${e.ano}|${e.nome}`,e])).values()];
   // As mesmas atribuições que alimentaram as estatísticas são arquivadas uma vez.

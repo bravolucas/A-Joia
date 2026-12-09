@@ -30,3 +30,6 @@ A fila só é liberada após o evento abort confirmar rollback em falha de reque
 
 ### Ajuste do teste de rollback
 Run 48361472963: 30/31 testes Chromium aprovados; falhou a observação do abort, pois o listener do teste era registrado depois do onabort do código, permitindo que a microtask do await retomasse antes do listener de teste. O listener agora é registrado na criação da transação, antes do handler da aplicação. Mantidas todas as asserções de ordem, evento, hash do save anterior, recarga e nova gravação. A correção da instrumentação não substitui confirmação pela CI.
+
+## Bloco 6.10 — importação transacional e ponto real
+Run 48369339119 confirmou 45/45 temporadas nas duas origens, Blob gzip de 149,10/146,24 MB, ponto de recuperação 2070 em ambas. O universo representa 253,27/249,29 MB dos JSON; temporadas do treinador 58,32/61,92 MB. Ainda não há teste em aparelho físico; memória do Chromium continua alta. A importação agora encadeia add() dentro dos callbacks da transação e espera abort antes de liberar a fila, como no save principal. Teste usa carreira real após uma temporada, exporta ponto, provoca falha no registro principal, exige rollback e importa novamente com igualdade integral após recarga. Não modifica o formato de backup nem autoriza substituição de slots ocupados. CI pendente.

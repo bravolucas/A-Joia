@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {build} from 'esbuild';
 import {criarJogador} from '../src/jogador/rapido.js';
-import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico} from '../src/treinador/tecnico.js';
+import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico} from '../src/treinador/tecnico.js';
 const URL='http://127.0.0.1:4173/A-Joia/',CHAVE='ajoia_treinador_v1';
 let backup,bundle;
 test.beforeAll(async()=>{
@@ -34,4 +34,35 @@ test('registro órfão existente impede importação sem remover dados',async({p
   return {erro,marcador:localStorage.getItem(CHAVE),diagnostico:api.diagnosticarRecuperacao().find(x=>x.chave===CHAVE)};
  },{CHAVE,backup});
  expect(r.erro).toContain('destino já contém');expect(r.marcador).toBe(null);expect(r.diagnostico.status).toBe('orfao');
+});
+
+test('ponto de recuperação real de uma temporada: exportar, falhar ao importar e tentar novamente sem perder dados',async({page})=>{
+ test.setTimeout(180000);
+ const c=simularAnoCompletoTecnico(backup.c),valor=JSON.parse(JSON.stringify({etapa:'tecnico',c}));
+ expect(c.tecnico.ano).toBe(backup.c.tecnico.ano+1);
+ expect((c.tecnico.universo||c.universo).anos).toContain(backup.c.tecnico.ano);
+ await page.goto(URL);await page.addScriptTag({content:bundle});
+ const r=await page.evaluate(async({CHAVE,valor})=>{
+  const a=window.__importacao;await a.prepararArmazenamento();await a.gravarPersistente(CHAVE,valor).pendente;
+  const ponto=a.listarPontosRecuperacaoHistoria().find(x=>x.chave===CHAVE);
+  if(!ponto)throw Error('Ponto real não gerado');
+  const exportado=await a.exportarPontoRecuperacaoHistoria(CHAVE);
+  const igual=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const original=igual(exportado,valor);
+  // Exclui somente o slot do contexto de teste, após exportar em memória.
+  await a.apagarPersistente(CHAVE);
+  const add=IDBObjectStore.prototype.add,transaction=IDBDatabase.prototype.transaction;
+  let abortou=false,erro=null,ordem=[];
+  IDBDatabase.prototype.transaction=function(...args){const tx=transaction.apply(this,args);if(args[1]==='readwrite')tx.addEventListener('abort',()=>{abortou=true;});return tx;};
+  IDBObjectStore.prototype.add=function(v,k){ordem.push(String(k));if(k===CHAVE)throw new DOMException('Falha no principal importado','QuotaExceededError');return add.call(this,v,k);};
+  try{await a.importarBackupHistoria(exportado);}catch(e){erro=e.message;}finally{IDBObjectStore.prototype.add=add;IDBDatabase.prototype.transaction=transaction;}
+  const abortConfirmado=abortou;await a.prepararArmazenamento();
+  const vazio=localStorage.getItem(CHAVE)===null&&!a.diagnosticarRecuperacao().some(x=>x.chave===CHAVE);
+  const resumo=await a.importarBackupHistoria(exportado);await a.prepararArmazenamento();
+  const restaurado=igual(a.consultarPersistente(CHAVE),valor);
+  return {original,ponto,erro,abortConfirmado,vazio,ordem,resumo,restaurado};
+ },{CHAVE,valor});
+ expect(r.original).toBe(true);expect(r.ponto.ano).toBe(backup.c.tecnico.ano);
+ expect(r.ordem.length).toBeGreaterThan(1);expect(r.ordem.at(-1)).toBe(CHAVE);expect(r.erro).toContain('Falha no principal importado');expect(r.abortConfirmado).toBe(true);expect(r.vazio).toBe(true);
+ expect(r.resumo.temporadas).toBe(c.tecnico.temporadas.length);expect(r.restaurado).toBe(true);
 });

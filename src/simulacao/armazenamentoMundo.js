@@ -306,12 +306,21 @@ export async function importarBackupHistoria(valor){
     separados.onsuccess=()=>{
      try{
       if(principal.result||separados.result||localStorage.getItem(chave)!==null){erro=Error('O destino contém registros existentes, inclusive arquivos órfãos.');tx.abort();return;}
-      for(const [k,u] of gravaveis)loja.add(u,k);
-      loja.add(registro,chave);
+      // Um arquivo grande não deve desativar a transação enquanto os
+      // próximos requests ainda estão sendo enfileirados.
+      const itens=[...gravaveis,[chave,registro]];
+      let i=0;
+      const adicionar=()=>{
+       if(i>=itens.length)return;
+       const [k,u]=itens[i++];
+       try{const req=loja.add(u,k);req.onsuccess=adicionar;}
+       catch(e){erro=e;try{tx.abort();}catch{}}
+      };
+      adicionar();
      }catch(e){erro=e;try{tx.abort();}catch{}}
     };
    }catch(e){try{tx?.abort();}catch{}reject(e);return;}
-   tx.oncomplete=resolve;tx.onabort=()=>reject(erro||tx.error||Error('Importação interrompida.'));tx.onerror=()=>reject(erro||tx.error||Error('Falha de gravação.'));
+   tx.oncomplete=resolve;tx.onabort=()=>reject(erro||tx.error||Error('Importação interrompida.'));tx.onerror=e=>{erro??=e.target?.error||tx.error||Error('Falha de gravação.');};
   });
   confirmados.set(chave,snapshot);cache.set(chave,snapshot);for(const [k,u] of arquivos)arquivosGravados.set(k,u);
   // Marcador vem depois do commit: se falhar, fica cópia órfã exportável,

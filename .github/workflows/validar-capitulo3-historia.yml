@@ -1,0 +1,51 @@
+name: Validar Capítulo 3 História
+on:
+  pull_request:
+    branches: ['feat/historia-capitulo2-recrutamento']
+    paths:
+      - 'src/simulacao/perfilAtletaHistoria.js'
+      - 'src/simulacao/atributosAutoriaHistoria.js'
+      - 'src/simulacao/lancesMundo.js'
+      - 'src/treinador/escalacaoHistoricaTecnico.js'
+      - 'src/treinador/autoriaPartidaHistoria.js'
+      - 'src/jogador/escalacoesLigasRapido.js'
+      - 'src/treinador/sincronizarMercadoHistoria.js'
+      - 'src/simulacao/desenvolvimentoAtletaHistoria.js'
+      - 'src/treinador/CentroTreinador.jsx'
+      - 'src/treinador/tecnico.js'
+      - 'src/treinador/transicaoAtletaHistoria.js'
+      - 'src/treinador/mercadoTecnicosIA.js'
+      - 'src/treinador/CentralTecnicosIA.jsx'
+      - 'src/treinador/PerfilFormacaoHistoria.*'
+      - 'src/treinador/AcademiaClubeV2.jsx'
+      - 'src/treinador/baseFormacaoV2.js'
+      - 'src/treinador/investimentoAcademiaHistoria.js'
+      - 'src/simulacao/nacionalidadeAcademiaHistoria.js'
+      - 'src/treinador/FinancasClubeV2.jsx'
+      - 'src/treinador/mercadoTecnico.js'
+      - 'src/treinador/comissaoNominalHistoria.js'
+      - 'src/treinador/ComissaoNominalHistoria.jsx'
+      - 'src/comum/lib.js'
+      - 'tests/treinador-historia-formacao*.test.mjs'
+      - 'tests/treinador-historia-v2-carreira-real.test.mjs'
+      - '.github/workflows/validar-capitulo3-historia.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  formacao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          for tentativa in 1 2 3; do
+            if npm install --no-package-lock --no-audit --no-fund; then exit 0; fi
+            if [ "$tentativa" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
+      - run: node --test tests/treinador-historia-formacao*.test.mjs tests/base-formacao-v2.test.mjs tests/posicoes-newgens.test.mjs tests/express-evolucao-v6.test.mjs
+      - run: npm run build

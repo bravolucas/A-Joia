@@ -1,15 +1,17 @@
+import {pesosAutoriaHistoria} from '../simulacao/atributosAutoriaHistoria.js';
 import {gerarLancesAoJogar} from '../simulacao/lancesMundo.js';
 import {ESTILOS, formacaoTecnico} from './decisoesLigasRapidas.js';
 import {setorJogador} from '../simulacao/forcaEquipe.js';
 import {simularPlacarDeLiga} from '../treinador/classificacoesMundoTecnico.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 
-export function elencosParaLigasRapidas(jogadores = []) {
+export function elencosParaLigasRapidas(jogadores = [],{atributosHistoria=false}={}) {
   const elencos = Object.create(null);
   for (const atleta of jogadores) {
     if (atleta.aposentado || !atleta.clubeNome || atleta.id == null) continue;
+    const pesos=atributosHistoria?pesosAutoriaHistoria(atleta):null;
     (elencos[atleta.clubeNome] ??= []).push({
-      id: atleta.id, nome: atleta.nome, idade: atleta.idade ?? null, setor: setorJogador(atleta), ovr: atleta.ovr ?? 50,
+      id: atleta.id, nome: atleta.nome, idade: atleta.idade ?? null, setor: setorJogador(atleta), ovr: atleta.ovr ?? 50,...(pesos?{pesosAutoriaHistoria:pesos}:{}),
     });
   }
   return elencos;

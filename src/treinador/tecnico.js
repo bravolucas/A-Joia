@@ -8,11 +8,13 @@ import { registrarLigaHistoria } from './registroPartidaHistoria.js';
 import { preparoVigenteHistoria, preparoAdversarioHistoria } from './preparacaoHistoria.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
+import {contratarComissoesIAHistoria} from './comissaoIAHistoria.js';
 import {prepararGestaoTecnico} from './mercadoTecnico.js';
 import {manchetesDoTecnico} from '../jogador/manchetesJogador.js';
 import {atualizarProjecaoGestao,migrarEconomiaMundo} from '../simulacao/elencoUnificado.js';
 import {clonarEstado} from '../simulacao/clonarEstado.js';
 import {gerarMundoJogadores,simularTemporadaMundo} from '../comum/lib.js';
+import {participacaoDesenvolvimentoHistoria} from '../simulacao/desenvolvimentoAtletaHistoria.js';
 import {estatisticasDasPartidas} from '../simulacao/estatisticasMundo.js';
 import {exigenciaClubeTecnico,avaliarDiretoriaTemporada,reavaliarDiretoriaTecnico} from './exigenciasTecnico.js';
 import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
@@ -20,6 +22,7 @@ import {IDADE_MAXIMA_TECNICO,idadeTecnico,carreiraTecnicoEncerrada} from './long
 export {IDADE_MAXIMA_TECNICO,idadeTecnico,carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
 import {avaliarForcaEquipe} from '../simulacao/forcaEquipe.js';
 import {selecionarProjetosTecnico,reputacaoAposTemporadaTecnico,perfilMercadoTecnico,avaliarCandidaturaTecnico} from './mercadoProfissionalV2.js';
+import {candidatosTransicaoHistoria} from './transicaoAtletaHistoria.js';
 import {avancarMercadoTecnicosIA,vagasMercadoTecnicosIA,trocarClubeMercadoIA,fecharJanelaMercadoIA,rankingMercadoIA} from './mercadoTecnicosIA.js';
 import {placarMotorTecnico,probabilidadesMotorTecnico,atualizarFormaTecnico,taxasPartidaTecnico} from '../simulacao/motorPartidaTecnico.js';
 import {forcasDoMundo,clubesDoMundo,registrarMundoVivo,resumirTabelas} from '../simulacao/mundoVivo.js';
@@ -149,9 +152,10 @@ function atualizarMercadoHistoria(c,a){
  const t=c.tecnico;if(t.motorTecnicoVersao!==2||t.mercadoTecnicosIA?.ultimoAno>=a.ano)return c;
  const seed=String(c.codigo||c.nome||'historia'),clubes=clubesMercadoHistoria(t);
  const titulosPorClube={};for(const e of c.historiaFutebol?.titulos||[])if(e.ano===a.ano&&e.clube)(titulosPorClube[e.clube]??=[]).push(e.nome);
- const mercadoTecnicosIA=avancarMercadoTecnicosIA({mercado:t.mercadoTecnicosIA,clubes,ranking:rankingMercadoIA(a.classificacoesMundo),ano:a.ano,seed,clubeUsuario:a.tipoEquipe==='selecao'?null:a.clube||null,demitido:!!t.demitido,titulosPorClube});
+ const mercadoTecnicosIA=avancarMercadoTecnicosIA({mercado:t.mercadoTecnicosIA,clubes,ranking:rankingMercadoIA(a.classificacoesMundo),ano:a.ano,seed,clubeUsuario:a.tipoEquipe==='selecao'?null:a.clube||null,demitido:!!t.demitido,titulosPorClube,...(t.modalidade==='historia'?{transicoes:candidatosTransicaoHistoria(c.mundo?.jogadores,a.ano,seed)}:{})});
  const novo={...t,mercadoTecnicosIA};novo.propostas=gerarPropostasTecnico(novo,geradorTecnico(seed+'|vagas|'+a.ano));
- return {...c,tecnico:novo};
+ const mundo=t.modalidade==='historia'?contratarComissoesIAHistoria({mundo:c.mundo,mercado:mercadoTecnicosIA,clubes,ano:a.ano+1,clubeControlado:a.tipoEquipe==='selecao'?null:a.clube,clubeGestao:t.gestao?.clube,seed}):c.mundo;
+ return {...c,mundo,tecnico:novo};
 }
 function registrarHistoriaTecnico(c){
  const t=c?.tecnico,a=t?.temporadas?.at(-1);if(!a||t.fase!=='resultado'||t.copasEmJogo||t.finaisPendentes?.length)return c;
@@ -169,11 +173,11 @@ function registrarUniversoAno(c,ano){
  const mundoOriginal=c.mundo||gerarMundoJogadores(geradorTecnico(`${c.codigo||c.nome}|${a.ano}|origem-mundo`));
  const antesMundo=c.tecnico?.motorTecnicoVersao===2?migrarEconomiaMundo(mundoOriginal):mundoOriginal;
  // A população avança uma única vez por temporada concluída, depois de todas as copas.
- if(!(c.tecnico?.universo||c.universo)?.anos?.includes(a.ano))novo.mundo=estatisticasDasPartidas(simularTemporadaMundo(antesMundo,geradorTecnico(`${c.codigo||c.nome}|${a.ano}|evolucao-mundo`),{clubes:clubesDoMundo({...c,mundo:antesMundo}),perfis:(c.universo||c.tecnico?.universo)?.clubes,treinoClube:c.tecnico?.gestao?.cadastroUnificado&&c.tecnico.gestao.comissao?.some(p=>p.id==='preparador'&&p.ano===a.ano)?1:0,clubeControlado:a.tipoEquipe==='selecao'?null:a.clube||null,ano:a.ano,mercadoTreinadorV2:c.tecnico?.motorTecnicoVersao===2,temporadaFinanceira:a,gestaoFinanceira:c.tecnico?.gestao}),antesMundo,ano,c.codigo,{arquivarLances:true,separarClubesHistoria:c.tecnico?.modalidade==='historia'&&c.tecnico?.motorTecnicoVersao===2});
+ if(!(c.tecnico?.universo||c.universo)?.anos?.includes(a.ano))novo.mundo=estatisticasDasPartidas(simularTemporadaMundo(antesMundo,geradorTecnico(`${c.codigo||c.nome}|${a.ano}|evolucao-mundo`),{clubes:clubesDoMundo({...c,mundo:antesMundo}),perfis:(c.universo||c.tecnico?.universo)?.clubes,treinoClube:c.tecnico?.gestao?.cadastroUnificado&&c.tecnico.gestao.comissao?.some(p=>p.id==='preparador'&&p.ano===a.ano)?1:0,clubeControlado:a.tipoEquipe==='selecao'?null:a.clube||null,ano:a.ano,mercadoTreinadorV2:c.tecnico?.motorTecnicoVersao===2,temporadaFinanceira:a,gestaoFinanceira:c.tecnico?.gestao,...(c.tecnico?.modalidade==='historia'&&c.tecnico?.motorTecnicoVersao===2?{desenvolvimentoHistoria:{seed:String(c.codigo||c.nome||'mundo'),participacao:participacaoDesenvolvimentoHistoria(a,antesMundo.jogadores)}}:{})}),antesMundo,ano,c.codigo,{arquivarLances:true,separarClubesHistoria:c.tecnico?.modalidade==='historia'&&c.tecnico?.motorTecnicoVersao===2});
  if(a.tipoEquipe==='selecao')novo.mundo={...novo.mundo,jogadores:novo.mundo.jogadores.map(p=>p.clubeNome&&novo.tecnico.ligasMundo?.[p.clubeNome]?{...p,liga:novo.tecnico.ligasMundo[p.clubeNome]}:p)};
  if(c.tecnico?.motorTecnicoVersao===2){const t=novo.tecnico,catalogo=catalogoSelecoesV2(SELECOES_TECNICO,t.selecoesV2),qual=t.classificacaoSelecao,fixa=a.ano%4===1,garantidas=qual?.copa===a.ano+1&&qual.classificado?[qual.nac]:[],fora=qual?.copa===a.ano+1&&!qual.classificado?[qual.nac]:[];const vagasCopaV2=fixa?{ano:a.ano+1,ids:classificadosCopaDoMundo(a.ano+1,{semente:t.sementeSelecoesV2,selecoes:catalogo,garantidas,fora}).classificadas.map(n=>n.nac)}:t.vagasCopaV2;novo.tecnico={...t,vagasCopaV2,selecoesV2:atualizarSelecoesDinamicasV2({jogadores:novo.mundo?.jogadores,catalogo:SELECOES_TECNICO,ano:a.ano+1,anterior:t.selecoesV2})};}
  if(!ano.manchetes)ano.manchetes=manchetesDoTecnico(c.nome||'O técnico',ano);
- if(c.tecnico?.motorTecnicoVersao===2){const atualizado=atualizarMercadoHistoria(novo,a);novo.tecnico=atualizado.tecnico;}
+ if(c.tecnico?.motorTecnicoVersao===2){const atualizado=atualizarMercadoHistoria(novo,a);novo.tecnico=atualizado.tecnico;novo.mundo=atualizado.mundo;}
  registrarMundoVivo(novo,ano,{antesMundo,selecoesDaTemporada:c.tecnico?.motorTecnicoVersao===2?(c.tecnico.selecoesV2?.ano===a.ano?c.tecnico.selecoesV2:atualizarSelecoesDinamicasV2({jogadores:antesMundo.jogadores,catalogo:SELECOES_TECNICO,ano:a.ano})):null});
  const eventos=detectarQuebrasRecordesFutebol(c,novo,{
   ano:ano.ano,escopos:escoposRecordesDaTemporada(c,{...ano,ligaNome:competicaoTemporadaTecnico(ano)}),
@@ -1710,7 +1714,7 @@ function criarMundoCalendarioTecnico(c,t,liga){
  const {clubes,ligasMundo}=participantesDaLigaLegadaTecnico(t,liga);
  const equipes=clubes.filter(x=>x.nome!==t.clube).map(x=>({...x,liga:ligasMundo[x.nome]||x.liga})).filter(x=>x.liga&&x.liga!==liga&&x.liga!=='serieD');
  if(!equipes.length)return null;
- const elencos=elencosParaLigasRapidas(c.mundo?.jogadores||[]);
+ const elencos=elencosParaLigasRapidas(c.mundo?.jogadores||[],{atributosHistoria:t.modalidade==='historia'&&t.motorTecnicoVersao===2});
  const mundo=criarCalendarioLigasRapido(equipes,`${c.codigo||c.nome||'tecnico'}|tecnico`,t.ano,
   Object.fromEntries(equipes.filter(x=>elencos[x.nome]).map(x=>[x.nome,elencos[x.nome]])),t.universo?.tecnicos||c.universo?.tecnicos||{});
  return t.modalidade==='historia'&&t.motorTecnicoVersao===2?{...mundo,mercadoCanonicoHistoria:true}:mundo;

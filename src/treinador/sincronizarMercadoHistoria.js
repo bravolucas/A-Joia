@@ -24,7 +24,6 @@ export function verificarSincroniaMercadoHistoria(antes,depois){
   if(x.aposentado!==y.aposentado)return falha('Aposentadoria não é uma operação de janela.');
   if(x.clubeNome!==y.clubeNome){const rota=rotaIntermediariaHistoria(t,x,y);if(!rota.ok)return rota;}
   // Compra com memória já recuperada não exige tradução de estado ativo.
-  // Na saída ainda não há conversão bidirecional: manter bloqueio.
   if(x.clubeNome!==y.clubeNome&&p.mundo.memoria?.[k]){
    if(y.clubeNome===t.clube&&x.clubeNome){const entrada=verificarEntradaMemoriaHistoria(t,x);if(!entrada.ok)return entrada;}
    else if(x.clubeNome===t.clube||y.clubeNome===t.clube)return falha('Atleta possui memória externa: exige conciliação disciplinar e física.');
@@ -35,7 +34,7 @@ export function verificarSincroniaMercadoHistoria(antes,depois){
   }
   mudancas.push(k);for(const nome of [x.clubeNome,y.clubeNome])if(nome)clubes.add(nome);
  }
- const atual=elencosParaLigasRapidas(antes.mundo.jogadores),futuro=elencosParaLigasRapidas(depois.mundo.jogadores);
+ const atual=elencosParaLigasRapidas(antes.mundo.jogadores),futuro=elencosParaLigasRapidas(depois.mundo.jogadores,{atributosHistoria:true});
  const externas=new Set(p.mundo.equipes.map(e=>e.nome));
  for(const nome of clubes)if(externas.has(nome)&&!igual(ids(p.mundo.elencos?.[nome]||[]),ids(atual[nome]||[])))return falha('Projeção externa diverge do cadastro canônico.');
  return {ok:true,mudancas,transferencias,clubes:[...clubes],futuro};

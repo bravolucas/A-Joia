@@ -1,3 +1,4 @@
+import {pesosAutoriaHistoria} from '../simulacao/atributosAutoriaHistoria.js';
 import {projetarTreinoHistoria,aplicarTreinoProjetadoHistoria,ajustarCondicaoTreinoHistoria} from './treinamentoHistoria.js';
 import {indisponibilidadeMedicaHistoria,painelMedicoHistoria,reabilitacaoHistoria} from './departamentoMedicoHistoria.js';
 import {disponibilidadeFisicaHistoria,condicaoAtletaHistoria,overEmCampoHistoria} from './condicaoFisicaHistoria.js';
@@ -38,10 +39,11 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  const disponiveis=elenco.filter(j=>!(disciplina.get(id(j))?.suspensao>0)&&!lesoes.has(id(j)));
  const usarCondicao=t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Number.isFinite(contexto.data);
  const previsao=escalarOnzePosicionalTecnico(usarCondicao?disponiveis.map(j=>{const base=condicaoAtletaHistoria(j,fadiga.get(id(j)));return treino||reabilitando.has(id(j))?ajustarCondicaoTreinoHistoria(base,treino,reabilitando.get(id(j))):base;}):disponiveis,t.formacao);
+ const resumoPartida=j=>{const r=resumo(j);if(t.modalidade==='historia'&&t.motorTecnicoVersao===2){const pesos=pesosAutoriaHistoria(j);if(pesos)r.pesosAutoriaHistoria=pesos;}return r;};
  const titulares=previsao.titulares.map(({posicao,jogador,secundaria})=>({
-  vaga:posicao,jogador:jogador?{...resumo(jogador),...(secundaria?{secundaria:true}:{})}:null,
+  vaga:posicao,jogador:jogador?{...resumoPartida(jogador),...(secundaria?{secundaria:true}:{})}:null,
  }));
- const banco=previsao.banco.map(resumo);
+ const banco=previsao.banco.map(resumoPartida);
  return {
   versao:1,clube:t.clube,formacao:previsao.formacao,
   titulares,banco,vagasAbertas:previsao.vagasAbertas,

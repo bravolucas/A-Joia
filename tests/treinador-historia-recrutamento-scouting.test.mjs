@@ -61,3 +61,32 @@ test('Express, seleção, desempregado e ações obsoletas não são alterados',
  }
  const c=carreira();assert.strictEqual(agirScoutingHistoria(c,{tipo:'observar',id:'1',clube:'Z',ano:2030}),c);
 });
+
+import {VERSAO_ECONOMIA} from '../src/simulacao/economia.js';
+test('mercado mundial combina filtros de salário, idade, clube, posições secundárias e orçamento sem mutar save',()=>{
+ const c=carreira(),p=c.mundo.jogadores[0];
+ Object.assign(p,{economia:VERSAO_ECONOMIA,valor:200,salario:10,contrato:2,posicoesSecundarias:[{posicao:'PD',apto:true}],nac:'BRA',liga:'brasileirao'});
+ c.tecnico.gestao={clube:'A',ano:2030,saldo:300,tetoSalarial:20,elenco:[],comissao:[]};
+ const antes=JSON.stringify(c),f={busca:'joao B',posicao:'PD',incluirSecundarias:true,idadeMin:19,idadeMax:21,salarioMax:10,dentroOrcamento:true,nacionalidade:'BRA',liga:'brasileirao'};
+ assert.deepEqual(pesquisarScoutingHistoria(c,f).map(j=>j.id),['1']);
+ assert.equal(pesquisarScoutingHistoria(c,{...f,incluirSecundarias:false}).length,0);
+ assert.equal(pesquisarScoutingHistoria(c,{...f,salarioMax:9}).length,0);
+ assert.equal(pesquisarScoutingHistoria(c,{...f,idadeMin:21}).length,0);
+ assert.equal(JSON.stringify(c),antes);
+});
+test('potencial depende de relatório aprofundado vigente, não do atributo oculto',()=>{
+ let c=carreira();assert.equal(pesquisarScoutingHistoria(c,{potencialMin:95}).length,0);
+ c=acao(c,'relatorio','1');assert.equal(pesquisarScoutingHistoria(c,{potencialMin:95}).length,0);
+ c=acao(c,'aprofundar','1');assert.deepEqual(pesquisarScoutingHistoria(c,{potencialMin:95,potencialMax:99}).map(p=>p.id),['1']);
+ assert.deepEqual(pesquisarScoutingHistoria(c,{ordem:'potencial'})[0].relatorio.potencialFaixa,[96,99]);
+ assert.equal(pesquisarScoutingHistoria({...c,tecnico:{...c.tecnico,ano:2031}},{potencialMin:95}).length,0);
+});
+test('ordenar dados conhecidos mantém valores ausentes no fim em ambos sentidos',()=>{
+ const c=carreira();for(const [id,valor] of [['1',200],['4',100]])Object.assign(c.mundo.jogadores.find(p=>p.id===id),{economia:VERSAO_ECONOMIA,valor});
+ assert.deepEqual(pesquisarScoutingHistoria(c,{ordem:'valor',direcao:'asc'}).map(p=>p.id),['4','1','5']);
+ assert.deepEqual(pesquisarScoutingHistoria(c,{ordem:'valor',direcao:'desc'}).map(p=>p.id),['1','4','5']);
+});
+test('candidatos a empréstimo excluem titular, vínculo curto e atleta já emprestado',()=>{
+ const c=carreira();c.mundo.jogadores=Array.from({length:15},(_,i)=>({...jogador(String(i),90-i*3),contrato:i===13?1:3,emprestimo:i===14?{}:null}));
+ assert.deepEqual(pesquisarScoutingHistoria(c,{somenteEmprestaveis:true}).map(p=>p.id),['11','12']);
+});

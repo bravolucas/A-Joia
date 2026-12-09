@@ -2,6 +2,7 @@ import ResumoPartida from '../comum/ResumoPartida.jsx';
 import React,{useMemo,useState} from 'react';
 import {Escudo} from './uiTreinador.jsx';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
+import {rodadaAutomaticaCopa} from './copasEscolha.js';
 import {rotuloDia,rotuloData} from '../competicoes/calendarioCopas.js';
 import {INTERVENCOES_TECNICO,proximoCompromissoTecnico,agendaCalendarioTecnico,tabelaCalendarioTecnico,forcaClubeTecnico} from './tecnico.js';
 import {LIGAS} from '../dados/data.js';
@@ -43,6 +44,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
  const lideres=Object.entries(mundo?.ligas||{}).filter(([,e])=>e.classificacao?.[0]?.jogos>0).map(([liga,e])=>({liga,lider:e.classificacao[0],progresso:e.progresso})).slice(0,8);
  const acao=a=>{if(!ocupado)onAcao?.(a);};
  const adv=['liga','playoff'].includes(prox?.tipo)?(typeof prox.adversario==='string'?{nome:prox.adversario,casa:prox.casa,forca:prox.forca}:prox.adversario):null,d=prox?.tipo==='copa'?prox.decisao:null;
+ const copaIA=prox?.tipo==='copa'&&prox.campanha.gruposSincronizadosHistoria&&rodadaAutomaticaCopa(prox.campanha);
  return <section className="cal-temporada" aria-label="Calendário da temporada">
   <header className="cal-topo"><div><small>CALENDÁRIO · TEMPORADA {t.ano}{dados.simulacaoLiga==='principais'?' · PRINCIPAIS JOGOS':''}</small><h2>{prox?rotuloDia(prox.data,t.ano):'Temporada encerrada'}</h2></div>
    {minha&&<div className="cal-situacao"><strong>{minha.posicao}º</strong><span>{minha.pontos} pts · {minha.jogos}{totalJogos?`/${totalJogos}`:''} jogos</span></div>}</header>
@@ -53,13 +55,13 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
    {adv&&(adv.folga?<p className="cal-folga">Rodada de folga: o {clube} não joga.</p>
     :<div className="ct-season-preview"><Escudo nome={adv.nome} size={48}/><div><strong><LinkEntidade tipo="clube" nome={adv.nome}/></strong><span>{adv.casa?'Em casa':'Fora de casa'}{Number.isFinite(adv.forca)?` · Força ${Math.round(adv.forca)}`:''}</span></div></div>)}
    {d&&<div className="ct-season-preview"><Escudo nome={d.adversario} size={48}/><div><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(prox.campanha.tipo)?'selecao':'clube'} nome={d.adversario}/></strong><span>{d.penaltis?'Decisão nos pênaltis':d.casa?'Em casa':'Fora de casa'} · Força {Math.round(d.forcaAdv)}</span></div></div>}
-   {prox.tipo==='copa'&&!d&&<p className="cal-folga">Resultado da partida de copa registrado.</p>}
+   {prox.tipo==='copa'&&!d&&<p className="cal-folga">{copaIA?'Rodada dos demais clubes · seu clube não joga.':'Resultado da partida de copa registrado.'}</p>}
    {['momento','selecao','marco'].includes(prox.tipo)&&<p className="cal-folga">{prox.tipo==='momento'?'Um lance decisivo espera por você.':prox.tipo==='selecao'?'Compromisso com a seleção.':prox.marco?.titulo||'Marco do calendário.'}</p>}
    {prox.automatica&&<button className="ct-primary" disabled={ocupado} onClick={()=>acao({modo:'principais'})}>Avançar até o próximo jogo importante →</button>}
    {prox.motivoImportancia&&<p className="cal-instrucao">Jogo importante · {prox.motivoImportancia}</p>}
    {adv&&!adv.folga&&!prox.automatica&&onAbrirLiga&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirLiga}>{manualPendente?`Retomar comando · ${manualEmCurso}′`:'Retomar partida'} <span aria-hidden="true">→</span></button>}
    {adv&&!adv.folga&&!prox.automatica&&!onAbrirLiga&&<><p className="cal-instrucao">{modoJogador?'Jogar a partida: escolha como o time vai encarar o jogo.':'Jogar a partida: escolha a estratégia.'}</p><div className="ct-decisions cal-estrategias">{INTERVENCOES_TECNICO.map(op=><button key={op.id} disabled={ocupado} onClick={()=>acao({modo:'jogar',estrategia:op.id})}><strong>{op.nome}</strong><span>{op.descricao}</span></button>)}</div></>}
-   {!['liga','playoff'].includes(prox.tipo)&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirCopa}>{manualPendente?`Retomar comando · ${manualEmCurso}′`:prox.tipo==='copa'?(d?'Jogar e escolher a estratégia':'Ver resultado e continuar'):'Abrir'}<span aria-hidden="true">→</span></button>}
+   {!['liga','playoff'].includes(prox.tipo)&&<button className="ct-primary" disabled={ocupado} onClick={onAbrirCopa}>{manualPendente?`Retomar comando · ${manualEmCurso}′`:prox.tipo==='copa'?(d?'Jogar e escolher a estratégia':copaIA?'Acompanhar rodada dos demais clubes':'Ver resultado e continuar'):'Abrir'}<span aria-hidden="true">→</span></button>}
    {manualPendente&&<p className="cal-instrucao">Partida em andamento. Retome o comando antes de avançar o calendário.</p>}
    <div className="cal-pulos">
     <button type="button" disabled={ocupado||manualPendente} onClick={()=>acao({modo:'pular'})}>{adv?.folga?'Avançar a rodada':'Pular próxima partida'}<small>Estratégia padrão</small></button>

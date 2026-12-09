@@ -237,7 +237,7 @@ function concluirLiga(c){
   c.candidatosMata=ordem;c.sobreviventes=ordem;
   c.tamanho=c.tamanhoMata?c.tamanhoMata:c.formato==='copa48'?32:c.playoffSula&&pos===2?32:16;c.playoff=!!c.playoffSula&&c.tamanho===32;
   if(c.playoffSula&&pos===1){
-   if(c.agendaIA){agendarFaseIA(c,ordem,true,true);return;}
+   if(c.agendaIA||c.gruposSincronizadosHistoria){agendarFaseIA(c,ordem,true,true);return;}
    const r=jogarFase(geradorTecnico(`${c.seed}|playoffs-outros`),c,ordem,{tamanho:32,fase:'Playoff de acesso às oitavas'});
    c.fases.push({fase:'Playoff de acesso às oitavas',jogos:r.jogos});
    c.ordemChave=r.vencedores.flatMap((v,k)=>[v,c.sementesOitavas[k]]);c.sementesOitavas=null;c.candidatosMata=c.ordemChave;c.sobreviventes=c.ordemChave;
@@ -296,7 +296,7 @@ function disputarBronzeCopa48(c,jogos){
  if([a,b].includes(c.usuario)){c.jogosUsuario.push(j);c.faseUsuario=c.terceiro===c.usuario?'3º lugar':'4º lugar';}
 }
 function continuarChave(c,lista,rng,{playoff=false}={}){
- if(c.agendaIA){agendarFaseIA(c,lista,playoff);return;}
+ if(c.agendaIA||c.gruposSincronizadosHistoria){agendarFaseIA(c,lista,playoff);return;}
  let vivos=[...lista];
  for(let guarda=0;guarda<12;guarda++){
   if(!playoff)vivos=entrarSementes(c,vivos);
@@ -316,7 +316,7 @@ function concluirSemUsuario(c,lista,{playoff=false}={}){
  continuarChave(c,[...new Set(lista)],geradorTecnico(`${c.seed}|apos-grupos`),{playoff});
 }
 function preparar(c){
- while(!c.agendaIA&&['liga','grupos'].includes(c.fase)&&c.rodada<c.totalRodadas&&!c.manual.includes(c.rodada))avancarLiga(c);
+ while(!c.agendaIA&&!c.gruposSincronizadosHistoria&&['liga','grupos'].includes(c.fase)&&c.rodada<c.totalRodadas&&!c.manual.includes(c.rodada))avancarLiga(c);
  if(['liga','grupos'].includes(c.fase)&&c.rodada>=c.totalRodadas)concluirLiga(c);
  if(c.fase==='mata'&&!c.adversario&&!c.pendenteIA){if(c.roteiroMundial)c.adversario=c.pool.find(x=>x.nome===c.roteiroMundial[0]);else prepararChave(c);}
  return c;
@@ -369,7 +369,7 @@ function agendarFaseIA(c,vivos,playoff=false,entradaUsuario=false){
 }
 
 export function rodadaAutomaticaCopa(c){
- return !!(c?.agendaIA&&!c.resultado&&(c.pendenteIA||
+ return !!((c?.agendaIA||c?.gruposSincronizadosHistoria)&&!c.resultado&&(c.pendenteIA||
   (['liga','grupos'].includes(c.fase)&&c.rodada<c.totalRodadas&&!c.manual.includes(c.rodada))));
 }
 
@@ -396,6 +396,7 @@ function disputarQuadroIA(c,pares,partidaIA,{ida=false}={}){
  return {jogos,vencedores};
 }
 
+export function chaveRodadaAutomaticaHistoria(c){return c?.gruposSincronizadosHistoria&&rodadaAutomaticaCopa(c)?JSON.stringify([c.seed,'ia-historia',c.fase,c.rodada,c.tamanho??null,c.etapa,c.pendenteIA?.playoff??false,c.idaIA?'volta':'ida-ou-unico']):null;}
 export function avancarCopaAutomatica(c,partidaIA){
  if(!rodadaAutomaticaCopa(c))return c;
  const novo=structuredClone(c);
@@ -580,7 +581,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   j=registrar(j);
   // A ida fica salva no estado da campanha. Não simular a volta nem avançar a chave.
   novo.pernaIda={...j,etapa:'Ida',escolha:opcao};
-  if(novo.agendaIA){
+  if(novo.agendaIA||novo.gruposSincronizadosHistoria){
    const pares=novo.quadroMata.filter(par=>!par.includes(novo.usuario));
    novo.idaIA=disputarQuadroIA(novo,pares,partidaIA,{ida:true}).jogos;
   }
@@ -590,7 +591,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
  if(d.perna==='volta'){
   const ida=novo.pernaIda,golsDe=(p,time)=>p.casa===time?p.golsCasa:p.golsFora;
   if(!manual&&!j.dinamicaHistoria?.encerramento&&golsDe(ida,novo.usuario)+golsDe(j,novo.usuario)===golsDe(ida,d.adversario)+golsDe(j,d.adversario)&&temProrrogacao({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:true}))j=decidir(prorrogar(j,eu,rival,rng,d.mando));
-  if(novo.agendaIA&&novo.idaIA){
+  if((novo.agendaIA||novo.gruposSincronizadosHistoria)&&novo.idaIA){
    const pares=novo.quadroMata.filter(par=>!par.includes(novo.usuario));
    novo.quadroIAPronto=disputarQuadroIA(novo,pares,partidaIA).jogos;
   }

@@ -15,7 +15,7 @@ import {cenaCopa} from '../comum/direcaoCenas.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {JanelaTreinador,Escudo} from './uiTreinador.jsx';
 import {TacaCompeticao} from '../comum/trofeus.jsx';
-import {chancesDecisaoCopa,chancePenaltis,decisaoCopa} from './copasEscolha.js';
+import {chancesDecisaoCopa,chancePenaltis,decisaoCopa,rodadaAutomaticaCopa} from './copasEscolha.js';
 import {temaCopa} from '../competicoes/temasCopas.js';
 import './CopaEscolha.css';
 import './Paulista.css';
@@ -23,6 +23,7 @@ import LinkEntidade from '../historia/LinkEntidade.jsx';
 import SorteioCopa,{sorteioPendente} from './SorteioCopa.jsx';
 export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinimizar,modoJogador=false,calendario,manual=null,manualDisponivel=false,onManual=null}){
  const d=decisaoCopa(c),r=c.resultado,penaltis=d?.penaltis,disputaPenaltis=!!(d?.penaltis||r?.jogo?.penaltis),final=d?.final||r?.final,tema=temaCopa(c);
+ const rodadaIA=!modoJogador&&c.gruposSincronizadosHistoria&&rodadaAutomaticaCopa(c);
  const preparoPenaltis=!modoJogador&&penaltis?prepararPenaltisHistoria(c):null;
  const jogoExibido=r?.jogoExibido||r?.jogo,partidaVencida=jogoExibido?.vencedor===c.usuario;
  const resultadoAnimacao=r?{...r,jogo:jogoExibido,venceu:partidaVencida,penaltisPendentes:false}:null;
@@ -72,13 +73,14 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
     <small>{disputaNova&&!serieRevelada?'Aguarde a cobrança.':r.jogoIda?'Primeiro jogo registrado. O confronto só será definido após a volta.':c.fase==='fim'?c.faseUsuario:'Resultado registrado. A campanha continua.'}</small>
    </div>}
    {r?.revelacao&&!r.penaltisPendentes&&<Revelacao dados={r.revelacao}/> }
+   {rodadaIA&&<div className="cce-resultado"><h3>Rodada dos demais clubes</h3><p>{c.pendenteIA?.playoff?'Playoff':c.fase==='grupos'?'Fase de grupos':c.tamanho===2?'Final':c.tamanho===4?'Semifinais':c.tamanho===8?'Quartas de final':'Oitavas de final'}{c.idaIA?.length?' · Volta':''}</p><p>Os resultados serão definidos nesta data. Seu clube não joga nesta rodada.</p></div>}
    {!r&&c.fase==='fim'&&<div className="cce-resultado"><h3>Campanha encerrada</h3><p>{c.faseUsuario}</p></div>}
    {c.regulamento==='paulista-a1'&&<details className="cce-info cce-formato"><summary>Regulamento · 16 clubes · 8 rodadas</summary><p>Os oito melhores avançam às quartas; os dois últimos ficam na zona de rebaixamento. Quartas e semifinal em jogo único, com mando da melhor campanha.</p></details>}
    {c.classificacao?.length>0&&<details className="cce-tabela"><summary>Ver classificação · {c.classificacao.find(x=>x.meuClube)?.posicao}º</summary>{c.classificacao.filter((x,i)=>c.regulamento==='paulista-a1'||i<8||x.meuClube).map(x=><div key={x.nome} className={x.meuClube?'cce-eu':''} data-zona={c.regulamento==='paulista-a1'?(x.posicao<=8?'classificado':x.posicao>=15?'rebaixamento':''):undefined}><span>{x.posicao}º</span><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(c.tipo)?'selecao':'clube'} nome={x.nome}/></strong><span>{x.jogos}J</span><b>{x.pontos} pts</b></div>)}</details>}
    </div>}
    {revelando&&<div className={`cce-cinematica ${cobranca?'':'cce-partida-inteira'}`} aria-live="polite"><>{cobranca?<div className="cce-penalti-filme"><CenaPenaltis lado={c.etapa%2?"esquerda":"direita"} animar venceu={r?.venceu}/><span>DECISÃO NOS PÊNALTIS</span></div>:<SimulacaoCopa reduzirMovimento={movimentoReduzido} estado={c.estado} plano={planoAnimado} resultado={r?.escolha===planoAnimado?resultadoAnimacao:null} usuario={c.usuario}/>}</>{cobranca&&<><strong>SANGUE FRIO.</strong><small>Estratégia definida. Estas são as suas chances.</small></>}{revelacao&&<Revelacao dados={revelacao}/>}</div>}
   </div>
-  {!sorteio&&((r&&!r.penaltisPendentes)||(!r&&c.fase==='fim'))&&<footer className="cce-rodape"><button disabled={ocupado||revelando||disputaNova&&!serieRevelada} className="ct-primary" onClick={()=>{setSerieRevelada(false);onEscolher(chave,'continuar');}}>{r?.jogoIda?'Ir para jogo de volta':c.fase==='fim'?'Concluir campanha':'Continuar campanha'} <span>→</span></button></footer>}
+  {!sorteio&&((r&&!r.penaltisPendentes)||(!r&&c.fase==='fim')||rodadaIA)&&<footer className="cce-rodape"><button disabled={ocupado||revelando||disputaNova&&!serieRevelada} className="ct-primary" onClick={()=>{setSerieRevelada(false);onEscolher(chave,'continuar');}}>{rodadaIA?'Simular rodada dos demais clubes':r?.jogoIda?'Ir para jogo de volta':c.fase==='fim'?'Concluir campanha':'Continuar campanha'} <span>→</span></button></footer>}
  </JanelaTreinador>;
 }
 export function MarcoLiga({agenda,onContinuar,onMinimizar,temporada,ligasExternas}){

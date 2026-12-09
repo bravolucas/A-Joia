@@ -34,7 +34,7 @@ import {detectarQuebrasRecordesFutebol,escoposRecordesDaTemporada,guardarQuebras
 import {resumoCampanhaCopa} from './copasEscolha.js';
 import {torneiosAgendaSulHistoria} from '../competicoes/vagasSulHistoria.js';
 import {prepararCopasTecnico,aplicarCopaTecnico,estadualAutomaticoTecnico,chaveCopaTecnico,prepararPartidaCopaHistoria} from './copasCarreiraTecnico.js';
-import {decisaoCopa,iniciarSessaoCopaHistoria,copaExigeProrrogacaoHistoria} from './copasEscolha.js';
+import {rodadaAutomaticaCopa,decisaoCopa,iniciarSessaoCopaHistoria,copaExigeProrrogacaoHistoria} from './copasEscolha.js';
 import {selecionarAgenda} from '../competicoes/calendarioCopas.js';
 import {criarCalendarioLigasRapido,avancarCalendarioLigasRapido,finalizarCalendarioLigasRapido} from '../jogador/ligasCalendarioRapido.js';
 import {elencosParaLigasRapidas} from '../jogador/escalacoesLigasRapido.js';
@@ -1867,10 +1867,10 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
   if(!prox)break;
   if(acao.pausarMercadoHistoria===true&&!(jogou&&['liga','playoff'].includes(antes?.tipo))){const janela=pausaJanelaIntermediariaHistoria(atual.tecnico,prox);if(janela&&(modo!=='ate'||janela.data<acao.data)){atual={...atual,tecnico:{...atual.tecnico,janelaIntermediariaHistoria:janela}};ultimaData=Math.max(ultimaData??janela.data,janela.data);break;}}
   if(modo==='verificarJanelaHistoria')break;
-  if(modo==='principais'&&(prox.tipo!=='liga'||!prox.automatica))break;
+  if(modo==='principais'&&!(prox.tipo==='liga'&&prox.automatica)&&!(prox.tipo==='copa'&&prox.campanha.gruposSincronizadosHistoria&&rodadaAutomaticaCopa(prox.campanha)))break;
   if(modo==='ate'&&prox.data>=acao.data)break;
   // Depois de um jogo, só conclui o que pertence a ele (pênaltis, tela de resultado da copa).
-  if(modo!=='ate'&&modo!=='principais'&&jogou&&!(prox.tipo==='copa'&&(!prox.decisao||prox.decisao.penaltis)))break;
+  if(modo!=='ate'&&modo!=='principais'&&jogou&&!(prox.tipo==='copa'&&((!prox.decisao&&!rodadaAutomaticaCopa(prox.campanha))||prox.decisao?.penaltis)))break;
   const passo=passoCalendarioTecnico(atual,modo==='jogar'&&!jogou?acao.estrategia:null,rng);
   if(!passo)break;
   atual=passo.c;ultimaData=passo.data;if(modo==='principais')atual=avancarMundoTecnico(atual,ultimaData);if(passo.jogou)jogou=true;

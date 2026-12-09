@@ -4,6 +4,10 @@ on:
     branches: ['audit/historia-desempenho-integrado','audit/historia-candidato-integrado']
     paths:
       - 'src/simulacao/armazenamentoMundo.js'
+      - 'src/App.jsx'
+      - 'src/main.jsx'
+      - 'src/museu/museu.js'
+      - 'tests/menu-abertura-seletiva.spec.mjs'
       - 'tests/historia-carregamento-arquivos.spec.mjs'
       - '.github/workflows/validar-abertura-seletiva.yml'
   workflow_dispatch:
@@ -28,7 +32,7 @@ jobs:
           set -euo pipefail
           GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
           npx wait-on http://127.0.0.1:4173/A-Joia/
-          npx playwright test tests/historia-carregamento-arquivos.spec.mjs tests/historia-recuperacao-save.spec.mjs tests/historia-importar-backup.spec.mjs tests/historia-ponto-recuperacao.spec.mjs tests/historia-transacao-grande.spec.mjs --workers=2 --reporter=list
+          npx playwright test tests/menu-abertura-seletiva.spec.mjs tests/historia-carregamento-arquivos.spec.mjs tests/historia-recuperacao-save.spec.mjs tests/historia-importar-backup.spec.mjs tests/historia-ponto-recuperacao.spec.mjs tests/historia-transacao-grande.spec.mjs --workers=2 --reporter=list
       - uses: actions/upload-artifact@v4
         if: always()
         with:

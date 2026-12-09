@@ -15,8 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         origem: [direta, legado]
-        modelo: [controle, combinado, equilibrado]
-        semente: [universo-validacao-E, universo-validacao-F]
+        modelo: [controle, equilibrado, equilibrado-folha]
+        semente: [universo-validacao-G, universo-validacao-H]
     env:
       HISTORIA_AUDIT_ANOS: 30
       HISTORIA_AUDIT_ORIGEM: ${{ matrix.origem }}
@@ -29,6 +29,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Testar escolha de promoção e folha
+        run: node --test tests/treinador-historia-promocao-folha-experimento.test.mjs
       - name: Carreira mundial e recarga anual
         shell: bash
         run: |

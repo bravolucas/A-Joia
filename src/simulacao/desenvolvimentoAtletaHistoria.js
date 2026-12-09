@@ -57,7 +57,7 @@ export function evolucaoIndividualHistoria(p,{ano,seed='mundo',utilizacao=.5,est
  const mental=.7+.4*(profissionalismo*.65+determinacao*.35)/100;
  const r=sorteio(seed+'|'+ano+'|'+String(p.id)+'|evolucao-historia');
  const modelo=typeof process!=='undefined'?process.env?.HISTORIA_EXPERIMENTO_FORMACAO:null;
- const equilibrado=modelo==='equilibrado';
+ const equilibrado=['equilibrado','equilibrado-folha'].includes(modelo);
  if(idade>pico){
   const fator=pos==='GOL'?.55:['LD','LE','PD','PE'].includes(pos)?1.18:.9;
   const declinio=equilibrado&&idade<=34&&profissionalismo>=55&&uso>=.35?.85:1;

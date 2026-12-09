@@ -27,7 +27,7 @@ export function potencialNewgenV2(rng,estrutura=55){
 export function potencialNewgenHistoria(rng,estrutura=55){
  const q=clamp(Number.isFinite(estrutura)?estrutura:55,30,95),f=(q-30)/65;
  const modelo=typeof process!=='undefined'?process.env?.HISTORIA_EXPERIMENTO_FORMACAO:null;
- const combinado=modelo==='combinado',equilibrado=modelo==='equilibrado';
+ const combinado=modelo==='combinado',equilibrado=['equilibrado','equilibrado-folha'].includes(modelo);
  const raro=.003+.007*f,destaque=.03+.045*f+(combinado?.012+.018*f:0),bom=.13+.13*f+(combinado?.04+.06*f:equilibrado?.045+.055*f:0),util=.30+.06*f+(combinado?.035:equilibrado?.085:0);
  const r=clamp(rng(),0,1);
  const [a,b]=r<raro?[92,99]:r<raro+destaque?[82,91]:r<raro+destaque+bom?[71,81]:r<raro+destaque+bom+util?[62,70]:[44,61];
@@ -58,7 +58,15 @@ export function evoluirAtletaV2(p,{variacao=0,utilizacao=.5,estrutura=55,treino=
 }
 export function promoverJovemBaseV2(p,ano,clube){return {...p,liga:clube.liga,clubeNome:clube.nome,anoPromocaoBase:ano,origem:'base',contrato:3,salario:salarioMensalEuro({...p,liga:clube.liga}),valor:valorMercadoEuro({...p,liga:clube.liga,contrato:3})};}
 // Avança cada academia uma vez por ano. Só atletas promovidos entram no cadastro profissional.
-export function atualizarAcademiasV2({jogadores,clubes,academias={},ano,seed='base',historia=false}){
+// Seleção experimental: preserva a cobertura mínima e o salário calculado
+// pela economia. Quando nenhum candidato cabe, escolhe o menos oneroso.
+export function selecionarPromocaoComFolhaHistoria(candidatos,clube,margem){
+ const ordem=[...candidatos].sort((a,b)=>b.ovr-a.ovr||b.potencial-a.potencial||String(a.id).localeCompare(String(b.id)));
+ if(!Number.isFinite(margem))return ordem[0];
+ const salario=p=>salarioMensalEuro({...p,liga:clube.liga});
+ return ordem.find(p=>salario(p)<=margem)||ordem.sort((a,b)=>salario(a)-salario(b)||b.ovr-a.ovr||b.potencial-a.potencial||String(a.id).localeCompare(String(b.id)))[0];
+}
+export function atualizarAcademiasV2({jogadores,clubes,academias={},ano,seed='base',historia=false,margensPromocaoHistoria=null}){
  const novos=[...jogadores],saida={...academias},ids=new Set(novos.map(p=>String(p.id))),porClube=new Map(),processados=new Set();
  for(const a of Object.values(academias))for(const p of a.candidatos||[])ids.add(String(p.id));
  for(const p of novos)if(!p.aposentado&&p.clubeNome){if(!porClube.has(p.clubeNome))porClube.set(p.clubeNome,[]);porClube.get(p.clubeNome).push(p);}
@@ -71,10 +79,12 @@ export function atualizarAcademiasV2({jogadores,clubes,academias={},ano,seed='ba
   const gerar=pos=>{let id;do{id='base-v2:'+encodeURIComponent(c.nome)+':'+ano+':'+seq++;}while(ids.has(id));ids.add(id);return criarJovemBaseV2(c,ano,pos,id,seed,{historia,estrutura});};
   if(novoAno){const turma=estruturaBaseV2(c).turma;for(let i=0;i<turma;i++)candidatos.push(gerar(posicoes[inteiro(rng,0,posicoes.length-1)]));}
   const faltas=diagnosticarElenco(elenco,{contarSecundarias:true}).faltantes,promocoes=[];
+  let margem=historia?margensPromocaoHistoria?.get(c.nome):undefined;
   for(const [pos,qtd] of Object.entries(faltas))for(let i=0;i<qtd;i++){
-   const p=candidatos.filter(p=>p.posicao===pos).sort((a,b)=>b.ovr-a.ovr||b.potencial-a.potencial||String(a.id).localeCompare(String(b.id)))[0]||gerar(pos);
+   const disponiveis=candidatos.filter(p=>p.posicao===pos);
+   const p=selecionarPromocaoComFolhaHistoria(disponiveis,c,margem)||gerar(pos);
    candidatos=candidatos.filter(x=>x.id!==p.id);
-   const atleta=promoverJovemBaseV2(p,ano,c);novos.push(atleta);elenco.push(atleta);promocoes.push({id:p.id,nome:p.nome,posicao:p.posicao,ano,ovr:p.ovr,potencial:p.potencial});
+   const atleta=promoverJovemBaseV2(p,ano,c);if(Number.isFinite(margem))margem-=atleta.salario;novos.push(atleta);elenco.push(atleta);promocoes.push({id:p.id,nome:p.nome,posicao:p.posicao,ano,ovr:p.ovr,potencial:p.potencial});
   }
   candidatos=candidatos.sort((a,b)=>b.potencial-a.potencial||a.idade-b.idade||String(a.id).localeCompare(String(b.id))).slice(0,12);
   saida[c.nome]={...(historia?{projetoEstrutura:concluido?null:projeto??null,ultimoInvestimento:anterior?.ultimoInvestimento??null}:{}),estrutura,ultimoAno:ano,sequencia:seq,candidatos,promocoes:[...(anterior?.promocoes||[]),...promocoes].slice(-60)};

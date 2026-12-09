@@ -1,5 +1,6 @@
 import {formatarEuro} from './economia.js';
 import {feedHistoria,selecionarFeedHistoria} from './feedHistoria.js';
+import {consultarPartidasHistoria,quantidadePartidasHistoria} from './profundidadeConsultaHistoria.js';
 import SumulaLiga,{GolsDaPartida} from './SumulaLiga.jsx';
 import React,{useId,useMemo,useState} from 'react';
 import {jogosDaEdicao,historicoAtleta} from './mundoVivo.js';
@@ -50,11 +51,14 @@ export function EdicoesCompeticao({c,nome}){
  const u=universo(c),edicoes=useMemo(()=>(u?.edicoes||[]).filter(e=>e.nome===nome).sort((a,b)=>b.ano-a.ano),[u,nome]);
  const [ano,A]=useState(null),[equipe,E]=useState(''),[grupo,G]=useState('');
  const [jogosAbertos,JA]=useState(false),[etapa,ET]=useState(''),[pagina,PA]=useState(0);
+ const historia=c.tecnico?.modalidade==='historia'&&c.tecnico.motorTecnicoVersao===2;
+ const [nivel,N]=useState('detalhada');
  const idPainelJogos=useId();
  const edicao=edicoes.find(e=>e.ano===Number(ano))||edicoes[0];
  const grupoAtual=edicao?.grupos?.find(g=>g.grupo===grupo)||edicao?.grupos?.[0];
  const classificacao=grupoAtual?.classificacao||edicao?.classificacao;
- const jogos=useMemo(()=>jogosDaEdicao(edicao,{incluirSumulas:jogosAbertos}),[edicao,jogosAbertos]);
+ const jogos=useMemo(()=>historia?consultarPartidasHistoria(edicao,{nivel,aberta:jogosAbertos,ler:jogosDaEdicao}):jogosDaEdicao(edicao,{incluirSumulas:jogosAbertos}),[edicao,jogosAbertos,historia,nivel]);
+ const totalJogos=historia?quantidadePartidasHistoria(edicao):jogos.length;
  const atletas=useMemo(()=>new Map(Object.values(u?.atletas||{}).map(p=>[String(p.id),p.nome])),[u]);
  const partidasFiltradas=useMemo(()=>jogos.filter(j=>!equipe||[j.casa,j.fora].includes(equipe)),[jogos,equipe]);
  const gruposPartidas=useMemo(()=>agruparPartidasCompeticao(edicao,partidasFiltradas),[edicao,partidasFiltradas]);
@@ -76,14 +80,16 @@ export function EdicoesCompeticao({c,nome}){
  {classificacao?.length>0&&<div className="hf-tabela-scroll"><table className="hf-tabela"><thead><tr><th>Pos.</th><th>Clube</th><th>J</th><th>Pts</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th></tr></thead><tbody>{classificacao.map((t,i)=><tr key={t.nome}><td>{t.posicao||i+1}º</td><th><LinkEntidade tipo="clube" nome={t.nome}/></th>{['jogos','pontos','vitorias','empates','derrotas','golsPro','golsContra'].map(k=><td key={k}>{t[k]??'—'}</td>)}</tr>)}</tbody></table></div>}
  <PremiosTemporada premios={u?.premiosLigas?.[edicao.ano]?.[nome]} ano={edicao.ano}/>
  {destaques.length>0&&<div className="mv-lideres">{[['gols','Artilheiros'],['assist','Assistências'],['defesas','Defesas']].map(([campo,titulo])=>{const lista=destaques.filter(p=>p[campo]>0).sort((a,b)=>b[campo]-a[campo]||a.nome.localeCompare(b.nome)).slice(0,5);return lista.length>0&&<article key={campo}><h4>{titulo}</h4><ol>{lista.map(p=><li key={p.id}><span><LinkEntidade tipo="jogador" id={p.id} nome={p.nome}/><small><LinkEntidade tipo="clube" nome={p.clube}/></small></span><b>{p[campo]}</b></li>)}</ol></article>;})}</div>}
- {jogos.length>0?<section className="mv-arquivo-jogos" aria-label="Arquivo de partidas desta edição">
+ {totalJogos>0?<section className="mv-arquivo-jogos" aria-label="Arquivo de partidas desta edição">
    <button type="button" className="mv-jogos-toggle" aria-expanded={jogosAbertos} aria-controls={idPainelJogos}
      onClick={()=>{JA(aberto=>!aberto);ET('');PA(0);}}>
-     <span><strong>TODOS OS JOGOS</strong><small>{jogos.length} partidas registradas · {edicao.tipo==='liga'?'organizadas por rodada':'organizadas por fase'}</small></span>
+     <span><strong>TODOS OS JOGOS</strong><small>{totalJogos} partidas registradas · {edicao.tipo==='liga'?'organizadas por rodada':'organizadas por fase'}</small></span>
      <span aria-hidden="true">{jogosAbertos?'−':'+'}</span>
    </button>
    {jogosAbertos&&<div id={idPainelJogos} className="mv-partidas-aba" role="region" aria-label="Partida por partida">
      <header><h4>Partida por partida</h4><p>Selecione {edicao.tipo==='liga'?'a rodada':'a fase'} para consultar os placares desta edição.</p></header>
+     {historia&&<label className="mv-partidas-filtros">Nível de consulta<select value={nivel} onChange={e=>{N(e.target.value);E('');ET('');PA(0)}}><option value="agregada">Agregada · classificação e líderes</option><option value="compacta">Compacta · placares por rodada</option><option value="detalhada">Detalhada · súmulas e lances</option></select></label>}
+     {historia&&nivel==='agregada'?<p className="hf-nota">A edição permanece íntegra. Selecione outro nível para consultar seus jogos.</p>:<>
      <div className="mv-partidas-filtros"><label>Filtrar pelo clube
        <select value={equipe} onChange={e=>{E(e.target.value);ET('');PA(0);}}>
          <option value="">Todos os clubes</option>
@@ -103,13 +109,13 @@ export function EdicoesCompeticao({c,nome}){
      <ol className="mv-jogos">{partidasVisiveis.map((j,i)=><li key={[grupoPartidas.chave,paginaAtual,i,j.casa,j.fora].join('|')}>
        <small>{j.fase|| (typeof j.rodada==='number'?'Rodada '+j.rodada:typeof j.rodada==='string'?j.rodada:grupoPartidas.rotulo)}</small>
        <span><LinkEntidade tipo="clube" nome={j.casa}/></span><b>{j.golsCasa} × {j.golsFora}</b><span><LinkEntidade tipo="clube" nome={j.fora}/></span>
-       {j.penaltis&&<small>Pênaltis · {j.vencedor}</small>}<GolsDaPartida jogo={j} atletas={atletas}/><SumulaLiga jogo={j} atletas={atletas}/>
+       {j.penaltis&&<small>Pênaltis · {j.vencedor}</small>}{(!historia||nivel==='detalhada')&&<><GolsDaPartida jogo={j} atletas={atletas}/><SumulaLiga jogo={j} atletas={atletas}/></>}
      </li>)}</ol>
      {totalPaginas>1&&<div className="mv-partidas-paginacao">
        <button type="button" disabled={!paginaAtual} onClick={()=>PA(n=>n-1)}>Partidas anteriores</button>
        <span>Página {paginaAtual+1} de {totalPaginas}</span>
        <button type="button" disabled={paginaAtual+1>=totalPaginas} onClick={()=>PA(n=>n+1)}>Próximas partidas</button>
-     </div>}</>:<p className="hf-vazio">Nenhuma partida registrada para o clube selecionado nesta edição.</p>}
+     </div>}</>:<p className="hf-vazio">Nenhuma partida registrada para o clube selecionado nesta edição.</p>}</>}
    </div>}
  </section>:<p className="hf-nota">Esta edição preserva a classificação registrada; os placares individuais não estavam disponíveis.</p>}</section>;
 }

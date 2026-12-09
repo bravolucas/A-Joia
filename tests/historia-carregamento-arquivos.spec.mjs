@@ -41,3 +41,48 @@ test('principal não pode hidratar o próprio checkpoint como universo ativo',as
  },{CHAVE,base});
  expect(r.erro).toContain('preservados');expect(r.origem.status).toBe('indisponivel');expect(r.ponto).toEqual(base);
 });
+
+test('abertura seletiva: menu indexa dois slots e só hidrata o solicitado, sem alterar registros',async({page})=>{
+ await iniciar(page);
+ const r=await page.evaluate(async({CHAVE,OUTRO,base})=>{
+  const api=window.__abertura,segundo=structuredClone(base);segundo.c.nome='Outra carreira';segundo.c.codigo='OUTRA';
+  await api.gravarPersistente(CHAVE,base).pendente;await api.gravarPersistente(OUTRO,segundo).pendente;
+  const original=IDBObjectStore.prototype.get,leituras=[];
+  IDBObjectStore.prototype.get=function(k){leituras.push(String(k));return original.call(this,k);};
+  try{
+   await api.prepararArmazenamento({seletivo:true});const inicial=leituras.splice(0);
+   const resumos=[api.resumoPersistente(CHAVE),api.resumoPersistente(OUTRO)];
+   let bloqueou=false;try{api.gravarPersistente(OUTRO,base);}catch{bloqueou=true;}
+   let leituraBloqueada=false;try{api.consultarPersistente(OUTRO);}catch{leituraBloqueada=true;}
+   const diagnostico=api.diagnosticarRecuperacao();
+   await Promise.all([api.carregarCarreiraPersistente(CHAVE),api.carregarCarreiraPersistente(CHAVE)]);
+   const primeira=leituras.splice(0),igual=JSON.stringify(api.consultarPersistente(CHAVE))===JSON.stringify(base);
+   const outroPendente=api.resumoPersistente(OUTRO).status;
+   await api.carregarCarreiraPersistente(OUTRO);const segunda=leituras.splice(0);
+   return {inicial,resumos,bloqueou,leituraBloqueada,diagnostico,primeira,segunda,igual,outroPendente,igualOutro:JSON.stringify(api.consultarPersistente(OUTRO))===JSON.stringify(segundo),marcadores:[localStorage.getItem(CHAVE),localStorage.getItem(OUTRO)]};
+  }finally{IDBObjectStore.prototype.get=original;}
+ },{CHAVE,OUTRO,base});
+ expect(r.inicial.some(k=>k.includes('.universo'))).toBe(false);
+ expect(r.resumos).toEqual([{nome:'Auditoria',etapa:'tecnico',status:'pendente'},{nome:'Outra carreira',etapa:'tecnico',status:'pendente'}]);
+ expect(r.bloqueou&&r.leituraBloqueada&&r.igual&&r.igualOutro).toBe(true);
+ expect(r.diagnostico.find(x=>x.chave===CHAVE).status).toBe('pendente');
+ expect(r.primeira).toEqual([CHAVE,CHAVE+'::c.tecnico.universo']);
+ expect(r.segunda).toEqual([OUTRO,OUTRO+'::c.tecnico.universo']);
+ expect(r.outroPendente).toBe('pendente');expect(r.marcadores).toEqual(['{"arquivoMundo":1}','{"arquivoMundo":1}']);
+});
+test('abertura seletiva: falha em um slot não impede abrir outro e não permite sobrescrever',async({page})=>{
+ await iniciar(page);
+ const r=await page.evaluate(async({CHAVE,OUTRO,base})=>{
+  const a=window.__abertura;await a.gravarPersistente(CHAVE,base).pendente;await a.gravarPersistente(OUTRO,base).pendente;
+  const db=await new Promise((ok,no)=>{const r=indexedDB.open('ajoia-carreiras',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  await new Promise((ok,no)=>{const tx=db.transaction('saves','readwrite');tx.objectStore('saves').delete(CHAVE+'::c.tecnico.universo');tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});db.close();
+  await a.prepararArmazenamento({seletivo:true});let erro;try{await a.carregarCarreiraPersistente(CHAVE);}catch(e){erro=e.message;}
+  const status=a.resumoPersistente(CHAVE).status;
+  let bloqueou=false;try{a.gravarPersistente(CHAVE,base);}catch{bloqueou=true;}
+  await a.carregarCarreiraPersistente(OUTRO);
+  return {erro,status,bloqueou,igual:JSON.stringify(a.consultarPersistente(OUTRO))===JSON.stringify(base),diagnostico:a.diagnosticarRecuperacao(),marcador:localStorage.getItem(CHAVE)};
+ },{CHAVE,OUTRO,base});
+ expect(r.erro).toContain('Arquivo histórico');expect(r.status).toBe('indisponivel');
+ expect(r.bloqueou&&r.igual).toBe(true);expect(r.diagnostico.find(x=>x.chave===CHAVE).status).toBe('indisponivel');
+ expect(r.marcador).toBe('{"arquivoMundo":1}');
+});

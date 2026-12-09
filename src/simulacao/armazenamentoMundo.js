@@ -11,6 +11,8 @@ let banco=null;
 const cache=new Map(),confirmados=new Map(),pendentes=new Map();
 const chavesRecuperacao=[...SAVES_DE_CARREIRA,'ajoia_desafios_v1',...['auto','1','2','3','4','5'].map(s=>`ajoia_save_${s}`)];
 const falhasArquivos=new Map(),pontosHistoria=new Map();
+// Índice leve dos slots ainda não abertos; nunca contém o universo nem o estado mutável.
+const adiados=new Map();
 const prefixoPonto=chave=>chave+'::checkpoint-v1::';
 const chaveMetaPonto=chave=>prefixoPonto(chave)+'meta';
 const ehPonto=k=>typeof k==='string'&&k.includes('::checkpoint-v1::');
@@ -75,10 +77,10 @@ function separarArquivos(chave,snapshot){
  }
  return {registro:arquivos.size?copia:snapshot,arquivos};
 }
-export async function prepararArmazenamento(){
+export async function prepararArmazenamento({seletivo=false}={}){
  // Nova leitura não pode reutilizar referências confirmadas antigas.
  await aguardarSalvamentos();
- cache.clear();confirmados.clear();arquivosGravados.clear();falhasArquivos.clear();pontosHistoria.clear();
+ cache.clear();confirmados.clear();arquivosGravados.clear();falhasArquivos.clear();pontosHistoria.clear();adiados.clear();
  banco?.close();banco=null;
  if(!globalThis.indexedDB){
   if(typeof localStorage!=='undefined'&&Object.keys(localStorage).some(k=>localStorage.getItem(k)==='{"arquivoMundo":1}'))throw new Error('O armazenamento desta carreira está indisponível. Reabra o jogo em uma janela normal do navegador.');
@@ -99,6 +101,7 @@ export async function prepararArmazenamento(){
     if(meta||!String(k).includes(SEPARADOR)){
      const g=loja.get(k);g.onsuccess=()=>{const v=g.result;
       if(meta){if(v?.versao===1&&k===chaveMetaPonto(v.chave))pontosHistoria.set(v.chave,v);return;}
+      if(seletivo){if(v&&typeof v==='object')adiados.set(k,resumirPrincipal(v));return;}
       principais.set(k,v);
       for(const {dono,campo} of portadores(v)){
        const ref=dono[campo];if(!ehMarcador(ref))continue;
@@ -125,15 +128,68 @@ export async function prepararArmazenamento(){
  }catch{banco=null;}
  if(typeof localStorage!=='undefined'){
   for(const chave of chavesRecuperacao){
-   try{if(JSON.parse(localStorage.getItem(chave))?.arquivoMundo&&!cache.has(chave))throw new Error('ARQUIVO_INDISPONIVEL');}catch(e){if(e.message==='ARQUIVO_INDISPONIVEL')throw new Error('Não foi possível abrir os saves deste navegador. Recarregue a página para tentar novamente. Seus saves foram preservados.');}
+   try{if(JSON.parse(localStorage.getItem(chave))?.arquivoMundo&&!cache.has(chave)&&!adiados.has(chave))throw new Error('ARQUIVO_INDISPONIVEL');}catch(e){if(e.message==='ARQUIVO_INDISPONIVEL')throw new Error('Não foi possível abrir os saves deste navegador. Recarregue a página para tentar novamente. Seus saves foram preservados.');}
   }
  }
+}
+// API piloto: a abertura seletiva não altera o contrato síncrono do jogo.
+// O chamador precisa carregar um slot explicitamente antes de ler ou editar.
+function resumirPrincipal(v){
+ const c=v.c??v.carreira??v.ativo?.c??v.fim?.c;
+ return {nome:typeof (v.perfil?.nome??v.nome??c?.nome)==='string'?(v.perfil?.nome??v.nome??c?.nome):null,etapa:typeof v.etapa==='string'?v.etapa:null};
+}
+export function resumoPersistente(chave,storage=globalThis.localStorage){
+ const txt=storage?.getItem(chave);if(!txt)return null;
+ const cabecalho=lerCarreira(txt);
+ if(!cabecalho?.arquivoMundo)return cabecalho?{...resumirPrincipal(cabecalho),status:'carregado'}:null;
+ if(cache.has(chave))return {...resumirPrincipal(cache.get(chave)),status:'carregado'};
+ if(adiados.has(chave))return {...adiados.get(chave),status:'pendente'};
+ return {nome:null,etapa:null,status:'indisponivel'};
+}
+export function carregarCarreiraPersistente(chave){
+ if(cache.has(chave))return Promise.resolve(true);
+ if(!adiados.has(chave))return Promise.reject(Error('Não há um registro adiado para esta carreira.'));
+ const versao=geracao(chave);
+ return enfileirar(chave,async()=>{
+  if(cache.has(chave))return true;
+  if(!banco||!adiados.has(chave)||geracao(chave)!==versao)throw Error('O estado da carreira mudou antes da abertura.');
+  let principal;const separados=new Map(),requisitados=new Set();
+  try{
+   // Principal e referências são obtidos na mesma transação, inclusive em
+   // uma nova aba; nenhuma leitura pode alcançar o checkpoint ou outro slot.
+   await new Promise((resolve,reject)=>{
+    const tx=banco.transaction(LOJA,'readonly'),loja=tx.objectStore(LOJA),req=loja.get(chave);
+    req.onsuccess=()=>{
+     principal=req.result;
+     for(const {dono,campo} of portadores(principal)){
+      const ref=dono[campo];if(!ehMarcador(ref))continue;
+      const k=ref.arquivoSeparado;
+      if(!k.startsWith(chave+SEPARADOR)||ehPonto(k)||requisitados.has(k))continue;
+      requisitados.add(k);const leitura=loja.get(k);
+      leitura.onsuccess=()=>{if(leitura.result!==undefined)separados.set(k,leitura.result);};
+     }
+    };
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Leitura interrompida.'));
+   });
+   if(!principal||typeof principal!=='object')throw Error('Registro principal ausente.');
+   for(const [k,v] of separados)separados.set(k,await decodificarArquivoHistorico(v));
+   if(!hidratar(principal,separados,chave))throw Error('Arquivo histórico ausente, inválido ou associado a outro save.');
+   if(geracao(chave)!==versao||!adiados.has(chave))throw Error('O estado da carreira mudou durante a abertura.');
+   cache.set(chave,principal);confirmados.set(chave,principal);
+   for(const [k,u] of separados)arquivosGravados.set(k,u);
+   adiados.delete(chave);falhasArquivos.delete(chave);return true;
+  }catch(erro){
+   if(geracao(chave)===versao){falhasArquivos.set(chave,erro.message||'Arquivo histórico ilegível.');}
+   throw erro;
+  }
+ });
 }
 function resolverPersistente(chave,storage){
  const txt=storage?.getItem(chave);if(!txt)return {valor:null,arquivo:false};
  const cabecalho=lerCarreira(txt);
  if(!cabecalho?.arquivoMundo)return {valor:cabecalho,arquivo:false};
- const salvo=cache.get(chave);if(!salvo)throw new Error('Não foi possível abrir o arquivo desta carreira. Recarregue o jogo para tentar novamente.');
+ const salvo=cache.get(chave);if(!salvo&&adiados.has(chave))throw Error('Carreira ainda não carregada. Abra o arquivo antes de consultar.');
+ if(!salvo)throw new Error('Não foi possível abrir o arquivo desta carreira. Recarregue o jogo para tentar novamente.');
  return {valor:salvo,arquivo:true};
 }
 export function lerPersistente(chave,storage=globalThis.localStorage){
@@ -157,6 +213,7 @@ function restaurarCacheSeUltima(chave,snapshot){
 }
 function comunicar(chave,erro){if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('ajoia-salvamento',{detail:{chave,erro:erro||null}}));}
 export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{compressaoDireta=true}={}){
+ if(storage===globalThis.localStorage&&adiados.has(chave))throw Error('Abra a carreira existente antes de salvar. Nenhum registro foi alterado.');
  // O Treinador Express também mantém um mundo persistente: universoCompacto,
  // mercadoTecnicosIA e edições acumuladas. O formato antigo gravava tudo no
  // localStorage e atingia a cota antes da aposentadoria.
@@ -233,7 +290,7 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{c
 export function apagarPersistente(chave){
  localStorage.removeItem(chave);
  geracoes.set(chave,geracao(chave)+1);
- cache.delete(chave);confirmados.delete(chave);pontosHistoria.delete(chave);
+ cache.delete(chave);confirmados.delete(chave);pontosHistoria.delete(chave);adiados.delete(chave);falhasArquivos.delete(chave);
  if(!banco)return;
  // A exclusão entra na mesma fila: uma nova gravação só começa depois dela.
  // Não limpe cache/localStorage aqui novamente, pois já podem conter a nova carreira.
@@ -271,11 +328,12 @@ export function diagnosticarRecuperacao(storage=globalThis.localStorage){
   if(txt!==null&&txt!==undefined){
    try{
     const valor=lerCarreira(txt);
-    if(valor?.arquivoMundo){if(bancoConfirmado)fontes.push('indexeddb');else{status='indisponivel';motivo=falhasArquivos.get(chave)||'Registro principal ou arquivo histórico indisponível.';}}
+    if(valor?.arquivoMundo){if(bancoConfirmado)fontes.push('indexeddb');else if(adiados.has(chave)&&!falhasArquivos.has(chave)){status='pendente';motivo='Arquivo ainda não aberto; carregue a carreira para verificar.';}else{status='indisponivel';motivo=falhasArquivos.get(chave)||'Registro principal ou arquivo histórico indisponível.';}}
     else if(valor&&typeof valor==='object'){fontes.push('localstorage');if(bancoConfirmado)fontes.push('indexeddb');}
     else {status='indisponivel';motivo='Formato de save não reconhecido.';}
    }catch{status='indisponivel';motivo='Save local ilegível.';if(bancoConfirmado)fontes.push('indexeddb');}
-  }else if(bancoConfirmado){status='orfao';motivo='Registro do banco sem marcador local; exportação disponível sem reativar a carreira.';fontes.push('indexeddb');}
+  }else if(adiados.has(chave)&&!falhasArquivos.has(chave)){status='pendente';motivo='Registro sem marcador local, ainda não aberto.';}
+  else if(bancoConfirmado){status='orfao';motivo='Registro do banco sem marcador local; exportação disponível sem reativar a carreira.';fontes.push('indexeddb');}
   else if(falhasArquivos.has(chave)){status='indisponivel';motivo=falhasArquivos.get(chave);}
   else return [];
   return [{chave,status,motivo,fontes}];
@@ -293,11 +351,11 @@ export function snapshotRecuperacao(chave,fonte,storage=globalThis.localStorage)
 export async function importarBackupHistoria(valor){
  const resumo=validarBackupHistoria(valor),chave=resumo.chave;
  if(!banco)throw Error('IndexedDB indisponível. Nenhuma carreira foi alterada.');
- if(localStorage.getItem(chave)!==null||cache.has(chave)||confirmados.has(chave)||pendentes.has(chave)||falhasArquivos.has(chave))throw Error('O destino já contém uma carreira ou registro. Use outro perfil de navegador com o slot vazio.');
+ if(localStorage.getItem(chave)!==null||cache.has(chave)||confirmados.has(chave)||adiados.has(chave)||pendentes.has(chave)||falhasArquivos.has(chave))throw Error('O destino já contém uma carreira ou registro. Use outro perfil de navegador com o slot vazio.');
  const snapshot=clonarEstado(valor),versao=geracao(chave),{registro,arquivos}=separarArquivos(chave,snapshot),gravaveis=[];
  for(const [k,u] of arquivos)gravaveis.push([k,await codificarArquivoHistorico(u)]);
  return enfileirar(chave,async()=>{
-  if(geracao(chave)!==versao||localStorage.getItem(chave)!==null||cache.has(chave)||confirmados.has(chave)||falhasArquivos.has(chave))throw Error('O destino não está mais vazio.');
+  if(geracao(chave)!==versao||localStorage.getItem(chave)!==null||cache.has(chave)||confirmados.has(chave)||adiados.has(chave)||falhasArquivos.has(chave))throw Error('O destino não está mais vazio.');
   await new Promise((resolve,reject)=>{
    let tx,erro;
    try{

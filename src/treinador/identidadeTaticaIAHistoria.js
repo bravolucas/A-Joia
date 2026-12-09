@@ -38,5 +38,14 @@ export function estilosCopasIAHistoria(t){
 export function perfilEstiloIAHistoria(forca,estilo){
  if(!estilos.includes(estilo)||!Number.isFinite(forca))return {forca};
  const ajuste=estilo==='ofensivo'?1.2:estilo==='defensivo'?-1.2:0;
- return {forca,ataque:clamp(forca+ajuste,10,99),defesa:clamp(forca-ajuste,10,99),estilo};
+ return {forca,ataque:clamp(forca+ajuste,10,99),defesa:clamp(forca-ajuste,10,99),estilo,estiloIAHistoria:true};
+}
+
+// A IA adapta a abordagem ao desequilíbrio do confronto, sem alterar sua
+// identidade-base, sem consultar resultado futuro e sem consumir RNG.
+export function adaptarPerfilIAHistoria(perfil,oponente,mando=0){
+ if(perfil?.estiloIAHistoria!==true||!Number.isFinite(perfil.forca)||!Number.isFinite(oponente?.forca))return perfil;
+ const diferenca=perfil.forca-oponente.forca;
+ const ajuste=clamp(diferenca/20+(Number.isFinite(mando)?mando:0),-1,1)*.6;
+ return {...perfil,ataque:clamp((perfil.ataque??perfil.forca)+ajuste,10,99),defesa:clamp((perfil.defesa??perfil.forca)-ajuste,10,99)};
 }

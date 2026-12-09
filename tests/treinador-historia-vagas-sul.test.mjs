@@ -27,3 +27,25 @@ test('Libertadores externa gera oito terceiros reais para Sul-Americana e resumo
  assert.equal(torneiosAgendaSulHistoria({...agenda,campeonatos:[sul,c]},resumoCampanhaCopa).length,2);
  assert.equal(repescagemConfirmadaSulHistoria({...c,ano:ano+1},s),null);
 });
+
+import {criarCampanhaCopa,rodadaAutomaticaCopa,decisaoCopa} from '../src/treinador/copasEscolha.js';
+import {criarAgenda} from '../src/competicoes/calendarioCopas.js';
+import {aplicarCopaTecnico,chaveCopaTecnico} from '../src/treinador/copasCarreiraTecnico.js';
+test('Libertadores externa avança no calendário antes de cada rodada da Sul-Americana e só fornece terceiros comprovados',()=>{
+ const s=congelarVagasSulHistoria(vagas,ano,catalogo),lib=s.participantes.libertadores,dir=s.participantes.sulamericana;
+ const externa=criarCampanhaCopa({nome:'Libertadores',usuario:lib[0].nome,forcaUsuario:lib[0].forca,clubes:lib,ano,formato:'grupos',seed:'lib-externa-sync',motorTecnicoVersao:2,gruposSincronizadosHistoria:true,externaSulHistoria:true});
+ const sul=criarCampanhaCopa({nome:'Copa Sul-Americana',usuario:dir[0].nome,forcaUsuario:dir[0].forca,clubes:dir,ano,formato:'grupos',seed:'sul-local-sync',motorTecnicoVersao:2,gruposSincronizadosHistoria:true,repescagemReal:true});
+ let c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano,clube:dir[0].nome,temporadas:[],fase:'calendario',temporadaPausada:{tipo:'calendario'},copasEmJogo:{...criarAgenda([externa,sul],{ano,clube:dir[0].nome}),vagasSulHistoria:s}}};
+ for(let r=1;r<=6;r++){
+  const t=c.tecnico,p=t.copasEmJogo;assert.equal(p.indice,0);assert.ok(rodadaAutomaticaCopa(p.campeonatos[0]));assert.equal(decisaoCopa(p.campeonatos[0]),null);
+  const chave=chaveCopaTecnico(t);const n=aplicarCopaTecnico(c,chave,'continuar');assert.notEqual(n,c);assert.deepEqual(aplicarCopaTecnico(JSON.parse(JSON.stringify(c)),chave,'continuar'),n);c=n;
+  const a=c.tecnico.copasEmJogo;assert.equal(a.indice,1);assert.equal(a.campeonatos[0].rodada,r);assert.equal(a.campeonatos[0].campeao,null);
+  if(r<6)assert.equal(a.campeonatos[1].repescagem,undefined);
+  else assert.deepEqual(a.campeonatos[1].repescagem,repescagemConfirmadaSulHistoria(a.campeonatos[0],s).map(x=>x.nome));
+  // Simula a decisão local sem escalação (fixture de motor).
+  const d=decisaoCopa(a.campeonatos[1]);assert.ok(d?.grupo);
+  c=aplicarCopaTecnico(c,d.chave,'controlar');c=aplicarCopaTecnico(c,chaveCopaTecnico(c.tecnico),'continuar');
+ }
+ const p=c.tecnico.copasEmJogo;assert.equal(p.campeonatos[0].campeao,null);assert.equal(p.campeonatos[1].classificadosRepescagem.length,8);
+ assert.equal(resumoCampanhaCopa(p.campeonatos[0]).jogosUsuario.length,0);
+});

@@ -24,9 +24,9 @@ export function potencialNewgenV2(rng,estrutura=55){
 }
 // Probabilidades por turma, não bônus somados ao teto de todos os atletas.
 // Mesmo uma academia de elite gera jovens comuns; excepcional >=92 é raro.
-export function potencialNewgenHistoria(rng,estrutura=55){
+export function potencialNewgenHistoria(rng,estrutura=55,{experimento=false}={}){
  const q=clamp(Number.isFinite(estrutura)?estrutura:55,30,95),f=(q-30)/65;
- const raro=.003+.007*f,destaque=.03+.045*f,bom=.13+.13*f,util=.30+.06*f;
+ const raro=.003+.007*f,destaque=.03+.045*f+(experimento?.012+.018*f:0),bom=.13+.13*f+(experimento?.04+.06*f:0),util=.30+.06*f+(experimento?.035:0);
  const r=clamp(rng(),0,1);
  const [a,b]=r<raro?[92,99]:r<raro+destaque?[82,91]:r<raro+destaque+bom?[71,81]:r<raro+destaque+bom+util?[62,70]:[44,61];
  return Math.min(b,inteiro(rng,a,b));
@@ -37,7 +37,7 @@ export function criarJovemBaseV2(clube,ano,posicao,id,seed='base',opcoes={}){
  // momentânea do elenco. A distribuição permanece aleatória e limitada.
  const forca=clube.forcaInstitucional??clube.forca??60;
  const vantagem=clamp(Math.round((forca-60)*.32),-4,10);
- const potencial=opcoes.historia?potencialNewgenHistoria(rng,opcoes.estrutura??base.estrutura):clamp(potencialNewgenV2(rng,base.estrutura)+vantagem,40,99);
+ const potencial=opcoes.historia?potencialNewgenHistoria(rng,opcoes.estrutura??base.estrutura,{experimento:opcoes.experimentoPotencial===true}):clamp(potencialNewgenV2(rng,base.estrutura)+vantagem,40,99);
  const idade=inteiro(rng,16,18),nac=opcoes.historia?nacionalidadeAcademiaHistoria(clube.liga,rng,opcoes.estrutura??base.estrutura):nacionalidadeNovoAtletaLiga(clube.liga,rng),ovr=clamp(potencial-inteiro(rng,10,22)+(idade-16),35,Math.min(73,potencial));
  const p={id,nome:gerarNomeRegional(nac,rng),nac,posicao,idade,ovr,potencial,picoIdade:inteiro(rng,26,30)+(posicao==='GOL'?2:0),clubeNome:clube.nome,clubeOrigem:clube.nome,liga:clube.liga,daBase:true,origem:'base',anoEntradaBase:ano,profissionalismo:inteiro(rng,35,90),traco:'',estilo:'',gols:0,assist:0,jogos:0,nota:0,carreira:{gols:0,assist:0,jogos:0,titulos:0,bolasDeOuro:0,premios:0,temporadas:0},aposentado:false,contrato:3};
  p.salario=salarioMensalEuro(p);p.valor=valorMercadoEuro(p);p.economia=VERSAO_ECONOMIA;

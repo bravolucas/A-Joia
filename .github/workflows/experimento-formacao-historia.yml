@@ -1,0 +1,30 @@
+name: Experimento pareado de formação História
+on:
+  pull_request:
+    branches: ['feat/historia-capitulo3-formacao']
+    paths:
+      - 'scripts/experimento-formacao-historia.mjs'
+      - 'src/treinador/baseFormacaoV2.js'
+      - 'src/simulacao/desenvolvimentoAtletaHistoria.js'
+      - '.github/workflows/experimento-formacao-historia.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coortes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node scripts/experimento-formacao-historia.mjs
+      - run: node --test tests/treinador-historia-formacao*.test.mjs tests/base-formacao-v2.test.mjs tests/express-evolucao-v6.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experimento-formacao-pareado
+          path: auditoria-formacao/
+          if-no-files-found: warn

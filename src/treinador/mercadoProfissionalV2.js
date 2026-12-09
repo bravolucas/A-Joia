@@ -71,13 +71,15 @@ export function perfilMercadoTecnico(t={}){
  const ult=anos.at(-1),avaliacao=avaliarTemporadaMercado(ult),recente=anos.slice(-3).map(avaliarTemporadaMercado);
  const reputacao=clamp(num(t.reputacao,40),10,99);
  const experiencia=Math.min(12,anos.length*2);
- const forma=recente.length?recente.reduce((n,a,i)=>n+a.merito*(i+1),0)/(recente.length*(recente.length+1)/2):0;
- const elite=recente.some(a=>a.tituloElite||a.continental);
- const prestigio=clamp(reputacao*.78+experiencia+forma*.7+(elite?8:0),10,99);
+ const formaBruta=recente.length?recente.reduce((n,a,i)=>n+a.merito*(i+1),0)/(recente.length*(recente.length+1)/2):0;
+ const inatividade=historia(t)?Math.max(0,num(t.anosDesempregado,0)-2):0;
+ const atualidade=1/(1+inatividade*.3),forma=formaBruta*atualidade;
+ const elite=recente.some(a=>a.tituloElite||a.continental),creditoElite=elite?atualidade:0;
+ const prestigio=clamp(reputacao*.78+experiencia+forma*.7+8*creditoElite,10,99);
  const paises=new Set(anos.map(a=>a.liga||a.ligaId).filter(Boolean).map(l=>l.replace(/2$/,'').replace(/^serie[B-D]$/,'brasileirao')));
  const nacional=clamp(reputacao+forma*.5,10,99);
- const continental=clamp(reputacao*.65+experiencia+forma*.8+(elite?12:0)+(paises.size>1?6:0),10,99);
- const mundial=clamp(reputacao*.52+experiencia+forma*.65+(elite?15:0),10,99);
+ const continental=clamp(reputacao*.65+experiencia+forma*.8+12*creditoElite+(paises.size>1?6:0),10,99);
+ const mundial=clamp(reputacao*.52+experiencia+forma*.65+15*creditoElite,10,99);
  return {prestigio,nacional,continental,mundial,forma,elite,avaliacao,ultima:ult,experiencia,...(historia(t)?{contexto:reputacaoContextualHistoria(t,anos)}:{})};
 }
 export function reputacaoAposTemporadaTecnico(reputacao,a){

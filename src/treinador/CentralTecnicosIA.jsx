@@ -1,4 +1,5 @@
 import React,{useMemo,useState} from 'react';
+import SituacaoProfissionalHistoria from './SituacaoProfissionalHistoria.jsx';
 import {vinculosComissaoHistoria} from './comissaoNominalHistoria.js';
 import {consultarVagasTecnico} from './tecnico.js';
 import {perfilMercadoTecnico} from './mercadoProfissionalV2.js';
@@ -22,6 +23,7 @@ export default function CentralTecnicosIA({c,onCandidatar,onProposta,ocupado,enc
  <div className="ctm-panel-heading"><div><span className="ctm-eyebrow">MERCADO PROFISSIONAL</span><h2>Central de treinadores</h2><p>Consulte cargos, profissionais e oportunidades do universo simulado.</p></div></div>
  <div className="ctm-metrics">{[['Prestígio',p.prestigio],['Nacional',p.nacional],['Continental',p.continental],['Mundial',p.mundial]].map(([n,v])=><article key={n}><span>{n}</span><strong>{Math.round(v)}</strong></article>)}</div>
  {p.contexto&&<details><summary>Experiência por liga · {p.contexto.temporadas} campanhas concluídas</summary><p>Identidade histórica: {p.contexto.formacao||'Não consolidada'} · {p.contexto.estilo||'Sem dados suficientes'}</p><div className="ctm-table-scroll"><table className="ctm-table"><thead><tr><th>Liga</th><th>Temporadas</th><th>Títulos</th><th>Acessos</th><th>Mérito recente</th></tr></thead><tbody>{p.contexto.ligas.map(x=><tr key={x.liga}><td>{nomeLigaPainel({liga:x.liga})}</td><td>{x.temporadas}</td><td>{x.titulos}</td><td>{x.acessos}</td><td>{x.merito}</td></tr>)}</tbody></table></div></details>}
+ <SituacaoProfissionalHistoria t={t}/>
  {!m?<p className="ctm-note">O cadastro mundial de treinadores será iniciado no primeiro fechamento anual da nova carreira.</p>:<>
  <div className="cti-filtros"><label>Buscar<input type="search" value={busca} onChange={e=>{B(e.target.value);P(0);}} placeholder="Clube ou treinador"/></label><label>Competição<select value={liga} onChange={e=>{L(e.target.value);P(0);}}><option value="">Todas</option>{[...new Set(vagas.map(x=>x.liga))].sort().map(l=><option key={l} value={l}>{nomeLigaPainel({liga:l})}</option>)}</select></label><label>Exibir<select value={filtro} onChange={e=>{F(e.target.value);P(0);S(null);}}><option value="vagas">Vagas abertas</option><option value="clubes">Todos os clubes</option><option value="profissionais">Treinadores da IA</option></select></label></div>
  <p className="ctm-note">{resultados.length} resultados · {janela?'Janela aberta · '+tentativas+'/5 candidaturas nesta temporada':'Candidaturas disponíveis entre temporadas.'}</p>

@@ -4,7 +4,7 @@
  * e os autores dos gols seguem força e posição, como nos clubes.
  * Acumula em universo.selecoes[nome].atletas[id] = {jogos, gols, assist, titulos, anos}.
  */
-import {jogosDaCampanha} from '../competicoes/jogosCampanha.js';
+import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {NACIONALIDADES} from '../dados/data.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {setorJogador} from './forcaEquipe.js';
@@ -22,7 +22,7 @@ function escolher(lista, rng, peso) {
 export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente = 'mundo', snapshot = null) {
   const selecoes = {};
   for (const [nome, s] of Object.entries(anterior || {})) selecoes[nome] = {...s, atletas: {...s.atletas}};
-  const torneios = [...(a?.torneiosMundo || []), ...(a?.torneios || [])].filter(torneioDeSelecoes);
+  const torneios = torneiosDaEdicao(a||{}).filter(torneioDeSelecoes);
   if (!torneios.length) return selecoes;
   const porNac = new Map();
   for (const p of jogadores) {
@@ -64,7 +64,7 @@ export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente
         const reg = selecoes[lado] ??= {atletas: {}};
         const ordenados=elenco.map(p => ({p, peso: (p.ovr || 60) + rng() * 10})).sort((x, y) => y.peso - x.peso).map(x=>x.p);
         const titulares=snapshot?Object.entries({GOL:1,DEF:4,MEI:3,ATA:3}).flatMap(([s,q])=>ordenados.filter(p=>setorJogador(p)===s).slice(0,q)):ordenados.slice(0,11);
-        if(snapshot){if(!participantes.has(lado))participantes.set(lado,new Set());for(const p of titulares)participantes.get(lado).add(String(p.id));}
+        if(!participantes.has(lado))participantes.set(lado,new Set());for(const p of titulares)participantes.get(lado).add(String(p.id));
         for (const p of titulares) {
           const r = registroDe(reg, p);
           r.jogos++;
@@ -80,10 +80,10 @@ export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente
       }
     }
     // Título da seleção para todos os convocados que entraram em campo no torneio.
-    if (t.campeao && !t.finalPendente && selecoes[t.campeao]) {
+    if (['copaMundo','continentalSelecao'].includes(t.tipo) && t.campeao && !t.finalPendente && !t.historicoIncompleto && selecoes[t.campeao]) {
       for (const p of elencoDe(t.campeao)) {
         const existente = selecoes[t.campeao].atletas[p.id];
-        if (existente?.anos.includes(a.ano) && (!snapshot||participantes.get(t.campeao)?.has(String(p.id))) && !existente.titulos.some(x => x.nome === t.nome && x.ano === a.ano)) registroDe(selecoes[t.campeao], p).titulos.push({nome: t.nome, ano: a.ano});
+        if (existente?.anos.includes(a.ano) && participantes.get(t.campeao)?.has(String(p.id)) && !existente.titulos.some(x => x.nome === t.nome && x.ano === a.ano)) registroDe(selecoes[t.campeao], p).titulos.push({nome: t.nome, ano: a.ano});
       }
     }
   }

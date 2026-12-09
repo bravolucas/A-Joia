@@ -1,0 +1,2 @@
+# Delegação de observação História
+Mandato explícito ao olheiro vigente por clube e temporada, limite de 1–6 dos 12 créditos anuais. Sugestões por necessidades atuais e futuras, valor e salário conhecidos, sem expor OVR não observado. Rodada confirmada pelo usuário, até três relatórios iniciais, usando as ações existentes de observação e relatório. Revogação ou reativação não reinicia créditos gastos. Não é contratação autônoma; não compromete caixa ou folha, nem garante negociação viável. Corrige retorno -0 na rotação do auxiliar.

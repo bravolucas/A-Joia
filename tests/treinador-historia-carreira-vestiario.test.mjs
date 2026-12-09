@@ -340,3 +340,24 @@ test('rotação delegada altera a escolha real do onze, não o OVR nem os regist
  assert.deepEqual(escalacaoHistoricaTecnico(JSON.parse(JSON.stringify(n)),JSON.parse(JSON.stringify(n.tecnico)),{data:7.01}),folha);
  const r=negociarElencoTecnico(n,'delegacao-escalacao-historia','manual',ctx);assert.deepEqual(escalacaoHistoricaTecnico(r,r.tecnico,{data:7.01}),manual);
 });
+
+import {delegacaoScoutingHistoria} from '../src/treinador/delegacaoHistoria.js';
+import {estadoScoutingHistoria,planoOlheiroHistoria,agirScoutingHistoria} from '../src/treinador/scoutingHistoria.js';
+import {VERSAO_ECONOMIA} from '../src/simulacao/economia.js';
+test('olheiro usa mandato limitado, dados públicos e créditos reais, sem contratar',()=>{
+ const t={...base,fase:'pretemporada',gestao:{clube:base.clube,ano:base.ano,saldo:100,tetoSalarial:30,elenco:[],comissao:[{id:'olheiro',ano:base.ano,profissionalId:'o1',salario:2}]}};
+ const atleta=(id,posicao,valor=10)=>({id,nome:id,posicao,ovr:65,idade:22,clubeNome:'B',contrato:1,valor,salario:2,economia:VERSAO_ECONOMIA});
+ const c={tecnico:t,mundo:{jogadores:[atleta('g','GOL'),atleta('d','LD'),atleta('e','LE'),atleta('z','ZAG',999)]}},ctx={clube:t.clube,ano:t.ano,limite:2};
+ assert.equal(planoOlheiroHistoria(c),null);
+ const n=negociarElencoTecnico(c,'delegacao-scouting-historia','olheiro',ctx);
+ assert.equal(n.tecnico.avisoGestao.erro,false);assert.equal(delegacaoScoutingHistoria(n.tecnico).limite,2);
+ const antes=JSON.stringify(n),p=planoOlheiroHistoria(n);assert.equal(p.sugestoes.length,2);assert.ok(p.sugestoes.every(j=>!Object.hasOwn(j,'ovr')));
+ const r=agirScoutingHistoria(n,{tipo:'rodada-olheiro',clube:t.clube,ano:t.ano});
+ const s=estadoScoutingHistoria(r);assert.equal(s.gastos,2);assert.equal(s.gastosDelegados,2);assert.equal(s.relatorios.length,2);assert.equal(s.observados.length,2);
+ assert.equal(r.mundo,n.mundo);assert.equal(r.tecnico.gestao,n.tecnico.gestao);assert.equal(JSON.stringify(n),antes);
+ assert.equal(agirScoutingHistoria(r,{tipo:'rodada-olheiro',clube:t.clube,ano:t.ano}),r);
+ const revogado=negociarElencoTecnico(r,'delegacao-scouting-historia','manual',ctx);assert.equal(planoOlheiroHistoria(revogado),null);
+ const novamente=negociarElencoTecnico(revogado,'delegacao-scouting-historia','olheiro',ctx);assert.equal(planoOlheiroHistoria(novamente).restantes,0);
+ assert.equal(planoOlheiroHistoria({...r,tecnico:{...r.tecnico,modalidade:'express'}}),null);
+ assert.deepEqual(planoOlheiroHistoria(JSON.parse(JSON.stringify(r))),planoOlheiroHistoria(r));
+});

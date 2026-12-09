@@ -1,5 +1,5 @@
 import {responderImprensaHistoria} from './imprensaHistoria.js';
-import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria} from './delegacaoHistoria.js';
+import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configurarDelegacaoScoutingHistoria} from './delegacaoHistoria.js';
 import {rotaIntermediariaHistoria,dataOperacaoMercadoHistoria} from './rotasMercadoIntermediarioHistoria.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {verificarSaidaDisponibilidadeHistoria,inscricaoCopaAposTransferenciaHistoria} from './inscricoesMercadoHistoria.js';
@@ -672,6 +672,10 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
   if(tipo==='entrevista-historia'){
    const novo=responderImprensaHistoria(c,id,anos);
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Resposta registrada na imprensa.',erro:false}}};
+  }
+  if(tipo==='delegacao-scouting-historia'){
+   const novo=configurarDelegacaoScoutingHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Scouting sob seu comando.':'Mandato de observação autorizado.',erro:false}}};
   }
   if(tipo==='delegacao-escalacao-historia'){
    const novo=configurarDelegacaoEscalacaoHistoria(c,id,anos);

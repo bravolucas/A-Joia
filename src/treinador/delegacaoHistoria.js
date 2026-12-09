@@ -54,5 +54,26 @@ export function configurarDelegacaoEscalacaoHistoria(c,modo,contexto={}){
 // recuperados e titulares muito superiores não são artificialmente rebaixados.
 export function ajusteRotacaoAuxiliarHistoria(j){
  if(!Number.isFinite(j?.condicaoHistoria))return 0;
- return -Math.min(3,Math.max(0,(85-j.condicaoHistoria)/5));
+ return j.condicaoHistoria>=85?0:-Math.min(3,(85-j.condicaoHistoria)/5);
+}
+
+export function olheiroDelegacaoHistoria(t){
+ if(!ativo(t)||t.gestao?.clube!==t.clube||t.gestao.ano!==t.ano)return null;
+ return (t.gestao.comissao||[]).find(p=>p.id==='olheiro'&&p.ano===t.ano)||null;
+}
+export function delegacaoScoutingHistoria(t){
+ const p=olheiroDelegacaoHistoria(t),d=t?.delegacaoScoutingHistoria;
+ return p&&d?.versao===1&&d.clube===t.clube&&d.ano===t.ano&&d.responsavel===vinculo(p)&&Number.isInteger(d.limite)&&d.limite>=1&&d.limite<=6?d:null;
+}
+export function podeOperarComissaoHistoria(t){
+ return ativo(t)&&['pretemporada','calendario'].includes(t.fase)&&!t.partidaManualHistoria&&!t.resultadoLigaPendente&&!t.copasEmJogo?.pausa;
+}
+export function configurarDelegacaoScoutingHistoria(c,modo,ctx={}){
+ const t=c?.tecnico;
+ if(!podeOperarComissaoHistoria(t)||ctx.clube!==t.clube||ctx.ano!==t.ano)throw Error('Mandato indisponível nesta etapa.');
+ if(!['manual','olheiro'].includes(modo))throw Error('Responsabilidade inválida.');
+ const p=olheiroDelegacaoHistoria(t);
+ if(modo==='olheiro'&&(!p||!Number.isInteger(ctx.limite)||ctx.limite<1||ctx.limite>6))throw Error('Exige olheiro vigente e limite de 1 a 6 créditos por temporada.');
+ const delegacaoScoutingHistoria=modo==='manual'?null:{versao:1,clube:t.clube,ano:t.ano,responsavel:vinculo(p),limite:ctx.limite};
+ return {...c,tecnico:{...t,delegacaoScoutingHistoria}};
 }

@@ -22,7 +22,7 @@ export function fixarPactoDiretoriaHistoria(t,objetivo){
 export function meritoEsportivoHistoria(a){
  if(!a||a.tipoEquipe==='selecao'||a.interrompida||!Number.isInteger(a.posicao)||a.posicao<1||!Number.isInteger(a.objetivoPosicao)||a.objetivoPosicao<1)return null;
  const saldo=a.objetivoPosicao-a.posicao;
- return {meta:a.objetivoPosicao,posicao:a.posicao,saldo,status:a.rebaixado?'rebaixado':saldo>0?'superou':saldo===0?'cumpriu':'abaixo',acesso:!!a.acesso,campeao:a.campeao===true||a.campeao===a.clube,avaliacaoPendente:!!a.avaliacaoDiretoria?.pendente};
+ return {meta:a.objetivoPosicao,posicao:a.posicao,saldo,status:a.rebaixado?'rebaixado':saldo>0?'superou':saldo===0?'cumpriu':'abaixo',acesso:!a.rebaixado&&(a.acesso===true||a.acesso==='Acesso'||!!(a.acesso&&typeof a.acesso==='object'&&a.acesso.para)),campeao:a.campeao===true||(typeof a.campeao==='string'&&!!a.clube&&a.campeao===a.clube),avaliacaoPendente:!!a.avaliacaoDiretoria?.pendente};
 }
 export function avaliarDiretoriaTemporada(t,a,{pendente=false}={}){
  const politica=(historia(t)?a.avaliacaoDiretoria?.politica||pactoDiretoriaHistoria(t,a.clube,a.ano,a.liga)?.politica:null)||exigenciaClubeTecnico({...t,clube:a.clube,liga:a.liga||t.liga}),base=a.avaliacaoDiretoria?.base||{diretoria:t.diretoria??60,torcida:t.torcida??55,contratoCurto:t.contratoCurto??null,promessaContrato:t.promessaContrato??null};

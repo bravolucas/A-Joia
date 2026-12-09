@@ -39,3 +39,6 @@ Campanhas novas com grupos sincronizados usam a máquina de rodadas IA para cont
 
 ## Bloco 5.10 — regressão da repescagem e ordem do calendário
 A auditoria 5.9 falhou no teste antigo de repescagem, que não executava as rodadas IA agora explícitas. O teste passa a exigir avanço a cada ação, inclusive IA, e campeão somente no término. Novo teste de integração: confirmação da fase de grupos insere Sul-Americana em julho antes das oitavas da Libertadores, mantém campeão nulo, recarga determinística e rejeita chave repetida. O resolver público da copa História V2 verifica o compromisso real do calendário e bloqueia antecipação por atalho com liga anterior ou resultado pendente. Testes novos ainda sujeitos à CI.
+
+## Bloco 5.11 — correção de regressão e longevidade
+O fixture de integração da repescagem omitia forcaUsuario, exigida pelo motor: completa o dado sem relaxar a prova de terceiros. Auditoria 45 anos legado parou após 43 temporadas no limite de 40 anos de gestão de clube antigo; permite até 50 anos de atualização acumulada somente em cadastro unificado História V2. Mantém limite 40 para legado/Express e teste de idempotência/finanças previamente processadas. Reauditoria obrigatória.

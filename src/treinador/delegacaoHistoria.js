@@ -12,7 +12,7 @@ export function delegacaoTreinoHistoria(t){
 }
 export function configurarDelegacaoHistoria(c,modo,contexto={}){
  const t=c?.tecnico;
- if(!ativo(t)||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.copasEmJogo?.pausa||contexto.clube!==t.clube||contexto.ano!==t.ano)throw Error('A delegação não está disponível nesta etapa.');
+ if(!podeOperarComissaoHistoria(t)||contexto.clube!==t.clube||contexto.ano!==t.ano)throw Error('A delegação não está disponível nesta etapa.');
  if(!['manual','preparador'].includes(modo))throw Error('Responsabilidade inválida.');
  const p=preparadorDelegacaoHistoria(t);
  if(modo==='preparador'&&!p)throw Error('Contrate um preparador vigente antes de delegar.');
@@ -43,7 +43,7 @@ export function delegacaoEscalacaoHistoria(t){
 }
 export function configurarDelegacaoEscalacaoHistoria(c,modo,contexto={}){
  const t=c?.tecnico;
- if(!ativo(t)||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa||t.copasEmJogo?.campeonatos?.some(x=>x.resultado&&x.fase!=='fim')||contexto.clube!==t.clube||contexto.ano!==t.ano)throw Error('A escalação não pode ser delegada nesta etapa.');
+ if(!podeOperarComissaoHistoria(t)||contexto.clube!==t.clube||contexto.ano!==t.ano)throw Error('A escalação não pode ser delegada nesta etapa.');
  if(!['manual','auxiliar'].includes(modo))throw Error('Responsabilidade inválida.');
  const p=auxiliarDelegacaoHistoria(t);
  if(modo==='auxiliar'&&!p)throw Error('Contrate um auxiliar vigente antes de delegar.');
@@ -66,7 +66,7 @@ export function delegacaoScoutingHistoria(t){
  return p&&d?.versao===1&&d.clube===t.clube&&d.ano===t.ano&&d.responsavel===vinculo(p)&&Number.isInteger(d.limite)&&d.limite>=1&&d.limite<=6?d:null;
 }
 export function podeOperarComissaoHistoria(t){
- return ativo(t)&&['pretemporada','calendario'].includes(t.fase)&&!t.partidaManualHistoria&&!t.resultadoLigaPendente&&!t.copasEmJogo?.pausa;
+ return ativo(t)&&['pretemporada','calendario'].includes(t.fase)&&!t.partidaManualHistoria&&!t.resultadoLigaPendente&&!t.copasEmJogo?.pausa&&!t.copasEmJogo?.campeonatos?.some(x=>x?.resultado);
 }
 export function configurarDelegacaoScoutingHistoria(c,modo,ctx={}){
  const t=c?.tecnico;

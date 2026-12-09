@@ -50,6 +50,13 @@ export function prepararCopasTecnico(t,forca,folha){
     }
     const pre=vaga.competicao==='libertadores'&&vaga.entrada==='principal'?preliminaresLibertadoresHistoria({clubes:pool,ano:t.ano,seed:seedSul+'|libertadores-local',usuario:t.clube,estilosIAHistoria:estilos}):null;
     campeonatos.push(anexarPreliminaresLibertadoresHistoria(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pre?.clubes||pool,formato:'grupos',entrada:vaga.entrada,repescagem,repescagemReal:vaga.competicao==='sulamericana',gruposSincronizadosHistoria:true}),pre));
+    if(vaga.competicao==='libertadores'){
+     const diretos=participantesSulHistoria(vagasSulHistoria,'sulamericana',t.ano);
+     if(diretos.length>=32&&!diretos.some(x=>pool.some(y=>y.nome===x.nome))){
+      const representante=diretos[0];
+      campeonatos.push(criarCampanhaCopa({nome:'Copa Sul-Americana',tipo:'continental',usuario:representante.nome,forcaUsuario:representante.forca,clubes:diretos,ano:t.ano,formato:'grupos',seed:seedSul+'|sulamericana-externa',historico,motorTecnicoVersao:2,gruposSincronizadosHistoria:true,externaSulHistoria:true,repescagemReal:true,estilosIAHistoria:estilos}));
+     }
+    }
    }
   }else{
    const regiao=regiaoDaLiga(clube.liga),anterior=t.temporadas?.at(-1),vagas=anterior?.vagasInternacionaisProxima||(t.vagasInicioAno===t.ano?t.vagasInicio:null)||calcularVagasRapidas({ano:t.ano-1,classificacoesMundo:anterior?.classificacoesMundo,torneios:anterior?.torneios,ligasMundo:t.ligasMundo}),pool=clubes.filter(c=>c.nome===t.clube||vagas[c.nome]?.competicao===vaga.competicao);pool.splice(0,pool.length,...ampliarParticipantesInternacionais(pool,vaga.competicao,t.ano,clubesParaCopas(t.ligasMundo)));const repescagem=vaga.competicao==='sulamericana'?ampliarParticipantesInternacionais(clubes.filter(c=>vagas[c.nome]?.competicao==='libertadores'),'libertadores',t.ano,clubesParaCopas(t.ligasMundo)):[];campeonatos.push(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pool,formato:regiao==='europa'?'liga':'grupos',entrada:vaga.entrada,repescagem}));
@@ -91,11 +98,14 @@ export function aplicarCopaTecnico(c,chave,opcao,manual=null){
  if(nova===cp)return c;
  const copas=structuredClone(p);copas.campeonatos[p.indice]=nova;
  let tecnico={...t,copasEmJogo:copas};
- if(nova.externaSulHistoria&&nova.rodada===nova.totalRodadas&&nova.fase!=='grupos'){
+ if(/Libertadores/i.test(nova.nome)&&nova.gruposSincronizadosHistoria&&!nova.resultado&&nova.rodada===nova.totalRodadas&&nova.fase!=='grupos'&&!nova.terceirosEntreguesHistoria){
   const i=copas.campeonatos.findIndex(x=>/Sul-Americana/i.test(x.nome)&&x.ano===nova.ano&&x.gruposSincronizadosHistoria&&x.fase==='grupos');
   if(i>=0){const sula=copas.campeonatos[i],terceiros=repescagemConfirmadaSulHistoria(nova,p.vagasSulHistoria);
    if(terceiros){const extras=terceiros.filter(x=>!sula.pool.some(y=>y.nome===x.nome));
-    copas.campeonatos[i]={...sula,repescagem:terceiros.map(x=>x.nome),forcas:{...sula.forcas,...Object.fromEntries(extras.map(x=>[x.nome,x.forca]))},repescagemOrigemHistoria:{ano:nova.ano,nome:nova.nome,terceiros:terceiros.map(x=>x.nome)}};
+    const usuarioClassificado=!nova.externaSulHistoria&&nova.repescagemSulamericana&&terceiros.some(x=>x.nome===p.clube)&&sula.externaSulHistoria;
+    const forcas={...sula.forcas,...Object.fromEntries(extras.map(x=>[x.nome,nova.forcas?.[x.nome]??x.forca]))};
+    copas.campeonatos[i]={...sula,pool:[...sula.pool,...extras],repescagem:terceiros.map(x=>x.nome),forcas,repescagemOrigemHistoria:{ano:nova.ano,nome:nova.nome,terceiros:terceiros.map(x=>x.nome)},...(usuarioClassificado?{usuarioRepescagemHistoria:{nome:p.clube,perfil:nova.perfilTecnicoUsuario},participantes:40}:{} )};
+    nova={...nova,terceirosEntreguesHistoria:true,...(usuarioClassificado?{repescagemProcessadaHistoria:true}:{})};copas.campeonatos[p.indice]=nova;
    }
   }
  }

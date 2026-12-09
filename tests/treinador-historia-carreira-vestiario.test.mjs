@@ -228,3 +228,43 @@ test('minutos comprovados recuperam a moral; suspensão não gera falta de parti
  assert.equal(painelVestiarioHistoria(t).jogadores[0].moral.valor,63);
  assert.equal(painelVestiarioHistoria(t).jogadores[2].moral.valor,31);
 });
+
+import {painelImprensaHistoria,responderImprensaHistoria} from '../src/treinador/imprensaHistoria.js';
+test('hierarquia distingue liderança designada e participação real, sem duplicar cargos',()=>{
+ const t=vestiario(),c={tecnico:t},acao={clube:t.clube,ano:t.ano};
+ const recente=Array.from({length:4},(_,i)=>({ano:t.ano,partidaId:'h'+i,escalacao:{clube:t.clube},cargaFisicaHistoria:[['v8',90],['v3',90]]}));
+ const n=agirConvivenciaHistoria(agirConvivenciaHistoria({tecnico:{...t,calendarioRecentes:recente}},{...acao,tipo:'capitao',id:'v0'}),{...acao,tipo:'vice-capitao',id:'v1'});
+ const p=painelVestiarioHistoria(n.tecnico);
+ assert.equal(p.capitao.id,'v0');assert.equal(p.viceCapitao.id,'v1');
+ assert.equal(p.jogadores.find(j=>j.id==='v8').influencia,'referencia');
+ assert.equal(p.jogadores.find(j=>j.id==='v3').influencia,'nucleo');
+ assert.equal(Object.values(p.grupos).reduce((a,b)=>a+b,0),11);
+ assert.equal(agirConvivenciaHistoria(n,{...acao,tipo:'vice-capitao',id:'v0'}),n);
+ const m=agirConvivenciaHistoria(n,{...acao,tipo:'capitao',id:'v1'});
+ assert.equal(painelVestiarioHistoria(m.tecnico).viceCapitao,null);
+ assert.equal(painelVestiarioHistoria(m.tecnico).capitao.id,'v1');
+ assert.equal(painelVestiarioHistoria(t).jogadores.find(j=>j.id==='v8').influencia,'elenco');
+ assert.equal(painelVestiarioHistoria({...n.tecnico,ano:t.ano+1}).viceCapitao,null);
+});
+const jogosImprensa=(n=5,offset=0)=>Array.from({length:n},(_,i)=>({ano:base.ano,partidaId:'i'+(offset+i),escalacao:{clube:base.clube},casa:i%2?base.clube:'Rival '+i,fora:i%2?'Rival '+i:base.clube,golsCasa:i%2?0:2,golsFora:i%2?2:0,competicao:'liga'}));
+test('imprensa usa placar oficial, respeita clube e edição e não inventa notícias',()=>{
+ const jogos=jogosImprensa(),t={...base,fase:'calendario',calendarioRecentes:[...jogos,jogos[0],{...jogos[0],partidaId:'outro',ano:2029},{...jogos[0],partidaId:'outro2',escalacao:{clube:'Outro'}}]};
+ const p=painelImprensaHistoria(t);
+ assert.equal(p.derrotas,5);assert.equal(p.jogos,5);assert.equal(p.entrevista.tema,'crise');
+ assert.equal(p.noticias[0].pro,0);assert.equal(p.noticias[1].contra,2);
+ assert.equal(painelImprensaHistoria({...t,modalidade:'express'}),null);
+ assert.equal(painelImprensaHistoria({...t,calendarioRecentes:[]}).entrevista,null);
+ assert.equal(painelImprensaHistoria({...t,partidaManualHistoria:{}}).entrevista,null);
+});
+test('entrevista tem efeito limitado, cooldown por partida e não altera resultado ou finanças',()=>{
+ const t={...base,fase:'calendario',moral:50,calendarioRecentes:jogosImprensa(),gestao:{saldo:100}},c={tecnico:t},ctx={clube:t.clube,ano:t.ano,id:'i0'};
+ const n=negociarElencoTecnico(c,'entrevista-historia','responsabilidade',ctx);
+ assert.equal(n.tecnico.avisoGestao.erro,false);assert.equal(n.tecnico.torcida,57);assert.equal(n.tecnico.diretoria,60);
+ assert.equal(n.tecnico.gestao,t.gestao);assert.equal(n.tecnico.calendarioRecentes,t.calendarioRecentes);
+ assert.equal(painelImprensaHistoria(n.tecnico).entrevista,null);
+ assert.throws(()=>responderImprensaHistoria(n,'responsabilidade',ctx));
+ assert.throws(()=>responderImprensaHistoria(c,'responsabilidade',{...ctx,ano:2029}));
+ assert.equal(painelImprensaHistoria({...n.tecnico,calendarioRecentes:[...jogosImprensa(2,6),...t.calendarioRecentes]}).entrevista,null);
+ assert.ok(painelImprensaHistoria({...n.tecnico,calendarioRecentes:[...jogosImprensa(3,6),...t.calendarioRecentes]}).entrevista);
+ assert.deepEqual(painelImprensaHistoria(JSON.parse(JSON.stringify(n.tecnico))),painelImprensaHistoria(n.tecnico));
+});

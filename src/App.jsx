@@ -1,10 +1,9 @@
-import React, {Suspense, lazy, useEffect, useMemo, useState} from 'react';
+import React, {Suspense, lazy, useEffect, useMemo, useRef, useState} from 'react';
 import {BotaoSom} from './comum/EstiloRapido.jsx';
-import {Gema} from './comum/components.jsx';
+import {Gema} from './comum/Gema.jsx';
 import Icone from './comum/Icone.jsx';
-import {sincronizarMuseuDosSaves} from './museu/museu.js';
 import {consultarPersistente} from './simulacao/armazenamentoMundo.js';
-import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR} from './simulacao/chavesCarreira.js';
+import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR, SAVES_DE_CARREIRA} from './simulacao/chavesCarreira.js';
 import tunel from '../arte/inicio/tunel-a-joia.webp';
 import './comum/LayoutDesktop.css';
 import './comum/MenuCarreiras.css';
@@ -20,6 +19,14 @@ const HallExpress = lazy(() => import('./jogador/express/HallExpress.jsx'));
 const ModoExpressAnual = lazy(() => import('./jogador/ModoExpressAnual.jsx'));
 const CHAVES = {historia: SAVE_HISTORIA, express: SAVE_EXPRESS_ANUAL, expressLegado: SAVE_EXPRESS, treinador: SAVE_TREINADOR};
 
+// Sem carreira marcada, não há conquistas novas para recuperar no menu.
+const chavesMuseu=[...SAVES_DE_CARREIRA,...['auto','1','2','3','4','5'].map(s=>`ajoia_save_${s}`)];
+function sincronizarMuseuMenu(){
+  try{
+    if(!chavesMuseu.some(chave=>localStorage.getItem(chave)))return Promise.resolve(true);
+  }catch{return Promise.resolve(false);}
+  return import('./museu/museu.js').then(m=>m.sincronizarMuseuDosSaves()).catch(()=>false);
+}
 function resumoSave(chave) {
   try {
     const salvo = consultarPersistente(chave);
@@ -46,17 +53,24 @@ function AcessoModo({titulo, descricao, icone, salvo, onAbrir}) {
 
 export default function App() {
   const [entrada, setEntrada] = useState(null);
+  const [backupSolicitado,setBackupSolicitado] = useState(false);
+  const sincronizacao=useRef(null),navegando=useRef(false);
   const salvos = useMemo(() => entrada ? null : Object.fromEntries(
     Object.entries(CHAVES).map(([modo, chave]) => [modo, resumoSave(chave)]),
   ), [entrada]);
   useEffect(() => {
-    if (!entrada) sincronizarMuseuDosSaves();
+    if (!entrada) sincronizacao.current??=sincronizarMuseuMenu();
+    else sincronizacao.current=null;
     window.scrollTo(0, 0);
   }, [entrada]);
 
-  const sair = () => setEntrada(null);
-  const abrir = (modo, nova = false) => {
+  const sair = () => {navegando.current=false;setEntrada(null);};
+  const abrir = async (modo, nova = false) => {
+    if(navegando.current)return;
     if (nova && salvos?.[modo] && !window.confirm('Criar uma nova carreira? O save deste modo será substituído ao concluir a criação.')) return;
+    navegando.current=true;
+    // Aguarda a sincronização antes de abrir um modo que possa substituir o save.
+    await (sincronizacao.current??=sincronizarMuseuMenu());
     setEntrada({modo, nova});
   };
 
@@ -112,7 +126,7 @@ export default function App() {
     <footer className="menu-rodape">
       <button onClick={() => abrir('carreira')}>Modo Carreira completo</button>
       <button onClick={() => window.atualizarAJoia?.()}>Atualizar jogo · manter saves</button>
-      <details><summary>Importar backup de treinador História</summary><Suspense fallback={<p>Carregando…</p>}><ImportarBackupHistoria/></Suspense></details>
+      <details onToggle={e=>{if(e.currentTarget.open)setBackupSolicitado(true);}}><summary>Importar backup de treinador História</summary>{backupSolicitado&&<Suspense fallback={<p role="status">Carregando…</p>}><ImportarBackupHistoria/></Suspense>}</details>
       {salvos.expressLegado && <details className="menu-recuperacao"><summary>Recuperar carreira anterior</summary><p>Seu save anterior do Express está preservado. Abra somente para consultar ou continuar essa carreira no formato antigo.</p><button onClick={()=>abrir('expressLegado')}>Abrir carreira arquivada · {salvos.expressLegado.nome}</button></details>}
       <details>
         <summary>Créditos e versão</summary>

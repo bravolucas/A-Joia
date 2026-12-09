@@ -156,7 +156,7 @@ function restaurarCacheSeUltima(chave,snapshot){
  else cache.delete(chave);
 }
 function comunicar(chave,erro){if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('ajoia-salvamento',{detail:{chave,erro:erro||null}}));}
-export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
+export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{compressaoDireta=true}={}){
  // O Treinador Express também mantém um mundo persistente: universoCompacto,
  // mercadoTecnicosIA e edições acumuladas. O formato antigo gravava tudo no
  // localStorage e atingia a cota antes da aposentadoria.
@@ -180,7 +180,7 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
   const novos=[...arquivos].filter(([k,u])=>arquivosGravados.get(k)!==u);
   const historiaV2=[snapshot?.c,snapshot?.carreira,snapshot?.ativo?.c,snapshot].some(c=>c?.tecnico?.motorTecnicoVersao===2);
   // Fora da transação: aguardar streams dentro de IDB poderia encerrá-la.
-  const gravaveis=[];for(const [k,u] of novos)gravaveis.push([k,historiaV2?await codificarArquivoHistorico(u):u]);
+  const gravaveis=[];for(const [k,u] of novos)gravaveis.push([k,historiaV2?await codificarArquivoHistorico(u,{compressaoDireta}):u]);
   return new Promise((resolve,reject)=>{
   let tx,erroGravacao,encerrada=false;
   const falhar=erro=>{

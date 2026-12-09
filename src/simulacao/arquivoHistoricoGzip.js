@@ -1,16 +1,38 @@
+import {blobJsonHistoricoIncremental,fluxoJsonHistorico} from './serializacaoHistoricaIncremental.js';
 // Compressão sem perdas do arquivo histórico imutável, não do estado em edição.
 // Sem suporte nativo, mantém o formato original; nunca descarta dados.
 const FORMATO='ajoia-universo-gzip-v1';
 const LIMIAR=256*1024;
 export const LIMIAR_BLOB_HISTORIA=16*1024*1024;
 const FORMATO_JSON='ajoia-universo-json-v1';
-export async function codificarArquivoHistorico(universo,{limiarBlob=LIMIAR_BLOB_HISTORIA}={}){
+export async function codificarArquivoHistorico(universo,{limiarBlob=LIMIAR_BLOB_HISTORIA,serializacaoIncremental=false,compressaoDireta=false}={}){
+ // Caminho opt-in: comprime diretamente o fluxo, sem reter o JSON bruto.
+ // Se não compensar, se falhar ou faltar suporte, usa o caminho original.
+ if(compressaoDireta&&typeof CompressionStream==='function'&&typeof DecompressionStream==='function'){
+  try{
+   const {fluxo,medidas}=fluxoJsonHistorico(universo);
+   const compactado=await new Response(fluxo.pipeThrough(new CompressionStream('gzip'))).blob();
+   if(!medidas.concluido)throw Error('Fluxo histórico incompleto.');
+   if(medidas.caracteres<LIMIAR)return universo;
+   if(compactado.size<medidas.bytes*.9){
+    const dados=compactado.size>=limiarBlob?compactado:await compactado.arrayBuffer();
+    return {formatoArquivo:FORMATO,dados,bytesOriginais:medidas.bytes};
+   }
+  }catch{/* Não publica arquivo parcial; fallback nativo. */}
+  serializacaoIncremental=false;
+ }
  let fonte;
  try{
-  const json=JSON.stringify(universo);
-  if(json.length<LIMIAR)return universo;
-  // Blob faz a codificação UTF-8; não aloca antes um Uint8Array do universo inteiro.
-  fonte=new Blob([json]);
+  if(serializacaoIncremental){
+   const {blob,caracteres}=blobJsonHistoricoIncremental(universo);
+   if(caracteres<LIMIAR)return universo;
+   fonte=blob;
+  }else{
+   const json=JSON.stringify(universo);
+   if(json.length<LIMIAR)return universo;
+   // Blob faz a codificação UTF-8; não aloca antes um Uint8Array do universo inteiro.
+   fonte=new Blob([json]);
+  }
   if(typeof CompressionStream!=='function'||typeof DecompressionStream!=='function')return fonte.size>=limiarBlob?{formatoArquivo:FORMATO_JSON,dados:fonte,bytesOriginais:fonte.size}:universo;
   const compactado=await new Response(fonte.stream().pipeThrough(new CompressionStream('gzip'))).blob();
   if(compactado.size>=fonte.size*.9)return fonte.size>=limiarBlob?{formatoArquivo:FORMATO_JSON,dados:fonte,bytesOriginais:fonte.size}:universo;

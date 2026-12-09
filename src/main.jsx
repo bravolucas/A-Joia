@@ -12,12 +12,14 @@ import "./comum/ArenaMini.css";
 import "./comum/efeitos/Diamante.css";
 
 async function iniciar(){
-await prepararArmazenamento();
+// Piloto de navegação: só habilitado explicitamente até homologar o fluxo inteiro.
+const aberturaSeletiva=new URLSearchParams(location.search).get('aberturaSeletiva')==='1';
+await prepararArmazenamento({seletivo:aberturaSeletiva});
 aplicarVisualSalvo();
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <LimiteDeErro>
-      <MovimentoProvider><App /></MovimentoProvider>
+      <MovimentoProvider><App aberturaSeletiva={aberturaSeletiva}/></MovimentoProvider>
     </LimiteDeErro>
   </React.StrictMode>
 );

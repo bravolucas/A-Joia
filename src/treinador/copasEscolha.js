@@ -92,7 +92,7 @@ const nomes=lista=>lista.map(t=>t.nome);
 /** Restrição de país no sorteio: torneios de seleções e Mundial usam confederações (UEFA pode ter dois por grupo). */
 const restricaoSorteio=tipo=>({pais:t=>paisDoSorteio(t,tipo),limitePais:p=>['copaMundo','mundial'].includes(tipo)&&p==='UEFA'?2:1});
 const rankingDaCopa=(nome,ano,historico)=>({ranking:coeficientesClubes(historico,{competicao:nome,ano}),primeiros:[detentorDoTitulo(historico,nome,ano)].filter(Boolean)});
-export function criarCampanhaCopa({nome,tipo='continental',usuario,forcaUsuario,clubes,ano,formato='grupos',entrada='principal',seed,estado,interativoEstadual=false,historico=[],repescagem=[],repescagemReal=false,agendaIA=false,gruposSincronizadosHistoria=false,motorTecnicoVersao,perfilTecnicoUsuario,estilosIAHistoria}){
+export function criarCampanhaCopa({nome,tipo='continental',usuario,forcaUsuario,clubes,ano,formato='grupos',entrada='principal',seed,estado,interativoEstadual=false,historico=[],repescagem=[],repescagemReal=false,agendaIA=false,gruposSincronizadosHistoria=false,externaSulHistoria=false,motorTecnicoVersao,perfilTecnicoUsuario,estilosIAHistoria}){
  const rng=geradorTecnico(seed||`${ano}|${nome}|${usuario}`),eu={...(clubes.find(c=>c.nome===usuario)||{nome:usuario}),forca:forcaUsuario},outros=embaralhar(clubes.filter(c=>c.nome!==usuario),rng);
  const extras=repescagem.filter(x=>x.nome!==usuario&&!clubes.some(c=>c.nome===x.nome));
  const c={nome,tipo,ano,regrasMataMataVersao:1,usuario,selecao:null,seed:seed||`${ano}|${nome}|${usuario}`,forcaUsuario,forcas:Object.fromEntries([eu,...outros,...extras].map(c=>[c.nome,nivel(c)])),pool:[eu,...outros],fases:[],grupos:[],jogosUsuario:[],campeao:null,vice:null,faseUsuario:'Em disputa',etapa:0,rodada:0,resultado:null,eliminados:[],estado:estado||null,sorteios:[]};
@@ -138,6 +138,7 @@ export function criarCampanhaCopa({nome,tipo='continental',usuario,forcaUsuario,
  }else{
   c.formato=formato;c.fase='mata';c.tamanho=entrada==='pre'?32:entrada==='preliminar'?64:formato==='estadual'?4:16;
  }
+ if(externaSulHistoria&&c.gruposSincronizadosHistoria&&/Libertadores/i.test(nome)&&entrada==='principal'){c.externaSulHistoria=true;c.manual=[];c.faseUsuario='Competição externa';}
  if(entrada==='pre'&&['grupos','liga'].includes(formato)){c.entradaPendente=true;c.faseAposPre=c.fase;c.fase='mata';c.tamanho=2;c.preContinental=true;}
  return preparar(c);
 }
@@ -232,6 +233,7 @@ function concluirLiga(c){
   }else ordem=sortearOitavasConmebol(lideres.map(x=>x.nome),segundos.map(x=>x.nome),{rng,grupoDe:n=>grupoDe[n]}).flat();
   (c.sorteios??=[]).push({id:'mata',titulo,tipo:'confrontos',confrontos:Array.from({length:Math.ceil(ordem.length/2)},(_,i)=>[ordem[2*i],ordem[2*i+1]??null]),...(c.sementesOitavas?{sementes:c.sementesOitavas}:{})});
   c.ordemChave=ordem;
+  if(c.externaSulHistoria){c.faseUsuario='Competição externa';concluirSemUsuario(c,ordem);return;}
   const segue=c.formato==='selecaoGrupos'?c.ranqueGeral.includes(c.usuario):pos<=2||terceirosOk.includes(c.usuario);
   if(!segue){if(!c.eliminadoPre)c.faseUsuario=`${pos}º na fase de grupos`;c.repescagemSulamericana=!c.eliminadoPre&&pos===3&&/Libertadores/i.test(c.nome);concluirSemUsuario(c,ordem,{playoff:!!c.playoffSula});return;}
   c.candidatosMata=ordem;c.sobreviventes=ordem;
@@ -692,4 +694,4 @@ export function criarRepescagemSulHistoria({libertadores,clubes,ano,usuario,forc
  return preparar(c);
 }
 
-export function resumoCampanhaCopa(c){return {nome:c.nome,tipo:c.tipo,ano:c.ano,...(c.selecao?{selecao:c.selecao}:{}),participantes:c.participantes||c.pool?.length||0,...(paulistaoA1(c)?{regulamento:c.regulamento,rebaixados:c.rebaixados||[]}:{}),campeao:c.campeao,vice:c.vice,...(c.terceiro?{terceiro:c.terceiro,quarto:c.quarto}:{}),faseUsuario:c.faseUsuario,formato:c.formato,grupos:c.grupos||[],classificacao:c.classificacao||[],fases:c.fases||[],jogosUsuario:c.jogosUsuario||[],...(c.repescagemSulamericana?{repescagemSulamericana:true}:{}),...(c.preliminaresHistoria?{preliminaresHistoria:c.preliminaresHistoria}:{}),...(c.repescagemOrigemHistoria?{repescagemOrigemHistoria:c.repescagemOrigemHistoria}:{}),...(c.repescagemReal?{repescagemReal:true,classificadosRepescagem:c.classificadosRepescagem||[],repescagemIncompleta:!c.classificadosRepescagem?.length}:{})};}
+export function resumoCampanhaCopa(c){return {nome:c.nome,tipo:c.tipo,ano:c.ano,...(c.selecao?{selecao:c.selecao}:{}),participantes:c.participantes||c.pool?.length||0,...(paulistaoA1(c)?{regulamento:c.regulamento,rebaixados:c.rebaixados||[]}:{}),campeao:c.campeao,vice:c.vice,...(c.terceiro?{terceiro:c.terceiro,quarto:c.quarto}:{}),faseUsuario:c.faseUsuario,formato:c.formato,grupos:c.externaSulHistoria?(c.grupos||[]).map(g=>({...g,classificacao:g.classificacao.map(x=>({...x,meuClube:false}))})):c.grupos||[],classificacao:c.externaSulHistoria?[]:c.classificacao||[],fases:c.fases||[],jogosUsuario:c.externaSulHistoria?[]:c.jogosUsuario||[],...(c.externaSulHistoria?{origem:'edicao-externa-sul-historia'}:{}),...(c.repescagemSulamericana?{repescagemSulamericana:true}:{}),...(c.preliminaresHistoria?{preliminaresHistoria:c.preliminaresHistoria}:{}),...(c.repescagemOrigemHistoria?{repescagemOrigemHistoria:c.repescagemOrigemHistoria}:{}),...(c.repescagemReal?{repescagemReal:true,classificadosRepescagem:c.classificadosRepescagem||[],repescagemIncompleta:!c.classificadosRepescagem?.length}:{})};}

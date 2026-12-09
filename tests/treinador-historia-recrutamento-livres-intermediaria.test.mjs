@@ -110,3 +110,23 @@ test('saída usa data efetiva da janela, sem retroceder para apagar pendências'
  assert.equal(dataOperacaoMercadoHistoria(j),7);
  assert.equal(dataOperacaoMercadoHistoria({...j,calendarioRecentes:[{ano:t.ano,data:7.1}]}),7.1);
 });
+
+test('venda para liga externa ativa mantém partidas, tabela, identidades e ajuste salarial bilateral',()=>{
+ let c=fixture();const t=c.tecnico,g=t.gestao,modelo=c.mundo.jogadores.find(p=>p.clubeNome===t.clube&&!p.aposentado&&p.posicao==='ATA');
+ const destino=CLUBES.find(cl=>cl.liga==='argentina'&&c.mundo.jogadores.filter(p=>p.clubeNome===cl.nome&&!p.aposentado).length>0&&c.mundo.jogadores.filter(p=>p.clubeNome===cl.nome&&!p.aposentado).length<30);
+ assert.ok(destino);
+ const p={...modelo,id:'venda-externa-fixture',nome:'Excedente externo',ovr:destino.forca,contrato:2,salario:5,valor:50,voce:false,emprestimo:undefined,movimentos:[]};
+ const jogadores=[...c.mundo.jogadores,p],elencos=elencosParaLigasRapidas(jogadores);
+ const ligas={argentina:{progresso:.5,classificacao:[{nome:destino.nome,pontos:20}],jogos:[{casa:destino.nome,fora:'Outro',golsCasa:1,golsFora:0}]}};
+ const m={...t.temporadaPausada.mundo,equipes:[{nome:destino.nome,liga:'argentina',elenco:destino.forca}],elencos:{[destino.nome]:elencos[destino.nome]},periodos:{argentina:{inicio:1.5,fim:12.05}},ligas};
+ c={...c,mundo:{...c.mundo,jogadores,caixaClubes:{[t.clube]:g.saldo,[destino.nome]:100000},financasClubesV2:{[destino.nome]:{tetoSalarial:100000}}},tecnico:{...t,gestao:{...g,elenco:[...g.elenco,jogadorDaGestao(p)]},temporadaPausada:{...t.temporadaPausada,mundo:m},calendarioRecentes:[{ano:t.ano,data:6.9}]}};
+ const q=consultarVendaIntermediariaHistoria(c,p.id);assert.equal(q.status,'negociavel',q.motivo);assert.equal(q.destino,destino.nome);
+ const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'venda-intermediaria',p.id,{cotacao:q});assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);assert.equal(JSON.stringify(c),antes);
+ const atleta=r.mundo.jogadores.find(x=>x.id===p.id);
+ assert.equal(atleta.clubeNome,destino.nome);assert.equal(atleta.liga,'argentina');assert.equal(r.mundo.jogadores.length,jogadores.length);
+ assert.equal(r.mundo.caixaClubes[destino.nome],100000-q.valor);assert.equal(r.tecnico.gestao.saldo,g.saldo+q.valor);
+ assert.equal(r.tecnico.temporadaPausada.mundo.ligas,ligas);assert.ok(r.tecnico.temporadaPausada.mundo.elencos[destino.nome].some(x=>x.id===p.id));
+ const ajustes=new Map(r.mundo.ajustesSalariaisHistoria.ajustes);
+ assert.equal(ajustes.get(t.clube),p.salario*168);assert.equal(ajustes.get(destino.nome),-atleta.salario*168);
+ assert.equal(negociarElencoTecnico(r,'venda-intermediaria',p.id,{cotacao:q}).tecnico.avisoGestao.erro,true);
+});

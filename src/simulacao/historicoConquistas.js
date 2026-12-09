@@ -115,6 +115,27 @@ export function recuperarConquistasArquivadas(u,id,existentes=[]){
   return recuperados;
 }
 
+// O acervo das seleções já guarda títulos por ID; não é necessário simular
+// novamente as partidas nem confundir a nacionalidade com participação.
+const tiposTituloSelecao=new Set(['copaMundo','continentalSelecao']);
+export const conquistaDeSelecao=t=>tiposTituloSelecao.has(t?.tipo);
+export function conquistasDasSelecoes(u,id){
+  const saida=[];
+  const edicoes=new Map((u.edicoes||[]).filter(e=>e?.nome&&Number.isFinite(e.ano)).map(e=>[JSON.stringify([e.ano,e.nome]),e]));
+  for(const [pais,selecao] of Object.entries(u.selecoes||{})){
+    const atleta=selecao?.atletas?.[id];
+    if(!atleta||!(atleta.jogos>0)||!Array.isArray(atleta.titulos))continue;
+    for(const t of atleta.titulos){
+      if(!t?.nome||!Number.isFinite(t.ano)||!atleta.anos?.includes(t.ano))continue;
+      const e=edicoes.get(JSON.stringify([t.ano,t.nome]));
+      // Confirma o vencedor oficial e exclui eliminatórias e torneios pendentes.
+      if(!e||!tiposTituloSelecao.has(e.tipo)||e.campeao!==pais||e.finalPendente||e.historicoIncompleto)continue;
+      saida.push(registroConquista(t.ano,'titulo',t.nome,pais,e.tipo));
+    }
+  }
+  return saida;
+}
+
 export function conquistasDoJogador(c={},jogadorId='voce'){
   const id=String(jogadorId),u=c.tecnico?.universo||c.universo||{};
   const atleta=u.atletas?.[id],jogador=id==='voce'?null:(c.mundo?.jogadores||[]).find(p=>String(p.id)===id);
@@ -143,7 +164,8 @@ export function conquistasDoJogador(c={},jogadorId='voce'){
   });
   const registrados=combinarConquistas(existentes,cadastro,usuario,legado);
   const recuperados=id==='voce'?[]:recuperarConquistasArquivadas(u,id,registrados);
-  return combinarConquistas(registrados,recuperados).map(expandirConquista);
+  const selecoes=id==='voce'?[]:conquistasDasSelecoes(u,id);
+  return combinarConquistas(selecoes,registrados,recuperados).map(expandirConquista);
 }
 export function resumoConquistas(c={},jogadorId='voce'){
   const todas=conquistasDoJogador(c,jogadorId);

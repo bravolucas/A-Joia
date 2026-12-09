@@ -1,11 +1,13 @@
 name: Corrigir conquistas individuais Manager
 on:
   pull_request:
-    branches: ['audit/historia-candidato-integrado', main]
+    branches: ['audit/historia-candidato-integrado', 'fix/manager-conquistas-atletas', main]
     paths:
       - 'src/treinador/tecnico.js'
       - 'src/treinador/GestaoElenco.jsx'
       - 'src/simulacao/historicoConquistas.js'
+      - 'src/simulacao/selecoesAtletas.js'
+      - 'tests/manager-conquistas-selecoes.test.mjs'
       - 'src/simulacao/ArquivoAtletasFM.jsx'
       - 'tests/manager-conquistas-atletas.test.mjs'
       - 'tests/historico-individual-jogadores.spec.mjs'
@@ -23,7 +25,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-package-lock --no-audit --no-fund
-      - run: node --test tests/manager-conquistas-atletas.test.mjs tests/historico-individual-jogadores.test.mjs
+      - run: node --test tests/manager-conquistas-atletas.test.mjs tests/historico-individual-jogadores.test.mjs tests/manager-conquistas-selecoes.test.mjs tests/selecoes-atletas-imutavel.test.mjs tests/arquivo-mundial-v2.test.mjs tests/idolos-recordes.test.mjs
   navegador:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

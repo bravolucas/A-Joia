@@ -1,8 +1,12 @@
 name: Auditar carregamento inicial do menu
 on:
   pull_request:
-    branches: ['audit/historia-candidato-integrado']
+    branches: ['perf/menu-carregamento-sob-demanda']
     paths:
+      - 'src/museu/museu.js'
+      - 'src/museu/leituraMuseu.js'
+      - 'src/comum/Personalizacao.jsx'
+      - 'tests/museu-leitura-leve.test.mjs'
       - 'src/App.jsx'
       - 'src/main.jsx'
       - 'src/comum/Gema.jsx'
@@ -25,6 +29,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/museu-leitura-leve.test.mjs
       - name: Build da base e do candidato com as mesmas dependências
         shell: bash
         env:

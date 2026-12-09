@@ -1,0 +1,38 @@
+import {test,expect} from '@playwright/test';
+import {instalarSave} from './helpers/save-browser.mjs';
+import {criarJogador,VERSAO_RAPIDO} from '../src/jogador/rapido.js';
+import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico} from '../src/treinador/tecnico.js';
+import {SAVE_HISTORIA,SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
+const URL='http://127.0.0.1:4173/A-Joia/';
+for(const width of [390,1366])test('menu seletivo abre Manager sem ler o universo História em '+width+'px',async({page})=>{
+ test.setTimeout(150000);
+ const nome='Manager Seletivo',base=criarJogador({nome,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'SELETIVO'});
+ let c=iniciarCarreiraTecnicoDireta({...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null},'equilibrado');
+ c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2}};
+ const o=c.tecnico.opcoesInicio?.[0];if(o)c=iniciarNoClubeIdolo(c,o.clube);c=prepararElencoTecnico(c);
+ await page.setViewportSize({width,height:900});await page.goto(URL);
+ await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);
+ await page.evaluate(async({H,T})=>{
+  const db=await new Promise((ok,no)=>{const r=indexedDB.open('ajoia-carreiras',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  await new Promise((ok,no)=>{const tx=db.transaction('saves','readwrite'),s=tx.objectStore('saves'),g=s.get(T);
+   g.onsuccess=()=>{const v=g.result;v.c.tecnico.universo={arquivoSeparado:T+'::c.tecnico.universo'};
+    s.put({versao:1,anos:[],edicoes:[],atletas:{},clubes:{}},T+'::c.tecnico.universo');s.put(v,T);
+    s.put({v:1,etapa:'tecnico',c:{nome:'História guardada',tecnico:{universo:{arquivoSeparado:H+'::c.tecnico.universo'}}}},H);
+    s.put({versao:1,anos:[2026],edicoes:[],historico:'historia separada'},H+'::c.tecnico.universo');
+   };tx.oncomplete=ok;tx.onerror=()=>no(tx.error);
+  });db.close();localStorage.setItem(H,'{"arquivoMundo":1}');
+ },{H:SAVE_HISTORIA,T:SAVE_TREINADOR});
+ await page.addInitScript(()=>{window.__leituras=[];const get=IDBObjectStore.prototype.get;IDBObjectStore.prototype.get=function(k){window.__leituras.push(String(k));return get.call(this,k);};});
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ await page.goto(URL+'?aberturaSeletiva=1');
+ await expect(page.getByRole('button',{name:/Continuar.*História guardada/})).toBeVisible();
+ await expect(page.getByRole('button',{name:/Continuar.*Manager Seletivo/})).toBeVisible();
+ const inicial=await page.evaluate(()=>window.__leituras);expect(inicial.some(k=>k.endsWith('.universo'))).toBe(false);
+ await page.getByRole('button',{name:/Continuar.*Manager Seletivo/}).click();
+ await expect(page.locator('.ct-manager')).toBeVisible({timeout:30000});
+ const abertas=await page.evaluate(()=>window.__leituras);
+ expect(abertas).toContain(SAVE_TREINADOR+'::c.tecnico.universo');
+ expect(abertas).not.toContain(SAVE_HISTORIA+'::c.tecnico.universo');
+ expect(await page.evaluate(k=>localStorage.getItem(k),SAVE_HISTORIA)).toBe('{"arquivoMundo":1}');
+ expect(erros).toEqual([]);
+});

@@ -74,7 +74,7 @@ export function pesquisarScoutingHistoria(c,{busca='',posicao='',idadeMax=null,i
   return n*(direcao==='desc'||(!direcao&&['ovr','potencial'].includes(ordem))?-1:1);
  };
  return candidatos(c).filter(j=>(!pos||normalizarPosicao(j.posicao)===pos||(incluirSecundarias&&secundariasPublicas(j).includes(pos)))&&
-  (!q||q.split(/\\s+/).every(p=>limpar(nome(j)+' '+(clube(j)||'')).includes(p)))&&
+  (!q||q.split(/\s+/).every(p=>limpar(nome(j)+' '+(clube(j)||'')).includes(p)))&&
   (idadeMax==null||(Number.isFinite(j.idade)&&j.idade<=idadeMax))&&(idadeMin==null||(Number.isFinite(j.idade)&&j.idade>=idadeMin))&&
   (!apenasObservados||obs.has(id(j)))&&(!somenteEmprestaveis||(clube(j)&&!j.emprestimo&&j.idade<=23&&j.contrato>=2&&(j.ovr??0)<(cortes.get(clube(j))??-Infinity))))
   .map(j=>publico(j,s,mapa,obs))

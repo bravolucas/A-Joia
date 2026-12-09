@@ -1,7 +1,7 @@
 name: Comparar compressão História em carreiras reais
 on:
   pull_request:
-    branches: ['perf/historia-serializacao-incremental', 'audit/historia-conquistas-mercado-integrados']
+    branches: ['perf/historia-serializacao-incremental', 'audit/historia-conquistas-mercado-integrados', 'audit/historia-candidato-integrado']
     paths:
       - '.github/workflows/comparar-compressao-historia-real.yml'
       - 'src/simulacao/armazenamentoMundo.js'

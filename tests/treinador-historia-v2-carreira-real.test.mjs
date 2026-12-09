@@ -11,8 +11,8 @@ assert.ok(Number.isInteger(duracao)&&duracao>=1&&duracao<=30);
 assert.ok(origens.every(o=>['direta','legado'].includes(o)));
 function iniciar(origem){
  const semente=process.env.HISTORIA_AUDIT_SEMENTE;
- const codigo=semente?('F'+(semente.endsWith('-C')?'C':semente.endsWith('-D')?'D':'X')+(origem==='direta'?'D':'L')+'-AUD26'):'HISTORIA-V2-'+origem;
- if(semente)assert.ok(['universo-validacao-C','universo-validacao-D'].includes(semente),'semente desconhecida');
+ const codigo=semente?('F'+semente.at(-1)+(origem==='direta'?'D':'L')+'-AUD26'):'HISTORIA-V2-'+origem;
+ if(semente)assert.ok(['universo-validacao-C','universo-validacao-D','universo-validacao-E','universo-validacao-F'].includes(semente),'semente desconhecida');
  const base=criarJogador({nome:'Auditoria História '+origem,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo});
  if(semente){assert.equal(base.codigo,codigo,'semente truncada ou normalizada');console.log(JSON.stringify({sementeSolicitada:semente,sementeEfetiva:base.codigo,origem}));}
  const perfil={...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null};

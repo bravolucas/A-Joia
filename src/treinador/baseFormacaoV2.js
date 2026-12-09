@@ -26,8 +26,9 @@ export function potencialNewgenV2(rng,estrutura=55){
 // Mesmo uma academia de elite gera jovens comuns; excepcional >=92 é raro.
 export function potencialNewgenHistoria(rng,estrutura=55){
  const q=clamp(Number.isFinite(estrutura)?estrutura:55,30,95),f=(q-30)/65;
- const experimento=(typeof process!=='undefined'&&process.env?.HISTORIA_EXPERIMENTO_FORMACAO==='combinado');
- const raro=.003+.007*f,destaque=.03+.045*f+(experimento?.012+.018*f:0),bom=.13+.13*f+(experimento?.04+.06*f:0),util=.30+.06*f+(experimento?.035:0);
+ const modelo=typeof process!=='undefined'?process.env?.HISTORIA_EXPERIMENTO_FORMACAO:null;
+ const combinado=modelo==='combinado',equilibrado=modelo==='equilibrado';
+ const raro=.003+.007*f,destaque=.03+.045*f+(combinado?.012+.018*f:0),bom=.13+.13*f+(combinado?.04+.06*f:equilibrado?.045+.055*f:0),util=.30+.06*f+(combinado?.035:equilibrado?.085:0);
  const r=clamp(rng(),0,1);
  const [a,b]=r<raro?[92,99]:r<raro+destaque?[82,91]:r<raro+destaque+bom?[71,81]:r<raro+destaque+bom+util?[62,70]:[44,61];
  return Math.min(b,inteiro(rng,a,b));

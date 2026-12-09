@@ -15,8 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         origem: [direta, legado]
-        modelo: [controle, combinado]
-        semente: [universo-validacao-C, universo-validacao-D]
+        modelo: [controle, combinado, equilibrado]
+        semente: [universo-validacao-E, universo-validacao-F]
     env:
       HISTORIA_AUDIT_ANOS: 30
       HISTORIA_AUDIT_ORIGEM: ${{ matrix.origem }}

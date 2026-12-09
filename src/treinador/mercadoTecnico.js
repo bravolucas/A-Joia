@@ -41,10 +41,10 @@ function jogador(rng,id,setor,forca,liga){
   contrato:1+Math.floor(rng()*4),origem:'elenco'},liga);
 }
 /** Aplica cada virada uma única vez. O ano processado acompanha o save. */
-export function atualizarGestaoAnual(gestao, anoAlvo){
+export function atualizarGestaoAnual(gestao, anoAlvo,{historiaV2=false}={}){
  const g=structuredClone(gestao);
  if(!Number.isInteger(anoAlvo)||!Number.isInteger(g.ano)||anoAlvo<=g.ano)return g;
- if(anoAlvo-g.ano>40)throw new Error('Intervalo de gestão inválido.');
+ if(anoAlvo-g.ano>(historiaV2&&g.cadastroUnificado?50:40))throw new Error('Intervalo de gestão inválido.');
  for(let ano=g.ano+1;ano<=anoAlvo;ano++){
   const equipe=comissaoAtivaGestao(g);
   const treino=equipe.some(p=>p.id==='preparador')?1:0;
@@ -97,7 +97,7 @@ export function criarGestaoTecnico(t){
    const elenco=salva.cadastroUnificado?salva.elenco:salva.elenco.map(j=>comFinancas(j,liga));
    salva={...converterGestaoEconomia(salva,salva.elenco.map(j=>({...j,liga})),liga),elenco};
   }
-  const g=t.fase==='pretemporada'?atualizarGestaoAnual({...salva,liga},t.ano):structuredClone({...salva,liga});
+  const g=t.fase==='pretemporada'?atualizarGestaoAnual({...salva,liga},t.ano,{historiaV2:t.modalidade==='historia'&&t.motorTecnicoVersao===2}):structuredClone({...salva,liga});
   g.forcaMercado ??= Number(t.elenco)||50;g.forcaReferencia ??= g.forcaMercado;return g;
  }
  const forca=limitar(Number(t.elenco)||CLUBES.find(c=>c.nome===t.clube)?.forca||50,30,95);

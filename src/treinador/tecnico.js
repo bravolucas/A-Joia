@@ -32,8 +32,9 @@ import {forcasDoMundo,clubesDoMundo,registrarMundoVivo,resumirTabelas} from '../
 import {registrarAnoHistoria} from '../historia/historiaFutebol.js';
 import {detectarQuebrasRecordesFutebol,escoposRecordesDaTemporada,guardarQuebrasRecordesFutebol} from '../historia/noticiasRecordes.js';
 import {resumoCampanhaCopa} from './copasEscolha.js';
+import {torneiosAgendaSulHistoria} from '../competicoes/vagasSulHistoria.js';
 import {prepararCopasTecnico,aplicarCopaTecnico,estadualAutomaticoTecnico,chaveCopaTecnico,prepararPartidaCopaHistoria} from './copasCarreiraTecnico.js';
-import {decisaoCopa,iniciarSessaoCopaHistoria,copaExigeProrrogacaoHistoria} from './copasEscolha.js';
+import {rodadaAutomaticaCopa,decisaoCopa,iniciarSessaoCopaHistoria,copaExigeProrrogacaoHistoria} from './copasEscolha.js';
 import {selecionarAgenda} from '../competicoes/calendarioCopas.js';
 import {criarCalendarioLigasRapido,avancarCalendarioLigasRapido,finalizarCalendarioLigasRapido} from '../jogador/ligasCalendarioRapido.js';
 import {elencosParaLigasRapidas} from '../jogador/escalacoesLigasRapido.js';
@@ -1460,7 +1461,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
   }
   }
   const copasEmJogo=modoCalendario?copasCalendario:t.copasEscolhaHabilitadas?prepararCopasTecnico(t,forcaClubeTecnico(t),folhaJogo):null;
-  if(copasEmJogo)torneios.splice(0,torneios.length,...copasEmJogo.campeonatos.map(resumoCampanhaCopa));
+  if(copasEmJogo)torneios.splice(0,torneios.length,...torneiosAgendaSulHistoria(copasEmJogo,resumoCampanhaCopa));
   else if(modoCalendario)torneios.push(...(pausa?.torneiosCalendario||[]));
   else {const estadual=estadualAutomaticoTecnico(t,forcaClubeTecnico(t),folhaJogo);if(estadual)torneios.push(estadual);}
   temporada.torneios = torneios;
@@ -1472,7 +1473,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     ...(campeao ? [competicaoTemporadaTecnico(temporada)] : []),
     ...torneios.filter(x => x.campeao === t.clube).map(x => x.nome)
   ];
-  temporada.vagasInternacionaisProxima=calcularVagasRapidas({ano:t.ano,classificacoesMundo,torneios,ligasMundo:t.ligasMundo});
+  temporada.vagasInternacionaisProxima=calcularVagasRapidas({ano:t.ano,classificacoesMundo,torneios,ligasMundo:t.ligasMundo,historiaV2:t.modalidade==='historia'&&t.motorTecnicoVersao===2});
   const rivalTecnico = atualizarRivalTecnico(rivalInicial, temporada);
   if (rivalTecnico?.ultimo) temporada.rival = { nome: rivalTecnico.nome, clube: rivalTecnico.clube, ...rivalTecnico.ultimo };
   temporada.avaliacaoDiretoria=avaliarDiretoriaTemporada(t,temporada,{pendente:!!copasEmJogo||finaisPendentes.length>0});
@@ -1542,7 +1543,7 @@ export function resolverFinalTecnico(c, nome, opcaoId) {
     a.vitorias=v;a.empates=e;a.derrotas=d;a.jogos=jogos.length;a.pontos=v*3+e;
     if(venceu)a.cumpriuObjetivo=true;
   }
-  if(a.tipoEquipe!=='selecao')a.vagasInternacionaisProxima=calcularVagasRapidas({ano:a.ano,classificacoesMundo:a.classificacoesMundo,torneios:a.torneios,ligasMundo:t.ligasMundo});
+  if(a.tipoEquipe!=='selecao')a.vagasInternacionaisProxima=calcularVagasRapidas({ano:a.ano,classificacoesMundo:a.classificacoesMundo,torneios:a.torneios,ligasMundo:t.ligasMundo,historiaV2:t.modalidade==='historia'&&t.motorTecnicoVersao===2});
   temporadas[idx] = a;
   const restantes = t.finaisPendentes.filter(x => x.nome !== nome);
   const ganho = venceu ? (f.tipo === 'continental' ? 12 : f.tipo === 'copaMundo' ? 15 : 5) : 1;
@@ -1725,7 +1726,7 @@ function criarMundoCalendarioTecnico(c,t,liga){
  const elencos=elencosParaLigasRapidas(c.mundo?.jogadores||[],{atributosHistoria:t.modalidade==='historia'&&t.motorTecnicoVersao===2});
  const mundo=criarCalendarioLigasRapido(equipes,`${c.codigo||c.nome||'tecnico'}|tecnico`,t.ano,
   Object.fromEntries(equipes.filter(x=>elencos[x.nome]).map(x=>[x.nome,elencos[x.nome]])),t.universo?.tecnicos||c.universo?.tecnicos||{});
- return t.modalidade==='historia'&&t.motorTecnicoVersao===2?{...mundo,mercadoCanonicoHistoria:true}:mundo;
+ return t.modalidade==='historia'&&t.motorTecnicoVersao===2?{...mundo,mercadoCanonicoHistoria:true,compactacaoSumulasHistoria:true}:mundo;
 }
 const temCalendarioTecnico=t=>t?.fase==='calendario'&&t.temporadaPausada?.tipo==='calendario';
 /** Próximo compromisso do clube: rodada da liga, partida de copa ou marco do calendário. */
@@ -1866,10 +1867,10 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
   if(!prox)break;
   if(acao.pausarMercadoHistoria===true&&!(jogou&&['liga','playoff'].includes(antes?.tipo))){const janela=pausaJanelaIntermediariaHistoria(atual.tecnico,prox);if(janela&&(modo!=='ate'||janela.data<acao.data)){atual={...atual,tecnico:{...atual.tecnico,janelaIntermediariaHistoria:janela}};ultimaData=Math.max(ultimaData??janela.data,janela.data);break;}}
   if(modo==='verificarJanelaHistoria')break;
-  if(modo==='principais'&&(prox.tipo!=='liga'||!prox.automatica))break;
+  if(modo==='principais'&&!(prox.tipo==='liga'&&prox.automatica)&&!(prox.tipo==='copa'&&prox.campanha.gruposSincronizadosHistoria&&rodadaAutomaticaCopa(prox.campanha)))break;
   if(modo==='ate'&&prox.data>=acao.data)break;
   // Depois de um jogo, só conclui o que pertence a ele (pênaltis, tela de resultado da copa).
-  if(modo!=='ate'&&modo!=='principais'&&jogou&&!(prox.tipo==='copa'&&(!prox.decisao||prox.decisao.penaltis)))break;
+  if(modo!=='ate'&&modo!=='principais'&&jogou&&!(prox.tipo==='copa'&&((!prox.decisao&&!rodadaAutomaticaCopa(prox.campanha))||prox.decisao?.penaltis)))break;
   const passo=passoCalendarioTecnico(atual,modo==='jogar'&&!jogou?acao.estrategia:null,rng);
   if(!passo)break;
   atual=passo.c;ultimaData=passo.data;if(modo==='principais')atual=avancarMundoTecnico(atual,ultimaData);if(passo.jogou)jogou=true;
@@ -1906,6 +1907,12 @@ export function comprarMelhoriaTecnico(c,id){
 export function resolverCopaEscolhaTecnico(c,chave,opcao,manual=null){
  if(c?.tecnico?.partidaManualHistoria||janelaIntermediariaAtivaHistoria(c?.tecnico))return c;
  const t=c.tecnico,agenda=t.copasEmJogo,cp=agenda?.campeonatos?.[agenda.indice],d=decisaoCopa(cp);
+ // A tela de copa não pode jogar antes da rodada de liga que o relógio
+ // confirmou como próxima. Mantém os atalhos legados fora de História V2.
+ if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&temCalendarioTecnico(t)){
+  const prox=proximoCompromissoTecnico(t);
+  if(!prox||!['copa','marco'].includes(prox.tipo)||prox.chave!==chave||t.resultadoLigaPendente)return c;
+ }
  let novo=aplicarCopaTecnico(c,chave,opcao,manual);if(novo===c)return c;
  // A escolha direta pela tela e a simulação pelo calendário compartilham a carga.
  if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&d&&!d.penaltis&&d.chave===chave&&Number.isFinite(agenda?.dataAtual)){

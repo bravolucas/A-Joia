@@ -31,11 +31,11 @@ function TabelaCarreira({linhas,conquistas}){
  return <div className="fm27-data-scroll"><table className="fm27-data">
   <thead><tr><th>Temporada</th><th>Clube</th><th>Jogos</th><th>Gols</th><th>Ast.</th><th>Defesas</th><th>Títulos / prêmios</th></tr></thead>
   <tbody>{[...linhas].reverse().map((r,i)=>{
-   const registros=conquistas.todas.filter(x=>x.ano===r.ano&&(!x.clube||x.clube===r.clube||x.categoria==='premio'));
+   const registros=conquistas.todas.filter(x=>x.ano===r.ano);
    return <tr key={String(r.ano)+'|'+r.clube+'|'+i}>
     <td><strong>{r.ano??'—'}</strong></td><td className="fm27-club-cell"><img src={escudoDe(r.clube)} alt=""/><LinkEntidade tipo="clube" nome={r.clube||""}>{r.clube||"Sem clube"}</LinkEntidade></td>
     <td>{n(r.jogos)}</td><td>{n(r.gols)}</td><td>{n(r.assist)}</td><td>{n(r.defesas)}</td>
-    <td className="fm27-season-honours">{registros.length?registros.map((x,j)=><span key={j} className="fm27-mini-honour" title={x.categoria==='premio'?'Prêmio individual':'Título coletivo'}><MiniaturaConquista nome={x.nome} categoria={x.categoria} size={20}/> <LinkEntidade tipo={x.categoria==='premio'?'premio':'competicao'} nome={x.nome}/></span>):'—'}</td>
+    <td className="fm27-season-honours">{registros.length?registros.map((x,j)=><span key={j} className="fm27-mini-honour" title={x.categoria==='premio'?'Prêmio individual':'Título coletivo'}><MiniaturaConquista nome={x.nome} categoria={x.categoria} size={20}/> <LinkEntidade tipo={x.categoria==='premio'?'premio':'competicao'} nome={x.nome}/>{x.clube&&x.clube!==r.clube&&<small> · <LinkEntidade tipo="clube" nome={x.clube}/></small>}</span>):'—'}</td>
    </tr>;
   })}</tbody>
  </table></div>;

@@ -1,0 +1,69 @@
+name: Validar serialização incremental História
+on:
+  pull_request:
+    branches: ['audit/historia-candidato-integrado']
+    paths:
+      - 'src/simulacao/serializacaoHistoricaIncremental.js'
+      - 'src/simulacao/arquivoHistoricoGzip.js'
+      - 'tests/treinador-historia-json-incremental.test.mjs'
+      - 'scripts/medir-serializacao-historica.mjs'
+      - '.github/workflows/validar-serializacao-incremental.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  equivalencia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/treinador-historia-json-incremental.test.mjs tests/treinador-historia-gzip-stream.test.mjs
+      - name: Benchmark comparável em processos separados
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --expose-gc scripts/medir-serializacao-historica.mjs original > original.json
+          node --expose-gc scripts/medir-serializacao-historica.mjs incremental > incremental.json
+          node -e 'const a=require("./original.json"),b=require("./incremental.json"); if(a.sha256!==b.sha256||a.bytes!==b.bytes)process.exit(1); console.log(JSON.stringify({original:a,incremental:b},null,2))'
+      - name: Comparar compressão direta, três repetições por escala
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p benchmark-gzip
+          for escala in 1 4; do
+            for repeticao in 1 2 3; do
+              if [ "$repeticao" = 2 ]; then modos="gzip-direto gzip-original"; else modos="gzip-original gzip-direto"; fi
+              for modo in $modos; do
+                node --expose-gc scripts/medir-serializacao-historica.mjs "$modo" "$escala" > "benchmark-gzip/$escala-$repeticao-$modo.json"
+              done
+            done
+          done
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const ler=(e,r,m)=>JSON.parse(fs.readFileSync('benchmark-gzip/'+e+'-'+r+'-'+m+'.json','utf8'));
+          const mediana=a=>[...a].sort((x,y)=>x-y)[1];
+          const resultados=[];
+          for(const escala of [1,4]){
+            const original=[],direto=[];
+            for(const r of [1,2,3]){
+              const a=ler(escala,r,'gzip-original'),b=ler(escala,r,'gzip-direto');
+              if(a.sha256!==b.sha256||a.bytes!==b.bytes)throw Error('Divergência de histórico');
+              original.push(a);direto.push(b);
+            }
+            const resumo=a=>({ms:mediana(a.map(v=>v.ms)),rssKiB:mediana(a.map(v=>v.maxRSSKiB)),bytesBlob:mediana(a.map(v=>v.bytesBlob))});
+            const a=resumo(original),b=resumo(direto);
+            resultados.push({escala,bytes:original[0].bytes,original:a,direto:b,ganhoRSS:1-b.rssKiB/a.rssKiB,custoTempo:b.ms/a.ms-1,criterioSintetico:b.rssKiB<=.9*a.rssKiB&&b.ms<=1.2*a.ms&&b.bytesBlob<=1.01*a.bytesBlob});
+          }
+          console.log(JSON.stringify({resultados,publicacaoAutorizada:false},null,2));
+          fs.writeFileSync('benchmark-gzip/resumo.json',JSON.stringify({resultados,publicacaoAutorizada:false},null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-json-historia
+          path: |
+            original.json
+            incremental.json
+            benchmark-gzip/

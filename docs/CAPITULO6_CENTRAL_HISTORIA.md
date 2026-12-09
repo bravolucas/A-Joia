@@ -27,3 +27,6 @@ Run 48355718503: direta 45/45 anos, 348.070.354 bytes JSON, falha TransactionIna
 
 ## Bloco 6.9 — atomicidade sob falha de gravação grande
 A fila só é liberada após o evento abort confirmar rollback em falha de request ativo; preserva erro original, evita notificações repetidas e mantém snapshot confirmado. Teste Chromium sintético de 24 MiB de dados aleatórios (32 MiB base64, gzip >16 MiB), percorre Blob real e força falha no segundo put, exige rollback, hash anterior após reabertura, nova tentativa e hash final após reload. Não substitui auditoria de 45 temporadas. Auditoria também registra tamanho por campo de carreira/treinador para distinguir crescimento do universo e do registro principal, sem expor conteúdo. Nenhuma alteração das regras de simulação.
+
+### Ajuste do teste de rollback
+Run 48361472963: 30/31 testes Chromium aprovados; falhou a observação do abort, pois o listener do teste era registrado depois do onabort do código, permitindo que a microtask do await retomasse antes do listener de teste. O listener agora é registrado na criação da transação, antes do handler da aplicação. Mantidas todas as asserções de ordem, evento, hash do save anterior, recarga e nova gravação. A correção da instrumentação não substitui confirmação pela CI.

@@ -20,14 +20,17 @@ test('Blob grande: falha do principal desfaz arquivo anterior, recarga e nova te
   const get=k=>new Promise((ok,no)=>{const r=db.transaction('saves').objectStore('saves').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
   const arq=await get(ARQ),blob=arq.dados instanceof Blob,bytes=arq.dados.size??arq.dados.byteLength;
   const novo=structuredClone(base);novo.c.tecnico.ano=2071;novo.c.tecnico.universo.historico=historico+'-novo';
-  const put=IDBObjectStore.prototype.put;let falha=null,eventos=0,ordem=[],abortou=false;
+  const put=IDBObjectStore.prototype.put,transaction=IDBDatabase.prototype.transaction;let falha=null,eventos=0,ordem=[],abortou=false;
+  // Registra antes do onabort da aplicação: callbacks de listeners diferentes
+  // podem ser separados por microtasks, inclusive a retomada do await.
+  IDBDatabase.prototype.transaction=function(...args){const tx=transaction.apply(this,args);if(args[1]==='readwrite')tx.addEventListener('abort',()=>{abortou=true;});return tx;};
   window.addEventListener('ajoia-salvamento',e=>{if(e.detail.chave===CHAVE&&e.detail.erro)eventos++;});
   IDBObjectStore.prototype.put=function(v,k){
    ordem.push(String(k));
-   if(k===CHAVE){this.transaction.addEventListener('abort',()=>{abortou=true;});throw new DOMException('Falha no segundo request','QuotaExceededError');}
+   if(k===CHAVE){throw new DOMException('Falha no segundo request','QuotaExceededError');}
    return put.call(this,v,k);
   };
-  try{await a.gravarPersistente(CHAVE,novo).pendente;}catch(e){falha=e.message;}finally{IDBObjectStore.prototype.put=put;}
+  try{await a.gravarPersistente(CHAVE,novo).pendente;}catch(e){falha=e.message;}finally{IDBObjectStore.prototype.put=put;IDBDatabase.prototype.transaction=transaction;}
   const rollbackConfirmado=abortou,cacheAno=a.consultarPersistente(CHAVE).c.tecnico.ano;
   await a.prepararArmazenamento();const antes=a.consultarPersistente(CHAVE).c.tecnico;
   const preservado=antes.ano===2070&&(await digest(antes.universo.historico))===hash;

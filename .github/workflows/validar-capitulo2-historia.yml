@@ -1,7 +1,7 @@
 name: Validar Capítulo 2 História
 on:
   pull_request:
-    branches: ['feat/historia-preparo-adversario']
+    branches: ['feat/historia-preparo-adversario', 'audit/historia-candidato-integrado']
     paths:
       - 'src/treinador/planejamentoElencoHistoria.js'
       - 'src/treinador/planejamentoElencosIA.js'
@@ -34,6 +34,7 @@ on:
       - 'src/treinador/ScoutingHistoria.*'
       - 'src/jogador/ModoRapido.jsx'
       - 'tests/treinador-historia-recrutamento*.test.mjs'
+      - 'tests/mercado-pesquisa-global.spec.mjs'
       - '.github/workflows/validar-capitulo2-historia.yml'
   workflow_dispatch:
 permissions:
@@ -61,3 +62,28 @@ jobs:
           exit 1
       - run: node --test tests/treinador-historia-recrutamento*.test.mjs tests/elenco-unificado.test.mjs tests/mercado-tecnico.test.mjs tests/express-mercado.test.mjs tests/planejamento-elencos-treinador-v2.test.mjs tests/mercado-elencos-minimos.test.mjs tests/financas-clubes-v2.test.mjs
       - run: npm run build
+
+  mercado-navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Pesquisa e negociação no Manager real
+        shell: bash
+        run: |
+          set -euo pipefail
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/mercado-pesquisa-global.spec.mjs --workers=2 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mercado-pesquisa-visual
+          path: test-results/

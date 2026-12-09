@@ -184,6 +184,23 @@ export function carregarCarreiraPersistente(chave){
   }
  });
 }
+/** Adaptador para rotas: somente registros adiados são abertos; slots locais
+ * e vazios permanecem como estavam. Órfãos não são reativados automaticamente. */
+export async function prepararSlotPersistente(chave){
+ if(!adiados.has(chave))return false;
+ await carregarCarreiraPersistente(chave);return true;
+}
+export async function descarregarCarreiraPersistente(chave){
+ // Nunca liberar uma intenção ainda não confirmada. A fila inclui checkpoint.
+ const fila=pendentes.get(chave);if(fila)await fila;
+ if(pendentes.has(chave))return false;
+ const valor=confirmados.get(chave);
+ if(!valor||cache.get(chave)!==valor)return false;
+ adiados.set(chave,resumirPrincipal(valor));
+ cache.delete(chave);confirmados.delete(chave);
+ for(const k of [...arquivosGravados.keys()])if(k.startsWith(chave+SEPARADOR))arquivosGravados.delete(k);
+ return true;
+}
 function resolverPersistente(chave,storage){
  const txt=storage?.getItem(chave);if(!txt)return {valor:null,arquivo:false};
  const cabecalho=lerCarreira(txt);

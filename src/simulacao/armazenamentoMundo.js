@@ -185,9 +185,17 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
   let tx;
   try{
    tx=banco.transaction(LOJA,'readwrite');const loja=tx.objectStore(LOJA);
-   // Mesmo transação: o principal nunca aponta para um arquivo que não foi gravado.
-   for(const [k,u] of gravaveis)loja.put(u,k);
-   loja.put(registro,chave);
+   // Enfileira o primeiro request imediatamente. Os seguintes são iniciados
+   // no callback ativo da transação, sem intervalo assíncrono entre requests.
+   const itens=[...gravaveis,[chave,registro]];
+   let i=0;
+   const gravarProximo=()=>{
+    if(i>=itens.length)return;
+    const [k,u]=itens[i++];
+    try{const pedido=loja.put(u,k);pedido.onsuccess=gravarProximo;}
+    catch(erro){try{tx.abort();}catch{}reject(erro);}
+   };
+   gravarProximo();
   }
   catch(erro){
    // Desfaz o que já entrou na transação (o arquivo separado): principal e arquivo

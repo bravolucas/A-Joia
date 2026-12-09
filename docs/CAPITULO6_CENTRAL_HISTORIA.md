@@ -21,3 +21,6 @@ A leitura inicial usa o cursor de chaves, solicita os registros principais e met
 
 ## Bloco 6.7 — encaminhamento da próxima decisão
 Central História V2 distingue rodadas automáticas continentais e marcos reais; não trata uma pausa futura de copa como resultado atual. Encaminha ao modal correto, reabre liga minimizada e copa apenas quando for o compromisso real; folga ou liga automática encaminha ao calendário. Marco de calendário ganha confirmação individual sem simular rodada extra. Teste de prioridade/rotas e build; teste visual de navegação integrada ainda pendente. O bloqueio no motor entra pelo capítulo 5.10.
+
+## Bloco 6.8 — bloqueios encontrados na auditoria de 45 anos
+Run 48355718503: direta 45/45 anos, 348.070.354 bytes JSON, falha TransactionInactiveError na gravação final; legado 43/45, 332.693.190 bytes, limite de gestão de 40 anos (corrigido em 5.11). Arquivos gzip acima de 16 MiB agora são gravados como Blob, mantendo gzip-v1 e leitura de ArrayBuffer anterior; fallback JSON Blob para arquivos grandes quando compressão indisponível. A transação de save encadeia requests via onsuccess, preservando atomicidade. A causa exata do TransactionInactiveError ainda precisa de prova experimental; a nova auditoria deve confirmar se resolve o caso real. Não declarar ganho de desempenho nem homologação antes da recarga dos 45 anos.

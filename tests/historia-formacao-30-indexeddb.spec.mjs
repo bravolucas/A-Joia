@@ -98,7 +98,7 @@ test(DURACAO+' temporadas História '+ORIGEM+': IndexedDB conserva mundo, forma�
   const principal=await get(chave),marca=principal.c.tecnico?.universo?.arquivoSeparado||principal.c.universo?.arquivoSeparado;
   if(!marca)throw Error('Universo não separado');
   const arquivo=await get(marca);db.close();
-  return {marcador:localStorage.getItem(chave),formato:arquivo?.formatoArquivo,bytesArquivo:arquivo?.dados?.byteLength??null,ms:Math.round(performance.now()-t),fetchParseMs,gravacaoMs,pontos:api.listarPontosRecuperacaoHistoria()};
+  return {marcador:localStorage.getItem(chave),formato:arquivo?.formatoArquivo,bytesArquivo:arquivo?.dados?.byteLength??arquivo?.dados?.size??null,tipoArquivo:arquivo?.dados instanceof Blob?'blob':'arraybuffer',ms:Math.round(performance.now()-t),fetchParseMs,gravacaoMs,pontos:api.listarPontosRecuperacaoHistoria()};
  },CHAVE);
  expect(gravacao.marcador).toBe('{"arquivoMundo":1}');expect(gravacao.formato).toBe('ajoia-universo-gzip-v1');expect(gravacao.bytesArquivo).toBeGreaterThan(0);
  const recargas=[];

@@ -42,7 +42,7 @@ test('usuário entra no playoff sem repetir fase de grupos e oito terceiros são
 
 test('agenda insere playoff da Sul-Americana antes das oitavas da Libertadores, sem duplicar a transferência',()=>{
  const ordem=grupos.flatMap(g=>g.classificacao.slice(0,2).map(x=>x.nome));
- const cp={...lib,tipo:'continental',formato:'grupos',fase:'mata',rodada:6,totalRodadas:6,etapa:6,tamanho:16,gruposSincronizadosHistoria:1,regrasMataMataVersao:1,campeao:null,vice:null,fases:[],eliminados:grupos.flatMap(g=>g.classificacao.slice(2).map(x=>x.nome)),pendenteIA:{ordem,playoff:false,entradaUsuario:false},resultado:{penaltisPendentes:false},jogosUsuario:[],sorteios:[]};
+ const cp={...lib,forcaUsuario:70,tipo:'continental',formato:'grupos',fase:'mata',rodada:6,totalRodadas:6,etapa:6,tamanho:16,gruposSincronizadosHistoria:1,regrasMataMataVersao:1,campeao:null,vice:null,fases:[],eliminados:grupos.flatMap(g=>g.classificacao.slice(2).map(x=>x.nome)),pendenteIA:{ordem,playoff:false,entradaUsuario:false},resultado:{penaltisPendentes:false},jogosUsuario:[],sorteios:[]};
  const agenda={...criarAgenda([cp],{ano:2030,clube:'L02'}),dataAtual:6.1,indice:0,pausa:null,vagasSulHistoria:{versao:1,ano:2030,participantes:{libertadores:clubes,sulamericana:diretos},ausentes:[]}};
  const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'L02',temporadas:[],fase:'calendario',temporadaPausada:{tipo:'calendario',ano:2030,clube:'L02',calendario:[],datas:[],indice:0},copasEmJogo:agenda}};
  const chave=chaveCopaTecnico(c.tecnico),n=aplicarCopaTecnico(c,chave,'continuar'),p=n.tecnico.copasEmJogo;

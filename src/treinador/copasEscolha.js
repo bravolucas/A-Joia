@@ -138,7 +138,7 @@ export function criarCampanhaCopa({nome,tipo='continental',usuario,forcaUsuario,
  }else{
   c.formato=formato;c.fase='mata';c.tamanho=entrada==='pre'?32:entrada==='preliminar'?64:formato==='estadual'?4:16;
  }
- if(externaSulHistoria&&c.gruposSincronizadosHistoria&&/Libertadores/i.test(nome)&&entrada==='principal'){c.externaSulHistoria=true;c.manual=[];c.faseUsuario='Competição externa';}
+ if(externaSulHistoria&&c.gruposSincronizadosHistoria&&/Libertadores|Sul-Americana/i.test(nome)&&entrada==='principal'){c.externaSulHistoria=true;c.manual=[];c.faseUsuario='Competição externa';}
  if(entrada==='pre'&&['grupos','liga'].includes(formato)){c.entradaPendente=true;c.faseAposPre=c.fase;c.fase='mata';c.tamanho=2;c.preContinental=true;}
  return preparar(c);
 }
@@ -233,7 +233,19 @@ function concluirLiga(c){
   }else ordem=sortearOitavasConmebol(lideres.map(x=>x.nome),segundos.map(x=>x.nome),{rng,grupoDe:n=>grupoDe[n]}).flat();
   (c.sorteios??=[]).push({id:'mata',titulo,tipo:'confrontos',confrontos:Array.from({length:Math.ceil(ordem.length/2)},(_,i)=>[ordem[2*i],ordem[2*i+1]??null]),...(c.sementesOitavas?{sementes:c.sementesOitavas}:{})});
   c.ordemChave=ordem;
-  if(c.externaSulHistoria){c.faseUsuario='Competição externa';concluirSemUsuario(c,ordem);return;}
+  if(c.externaSulHistoria){
+   const entrada=c.usuarioRepescagemHistoria;
+   if(sula&&c.playoffSula&&entrada&&c.classificadosRepescagem?.includes(entrada.nome)&&ordem.includes(entrada.nome)){
+    // Os grupos já aconteceram. Só muda o clube controlado a partir do playoff.
+    c.grupos=c.grupos.map(g=>({...g,meuGrupo:false,classificacao:g.classificacao.map(x=>({...x,meuClube:false}))}));
+    c.usuario=entrada.nome;c.forcaUsuario=c.forcas[entrada.nome];c.perfilTecnicoUsuario=entrada.perfil||{};
+    c.externaSulHistoria=false;delete c.usuarioRepescagemHistoria;c.faseUsuario='Classificado da Libertadores para o playoff';
+    c.letraGrupo=null;c.classificacao=[];c.jogosLiga=[];c.jogosUsuario=[];c.times=[];c.calendario=[];c.manual=[];
+    c.candidatosMata=ordem;c.sobreviventes=ordem;c.tamanho=32;c.playoff=true;c.participantes=40;c.fase='mata';c.adversario=null;
+    return;
+   }
+   c.faseUsuario='Competição externa';concluirSemUsuario(c,ordem,{playoff:!!c.playoffSula});return;
+  }
   const segue=c.formato==='selecaoGrupos'?c.ranqueGeral.includes(c.usuario):pos<=2||terceirosOk.includes(c.usuario);
   if(!segue){if(!c.eliminadoPre)c.faseUsuario=`${pos}º na fase de grupos`;c.repescagemSulamericana=!c.eliminadoPre&&pos===3&&/Libertadores/i.test(c.nome);concluirSemUsuario(c,ordem,{playoff:!!c.playoffSula});return;}
   c.candidatosMata=ordem;c.sobreviventes=ordem;

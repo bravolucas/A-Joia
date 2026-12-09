@@ -1,12 +1,14 @@
 import {test,expect} from '@playwright/test';
 import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
-import {writeFileSync,unlinkSync} from 'node:fs';
+import {writeFileSync,unlinkSync,createReadStream,statSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {pipeline} from 'node:stream';
 import {criarJogador} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico,proximaTemporadaTecnico,aceitarPropostaTecnico,passarAnoDesempregado} from '../src/treinador/tecnico.js';
-const URL='http://127.0.0.1:4173/A-Joia/',CHAVE='ajoia_rapido_v1',FIXTURE='dist/auditoria-formacao-30.json';
+let URL;const CHAVE='ajoia_rapido_v1',FIXTURE='dist/auditoria-formacao-30.json';
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
-let bundle,esperado;
+let bundle,esperado,servidor;
 test.setTimeout(600000);
 test.beforeAll(async({},info)=>{
  info.setTimeout(900000);
@@ -37,10 +39,22 @@ test.beforeAll(async({},info)=>{
  const texto=JSON.stringify(valor);writeFileSync(FIXTURE,texto);
  esperado={ano:c.tecnico.ano,anos:u.anos.length,atletas:c.mundo.jogadores.length,perfil:hash(c.mundo.jogadores.map(p=>[p.id,p.atributosHistoria??null])),academia:hash(c.mundo.academiasV2),mercado:hash(c.tecnico.mercadoTecnicosIA),universo:hash(u),historico:hash(c.temporadas)};
  console.log('bytes do fixture',Buffer.byteLength(texto));
+ // HTTP streaming directly to Chromium: avoid copying a ~239 MB body
+ // through Playwright's route.fulfill protocol and its base64 buffers.
+ servidor=createServer((req,res)=>{
+  if(req.url==='/auditoria-formacao-30.json'){
+   res.writeHead(200,{'Content-Type':'application/json','Content-Length':statSync(FIXTURE).size});
+   pipeline(createReadStream(FIXTURE),res,err=>{if(err&&!res.destroyed)res.destroy(err);});
+  }else if(req.url==='/auditoria-formacao-idb.html'){
+   res.writeHead(200,{'Content-Type':'text/html'});res.end('<!doctype html><title>Auditoria IndexedDB</title>');
+  }else{res.writeHead(404);res.end();}
+ });
+ await new Promise((ok,no)=>{servidor.once('error',no);servidor.listen(0,'127.0.0.1',ok);});
+ URL='http://127.0.0.1:'+servidor.address().port+'/';
  const script="export {prepararArmazenamento,gravarPersistente,consultarPersistente,aguardarSalvamentos,apagarPersistente} from './src/simulacao/armazenamentoMundo.js';";
  const out=await build({stdin:{contents:script,resolveDir:process.cwd(),sourcefile:'auditoria-formacao.js'},bundle:true,write:false,platform:'browser',format:'iife',globalName:'__formacao',logLevel:'silent'});bundle=out.outputFiles[0].text;
 });
-test.afterAll(()=>{try{unlinkSync(FIXTURE);}catch{}});
+test.afterAll(async()=>{if(servidor){servidor.closeAllConnections?.();await new Promise(ok=>servidor.close(ok));}try{unlinkSync(FIXTURE);}catch{}});
 async function iniciar(page){await page.addScriptTag({content:bundle});await page.evaluate(()=>window.__formacao.prepararArmazenamento());}
 async function resumo(page){
  return page.evaluate(async chave=>{
@@ -53,9 +67,8 @@ async function resumo(page){
 test('30 temporadas História: IndexedDB conserva mundo, formação e arquivo após reload',async({page},info)=>{
  // Contexto de navegador real, sem carregar a aplicação React em paralelo
  // com o fixture; verifica o mesmo módulo de persistência usado pelo jogo.
- await page.route('**/auditoria-formacao-idb.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Auditoria IndexedDB</title>'}));
- // Vite preview may resolve late-created assets through its SPA fallback. Serve the generated fixture explicitly.
- await page.route('**/auditoria-formacao-30.json',r=>r.fulfill({path:FIXTURE,contentType:'application/json'}));
+ // A fixture é servida pelo servidor de streaming da auditoria, mesma origem
+ // em todas as recargas; nenhuma redução do universo ou dos hashes.
  await page.setViewportSize({width:390,height:844});await page.goto(URL+'auditoria-formacao-idb.html');await iniciar(page);
  const gravacao=await page.evaluate(async chave=>{
   const t=performance.now(),r=await fetch('./auditoria-formacao-30.json');if(!r.ok)throw Error('Fixture indisponível '+r.status);

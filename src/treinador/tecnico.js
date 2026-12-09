@@ -1724,7 +1724,7 @@ function criarMundoCalendarioTecnico(c,t,liga){
  const elencos=elencosParaLigasRapidas(c.mundo?.jogadores||[],{atributosHistoria:t.modalidade==='historia'&&t.motorTecnicoVersao===2});
  const mundo=criarCalendarioLigasRapido(equipes,`${c.codigo||c.nome||'tecnico'}|tecnico`,t.ano,
   Object.fromEntries(equipes.filter(x=>elencos[x.nome]).map(x=>[x.nome,elencos[x.nome]])),t.universo?.tecnicos||c.universo?.tecnicos||{});
- return t.modalidade==='historia'&&t.motorTecnicoVersao===2?{...mundo,mercadoCanonicoHistoria:true}:mundo;
+ return t.modalidade==='historia'&&t.motorTecnicoVersao===2?{...mundo,mercadoCanonicoHistoria:true,compactacaoSumulasHistoria:true}:mundo;
 }
 const temCalendarioTecnico=t=>t?.fase==='calendario'&&t.temporadaPausada?.tipo==='calendario';
 /** Próximo compromisso do clube: rodada da liga, partida de copa ou marco do calendário. */

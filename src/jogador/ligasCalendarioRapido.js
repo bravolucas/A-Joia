@@ -109,7 +109,7 @@ export function avancarCalendarioLigasRapido(estado, data) {
             prioridade:1 + Math.abs(destaque.golsCasa - destaque.golsFora) / 20});
         }
       }
-      const jogos = edicao.origem === 'simulacao-global' ? compactarJogos(edicao.jogos) : edicao.jogos;
+      const jogos = edicao.origem === 'simulacao-global' ? compactarJogos(edicao.jogos,{arquivarSumulas:estado.compactacaoSumulasHistoria===true}) : edicao.jogos;
       ligas[liga] = {...edicao, progresso, jogos, ...(decisoes[liga]?.length?{decisoes:decisoes[liga]}:{})};
     }
   }

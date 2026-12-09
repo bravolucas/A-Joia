@@ -52,3 +52,34 @@ export function blobJsonHistoricoIncremental(universo,{alvo=256*1024}={}){
  if(buffer)partes.push(buffer);
  return {blob:new Blob(partes,{type:'application/json'}),caracteres};
 }
+
+/** Fluxo experimental de UTF-8 com contrapressão. Não guarda a lista de blocos
+ * nem monta um Blob JSON completo. Um fragmento nativo individual pode ser
+ * maior que o alvo; o limite não é uma promessa de memória máxima.
+ * Somente snapshots JSON imutáveis; chamadas toJSON exóticas não são contrato.
+ */
+export function fluxoJsonHistorico(universo,{alvo=256*1024}={}){
+ if(!Number.isSafeInteger(alvo)||alvo<1)throw Error('Tamanho de bloco inválido.');
+ function* blocos(){
+  const iter=simples(universo)?escrever(universo,2):[JSON.stringify(universo)];
+  let buffer='';
+  for(const f of iter){
+   if(buffer&&buffer.length+f.length>alvo){yield buffer;buffer='';}
+   if(f.length>=alvo)yield f;else buffer+=f;
+  }
+  if(buffer)yield buffer;
+ }
+ const it=blocos(),encoder=new TextEncoder(),medidas={bytes:0,caracteres:0,concluido:false};
+ const fluxo=new ReadableStream({
+  pull(controller){
+   try{
+    const {done,value}=it.next();
+    if(done){medidas.concluido=true;controller.close();return;}
+    const dados=encoder.encode(value);medidas.bytes+=dados.byteLength;medidas.caracteres+=value.length;
+    controller.enqueue(dados);
+   }catch(e){controller.error(e);}
+  },
+  cancel(){it.return();}
+ });
+ return {fluxo,medidas};
+}

@@ -7,6 +7,8 @@ import {pipeline} from 'node:stream';
 import {criarJogador} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarCarreiraTecnico,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico,proximaTemporadaTecnico,aceitarPropostaTecnico,passarAnoDesempregado} from '../src/treinador/tecnico.js';
 const DURACAO=Number(process.env.HISTORIA_BROWSER_ANOS||30),ORIGEM=process.env.HISTORIA_BROWSER_ORIGEM||'direta';
+const COMPRESSAO=process.env.HISTORIA_BROWSER_COMPRESSAO||'original';
+if(!['original','direta'].includes(COMPRESSAO))throw Error('Modo de compressão inválido.');
 if(![30,45].includes(DURACAO)||!['direta','legado'].includes(ORIGEM))throw Error('Configuração de auditoria inválida.');
 let URL;const CHAVE=DURACAO===30?'ajoia_rapido_v1':ORIGEM==='direta'?'ajoia_treinador_v1':'ajoia_rapido_v1',FIXTURE='dist/auditoria-formacao-30.json';
 const medidasAnuais=[];
@@ -91,10 +93,10 @@ test(DURACAO+' temporadas História '+ORIGEM+': IndexedDB conserva mundo, forma�
  // em todas as recargas; nenhuma redução do universo ou dos hashes.
  await page.setViewportSize({width:390,height:844});await page.goto(URL+'auditoria-formacao-idb.html');await iniciar(page);
  const cdp=await page.context().newCDPSession(page);
- const gravacao=await page.evaluate(async chave=>{
+ const gravacao=await page.evaluate(async ({chave,compressao})=>{
   const t=performance.now(),r=await fetch('./auditoria-formacao-30.json');if(!r.ok)throw Error('Fixture indisponível '+r.status);
   const save=await r.json(),api=window.__formacao,fetchParseMs=Math.round(performance.now()-t),inicioGravacao=performance.now();
-  const g=api.gravarPersistente(chave,save);if(!g.ok||!g.pendente)throw Error('Não usou IndexedDB');
+  const g=api.gravarPersistente(chave,save,localStorage,{compressaoDireta:compressao==='direta'});if(!g.ok||!g.pendente)throw Error('Não usou IndexedDB');
   if(!await g.pendente)throw Error('Gravação não confirmada');await api.aguardarSalvamentos();
   const gravacaoMs=Math.round(performance.now()-inicioGravacao);
   const db=await new Promise((ok,no)=>{const r=indexedDB.open('ajoia-carreiras',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
@@ -103,7 +105,7 @@ test(DURACAO+' temporadas História '+ORIGEM+': IndexedDB conserva mundo, forma�
   if(!marca)throw Error('Universo não separado');
   const arquivo=await get(marca);db.close();
   return {marcador:localStorage.getItem(chave),formato:arquivo?.formatoArquivo,bytesArquivo:arquivo?.dados?.byteLength??arquivo?.dados?.size??null,tipoArquivo:arquivo?.dados instanceof Blob?'blob':'arraybuffer',ms:Math.round(performance.now()-t),fetchParseMs,gravacaoMs,pontos:api.listarPontosRecuperacaoHistoria()};
- },CHAVE);
+ },{chave:CHAVE,compressao:COMPRESSAO});
  expect(gravacao.marcador).toBe('{"arquivoMundo":1}');expect(gravacao.formato).toBe('ajoia-universo-gzip-v1');expect(gravacao.bytesArquivo).toBeGreaterThan(0);
  const recargas=[];
  for(const width of [390,1366]){
@@ -114,7 +116,7 @@ test(DURACAO+' temporadas História '+ORIGEM+': IndexedDB conserva mundo, forma�
   expect(pontos).toEqual(gravacao.pontos);
   recargas.push({width,aberturaMs,heap});
  }
- const relatorio={origem:ORIGEM,duracao:DURACAO,gravacao,recargas,medidasAnuais};
+ const relatorio={origem:ORIGEM,duracao:DURACAO,compressao:COMPRESSAO,hashUniverso:esperado.universo,gravacao,recargas,medidasAnuais};
  console.log(JSON.stringify({relatorioPersistencia:relatorio}));
  await info.attach('medidas-persistencia.json',{body:Buffer.from(JSON.stringify(relatorio,null,2)),contentType:'application/json'});
  await page.evaluate(async chave=>{await window.__formacao.apagarPersistente(chave);},CHAVE);

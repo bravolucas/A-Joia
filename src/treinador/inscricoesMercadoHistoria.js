@@ -1,5 +1,6 @@
 // Política provisória do jogo: uma inscrição por clube na mesma edição de copa.
  // Se a participação anterior não é comprovável, bloqueia a inscrição, não inventa dados.
+import {jogosDaEdicao} from '../simulacao/mundoVivo.js';
 import {jogosDaCampanha} from '../competicoes/jogosCampanha.js';
 import {disponibilidadeFisicaHistoria} from './condicaoFisicaHistoria.js';
 import {indisponibilidadeMedicaHistoria,reabilitacaoHistoria} from './departamentoMedicoHistoria.js';
@@ -54,4 +55,40 @@ export function verificarSaidaDisponibilidadeHistoria(t,chave,data){
  const saldos=[disponibilidadeDisciplinaHistoria(t),...(t.copasEmJogo?.campeonatos||[]).filter(c=>c.fase!=='fim').map(c=>disponibilidadeDisciplinaHistoria(t,{tipo:c.tipo,competicao:c.nome,registros:registrosCopaDisciplinaHistoria(c)}))];
  if(saldos.some(s=>{const a=s.get(chave);return a&&(a.amarelos>0||a.suspensao>0);}))return {ok:false,motivo:'Atleta possui saldo disciplinar a conciliar.'};
  return {ok:true};
+}
+
+
+// Compra de um atleta já observado no calendário externo: preservar a
+// memória original, mas só permitir a passagem se não existir estado físico
+// ou disciplinar ativo a converter. Rodada externa não é data do usuário.
+export function verificarEntradaMemoriaHistoria(t,atleta){
+ const m=t?.temporadaPausada?.mundo,k=String(atleta?.id),mem=m?.memoria?.[k];
+ if(mem==null)return {ok:true};
+ const falha=motivo=>({ok:false,motivo});
+ const campos=new Set(['rodada','carga','minutos','forma','lesionadoAte','amarelos','suspenso','disciplina']);
+ if(!mem||typeof mem!=='object'||Array.isArray(mem)||Object.keys(mem).some(x=>!campos.has(x)))return falha('Memória externa não reconhecida.');
+ if(!Number.isFinite(mem.rodada)||mem.rodada<0||!Number.isFinite(mem.carga)||mem.carga<0||mem.carga>110||!Number.isInteger(mem.minutos)||mem.minutos<0)return falha('Memória externa incompleta.');
+ if(mem.forma!=null&&(!Number.isFinite(mem.forma)||Math.abs(mem.forma)>5))return falha('Forma externa inválida.');
+ const saldos=[mem];
+ if(mem.disciplina!=null){
+  if(typeof mem.disciplina!=='object'||Array.isArray(mem.disciplina))return falha('Disciplina externa não reconhecida.');
+  saldos.push(...Object.values(mem.disciplina));
+ }
+ for(const x of saldos){
+  if(!x||typeof x!=='object'||Array.isArray(x)||(x!==mem&&Object.keys(x).some(k=>!['amarelos','suspenso'].includes(k))))return falha('Disciplina externa não reconhecida.');
+  if((x.amarelos!=null&&x.amarelos!==0)||(x.suspenso!=null&&x.suspenso!==false))return falha('Atleta possui saldo disciplinar externo a conciliar.');
+ }
+ if(mem.lesionadoAte!=null&&(!Number.isFinite(mem.lesionadoAte)||mem.lesionadoAte<0))return falha('Histórico médico externo inválido.');
+ const equipe=m.equipes?.find(e=>e.nome===atleta.clubeNome&&e.liga===atleta.liga),edicao=m.ligas?.[atleta.liga];
+ if(!equipe||!edicao||!m.elencos?.[equipe.nome]?.some(p=>String(p.id)===k))return falha('Calendário de origem não verificável.');
+ // Usa somente placares concluídos do próprio clube, não progresso previsto,
+ // rodada futura ou média de partidas da liga.
+ let ultima=-Infinity;
+ try{for(const j of jogosDaEdicao(edicao,{incluirSumulas:false}))if((j.casa===equipe.nome||j.fora===equipe.nome)&&Number.isInteger(j.rodada)&&Number.isInteger(j.golsCasa)&&j.golsCasa>=0&&Number.isInteger(j.golsFora)&&j.golsFora>=0)ultima=Math.max(ultima,j.rodada);}
+ catch{return falha('Partidas externas ilegíveis.');}
+ if(!Number.isFinite(ultima)||ultima<mem.rodada)return falha('Última rodada externa não confirmada.');
+ if((mem.lesionadoAte??-1)>=ultima)return falha('Atleta em tratamento no calendário externo.');
+ if(Math.max(0,mem.carga-24*(ultima-mem.rodada))>0)return falha('Atleta possui carga física externa recente.');
+ if(Object.values(m.decisoes||{}).flatMap(x=>Array.isArray(x)?x:[]).some(x=>String(x.atleta)===k&&x.tipo==='emprestimo'))return falha('Atleta vinculado a empréstimo no calendário externo.');
+ return {ok:true,ultimaRodada:ultima};
 }

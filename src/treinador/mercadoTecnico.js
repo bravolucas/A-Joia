@@ -1,3 +1,4 @@
+import {verificarEntradaMemoriaHistoria} from './inscricoesMercadoHistoria.js';
 import {rotaIntermediariaHistoria,dataOperacaoMercadoHistoria} from './rotasMercadoIntermediarioHistoria.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {verificarSaidaDisponibilidadeHistoria,inscricaoCopaAposTransferenciaHistoria} from './inscricoesMercadoHistoria.js';
@@ -144,7 +145,7 @@ function livreIntermediarioHistoria(c,id){
 function vinculadoIntermediarioHistoria(c,id){
  const t=c.tecnico,p=c.mundo?.jogadores?.find(j=>String(j.id)===String(id)),m=t.temporadaPausada?.mundo;
  if(!p||p.aposentado||p.voce||!p.clubeNome||p.clubeNome===t.clube||p.emprestimo||!Number.isInteger(p.contrato)||p.contrato<1||!m?.mercadoCanonicoHistoria)return null;
- if((p.movimentos||[]).some(x=>x.ano===t.ano||x.temporada===(c.mundo.temporada||0)+1)||m.memoria?.[String(id)])return null;
+ if((p.movimentos||[]).some(x=>x.ano===t.ano||x.temporada===(c.mundo.temporada||0)+1)||!verificarEntradaMemoriaHistoria(t,p).ok)return null;
  if(!rotaIntermediariaHistoria(t,p,{clubeNome:t.clube,liga:t.liga}).ok)return null;
  // Nunca inventar a presença de um clube num calendário externo. Se a
  // origem é externa, exigir o atleta na projeção que será sincronizada.
@@ -160,7 +161,7 @@ export function consultarCompraScoutingHistoria(c,id){
  if(!janela){try{validarJanela(t);}catch(e){return {status:'janela',motivo:e.message};}}
  const livre=janela?livreIntermediarioHistoria(c,id):null;
  const vinculado=janela&&!livre?vinculadoIntermediarioHistoria(c,id):null;
- if(janela&&!livre&&!vinculado)return {status:'janela',motivo:'Nesta janela são elegíveis atletas livres desde o início da edição ou vinculados de ligas com calendário fiscal compatível, projeção verificável, sem memória pendente e sem transferência anterior.'};
+ if(janela&&!livre&&!vinculado)return {status:'janela',motivo:'Nesta janela são elegíveis atletas livres desde o início da edição ou vinculados de ligas com calendário fiscal compatível, projeção verificável, sem pendências físicas ou disciplinares não conciliadas e sem transferência anterior.'};
  let alvo=alvoContratacao(c,g,id);
  if(alvo&&livre){const salario=Math.max(1,salarioMensalEuro({...livre,liga:t.liga}));alvo={...alvo,salario,valor:salario*2};}
  if(!alvo||g.elenco.some(j=>String(j.mundoId??j.id)===String(id)))return {status:'indisponivel',motivo:'Atleta indisponível nesta janela.'};

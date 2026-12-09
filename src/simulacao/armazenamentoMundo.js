@@ -87,15 +87,26 @@ export async function prepararArmazenamento(){
  try{
   banco=await new Promise((resolve,reject)=>{const r=indexedDB.open(BANCO,1);r.onupgradeneeded=()=>r.result.createObjectStore(LOJA);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('Armazenamento ocupado.'));});
   const separados=new Map(),principais=new Map();
-  // Percorre chaves, não valores: checkpoints de décadas permanecem no disco
-  // até exportação explícita. Só o pequeno cabeçalho é lido na abertura.
+  // Consulta os principais e os cabeçalhos dos pontos; os arquivos separados
+  // só entram na memória se um principal os referencia. Registros antigos
+  // sem referência continuam no disco, sem leitura, decode ou exclusão.
+  // Todos os gets permanecem na mesma transação readonly para evitar misturar
+  // um principal de uma versão com o arquivo de outra aba.
   await new Promise((resolve,reject)=>{
-   const tx=banco.transaction(LOJA,'readonly'),loja=tx.objectStore(LOJA),r=loja.openKeyCursor();
+   const tx=banco.transaction(LOJA,'readonly'),loja=tx.objectStore(LOJA),r=loja.openKeyCursor(),requisitados=new Set();
    r.onsuccess=()=>{const cursor=r.result;if(!cursor)return;const k=cursor.key;
-    if(!ehPonto(k)||String(k).endsWith('::checkpoint-v1::meta')){
+    const meta=ehPonto(k)&&String(k).endsWith('::checkpoint-v1::meta');
+    if(meta||!String(k).includes(SEPARADOR)){
      const g=loja.get(k);g.onsuccess=()=>{const v=g.result;
-      if(ehPonto(k)){if(v?.versao===1&&k===chaveMetaPonto(v.chave))pontosHistoria.set(v.chave,v);}
-      else (String(k).includes(SEPARADOR)?separados:principais).set(k,v);
+      if(meta){if(v?.versao===1&&k===chaveMetaPonto(v.chave))pontosHistoria.set(v.chave,v);return;}
+      principais.set(k,v);
+      for(const {dono,campo} of portadores(v)){
+       const ref=dono[campo];if(!ehMarcador(ref))continue;
+       const arq=ref.arquivoSeparado;
+       if(!arq.startsWith(k+SEPARADOR)||ehPonto(arq)||requisitados.has(arq))continue;
+       requisitados.add(arq);
+       const leitura=loja.get(arq);leitura.onsuccess=()=>{if(leitura.result!==undefined)separados.set(arq,leitura.result);};
+      }
      };
     }cursor.continue();
    };tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Leitura interrompida.'));
@@ -108,7 +119,9 @@ export async function prepararArmazenamento(){
    if(!hidratar(valor,separados,chave)){falhasArquivos.set(chave,'Arquivo histórico ausente, inválido ou associado a outro save.');continue;}
    cache.set(chave,valor);confirmados.set(chave,valor);
   }
-  for(const [k,universo] of separados)arquivosGravados.set(k,universo);
+  // Só mantém referência em cache para universos dos principais hidratados.
+  const referenciasConfirmadas=new Set();for(const valor of confirmados.values())for(const {dono,campo} of portadores(valor))if(dono[campo]?.versao)referenciasConfirmadas.add(dono[campo]);
+  for(const [k,universo] of separados)if(referenciasConfirmadas.has(universo))arquivosGravados.set(k,universo);
  }catch{banco=null;}
  if(typeof localStorage!=='undefined'){
   for(const chave of chavesRecuperacao){

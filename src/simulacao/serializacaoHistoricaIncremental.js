@@ -42,7 +42,7 @@ export function blobJsonHistoricoIncremental(universo,{alvo=256*1024}={}){
  if(!Number.isSafeInteger(alvo)||alvo<1)throw Error('Tamanho de bloco inválido.');
  // Dados históricos são snapshots JSON, sem mutação durante a serialização.
  // O caminho não plano conserva o comportamento do serializador nativo.
- if(!simples(universo))return new Blob([JSON.stringify(universo)]);
+ if(!simples(universo)){const json=JSON.stringify(universo);return {blob:new Blob([json]),caracteres:json.length};}
  const partes=[];let buffer='',caracteres=0;
  for(const fragmento of escrever(universo,2)){
   caracteres+=fragmento.length;
@@ -50,5 +50,5 @@ export function blobJsonHistoricoIncremental(universo,{alvo=256*1024}={}){
   if(fragmento.length>=alvo)partes.push(fragmento);else buffer+=fragmento;
  }
  if(buffer)partes.push(buffer);
- return new Blob(partes,{type:'application/json'});
+ return {blob:new Blob(partes,{type:'application/json'}),caracteres};
 }

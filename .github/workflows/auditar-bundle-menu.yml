@@ -47,7 +47,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/ajoia-preview.log 2>&1 &
+          GITHUB_PAGES=true npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/ajoia-preview.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:4173/A-Joia/ >/dev/null; then break; fi
             sleep 1

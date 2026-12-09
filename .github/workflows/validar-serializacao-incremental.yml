@@ -1,0 +1,36 @@
+name: Validar serialização incremental História
+on:
+  pull_request:
+    branches: ['audit/historia-candidato-integrado']
+    paths:
+      - 'src/simulacao/serializacaoHistoricaIncremental.js'
+      - 'src/simulacao/arquivoHistoricoGzip.js'
+      - 'tests/treinador-historia-json-incremental.test.mjs'
+      - 'scripts/medir-serializacao-historica.mjs'
+      - '.github/workflows/validar-serializacao-incremental.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  equivalencia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/treinador-historia-json-incremental.test.mjs tests/treinador-historia-gzip-stream.test.mjs
+      - name: Benchmark comparável em processos separados
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --expose-gc scripts/medir-serializacao-historica.mjs original > original.json
+          node --expose-gc scripts/medir-serializacao-historica.mjs incremental > incremental.json
+          node -e 'const a=require("./original.json"),b=require("./incremental.json"); if(a.sha256!==b.sha256||a.bytes!==b.bytes)process.exit(1); console.log(JSON.stringify({original:a,incremental:b},null,2))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-json-historia
+          path: |
+            original.json
+            incremental.json

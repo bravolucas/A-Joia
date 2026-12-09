@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {historicoAtleta} from './mundoVivo.js';
-import {resumoConquistas} from './historicoConquistas.js';
+import {resumoConquistas,conquistaDeSelecao} from './historicoConquistas.js';
 import {resumoConfrontosAtleta,partidasDoAtleta} from './historicoConfrontos.js';
 import {escudoDe} from '../comum/arte.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
@@ -35,7 +35,7 @@ function TabelaCarreira({linhas,conquistas}){
    return <tr key={String(r.ano)+'|'+r.clube+'|'+i}>
     <td><strong>{r.ano??'—'}</strong></td><td className="fm27-club-cell"><img src={escudoDe(r.clube)} alt=""/><LinkEntidade tipo="clube" nome={r.clube||""}>{r.clube||"Sem clube"}</LinkEntidade></td>
     <td>{n(r.jogos)}</td><td>{n(r.gols)}</td><td>{n(r.assist)}</td><td>{n(r.defesas)}</td>
-    <td className="fm27-season-honours">{registros.length?registros.map((x,j)=><span key={j} className="fm27-mini-honour" title={x.categoria==='premio'?'Prêmio individual':'Título coletivo'}><MiniaturaConquista nome={x.nome} categoria={x.categoria} size={20}/> <LinkEntidade tipo={x.categoria==='premio'?'premio':'competicao'} nome={x.nome}/>{x.clube&&x.clube!==r.clube&&<small> · <LinkEntidade tipo="clube" nome={x.clube}/></small>}</span>):'—'}</td>
+    <td className="fm27-season-honours">{registros.length?registros.map((x,j)=><span key={j} className="fm27-mini-honour" title={x.categoria==='premio'?'Prêmio individual':conquistaDeSelecao(x)?'Título de seleção':'Título coletivo'}><MiniaturaConquista nome={x.nome} categoria={x.categoria} size={20}/> <LinkEntidade tipo={x.categoria==='premio'?'premio':'competicao'} nome={x.nome}/>{x.clube&&x.clube!==r.clube&&<small> · <LinkEntidade tipo={conquistaDeSelecao(x)?"selecao":"clube"} nome={x.clube}/></small>}</span>):'—'}</td>
    </tr>;
   })}</tbody>
  </table></div>;
@@ -45,7 +45,7 @@ function ListaConquistas({registros,categoria}){
  if(!lista.length)return <p className="fm27-empty">Ainda não há {categoria==='premio'?'premiações individuais':'conquistas'} documentadas neste save.</p>;
  return <div className="fm27-honours-list">{lista.map((x,i)=><article key={[x.ano,x.categoria,x.nome,x.clube,i].join('|')} className="fm27-honour">
   <span className={'fm27-honour-symbol '+(x.categoria==='premio'?'is-award':'')}><MiniaturaConquista nome={x.nome} categoria={x.categoria} size={38}/></span>
-  <div><strong><LinkEntidade tipo={x.categoria==='premio'?'premio':'competicao'} nome={x.nome}/></strong><span>{x.categoria==='premio'?'Prêmio individual':'Título coletivo'} · {x.ano??'Ano não registrado'} · <LinkEntidade tipo="clube" nome={x.clube||''}/></span></div>
+  <div><strong><LinkEntidade tipo={x.categoria==='premio'?'premio':'competicao'} nome={x.nome}/></strong><span>{x.categoria==='premio'?'Prêmio individual':'Título coletivo'} · {x.ano??'Ano não registrado'} · <LinkEntidade tipo={conquistaDeSelecao(x)?"selecao":"clube"} nome={x.clube||''}/></span></div>
   <b>{x.ano??'—'}</b>
  </article>)}</div>;
 }
@@ -199,7 +199,7 @@ export default function ArquivoAtletasFM({c,onConfrontos,jogadorInicial=null}){
        <div className="fm27-dashboard-columns">
         <article className="fm27-panel"><div className="fm27-panel-heading"><div><h3>Trajetória</h3><p>Últimas temporadas registradas</p></div></div>
          {linhas.length?<div className="fm27-timeline">{[...linhas].reverse().slice(0,7).map((x,i)=>
-          <div className="fm27-timeline-row" key={i}><time>{x.ano}</time><img src={escudoDe(x.clube)} alt=""/><span><strong><LinkEntidade tipo="clube" nome={x.clube}/></strong><small>{n(x.jogos)} jogos · {n(x.gols)} gols · {n(x.assist)} assistências</small></span></div>)}</div>
+          <div className="fm27-timeline-row" key={i}><time>{x.ano}</time><img src={escudoDe(x.clube)} alt=""/><span><strong><LinkEntidade tipo={conquistaDeSelecao(x)?"selecao":"clube"} nome={x.clube}/></strong><small>{n(x.jogos)} jogos · {n(x.gols)} gols · {n(x.assist)} assistências</small></span></div>)}</div>
           :<p className="fm27-empty">Sem histórico de temporadas concluídas.</p>}
         </article>
         <article className="fm27-panel"><div className="fm27-panel-heading"><div><h3>Vitrine de conquistas</h3><p>{conquistas.titulos.length} títulos · {conquistas.premios.length} prêmios individuais</p></div>

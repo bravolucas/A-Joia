@@ -80,3 +80,33 @@ test('venda intermediária: proposta identificada, caixa bilateral, cobertura e 
  assert.equal(negociarElencoTecnico(r,'venda-intermediaria',p.id,{cotacao:q}).tecnico.avisoGestao.erro,true);
  assert.equal(negociarElencoTecnico(c,'venda-intermediaria',p.id,{cotacao:{...q,valor:q.valor+1}}).tecnico.avisoGestao.erro,true);
 });
+
+import {elencosParaLigasRapidas} from '../src/jogador/escalacoesLigasRapido.js';
+import {rotaIntermediariaHistoria,dataOperacaoMercadoHistoria} from '../src/treinador/rotasMercadoIntermediarioHistoria.js';
+test('compra intermediária transfronteiriça sem memória, em edição externa ativa, preserva projeções e caixa',()=>{
+ let c=fixture(),t=c.tecnico;
+ const modelo=c.mundo.jogadores.find(p=>p.clubeNome&&p.liga==='argentina'&&!p.aposentado);
+ assert.ok(modelo,'origem argentina no catálogo');
+ const p={...modelo,id:'externo-intermediario',nome:'Excedente externo',ovr:45,potencial:65,idade:23,contrato:2,emprestimo:undefined,movimentos:[],aposentado:false,voce:false};
+ const origem=p.clubeNome,jogadores=[...c.mundo.jogadores,p],elencos=elencosParaLigasRapidas(jogadores);
+ const ligas={argentina:{progresso:.5,classificacao:[{nome:origem,pontos:20}],jogos:[{casa:origem,fora:'Outro',golsCasa:1,golsFora:0}]}};
+ const m={...t.temporadaPausada.mundo,equipes:[{nome:origem,liga:'argentina',elenco:60}],elencos:{[origem]:elencos[origem]},periodos:{argentina:{inicio:1.5,fim:12.05}},ligas};
+ c={...c,mundo:{...c.mundo,jogadores,caixaClubes:{...c.mundo.caixaClubes,[origem]:5000}},tecnico:{...t,temporadaPausada:{...t.temporadaPausada,mundo:m}}};
+ const q=consultarCompraScoutingHistoria(c,p.id);assert.equal(q.status,'negociavel',q.motivo);
+ const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'compra-scouting',p.id,{cotacao:q,valor:q.pedido,salario:q.salario,anos:3,luvas:0});
+ assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);assert.equal(JSON.stringify(c),antes);
+ assert.equal(r.mundo.jogadores.find(x=>x.id===p.id).liga,t.liga);
+ assert.equal(r.mundo.caixaClubes[origem],5000+q.pedido);
+ assert.ok(!r.tecnico.temporadaPausada.mundo.elencos[origem].some(x=>x.id===p.id));
+ assert.equal(r.tecnico.temporadaPausada.mundo.ligas,ligas);
+ const comMemoria={...c,tecnico:{...c.tecnico,temporadaPausada:{...c.tecnico.temporadaPausada,mundo:{...m,memoria:{[p.id]:{minutos:90}}}}}};
+ assert.equal(consultarCompraScoutingHistoria(comMemoria,p.id).status,'janela');
+ assert.equal(rotaIntermediariaHistoria(c.tecnico,{clubeNome:'Real Madrid',liga:'espanha'},{clubeNome:t.clube,liga:t.liga}).ok,false);
+ assert.equal(rotaIntermediariaHistoria({...c.tecnico,temporadaPausada:{...t.temporadaPausada,mundo:{...m,ligas:{argentina:{progresso:1}}}}},p,{clubeNome:t.clube,liga:t.liga}).ok,false);
+});
+test('saída usa data efetiva da janela, sem retroceder para apagar pendências',()=>{
+ const t=fixture().tecnico;
+ const j={...t,calendarioRecentes:[{ano:t.ano,data:6.6}]};
+ assert.equal(dataOperacaoMercadoHistoria(j),7);
+ assert.equal(dataOperacaoMercadoHistoria({...j,calendarioRecentes:[{ano:t.ano,data:7.1}]}),7.1);
+});

@@ -12,3 +12,6 @@ Base combinada: revisão 766a5b1 do capítulo 4 + main c29b9fd, sem arquivos em 
 
 ## Aceite
 Testes puros de integridade, conflitos, deduplicação, recarga JSON, isolamento e regressões de partidas, mercado, formação e carreira. Build e testes de interface do Express na revisão integrada. Homologação visual e teste de navegador do feed próprio ainda pendentes. Não publicar antes de integrar e validar os capítulos em sequência.
+
+## Bloco 5.2 — agenda do universo
+Projeção de leitura do calendário existente, sem nova RNG ou gravação no save. Exibe rodadas do clube, próxima copa conhecida, playoffs/marcos quando selecionados pelo motor, janela intermediária registrada, resultados recentes canônicos e próxima rodada de cada liga mundial de ida e volta. Ordenação respeita próxima decisão do motor em empate de datas. Série C/D e fases sem data não são convertidas em falsas rodadas. Não é um novo scheduler: inscrições, aposentadorias, categorias de base e prêmios ainda não são executados por fila unificada. Teste de integração compara uma rodada mundial prevista com o avanço efetivo do motor.

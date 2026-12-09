@@ -1,7 +1,7 @@
 name: Validar Capítulo 2 História
 on:
   pull_request:
-    branches: ['feat/historia-preparo-adversario']
+    branches: ['feat/historia-preparo-adversario', 'audit/historia-candidato-integrado']
     paths:
       - 'src/treinador/planejamentoElencoHistoria.js'
       - 'src/treinador/planejamentoElencosIA.js'

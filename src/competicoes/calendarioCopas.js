@@ -12,6 +12,7 @@ function dataPrevistaDaCopa(c){
  const europeu=c.formato==='liga'||c.regiao==='europa';
  if(d?.grupo||(c.agendaIA||c.gruposSincronizadosHistoria)&&['liga','grupos'].includes(c.fase))return europeu?-3+(c.rodada/Math.max(1,c.totalRodadas-1))*4.2:4.1+c.rodada*.4;
  const intervaloSul=c.gruposSincronizadosHistoria&&idaVoltaNaFase(c)&&(c.pernaIda||c.idaIA?.length)?0.24:0;
+ if(c.preliminarAtivaHistoria){const p=c.preliminarAtivaHistoria;return 4.1-(p.total-p.rodada+1)*.5+Math.max(intervaloSul,c.resultado?.jogo?.partidas?.length===2?.24:0);}
  if(c.preContinental)return (europeu?-5:3.7)+intervaloSul;
  if(!europeu&&(c.pendenteIA?.playoff||c.playoff)&&c.tipo==='continental')return 7.4+intervaloSul;
  const intervalo=c.agendaIA&&idaVoltaNaFase(c)&&(c.pernaIda||c.pendenteIA&&c.idaIA)?0.24:0;

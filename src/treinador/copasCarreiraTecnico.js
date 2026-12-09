@@ -10,7 +10,7 @@ import {criarAgenda,selecionarAgenda,chaveAgenda,avancarPausa} from '../competic
 import {eCampeaoPrincipal,criarMundialAnual,criarMundial32} from '../competicoes/mundialRapido.js';
 import {congelarVagasSulHistoria,participantesSulHistoria,repescagemConfirmadaSulHistoria,torneiosAgendaSulHistoria} from '../competicoes/vagasSulHistoria.js';
 import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
-import {chaveRodadaAutomaticaHistoria,avancarCopaAutomatica,preliminaresLibertadoresHistoria,anexarPreliminaresLibertadoresHistoria,criarRepescagemSulHistoria,criarCampanhaCopa,escolherCopa,continuarCopa,decisaoCopa,simularCampanhaCopa,resumoCampanhaCopa} from './copasEscolha.js';
+import {chaveRodadaAutomaticaHistoria,avancarCopaAutomatica,criarLibertadoresPreliminarHistoria,criarRepescagemSulHistoria,criarCampanhaCopa,escolherCopa,continuarCopa,decisaoCopa,simularCampanhaCopa,resumoCampanhaCopa} from './copasEscolha.js';
 import {clubesParaCopas,vagaTecnico,nomeVaga,regiaoDaLiga,COPAS_NACIONAIS,calcularVagasRapidas,classificacoesHistoricas} from '../competicoes/regrasCopasRapidas.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
 import {participantesEstadual} from '../competicoes/estaduaisRapidos.js';
@@ -40,16 +40,15 @@ export function prepararCopasTecnico(t,forca,folha){
     if(vaga.competicao==='sulamericana'){
      const lib=participantesSulHistoria(vagasSulHistoria,'libertadores',t.ano);
      if(lib.length>=32&&pool.length>=32){
-      const pre=preliminaresLibertadoresHistoria({clubes:lib,ano:t.ano,seed:seedSul+'|libertadores-externa',estilosIAHistoria:estilos});
-      const participantes=pre?.clubes||lib,representante=participantes.find(x=>x.entrada==='principal')||participantes[0];
-      const externa=anexarPreliminaresLibertadoresHistoria(criarCampanhaCopa({nome:'Libertadores',tipo:'continental',usuario:representante.nome,forcaUsuario:representante.forca,clubes:participantes,ano:t.ano,formato:'grupos',entrada:'principal',seed:seedSul+'|libertadores-externa',historico,motorTecnicoVersao:2,gruposSincronizadosHistoria:true,externaSulHistoria:true,estilosIAHistoria:estilos}),pre);
+      const representante=lib.find(x=>x.entrada==='principal')||lib[0];
+      const externa=criarLibertadoresPreliminarHistoria({clubes:lib,ano:t.ano,usuario:representante.nome,forcaUsuario:representante.forca,seed:seedSul+'|libertadores-externa',historico,estilosIAHistoria:estilos,externaSulHistoria:true})||criarCampanhaCopa({nome:'Libertadores',tipo:'continental',usuario:representante.nome,forcaUsuario:representante.forca,clubes:lib,ano:t.ano,formato:'grupos',entrada:'principal',seed:seedSul+'|libertadores-externa',historico,motorTecnicoVersao:2,gruposSincronizadosHistoria:true,externaSulHistoria:true,estilosIAHistoria:estilos});
       // Entra antes da Sul-Americana: em datas iguais a última rodada da
       // Libertadores confirma os terceiros antes de fechar os grupos da Sula.
       campeonatos.push(externa);
      }
     }
-    const pre=vaga.competicao==='libertadores'&&vaga.entrada==='principal'?preliminaresLibertadoresHistoria({clubes:pool,ano:t.ano,seed:seedSul+'|libertadores-local',usuario:t.clube,estilosIAHistoria:estilos}):null;
-    campeonatos.push(anexarPreliminaresLibertadoresHistoria(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pre?.clubes||pool,formato:'grupos',entrada:vaga.entrada,repescagem,repescagemReal:vaga.competicao==='sulamericana',gruposSincronizadosHistoria:true}),pre));
+    const libLocal=vaga.competicao==='libertadores'?criarLibertadoresPreliminarHistoria({clubes:pool,ano:t.ano,usuario:t.clube,forcaUsuario:forca,seed:seedSul+'|libertadores-local',historico,estilosIAHistoria:estilos,...contextoMotor(t,forca,folha)}):null;
+    campeonatos.push(libLocal||criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pool,formato:'grupos',entrada:vaga.entrada,repescagem,repescagemReal:vaga.competicao==='sulamericana',gruposSincronizadosHistoria:true}));
     if(vaga.competicao==='libertadores'){
      const diretos=participantesSulHistoria(vagasSulHistoria,'sulamericana',t.ano);
      if(diretos.length>=32&&!diretos.some(x=>pool.some(y=>y.nome===x.nome))){

@@ -7,6 +7,8 @@ let banco=null;
 // "cache" contém a última intenção de gravação; "confirmados" rastreia o
 // último snapshot aceito pelo IndexedDB para recuperar falhas de fila.
 const cache=new Map(),confirmados=new Map(),pendentes=new Map();
+const chavesRecuperacao=[...SAVES_DE_CARREIRA,'ajoia_desafios_v1',...['auto','1','2','3','4','5'].map(s=>`ajoia_save_${s}`)];
+const falhasArquivos=new Map();
 // A exclusão invalida notificações e marcadores de gravações anteriores.
 const geracoes=new Map();
 const geracao=chave=>geracoes.get(chave)||0;
@@ -38,10 +40,11 @@ function portadores(raiz){
 const ehMarcador=v=>v&&typeof v==='object'&&typeof v.arquivoSeparado==='string'&&Object.keys(v).length===1;
 const chaveArquivo=(chave,caminho)=>chave+SEPARADOR+[...caminho,'universo'].join('.');
 /** Junta os registros separados de volta no save (no lugar). Devolve false se faltar algum. */
-function hidratar(valor,arquivos){
+function hidratar(valor,arquivos,chave=null){
  for(const {dono,campo} of portadores(valor)){
   const v=dono[campo];if(!ehMarcador(v))continue;
-  const universo=arquivos.get(v.arquivoSeparado);if(!universo)return false;
+  if(chave!==null&&!v.arquivoSeparado.startsWith(chave+SEPARADOR))return false;
+  const universo=arquivos.get(v.arquivoSeparado);if(!universo||typeof universo!=='object'||!universo.versao||ehMarcador(universo))return false;
   dono[campo]=universo;
  }
  return true;
@@ -68,6 +71,10 @@ function separarArquivos(chave,snapshot){
  return {registro:arquivos.size?copia:snapshot,arquivos};
 }
 export async function prepararArmazenamento(){
+ // Nova leitura não pode reutilizar referências confirmadas antigas.
+ await aguardarSalvamentos();
+ cache.clear();confirmados.clear();arquivosGravados.clear();falhasArquivos.clear();
+ banco?.close();banco=null;
  if(!globalThis.indexedDB){
   if(typeof localStorage!=='undefined'&&Object.keys(localStorage).some(k=>localStorage.getItem(k)==='{"arquivoMundo":1}'))throw new Error('O armazenamento desta carreira está indisponível. Reabra o jogo em uma janela normal do navegador.');
   return;
@@ -77,17 +84,17 @@ export async function prepararArmazenamento(){
   const separados=new Map(),principais=new Map();
   await new Promise((resolve,reject)=>{const tx=banco.transaction(LOJA,'readonly'),r=tx.objectStore(LOJA).openCursor();r.onsuccess=()=>{const cursor=r.result;if(cursor){(String(cursor.key).includes(SEPARADOR)?separados:principais).set(cursor.key,cursor.value);cursor.continue();}};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
   // Um arquivo corrompido não deve impedir a abertura dos outros slots.
-  for(const [k,v] of separados){try{separados.set(k,await decodificarArquivoHistorico(v));}catch{separados.delete(k);}}
+  for(const [k,v] of separados){try{separados.set(k,await decodificarArquivoHistorico(v));}catch{separados.delete(k);falhasArquivos.set(k,'Arquivo histórico ilegível.');}}
   for(const [chave,valor] of principais){
    // Registro principal sem o arquivo correspondente: tratado como save ilegível
    // (a verificação abaixo avisa o jogador sem apagar nada).
-   if(!hidratar(valor,separados))continue;
+   if(!hidratar(valor,separados,chave)){falhasArquivos.set(chave,'Arquivo histórico ausente, inválido ou associado a outro save.');continue;}
    cache.set(chave,valor);confirmados.set(chave,valor);
   }
   for(const [k,universo] of separados)arquivosGravados.set(k,universo);
  }catch{banco=null;}
  if(typeof localStorage!=='undefined'){
-  for(const chave of [...SAVES_DE_CARREIRA,'ajoia_desafios_v1',...['auto','1','2','3','4','5'].map(s=>`ajoia_save_${s}`)]){
+  for(const chave of chavesRecuperacao){
    try{if(JSON.parse(localStorage.getItem(chave))?.arquivoMundo&&!cache.has(chave))throw new Error('ARQUIVO_INDISPONIVEL');}catch(e){if(e.message==='ARQUIVO_INDISPONIVEL')throw new Error('Não foi possível abrir os saves deste navegador. Recarregue a página para tentar novamente. Seus saves foram preservados.');}
   }
  }
@@ -161,12 +168,12 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
   tx.oncomplete=()=>{
    for(const [k,u] of novos)arquivosGravados.set(k,u);
    if(!vigente()){resolve(false);return;}
-   try{localStorage.setItem(chave,JSON.stringify({arquivoMundo:1}));confirmados.set(chave,snapshot);comunicar(chave);resolve(true);}catch(e){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,e.message);reject(e);}
+   try{if(localStorage.getItem(chave)!=='{"arquivoMundo":1}')localStorage.setItem(chave,JSON.stringify({arquivoMundo:1}));confirmados.set(chave,snapshot);comunicar(chave);resolve(true);}catch(e){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,e.message);reject(e);}
   };
   tx.onerror=()=>{const erro=tx.error||new Error('Não foi possível salvar a carreira.');if(vigente()){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}reject(erro);};
   tx.onabort=tx.onerror;
  });};
- return {ok:true,pendente:enfileirar(chave,tarefa)};
+ return {ok:true,pendente:enfileirar(chave,async()=>{try{return await tarefa();}catch(erro){if(vigente()&&cache.get(chave)===snapshot){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}throw erro;}})};
 }
 export function apagarPersistente(chave){
  localStorage.removeItem(chave);
@@ -198,3 +205,29 @@ export async function aguardarSalvamentos(){await Promise.all([...pendentes.valu
 
 /* Exposto só para testes: a transformação gravada/lida, sem IndexedDB. */
 export const _arquivoSeparado={separarArquivos,hidratar,ehMarcador};
+
+
+/** Diagnóstico somente leitura. Nunca troca marcador nem restaura por inferência. */
+export function diagnosticarRecuperacao(storage=globalThis.localStorage){
+ return chavesRecuperacao.flatMap(chave=>{
+  let txt;try{txt=storage?.getItem(chave);}catch{return [{chave,status:'indisponivel',motivo:'Não foi possível consultar o armazenamento local.',fontes:[]}];}
+  const bancoConfirmado=confirmados.has(chave),fontes=[];
+  let status='legivel',motivo=null;
+  if(txt!==null&&txt!==undefined){
+   try{
+    const valor=lerCarreira(txt);
+    if(valor?.arquivoMundo){if(bancoConfirmado)fontes.push('indexeddb');else{status='indisponivel';motivo=falhasArquivos.get(chave)||'Registro principal ou arquivo histórico indisponível.';}}
+    else if(valor&&typeof valor==='object'){fontes.push('localstorage');if(bancoConfirmado)fontes.push('indexeddb');}
+    else {status='indisponivel';motivo='Formato de save não reconhecido.';}
+   }catch{status='indisponivel';motivo='Save local ilegível.';if(bancoConfirmado)fontes.push('indexeddb');}
+  }else if(bancoConfirmado){status='orfao';motivo='Registro do banco sem marcador local; exportação disponível sem reativar a carreira.';fontes.push('indexeddb');}
+  else if(falhasArquivos.has(chave)){status='indisponivel';motivo=falhasArquivos.get(chave);}
+  else return [];
+  return [{chave,status,motivo,fontes}];
+ });
+}
+export function snapshotRecuperacao(chave,fonte,storage=globalThis.localStorage){
+ if(!diagnosticarRecuperacao(storage).find(x=>x.chave===chave&&x.fontes.includes(fonte)))throw Error('Não há uma cópia legível nesta origem.');
+ const valor=fonte==='indexeddb'?confirmados.get(chave):lerCarreira(storage.getItem(chave));
+ return clonarEstado(valor);
+}

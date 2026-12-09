@@ -114,7 +114,8 @@ export function carreirasDisponiveis(storage=armazenamento()){
  const incluirRegistro=r=>{
   if(!r?.c||!r.id||ids.has(r.id))return;
   ids.add(r.id);
-  const chave=r.chaveSave||(r.c.tecnico?.temporadas&&!r.c.aposentado?SAVE_TREINADOR:SAVE_HISTORIA);
+  const treinadorDireto=r.modo==='rapido'&&Array.isArray(r.c.tecnico?.temporadas)&&!r.c.aposentado;
+  const chave=r.chaveSave||(treinadorDireto?SAVE_TREINADOR:SAVE_HISTORIA);
   lista.push({...r,nome:r.nome||r.c.nome||'Sua carreira',
    rotuloModo:r.modo==='completo'?'Completo':ROTULOS_CARREIRA[chave],
    perfilInicial:chave===SAVE_TREINADOR?'treinador':'jogador'});

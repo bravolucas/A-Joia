@@ -19,6 +19,16 @@ test('museu pessoal lista Express e Treinador direto e preserva o Express arquiv
  assert.equal(arquivada.rotuloModo,'Express clássico');
  assert.equal(construirMuseuPessoal(arquivada.c).totais.tacas,2);
 });
+test('museu do modo completo abre no perfil do jogador com comissão contratada',()=>{
+ const s=storage();
+ s.setItem('ajoia_save_auto',JSON.stringify({nome:'Atleta com comissão',carreira:{
+  tecnico:{nome:'Técnico do clube',temporadas:4},
+  tecnicoSelecao:{nome:'Técnico da seleção'},
+ }}));
+ const [registro]=carreirasDisponiveis(s);
+ assert.equal(registro.perfilInicial,'jogador');
+ assert.equal(construirMuseuPessoal(registro.c,registro).objetos.filter(o=>o.tipo==='retrato').length,2);
+});
 test('museu pessoal: passagens, retorno e números históricos preservam fatos sem alterar save',()=>{const c=carreira(),antes=structuredClone(c),m=construirMuseuPessoal(c),camisas=m.objetos.filter(o=>o.tipo==='camisa');assert.equal(camisas.length,3);assert.equal(camisas[0].de,2025);assert.equal(camisas[0].ate,2026);assert.deepEqual(camisas[0].numeros,[9,11]);assert.equal(camisas[1].numero,null);assert.equal(camisas[2].retorno,true);assert.deepEqual(camisas[0].stats,{jogos:50,gols:22,assist:12});assert.deepEqual(c,antes);});
 test('museu pessoal: duas edições na mesma taça e apenas títulos próprios',()=>{const c=carreira();c.lista.push({...c.lista[0]});c.historiaFutebol={titulos:[{nome:'Champions League',ano:2026,clube:'Real Madrid'}]};const m=construirMuseuPessoal(c),t=m.objetos.find(o=>o.tipo==='taca');assert.equal(t.quantidade,2);assert.deepEqual(t.edicoes.map(e=>e.ano),[2026,2028]);assert.equal(m.totais.tacas,2);assert.ok(!m.titulos.some(t=>t.clube==='Real Madrid'));assert.equal(t.edicoes[0].placar,null);});
 test('museu pessoal: final documentada é exibida sem criar placar para outra edição',()=>{const c=carreira();c.temporadas[1].torneios=[{nome:'Brasileirão',fases:[{fase:'Final',jogos:[{casa:'Santos',fora:'Palmeiras',golsCasa:2,golsFora:1}]}]}];const t=construirMuseuPessoal(c).titulos;assert.equal(t[0].placar,'Santos 2 × 1 Palmeiras');assert.equal(t[1].placar,null);});

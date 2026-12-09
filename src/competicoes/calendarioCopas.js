@@ -10,8 +10,8 @@ function dataPrevistaDaCopa(c){
  if(c.tipo==='estadual')return c.fase==='grupos'?1+(c.rodada/Math.max(1,c.totalRodadas))*1.5:t<=2?3.3:3.1;
  if(c.tipo==='mundial')return c.formato==='mundial32'?(c.fase==='grupos'?6.15+c.rodada*.1:t>=16?6.8:t>=8?7.05:t>=4?7.2:7.4):12.2+(c.roteiroMundial?.length?(3-c.roteiroMundial.length)*.12:.36);
  const europeu=c.formato==='liga'||c.regiao==='europa';
- if(d?.grupo||c.agendaIA&&['liga','grupos'].includes(c.fase))return europeu?-3+(c.rodada/Math.max(1,c.totalRodadas-1))*4.2:4.1+c.rodada*.4;
- const intervaloSul=c.gruposSincronizadosHistoria&&idaVoltaNaFase(c)&&c.pernaIda?0.24:0;
+ if(d?.grupo||(c.agendaIA||c.gruposSincronizadosHistoria)&&['liga','grupos'].includes(c.fase))return europeu?-3+(c.rodada/Math.max(1,c.totalRodadas-1))*4.2:4.1+c.rodada*.4;
+ const intervaloSul=c.gruposSincronizadosHistoria&&idaVoltaNaFase(c)&&(c.pernaIda||c.idaIA?.length)?0.24:0;
  if(c.preContinental)return (europeu?-5:3.7)+intervaloSul;
  if(!europeu&&(c.pendenteIA?.playoff||c.playoff)&&c.tipo==='continental')return 7.4+intervaloSul;
  const intervalo=c.agendaIA&&idaVoltaNaFase(c)&&(c.pernaIda||c.pendenteIA&&c.idaIA)?0.24:0;

@@ -10,7 +10,7 @@ import {criarAgenda,selecionarAgenda,chaveAgenda,avancarPausa} from '../competic
 import {eCampeaoPrincipal,criarMundialAnual,criarMundial32} from '../competicoes/mundialRapido.js';
 import {congelarVagasSulHistoria,participantesSulHistoria,repescagemConfirmadaSulHistoria,torneiosAgendaSulHistoria} from '../competicoes/vagasSulHistoria.js';
 import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
-import {preliminaresLibertadoresHistoria,anexarPreliminaresLibertadoresHistoria,criarRepescagemSulHistoria,criarCampanhaCopa,escolherCopa,continuarCopa,decisaoCopa,simularCampanhaCopa,resumoCampanhaCopa} from './copasEscolha.js';
+import {chaveRodadaAutomaticaHistoria,avancarCopaAutomatica,preliminaresLibertadoresHistoria,anexarPreliminaresLibertadoresHistoria,criarRepescagemSulHistoria,criarCampanhaCopa,escolherCopa,continuarCopa,decisaoCopa,simularCampanhaCopa,resumoCampanhaCopa} from './copasEscolha.js';
 import {clubesParaCopas,vagaTecnico,nomeVaga,regiaoDaLiga,COPAS_NACIONAIS,calcularVagasRapidas,classificacoesHistoricas} from '../competicoes/regrasCopasRapidas.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
 import {participantesEstadual} from '../competicoes/estaduaisRapidos.js';
@@ -73,7 +73,7 @@ export function prepararPartidaCopaHistoria(c, campanha) {
  return {campanha:{...campanha,perfilTecnicoUsuario},folha};
 }
 
-export function chaveCopaTecnico(t){if(t.copasEmJogo?.pausa)return chaveAgenda(t.copasEmJogo);const c=t.copasEmJogo?.campeonatos[t.copasEmJogo.indice];return c?(decisaoCopa(c)?.chave||`${c.seed}|resultado|${c.etapa}`):null;}
+export function chaveCopaTecnico(t){if(t.copasEmJogo?.pausa)return chaveAgenda(t.copasEmJogo);const c=t.copasEmJogo?.campeonatos[t.copasEmJogo.indice];return c?(decisaoCopa(c)?.chave||chaveRodadaAutomaticaHistoria(c)||`${c.seed}|resultado|${c.etapa}`):null;}
 // A agenda pode acabar antes da última rodada/ dos playoffs. Guarde seus
 // resultados no estado da temporada, mesmo depois de copasEmJogo virar null.
 function preservarAgendaFinalizada(c,agenda){
@@ -86,10 +86,23 @@ export function aplicarCopaTecnico(c,chave,opcao,manual=null){
  if(p.pausa){if(opcao!=='continuar')return c;const proximo=avancarPausa(p),temporadas=t.temporadas.map(a=>a.ano===p.ano&&a.clube===p.clube?{...a,...(p.pausa.id==='fim'?{ligaCelebrada:true}:{}),...(!proximo?{vagasInternacionaisProxima:calcularVagasRapidas({ano:p.ano,classificacoesMundo:a.classificacoesMundo,torneios:a.torneios,ligasMundo:t.ligasMundo})}:{})}:a);return preservarAgendaFinalizada({...c,tecnico:{...t,temporadas,copasEmJogo:proximo}},p);}
  const original=p.campeonatos[p.indice];
  const {campanha:cp,folha}=manual?{campanha:{...original,perfilTecnicoUsuario:manual.perfilTecnicoUsuario},folha:manual.sessao.estado.escalacao}:opcao==='continuar'?{campanha:original}:prepararPartidaCopaHistoria(c,original);
- let nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao,undefined,{escalacao:folha,...(manual?{sessaoManual:manual.sessao}:{}),registroHistoria:t.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.clube===cp.usuario});
+ let nova=opcao==='continuar'?(chaveRodadaAutomaticaHistoria(cp)?avancarCopaAutomatica(cp):continuarCopa(cp)):escolherCopa(cp,chave,opcao,undefined,{escalacao:folha,...(manual?{sessaoManual:manual.sessao}:{}),registroHistoria:t.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.clube===cp.usuario});
  if(nova===cp)return c;
  const copas=structuredClone(p);copas.campeonatos[p.indice]=nova;
  let tecnico={...t,copasEmJogo:copas};
+ // A repescagem nasce quando a última rodada dos grupos foi reconhecida,
+ // não quando a final da Libertadores for disputada.
+ if(nova.gruposSincronizadosHistoria&&nova.repescagemSulamericana&&!nova.resultado&&!nova.repescagemProcessadaHistoria&&t.modalidade==='historia'&&t.motorTecnicoVersao===2){
+  const anterior=t.temporadas.find(a=>a.ano===p.ano-1),vagas=anterior?.vagasInternacionaisProxima||(t.vagasInicioAno===p.ano?t.vagasInicio:null);
+  const snapshot=p.vagasSulHistoria||congelarVagasSulHistoria(vagas,p.ano,clubesParaCopas(t.ligasMundo));
+  if(!copas.campeonatos.some(x=>/Sul-Americana/i.test(x.nome))){
+   const novaSula=criarRepescagemSulHistoria({libertadores:nova,clubes:participantesSulHistoria(snapshot,'sulamericana',p.ano),ano:p.ano,usuario:p.clube,forcaUsuario:nova.forcaUsuario,historico:torneiosDoHistorico(t.temporadas),estilosIAHistoria:estilosCopasIAHistoria({...t,ano:p.ano})});
+   if(novaSula)copas.campeonatos.push(novaSula);
+   else nova={...nova,repescagemReal:true,repescagemIncompleta:true};
+  }
+  nova={...nova,repescagemProcessadaHistoria:true};
+  copas.campeonatos[p.indice]=nova;
+ }
  if(nova.fase==='fim'&&!nova.resultado){
   // Calendário contínuo: a copa pode terminar antes da liga, quando a temporada ainda não
   // tem registro. O resumo entra no fechamento da liga (torneios da agenda).
@@ -105,7 +118,7 @@ export function aplicarCopaTecnico(c,chave,opcao,manual=null){
   }
   if(emCurso){tecnico={...tecnico,titulos:t.titulos,reputacao:t.reputacao,diretoria:t.diretoria,torcida:t.torcida};}
   else{temporadas[idx]=temporada;tecnico.temporadas=temporadas;}
-  if(nova.repescagemSulamericana&&t.modalidade==='historia'&&t.motorTecnicoVersao===2){
+  if(nova.repescagemSulamericana&&!nova.repescagemProcessadaHistoria&&t.modalidade==='historia'&&t.motorTecnicoVersao===2){
    const anterior=t.temporadas.find(a=>a.ano===p.ano-1),vagas=anterior?.vagasInternacionaisProxima||(t.vagasInicioAno===p.ano?t.vagasInicio:null);
    const snapshot=p.vagasSulHistoria||congelarVagasSulHistoria(vagas,p.ano,clubesParaCopas(t.ligasMundo));
    const diretos=participantesSulHistoria(snapshot,'sulamericana',p.ano);
@@ -114,7 +127,7 @@ export function aplicarCopaTecnico(c,chave,opcao,manual=null){
     if(novaSula)copas.campeonatos.push(novaSula);
     else {temporada.torneios=temporada.torneios.map(x=>x.nome===nova.nome?{...x,repescagemIncompleta:true,motivoRepescagemIncompleta:'Classificação ou vagas da edição não comprovadas.'}:x);if(!emCurso)temporadas[idx]=temporada;copas.campeonatos[p.indice]={...nova,repescagemReal:true,repescagemIncompleta:true};}
    }
-  }else if(nova.repescagemSulamericana){const base=clubesParaCopas(t.ligasMundo),clubes=ampliarParticipantesInternacionais(base.filter(x=>regiaoDaLiga(x.liga)==='sul'),'sulamericana',t.ano,base);copas.campeonatos.push(criarCampanhaCopa({nome:'Copa Sul-Americana',tipo:'continental',usuario:p.clube,forcaUsuario:nova.forcaUsuario,clubes,ano:p.ano,formato:'mata',entrada:'pre',seed:`${nova.seed}|repescagem`,motorTecnicoVersao:nova.motorTecnicoVersao,perfilTecnicoUsuario:nova.perfilTecnicoUsuario,estilosIAHistoria:estilosCopasIAHistoria({...t,ano:p.ano}) }));}
+  }else if(nova.repescagemSulamericana&&!nova.repescagemProcessadaHistoria){const base=clubesParaCopas(t.ligasMundo),clubes=ampliarParticipantesInternacionais(base.filter(x=>regiaoDaLiga(x.liga)==='sul'),'sulamericana',t.ano,base);copas.campeonatos.push(criarCampanhaCopa({nome:'Copa Sul-Americana',tipo:'continental',usuario:p.clube,forcaUsuario:nova.forcaUsuario,clubes,ano:p.ano,formato:'mata',entrada:'pre',seed:`${nova.seed}|repescagem`,motorTecnicoVersao:nova.motorTecnicoVersao,perfilTecnicoUsuario:nova.perfilTecnicoUsuario,estilosIAHistoria:estilosCopasIAHistoria({...t,ano:p.ano}) }));}
   if(temporada.tipoEquipe!=='selecao'&&eCampeaoPrincipal(nova)&&!copas.campeonatos.some(x=>x.tipo==='mundial'&&x.nome==='Copa Intercontinental FIFA'))copas.campeonatos.push(criarMundialAnual(nova,estilosCopasIAHistoria({...t,ano:p.ano})));
   if(copas.calendarioVersao){copas.concluidas.push(p.indice);tecnico.copasEmJogo=selecionarAgenda(copas);}else copas.indice++;
   if(!tecnico.copasEmJogo||(!copas.calendarioVersao&&copas.indice>=copas.campeonatos.length)){tecnico.copasEmJogo=null;temporada.vagasInternacionaisProxima=calcularVagasRapidas({ano:p.ano,classificacoesMundo:temporada.classificacoesMundo,torneios:temporada.torneios,ligasMundo:t.ligasMundo});}

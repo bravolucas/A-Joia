@@ -2,7 +2,7 @@ import React, {Suspense, lazy, useEffect, useMemo, useRef, useState} from 'react
 import {BotaoSom} from './comum/EstiloRapido.jsx';
 import {Gema} from './comum/Gema.jsx';
 import Icone from './comum/Icone.jsx';
-import {consultarPersistente} from './simulacao/armazenamentoMundo.js';
+import {consultarPersistente,resumoPersistente,prepararSlotPersistente,descarregarCarreiraPersistente,diagnosticarRecuperacao} from './simulacao/armazenamentoMundo.js';
 import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR, SAVES_DE_CARREIRA} from './simulacao/chavesCarreira.js';
 import tunel from '../arte/inicio/tunel-a-joia.webp';
 import './comum/LayoutDesktop.css';
@@ -21,14 +21,15 @@ const CHAVES = {historia: SAVE_HISTORIA, express: SAVE_EXPRESS_ANUAL, expressLeg
 
 // Sem carreira marcada, não há conquistas novas para recuperar no menu.
 const chavesMuseu=[...SAVES_DE_CARREIRA,...['auto','1','2','3','4','5'].map(s=>`ajoia_save_${s}`)];
-function sincronizarMuseuMenu(){
+function sincronizarMuseuMenu(chaves=chavesMuseu){
   try{
-    if(!chavesMuseu.some(chave=>localStorage.getItem(chave)))return Promise.resolve(true);
+    if(!chaves.some(chave=>localStorage.getItem(chave)))return Promise.resolve(true);
   }catch{return Promise.resolve(false);}
-  return import('./museu/museu.js').then(m=>m.sincronizarMuseuDosSaves()).catch(()=>false);
+  return import('./museu/museu.js').then(m=>m.sincronizarMuseuDosSaves(undefined,chaves)).catch(()=>false);
 }
-function resumoSave(chave) {
+function resumoSave(chave,seletivo=false) {
   try {
+    if(seletivo){const r=resumoPersistente(chave);return r?{...r,nome:r.nome||'Carreira salva'}:null;}
     const salvo = consultarPersistente(chave);
     const nome = chave===SAVE_EXPRESS_ANUAL?salvo?.perfil?.nome:salvo?.c?.nome;
     return nome ? {nome, etapa: salvo.etapa} : null;
@@ -51,27 +52,48 @@ function AcessoModo({titulo, descricao, icone, salvo, onAbrir}) {
   </article>;
 }
 
-export default function App() {
+export default function App({aberturaSeletiva=false}={}) {
   const [entrada, setEntrada] = useState(null);
   const [backupSolicitado,setBackupSolicitado] = useState(false);
-  const sincronizacao=useRef(null),navegando=useRef(false);
+  const [aviso,setAviso]=useState(''),[abrindo,setAbrindo]=useState(false);
+  const sincronizacao=useRef(null),navegando=useRef(false),slotsAbertos=useRef([]);
   const salvos = useMemo(() => entrada ? null : Object.fromEntries(
-    Object.entries(CHAVES).map(([modo, chave]) => [modo, resumoSave(chave)]),
-  ), [entrada]);
+    Object.entries(CHAVES).map(([modo, chave]) => [modo, resumoSave(chave,aberturaSeletiva)]),
+  ), [entrada,aberturaSeletiva]);
   useEffect(() => {
-    if (!entrada) sincronizacao.current??=sincronizarMuseuMenu();
+    if (!entrada&&!aberturaSeletiva) sincronizacao.current??=sincronizarMuseuMenu();
     else sincronizacao.current=null;
     window.scrollTo(0, 0);
-  }, [entrada]);
+  }, [entrada,aberturaSeletiva]);
 
-  const sair = () => {navegando.current=false;setEntrada(null);};
+  const sair = async () => {
+    if(aberturaSeletiva){
+      try{await sincronizarMuseuMenu(slotsAbertos.current);for(const chave of slotsAbertos.current)await descarregarCarreiraPersistente(chave);}
+      catch(e){setAviso('Não foi possível liberar a memória da carreira. '+e.message);}
+      slotsAbertos.current=[];
+    }
+    navegando.current=false;setEntrada(null);
+  };
   const abrir = async (modo, nova = false) => {
     if(navegando.current)return;
     if (nova && salvos?.[modo] && !window.confirm('Criar uma nova carreira? O save deste modo será substituído ao concluir a criação.')) return;
     navegando.current=true;
-    // Aguarda a sincronização antes de abrir um modo que possa substituir o save.
-    await (sincronizacao.current??=sincronizarMuseuMenu());
-    setEntrada({modo, nova});
+    setAviso('');setAbrindo(true);
+    try{
+      if(aberturaSeletiva){
+        const chaves=CHAVES[modo]?[CHAVES[modo]]:modo==='museu'?chavesMuseu:modo==='carreira'?chavesMuseu.filter(k=>k.startsWith('ajoia_save_')):modo==='hallExpress'?[SAVE_EXPRESS_ANUAL]:modo==='desafios'?['ajoia_desafios_v1']:[];
+        // Órfão não pode ser tratado como slot vazio de uma carreira nova.
+        if(CHAVES[modo]&&diagnosticarRecuperacao().some(r=>r.chave===CHAVES[modo]&&localStorage.getItem(r.chave)===null))
+          throw Error('Existe uma cópia sem marcador neste modo. Abra a recuperação para exportá-la antes de iniciar outra carreira.');
+        slotsAbertos.current=chaves;
+        for(const chave of chaves)if(localStorage.getItem(chave))await prepararSlotPersistente(chave);
+        await sincronizarMuseuMenu(chaves);
+      }else await (sincronizacao.current??=sincronizarMuseuMenu());
+      setEntrada({modo,nova});
+    }catch(e){
+      for(const chave of slotsAbertos.current){try{await descarregarCarreiraPersistente(chave);}catch{}}
+      slotsAbertos.current=[];navegando.current=false;setAviso('Não foi possível abrir a carreira. Seus saves foram preservados. '+e.message);
+    }finally{setAbrindo(false);}
   };
 
   if (entrada) {
@@ -101,6 +123,8 @@ export default function App() {
       </nav>
     </header>
     <main className="menu-conteudo">
+      {abrindo&&<p role="status">Carregando carreira selecionada…</p>}
+      {aviso&&<p role="alert">{aviso} <button onClick={()=>{const u=new URL(location.href);u.searchParams.delete("aberturaSeletiva");location.href=u.href;}}>Abrir recuperação no modo convencional</button></p>}
       <section className="menu-historia" aria-labelledby="menu-titulo">
         <p className="menu-kicker">Carreira de jogador</p>
         <h1 id="menu-titulo">Modo <em>História</em></h1>

@@ -1,4 +1,5 @@
 import {formatarEuro} from './economia.js';
+import {feedHistoria,selecionarFeedHistoria} from './feedHistoria.js';
 import SumulaLiga,{GolsDaPartida} from './SumulaLiga.jsx';
 import React,{useId,useMemo,useState} from 'react';
 import {jogosDaEdicao,historicoAtleta} from './mundoVivo.js';
@@ -114,8 +115,27 @@ export function EdicoesCompeticao({c,nome}){
 }
 
 const ICONES_NOTICIA={voce:'⭐',titulo:'🏆',zebra:'⚡',liga:'🥇',mercado:'💶',tecnico:'🔁',queda:'⬇️'};
+function NoticiasHistoria({c,limite,compacto}){
+ const t=c.tecnico,u=t.universo||c.universo;
+ const feed=useMemo(()=>feedHistoria(c),[u,t.calendarioRecentes,t.clube,t.modalidade,t.motorTecnicoVersao]);
+ const [ano,A]=useState(null),[tipo,T]=useState('todos');
+ const atual=compacto?feed.anos.find(a=>feed.fatos.some(n=>n.ano===a)):feed.anos.includes(ano)?ano:feed.anos[0];
+ const itens=selecionarFeedHistoria(feed,{ano:atual,tipo:compacto?'todos':tipo,limite});
+ if(!feed.anos.length)return <p className="hf-vazio">As notícias aparecem após o primeiro registro confirmado no arquivo.</p>;
+ return <section className={compacto?'mv-noticias mv-noticias-compacto':'mv-noticias'} aria-label="Notícias do mundo">
+  {!compacto&&<><span className="hf-eyebrow">O MUNDO NÃO PARA</span><h3>Notícias do universo</h3>
+   <div className="hf-filtros"><label>Temporada<select value={atual??''} onChange={e=>A(Number(e.target.value))}>{feed.anos.map(a=><option key={a} value={a}>{a}</option>)}</select></label>
+   <label>Categoria<select value={tipo} onChange={e=>T(e.target.value)}><option value="todos">Registros com referência</option><option value="partida">Partidas</option><option value="titulo">Copas e títulos</option><option value="liga">Ligas</option><option value="mercado">Mercado registrado</option><option value="legado">Manchetes antigas sem referência</option></select></label></div></>}
+  <ul>{itens.map(n=><li key={n.id} data-tipo={n.tipo}><span aria-hidden="true">{ICONES_NOTICIA[n.tipo]||'📰'}</span><p>{n.texto}<small>{n.fonte?' · Registro do jogo'+(n.fonte.nome?' · '+n.fonte.nome:''):' · Manchete antiga sem referência'}</small></p></li>)}</ul>
+  {!itens.length&&<p className="hf-vazio">Nenhum registro nessa categoria e temporada.</p>}
+ </section>;
+}
 /** Manchetes do mundo simulado: campeões, zebras, mercado e trocas de técnico. */
-export function NoticiasMundo({c,limite=0,compacto=false}){
+export function NoticiasMundo(props){
+ const t=props.c?.tecnico;
+ return t?.modalidade==='historia'&&t.motorTecnicoVersao===2?<NoticiasHistoria {...props}/>:<NoticiasLegadas {...props}/>;
+}
+function NoticiasLegadas({c,limite=0,compacto=false}){
  const u=universo(c),lista=u?.noticias||[];
  const anos=[...new Set(lista.map(n=>n.ano))].sort((a,b)=>b-a),[ano,setAno]=useState(anos[0]);
  if(!lista.length)return <p className="hf-vazio">As manchetes aparecem ao fim da primeira temporada simulada.</p>;

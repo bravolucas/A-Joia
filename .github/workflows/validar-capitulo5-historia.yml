@@ -1,0 +1,33 @@
+name: Validar Capítulo 5 História
+on:
+  pull_request:
+    branches:
+      - feat/historia-capitulo4-carreira-vestiario
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  universo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testar projeção de notícias
+        run: node --test tests/treinador-historia-feed.test.mjs
+      - name: Instalar dependências
+        run: |
+          for tentativa in 1 2 3; do
+            if npm install --no-package-lock --no-audit --no-fund; then exit 0; fi
+            if [ "$tentativa" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
+      - name: Regressões dos capítulos anteriores
+        run: node --test tests/treinador-historia-*.test.mjs tests/tecnico.test.mjs tests/mercado-tecnico.test.mjs tests/express-mercado.test.mjs
+      - run: npm run build
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Preservar Express publicado
+        run: npx playwright test tests/express-armazenamento-quota.spec.mjs tests/express-celebracao-ovr.spec.mjs tests/express-situacoes-interface.spec.mjs tests/menu-interface-auditoria.spec.mjs

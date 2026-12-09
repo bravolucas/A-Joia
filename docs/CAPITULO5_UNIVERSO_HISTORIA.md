@@ -1,0 +1,14 @@
+# Capítulo 5 — Universo persistente (bloco inicial)
+
+Base combinada: revisão 766a5b1 do capítulo 4 + main c29b9fd, sem arquivos em conflito; commit 3d7b409.
+
+## Feed consultável
+- Projeção somente de leitura do arquivo de edições, recordes de mercado e partidas recentes com ID. Não cria títulos, placares ou transferências e não aumenta o save.
+- Fontes estruturadas e deduplicação por identidade; inconsistência de fonte suprime o fato ambíguo. O rótulo refere-se a registros do jogo, não a acontecimentos reais.
+- Série C omitida até identificar prova da final; registros antigos continuam acessíveis separadamente, sem indicação de referência verificada.
+- Ativo somente no treinador História V2. Express, modo jogador e saves legados mantêm feed anterior. Não altera RNG, regras esportivas, calendário ou armazenamento.
+- Filtros por edição e categoria, resumo na central, sem expansão automática dos arquivos de partidas.
+- Limite atual: partidas recentes apenas do clube controlado, mercado apenas recordes preservados (não lista completa). Não implementa calendário único, novos regulamentos, notícias de aposentadoria, mudanças de técnico ou resolução configurável de ligas.
+
+## Aceite
+Testes puros de integridade, conflitos, deduplicação, recarga JSON, isolamento e regressões de partidas, mercado, formação e carreira. Build e testes de interface do Express na revisão integrada. Homologação visual e teste de navegador do feed próprio ainda pendentes. Não publicar antes de integrar e validar os capítulos em sequência.

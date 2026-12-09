@@ -63,7 +63,7 @@ export function evolucaoIndividualHistoria(p,{ano,seed='mundo',utilizacao=.5,est
   return Math.max(Math.min(atual,35),atual-queda);
  }
  if(cap.potencial===null||!cap.lacuna)return atual;
- const taxa=(idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*(.25+.75*uso)*mental*(.7+qualidade/200)*(1+.18*t);
+ const taxa=(idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*(.25+.75*uso)*mental*(.7+qualidade/200)*(1+.18*t)*((typeof process!=='undefined'&&process.env?.HISTORIA_EXPERIMENTO_FORMACAO==='combinado')?(idade<=23?1.25:idade<=26?1.20:1.10):1);
  const bruto=Math.min(cap.lacuna,idade<=20?6:idade<=23?4:idade<=26?3:2,cap.lacuna*taxa);
  const ganho=Math.floor(bruto)+(r<bruto%1?1:0);
  return Math.min(cap.potencial,atual+ganho);

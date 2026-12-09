@@ -10,7 +10,7 @@ const origens=process.env.HISTORIA_AUDIT_ORIGEM?[process.env.HISTORIA_AUDIT_ORIG
 assert.ok(Number.isInteger(duracao)&&duracao>=1&&duracao<=30);
 assert.ok(origens.every(o=>['direta','legado'].includes(o)));
 function iniciar(origem){
- const base=criarJogador({nome:'Auditoria História '+origem,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'HISTORIA-V2-'+origem});
+ const base=criarJogador({nome:'Auditoria História '+origem,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'HISTORIA-V2-'+origem+(process.env.HISTORIA_AUDIT_SEMENTE?'|'+process.env.HISTORIA_AUDIT_SEMENTE:'')});
  const perfil={...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null};
  const jogador=origem==='legado'?{...perfil,aposentado:true,temporadas:[{ano:perfil.ano-1,clube:'Corinthians',titulos:[]}],legado:{pontos:600}}:perfil;
  let c=origem==='legado'?iniciarCarreiraTecnico(jogador):iniciarCarreiraTecnicoDireta(jogador,'equilibrado');

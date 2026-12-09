@@ -1,0 +1,43 @@
+name: Experimento mundial pareado de formação História
+on:
+  pull_request:
+    branches: ['feat/historia-capitulo3-formacao']
+    paths:
+      - '.github/workflows/experimento-formacao-universo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  carreira:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        origem: [direta, legado]
+        modelo: [controle, combinado]
+        semente: [universo-validacao-C, universo-validacao-D]
+    env:
+      HISTORIA_AUDIT_ANOS: 30
+      HISTORIA_AUDIT_ORIGEM: ${{ matrix.origem }}
+      HISTORIA_AUDIT_SEMENTE: ${{ matrix.semente }}
+      HISTORIA_EXPERIMENTO_FORMACAO: ${{ matrix.modelo }}
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Carreira mundial e recarga anual
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p auditoria
+          node --test tests/treinador-historia-v2-carreira-real.test.mjs | tee auditoria/carreira.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formacao-${{ matrix.origem }}-${{ matrix.modelo }}-${{ matrix.semente }}
+          path: auditoria/
+          if-no-files-found: warn

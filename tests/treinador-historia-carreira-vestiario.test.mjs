@@ -361,3 +361,16 @@ test('olheiro usa mandato limitado, dados públicos e créditos reais, sem contr
  assert.equal(planoOlheiroHistoria({...r,tecnico:{...r.tecnico,modalidade:'express'}}),null);
  assert.deepEqual(planoOlheiroHistoria(JSON.parse(JSON.stringify(r))),planoOlheiroHistoria(r));
 });
+
+import {delegacaoTrocasHistoria,aplicarMandatoTrocasSessaoHistoria} from '../src/treinador/delegacaoHistoria.js';
+test('mandato de substituições separado e limitado ao auxiliar contratado',()=>{
+ const t={...base,fase:'calendario',gestao:{clube:base.clube,ano:base.ano,comissao:[{id:'auxiliar',ano:base.ano,profissionalId:'aux-1'}]}};
+ const ctx={clube:t.clube,ano:t.ano},c={tecnico:t};
+ const n=negociarElencoTecnico(c,'delegacao-trocas-historia','auxiliar',ctx);
+ assert.equal(n.tecnico.avisoGestao.erro,false);assert.equal(delegacaoEscalacaoHistoria(n.tecnico),null);assert.equal(delegacaoTrocasHistoria(n.tecnico).responsavel,'aux-1');
+ const sessao={estado:{ate:0}},s=aplicarMandatoTrocasSessaoHistoria(n.tecnico,sessao);
+ assert.equal(s.estado.auxiliarTrocasHistoria.ativo,true);assert.equal(sessao.estado.auxiliarTrocasHistoria,undefined);
+ for(const alterado of [{ano:t.ano+1},{modalidade:'express'},{gestao:{...t.gestao,comissao:[]}}])assert.equal(aplicarMandatoTrocasSessaoHistoria({...n.tecnico,...alterado},sessao),sessao);
+ assert.equal(negociarElencoTecnico({tecnico:{...t,partidaManualHistoria:{}}},'delegacao-trocas-historia','auxiliar',ctx).tecnico.avisoGestao.erro,true);
+ assert.equal(delegacaoTrocasHistoria(negociarElencoTecnico(n,'delegacao-trocas-historia','manual',ctx).tecnico),null);
+});

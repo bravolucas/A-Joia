@@ -77,3 +77,22 @@ export function configurarDelegacaoScoutingHistoria(c,modo,ctx={}){
  const delegacaoScoutingHistoria=modo==='manual'?null:{versao:1,clube:t.clube,ano:t.ano,responsavel:vinculo(p),limite:ctx.limite};
  return {...c,tecnico:{...t,delegacaoScoutingHistoria}};
 }
+
+// Mandato independente da escalação inicial. A sessão recebe um snapshot
+// do responsável vigente, sem consultar contratos no meio de um jogo.
+export function delegacaoTrocasHistoria(t){
+ const p=auxiliarDelegacaoHistoria(t),d=t?.delegacaoTrocasHistoria;
+ return p&&d?.versao===1&&d.clube===t.clube&&d.ano===t.ano&&d.responsavel===vinculo(p)&&d.politica==='desgaste-prudente'?d:null;
+}
+export function configurarDelegacaoTrocasHistoria(c,modo,ctx={}){
+ const t=c?.tecnico;
+ if(!podeOperarComissaoHistoria(t)||ctx.clube!==t.clube||ctx.ano!==t.ano)throw Error('Mandato indisponível nesta etapa.');
+ if(!['manual','auxiliar'].includes(modo))throw Error('Responsabilidade inválida.');
+ const p=auxiliarDelegacaoHistoria(t);
+ if(modo==='auxiliar'&&!p)throw Error('Contrate um auxiliar vigente.');
+ return {...c,tecnico:{...t,delegacaoTrocasHistoria:modo==='manual'?null:{versao:1,clube:t.clube,ano:t.ano,responsavel:vinculo(p),politica:'desgaste-prudente'}}};
+}
+export function aplicarMandatoTrocasSessaoHistoria(t,sessao){
+ const d=delegacaoTrocasHistoria(t);
+ return d&&sessao?{...sessao,estado:{...sessao.estado,auxiliarTrocasHistoria:{responsavel:d.responsavel,politica:d.politica,ativo:true}}}:sessao;
+}

@@ -1,3 +1,4 @@
+import {provaTerceirosLibertadoresHistoria,inscritosLibertadores} from '../competicoes/repescagensPersistentes.js';
 import {prepararPenaltisHistoria,validarOrdemPenaltisHistoria,disputarPenaltisHistoria,PREFIXO_ORDEM_PENALTIS_HISTORIA} from './penaltisHistoria.js';
 import {regraTrocasCompeticaoHistoria,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {iniciarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria} from './sessaoPartidaHistoria.js';
@@ -630,4 +631,31 @@ export function continuarCopa(c){if(c?.fase==='fim'&&!c.resultado)return {...c};
 export function simularCampanhaCopa(opcoes){let c=criarCampanhaCopa(opcoes);for(let i=0;(c.fase!=='fim'||c.resultado)&&i<240;i++){if(rodadaAutomaticaCopa(c)){c=avancarCopaAutomatica(c);continue;}const d=decisaoCopa(c);c=d?escolherCopa(c,d.chave,d.penaltis?'canto':'controlar'):continuarCopa(c);}return c;}
 
 /** Keep full public results; discard draw and animation state from historical seasons. */
-export function resumoCampanhaCopa(c){return {nome:c.nome,tipo:c.tipo,ano:c.ano,...(c.selecao?{selecao:c.selecao}:{}),participantes:c.participantes||c.pool?.length||0,...(paulistaoA1(c)?{regulamento:c.regulamento,rebaixados:c.rebaixados||[]}:{}),campeao:c.campeao,vice:c.vice,...(c.terceiro?{terceiro:c.terceiro,quarto:c.quarto}:{}),faseUsuario:c.faseUsuario,formato:c.formato,grupos:c.grupos||[],classificacao:c.classificacao||[],fases:c.fases||[],jogosUsuario:c.jogosUsuario||[],...(c.repescagemSulamericana?{repescagemSulamericana:true}:{}),...(c.repescagemReal?{repescagemReal:true,classificadosRepescagem:c.classificadosRepescagem||[],repescagemIncompleta:!c.classificadosRepescagem?.length}:{})};}
+
+/** O usuário chega ao playoff como terceiro comprovado da Libertadores.
+ * Simula uma única fase de grupos independente, antes do playoff, sem
+ * inscrever o usuário ou os demais clubes da Libertadores nesses grupos. */
+export function criarRepescagemSulHistoria({libertadores,clubes,ano,usuario,forcaUsuario,seed,historico=[],estilosIAHistoria}={}){
+ if(!libertadores||libertadores.eliminadoPre||libertadores.usuario!==usuario||!libertadores.repescagemSulamericana)return null;
+ const terceiros=provaTerceirosLibertadoresHistoria(libertadores,ano);
+ if(!terceiros.includes(usuario))return null;
+ const inscritos=inscritosLibertadores(libertadores);
+ const diretos=[...new Map((clubes||[]).filter(x=>typeof x?.nome==='string'&&x.nome&&!inscritos.has(x.nome)&&x.nome!==usuario&&Number.isFinite(nivel(x))).map(x=>[x.nome,x])).values()];
+ if(diretos.length<32)return null;
+ const semente=seed||libertadores.seed+'|repescagem-historia';
+ const base=criarCampanhaCopa({nome:'Copa Sul-Americana',tipo:'continental',usuario:diretos[0].nome,forcaUsuario:nivel(diretos[0]),clubes:diretos,ano,formato:'grupos',seed:semente,historico,motorTecnicoVersao:libertadores.motorTecnicoVersao,estilosIAHistoria});
+ while(base.rodada<base.totalRodadas)avancarLiga(base,null);
+ const grupos=simularOutrosGrupos(base).map(g=>({...g,meuGrupo:false,classificacao:g.classificacao.map(x=>({...x,meuClube:false}))}));
+ if(grupos.length!==8||grupos.some(g=>g.classificacao.length!==4||g.jogos.length!==12))return null;
+ const lideres=grupos.map(g=>g.classificacao[0].nome),segundos=grupos.map(g=>g.classificacao[1].nome);
+ const rng=geradorTecnico(semente+'|playoff-confirmado'),rivais=embaralharSorteio(terceiros,rng),ordem=embaralharSorteio(segundos,rng).flatMap((n,i)=>[rivais[i],n]);
+ const extras=terceiros.map(nome=>({...libertadores.pool?.find(x=>x.nome===nome),nome,forca:nome===usuario?forcaUsuario:libertadores.forcas?.[nome]}));
+ if(extras.some(x=>!Number.isFinite(x.forca)))return null;
+ const forcas={...base.forcas,...Object.fromEntries(extras.map(x=>[x.nome,x.forca]))};
+ const estilos=Object.fromEntries(Object.keys(forcas).filter(n=>n!==usuario&&['ofensivo','defensivo','equilibrado'].includes(estilosIAHistoria?.[n])).map(n=>[n,estilosIAHistoria[n]]));
+ const c={...base,usuario,forcaUsuario,forcas,pool:[...base.pool,...extras],grupos,meuGrupo:false,letraGrupo:null,times:[],classificacao:[],jogosLiga:[],jogosUsuario:[],calendario:[],manual:[],fase:'mata',faseUsuario:'Classificado da Libertadores para o playoff',etapa:0,rodada:0,tamanho:32,playoff:true,playoffSula:true,repescagemReal:true,classificadosRepescagem:[...terceiros],repescagem:[...terceiros],participantes:40,eliminados:grupos.flatMap(g=>g.classificacao.slice(2).map(x=>x.nome)),ranqueGeral:[...lideres,...segundos,...terceiros],sementesOitavas:embaralharSorteio(lideres,rng),ordemChave:ordem,candidatosMata:ordem,sobreviventes:ordem,adversario:null,regiao:'sul',perfilTecnicoUsuario:libertadores.perfilTecnicoUsuario,estilosIAHistoria:estilos,repescagemOrigemHistoria:{ano,nome:libertadores.nome,terceiros:[...terceiros]}};
+ c.sorteios=[...base.sorteios,{id:'mata',titulo:'Playoff · terceiros da Libertadores × segundos da Sul-Americana',tipo:'confrontos',confrontos:Array.from({length:8},(_,i)=>ordem.slice(i*2,i*2+2)),sementes:c.sementesOitavas}];
+ return preparar(c);
+}
+
+export function resumoCampanhaCopa(c){return {nome:c.nome,tipo:c.tipo,ano:c.ano,...(c.selecao?{selecao:c.selecao}:{}),participantes:c.participantes||c.pool?.length||0,...(paulistaoA1(c)?{regulamento:c.regulamento,rebaixados:c.rebaixados||[]}:{}),campeao:c.campeao,vice:c.vice,...(c.terceiro?{terceiro:c.terceiro,quarto:c.quarto}:{}),faseUsuario:c.faseUsuario,formato:c.formato,grupos:c.grupos||[],classificacao:c.classificacao||[],fases:c.fases||[],jogosUsuario:c.jogosUsuario||[],...(c.repescagemSulamericana?{repescagemSulamericana:true}:{}),...(c.repescagemOrigemHistoria?{repescagemOrigemHistoria:c.repescagemOrigemHistoria}:{}),...(c.repescagemReal?{repescagemReal:true,classificadosRepescagem:c.classificadosRepescagem||[],repescagemIncompleta:!c.classificadosRepescagem?.length}:{})};}

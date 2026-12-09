@@ -352,7 +352,7 @@ test('olheiro usa mandato limitado, dados públicos e créditos reais, sem contr
  const n=negociarElencoTecnico(c,'delegacao-scouting-historia','olheiro',ctx);
  assert.equal(n.tecnico.avisoGestao.erro,false);assert.equal(delegacaoScoutingHistoria(n.tecnico).limite,2);
  const antes=JSON.stringify(n),p=planoOlheiroHistoria(n);assert.equal(p.sugestoes.length,2);assert.ok(p.sugestoes.every(j=>!Object.hasOwn(j,'ovr')));
- const r=agirScoutingHistoria(n,{tipo:'rodada-olheiro',clube:t.clube,ano:t.ano});
+ const r=agirScoutingHistoria(n,{tipo:'rodada-olheiro',clube:t.clube,ano:t.ano,chaveRodada:p.chaveRodada});
  const s=estadoScoutingHistoria(r);assert.equal(s.gastos,2);assert.equal(s.gastosDelegados,2);assert.equal(s.relatorios.length,2);assert.equal(s.observados.length,2);
  assert.equal(r.mundo,n.mundo);assert.equal(r.tecnico.gestao,n.tecnico.gestao);assert.equal(JSON.stringify(n),antes);
  assert.equal(agirScoutingHistoria(r,{tipo:'rodada-olheiro',clube:t.clube,ano:t.ano}),r);
@@ -373,4 +373,25 @@ test('mandato de substituições separado e limitado ao auxiliar contratado',()=
  for(const alterado of [{ano:t.ano+1},{modalidade:'express'},{gestao:{...t.gestao,comissao:[]}}])assert.equal(aplicarMandatoTrocasSessaoHistoria({...n.tecnico,...alterado},sessao),sessao);
  assert.equal(negociarElencoTecnico({tecnico:{...t,partidaManualHistoria:{}}},'delegacao-trocas-historia','auxiliar',ctx).tecnico.avisoGestao.erro,true);
  assert.equal(delegacaoTrocasHistoria(negociarElencoTecnico(n,'delegacao-trocas-historia','manual',ctx).tecnico),null);
+});
+
+test('autorização de scouting é vinculada à lista exibida, créditos e folha efetiva',()=>{
+ const t={...base,fase:'calendario',gestao:{clube:base.clube,ano:base.ano,saldo:100,tetoSalarial:30,elenco:[],comissao:[{id:'olheiro',ano:base.ano,profissionalId:'o1',salario:2}]}};
+ const atleta=(id,posicao)=>({id,nome:id,posicao,ovr:65,idade:22,clubeNome:'B',contrato:1,valor:10,salario:2,economia:VERSAO_ECONOMIA});
+ const ctx={clube:t.clube,ano:t.ano,limite:6},c={tecnico:t,mundo:{jogadores:[atleta('g1','GOL'),atleta('g2','GOL'),atleta('d1','LD'),atleta('d2','LD'),atleta('e1','LE'),atleta('e2','LE')]}};
+ const n=negociarElencoTecnico(c,'delegacao-scouting-historia','olheiro',ctx),p=planoOlheiroHistoria(n),acao={tipo:'rodada-olheiro',clube:t.clube,ano:t.ano,chaveRodada:p.chaveRodada};
+ assert.equal(p.sugestoes.length,3);
+ assert.deepEqual(planoOlheiroHistoria(JSON.parse(JSON.stringify(n))),p);
+ const r=agirScoutingHistoria(n,acao);assert.equal(estadoScoutingHistoria(r).gastos,3);
+ const seguinte=planoOlheiroHistoria(r);assert.equal(seguinte.sugestoes.length,3);
+ assert.notEqual(seguinte.chaveRodada,p.chaveRodada);
+ assert.equal(agirScoutingHistoria(r,acao),r);
+ const rr=agirScoutingHistoria(r,{...acao,chaveRodada:seguinte.chaveRodada});assert.equal(estadoScoutingHistoria(rr).gastos,6);
+ const mudou={...n,mundo:{jogadores:n.mundo.jogadores.map(j=>j.id===p.sugestoes[0].id?{...j,valor:90}:j)}};
+ assert.equal(agirScoutingHistoria(mudou,acao),mudou);
+ const folha={...n,tecnico:{...n.tecnico,gestao:{...n.tecnico.gestao,folhaJogadoresHistoria:29}}};
+ assert.equal(planoOlheiroHistoria(folha).sugestoes.length,0);
+ const pendente={...n,tecnico:{...n.tecnico,copasEmJogo:{campeonatos:[{fase:'fim',resultado:{}}]}}};
+ assert.equal(planoOlheiroHistoria(pendente),null);assert.equal(agirScoutingHistoria(pendente,acao),pendente);
+ assert.equal(negociarElencoTecnico(pendente,'delegacao-scouting-historia','manual',ctx).tecnico.avisoGestao.erro,true);
 });

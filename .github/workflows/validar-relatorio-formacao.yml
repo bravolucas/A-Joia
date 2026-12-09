@@ -1,0 +1,21 @@
+name: Validar integridade do relatório de formação
+on:
+  pull_request:
+    branches: ['experimento/historia-formacao-universo-pareado']
+    paths:
+      - 'scripts/avaliar-formacao-pareada.mjs'
+      - 'tests/formacao-pareada-relatorio.test.mjs'
+      - '.github/workflows/validar-relatorio-formacao.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  relatorio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/formacao-pareada-relatorio.test.mjs

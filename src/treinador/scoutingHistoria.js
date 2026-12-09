@@ -1,6 +1,8 @@
 import {VERSAO_ECONOMIA} from '../simulacao/economia.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
-import {elegivelPlanejamentoHistoria} from './planejamentoElencoHistoria.js';
+import {elegivelPlanejamentoHistoria,planejarElencoHistoria} from './planejamentoElencoHistoria.js';
+import {delegacaoScoutingHistoria,podeOperarComissaoHistoria} from './delegacaoHistoria.js';
+import {elencoPainelTecnico} from './painelTecnico.js';
 
 // Capacidade de observação: unidades de design, não dinheiro do caixa.
 export const CREDITOS_SCOUTING_HISTORIA=12;
@@ -33,7 +35,8 @@ export function estadoScoutingHistoria(c){
  const observados=[...new Set(Array.isArray(s.observados)?s.observados.filter(x=>typeof x==='string'):[])].slice(0,LIMITE_OBSERVACAO_HISTORIA);
  const relatorios=(Array.isArray(s.relatorios)?s.relatorios:[]).filter(r=>r&&typeof r.id==='string'&&Number.isInteger(r.ano)&&r.ano<=t.ano).slice(0,LIMITE_OBSERVACAO_HISTORIA);
  const gastos=s.ano===t.ano&&Number.isInteger(s.gastos)?Math.max(0,Math.min(CREDITOS_SCOUTING_HISTORIA,s.gastos)):0;
- return {...base(t),observados,relatorios,gastos};
+ const gastosDelegados=s.ano===t.ano&&Number.isInteger(s.gastosDelegados)?Math.max(0,Math.min(gastos,s.gastosDelegados)):0;
+ return {...base(t),observados,relatorios,gastos,...(gastosDelegados?{gastosDelegados}:{})};
 }
 function valido(r,j,s){return !!r&&r.ano===s.ano&&r.clube===clube(j);}
 function publico(j,s,mapa,observados){
@@ -68,7 +71,9 @@ function faixa(ovr,nivel){
 }
 export function agirScoutingHistoria(c,acao={}){
  const s=estadoScoutingHistoria(c);
- if(!s||acao.clube!==s.clube||acao.ano!==s.ano||acao.id==null)return c;
+ if(!s||acao.clube!==s.clube||acao.ano!==s.ano)return c;
+ if(acao.tipo==='rodada-olheiro')return executarRodadaOlheiroHistoria(c,acao.chaveRodada);
+ if(acao.id==null)return c;
  const chave=String(acao.id);
  // Permite limpar uma observação mesmo se o atleta já se aposentou ou foi contratado.
  if(acao.tipo==='remover'&&s.observados.includes(chave)){
@@ -95,4 +100,42 @@ export function compararScoutingHistoria(c,ids=[]){
  const escolhidos=[...new Set(ids.map(String))].slice(0,3);
  const porId=new Map(pesquisarScoutingHistoria(c).map(x=>[x.id,x]));
  return escolhidos.map(x=>porId.get(x)).filter(Boolean);
+}
+
+/** Shortlist baseada em necessidades e dados públicos. Não consulta OVR oculto,
+ * não cria proposta nem consome créditos até confirmação explícita da rodada. */
+export function planoOlheiroHistoria(c){
+ const t=c?.tecnico,d=delegacaoScoutingHistoria(t),s=estadoScoutingHistoria(c);
+ if(!d||!s||!podeOperarComissaoHistoria(t))return null;
+ const restantes=Math.max(0,Math.min(d.limite-(s.gastosDelegados||0),CREDITOS_SCOUTING_HISTORIA-s.gastos,LIMITE_OBSERVACAO_HISTORIA-s.observados.length));
+ const necessidades=planejarElencoHistoria(t,elencoPainelTecnico(c))?.necessidades.filter(x=>x.prioridade!=='coberta')||[];
+ const g=t.gestao,caixa=g.saldo;
+ const folhaJogadores=Number.isFinite(g.folhaJogadoresHistoria)?g.folhaJogadoresHistoria:(g.elenco||[]).reduce((n,p)=>n+(Number.isFinite(p.salario)?p.salario:0),0);
+ const folha=folhaJogadores+(g.comissao||[]).filter(p=>p.ano===t.ano).reduce((n,p)=>n+(Number.isFinite(p.salario)?p.salario:0),0);
+ const margem=Number.isFinite(g.tetoSalarial)?g.tetoSalarial-folha:null;
+ const candidatos=pesquisarScoutingHistoria(c).filter(j=>!j.observado&&!j.relatorio&&j.disponivelParaRelatorio&&!j.emprestado&&Number.isFinite(j.valor)&&Number.isFinite(j.salario)&&Number.isFinite(caixa)&&j.valor<=caixa&&margem!==null&&j.salario<=margem&&Number.isFinite(j.idade)&&j.idade>=18&&j.idade<=32);
+ const sugestoes=[];
+ for(const n of necessidades){
+  if(sugestoes.length>=Math.min(3,restantes))break;
+  const lista=candidatos.filter(j=>j.posicao===n.posicao).sort((a,b)=>Number(a.contrato!==0)-Number(b.contrato!==0)||a.valor-b.valor||a.idade-b.idade||a.id.localeCompare(b.id));
+  if(lista[0])sugestoes.push({...lista[0],prioridade:n.prioridade});
+ }
+ // A autorização vale somente para o conjunto visível e o orçamento de
+ // observação atual, não para a próxima lista recalculada após um clique.
+ const chaveRodada=JSON.stringify([s.clube,s.ano,d.responsavel,d.limite,s.gastos,s.gastosDelegados||0,restantes,caixa,margem,sugestoes.map(j=>[j.id,j.nome,j.clube,j.posicao,j.idade,j.contrato,j.valor,j.salario,j.prioridade])]);
+ return {responsavel:d.responsavel,restantes,sugestoes,chaveRodada};
+}
+export function executarRodadaOlheiroHistoria(c,chaveRodada){
+ const plano=planoOlheiroHistoria(c);if(!plano?.sugestoes.length||typeof chaveRodada!=='string'||chaveRodada!==plano.chaveRodada)return c;
+ const s=estadoScoutingHistoria(c);let novo=c;
+ for(const j of plano.sugestoes){
+  const ctx={id:j.id,ano:s.ano,clube:s.clube};
+  const observado=agirScoutingHistoria(novo,{...ctx,tipo:'observar'});
+  const relatado=agirScoutingHistoria(observado,{...ctx,tipo:'relatorio'});
+  if(observado===novo||relatado===observado)continue;
+  novo=relatado;
+ }
+ if(novo===c)return c;
+ const depois=estadoScoutingHistoria(novo);
+ return {...novo,tecnico:{...novo.tecnico,scoutingHistoria:{...depois,gastosDelegados:(s.gastosDelegados||0)+depois.gastos-s.gastos}}};
 }

@@ -11,6 +11,10 @@ export function iniciarSessaoPartidaHistoria(taxas,contexto){
 }
 export function decidirSessaoPartidaHistoria(sessao,decisao){
  if(sessao.estado.encerramento||sessao.estado.ate>=(sessao.estado.limiteManual??90))throw new Error('Partida concluída.');
+ if(decisao?.tipo==='delegacao-trocas'){
+  if(!sessao.estado.auxiliarTrocasHistoria||typeof decisao.ativo!=='boolean')throw Error('Delegação indisponível.');
+  return {...sessao,estado:{...sessao.estado,auxiliarTrocasHistoria:{...sessao.estado.auxiliarTrocasHistoria,ativo:decisao.ativo}}};
+ }
  const estado=decisao?.tipo==='troca'?programarTrocaManualHistoria(sessao.estado,decisao.sai,decisao.entra):
   decisao?.tipo==='tatica'?definirTaticaManualHistoria(sessao.estado,decisao.estilo):null;
  if(!estado)throw new Error('Decisão inválida.');

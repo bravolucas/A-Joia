@@ -1,3 +1,5 @@
+import {responderImprensaHistoria} from './imprensaHistoria.js';
+import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configurarDelegacaoScoutingHistoria,configurarDelegacaoTrocasHistoria} from './delegacaoHistoria.js';
 import {rotaIntermediariaHistoria,dataOperacaoMercadoHistoria} from './rotasMercadoIntermediarioHistoria.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {verificarEntradaMemoriaHistoria,verificarSaidaDisponibilidadeHistoria,inscricaoCopaAposTransferenciaHistoria} from './inscricoesMercadoHistoria.js';
@@ -667,6 +669,26 @@ export function contratarComissaoNominalHistoria(c,id,opcoes={}){
 
 export function negociarElencoTecnico(c,tipo,id,anos=3){
  try {
+  if(tipo==='entrevista-historia'){
+   const novo=responderImprensaHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Resposta registrada na imprensa.',erro:false}}};
+  }
+  if(tipo==='delegacao-trocas-historia'){
+   const novo=configurarDelegacaoTrocasHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Substituições sob seu comando.':'Substituições prudentes delegadas ao auxiliar.',erro:false}}};
+  }
+  if(tipo==='delegacao-scouting-historia'){
+   const novo=configurarDelegacaoScoutingHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Scouting sob seu comando.':'Mandato de observação autorizado.',erro:false}}};
+  }
+  if(tipo==='delegacao-escalacao-historia'){
+   const novo=configurarDelegacaoEscalacaoHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Critério padrão de escalação retomado.':'Rotação prudente delegada ao auxiliar.',erro:false}}};
+  }
+  if(tipo==='delegacao-treino-historia'){
+   const novo=configurarDelegacaoHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Treino sob seu comando.':'Treino delegado ao preparador.',erro:false}}};
+  }
   const extras={'comissao-nominal-historia':()=>contratarComissaoNominalHistoria(c,id,anos),'promocao-base-historia':()=>promoverBaseHistoria(c,id,anos),'investimento-base-historia':()=>investirBaseHistoria(c,anos),'venda-intermediaria':()=>venderIntermediariaHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'renovacao-intermediaria':()=>renovarJogadorTecnico(c,id,anos,{intermediaria:true}),'opcao-compra-historia':()=>exercerOpcaoCompraHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'dispensa-historia':()=>dispensarJogadorHistoria(c,id,anos&&typeof anos==='object'?anos:{}),lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),'emprestimo-scouting':()=>pedirEmprestimoTecnico(c,id,anos&&typeof anos==='object'?anos:{}),
    'oferta-aceitar':()=>responderOfertaTecnico(c,id,'aceitar'),'oferta-recusar':()=>responderOfertaTecnico(c,id,'recusar'),
    'oferta-contra':()=>responderOfertaTecnico(c,id,'contraproposta',anos)};

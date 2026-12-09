@@ -4,6 +4,7 @@ import {aplicarVisualSalvo} from './comum/Personalizacao.jsx';
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
+import ImportarBackupHistoria from './comum/ImportarBackupHistoria.jsx';
 import LimiteDeErro from "./LimiteDeErro.jsx";
 import "./index.css";
 import "./comum/VisualFutebol.css";
@@ -48,5 +49,6 @@ iniciar().catch(erro=>{
   }
   lista.append(linha);
  }
- painel.append(lista);raiz.append(painel);
+ painel.append(lista);const importacao=document.createElement('div');painel.append(importacao);raiz.append(painel);
+ ReactDOM.createRoot(importacao).render(<ImportarBackupHistoria/>);
 });

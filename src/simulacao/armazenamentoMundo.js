@@ -1,4 +1,5 @@
 import {SAVES_DE_CARREIRA,SAVE_EXPRESS_ANUAL} from './chavesCarreira.js';
+import {validarBackupHistoria} from './validarBackupHistoria.js';
 import {clonarEstado} from './clonarEstado.js';
 import {serializarCarreira,lerCarreira} from './arquivoSave.js';
 import {codificarArquivoHistorico,decodificarArquivoHistorico} from './arquivoHistoricoGzip.js';
@@ -230,4 +231,39 @@ export function snapshotRecuperacao(chave,fonte,storage=globalThis.localStorage)
  if(!diagnosticarRecuperacao(storage).find(x=>x.chave===chave&&x.fontes.includes(fonte)))throw Error('Não há uma cópia legível nesta origem.');
  const valor=fonte==='indexeddb'?confirmados.get(chave):lerCarreira(storage.getItem(chave));
  return clonarEstado(valor);
+}
+
+
+/** Restaura só em slot vazio. add() e verificação de prefixo na mesma
+ * transação impedem substituir registros inclusive órfãos. */
+export async function importarBackupHistoria(valor){
+ const resumo=validarBackupHistoria(valor),chave=resumo.chave;
+ if(!banco)throw Error('IndexedDB indisponível. Nenhuma carreira foi alterada.');
+ if(localStorage.getItem(chave)!==null||cache.has(chave)||confirmados.has(chave)||pendentes.has(chave)||falhasArquivos.has(chave))throw Error('O destino já contém uma carreira ou registro. Use outro perfil de navegador com o slot vazio.');
+ const snapshot=clonarEstado(valor),versao=geracao(chave),{registro,arquivos}=separarArquivos(chave,snapshot),gravaveis=[];
+ for(const [k,u] of arquivos)gravaveis.push([k,await codificarArquivoHistorico(u)]);
+ return enfileirar(chave,async()=>{
+  if(geracao(chave)!==versao||localStorage.getItem(chave)!==null||cache.has(chave)||confirmados.has(chave)||falhasArquivos.has(chave))throw Error('O destino não está mais vazio.');
+  await new Promise((resolve,reject)=>{
+   let tx,erro;
+   try{
+    tx=banco.transaction(LOJA,'readwrite');const loja=tx.objectStore(LOJA);
+    const principal=loja.count(chave),separados=loja.count(IDBKeyRange.bound(chave+SEPARADOR,chave+SEPARADOR+'\uffff'));
+    separados.onsuccess=()=>{
+     try{
+      if(principal.result||separados.result||localStorage.getItem(chave)!==null){erro=Error('O destino contém registros existentes, inclusive arquivos órfãos.');tx.abort();return;}
+      for(const [k,u] of gravaveis)loja.add(u,k);
+      loja.add(registro,chave);
+     }catch(e){erro=e;try{tx.abort();}catch{}}
+    };
+   }catch(e){try{tx?.abort();}catch{}reject(e);return;}
+   tx.oncomplete=resolve;tx.onabort=()=>reject(erro||tx.error||Error('Importação interrompida.'));tx.onerror=()=>reject(erro||tx.error||Error('Falha de gravação.'));
+  });
+  confirmados.set(chave,snapshot);cache.set(chave,snapshot);for(const [k,u] of arquivos)arquivosGravados.set(k,u);
+  // Marcador vem depois do commit: se falhar, fica cópia órfã exportável,
+  // não se apaga o banco nem se sobrescreve um marcador recém-criado.
+  try{if(geracao(chave)!==versao||localStorage.getItem(chave)!==null)throw Error('Destino alterado.');localStorage.setItem(chave,'{"arquivoMundo":1}');}
+  catch{throw Error('O backup foi gravado no banco, mas não ativado. A cópia permanece disponível para exportação; não apague dados do navegador.');}
+  comunicar(chave);return resumo;
+ });
 }

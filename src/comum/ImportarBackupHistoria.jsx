@@ -1,0 +1,30 @@
+import React,{useRef,useState} from 'react';
+import {analisarBackupHistoria,LIMITE_BACKUP_HISTORIA} from '../simulacao/validarBackupHistoria.js';
+import {importarBackupHistoria,diagnosticarRecuperacao} from '../simulacao/armazenamentoMundo.js';
+export default function ImportarBackupHistoria(){
+ const [analisado,A]=useState(null),[mensagem,M]=useState(''),[ocupado,O]=useState(false);
+ const operacao=useRef(false);
+ const ler=async e=>{
+  const arquivo=e.target.files?.[0];if(operacao.current)return;
+  A(null);M('');if(!arquivo)return;
+  if(arquivo.size>LIMITE_BACKUP_HISTORIA){M('Arquivo excede 512 MiB.');return;}
+  operacao.current=true;O(true);
+  try{A(analisarBackupHistoria(await arquivo.text()));}
+  catch(erro){M(erro.message);}
+  finally{O(false);operacao.current=false;}
+ };
+ const resumo=analisado?.resumo,ocupadoDestino=resumo&&diagnosticarRecuperacao().some(x=>x.chave===resumo.chave);
+ const confirmar=async()=>{
+  if(!analisado||operacao.current||ocupadoDestino)return;operacao.current=true;O(true);M('');
+  try{await importarBackupHistoria(analisado.valor);A(null);M('Backup importado. Recarregue o jogo para continuar a carreira.');}
+  catch(e){M(e.message);}
+  finally{O(false);operacao.current=false;}
+ };
+ return <section aria-label="Importação de backup História" style={{padding:'12px 0',maxWidth:640,overflowWrap:'anywhere'}}>
+  <h3>Importar backup História</h3><p>Somente carreiras de treinador História V2. O destino deve estar vazio. Não substitui arquivos existentes, inclusive corrompidos.</p>
+  <label>Arquivo JSON <input aria-label="Arquivo JSON" type="file" accept=".json,application/json" disabled={ocupado} onChange={ler}/></label>
+  {resumo&&<div><p><strong>{resumo.nome}</strong> · {resumo.ano} · {resumo.temporadas} temporadas</p><p>Destino: {resumo.origem==='treinador-independente'?'Modo Treinador':'Modo História'}</p>{ocupadoDestino?<p>Destino ocupado. Use outro perfil de navegador com o slot vazio.</p>:<button disabled={ocupado} onClick={confirmar}>Confirmar importação em slot vazio</button>}</div>}
+  <p role="status">{ocupado?'Processando arquivo…':mensagem}</p>
+  {mensagem.startsWith('Backup importado.')&&<button onClick={()=>location.reload()}>Recarregar e continuar</button>}
+ </section>;
+}

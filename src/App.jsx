@@ -15,6 +15,7 @@ const AJoiaGame = lazy(() => import('./completo/AJoiaGame.jsx'));
 const ModoRapido = lazy(() => import('./jogador/ModoRapido.jsx'));
 const ModoExpress = lazy(() => import('./jogador/ModoExpress.jsx'));
 
+const ImportarBackupHistoria = lazy(() => import('./comum/ImportarBackupHistoria.jsx'));
 const HallExpress = lazy(() => import('./jogador/express/HallExpress.jsx'));
 const ModoExpressAnual = lazy(() => import('./jogador/ModoExpressAnual.jsx'));
 const CHAVES = {historia: SAVE_HISTORIA, express: SAVE_EXPRESS_ANUAL, expressLegado: SAVE_EXPRESS, treinador: SAVE_TREINADOR};
@@ -111,6 +112,7 @@ export default function App() {
     <footer className="menu-rodape">
       <button onClick={() => abrir('carreira')}>Modo Carreira completo</button>
       <button onClick={() => window.atualizarAJoia?.()}>Atualizar jogo · manter saves</button>
+      <details><summary>Importar backup de treinador História</summary><Suspense fallback={<p>Carregando…</p>}><ImportarBackupHistoria/></Suspense></details>
       {salvos.expressLegado && <details className="menu-recuperacao"><summary>Recuperar carreira anterior</summary><p>Seu save anterior do Express está preservado. Abra somente para consultar ou continuar essa carreira no formato antigo.</p><button onClick={()=>abrir('expressLegado')}>Abrir carreira arquivada · {salvos.expressLegado.nome}</button></details>}
       <details>
         <summary>Créditos e versão</summary>

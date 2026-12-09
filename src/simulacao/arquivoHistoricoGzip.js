@@ -7,18 +7,33 @@ export async function codificarArquivoHistorico(universo){
  try{
   const json=JSON.stringify(universo);
   if(json.length<LIMIAR)return universo;
-  const bytes=new TextEncoder().encode(json);
-  const dados=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
-  if(dados.byteLength>=bytes.byteLength*.9)return universo;
-  return {formatoArquivo:FORMATO,dados,bytesOriginais:bytes.byteLength};
+  // Blob faz a codificação UTF-8; não aloca antes um Uint8Array do universo inteiro.
+  const fonte=new Blob([json]);
+  const dados=await new Response(fonte.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  if(dados.byteLength>=fonte.size*.9)return universo;
+  return {formatoArquivo:FORMATO,dados,bytesOriginais:fonte.size};
  }catch{return universo;}
 }
 export async function decodificarArquivoHistorico(registro){
  if(registro?.formatoArquivo!==FORMATO)return registro;
  if(typeof DecompressionStream!=='function')throw new Error('Este navegador não consegue abrir o arquivo histórico compactado.');
- const buffer=await new Response(new Blob([registro.dados]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
- if(buffer.byteLength!==registro.bytesOriginais)throw new Error('Arquivo histórico incompleto.');
- const valor=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buffer));
+ if(!Number.isSafeInteger(registro.bytesOriginais)||registro.bytesOriginais<=0)throw Error('Tamanho do arquivo histórico inválido.');
+ const leitor=new Blob([registro.dados]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+ const decoder=new TextDecoder('utf-8',{fatal:true}),partes=[];
+ let bytes=0;
+ try{
+  for(;;){
+   const {done,value}=await leitor.read();if(done)break;
+   bytes+=value.byteLength;
+   if(bytes>registro.bytesOriginais)throw Error('Tamanho do arquivo histórico incompatível.');
+   partes.push(decoder.decode(value,{stream:true}));
+  }
+  partes.push(decoder.decode());
+  if(bytes!==registro.bytesOriginais)throw Error('Arquivo histórico incompleto.');
+ }catch(e){try{await leitor.cancel();}catch{}throw e;}
+ finally{leitor.releaseLock();}
+ // Não materializa um ArrayBuffer descompactado de centenas de MB.
+ const valor=JSON.parse(partes.join(''));
  if(!valor?.versao)throw new Error('Arquivo histórico inválido.');
  return valor;
 }

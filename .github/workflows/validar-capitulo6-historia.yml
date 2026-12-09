@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - name: Testar prioridades e feed
-        run: node --test tests/treinador-historia-central-decisoes.test.mjs tests/treinador-historia-feed.test.mjs tests/treinador-historia-backup.test.mjs tests/treinador-historia-ponto-recuperacao.test.mjs
+        run: node --test tests/treinador-historia-central-decisoes.test.mjs tests/treinador-historia-feed.test.mjs tests/treinador-historia-backup.test.mjs tests/treinador-historia-ponto-recuperacao.test.mjs tests/treinador-historia-gzip-stream.test.mjs
       - name: Instalar dependências
         run: npm install --no-package-lock --no-audit --no-fund
       - run: npm run build

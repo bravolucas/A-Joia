@@ -1,7 +1,7 @@
 name: Auditar carregamento inicial do menu
 on:
   pull_request:
-    branches: ['perf/menu-carregamento-sob-demanda', 'audit/historia-conquistas-mercado-integrados']
+    branches: ['perf/menu-carregamento-sob-demanda', 'audit/historia-conquistas-mercado-integrados', 'audit/historia-candidato-integrado']
     paths:
       - 'src/museu/museu.js'
       - 'src/museu/leituraMuseu.js'

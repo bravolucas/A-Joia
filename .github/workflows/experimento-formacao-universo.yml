@@ -57,7 +57,13 @@ jobs:
           pattern: formacao-*
           path: auditoria
       - name: Comparação pareada pré-registrada
-        run: node scripts/avaliar-formacao-pareada.mjs auditoria | tee comparacao.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/avaliar-formacao-pareada.mjs auditoria > comparacao.tmp.json
+          node -e 'const r=JSON.parse(require("node:fs").readFileSync("comparacao.tmp.json","utf8")); if (r.temporadas!==540 || r.publicacaoAutorizada!==false) process.exit(1)'
+          mv comparacao.tmp.json comparacao.json
+          cat comparacao.json
       - uses: actions/upload-artifact@v4
         with:
           name: comparacao-formacao-45

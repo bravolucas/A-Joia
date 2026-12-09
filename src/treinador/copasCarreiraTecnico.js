@@ -30,7 +30,7 @@ export function prepararCopasTecnico(t,forca,folha){
  const anterior=[...(t.temporadas||[])].reverse().find(a=>a.ano===t.ano-1);
  let vagasSulHistoria=null,torneiosExternosSulHistoria=[];
  if(vaga){
-  const regiao=regiaoDaLiga(clube.liga),vagas=anterior?.vagasInternacionaisProxima||(t.vagasInicioAno===t.ano?t.vagasInicio:null)||calcularVagasRapidas({ano:t.ano-1,classificacoesMundo:classificacoesHistoricas(anterior,t.ligasMundo),torneios:anterior?.torneios,ligasMundo:t.ligasMundo,seed:'treinador'});
+  const regiao=regiaoDaLiga(clube.liga),vagas=anterior?.vagasInternacionaisProxima||(t.vagasInicioAno===t.ano?t.vagasInicio:null)||calcularVagasRapidas({ano:t.ano-1,classificacoesMundo:classificacoesHistoricas(anterior,t.ligasMundo),torneios:anterior?.torneios,ligasMundo:t.ligasMundo,seed:'treinador',historiaV2:historia});
   if(historia&&['libertadores','sulamericana'].includes(vaga.competicao)){
    vagasSulHistoria=congelarVagasSulHistoria(vagas,t.ano,clubes);
    const pool=participantesSulHistoria(vagasSulHistoria,vaga.competicao,t.ano);
@@ -90,7 +90,7 @@ function preservarAgendaFinalizada(c,agenda){
 }
 export function aplicarCopaTecnico(c,chave,opcao,manual=null){
  const t=c?.tecnico,p=t?.copasEmJogo;if(!p||chaveCopaTecnico(t)!==chave)return c;
- if(p.pausa){if(opcao!=='continuar')return c;const proximo=avancarPausa(p),temporadas=t.temporadas.map(a=>a.ano===p.ano&&a.clube===p.clube?{...a,...(p.pausa.id==='fim'?{ligaCelebrada:true}:{}),...(!proximo?{vagasInternacionaisProxima:calcularVagasRapidas({ano:p.ano,classificacoesMundo:a.classificacoesMundo,torneios:a.torneios,ligasMundo:t.ligasMundo})}:{})}:a);return preservarAgendaFinalizada({...c,tecnico:{...t,temporadas,copasEmJogo:proximo}},p);}
+ if(p.pausa){if(opcao!=='continuar')return c;const proximo=avancarPausa(p),temporadas=t.temporadas.map(a=>a.ano===p.ano&&a.clube===p.clube?{...a,...(p.pausa.id==='fim'?{ligaCelebrada:true}:{}),...(!proximo?{vagasInternacionaisProxima:calcularVagasRapidas({ano:p.ano,classificacoesMundo:a.classificacoesMundo,torneios:a.torneios,ligasMundo:t.ligasMundo,historiaV2:t.modalidade==='historia'&&t.motorTecnicoVersao===2})}:{})}:a);return preservarAgendaFinalizada({...c,tecnico:{...t,temporadas,copasEmJogo:proximo}},p);}
  const original=p.campeonatos[p.indice];
  const {campanha:cp,folha}=manual?{campanha:{...original,perfilTecnicoUsuario:manual.perfilTecnicoUsuario},folha:manual.sessao.estado.escalacao}:opcao==='continuar'?{campanha:original}:prepararPartidaCopaHistoria(c,original);
  let nova=opcao==='continuar'?(chaveRodadaAutomaticaHistoria(cp)?avancarCopaAutomatica(cp):continuarCopa(cp)):escolherCopa(cp,chave,opcao,undefined,{escalacao:folha,...(manual?{sessaoManual:manual.sessao}:{}),registroHistoria:t.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.clube===cp.usuario});
@@ -148,7 +148,7 @@ export function aplicarCopaTecnico(c,chave,opcao,manual=null){
   }else if(nova.repescagemSulamericana&&!nova.repescagemProcessadaHistoria){const base=clubesParaCopas(t.ligasMundo),clubes=ampliarParticipantesInternacionais(base.filter(x=>regiaoDaLiga(x.liga)==='sul'),'sulamericana',t.ano,base);copas.campeonatos.push(criarCampanhaCopa({nome:'Copa Sul-Americana',tipo:'continental',usuario:p.clube,forcaUsuario:nova.forcaUsuario,clubes,ano:p.ano,formato:'mata',entrada:'pre',seed:`${nova.seed}|repescagem`,motorTecnicoVersao:nova.motorTecnicoVersao,perfilTecnicoUsuario:nova.perfilTecnicoUsuario,estilosIAHistoria:estilosCopasIAHistoria({...t,ano:p.ano}) }));}
   if(temporada.tipoEquipe!=='selecao'&&!nova.externaSulHistoria&&eCampeaoPrincipal(nova)&&!copas.campeonatos.some(x=>x.tipo==='mundial'&&x.nome==='Copa Intercontinental FIFA'))copas.campeonatos.push(criarMundialAnual(nova,estilosCopasIAHistoria({...t,ano:p.ano})));
   if(copas.calendarioVersao){copas.concluidas.push(p.indice);tecnico.copasEmJogo=selecionarAgenda(copas);}else copas.indice++;
-  if(!tecnico.copasEmJogo||(!copas.calendarioVersao&&copas.indice>=copas.campeonatos.length)){tecnico.copasEmJogo=null;temporada.vagasInternacionaisProxima=calcularVagasRapidas({ano:p.ano,classificacoesMundo:temporada.classificacoesMundo,torneios:temporada.torneios,ligasMundo:t.ligasMundo});}
+  if(!tecnico.copasEmJogo||(!copas.calendarioVersao&&copas.indice>=copas.campeonatos.length)){tecnico.copasEmJogo=null;temporada.vagasInternacionaisProxima=calcularVagasRapidas({ano:p.ano,classificacoesMundo:temporada.classificacoesMundo,torneios:temporada.torneios,ligasMundo:t.ligasMundo,historiaV2:t.modalidade==='historia'&&t.motorTecnicoVersao===2});}
  }else if(opcao==='continuar'&&copas.calendarioVersao)tecnico.copasEmJogo=selecionarAgenda(copas);
  if(!tecnico.copasEmJogo&&tecnico.temporadas.at(-1)?.avaliacaoSelecaoPendente){
   const temporadas=[...tecnico.temporadas],a={...temporadas.at(-1),avaliacaoSelecaoPendente:false},base=a.baseAvaliacaoSelecao;

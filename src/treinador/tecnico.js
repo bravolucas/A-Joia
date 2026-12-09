@@ -1473,7 +1473,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     ...(campeao ? [competicaoTemporadaTecnico(temporada)] : []),
     ...torneios.filter(x => x.campeao === t.clube).map(x => x.nome)
   ];
-  temporada.vagasInternacionaisProxima=calcularVagasRapidas({ano:t.ano,classificacoesMundo,torneios,ligasMundo:t.ligasMundo});
+  temporada.vagasInternacionaisProxima=calcularVagasRapidas({ano:t.ano,classificacoesMundo,torneios,ligasMundo:t.ligasMundo,historiaV2:t.modalidade==='historia'&&t.motorTecnicoVersao===2});
   const rivalTecnico = atualizarRivalTecnico(rivalInicial, temporada);
   if (rivalTecnico?.ultimo) temporada.rival = { nome: rivalTecnico.nome, clube: rivalTecnico.clube, ...rivalTecnico.ultimo };
   temporada.avaliacaoDiretoria=avaliarDiretoriaTemporada(t,temporada,{pendente:!!copasEmJogo||finaisPendentes.length>0});
@@ -1543,7 +1543,7 @@ export function resolverFinalTecnico(c, nome, opcaoId) {
     a.vitorias=v;a.empates=e;a.derrotas=d;a.jogos=jogos.length;a.pontos=v*3+e;
     if(venceu)a.cumpriuObjetivo=true;
   }
-  if(a.tipoEquipe!=='selecao')a.vagasInternacionaisProxima=calcularVagasRapidas({ano:a.ano,classificacoesMundo:a.classificacoesMundo,torneios:a.torneios,ligasMundo:t.ligasMundo});
+  if(a.tipoEquipe!=='selecao')a.vagasInternacionaisProxima=calcularVagasRapidas({ano:a.ano,classificacoesMundo:a.classificacoesMundo,torneios:a.torneios,ligasMundo:t.ligasMundo,historiaV2:t.modalidade==='historia'&&t.motorTecnicoVersao===2});
   temporadas[idx] = a;
   const restantes = t.finaisPendentes.filter(x => x.nome !== nome);
   const ganho = venceu ? (f.tipo === 'continental' ? 12 : f.tipo === 'copaMundo' ? 15 : 5) : 1;

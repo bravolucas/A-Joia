@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {provaTituloSulHistoria,campeoesSulComprovadosHistoria} from '../src/competicoes/provaTituloSulHistoria.js';
+import {calcularVagasRapidas,clubesParaCopas,vagaTecnico} from '../src/competicoes/regrasCopasRapidas.js';
+import {classificacaoInternacionalSul,CLUBES_SULAMERICANOS_EXTRAS} from '../src/competicoes/clubesInternacionais.js';
+import {congelarVagasSulHistoria} from '../src/competicoes/vagasSulHistoria.js';
+import {simularCampanhaCopa,resumoCampanhaCopa} from '../src/treinador/copasEscolha.js';
+const ano=2030;
+const final=(campeao,vice,nome='Libertadores')=>({nome,ano,campeao,vice,fases:[{fase:'Final',jogos:[{casa:campeao,fora:vice,golsCasa:2,golsFora:1,vencedor:campeao}]}]});
+test('vaga de campeão exige final real da mesma edição e rejeita provas contraditórias',()=>{
+ const a=final('Bolívar','Flamengo'),b=final('Libertad','Flamengo');
+ assert.equal(provaTituloSulHistoria(a,ano).campeao,'Bolívar');
+ assert.deepEqual(campeoesSulComprovadosHistoria([a,a,{...b,finalPendente:true}],ano),['Bolívar']);
+ assert.deepEqual(campeoesSulComprovadosHistoria([a,b],ano),[]);
+ for(const mod of [{ano:2029},{finalPendente:true},{vice:'Outro'},{campeao:'Outro'},{fases:[]},{fases:[{fase:'Semifinal',jogos:a.fases[0].jogos}]}])assert.equal(provaTituloSulHistoria({...a,...mod},ano),null);
+ const empate={...a,fases:[{fase:'Final',jogos:[{...a.fases[0].jogos[0],golsCasa:1,penaltis:true}]}]};
+ assert.ok(provaTituloSulHistoria(empate,ano));
+ assert.equal(provaTituloSulHistoria({...empate,fases:[{fase:'Final',jogos:[{...empate.fases[0].jogos[0],penaltis:false}]}]},ano),null);
+});
+test('campeão de federação externa conquista vaga direta sem duplicidade e sem inventar clubes',()=>{
+ const catalogo=clubesParaCopas({}),base=classificacaoInternacionalSul(ano,catalogo);
+ const escolhido=CLUBES_SULAMERICANOS_EXTRAS.find(x=>base[x.nome]?.competicao==='sulamericana');
+ assert.ok(escolhido);
+ const a=final(escolhido.nome,'Flamengo');
+ const novo=calcularVagasRapidas({ano,torneios:[a],historiaV2:true});
+ assert.deepEqual(novo[escolhido.nome],{competicao:'libertadores',entrada:'principal',motivo:'Campeão continental',ano:ano+1});
+ const snapshot=congelarVagasSulHistoria(novo,ano+1,catalogo),todos=Object.values(snapshot.participantes).flat();
+ assert.equal(todos.filter(x=>x.nome===escolhido.nome).length,1);
+ assert.equal(calcularVagasRapidas({ano,torneios:[a]})[escolhido.nome].competicao,'sulamericana');
+ const invalido=calcularVagasRapidas({ano,torneios:[{...a,ano:ano-1}],historiaV2:true});
+ assert.deepEqual(invalido[escolhido.nome],base[escolhido.nome]);
+ const clubes=CLUBES_SULAMERICANOS_EXTRAS.filter(x=>x.pais===escolhido.pais);
+ assert.ok(clubes.filter(x=>novo[x.nome]?.competicao==='libertadores').length>=5);
+ assert.deepEqual(calcularVagasRapidas({ano,torneios:[a,a],historiaV2:true}),novo);
+});
+test('final produzida pelo motor comprova campeão e vaga não migra de edição',()=>{
+ const clubes=Array.from({length:32},(_,i)=>({nome:'C'+i,forca:60+i%17,pais:'P'+i%10}));
+ const c=simularCampanhaCopa({nome:'Libertadores',usuario:'C0',forcaUsuario:60,clubes,ano,formato:'grupos',seed:'prova-titulo-real',motorTecnicoVersao:2,gruposSincronizadosHistoria:true});
+ assert.equal(provaTituloSulHistoria(resumoCampanhaCopa(c),ano)?.campeao,c.campeao);
+ const t={modalidade:'historia',motorTecnicoVersao:2,ano:ano+1,clube:'Flamengo',temporadas:[{ano,vagasInternacionaisProxima:{Flamengo:{competicao:'libertadores',entrada:'principal',ano}}}]};
+ assert.equal(vagaTecnico(t),null);
+ assert.equal(vagaTecnico({...t,modalidade:'express'}).competicao,'libertadores');
+});

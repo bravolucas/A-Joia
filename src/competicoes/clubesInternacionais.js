@@ -41,9 +41,23 @@ const ordemAno=(times,ano)=>{
 };
 
 // Edições variam sem sortear de novo ao recarregar. Um clube só disputa um continental.
-export function classificacaoInternacionalSul(ano=2026,catalogo=[]){
+export function classificacaoInternacionalSul(ano=2026,catalogo=[],{campeoesContinentais=[]}={}){
  const clubes=unicos([...catalogo.filter(c=>paisSul[c.nome]).map(c=>({...c,pais:paisSul[c.nome]})),...CLUBES_SULAMERICANOS_EXTRAS]);
- return Object.fromEntries([...new Set(clubes.map(c=>c.pais))].flatMap(pais=>ordemAno(clubes.filter(c=>c.pais===pais),ano).slice(0,8).map((c,i)=>[c.nome,{competicao:i<4?'libertadores':'sulamericana',entrada:i<2||i>=4?'principal':'pre',motivo:`Campeonato de ${pais} simulado`,ano:ano+1}])));
+ const vagas={};
+ for(const pais of new Set(clubes.map(c=>c.pais))){
+  const ordem=ordemAno(clubes.filter(c=>c.pais===pais),ano);
+  const campeoes=[...new Set(campeoesContinentais)].filter(n=>ordem.some(c=>c.nome===n));
+  const colocar=(nome,competicao,entrada,motivo)=>{if(nome&&!Object.hasOwn(vagas,nome))vagas[nome]={competicao,entrada,motivo,ano:ano+1};};
+  const motivo=`Campeonato de ${pais} simulado`;
+  for(const n of campeoes)colocar(n,'libertadores','principal','Campeão continental');
+  let diretas=0;
+  for(const c of ordem){if(diretas===2)break;if(Object.hasOwn(vagas,c.nome))continue;colocar(c.nome,'libertadores','principal',motivo);diretas++;}
+  let preliminares=0;
+  for(const c of ordem){if(preliminares===2)break;if(Object.hasOwn(vagas,c.nome))continue;colocar(c.nome,'libertadores','pre',motivo);preliminares++;}
+  let sula=0;
+  for(const c of ordem){if(sula===4)break;if(Object.hasOwn(vagas,c.nome))continue;colocar(c.nome,'sulamericana','principal',motivo);sula++;}
+ }
+ return vagas;
 }
 export function extrasInternacionais(competicao,ano=2026,catalogo=[]){
  if(['libertadores','sulamericana'].includes(competicao)){

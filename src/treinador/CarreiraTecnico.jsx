@@ -404,7 +404,9 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
     if(rota==='copa'||rota==='marco'){setCopasAbertas(true);setCopaPedida(true);return;}
     requestAnimationFrame(()=>document.querySelector(rota==='calendario'?'.ct-manager .cal-temporada':'.ct-manager .ct-actions')?.scrollIntoView({behavior:'instant',block:'center'}));
   };
-  const percursoAnual=!!onSimularAno&&abaCentro==='geral';
+  const historiaCompleta=t.modalidade==='historia'&&t.motorTecnicoVersao===2;
+  // Ter a opção de simulação anual não transforma História em Express.
+  const percursoAnual=!!onSimularAno&&abaCentro==='geral'&&!historiaCompleta;
   return <div className={'ct ct-manager'+(percursoAnual?' ct-annual-flow':'')} aria-label="Carreira de treinador">
     {janelaMercado&&<section className="ctm-panel" aria-label="Janela intermediária"><h3>Janela intermediária de mercado</h3><p>Calendário pausado. Renove contratos próprios, consulte atletas elegíveis no scouting ou encerre a janela para retomar os jogos.</p><button type="button" className="ct-primary" disabled={simulando} onClick={()=>mudarAbaCentro('transferencias')}>Abrir recrutamento</button><button type="button" disabled={simulando} onClick={()=>acaoCalendario({modo:'fecharJanelaIntermediariaHistoria'})}>Encerrar janela</button></section>}
     {lojaAberta&&<JanelaTreinador titulo="Loja do treinador" onFechar={()=>setLojaAberta(false)}><LojaTreinador c={c} onComprar={onComprarMelhoria} /></JanelaTreinador>}
@@ -471,12 +473,13 @@ export default function CarreiraTecnico({ c, onAbrirElenco, onNegociarElenco, on
           : faseTemporada ? <>
             <h2>Temporada {t.ano}</h2>
             <div className="ct-season-preview"><Escudo nome={t.clube} size={52}/><div><strong>{t.clube}</strong><span>{competicaoTemporadaTecnico({clube:t.clube,liga:t.liga})}</span><span>Diretoria {t.diretoria??60}% · Torcida {t.torcida??55}%</span></div></div>
+            {anualDisponivel&&historiaCompleta&&<button type="button" className="ct-primary" disabled={simulando} onClick={()=>simular()}>Acompanhar temporada partida a partida<span aria-hidden="true">→</span></button>}
             {anualDisponivel ? <section className="ct-v6-anual" aria-label="Simulação anual do treinador">
               {mostrarDecisao&&!decisaoAberta&&<><h3>{cartaRapida.titulo}</h3><p>{cartaRapida.texto}</p><div className="ct-decisions">{cartaRapida.opcoes.map(op=><button type="button" key={op.id} disabled={simulando||op.custo>cartaRapida.verba} onClick={()=>executar(()=>onSimularAno({chave:cartaRapida.chave,opcao:op.id}))}><strong>{op.nome}</strong><span>{op.descricao}</span>{op.custo>0&&<small>{formatarVerbaRapida(op.custo)}</small>}<b>Escolher e simular →</b></button>)}</div></>}
               <button className={mostrarDecisao?"ct-prep-optional":"ct-primary"} disabled={simulando} onClick={()=>executar(()=>onSimularAno())}>{mostrarDecisao?'Simular sem escolher':'Simular temporada completa'}<span aria-hidden="true">→</span></button>
             </section> : <button disabled={simulando} className="ct-primary" onClick={()=>simular()}>{retomando?'Retomar temporada':'Começar temporada'}<span aria-hidden="true">→</span></button>}
             <details className="ct-annual-advanced"><summary>Opções avançadas da temporada</summary>
-              {anualDisponivel&&<button type="button" disabled={simulando} className="ct-prep-optional" onClick={()=>simular()}>Acompanhar temporada partida a partida</button>}
+              {anualDisponivel&&!historiaCompleta&&<button type="button" disabled={simulando} className="ct-prep-optional" onClick={()=>simular()}>Acompanhar temporada partida a partida</button>}
               {mostrarDecisao&&<button type="button" disabled={simulando} className="ct-prep-optional" onClick={()=>setDecisaoAberta(true)}>Preparar equipe (opcional)</button>}
               <p>O {t.clube} conta com você. Meta da temporada: {objetivo.nome.toLowerCase()}.</p>{t.herancaJogador&&!temporadas.length&&<p className="ct-quick-promise">Sua herança: {t.herancaJogador.rotulos.map(r=>r.nome).join(' · ')}. Reputação inicial {t.herancaJogador.reputacaoInicial}. {t.herancaJogador.explicacao}</p>}{t.filosofia&&<p className="ct-quick-promise">Filosofia atual: {t.filosofia}.</p>}<PrevisaoTemporada prev={previsaoTemporadaTecnico(t)} />{t.tipoEquipe!=='selecao'&&<p className="ct-quick-promise">Cobrança da diretoria: {exigenciaClubeTecnico(t).descricao}</p>}<RivalTecnico rival={t.rivalTecnico?.clube !== t.clube ? t.rivalTecnico : null} />{!temporadas.length&&(t.memoriaJogador?.auxiliar||t.memoriaJogador?.rival)&&<p className="mt-rival">{t.memoriaJogador.auxiliar&&<span>🤝 Auxiliar: <strong>{t.memoriaJogador.auxiliar.nome}</strong> ({t.memoriaJogador.auxiliar.origem==='dupla'?'ex-parceiro em campo':'seu mentor da base'}) · moral +3. </span>}{t.memoriaJogador.rival&&<span>⚔️ <strong>{t.memoriaJogador.rival.nome}</strong>, seu rival de geração, também virou técnico.</span>}</p>}<NoticiasElenco noticias={t.noticiasElenco} destaque={personagemDestaqueTecnico(t)} />
             </details></>

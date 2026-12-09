@@ -1,0 +1,36 @@
+name: Validar abertura seletiva de saves História
+on:
+  pull_request:
+    branches: ['audit/historia-desempenho-integrado','audit/historia-candidato-integrado']
+    paths:
+      - 'src/simulacao/armazenamentoMundo.js'
+      - 'tests/historia-carregamento-arquivos.spec.mjs'
+      - '.github/workflows/validar-abertura-seletiva.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  indexeddb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test esbuild wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Abertura seletiva, recuperação, importação e transações
+        shell: bash
+        run: |
+          set -euo pipefail
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/historia-carregamento-arquivos.spec.mjs tests/historia-recuperacao-save.spec.mjs tests/historia-importar-backup.spec.mjs tests/historia-ponto-recuperacao.spec.mjs tests/historia-transacao-grande.spec.mjs --workers=2 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: abertura-seletiva-relatorio
+          path: test-results/

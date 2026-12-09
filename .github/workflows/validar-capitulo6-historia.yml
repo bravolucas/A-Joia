@@ -33,7 +33,7 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:4173/A-Joia/ > /dev/null || { cat /tmp/ajoia-preview.log; exit 1; }
-          npx playwright test tests/menu-interface-auditoria.spec.mjs tests/express-celebracao-ovr.spec.mjs tests/express-armazenamento-quota.spec.mjs tests/historia-recuperacao-save.spec.mjs tests/historia-importar-backup.spec.mjs tests/historia-ponto-recuperacao.spec.mjs tests/historia-carregamento-arquivos.spec.mjs --workers=2 --reporter=list
+          npx playwright test tests/menu-interface-auditoria.spec.mjs tests/express-celebracao-ovr.spec.mjs tests/express-armazenamento-quota.spec.mjs tests/historia-recuperacao-save.spec.mjs tests/historia-importar-backup.spec.mjs tests/historia-ponto-recuperacao.spec.mjs tests/historia-carregamento-arquivos.spec.mjs tests/historia-transacao-grande.spec.mjs --workers=2 --reporter=list
       - uses: actions/upload-artifact@v4
         if: always()
         with:

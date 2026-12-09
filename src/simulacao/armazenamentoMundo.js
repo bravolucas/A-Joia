@@ -182,34 +182,43 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
   // Fora da transação: aguardar streams dentro de IDB poderia encerrá-la.
   const gravaveis=[];for(const [k,u] of novos)gravaveis.push([k,historiaV2?await codificarArquivoHistorico(u):u]);
   return new Promise((resolve,reject)=>{
-  let tx;
+  let tx,erroGravacao,encerrada=false;
+  const falhar=erro=>{
+   if(encerrada)return;encerrada=true;
+   if(vigente()){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}
+   reject(erro);
+  };
+  const abortar=erro=>{
+   erroGravacao??=erro;
+   // Só libera a fila após o rollback real, quando há transação ativa.
+   // Se a transação já encerrou, não existe rollback a aguardar.
+   try{if(!tx){falhar(erroGravacao);return;}tx.abort();}
+   catch{falhar(erroGravacao);}
+  };
   try{
    tx=banco.transaction(LOJA,'readwrite');const loja=tx.objectStore(LOJA);
-   // Enfileira o primeiro request imediatamente. Os seguintes são iniciados
-   // no callback ativo da transação, sem intervalo assíncrono entre requests.
+   tx.oncomplete=()=>{
+    if(encerrada)return;
+    if(erroGravacao){falhar(erroGravacao);return;}
+    for(const [k,u] of novos)arquivosGravados.set(k,u);
+    if(!vigente()){encerrada=true;resolve(false);return;}
+    try{if(localStorage.getItem(chave)!=='{"arquivoMundo":1}')localStorage.setItem(chave,JSON.stringify({arquivoMundo:1}));confirmados.set(chave,snapshot);comunicar(chave);encerrada=true;resolve(true);}
+    catch(e){falhar(e);}
+   };
+   // O evento error pode ocorrer antes do rollback. Mantém o erro original;
+   // onabort é o ponto de confirmação de que nenhuma gravação foi aplicada.
+   tx.onerror=e=>{erroGravacao??=e.target?.error||tx.error||new Error('Não foi possível salvar a carreira.');};
+   tx.onabort=()=>falhar(erroGravacao||tx.error||new Error('Gravação interrompida.'));
    const itens=[...gravaveis,[chave,registro]];
    let i=0;
    const gravarProximo=()=>{
-    if(i>=itens.length)return;
+    if(i>=itens.length||encerrada||erroGravacao)return;
     const [k,u]=itens[i++];
     try{const pedido=loja.put(u,k);pedido.onsuccess=gravarProximo;}
-    catch(erro){try{tx.abort();}catch{}reject(erro);}
+    catch(erro){abortar(erro);}
    };
    gravarProximo();
-  }
-  catch(erro){
-   // Desfaz o que já entrou na transação (o arquivo separado): principal e arquivo
-   // são gravados juntos ou nenhum dos dois.
-   try{tx?.abort();}catch{}
-   if(vigente()){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}reject(erro);return;
-  }
-  tx.oncomplete=()=>{
-   for(const [k,u] of novos)arquivosGravados.set(k,u);
-   if(!vigente()){resolve(false);return;}
-   try{if(localStorage.getItem(chave)!=='{"arquivoMundo":1}')localStorage.setItem(chave,JSON.stringify({arquivoMundo:1}));confirmados.set(chave,snapshot);comunicar(chave);resolve(true);}catch(e){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,e.message);reject(e);}
-  };
-  tx.onerror=()=>{const erro=tx.error||new Error('Não foi possível salvar a carreira.');if(vigente()){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}reject(erro);};
-  tx.onabort=tx.onerror;
+  }catch(erro){abortar(erro);}
  });};
  return {ok:true,pendente:enfileirar(chave,async()=>{
   let ok;try{ok=await tarefa();}catch(erro){if(vigente()&&cache.get(chave)===snapshot){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}throw erro;}

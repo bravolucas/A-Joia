@@ -55,6 +55,10 @@ test.beforeAll(async({},info)=>{
  const texto=JSON.stringify(valor);writeFileSync(FIXTURE,texto);
  esperado={ano:c.tecnico.ano,anos:u.anos.length,atletas:c.mundo.jogadores.length,perfil:hash(c.mundo.jogadores.map(p=>[p.id,p.atributosHistoria??null])),academia:hash(c.mundo.academiasV2),mercado:hash(c.tecnico.mercadoTecnicosIA),universo:hash(u),historico:hash(c.temporadas)};
  console.log('bytes do fixture',Buffer.byteLength(texto));
+ // Mede onde cresce o save, sem armazenar ou publicar o conteúdo.
+ const campos=Object.entries(c).map(([campo,v])=>({campo,bytes:Buffer.byteLength(JSON.stringify(v)??'')})).sort((a,b)=>b.bytes-a.bytes);
+ const camposTecnico=Object.entries(c.tecnico).map(([campo,v])=>({campo,bytes:Buffer.byteLength(JSON.stringify(v)??'')})).sort((a,b)=>b.bytes-a.bytes);
+ console.log(JSON.stringify({distribuicaoSave:{origem:ORIGEM,duracao:DURACAO,campos,camposTecnico}}));
  // HTTP streaming directly to Chromium: avoid copying a ~239 MB body
  // through Playwright's route.fulfill protocol and its base64 buffers.
  servidor=createServer((req,res)=>{

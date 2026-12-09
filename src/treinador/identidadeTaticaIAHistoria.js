@@ -24,6 +24,19 @@ export function perfilAdversarioIAHistoria(t,adversario){
  const forca=adversario?.forca??50;
  const p=tecnicoAdversarioHistoria(t,adversario?.nome);
  if(!p||!Number.isFinite(forca))return {forca};
- const ajuste=p.estilo==='ofensivo'?1.2:p.estilo==='defensivo'?-1.2:0;
- return {forca,ataque:clamp(forca+ajuste,10,99),defesa:clamp(forca-ajuste,10,99),estilo:p.estilo};
+ return perfilEstiloIAHistoria(forca,p.estilo);
+}
+
+// Snapshot compacto de estilos no início de uma campanha. O vínculo com
+// o treinador vem do cadastro canônico e nunca é inventado para uma vaga.
+export function estilosCopasIAHistoria(t){
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao')return undefined;
+ return Object.fromEntries(Object.keys(t.mercadoTecnicosIA?.postos||{}).flatMap(nome=>{
+  const p=tecnicoAdversarioHistoria(t,nome);return p?[[nome,p.estilo]]:[];
+ }));
+}
+export function perfilEstiloIAHistoria(forca,estilo){
+ if(!estilos.includes(estilo)||!Number.isFinite(forca))return {forca};
+ const ajuste=estilo==='ofensivo'?1.2:estilo==='defensivo'?-1.2:0;
+ return {forca,ataque:clamp(forca+ajuste,10,99),defesa:clamp(forca-ajuste,10,99),estilo};
 }

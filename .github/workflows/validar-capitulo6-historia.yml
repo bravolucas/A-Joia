@@ -20,7 +20,23 @@ jobs:
       - name: Instalar dependências
         run: npm install --no-package-lock --no-audit --no-fund
       - run: npm run build
+      - name: Instalar executor de testes de navegador
+        run: npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test esbuild
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium
       - name: Regressão de interface e saves
-        run: npx playwright test tests/menu-interface-auditoria.spec.mjs tests/express-celebracao-ovr.spec.mjs tests/express-armazenamento-quota.spec.mjs
+        shell: bash
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/ajoia-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/A-Joia/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/A-Joia/ > /dev/null || { cat /tmp/ajoia-preview.log; exit 1; }
+          npx playwright test tests/menu-interface-auditoria.spec.mjs tests/express-celebracao-ovr.spec.mjs tests/express-armazenamento-quota.spec.mjs --workers=2 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostico-navegador-historia
+          path: test-results/
+          if-no-files-found: warn

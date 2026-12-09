@@ -156,7 +156,7 @@ function restaurarCacheSeUltima(chave,snapshot){
  else cache.delete(chave);
 }
 function comunicar(chave,erro){if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('ajoia-salvamento',{detail:{chave,erro:erro||null}}));}
-export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{compressaoDireta=false}={}){
+export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{compressaoDireta=true}={}){
  // O Treinador Express também mantém um mundo persistente: universoCompacto,
  // mercadoTecnicosIA e edições acumuladas. O formato antigo gravava tudo no
  // localStorage e atingia a cota antes da aposentadoria.

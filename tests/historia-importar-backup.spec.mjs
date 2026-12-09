@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {build} from 'esbuild';
-import {criarJogador} from '../src/jogador/rapido.js';
+import {criarJogador,VERSAO_RAPIDO} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico} from '../src/treinador/tecnico.js';
 const URL='http://127.0.0.1:4173/A-Joia/',CHAVE='ajoia_treinador_v1';
 let backup,bundle;
@@ -9,7 +9,7 @@ test.beforeAll(async()=>{
  let carreira=iniciarCarreiraTecnicoDireta({...c,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null},'equilibrado');
  carreira={...carreira,tecnico:{...carreira.tecnico,motorTecnicoVersao:2}};
  const o=carreira.tecnico.opcoesInicio?.[0];if(o)carreira=iniciarNoClubeIdolo(carreira,o.clube);
- backup=JSON.parse(JSON.stringify({etapa:'tecnico',c:prepararElencoTecnico(carreira)}));
+ backup=JSON.parse(JSON.stringify({v:VERSAO_RAPIDO,etapa:'tecnico',c:prepararElencoTecnico(carreira)}));
  bundle=(await build({entryPoints:['src/simulacao/armazenamentoMundo.js'],bundle:true,write:false,platform:'browser',format:'iife',globalName:'__importacao',logLevel:'silent'})).outputFiles[0].text;
 });
 test('menu importa carreira real em slot vazio, reabre e bloqueia substituição',async({page})=>{
@@ -25,6 +25,9 @@ test('menu importa carreira real em slot vazio, reabre e bloqueia substituição
  await page.addScriptTag({content:bundle});
  const r=await page.evaluate(async chave=>{const api=window.__importacao;await api.prepararArmazenamento();const valor=api.consultarPersistente(chave);let erro;try{await api.importarBackupHistoria(valor);}catch(e){erro=e.message;}return {valor,erro};},CHAVE);
  expect(r.valor).toEqual(backup);expect(r.erro).toContain('destino já contém');
+ await page.getByRole('button',{name:/Modo Treinador.*Auditoria de backup/}).click();
+ await expect(page.getByRole('region',{name:'Próximas decisões História'})).toBeVisible({timeout:30000});
+ await expect(page.getByRole('button',{name:'Acompanhar temporada partida a partida'})).toBeVisible();
 });
 test('registro órfão existente impede importação sem remover dados',async({page})=>{
  await page.goto(URL);await page.addScriptTag({content:bundle});
@@ -38,7 +41,7 @@ test('registro órfão existente impede importação sem remover dados',async({p
 
 test('ponto de recuperação real de uma temporada: exportar, falhar ao importar e tentar novamente sem perder dados',async({page})=>{
  test.setTimeout(180000);
- const c=simularAnoCompletoTecnico(backup.c),valor=JSON.parse(JSON.stringify({etapa:'tecnico',c}));
+ const c=simularAnoCompletoTecnico(backup.c),valor=JSON.parse(JSON.stringify({v:VERSAO_RAPIDO,etapa:'tecnico',c}));
  expect(c.tecnico.ano).toBe(backup.c.tecnico.ano+1);
  expect((c.tecnico.universo||c.universo).anos).toContain(backup.c.tecnico.ano);
  await page.goto(URL);await page.addScriptTag({content:bundle});

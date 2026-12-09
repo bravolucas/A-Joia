@@ -7,6 +7,9 @@ function exigir(ok,msg){if(!ok)throw Error(msg);}
 export function validarBackupHistoria(valor){
  const c=valor?.c,t=c?.tecnico;
  exigir(obj(valor)&&obj(c)&&obj(t)&&['tecnico','fim'].includes(valor.etapa),'Backup de carreira técnica não reconhecido.');
+ // Mesmo envelope exigido por carregarRapido: não aceitar importação que
+ // aparece no menu mas é recusada ao abrir a carreira.
+ exigir(valor.v===1&&obj(c.attrs)&&Object.keys(c.attrs).length>0&&Array.isArray(c.temporadas),'Versão ou cadastro do save incompatível com o jogo.');
  exigir(t.modalidade==='historia'&&t.motorTecnicoVersao===2,'Importação disponível somente para História V2 como treinador.');
  exigir(['historia-jogador','treinador-independente'].includes(t.origem),'Origem da carreira não reconhecida.');
  exigir(texto(c.nome)&&texto(c.codigo)&&Number.isInteger(t.ano)&&Number.isInteger(t.anoInicio)&&t.ano>=t.anoInicio&&t.ano-t.anoInicio<=100&&fases.has(t.fase)&&Array.isArray(t.temporadas),'Identidade, temporada ou fase inválida.');

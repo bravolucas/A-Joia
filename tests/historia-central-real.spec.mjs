@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
-import {criarJogador} from '../src/jogador/rapido.js';
+import {criarJogador,VERSAO_RAPIDO} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnico,iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico} from '../src/treinador/tecnico.js';
 import {SAVE_HISTORIA,SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
 const URL='http://127.0.0.1:4173/A-Joia/';
@@ -16,9 +16,10 @@ for(const [origem,width] of [['direta',390],['legado',1366]])test('central Hist�
  const chave=origem==='legado'?SAVE_HISTORIA:SAVE_TREINADOR,erros=[];
  page.on('pageerror',e=>erros.push(e.message));
  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(URL);
- await instalarSave(page,{etapa:'tecnico',c},chave);await page.reload();
+ await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},chave);await page.reload();
  const retomar=()=>page.getByRole('button',{name:new RegExp('Continuar.*'+nome+'|Modo Treinador.*'+nome)}).click();
  await retomar();
+ await expect(page.locator('.ct-manager')).toBeVisible({timeout:30000});
  const central=page.getByRole('region',{name:'Próximas decisões História'});
  await expect(central).toBeVisible({timeout:30000});
  await expect(central.getByText('Prepare a temporada',{exact:true})).toBeVisible();

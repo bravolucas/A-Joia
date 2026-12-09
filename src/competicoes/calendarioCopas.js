@@ -11,10 +11,11 @@ function dataPrevistaDaCopa(c){
  if(c.tipo==='mundial')return c.formato==='mundial32'?(c.fase==='grupos'?6.15+c.rodada*.1:t>=16?6.8:t>=8?7.05:t>=4?7.2:7.4):12.2+(c.roteiroMundial?.length?(3-c.roteiroMundial.length)*.12:.36);
  const europeu=c.formato==='liga'||c.regiao==='europa';
  if(d?.grupo||c.agendaIA&&['liga','grupos'].includes(c.fase))return europeu?-3+(c.rodada/Math.max(1,c.totalRodadas-1))*4.2:4.1+c.rodada*.4;
- if(c.preContinental)return europeu?-5:3.7;
- if(!europeu&&(c.pendenteIA?.playoff||c.playoff)&&c.tipo==='continental')return 7.4;
+ const intervaloSul=c.gruposSincronizadosHistoria&&idaVoltaNaFase(c)&&c.pernaIda?0.24:0;
+ if(c.preContinental)return (europeu?-5:3.7)+intervaloSul;
+ if(!europeu&&(c.pendenteIA?.playoff||c.playoff)&&c.tipo==='continental')return 7.4+intervaloSul;
  const intervalo=c.agendaIA&&idaVoltaNaFase(c)&&(c.pernaIda||c.pendenteIA&&c.idaIA)?0.24:0;
- return intervalo+(europeu?(t>16?2.1:t===16?3.1:t===8?4.1:t===4?4.7:5.5):(t>=64?2.3:t>=32?3.6:t===16?8.1:t===8?9.1:t===4?10.1:c.tipo==='copa'?11.8:11.5));
+ return Math.max(intervalo,intervaloSul)+(europeu?(t>16?2.1:t===16?3.1:t===8?4.1:t===4?4.7:5.5):(t>=64?2.3:t>=32?3.6:t===16?8.1:t===8?9.1:t===4?10.1:c.tipo==='copa'?11.8:11.5));
 }
 export function rotuloData(valor,ano){const mes=Math.floor(valor),normal=((mes-1)%12+12)%12+1;return `${meses[normal]} ${ano+(mes<=0?-1:0)}`;}
 export function criarAgenda(campeonatos,{ano,clube,liga,externos=[]}={}){

@@ -42,13 +42,13 @@ export function prepararCopasTecnico(t,forca,folha){
      if(lib.length>=32&&pool.length>=32){
       const pre=preliminaresLibertadoresHistoria({clubes:lib,ano:t.ano,seed:seedSul+'|libertadores-externa',estilosIAHistoria:estilos});
       const participantes=pre?.clubes||lib,representante=participantes.find(x=>x.entrada==='principal')||participantes[0];
-      const simulada=anexarPreliminaresLibertadoresHistoria(simularCampanhaCopa({nome:'Libertadores',tipo:'continental',usuario:representante.nome,forcaUsuario:representante.forca,clubes:participantes,ano:t.ano,formato:'grupos',entrada:'principal',seed:seedSul+'|libertadores-externa',historico,motorTecnicoVersao:2,estilosIAHistoria:estilos}),pre);
+      const simulada=anexarPreliminaresLibertadoresHistoria(simularCampanhaCopa({nome:'Libertadores',tipo:'continental',usuario:representante.nome,forcaUsuario:representante.forca,clubes:participantes,ano:t.ano,formato:'grupos',entrada:'principal',seed:seedSul+'|libertadores-externa',historico,motorTecnicoVersao:2,gruposSincronizadosHistoria:true,estilosIAHistoria:estilos}),pre);
       const confirmados=repescagemConfirmadaSulHistoria(simulada,vagasSulHistoria);
       if(confirmados&&simulada.fase==='fim'&&!simulada.resultado&&simulada.campeao){repescagem=confirmados;torneiosExternosSulHistoria=[{...resumoCampanhaCopa(simulada),origem:'edicao-externa-sul-historia'}];}
      }
     }
     const pre=vaga.competicao==='libertadores'&&vaga.entrada==='principal'?preliminaresLibertadoresHistoria({clubes:pool,ano:t.ano,seed:seedSul+'|libertadores-local',usuario:t.clube,estilosIAHistoria:estilos}):null;
-    campeonatos.push(anexarPreliminaresLibertadoresHistoria(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pre?.clubes||pool,formato:'grupos',entrada:vaga.entrada,repescagem,repescagemReal:vaga.competicao==='sulamericana'}),pre));
+    campeonatos.push(anexarPreliminaresLibertadoresHistoria(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pre?.clubes||pool,formato:'grupos',entrada:vaga.entrada,repescagem,repescagemReal:vaga.competicao==='sulamericana',gruposSincronizadosHistoria:true}),pre));
    }
   }else{
    const regiao=regiaoDaLiga(clube.liga),anterior=t.temporadas?.at(-1),vagas=anterior?.vagasInternacionaisProxima||(t.vagasInicioAno===t.ano?t.vagasInicio:null)||calcularVagasRapidas({ano:t.ano-1,classificacoesMundo:anterior?.classificacoesMundo,torneios:anterior?.torneios,ligasMundo:t.ligasMundo}),pool=clubes.filter(c=>c.nome===t.clube||vagas[c.nome]?.competicao===vaga.competicao);pool.splice(0,pool.length,...ampliarParticipantesInternacionais(pool,vaga.competicao,t.ano,clubesParaCopas(t.ligasMundo)));const repescagem=vaga.competicao==='sulamericana'?ampliarParticipantesInternacionais(clubes.filter(c=>vagas[c.nome]?.competicao==='libertadores'),'libertadores',t.ano,clubesParaCopas(t.ligasMundo)):[];campeonatos.push(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pool,formato:regiao==='europa'?'liga':'grupos',entrada:vaga.entrada,repescagem}));

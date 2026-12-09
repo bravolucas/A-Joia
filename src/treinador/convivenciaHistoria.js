@@ -15,6 +15,11 @@ export function agirConvivenciaHistoria(c,acao={}){
  if(!s||acao.clube!==s.clube||acao.ano!==s.ano||acao.id==null)return c;
  const chave=String(acao.id);
  if(!elenco(t).some(j=>id(j)===chave))return c;
+ // Liderança pertence ao elenco atual e à edição. Não altera os acordos.
+ if(acao.tipo==='capitao'){
+  if(!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.copasEmJogo?.pausa||s.capitao===chave)return c;
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,capitao:chave}}};
+ }
  const anterior=s.acordos.find(a=>a.id===chave);
  if(acao.tipo==='definir'){
   if(!Object.hasOwn(PAPEIS_CONVIVENCIA,acao.papel)||anterior)return c;
@@ -81,4 +86,39 @@ export function pedidosSaidaHistoria(t){
  const ids=new Set(atuais.map(p=>p.id));
  const anteriores=s.ano===t.ano&&Array.isArray(s.pedidosAnteriores)?s.pedidosAnteriores.flatMap(p=>{const j=ativos.get(p.id);const atual=s.acordos.find(a=>a.id===p.id);return j&&!ids.has(p.id)&&p.anoOrigem===t.ano-1&&(!atual||avaliarExpectativaHistoria(atual).status!=='satisfeito')?[{...p,nome:j.nome,posicao:j.posicao}]:[];}):[];
  return [...atuais,...anteriores].slice(0,30);
+}
+
+// Moral relativa: não confundir o atributo permanente "moral" do atleta
+// com o estado emocional da temporada. Sem amostra não inventar insatisfação.
+const limitar=(n,a,b)=>Math.min(b,Math.max(a,n));
+const impactoExpectativa={avaliando:0,satisfeito:8,atencao:-4,insatisfeito:-14,pedido_transferencia:-24};
+export function moralIndividualHistoria(t,acordo){
+ const avaliacao=acordo?avaliarExpectativaHistoria(acordo):null;
+ const impacto=impactoExpectativa[avaliacao?.status]??0;
+ const base=limitar(Number.isFinite(t?.moral)?t.moral:50,0,100);
+ // A conversa é registrada, mas não apaga a promessa nem compra satisfação.
+ return {valor:limitar(Math.round(base+impacto),0,100),impacto,avaliado:!!avaliacao&&avaliacao.status!=='avaliando'};
+}
+export function painelVestiarioHistoria(t,atletas=elenco(t)){
+ const s=estadoConvivenciaHistoria(t);if(!s)return null;
+ const ativos=new Map(elenco(t).map(j=>[id(j),j]));
+ const acordos=new Map(s.acordos.map(a=>[a.id,a]));
+ const jogadores=[...new Map(atletas.filter(j=>j&&(j.id!=null||j.mundoId!=null)&&ativos.has(id(j))).map(j=>[id(j),j])).values()].map(j=>{
+  const k=id(j),a=acordos.get(k),moral=moralIndividualHistoria(t,a);
+  return {id:k,nome:j.nome,idade:Number.isFinite(j.idade)?j.idade:null,posicao:j.posicao,capitao:s.capitao===k,moral};
+ });
+ const avaliados=jogadores.filter(j=>j.moral.avaliado);
+ const coesao=avaliados.length>=3?limitar(Math.round(50+avaliados.reduce((n,j)=>n+j.moral.impacto,0)/avaliados.length*2),0,100):null;
+ return {capitao:jogadores.find(j=>j.capitao)||null,jogadores,avaliados:avaliados.length,coesao,insatisfeitos:avaliados.filter(j=>j.moral.impacto<=-14).length};
+}
+// Só os titulares comprovados contribuem para o ajuste extra de vestiário.
+// O impacto é relativo às promessas (o motor já considera a moral coletiva).
+export function ajusteVestiarioHistoria(t,folha){
+ if(!folha||folha.clube!==t?.clube||folha.titulares?.length!==11)return 0;
+ const p=painelVestiarioHistoria(t);if(!p)return 0;
+ const titulares=new Set(folha.titulares.flatMap(x=>x.jogador?.id!=null?[id(x.jogador)]:[]));
+ const avaliados=p.jogadores.filter(j=>titulares.has(j.id)&&j.moral.avaliado);
+ if(avaliados.length<3)return 0;
+ const impacto=avaliados.reduce((n,j)=>n+j.moral.impacto,0)/avaliados.length;
+ return limitar(impacto*.035,-.6,.35);
 }

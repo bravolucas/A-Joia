@@ -56,14 +56,17 @@ export function evolucaoIndividualHistoria(p,{ano,seed='mundo',utilizacao=.5,est
  const {profissionalismo,determinacao}=personalidadeAtletaHistoria(p);
  const mental=.7+.4*(profissionalismo*.65+determinacao*.35)/100;
  const r=sorteio(seed+'|'+ano+'|'+String(p.id)+'|evolucao-historia');
+ // Modelo equilibrado-folha aprovado na auditoria experimental de 540 temporadas.
  if(idade>pico){
   const fator=pos==='GOL'?.55:['LD','LE','PD','PE'].includes(pos)?1.18:.9;
-  const perda=Math.min(7,Math.max(0,(-Math.min(0,numero(variacao,0))*.45+Math.max(0,idade-pico-1)*.55+(.5-uso)*.8)*fator*(1.12-.25*profissionalismo/100)-t*.3));
+  const declinio=idade<=34&&profissionalismo>=55&&uso>=.35?.85:1;
+  const perda=Math.min(7,Math.max(0,(-Math.min(0,numero(variacao,0))*.45+Math.max(0,idade-pico-1)*.55*declinio+(.5-uso)*.8)*fator*(1.12-.25*profissionalismo/100)-t*.3));
   const queda=Math.floor(perda)+(r<perda%1?1:0);
   return Math.max(Math.min(atual,35),atual-queda);
  }
  if(cap.potencial===null||!cap.lacuna)return atual;
- const taxa=(idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*(.25+.75*uso)*mental*(.7+qualidade/200)*(1+.18*t);
+ const multiplicador=cap.potencial>=62&&cap.potencial<=81?(idade<=23?1.45:idade<=26?1.35:1.15):idade<=23?1.15:1;
+ const taxa=(idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*(.25+.75*uso)*mental*(.7+qualidade/200)*(1+.18*t)*multiplicador;
  const bruto=Math.min(cap.lacuna,idade<=20?6:idade<=23?4:idade<=26?3:2,cap.lacuna*taxa);
  const ganho=Math.floor(bruto)+(r<bruto%1?1:0);
  return Math.min(cap.potencial,atual+ganho);

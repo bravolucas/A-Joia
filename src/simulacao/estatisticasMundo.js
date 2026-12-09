@@ -23,7 +23,8 @@ function escolher(lista,rng,peso){const total=lista.reduce((s,p)=>s+peso(p),0);l
  * os demais gols do clube entre seus companheiros. */
 export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemPartidas=false,clubesLegados=[],arquivarLances=false,separarClubesHistoria=false}={}){
  if(!mundo?.jogadores||!antes?.jogadores)return mundo;
- const originais=new Map(antes.jogadores.map(p=>[p.id,p]));
+ const chaveAtleta=id=>separarClubesHistoria?String(id):id;
+ const originais=new Map(antes.jogadores.map(p=>[chaveAtleta(p.id),p]));
  const times=new Map(),linhas=new Map(),clubesPorAtleta=new Map(),posicoes={GOL:1,DEF:4,MEI:3,ATA:3};
  for(const p of antes.jogadores){if(p.aposentado)continue;if(!times.has(p.clubeNome))times.set(p.clubeNome,[]);times.get(p.clubeNome).push(p);}
  const emprestados=new Set(Object.values(card.classificacoesMundo||{}).flatMap(t=>
@@ -63,11 +64,13 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
      }
      continue;
     }
-    const elenco=(times.get(clube)||[]).filter(p=>comp.tipo!=='copinha'||p.idade<=20);if(!elenco.length)continue;
+    const elenco=(times.get(clube)||[]).filter(p=>comp.tipo!=='copinha'||p.idade<=20);if(!elenco.length&&!(separarClubesHistoria&&Array.isArray(ficha?.minutos)))continue;
     const participantes=[];
     if(ficha){
-     for(let i=0;i<ficha.minutos.length;i+=2){
-      const atleta=originais.get(ficha.minutos[i]);
+     const vistos=new Set();
+     for(let i=0;i<(ficha.minutos||[]).length;i+=2){
+      const k=chaveAtleta(ficha.minutos[i]),atleta=originais.get(k);
+      if(separarClubesHistoria){if(vistos.has(k)||!Number.isFinite(ficha.minutos[i+1])||ficha.minutos[i+1]<=0)continue;vistos.add(k);}
       if(atleta)participantes.push(atleta);
      }
     }else for(const [setor,vagas]of Object.entries(posicoes))participantes.push(...elenco.filter(p=>setorJogador(p)===setor&&!(separarClubesHistoria&&p.chegadaIntermediariaHistoria?.ano===card.ano)).map(p=>({p,peso:p.ovr+rng()*10})).sort((a,b)=>b.peso-a.peso).slice(0,Math.max(0,vagas-(clube===card.clube&&participacao?.presente&&setorJogador({posicao:card.posicao})===setor?1:0))).map(x=>x.p));
@@ -105,7 +108,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
  const campeoes=card.campeoesCalendarioMundo||[];
  const premiar=j=>creditarTitulosAtleta(j,campeoes,mundo.temporada,clubesPorAtleta.get(String(j.id)));
  return {...mundo,...(arquivarLances?{lancesTemporada:{ano:card.ano,competicoes:arquivo}}:{}),jogadores:mundo.jogadores.map(p=>{
-  const original=originais.get(p.id);
+  const original=originais.get(chaveAtleta(p.id));
   if(original?.aposentado)return p;
   if(legados.has(original?.clubeNome)){const atual={...p,origemEstatisticas:'projecao-legada'};delete atual.porCompeticao;return atual;}
   const comps=linhas.get(String(p.id)),chegada=separarClubesHistoria&&original?.chegadaIntermediariaHistoria?.ano===card.ano;if(!comps&&!chegada&&(!zerarSemPartidas||!cobertos.has(original?.clubeNome)))return p;

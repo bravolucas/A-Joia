@@ -30,3 +30,29 @@ export function recomendarTreinoDelegadoHistoria(t,{dias,fadiga=[],lesionados=0,
  if(dias>=5&&media<=5&&lesionados===0)return {id:'intenso',motivo:'Intervalo amplo e elenco recuperado.'};
  return {id:'equilibrado',motivo:'Equilíbrio entre preparação e descanso.'};
 }
+
+// Auxiliar: autorização separada e reversível, limitada à prioridade de
+// seleção dentro da formação definida pelo treinador. Não muda OVR efetivo.
+export function auxiliarDelegacaoHistoria(t){
+ if(!ativo(t)||t.gestao?.clube!==t.clube||t.gestao.ano!==t.ano)return null;
+ return (t.gestao.comissao||[]).find(p=>p.id==='auxiliar'&&p.ano===t.ano)||null;
+}
+export function delegacaoEscalacaoHistoria(t){
+ const p=auxiliarDelegacaoHistoria(t),d=t?.delegacaoEscalacaoHistoria;
+ return p&&d?.versao===1&&d.clube===t.clube&&d.ano===t.ano&&d.responsavel===vinculo(p)&&d.politica==='rotacao-prudente'?d:null;
+}
+export function configurarDelegacaoEscalacaoHistoria(c,modo,contexto={}){
+ const t=c?.tecnico;
+ if(!ativo(t)||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa||t.copasEmJogo?.campeonatos?.some(x=>x.resultado&&x.fase!=='fim')||contexto.clube!==t.clube||contexto.ano!==t.ano)throw Error('A escalação não pode ser delegada nesta etapa.');
+ if(!['manual','auxiliar'].includes(modo))throw Error('Responsabilidade inválida.');
+ const p=auxiliarDelegacaoHistoria(t);
+ if(modo==='auxiliar'&&!p)throw Error('Contrate um auxiliar vigente antes de delegar.');
+ const delegacaoEscalacaoHistoria=modo==='manual'?null:{versao:1,clube:t.clube,ano:t.ano,responsavel:vinculo(p),politica:'rotacao-prudente'};
+ return {...c,tecnico:{...t,delegacaoEscalacaoHistoria}};
+}
+// Até três pontos exclusivamente na prioridade da escolha. Atletas
+// recuperados e titulares muito superiores não são artificialmente rebaixados.
+export function ajusteRotacaoAuxiliarHistoria(j){
+ if(!Number.isFinite(j?.condicaoHistoria))return 0;
+ return -Math.min(3,Math.max(0,(85-j.condicaoHistoria)/5));
+}

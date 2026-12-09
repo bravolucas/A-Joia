@@ -6,6 +6,7 @@ import {cargaDaPartidaHistoria} from './condicaoFisicaHistoria.js';
 import {placarDinamicoHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
 import { registrarLigaHistoria } from './registroPartidaHistoria.js';
 import { preparoVigenteHistoria, preparoAdversarioHistoria } from './preparacaoHistoria.js';
+import {perfilAdversarioIAHistoria} from './identidadeTaticaIAHistoria.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {contratarComissoesIAHistoria} from './comissaoIAHistoria.js';
@@ -929,7 +930,7 @@ function perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido=null,folha=n
  const setores=setoresDoOnzeHistoria(t,forca,folha)??(elenco?.length?avaliarForcaEquipe({base:forca,elenco,completo:true}):null);
  const preparo=preparoVigenteHistoria(t),preparoRodada=preparoAdversarioHistoria(t,forca,adversario);
  const ajuste=Math.max(-3,Math.min(3,tatica.ajuste+((t.moral??50)-50)*.035+(t.preparacaoTemporada||0)));
- return [{forca,...(t.modalidade==='historia'&&t.motorTecnicoVersao===2?{calibracaoHistoria:t.liga}:{}),ataque:forca+(setores?setores.ataque-setores.forca:0)+(preparo?.ataque??0)+(preparoRodada?.ataque??0),defesa:forca+(setores?setores.defesa-setores.forca:0)+(preparo?.defesa??0)+(preparoRodada?.defesa??0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},{forca:adversario?.forca??50},adversario?.casa ? .13 : -.13];
+ return [{forca,...(t.modalidade==='historia'&&t.motorTecnicoVersao===2?{calibracaoHistoria:t.liga}:{}),ataque:forca+(setores?setores.ataque-setores.forca:0)+(preparo?.ataque??0)+(preparoRodada?.ataque??0),defesa:forca+(setores?setores.defesa-setores.forca:0)+(preparo?.defesa??0)+(preparoRodada?.defesa??0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},perfilAdversarioIAHistoria(t,adversario),adversario?.casa ? .13 : -.13];
 }
 export function probabilidadesConfrontoTecnico(t, adversario, elencoMundoRapido=null, folha=null) {
   if(t.motorTecnicoVersao===2)return probabilidadesMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido,folha));

@@ -1,4 +1,5 @@
 import {SAVES_DE_CARREIRA,SAVE_EXPRESS_ANUAL} from './chavesCarreira.js';
+import {candidatoPontoHistoria,atualizarPontoHistoria} from './pontoRecuperacaoHistoria.js';
 import {validarBackupHistoria} from './validarBackupHistoria.js';
 import {clonarEstado} from './clonarEstado.js';
 import {serializarCarreira,lerCarreira} from './arquivoSave.js';
@@ -9,7 +10,10 @@ let banco=null;
 // último snapshot aceito pelo IndexedDB para recuperar falhas de fila.
 const cache=new Map(),confirmados=new Map(),pendentes=new Map();
 const chavesRecuperacao=[...SAVES_DE_CARREIRA,'ajoia_desafios_v1',...['auto','1','2','3','4','5'].map(s=>`ajoia_save_${s}`)];
-const falhasArquivos=new Map();
+const falhasArquivos=new Map(),pontosHistoria=new Map();
+const prefixoPonto=chave=>chave+'::checkpoint-v1::';
+const chaveMetaPonto=chave=>prefixoPonto(chave)+'meta';
+const ehPonto=k=>typeof k==='string'&&k.includes('::checkpoint-v1::');
 // A exclusão invalida notificações e marcadores de gravações anteriores.
 const geracoes=new Map();
 const geracao=chave=>geracoes.get(chave)||0;
@@ -74,7 +78,7 @@ function separarArquivos(chave,snapshot){
 export async function prepararArmazenamento(){
  // Nova leitura não pode reutilizar referências confirmadas antigas.
  await aguardarSalvamentos();
- cache.clear();confirmados.clear();arquivosGravados.clear();falhasArquivos.clear();
+ cache.clear();confirmados.clear();arquivosGravados.clear();falhasArquivos.clear();pontosHistoria.clear();
  banco?.close();banco=null;
  if(!globalThis.indexedDB){
   if(typeof localStorage!=='undefined'&&Object.keys(localStorage).some(k=>localStorage.getItem(k)==='{"arquivoMundo":1}'))throw new Error('O armazenamento desta carreira está indisponível. Reabra o jogo em uma janela normal do navegador.');
@@ -83,7 +87,19 @@ export async function prepararArmazenamento(){
  try{
   banco=await new Promise((resolve,reject)=>{const r=indexedDB.open(BANCO,1);r.onupgradeneeded=()=>r.result.createObjectStore(LOJA);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('Armazenamento ocupado.'));});
   const separados=new Map(),principais=new Map();
-  await new Promise((resolve,reject)=>{const tx=banco.transaction(LOJA,'readonly'),r=tx.objectStore(LOJA).openCursor();r.onsuccess=()=>{const cursor=r.result;if(cursor){(String(cursor.key).includes(SEPARADOR)?separados:principais).set(cursor.key,cursor.value);cursor.continue();}};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  // Percorre chaves, não valores: checkpoints de décadas permanecem no disco
+  // até exportação explícita. Só o pequeno cabeçalho é lido na abertura.
+  await new Promise((resolve,reject)=>{
+   const tx=banco.transaction(LOJA,'readonly'),loja=tx.objectStore(LOJA),r=loja.openKeyCursor();
+   r.onsuccess=()=>{const cursor=r.result;if(!cursor)return;const k=cursor.key;
+    if(!ehPonto(k)||String(k).endsWith('::checkpoint-v1::meta')){
+     const g=loja.get(k);g.onsuccess=()=>{const v=g.result;
+      if(ehPonto(k)){if(v?.versao===1&&k===chaveMetaPonto(v.chave))pontosHistoria.set(v.chave,v);}
+      else (String(k).includes(SEPARADOR)?separados:principais).set(k,v);
+     };
+    }cursor.continue();
+   };tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Leitura interrompida.'));
+  });
   // Um arquivo corrompido não deve impedir a abertura dos outros slots.
   for(const [k,v] of separados){try{separados.set(k,await decodificarArquivoHistorico(v));}catch{separados.delete(k);falhasArquivos.set(k,'Arquivo histórico ilegível.');}}
   for(const [chave,valor] of principais){
@@ -174,12 +190,20 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage){
   tx.onerror=()=>{const erro=tx.error||new Error('Não foi possível salvar a carreira.');if(vigente()){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}reject(erro);};
   tx.onabort=tx.onerror;
  });};
- return {ok:true,pendente:enfileirar(chave,async()=>{try{return await tarefa();}catch(erro){if(vigente()&&cache.get(chave)===snapshot){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}throw erro;}})};
+ return {ok:true,pendente:enfileirar(chave,async()=>{
+  let ok;try{ok=await tarefa();}catch(erro){if(vigente()&&cache.get(chave)===snapshot){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}throw erro;}
+  // Falha de backup nunca invalida a gravação principal já confirmada.
+  const candidato=ok&&vigente()?candidatoPontoHistoria(chave,snapshot):null;
+  if(atualizarPontoHistoria(pontosHistoria.get(chave),candidato)){
+   try{await gravarPontoHistoria(chave,candidato);}catch(erro){if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('ajoia-ponto-recuperacao',{detail:{chave,erro:erro.message}}));}
+  }
+  return ok;
+ })};
 }
 export function apagarPersistente(chave){
  localStorage.removeItem(chave);
  geracoes.set(chave,geracao(chave)+1);
- cache.delete(chave);confirmados.delete(chave);
+ cache.delete(chave);confirmados.delete(chave);pontosHistoria.delete(chave);
  if(!banco)return;
  // A exclusão entra na mesma fila: uma nova gravação só começa depois dela.
  // Não limpe cache/localStorage aqui novamente, pois já podem conter a nova carreira.
@@ -266,4 +290,65 @@ export async function importarBackupHistoria(valor){
   catch{throw Error('O backup foi gravado no banco, mas não ativado. A cópia permanece disponível para exportação; não apague dados do navegador.');}
   comunicar(chave);return resumo;
  });
+}
+
+
+/** Copia o registro confirmado e os arquivos já codificados, sem descompactar
+ * nem recomprimir o universo. A transação troca o ponto inteiro ou nenhum. */
+async function gravarPontoHistoria(chave,candidato){
+ const prefixo=prefixoPonto(chave),meta=chaveMetaPonto(chave);
+ let salvo=null;
+ await new Promise((resolve,reject)=>{
+  let tx,erro;
+  try{
+   tx=banco.transaction(LOJA,'readwrite');const loja=tx.objectStore(LOJA);
+   const m=loja.get(meta),r=loja.get(chave);
+   r.onsuccess=()=>{
+    try{
+     if(!atualizarPontoHistoria(m.result,candidato)){salvo=m.result;return;}
+     const principal=r.result,t=principal?.c?.tecnico;
+     // O registro pode ter sido trocado por outra aba depois do commit.
+     if(principal?.c?.codigo!==candidato.codigo||t?.ano!==candidato.anoCarreira||t?.temporadas?.at(-1)?.ano!==candidato.ano||!['resultado','aposentado'].includes(t?.fase))return;
+     const refs=new Map();
+     for(const {dono,campo} of portadores(principal)){
+      const v=dono[campo];if(!ehMarcador(v))continue;
+      if(!v.arquivoSeparado.startsWith(chave+SEPARADOR)||ehPonto(v.arquivoSeparado))throw Error('Referência de histórico inválida.');
+      const k=refs.get(v.arquivoSeparado)||prefixo+'arquivo-'+refs.size;
+      refs.set(v.arquivoSeparado,k);dono[campo]={arquivoSeparado:k};
+     }
+     loja.delete(IDBKeyRange.bound(prefixo,prefixo+'\uffff'));
+     for(const [origem,destino] of refs){
+      const arq=loja.get(origem);arq.onsuccess=()=>{try{if(!arq.result)throw Error('Arquivo histórico não localizado.');loja.put(arq.result,destino);}catch(e){erro=e;try{tx.abort();}catch{}}};
+     }
+     loja.put(principal,prefixo+'principal');loja.put(candidato,meta);salvo=candidato;
+    }catch(e){erro=e;try{tx.abort();}catch{}}
+   };
+  }catch(e){try{tx?.abort();}catch{}reject(e);return;}
+  tx.oncomplete=resolve;tx.onabort=()=>reject(erro||tx.error||Error('Ponto de recuperação interrompido.'));tx.onerror=()=>reject(erro||tx.error||Error('Falha no ponto de recuperação.'));
+ });
+ if(salvo)pontosHistoria.set(chave,salvo);
+}
+export function listarPontosRecuperacaoHistoria(){
+ return [...pontosHistoria.values()].map(x=>({...x}));
+}
+export async function exportarPontoRecuperacaoHistoria(chave){
+ if(!banco||!pontosHistoria.has(chave))throw Error('Ponto de recuperação indisponível.');
+ const prefixo=prefixoPonto(chave),arquivos=new Map();
+ let principal,meta;
+ await new Promise((resolve,reject)=>{
+  const tx=banco.transaction(LOJA,'readonly'),loja=tx.objectStore(LOJA),r=loja.openCursor(IDBKeyRange.bound(prefixo,prefixo+'\uffff'));
+  r.onsuccess=()=>{const cursor=r.result;if(!cursor)return;
+   if(cursor.key===prefixo+'principal')principal=cursor.value;
+   else if(cursor.key===chaveMetaPonto(chave))meta=cursor.value;
+   else arquivos.set(cursor.key,cursor.value);
+   cursor.continue();
+  };tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Leitura interrompida.'));
+ });
+ if(!principal||meta?.versao!==1||meta.chave!==chave)throw Error('Ponto de recuperação incompleto.');
+ for(const {dono,campo} of portadores(principal)){const v=dono[campo];if(ehMarcador(v)&&!v.arquivoSeparado.startsWith(prefixo))throw Error('Ponto contém referência externa.');}
+ for(const [k,v] of arquivos)arquivos.set(k,await decodificarArquivoHistorico(v));
+ if(!hidratar(principal,arquivos,chave))throw Error('Histórico do ponto de recuperação indisponível.');
+ const prova=candidatoPontoHistoria(chave,principal);
+ if(!prova||prova.codigo!==meta.codigo||prova.ano!==meta.ano)throw Error('Identidade do ponto incompatível.');
+ return principal;
 }

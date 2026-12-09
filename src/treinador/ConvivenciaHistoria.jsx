@@ -1,0 +1,23 @@
+import React,{useMemo,useState} from 'react';
+import {PAPEIS_CONVIVENCIA,painelConvivenciaHistoria} from './convivenciaHistoria.js';
+import LinkEntidade from '../historia/LinkEntidade.jsx';
+import './ScoutingHistoria.css';
+const rotulos={avaliando:'Em avaliação',satisfeito:'Satisfeito',atencao:'Atenção',insatisfeito:'Insatisfeito',pedido_transferencia:'Solicita saída'};
+function Atleta({j,onAcao,clube,ano}){
+ const [papel,P]=useState('rotacao'),[ocupado,O]=useState(false),[erro,E]=useState('');
+ const enviar=async(tipo)=>{if(ocupado)return;O(true);E('');try{const ok=await onAcao({tipo,papel,id:j.id,clube,ano});if(ok===false)E('Alteração não confirmada.');}catch(e){E(e.message);}finally{O(false);}};
+ const a=j.acordo,v=j.avaliacao;
+ return <article><div><strong><LinkEntidade tipo="jogador" id={j.id} nome={j.nome}/></strong><small>{j.posicao||'—'}</small></div>
+ {a?<><div><b>{PAPEIS_CONVIVENCIA[a.papel]?.nome||'—'}</b><small>{rotulos[v.status]} · {v.jogos}/8 jogos elegíveis</small><small>{v.proporcao==null?'Sem minutos avaliáveis':Math.round(v.proporcao*100)+'% dos minutos · meta '+Math.round(PAPEIS_CONVIVENCIA[a.papel].minimo*100)+'%'}</small></div><div>{v.status==='insatisfeito'&&!a.conversa&&<button type="button" disabled={ocupado} onClick={()=>enviar('conversar')}>Conversar com atleta</button>}{a.conversa&&<small>Conversa registrada; depende de oportunidades reais.</small>}{v.status==='pedido_transferencia'&&<small>Pedido de saída sinalizado para o mercado da próxima janela; nenhuma venda automática.</small>}</div></>:<><label>Expectativa<select value={papel} onChange={e=>P(e.target.value)}>{Object.entries(PAPEIS_CONVIVENCIA).map(([k,v])=><option value={k} key={k}>{v.nome}</option>)}</select></label><button type="button" disabled={ocupado} onClick={()=>enviar('definir')}>Firmar compromisso</button></>}
+ {erro&&<small role="alert">{erro}</small>}</article>;
+}
+export default function ConvivenciaHistoria({c,elenco,onAcao}){
+ const t=c.tecnico,[soAcordos,A]=useState(false),[busca,B]=useState('');
+ const lista=useMemo(()=>painelConvivenciaHistoria(t,elenco),[t,elenco]);
+ if(!lista||!onAcao||!lista.length||t.gestao?.clube!==t.clube)return null;
+ const filtrados=lista.filter(j=>(!soAcordos||j.acordo)&&String(j.nome||'').toLocaleLowerCase('pt-BR').includes(busca.toLocaleLowerCase('pt-BR')));
+ return <section className="ctm-panel sch" aria-label="Expectativas do elenco"><div className="ctm-panel-heading"><div><span className="ctm-eyebrow">GESTÃO HUMANA · {t.ano}</span><h2>Expectativas e satisfação</h2><p>Defina a hierarquia individual nesta temporada. Titular: 70% dos minutos; rotação: 40%; reserva: 15%.</p></div></div>
+ <p className="ctm-note">Compromissos não são alteráveis nesta edição. Avaliação após cinco partidas elegíveis e janela de oito, sem contar afastamentos documentados antes do jogo. Só partidas confirmadas do calendário com folha e minutos válidos. Conversas não apagam o desempenho; pedidos de saída não executam transferências.</p>
+ <div className="sch-filtros"><label>Buscar atleta<input type="search" value={busca} onChange={e=>B(e.target.value)}/></label><label className="sch-check"><input type="checkbox" checked={soAcordos} onChange={e=>A(e.target.checked)}/>Só compromissos</label></div>
+ <div className="sch-lista">{filtrados.map(j=><Atleta key={t.clube+'|'+t.ano+'|'+j.id} j={j} clube={t.clube} ano={t.ano} onAcao={onAcao}/>)}</div></section>;
+}

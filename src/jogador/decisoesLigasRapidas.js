@@ -78,7 +78,9 @@ export function prepararDecisoesLigas(estado, memoria) {
         if (interessado) eventos.push({tipo:'observacao', rodada, clube:interessado.nome, origem:nome, atleta:jovem.id,
           texto:`${interessado.nome} passou a observar ${jovem.nome}, jovem que ganhou minutos e vem em boa fase no ${nome}.`});
       }
-      if (eventos.some(e => e.tipo === 'emprestimo' && e.clube === nome)) continue;
+      // História V2 usa apenas transferências persistidas no cadastro mundial.
+      // Empréstimos locais deste calendário não podem divergir do mundo canônico.
+      if (estado.mercadoCanonicoHistoria===true || eventos.some(e => e.tipo === 'emprestimo' && e.clube === nome)) continue;
       const lesionado = [...elencos[nome]].sort((a,b) => b.ovr - a.ovr).find(p =>
         (memoria[p.id]?.lesionadoAte ?? 0) >= rodada + 1 &&
         (memoria[p.id]?.minutos ?? 0) >= 90 * (rodada - 1) * .4 &&

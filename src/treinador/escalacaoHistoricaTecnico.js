@@ -25,7 +25,9 @@ const resumo=j=>({
  */
 export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  if(!t?.clube||t.tipoEquipe==='selecao')return null;
- const elenco=elencoPainelTecnico({...c,tecnico:t});
+ const elencoCompleto=elencoPainelTecnico({...c,tecnico:t});
+ const inscritos=contexto.inscricoesMercadoHistoria;
+ const elenco=inscritos&&t.modalidade==='historia'&&t.motorTecnicoVersao===2?elencoCompleto.filter(j=>inscritos[id(j)]?.clube!==t.clube):elencoCompleto;
  if(!elenco.length)return null;
  const disciplina=disponibilidadeDisciplinaHistoria(t,contexto);
  const suspensos=elenco.filter(j=>(disciplina.get(id(j))?.suspensao??0)>0).map(j=>({...resumo(j),jogosRestantes:disciplina.get(id(j)).suspensao}));

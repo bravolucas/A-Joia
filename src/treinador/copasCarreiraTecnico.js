@@ -36,7 +36,7 @@ export function prepararPartidaCopaHistoria(c, campanha) {
   ||c.tecnico.copasEmJogo?.pausa)return {campanha};
  const decisao=decisaoCopa(campanha);
  if(!decisao||decisao.penaltis)return {campanha};
- const folha=escalacaoHistoricaTecnico(c,t,{tipo:campanha.tipo??'copa',competicao:campanha.nome,registros:registrosCopaDisciplinaHistoria(campanha),data:t.copasEmJogo?.dataAtual});
+ const folha=escalacaoHistoricaTecnico(c,t,{tipo:campanha.tipo??'copa',competicao:campanha.nome,registros:registrosCopaDisciplinaHistoria(campanha),inscricoesMercadoHistoria:campanha.inscricoesMercadoHistoria,data:t.copasEmJogo?.dataAtual});
  if(!folha)return {campanha};
  const {perfilTecnicoUsuario}=contextoMotor(t,campanha.forcaUsuario,folha);
  return {campanha:{...campanha,perfilTecnicoUsuario},folha};

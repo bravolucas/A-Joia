@@ -9,7 +9,7 @@ import {clubesDoMundo} from '../simulacao/mundoVivo.js';
 import {criarAgenda,selecionarAgenda,chaveAgenda,avancarPausa} from '../competicoes/calendarioCopas.js';
 import {eCampeaoPrincipal,criarMundialAnual,criarMundial32} from '../competicoes/mundialRapido.js';
 import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
-import {criarCampanhaCopa,escolherCopa,continuarCopa,decisaoCopa,simularCampanhaCopa,resumoCampanhaCopa} from './copasEscolha.js';
+import {criarRepescagemSulHistoria,criarCampanhaCopa,escolherCopa,continuarCopa,decisaoCopa,simularCampanhaCopa,resumoCampanhaCopa} from './copasEscolha.js';
 import {clubesParaCopas,vagaTecnico,nomeVaga,regiaoDaLiga,COPAS_NACIONAIS,calcularVagasRapidas} from '../competicoes/regrasCopasRapidas.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
 import {participantesEstadual} from '../competicoes/estaduaisRapidos.js';
@@ -76,7 +76,15 @@ export function aplicarCopaTecnico(c,chave,opcao,manual=null){
   }
   if(emCurso){tecnico={...tecnico,titulos:t.titulos,reputacao:t.reputacao,diretoria:t.diretoria,torcida:t.torcida};}
   else{temporadas[idx]=temporada;tecnico.temporadas=temporadas;}
-  if(nova.repescagemSulamericana){const base=clubesParaCopas(t.ligasMundo),clubes=ampliarParticipantesInternacionais(base.filter(x=>regiaoDaLiga(x.liga)==='sul'),'sulamericana',t.ano,base);copas.campeonatos.push(criarCampanhaCopa({nome:'Copa Sul-Americana',tipo:'continental',usuario:p.clube,forcaUsuario:nova.forcaUsuario,clubes,ano:p.ano,formato:'mata',entrada:'pre',seed:`${nova.seed}|repescagem`,motorTecnicoVersao:nova.motorTecnicoVersao,perfilTecnicoUsuario:nova.perfilTecnicoUsuario,estilosIAHistoria:estilosCopasIAHistoria({...t,ano:p.ano}) }));}
+  if(nova.repescagemSulamericana&&t.modalidade==='historia'&&t.motorTecnicoVersao===2){
+   const anterior=t.temporadas.find(a=>a.ano===p.ano-1),vagas=anterior?.vagasInternacionaisProxima||(t.vagasInicioAno===p.ano?t.vagasInicio:null);
+   const base=clubesParaCopas(t.ligasMundo),diretos=vagas?ampliarParticipantesInternacionais(base.filter(x=>vagas[x.nome]?.competicao==='sulamericana'),'sulamericana',p.ano,base).filter(x=>vagas[x.nome]?.competicao==='sulamericana'&&vagas[x.nome]?.ano===p.ano):[];
+   if(!copas.campeonatos.some(x=>/Sul-Americana/i.test(x.nome))){
+    const novaSula=criarRepescagemSulHistoria({libertadores:nova,clubes:diretos,ano:p.ano,usuario:p.clube,forcaUsuario:nova.forcaUsuario,historico:torneiosDoHistorico(t.temporadas),estilosIAHistoria:estilosCopasIAHistoria({...t,ano:p.ano})});
+    if(novaSula)copas.campeonatos.push(novaSula);
+    else {temporada.torneios=temporada.torneios.map(x=>x.nome===nova.nome?{...x,repescagemIncompleta:true,motivoRepescagemIncompleta:'Classificação ou vagas da edição não comprovadas.'}:x);if(!emCurso)temporadas[idx]=temporada;copas.campeonatos[p.indice]={...nova,repescagemReal:true,repescagemIncompleta:true};}
+   }
+  }else if(nova.repescagemSulamericana){const base=clubesParaCopas(t.ligasMundo),clubes=ampliarParticipantesInternacionais(base.filter(x=>regiaoDaLiga(x.liga)==='sul'),'sulamericana',t.ano,base);copas.campeonatos.push(criarCampanhaCopa({nome:'Copa Sul-Americana',tipo:'continental',usuario:p.clube,forcaUsuario:nova.forcaUsuario,clubes,ano:p.ano,formato:'mata',entrada:'pre',seed:`${nova.seed}|repescagem`,motorTecnicoVersao:nova.motorTecnicoVersao,perfilTecnicoUsuario:nova.perfilTecnicoUsuario,estilosIAHistoria:estilosCopasIAHistoria({...t,ano:p.ano}) }));}
   if(temporada.tipoEquipe!=='selecao'&&eCampeaoPrincipal(nova)&&!copas.campeonatos.some(x=>x.tipo==='mundial'&&x.nome==='Copa Intercontinental FIFA'))copas.campeonatos.push(criarMundialAnual(nova,estilosCopasIAHistoria({...t,ano:p.ano})));
   if(copas.calendarioVersao){copas.concluidas.push(p.indice);tecnico.copasEmJogo=selecionarAgenda(copas);}else copas.indice++;
   if(!tecnico.copasEmJogo||(!copas.calendarioVersao&&copas.indice>=copas.campeonatos.length)){tecnico.copasEmJogo=null;temporada.vagasInternacionaisProxima=calcularVagasRapidas({ano:p.ano,classificacoesMundo:temporada.classificacoesMundo,torneios:temporada.torneios,ligasMundo:t.ligasMundo});}

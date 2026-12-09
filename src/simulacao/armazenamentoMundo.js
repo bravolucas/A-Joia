@@ -125,7 +125,7 @@ export async function prepararArmazenamento({seletivo=false}={}){
   // Só mantém referência em cache para universos dos principais hidratados.
   const referenciasConfirmadas=new Set();for(const valor of confirmados.values())for(const {dono,campo} of portadores(valor))if(dono[campo]?.versao)referenciasConfirmadas.add(dono[campo]);
   for(const [k,universo] of separados)if(referenciasConfirmadas.has(universo))arquivosGravados.set(k,universo);
- }catch{banco=null;}
+ }catch{banco?.close();banco=null;adiados.clear();}
  if(typeof localStorage!=='undefined'){
   for(const chave of chavesRecuperacao){
    try{if(JSON.parse(localStorage.getItem(chave))?.arquivoMundo&&!cache.has(chave)&&!adiados.has(chave))throw new Error('ARQUIVO_INDISPONIVEL');}catch(e){if(e.message==='ARQUIVO_INDISPONIVEL')throw new Error('Não foi possível abrir os saves deste navegador. Recarregue a página para tentar novamente. Seus saves foram preservados.');}
@@ -143,7 +143,7 @@ export function resumoPersistente(chave,storage=globalThis.localStorage){
  const cabecalho=lerCarreira(txt);
  if(!cabecalho?.arquivoMundo)return cabecalho?{...resumirPrincipal(cabecalho),status:'carregado'}:null;
  if(cache.has(chave))return {...resumirPrincipal(cache.get(chave)),status:'carregado'};
- if(adiados.has(chave))return {...adiados.get(chave),status:'pendente'};
+ if(adiados.has(chave))return {...adiados.get(chave),status:falhasArquivos.has(chave)?'indisponivel':'pendente'};
  return {nome:null,etapa:null,status:'indisponivel'};
 }
 export function carregarCarreiraPersistente(chave){

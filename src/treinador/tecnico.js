@@ -32,6 +32,7 @@ import {forcasDoMundo,clubesDoMundo,registrarMundoVivo,resumirTabelas} from '../
 import {registrarAnoHistoria} from '../historia/historiaFutebol.js';
 import {detectarQuebrasRecordesFutebol,escoposRecordesDaTemporada,guardarQuebrasRecordesFutebol} from '../historia/noticiasRecordes.js';
 import {resumoCampanhaCopa} from './copasEscolha.js';
+import {torneiosAgendaSulHistoria} from '../competicoes/vagasSulHistoria.js';
 import {prepararCopasTecnico,aplicarCopaTecnico,estadualAutomaticoTecnico,chaveCopaTecnico,prepararPartidaCopaHistoria} from './copasCarreiraTecnico.js';
 import {decisaoCopa,iniciarSessaoCopaHistoria,copaExigeProrrogacaoHistoria} from './copasEscolha.js';
 import {selecionarAgenda} from '../competicoes/calendarioCopas.js';
@@ -1460,7 +1461,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
   }
   }
   const copasEmJogo=modoCalendario?copasCalendario:t.copasEscolhaHabilitadas?prepararCopasTecnico(t,forcaClubeTecnico(t),folhaJogo):null;
-  if(copasEmJogo)torneios.splice(0,torneios.length,...copasEmJogo.campeonatos.map(resumoCampanhaCopa));
+  if(copasEmJogo)torneios.splice(0,torneios.length,...torneiosAgendaSulHistoria(copasEmJogo,resumoCampanhaCopa));
   else if(modoCalendario)torneios.push(...(pausa?.torneiosCalendario||[]));
   else {const estadual=estadualAutomaticoTecnico(t,forcaClubeTecnico(t),folhaJogo);if(estadual)torneios.push(estadual);}
   temporada.torneios = torneios;

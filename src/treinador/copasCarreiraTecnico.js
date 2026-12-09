@@ -10,7 +10,7 @@ import {criarAgenda,selecionarAgenda,chaveAgenda,avancarPausa} from '../competic
 import {eCampeaoPrincipal,criarMundialAnual,criarMundial32} from '../competicoes/mundialRapido.js';
 import {congelarVagasSulHistoria,participantesSulHistoria,repescagemConfirmadaSulHistoria,torneiosAgendaSulHistoria} from '../competicoes/vagasSulHistoria.js';
 import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
-import {criarRepescagemSulHistoria,criarCampanhaCopa,escolherCopa,continuarCopa,decisaoCopa,simularCampanhaCopa,resumoCampanhaCopa} from './copasEscolha.js';
+import {preliminaresLibertadoresHistoria,anexarPreliminaresLibertadoresHistoria,criarRepescagemSulHistoria,criarCampanhaCopa,escolherCopa,continuarCopa,decisaoCopa,simularCampanhaCopa,resumoCampanhaCopa} from './copasEscolha.js';
 import {clubesParaCopas,vagaTecnico,nomeVaga,regiaoDaLiga,COPAS_NACIONAIS,calcularVagasRapidas,classificacoesHistoricas} from '../competicoes/regrasCopasRapidas.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
 import {participantesEstadual} from '../competicoes/estaduaisRapidos.js';
@@ -36,16 +36,19 @@ export function prepararCopasTecnico(t,forca,folha){
    const pool=participantesSulHistoria(vagasSulHistoria,vaga.competicao,t.ano);
    if(pool.some(x=>x.nome===t.clube)&&pool.length>=4){
     let repescagem=[];
+    const estilos=estilosCopasIAHistoria(t),seedSul=`historia|sul|${t.ano}|${t.clube}`;
     if(vaga.competicao==='sulamericana'){
      const lib=participantesSulHistoria(vagasSulHistoria,'libertadores',t.ano);
      if(lib.length>=32&&pool.length>=32){
-      const representante=lib.find(x=>x.entrada==='principal')||lib[0];
-      const simulada=simularCampanhaCopa({nome:'Libertadores',tipo:'continental',usuario:representante.nome,forcaUsuario:representante.forca,clubes:lib,ano:t.ano,formato:'grupos',entrada:'principal',seed:`historia|sul|${t.ano}|${t.clube}|libertadores-externa`,historico,motorTecnicoVersao:2,estilosIAHistoria:estilosCopasIAHistoria(t)});
+      const pre=preliminaresLibertadoresHistoria({clubes:lib,ano:t.ano,seed:seedSul+'|libertadores-externa',estilosIAHistoria:estilos});
+      const participantes=pre?.clubes||lib,representante=participantes.find(x=>x.entrada==='principal')||participantes[0];
+      const simulada=anexarPreliminaresLibertadoresHistoria(simularCampanhaCopa({nome:'Libertadores',tipo:'continental',usuario:representante.nome,forcaUsuario:representante.forca,clubes:participantes,ano:t.ano,formato:'grupos',entrada:'principal',seed:seedSul+'|libertadores-externa',historico,motorTecnicoVersao:2,estilosIAHistoria:estilos}),pre);
       const confirmados=repescagemConfirmadaSulHistoria(simulada,vagasSulHistoria);
       if(confirmados&&simulada.fase==='fim'&&!simulada.resultado&&simulada.campeao){repescagem=confirmados;torneiosExternosSulHistoria=[{...resumoCampanhaCopa(simulada),origem:'edicao-externa-sul-historia'}];}
      }
     }
-    campeonatos.push(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pool,formato:'grupos',entrada:vaga.entrada,repescagem,repescagemReal:vaga.competicao==='sulamericana'}));
+    const pre=vaga.competicao==='libertadores'&&vaga.entrada==='principal'?preliminaresLibertadoresHistoria({clubes:pool,ano:t.ano,seed:seedSul+'|libertadores-local',usuario:t.clube,estilosIAHistoria:estilos}):null;
+    campeonatos.push(anexarPreliminaresLibertadoresHistoria(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pre?.clubes||pool,formato:'grupos',entrada:vaga.entrada,repescagem,repescagemReal:vaga.competicao==='sulamericana'}),pre));
    }
   }else{
    const regiao=regiaoDaLiga(clube.liga),anterior=t.temporadas?.at(-1),vagas=anterior?.vagasInternacionaisProxima||(t.vagasInicioAno===t.ano?t.vagasInicio:null)||calcularVagasRapidas({ano:t.ano-1,classificacoesMundo:anterior?.classificacoesMundo,torneios:anterior?.torneios,ligasMundo:t.ligasMundo}),pool=clubes.filter(c=>c.nome===t.clube||vagas[c.nome]?.competicao===vaga.competicao);pool.splice(0,pool.length,...ampliarParticipantesInternacionais(pool,vaga.competicao,t.ano,clubesParaCopas(t.ligasMundo)));const repescagem=vaga.competicao==='sulamericana'?ampliarParticipantesInternacionais(clubes.filter(c=>vagas[c.nome]?.competicao==='libertadores'),'libertadores',t.ano,clubesParaCopas(t.ligasMundo)):[];campeonatos.push(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pool,formato:regiao==='europa'?'liga':'grupos',entrada:vaga.entrada,repescagem}));

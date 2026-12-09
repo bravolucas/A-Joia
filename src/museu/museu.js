@@ -1,3 +1,5 @@
+import {CHAVE_MUSEU,CATEGORIAS,texto,numero,armazenamentoMuseu,museuVazio,historiaSegura,validarMuseu,lerMuseu} from './leituraMuseu.js';
+export {CHAVE_MUSEU,museuVazio,validarMuseu,lerMuseu} from './leituraMuseu.js';
 import {SAVES_DE_CARREIRA} from '../simulacao/chavesCarreira.js';
 import {consultarPersistente} from '../simulacao/armazenamentoMundo.js';
 import { equipeTituloTecnico } from '../treinador/selecoesTecnico.js';
@@ -7,16 +9,10 @@ import { competicaoDoTitulo } from '../comum/tacas.js';
 import { slugCompeticao } from '../comum/arteCompeticoes.js';
 import { metasCarreiraTecnico } from '../treinador/momentosTecnico.js';
 
-export const CHAVE_MUSEU = 'ajoia_museu_v1';
 const COPAS_MUSEU = { brasileirao: 'Copa do Brasil', serieB: 'Copa do Brasil', ...Object.fromEntries(Object.entries(COMPS_PAIS).map(([id, comp]) => [id, comp.copa])) };
-const CATEGORIAS = ['tacas', 'camisas', 'feitos'];
 const PREMIO = /bola.?ouro|bota.?ouro|yashin|artilheiro|premio|melhor|revelacao/i;
-const texto = x => typeof x === 'string' ? x.slice(0, 180) : '';
-const numero = x => Number.isFinite(+x) ? Math.max(0, +x) : 0;
 let sequencia = 0;
-const armazenamentoMuseu = () => { try { return globalThis.localStorage; } catch { return null; } };
 export const criarIdMuseu = () => globalThis.crypto?.randomUUID?.() || `carreira-${Date.now()}-${++sequencia}`;
-export const museuVazio = () => ({ versao: 1, tacas: {}, camisas: {}, feitos: {} });
 
 export function competenciaMuseu(valor) {
   const nome = texto(valor).replace(/^Campe[ãa]o(?:\s+d[oa]s?|\s+de)?\s+/i, '').replace(/^(Copa do Mundo)\s*\([^)]*\)$/i, '$1').trim();
@@ -135,22 +131,7 @@ export function extrairConquistasMuseu(c, { modo = 'rapido', temporadas = [] } =
   return registros;
 }
 
-function historiaSegura(h){if(!h||typeof h!=='object')return undefined;return{anos:(Array.isArray(h.anos)?h.anos:[]).filter(Number.isFinite).slice(0,60),numeros:(Array.isArray(h.numeros)?h.numeros:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=99).slice(0,30),posicoes:(Array.isArray(h.posicoes)?h.posicoes:[]).filter(x=>typeof x==='string').map(texto).slice(0,15),feito:texto(h.feito),...(h.idolo===true?{idolo:true}:{})};}
 function unirHistorias(a,b){const x=historiaSegura(a),y=historiaSegura(b);if(!x)return y;if(!y)return x;return{anos:[...new Set([...x.anos,...y.anos])].sort((a,b)=>a-b).slice(-60),numeros:[...new Set([...x.numeros,...y.numeros])].slice(0,30),posicoes:[...new Set([...x.posicoes,...y.posicoes])].slice(0,15),feito:Math.max(...y.anos,0)>=Math.max(...x.anos,0)?y.feito||x.feito:x.feito,...(x.idolo||y.idolo?{idolo:true}:{})};}
-export function validarMuseu(dados) {
-  if (!dados || dados.versao !== 1 || !CATEGORIAS.every(k => dados[k] && typeof dados[k] === 'object' && !Array.isArray(dados[k]))) throw new Error('Esse arquivo não é uma coleção válida do A-Joia.');
-  const seguro = museuVazio();
-  for (const cat of CATEGORIAS) for (const [id, item] of Object.entries(dados[cat])) {
-    if (!/^[a-z0-9-]+$/.test(id) || ['__proto__', 'constructor', 'prototype'].includes(id) || !item || typeof item.fontes !== 'object' || !item.fontes) continue;
-    const fontes = {};
-    for (const [fonte, registro] of Object.entries(item.fontes)) if (/^(rapido|completo):/.test(fonte) && registro && numero(registro.quantidade) > 0) fontes[fonte] = { quantidade: Math.floor(numero(registro.quantidade)), atleta: texto(registro.atleta), papel: registro.papel === 'Treinador' ? 'Treinador' : 'Jogador', clube: texto(registro.clube), ano: texto(String(registro.ano ?? '')), ...(registro.historia?{historia:historiaSegura(registro.historia)}:{}) };
-    if (Object.keys(fontes).length) seguro[cat][id] = { id, nome: texto(item.nome), tipo: texto(item.tipo), desbloqueadoEm: texto(item.desbloqueadoEm), fontes };
-  }
-  return seguro;
-}
-export function lerMuseu(storage = armazenamentoMuseu()) {
-  try { const raw = storage?.getItem(CHAVE_MUSEU); return raw ? validarMuseu(JSON.parse(raw)) : museuVazio(); } catch { return museuVazio(); }
-}
 export function mesclarMuseu(atual, registros, agora = new Date().toISOString()) {
   const proximo = validarMuseu(atual);
   for (const r of registros) {

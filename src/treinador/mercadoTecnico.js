@@ -1,3 +1,5 @@
+import {responderImprensaHistoria} from './imprensaHistoria.js';
+import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configurarDelegacaoScoutingHistoria,configurarDelegacaoTrocasHistoria} from './delegacaoHistoria.js';
 import {rotaIntermediariaHistoria,dataOperacaoMercadoHistoria} from './rotasMercadoIntermediarioHistoria.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {verificarEntradaMemoriaHistoria,verificarSaidaDisponibilidadeHistoria,inscricaoCopaAposTransferenciaHistoria} from './inscricoesMercadoHistoria.js';
@@ -39,10 +41,10 @@ function jogador(rng,id,setor,forca,liga){
   contrato:1+Math.floor(rng()*4),origem:'elenco'},liga);
 }
 /** Aplica cada virada uma única vez. O ano processado acompanha o save. */
-export function atualizarGestaoAnual(gestao, anoAlvo){
+export function atualizarGestaoAnual(gestao, anoAlvo,{historiaV2=false}={}){
  const g=structuredClone(gestao);
  if(!Number.isInteger(anoAlvo)||!Number.isInteger(g.ano)||anoAlvo<=g.ano)return g;
- if(anoAlvo-g.ano>40)throw new Error('Intervalo de gestão inválido.');
+ if(anoAlvo-g.ano>(historiaV2&&g.cadastroUnificado?50:40))throw new Error('Intervalo de gestão inválido.');
  for(let ano=g.ano+1;ano<=anoAlvo;ano++){
   const equipe=comissaoAtivaGestao(g);
   const treino=equipe.some(p=>p.id==='preparador')?1:0;
@@ -95,7 +97,7 @@ export function criarGestaoTecnico(t){
    const elenco=salva.cadastroUnificado?salva.elenco:salva.elenco.map(j=>comFinancas(j,liga));
    salva={...converterGestaoEconomia(salva,salva.elenco.map(j=>({...j,liga})),liga),elenco};
   }
-  const g=t.fase==='pretemporada'?atualizarGestaoAnual({...salva,liga},t.ano):structuredClone({...salva,liga});
+  const g=t.fase==='pretemporada'?atualizarGestaoAnual({...salva,liga},t.ano,{historiaV2:t.modalidade==='historia'&&t.motorTecnicoVersao===2}):structuredClone({...salva,liga});
   g.forcaMercado ??= Number(t.elenco)||50;g.forcaReferencia ??= g.forcaMercado;return g;
  }
  const forca=limitar(Number(t.elenco)||CLUBES.find(c=>c.nome===t.clube)?.forca||50,30,95);
@@ -667,6 +669,26 @@ export function contratarComissaoNominalHistoria(c,id,opcoes={}){
 
 export function negociarElencoTecnico(c,tipo,id,anos=3){
  try {
+  if(tipo==='entrevista-historia'){
+   const novo=responderImprensaHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Resposta registrada na imprensa.',erro:false}}};
+  }
+  if(tipo==='delegacao-trocas-historia'){
+   const novo=configurarDelegacaoTrocasHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Substituições sob seu comando.':'Substituições prudentes delegadas ao auxiliar.',erro:false}}};
+  }
+  if(tipo==='delegacao-scouting-historia'){
+   const novo=configurarDelegacaoScoutingHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Scouting sob seu comando.':'Mandato de observação autorizado.',erro:false}}};
+  }
+  if(tipo==='delegacao-escalacao-historia'){
+   const novo=configurarDelegacaoEscalacaoHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Critério padrão de escalação retomado.':'Rotação prudente delegada ao auxiliar.',erro:false}}};
+  }
+  if(tipo==='delegacao-treino-historia'){
+   const novo=configurarDelegacaoHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Treino sob seu comando.':'Treino delegado ao preparador.',erro:false}}};
+  }
   const extras={'comissao-nominal-historia':()=>contratarComissaoNominalHistoria(c,id,anos),'promocao-base-historia':()=>promoverBaseHistoria(c,id,anos),'investimento-base-historia':()=>investirBaseHistoria(c,anos),'venda-intermediaria':()=>venderIntermediariaHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'renovacao-intermediaria':()=>renovarJogadorTecnico(c,id,anos,{intermediaria:true}),'opcao-compra-historia':()=>exercerOpcaoCompraHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'dispensa-historia':()=>dispensarJogadorHistoria(c,id,anos&&typeof anos==='object'?anos:{}),lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),'emprestimo-scouting':()=>pedirEmprestimoTecnico(c,id,anos&&typeof anos==='object'?anos:{}),
    'oferta-aceitar':()=>responderOfertaTecnico(c,id,'aceitar'),'oferta-recusar':()=>responderOfertaTecnico(c,id,'recusar'),
    'oferta-contra':()=>responderOfertaTecnico(c,id,'contraproposta',anos)};

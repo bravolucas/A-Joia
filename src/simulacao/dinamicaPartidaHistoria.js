@@ -1,5 +1,5 @@
 import {perfilCalibracaoHistoria} from './calibracaoHistoria.js';
-import {overEmCampoHistoria,desgasteAdicionalHistoria} from '../treinador/condicaoFisicaHistoria.js';
+import {overEmCampoHistoria,desgasteAdicionalHistoria,condicaoDurantePartidaHistoria} from '../treinador/condicaoFisicaHistoria.js';
 import {simularFinalizacoesHistoria} from './finalizacoesHistoria.js';
 import {taxasPartidaTecnico} from './motorPartidaTecnico.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
@@ -82,6 +82,32 @@ export function definirTaticaManualHistoria(estado,estilo){
  if(!estado?.manual||estado.ate<0||estado.ate>=(estado.limiteManual??90)||!['manter','atacar','proteger'].includes(estilo))throw new Error('Instrução indisponível.');
  const minuto=estado.ate+1;
  return {...estado,intervencoes:[...(estado.intervencoes||[]).filter(e=>e.minuto!==minuto),{minuto,estilo}]};
+}
+// Decisão determinística em pontos fixos; preserva uma troca para emergência.
+function programarTrocaAuxiliarHistoria(estado,minuto){
+ const mandato=estado.auxiliarTrocasHistoria;
+ if(!estado.manual||!mandato?.ativo||mandato.politica!=='desgaste-prudente'||![46,61,76,106].includes(minuto)||estado.plano.some(t=>t.minuto===minuto))return;
+ const anterior=minuto-1,snapshot={...estado,ate:anterior};
+ const saldo=saldoTrocasHistoria(snapshot,minuto,{incluirPlano:true});
+ if(!saldo.podeTrocar||saldo.trocasRestantes<=1||(![46,106].includes(minuto)&&saldo.janelasRestantes<=1))return;
+ const pares=[];
+ for(const sai of ativos(estado.participantes,anterior)){
+  const vaga=vagaEmMinutoHistoria(sai,anterior),condicao=condicaoDurantePartidaHistoria(sai,anterior);
+  if(vaga==='GOL'||!Number.isFinite(condicao)||condicao>72)continue;
+  for(const entra of estado.escalacao?.banco||[]){
+   if(entra.posicao==='GOL'||!podeAtuarNaVaga(entra,vaga)||estado.participantes.some(p=>p.id===String(entra.id))||estado.plano.some(t=>t.minuto>=minuto&&(t.sai.id===sai.id||t.entra.id===String(entra.id))))continue;
+   if(!Number.isFinite(entra.condicaoHistoria)||entra.condicaoHistoria<condicao+12)continue;
+   const diferenca=overEmCampoHistoria(entra)-overEmCampoHistoria(sai);
+   if(diferenca < -8)continue;
+   const beneficio=(entra.condicaoHistoria-condicao)*.2+diferenca;
+   if(beneficio<1)continue;
+   pares.push({sai,entra,beneficio});
+  }
+ }
+ pares.sort((a,b)=>b.beneficio-a.beneficio||a.sai.id.localeCompare(b.sai.id)||String(a.entra.id).localeCompare(String(b.entra.id)));
+ const par=pares[0];if(!par)return;
+ const n=programarTrocaManualHistoria(snapshot,par.sai.id,par.entra.id),troca=n.plano.at(-1);
+ estado.plano=[...estado.plano,{...troca,manual:false,delegada:true,responsavel:mandato.responsavel,descricao:troca.descricao+' (auxiliar · desgaste)'}];
 }
 function aplicarTrocas(estado,minuto,fim){
  for(const troca of estado.plano.filter(t=>t.minuto===minuto)){
@@ -176,6 +202,7 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
  // (ou ao adversário abstrato com onze vagas simuladas).
  const inicial=estado.participantes.length?estado.participantes.filter(p=>p.titular).length:estado.genericosPro.length;
  for(let minuto=inicio+1;minuto<=fim;minuto++){
+  programarTrocaAuxiliarHistoria(estado,minuto);
   aplicarTrocas(estado,minuto,fim);
   aplicarDisciplina(estado,minuto,disciplina);
   aplicarLesaoHistoria(estado,minuto,fim,disciplina);

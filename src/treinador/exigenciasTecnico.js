@@ -8,8 +8,24 @@ export function exigenciaClubeTecnico(t={}){
  const segunda=/(?:2|serieB)$/i.test(liga||''),gigante=!segunda&&forca>=90,candidato=!!rank&&rank<=3&&forca>=75,grande=!segunda&&(candidato||forca>=82&&(!rank||rank<=Math.max(4,Math.ceil(rivais.length*.25)))),meta=gigante||rank===1&&grande?1:grande?2:segunda&&!!rank&&rank<=3?2:rank&&rank<=Math.ceil(rivais.length*.3)?6:rank&&rank<=Math.ceil(rivais.length*.65)?10:16;
  return {liga,rank,forca,gigante,grande,meta,perfil:gigante?'gigante':grande?'grande':segunda&&!!rank&&rank<=3?'acesso':meta===6?'continental':meta===10?'estabilidade':'permanencia',descricao:gigante?'Disputar o título. Fora do top 2, risco alto; a Champions pode garantir a permanência.':grande?'Disputar o título e terminar no top 4. Fora dele, risco alto de demissão.':segunda&&!!rank&&rank<=3?'Conquistar o acesso; ficar longe da zona de promoção ameaça o cargo.':meta===6?'Buscar vaga continental e evitar terminar muito abaixo da meta.':meta===10?'Terminar na metade de cima e apresentar evolução.':'Evitar o rebaixamento; campanha segura vale mais que taças.'};
 }
+// Capítulo 4: pacto da diretoria vinculado à edição e ao clube, sem duplicar a carreira.
+const historia=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao';
+export function pactoDiretoriaHistoria(t,clube=t?.clube,ano=t?.ano,liga=t?.liga){
+ const p=t?.pactoDiretoriaHistoria;
+ return historia(t)&&p?.versao===1&&p.clube===clube&&p.ano===ano&&p.liga===liga&&Number.isInteger(p.objetivo?.posicao)&&Number.isInteger(p.politica?.meta)?p:null;
+}
+export function fixarPactoDiretoriaHistoria(t,objetivo){
+ if(!historia(t)||!t.clube||!t.liga||!Number.isInteger(t.ano)||!Number.isInteger(objetivo?.posicao))return t;
+ if(pactoDiretoriaHistoria(t))return t;
+ return {...t,pactoDiretoriaHistoria:{versao:1,clube:t.clube,ano:t.ano,liga:t.liga,objetivo:{id:objetivo.id,nome:objetivo.nome,posicao:objetivo.posicao},politica:exigenciaClubeTecnico(t)}};
+}
+export function meritoEsportivoHistoria(a){
+ if(!a||a.tipoEquipe==='selecao'||a.interrompida||!Number.isInteger(a.posicao)||a.posicao<1||!Number.isInteger(a.objetivoPosicao)||a.objetivoPosicao<1)return null;
+ const saldo=a.objetivoPosicao-a.posicao;
+ return {meta:a.objetivoPosicao,posicao:a.posicao,saldo,status:a.rebaixado?'rebaixado':saldo>0?'superou':saldo===0?'cumpriu':'abaixo',acesso:!a.rebaixado&&(a.acesso===true||a.acesso==='Acesso'||!!(a.acesso&&typeof a.acesso==='object'&&a.acesso.para)),campeao:a.campeao===true||(typeof a.campeao==='string'&&!!a.clube&&a.campeao===a.clube),avaliacaoPendente:!!a.avaliacaoDiretoria?.pendente};
+}
 export function avaliarDiretoriaTemporada(t,a,{pendente=false}={}){
- const politica=exigenciaClubeTecnico({...t,clube:a.clube,liga:a.liga||t.liga}),base=a.avaliacaoDiretoria?.base||{diretoria:t.diretoria??60,torcida:t.torcida??55,contratoCurto:t.contratoCurto??null,promessaContrato:t.promessaContrato??null};
+ const politica=(historia(t)?a.avaliacaoDiretoria?.politica||pactoDiretoriaHistoria(t,a.clube,a.ano,a.liga)?.politica:null)||exigenciaClubeTecnico({...t,clube:a.clube,liga:a.liga||t.liga}),base=a.avaliacaoDiretoria?.base||{diretoria:t.diretoria??60,torcida:t.torcida??55,contratoCurto:t.contratoCurto??null,promessaContrato:t.promessaContrato??null};
  if(pendente)return {pendente:true,base,politica,diretoria:base.diretoria,torcida:base.torcida,demitido:false,risco:0,motivo:'A diretoria aguarda o encerramento das copas.'};
  const titulos=a.titulosConquistados||[],champions=titulos.some(n=>/champions league/i.test(n)&&!/afc/i.test(n)),continental=titulos.some(n=>/champions league|libertadores/i.test(n)),liga=a.posicao===1,promessa=base.promessaContrato?.clube===a.clube&&a.posicao>base.promessaContrato.posicaoMaxima;
  const anteriores=(t.temporadas||[]).filter(x=>x.clube===a.clube&&x.ano<a.ano&&!x.interrompida),reincidente=anteriores.at(-1)?.cumpriuObjetivo===false;

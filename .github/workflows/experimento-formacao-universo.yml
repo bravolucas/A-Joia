@@ -1,0 +1,64 @@
+name: Experimento mundial pareado de formação História
+on:
+  pull_request:
+    branches: ['feat/historia-capitulo3-formacao']
+    paths:
+      - '.github/workflows/experimento-formacao-universo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  carreira:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        origem: [direta, legado]
+        modelo: [controle, equilibrado, equilibrado-folha]
+        semente: [universo-validacao-I, universo-validacao-J]
+    env:
+      HISTORIA_AUDIT_ANOS: 45
+      HISTORIA_AUDIT_ORIGEM: ${{ matrix.origem }}
+      HISTORIA_AUDIT_SEMENTE: ${{ matrix.semente }}
+      HISTORIA_EXPERIMENTO_FORMACAO: ${{ matrix.modelo }}
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Testar escolha de promoção e folha
+        run: node --test tests/treinador-historia-promocao-folha-experimento.test.mjs
+      - name: Carreira mundial e recarga anual
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p auditoria
+          node --test tests/treinador-historia-v2-carreira-real.test.mjs | tee auditoria/carreira.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formacao-${{ matrix.origem }}-${{ matrix.modelo }}-${{ matrix.semente }}
+          path: auditoria/
+          if-no-files-found: warn
+  comparar:
+    needs: carreira
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: formacao-*
+          path: auditoria
+      - name: Comparação pareada pré-registrada
+        run: node scripts/avaliar-formacao-pareada.mjs auditoria | tee comparacao.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comparacao-formacao-45
+          path: comparacao.json

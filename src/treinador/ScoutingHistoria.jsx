@@ -2,7 +2,7 @@ import React,{useMemo,useState} from 'react';
 import {MINIMOS_ELENCO} from '../simulacao/profundidadeElenco.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
 import {planejarElencoHistoria} from './planejamentoElencoHistoria.js';
-import {estadoScoutingHistoria,pesquisarScoutingHistoria,compararScoutingHistoria,CREDITOS_SCOUTING_HISTORIA,LIMITE_OBSERVACAO_HISTORIA} from './scoutingHistoria.js';
+import {estadoScoutingHistoria,pesquisarScoutingHistoria,compararScoutingHistoria,planoOlheiroHistoria,CREDITOS_SCOUTING_HISTORIA,LIMITE_OBSERVACAO_HISTORIA} from './scoutingHistoria.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import './ScoutingHistoria.css';
 import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
@@ -27,6 +27,7 @@ function ScoutingClube({c,onAcao,onNegociar}){
  const custoInicial=termos.valor+termos.luvas,custoTotal=custoInicial+12*termos.anos*termos.salario;
  const plano=useMemo(()=>planejarElencoHistoria(c.tecnico,elencoPainelTecnico(c)),[c]);
  const necessidades=plano?.necessidades.filter(n=>n.prioridade!=='coberta')||[];
+ const olheiro=useMemo(()=>planoOlheiroHistoria(c),[c]);
  const resultados=useMemo(()=>pesquisarScoutingHistoria(c,{busca,posicao,idadeMax:idade?Number(idade):null,apenasObservados:somente,somenteLivres:livres,liga,nacionalidade:nac,contratoMax:contrato===''?null:Number(contrato),valorMax:valor===''?null:Number(valor),ovrMin:ovr===''?null:Number(ovr),ordem,prioridades:plano?.necessidades.filter(n=>n.prioridade!=='coberta').map(n=>n.posicao)||[]}),[c,busca,posicao,idade,somente,plano,liga,nac,contrato,valor,ovr,ordem,livres]);
  const observadosValidos=useMemo(()=>new Set(pesquisarScoutingHistoria(c,{apenasObservados:true}).map(j=>j.id)),[c]);
  const obsoletos=s.observados.filter(id=>!observadosValidos.has(id));
@@ -40,6 +41,7 @@ function ScoutingClube({c,onAcao,onNegociar}){
   <div className="ctm-panel-heading"><div><span className="ctm-eyebrow">RECRUTAMENTO · {s.ano}</span><h2>Central de scouting</h2><p>Pesquise atletas do cadastro mundial e avalie possíveis reforços. Relatórios não garantem contratação ou disponibilidade.</p></div></div>
   <div className="sch-resumo"><b>{restantes}/{CREDITOS_SCOUTING_HISTORIA} créditos de observação</b><span>{s.observados.length}/{LIMITE_OBSERVACAO_HISTORIA} na lista de observação</span></div>
   <p className="ctm-note">Relatório inicial: 1 crédito. Aprofundado: mais 2 créditos. Capacidade renovada a cada temporada, sem desconto no caixa. As faixas estimam o nível atual; potencial futuro não avaliado.</p>
+  {olheiro&&<section className="sch-negociacao" aria-label="Recomendações do olheiro"><h3>Rodada de observação delegada</h3><p>{olheiro.restantes} créditos ainda autorizados. Confirme até três relatórios iniciais, sem compromisso financeiro.</p>{olheiro.sugestoes.map(j=><p key={j.id}>{j.nome} · {j.posicao} · {j.clube||'Livre'} · {formatarEuro(j.valor)} · {j.prioridade}</p>)}{!olheiro.sugestoes.length&&<p>Nenhuma sugestão dentro dos limites atuais.</p>}<button type="button" disabled={!olheiro.sugestoes.length} onClick={()=>onAcao({tipo:'rodada-olheiro',clube:s.clube,ano:s.ano,chaveRodada:olheiro.chaveRodada})}>Autorizar rodada de relatórios</button></section>}
   <details className="sch-avancados"><summary>Empréstimos do clube · {emprestimos.length}</summary>{emprestimos.length?<div className="sch-lista">{emprestimos.map(j=><article key={j.id}><div><strong>{j.nome}</strong><small>{j.posicao} · {j.direcao==='entrada'?'Recebido de':'Cedido a'} {j.clube}</small></div><div><b>{j.temporadasRestantes==null?'Retorno não informado':j.temporadasRestantes===0?'Retorno pendente':j.temporadasRestantes+' temporada(s) até retorno'}</b><small>Vínculo: {j.contrato??'—'} ano(s) · Cessionário paga {j.percentual}%{j.valorOpcao!=null?' · Opção: '+formatarEuro(j.valorOpcao):''}</small></div></article>)}</div>:<p>Nenhum empréstimo ativo.</p>}</details>
   {opcoes.length>0&&<section className="sch-negociacao" aria-label="Opções de compra"><h3>Opções de compra disponíveis nesta edição</h3>{opcoes.map(o=><p key={o.id}>{o.nome} · {o.origem} · {formatarEuro(o.valor)} <button type="button" disabled={ocupado||!onNegociar} onClick={()=>OA(consultarOpcaoCompraHistoria(c,o.id))}>Consultar exercício</button></p>)}{qOpcao&&<><p>{qOpcao.motivo}</p>{qOpcao.status==='negociavel'&&<button type="button" disabled={ocupado} onClick={exercer}>Confirmar contratação definitiva</button>}<button type="button" disabled={ocupado} onClick={()=>OA(null)}>Cancelar</button></>}</section>}
   {necessidades.length>0&&<div className="sch-necessidades"><b>Posições prioritárias</b>{necessidades.map(n=><button type="button" key={n.posicao} aria-pressed={posicao===n.posicao} onClick={()=>mudar(P,posicao===n.posicao?'':n.posicao)}>{n.posicao} · {n.prioridade==='urgente'?'Agora':n.prioridade==='alta'?'Próximo ano':'Sucessão'}</button>)}</div>}

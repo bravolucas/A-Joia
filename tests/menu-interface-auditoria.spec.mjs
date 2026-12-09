@@ -1,4 +1,5 @@
 import {test, expect} from '@playwright/test';
+import {dispensarCelebracaoExpress} from './helpers/celebracao-express.mjs';
 import {instalarSave, lerSave} from './helpers/save-browser.mjs';
 import {criarJogador} from '../src/jogador/rapido.js';
 import {avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
@@ -55,6 +56,7 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await expect(page.getByRole('heading', {name: 'Seu primeiro clube'})).toBeVisible();
   await expect(page.locator('.ex-oferta')).toHaveCount(3);
   await page.locator('.ex-oferta').first().click();
+  await dispensarCelebracaoExpress(page);
   await expect(page.getByRole('heading', {name: 'Resumo da temporada'})).toBeVisible({timeout:30000});
   await page.reload();
   await page.getByRole('button', {name: /Modo Express.*Atleta Express/}).click();
@@ -104,15 +106,23 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  await page.getByText('Recuperar carreira anterior',{exact:true}).click();
  await page.getByRole('button',{name:/Modo Express/}).click();
  await page.getByLabel('Nome do atleta').fill('Novo atleta');
- await expect(page.locator('.ex-mini-campo button')).toHaveCount(15);
+ await expect(page.locator('.ex-mini-campo button')).toHaveCount(13);
+ await expect(page.getByRole('button',{name:'Ala esquerdo',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Ala direito',exact:true})).toHaveCount(0);
+ await page.getByText('Personalizar aparência',{exact:true}).click();
+ await expect(page.getByRole('button',{name:'Mais claro',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Mais bronzeado',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Mais escuro',exact:true})).toHaveCount(0);
+ await page.getByText('Personalizar aparência',{exact:true}).click();
  await page.getByRole('button',{name:'Ponta direita',exact:true}).click();
  await page.getByLabel('Número da camisa').fill('27');
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
  await expect(page.locator('.ex-oferta')).toHaveCount(3);
  await page.locator('.ex-oferta').first().click();
+ await dispensarCelebracaoExpress(page);
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
  const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
- expect(antes.perfil.numero).toBe(27);expect(antes.perfil.posicao).toBe('PD');expect(antes.temporadas[0].ovrAntes).toBe(50);
+ expect(antes.perfil.aparencia.tom).toBe('original');expect(antes.perfil.numero).toBe(27);expect(antes.perfil.posicao).toBe('PD');expect(antes.temporadas[0].ovrAntes).toBe(50);
  await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Novo atleta/}).click();
  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
@@ -136,6 +146,7 @@ for(const width of [390,1366]) test('Express abre mercado em quatro temporadas c
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
  await page.locator('.ex-oferta').first().click();
  for(let i=0;i<4;i++){
+  await dispensarCelebracaoExpress(page);
   await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
   await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
   const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);

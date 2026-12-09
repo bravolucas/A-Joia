@@ -1,0 +1,57 @@
+name: Homologar formação e folha História V2
+on:
+  pull_request:
+    branches: ['audit/historia-candidato-integrado']
+    paths:
+      - 'src/comum/lib.js'
+      - 'src/simulacao/desenvolvimentoAtletaHistoria.js'
+      - 'src/treinador/baseFormacaoV2.js'
+      - 'tests/treinador-historia-promocao-folha-integrada.test.mjs'
+      - 'tests/treinador-historia-v2-carreira-real.test.mjs'
+      - '.github/workflows/homologar-formacao-folha.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regras:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/treinador-historia-promocao-folha-integrada.test.mjs
+      - run: npm run build
+  carreira:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        origem: [direta, legado]
+        semente: [universo-validacao-I, universo-validacao-J, universo-validacao-K, universo-validacao-L]
+    env:
+      HISTORIA_AUDIT_ANOS: 45
+      HISTORIA_AUDIT_ORIGEM: ${{ matrix.origem }}
+      HISTORIA_AUDIT_SEMENTE: ${{ matrix.semente }}
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Validar universo e recarga anual sem flag experimental
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p auditoria
+          node --test tests/treinador-historia-v2-carreira-real.test.mjs | tee auditoria/carreira.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formacao-integrada-${{ matrix.origem }}-${{ matrix.semente }}
+          path: auditoria/
+          retention-days: 14

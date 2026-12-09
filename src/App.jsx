@@ -46,7 +46,7 @@ function AcessoModo({titulo, descricao, icone, salvo, onAbrir}) {
 
 export default function App() {
   const [entrada, setEntrada] = useState(null);
-  const [backupAberto,setBackupAberto] = useState(false);
+  const [backupSolicitado,setBackupSolicitado] = useState(false);
   const salvos = useMemo(() => entrada ? null : Object.fromEntries(
     Object.entries(CHAVES).map(([modo, chave]) => [modo, resumoSave(chave)]),
   ), [entrada]);
@@ -113,7 +113,7 @@ export default function App() {
     <footer className="menu-rodape">
       <button onClick={() => abrir('carreira')}>Modo Carreira completo</button>
       <button onClick={() => window.atualizarAJoia?.()}>Atualizar jogo · manter saves</button>
-      <details open={backupAberto} onToggle={e=>setBackupAberto(e.currentTarget.open)}><summary>Importar backup de treinador História</summary>{backupAberto&&<Suspense fallback={<p role="status">Carregando…</p>}><ImportarBackupHistoria/></Suspense>}</details>
+      <details onToggle={e=>{if(e.currentTarget.open)setBackupSolicitado(true);}}><summary>Importar backup de treinador História</summary>{backupSolicitado&&<Suspense fallback={<p role="status">Carregando…</p>}><ImportarBackupHistoria/></Suspense>}</details>
       {salvos.expressLegado && <details className="menu-recuperacao"><summary>Recuperar carreira anterior</summary><p>Seu save anterior do Express está preservado. Abra somente para consultar ou continuar essa carreira no formato antigo.</p><button onClick={()=>abrir('expressLegado')}>Abrir carreira arquivada · {salvos.expressLegado.nome}</button></details>}
       <details>
         <summary>Créditos e versão</summary>

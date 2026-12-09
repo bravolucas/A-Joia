@@ -268,3 +268,38 @@ test('entrevista tem efeito limitado, cooldown por partida e não altera resulta
  assert.ok(painelImprensaHistoria({...n.tecnico,calendarioRecentes:[...jogosImprensa(3,6),...t.calendarioRecentes]}).entrevista);
  assert.deepEqual(painelImprensaHistoria(JSON.parse(JSON.stringify(n.tecnico))),painelImprensaHistoria(n.tecnico));
 });
+
+import {painelProfissionalHistoria,registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from '../src/treinador/transicoesProfissionaisHistoria.js';
+test('transições profissionais preservam fatos e distinguem demissão de saída voluntária',()=>{
+ const t={...base,ano:2034,fase:'resultado',demitido:true,temporadas:[
+  {ano:2030,clube:'Londrina',interrompida:true,pediuDemissao:true},
+  {ano:2031,clube:'Guingamp',demitido:true,avaliacaoDiretoria:{pendente:true}},
+  {ano:2032,clube:'Londrina',demitido:true,avaliacaoDiretoria:{pendente:false,motivo:'Meta não cumprida'}}
+ ],saidasVoluntarias:[{ano:2030,clube:'Londrina',motivo:'pedido-demissao'}],anoSabatico:[{ano:2033,nome:'Curso de treinador'}],anosDesempregado:1};
+ const p=painelProfissionalHistoria(t);
+ assert.equal(p.status,'sem-clube');assert.equal(p.clube,null);assert.equal(p.pressao,null);
+ assert.equal(p.eventos.length,3);assert.equal(p.eventos.filter(e=>e.tipo==='demissao').length,1);
+ assert.equal(painelProfissionalHistoria({...t,modalidade:'express'}),null);
+ const proposta={nome:'Guingamp',tipo:'clube'},extras=registrarContratacaoHistoria(t,proposta);
+ assert.equal(extras.contratacoesHistoria[0].retorno,true);
+ assert.deepEqual(registrarContratacaoHistoria({...t,...extras},proposta),{});
+ const n={...t,...extras,demitido:false,desempregado:false,clube:proposta.nome};
+ assert.equal(painelProfissionalHistoria(n).status,'empregado');
+ assert.equal(painelProfissionalHistoria(n).eventos[0].tipo,'contratacao');
+ assert.deepEqual(painelProfissionalHistoria(JSON.parse(JSON.stringify(n))),painelProfissionalHistoria(n));
+});
+test('ano sem clube limpa vínculo ativo sem perder referência, gestão ou histórico',()=>{
+ const t={...base,demitido:true,gestao:{clube:base.clube,saldo:100},promessaContrato:{clube:base.clube},contratoCurto:{clube:base.clube},clausulaRebaixamento:{clube:base.clube},participantesLiga:{liga:base.liga}};
+ const n={...t,...desvincularAnoSemClubeHistoria(t),clube:null};
+ assert.equal(n.clubeReferencia,base.clube);assert.equal(n.tipoEquipe,null);assert.equal(n.liga,null);
+ assert.equal(n.promessaContrato,null);assert.equal(n.contratoCurto,null);assert.equal(n.clausulaRebaixamento,null);
+ assert.equal(n.gestao,t.gestao);assert.equal(n.temporadas,t.temporadas);
+ assert.deepEqual(desvincularAnoSemClubeHistoria({...t,modalidade:'express'}),{});
+});
+test('desemprego prolongado reduz crédito recente sem apagar títulos ou penalizar Express',()=>{
+ const t={...base,ano:2031,reputacao:80,desempregado:true,temporadas:[{ano:2030,clube:'Guingamp',liga:'franca',posicao:1,objetivoPosicao:8,campeao:true,cumpriuObjetivo:true,titulosConquistados:['Ligue 1']}]};
+ const inicial=perfilMercadoTecnico(t),dois=perfilMercadoTecnico({...t,anosDesempregado:2}),cinco=perfilMercadoTecnico({...t,anosDesempregado:5});
+ assert.equal(inicial.prestigio,dois.prestigio);assert.ok(cinco.prestigio<dois.prestigio);assert.ok(cinco.mundial<dois.mundial);
+ assert.equal(cinco.elite,true);assert.equal(cinco.contexto.ligas[0].titulos,1);
+ const exp={...t,modalidade:'express'};assert.equal(perfilMercadoTecnico(exp).prestigio,perfilMercadoTecnico({...exp,anosDesempregado:5}).prestigio);
+});

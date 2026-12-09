@@ -1,3 +1,4 @@
+import {responderImprensaHistoria} from './imprensaHistoria.js';
 import {configurarDelegacaoHistoria} from './delegacaoHistoria.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {verificarSaidaDisponibilidadeHistoria,inscricaoCopaAposTransferenciaHistoria} from './inscricoesMercadoHistoria.js';
@@ -665,6 +666,10 @@ export function contratarComissaoNominalHistoria(c,id,opcoes={}){
 
 export function negociarElencoTecnico(c,tipo,id,anos=3){
  try {
+  if(tipo==='entrevista-historia'){
+   const novo=responderImprensaHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Resposta registrada na imprensa.',erro:false}}};
+  }
   if(tipo==='delegacao-treino-historia'){
    const novo=configurarDelegacaoHistoria(c,id,anos);
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Treino sob seu comando.':'Treino delegado ao preparador.',erro:false}}};

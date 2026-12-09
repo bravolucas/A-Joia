@@ -16,9 +16,13 @@ export function agirConvivenciaHistoria(c,acao={}){
  const chave=String(acao.id);
  if(!elenco(t).some(j=>id(j)===chave))return c;
  // Liderança pertence ao elenco atual e à edição. Não altera os acordos.
+ if(acao.tipo==='vice-capitao'){
+  if(!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.copasEmJogo?.pausa||s.capitao===chave||s.viceCapitao===chave)return c;
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,viceCapitao:chave}}};
+ }
  if(acao.tipo==='capitao'){
   if(!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.copasEmJogo?.pausa||s.capitao===chave)return c;
-  return {...c,tecnico:{...t,convivenciaHistoria:{...s,capitao:chave}}};
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,capitao:chave,...(s.viceCapitao===chave?{viceCapitao:null}:{})}}};
  }
  const anterior=s.acordos.find(a=>a.id===chave);
  if(acao.tipo==='definir'){
@@ -107,9 +111,27 @@ export function painelVestiarioHistoria(t,atletas=elenco(t)){
   const k=id(j),a=acordos.get(k),moral=moralIndividualHistoria(t,a);
   return {id:k,nome:j.nome,idade:Number.isFinite(j.idade)?j.idade:null,posicao:j.posicao,capitao:s.capitao===k,moral};
  });
+ // Liderança estimada por evidência de participação recente, experiência etária
+ // e função designada. Não presume amizade, nacionalidade ou afinidade pessoal.
+ const minutos=new Map(),vistos=new Set();
+ let partidas=0;
+ for(const jogo of t.calendarioRecentes||[]){
+  if(jogo.ano!==t.ano||!jogo.partidaId||vistos.has(jogo.partidaId)||jogo.agregado||jogo.escalacao?.clube!==t.clube)continue;
+  const cargas=cargaDaPartidaHistoria(jogo,t.clube).filter(x=>Number.isFinite(x[1])&&x[1]>0);
+  if(!cargas.length)continue;
+  vistos.add(jogo.partidaId);partidas++;
+  for(const [k,v] of cargas)minutos.set(String(k),(minutos.get(String(k))||0)+limitar(v,0,120));
+ }
+ for(const j of jogadores){
+  j.viceCapitao=!j.capitao&&s.viceCapitao===j.id;
+  const participacao=partidas>=3?limitar((minutos.get(j.id)||0)/(partidas*90),0,1):null;
+  j.influencia=j.capitao?'capitao':j.viceCapitao?'vice-capitao':participacao!==null&&participacao>=.65&&j.idade!==null&&j.idade>=27?'referencia':participacao!==null&&participacao>=.65?'nucleo':j.idade!==null&&j.idade<=21?'jovem':'elenco';
+  j.participacaoRecente=participacao;
+ }
+ const grupos=Object.fromEntries(['capitao','vice-capitao','referencia','nucleo','jovem','elenco'].map(k=>[k,jogadores.filter(j=>j.influencia===k).length]));
  const avaliados=jogadores.filter(j=>j.moral.avaliado);
  const coesao=avaliados.length>=3?limitar(Math.round(50+avaliados.reduce((n,j)=>n+j.moral.impacto,0)/avaliados.length*2),0,100):null;
- return {capitao:jogadores.find(j=>j.capitao)||null,jogadores,avaliados:avaliados.length,coesao,insatisfeitos:avaliados.filter(j=>j.moral.impacto<=-14).length};
+ return {capitao:jogadores.find(j=>j.capitao)||null,viceCapitao:jogadores.find(j=>j.viceCapitao)||null,grupos,partidasLideranca:partidas,jogadores,avaliados:avaliados.length,coesao,insatisfeitos:avaliados.filter(j=>j.moral.impacto<=-14).length};
 }
 // Só os titulares comprovados contribuem para o ajuste extra de vestiário.
 // O impacto é relativo às promessas (o motor já considera a moral coletiva).

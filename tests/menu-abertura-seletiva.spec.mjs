@@ -1,5 +1,4 @@
 import {test,expect} from '@playwright/test';
-import {instalarSave} from './helpers/save-browser.mjs';
 import {criarJogador,VERSAO_RAPIDO} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico} from '../src/treinador/tecnico.js';
 import {SAVE_HISTORIA,SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
@@ -11,17 +10,16 @@ for(const width of [390,1366])test('menu seletivo abre Manager sem ler o univers
  c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2}};
  const o=c.tecnico.opcoesInicio?.[0];if(o)c=iniciarNoClubeIdolo(c,o.clube);c=prepararElencoTecnico(c);
  await page.setViewportSize({width,height:900});await page.goto(URL);
- await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);
- await page.evaluate(async({H,T})=>{
-  const db=await new Promise((ok,no)=>{const r=indexedDB.open('ajoia-carreiras',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
-  await new Promise((ok,no)=>{const tx=db.transaction('saves','readwrite'),s=tx.objectStore('saves'),g=s.get(T);
-   g.onsuccess=()=>{const v=g.result;v.c.tecnico.universo={arquivoSeparado:T+'::c.tecnico.universo'};
-    s.put({versao:1,anos:[],edicoes:[],atletas:{},clubes:{}},T+'::c.tecnico.universo');s.put(v,T);
+ await page.evaluate(async({H,T,save})=>{
+  const db=await new Promise((ok,no)=>{const r=indexedDB.open('ajoia-carreiras',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  await new Promise((ok,no)=>{const tx=db.transaction('saves','readwrite'),s=tx.objectStore('saves');
+   const v=save,u=v.c.tecnico.universo||v.c.universo||{versao:1,anos:[],edicoes:[],atletas:{},clubes:{}};v.c.tecnico.universo={arquivoSeparado:T+'::c.tecnico.universo'};
+    s.put(u,T+'::c.tecnico.universo');s.put(v,T);
     s.put({v:1,etapa:'tecnico',c:{nome:'História guardada',tecnico:{universo:{arquivoSeparado:H+'::c.tecnico.universo'}}}},H);
     s.put({versao:1,anos:[2026],edicoes:[],historico:'historia separada'},H+'::c.tecnico.universo');
-   };tx.oncomplete=ok;tx.onerror=()=>no(tx.error);
-  });db.close();localStorage.setItem(H,'{"arquivoMundo":1}');
- },{H:SAVE_HISTORIA,T:SAVE_TREINADOR});
+   tx.oncomplete=ok;tx.onerror=()=>no(tx.error);
+  });db.close();localStorage.setItem(H,'{"arquivoMundo":1}');localStorage.setItem(T,'{"arquivoMundo":1}');
+ },{H:SAVE_HISTORIA,T:SAVE_TREINADOR,save:{v:VERSAO_RAPIDO,etapa:'tecnico',c}});
  await page.addInitScript(()=>{window.__leituras=[];const get=IDBObjectStore.prototype.get;IDBObjectStore.prototype.get=function(k){window.__leituras.push(String(k));return get.call(this,k);};});
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.goto(URL+'?aberturaSeletiva=1');

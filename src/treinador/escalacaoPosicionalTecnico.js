@@ -27,7 +27,7 @@ const over=j=>Number.isFinite(j.ovrEfetivoHistoria)?j.ovrEfetivoHistoria:Number.
  * Atletas históricos sem posição comprovável ficam no banco, não viram
  * automaticamente laterais ou centroavantes.
  */
-export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2',{ajustePontuacao=null,emergencia=false}={}){
+export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2',{ajustePontuacao=null,emergencia=false,baseTemporaria=[]}={}){
  const idFormacao=Object.hasOwn(FORMACOES_POSICIONAIS_TECNICO,formacao)?formacao:'4-4-2';
  const vagas=FORMACOES_POSICIONAIS_TECNICO[idFormacao];
  const atletas=[],identidades=new Set();
@@ -39,6 +39,25 @@ export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2',{ajusteP
   atletas.push(atleta);
  }
  const aptos=escalarVagasAptas(atletas,vagas,{ajustePontuacao});
+ // Os profissionais aptos têm precedência; a academia cobre vagas reais.
+ if(emergencia&&aptos.some(j=>!j)){
+  const jovens=[],idsBase=new Set(identidades);
+  for(const j of baseTemporaria){
+   if(!disponivel(j)||j.id==null||idsBase.has(identidade(j)))continue;
+   idsBase.add(identidade(j));jovens.push({...j,baseTemporariaHistoria:true});
+  }
+  const lacunas=vagas.map((v,i)=>({v,i})).filter(x=>!aptos[x.i]);
+  const alocados=escalarVagasAptas(jovens,lacunas.map(x=>x.v));
+  for(let i=0;i<alocados.length;i++){
+   if(!alocados[i])continue;
+   aptos[lacunas[i].i]=alocados[i];atletas.push(alocados[i]);identidades.add(identidade(alocados[i]));
+  }
+  // Se faltarem pessoas, convoca outros jovens reais, sem preencher o banco artificialmente.
+  const faltam=Math.max(0,vagas.length-atletas.length);
+  for(const j of jovens.filter(j=>!identidades.has(identidade(j))).sort((a,b)=>over(b)-over(a)||identidade(a).localeCompare(identidade(b))).slice(0,faltam)){
+   atletas.push(j);identidades.add(identidade(j));
+  }
+ }
  const correspondencias=emergencia?preencherImprovisosHistoria(atletas,vagas,aptos):aptos;
  const titulares=correspondencias.map((j,i)=>({
    posicao:vagas[i],

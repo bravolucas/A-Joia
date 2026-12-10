@@ -109,3 +109,34 @@ test('recuperação sob demanda exporta órfão, preserva marcador ausente e lib
  expect(r.leituras).toEqual([OUTRO,OUTRO+'::c.tecnico.universo']);
  expect(r.principal.status).toBe('pendente');expect(r.final.status).toBe('pendente');
 });
+
+
+test('Completo seletivo: lista seis slots sem abrir universos, lê um e protege órfão',async({page})=>{
+ await iniciar(page);
+ const completo=(nome,idade)=>({versao:1,stage:'carreira',nome,posicao:'MC',salvoEm:'2026-12-10T12:00:00Z',carreira:{nome,idade,clube:{nome:'Santos'},universo:{versao:1,anos:[2026],edicoes:[],atletas:{}}},temporadas:[{ano:2026}]});
+ const B=await build({stdin:{contents:"export * from './src/completo/save.js'; export * from './src/simulacao/armazenamentoMundo.js';",resolveDir:process.cwd()},bundle:true,write:false,platform:'browser',format:'iife',globalName:'__completo',logLevel:'silent'});
+ await page.addScriptTag({content:B.outputFiles[0].text});
+ const r=await page.evaluate(async({um,dois})=>{
+  const api=window.__completo,K='ajoia_save_1',Q='ajoia_save_2',O='ajoia_save_3';
+  await api.prepararArmazenamento();
+  for(const [k,v] of [[K,um],[Q,dois],[O,dois]])await api.gravarPersistente(k,v).pendente;
+  localStorage.removeItem(O);
+  const original=IDBObjectStore.prototype.get,leituras=[];
+  IDBObjectStore.prototype.get=function(k){leituras.push(String(k));return original.call(this,k);};
+  try{
+   await api.prepararArmazenamento({seletivo:true});leituras.length=0;
+   const lista=api.listarSavesSeletivos(),leituraLista=leituras.splice(0);
+   const salvo=await api.carregarLocalSeletivo('1'),leituraAbertura=leituras.splice(0);
+   const protegido=await api.salvarLocalSeletivo('3',um),leituraOrfao=leituras.splice(0);
+   const novo={...dois,nome:'Atualizado'},gravou=await api.salvarLocalSeletivo('2',novo);
+   const leituraGravacao=leituras.splice(0),confirmado=await api.carregarLocalSeletivo('2');
+   return {lista,leituraLista,leituraAbertura,leituraOrfao,leituraGravacao,igual:JSON.stringify(salvo)===JSON.stringify(um),protegido:protegido.ok,gravou:gravou.ok,novoIgual:JSON.stringify(confirmado)===JSON.stringify(novo),marcadorOrfao:localStorage.getItem(O),status:api.resumoPersistente(K).status};
+  }finally{IDBObjectStore.prototype.get=original;}
+ },{um:completo('Um',20),dois:completo('Dois',22)});
+ expect(r.lista).toHaveLength(6);expect(r.lista.find(x=>x.slot==='1').resumo).toMatchObject({nome:'Um',idade:20,clube:'Santos',temporadas:1});
+ expect(r.lista.find(x=>x.slot==='3').protegido).toBe(true);
+ expect(r.leituraLista).toEqual([]);expect(r.leituraAbertura).toEqual(['ajoia_save_1','ajoia_save_1::carreira.universo']);
+ expect(r.leituraOrfao).toEqual([]);expect(r.protegido).toBe(false);expect(r.marcadorOrfao).toBeNull();
+ expect(r.leituraGravacao.filter(k=>k.startsWith('ajoia_save_1')||k.startsWith('ajoia_save_3'))).toEqual([]);
+ expect(r.igual&&r.gravou&&r.novoIgual).toBe(true);expect(r.status).toBe('pendente');
+});

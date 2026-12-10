@@ -1,5 +1,5 @@
 import {preencherImprovisosHistoria} from './improvisacaoHistoria.js';
-import {FORMACAO_433} from '../dados/data.js';
+import {FORMACAO_433} from '../dados/formacoesBase.js';
 import {escalarVagasAptas} from '../simulacao/escalacaoApta.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 

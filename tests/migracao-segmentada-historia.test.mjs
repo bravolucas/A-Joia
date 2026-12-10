@@ -10,6 +10,7 @@ function backup(origem='treinador-independente'){
 }
 const abrir=()=>abrirPersistenciaSegmentadaHistoria({indexedDB:new IDBFactory()});
 function transacao(db,acao){return new Promise((resolve,reject)=>{const tx=db.transaction('segmentos','readwrite'),s=tx.objectStore('segmentos');acao(s);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error??Error('abortada'));});}
+function chaves(db){return new Promise((ok,no)=>{const tx=db.transaction('segmentos'),r=tx.objectStore('segmentos').getAllKeys();tx.oncomplete=()=>ok(r.result);tx.onabort=()=>no(tx.error);});}
 test('copia backup completo e preserva fonte e ordem, deduplicando universo compartilhado',async()=>{
  const db=await abrir(),v=backup(),antes=JSON.stringify(v);
  const m=await migrarBackupSegmentadoHistoria(db,'A',v);
@@ -28,7 +29,7 @@ test('preserva universos diferentes na carreira de jogador para treinador',async
 test('não publica backup parcial se um universo falhar; original continua intacto',async()=>{
  const db=await abrir(),v=backup();v.c.universo={...universo(),edicoes:[{nome:'Inválida'}]};const antes=JSON.stringify(v);
  await assert.rejects(migrarBackupSegmentadoHistoria(db,'C',v),/edição sem ano válido/);
- assert.equal(await lerBackupSegmentadoHistoria(db,'C'),null);assert.equal(JSON.stringify(v),antes);db.close();
+ assert.equal(await lerBackupSegmentadoHistoria(db,'C'),null);assert.equal(JSON.stringify(v),antes);assert.deepEqual(await chaves(db),[]);db.close();
 });
 test('concorrência não sobrescreve manifesto existente',async()=>{
  const db=await abrir(),a=backup(),b=backup();b.c.codigo='OUTRO';
@@ -36,7 +37,8 @@ test('concorrência não sobrescreve manifesto existente',async()=>{
  assert.equal(r.filter(x=>x.status==='fulfilled').length,1);
  const resultado=(await lerBackupSegmentadoHistoria(db,'A')).valor;
  assert.ok([a.c.codigo,b.c.codigo].includes(resultado.c.codigo));
- assert.deepEqual(resultado,resultado.c.codigo===a.c.codigo?a:b);db.close();
+ assert.deepEqual(resultado,resultado.c.codigo===a.c.codigo?a:b);
+ const ks=await chaves(db),lotes=new Set(ks.filter(k=>typeof k[0]==='string'&&k[0].startsWith('migracao:')).map(k=>k[0].split(':').slice(0,2).join(':')));assert.equal(lotes.size,1);db.close();
 });
 test('recusa backup incompatível e detecta corrupção das referências do manifesto',async()=>{
  const db=await abrir(),v=backup();const inv=backup();inv.c.tecnico.motorTecnicoVersao=1;

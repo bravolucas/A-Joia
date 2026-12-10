@@ -19,15 +19,17 @@ const pesos={GOL:[0,1.2],DEF:[.25,1],MEI:[.65,.6],ATA:[1,.2]};
 const peso=(p,minuto)=>pesos[setorJogador({posicao:vagaEmMinutoHistoria(p,minuto)})];
 const anonimos=()=>['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA'].map((vaga,slot)=>({slot,vaga,inicio:1,fim:90,amarelos:0}));
 
-export function criarEstadoDinamicoHistoria({escalacao,semente,pro,contra,manual=false,regraTrocasHistoria,calibracaoHistoria}){
+export function criarEstadoDinamicoHistoria({escalacao,escalacaoAdversariaHistoria,semente,pro,contra,manual=false,regraTrocasHistoria,calibracaoHistoria}){
  escalacao=structuredClone(escalacao??null);
  const titulares=[...new Map((escalacao?.titulares||[]).filter(t=>t.jogador?.id!=null).map(t=>[
   String(t.jogador.id),{...t.jogador,id:String(t.jogador.id),vaga:t.vaga},
  ])).values()];
+ const adversarioConfirmado=escalacaoAdversariaHistoria?.cadastroConfirmadoHistoria===true;
+ const rivais=adversarioConfirmado?[...new Map(escalacaoAdversariaHistoria.titulares.filter(t=>t.jogador?.id!=null).map(t=>[String(t.jogador.id),{...t.jogador,id:String(t.jogador.id),vaga:t.vaga,inicio:1,fim:90,amarelos:0}])).values()]:anonimos();
  const plano=participacaoPartidaHistoria({escalacao,partidaId:semente,finalizacoes:[]},titulares);
  return {versao:1,semente:String(semente??'partida'),pro:pro||escalacao?.clube||'Equipe',contra:contra||'Adversário',escalacao,
   participantes:titulares.map(p=>({...p,inicio:1,fim:90,titular:true,amarelos:0})),
-  genericosPro:titulares.length||escalacao?.cadastroConfirmadoHistoria?[]:anonimos(),oponentes:anonimos(),
+  genericosPro:titulares.length||escalacao?.cadastroConfirmadoHistoria?[]:anonimos(),oponentes:rivais,...(adversarioConfirmado?{adversarioConfirmadoHistoria:true,numeroInicialAdversarioHistoria:rivais.length}:{}),
   ...(regraTrocasHistoria?{regraTrocasHistoria}:{}),...(perfilCalibracaoHistoria(calibracaoHistoria)?{calibracaoHistoria:perfilCalibracaoHistoria(calibracaoHistoria)}:{}),plano:manual?[]:plano.substituicoes,substituicoes:[],disciplina:[],periodos:[],ate:0,...(manual?{manual:true,intervencoes:[]}: {})};
 }
 
@@ -58,12 +60,13 @@ export function taxasDinamicasHistoria(taxas,estado,minuto,config=PARAMETROS_DIS
  for(let i=instrucoes.length-1;i>=0;i--)if(instrucoes[i].minuto<=minuto){tatica=instrucoes[i].estilo;break;}
  const fatores=tatica==='atacar'?{pro:1.12,contra:1.12}:tatica==='proteger'?{pro:.88,contra:.84}:{pro:1,contra:1};
  const faltasIniciais=estado.escalacao?.cadastroConfirmadoHistoria?Math.max(0,11-estado.participantes.filter(p=>p.titular).length):0;
+ const faltasAdversario=estado.adversarioConfirmadoHistoria?Math.max(0,11-estado.numeroInicialAdversarioHistoria):0;
  const improviso=lado=>(lado==='pro'?(estado.participantes.length?estado.participantes:estado.genericosPro):estado.oponentes).some(p=>p.inicio<=minuto&&p.fim>=minuto&&!p.expulso&&!p.lesionado&&Number.isInteger(p.goleiroDesde)&&p.goleiroDesde<=minuto)?1.35:1;
  let meus=0,deles=0;
  for(const e of estado.disciplina)if(e.tipo==='vermelho'&&e.minuto<=minuto){if(e.equipe==='pro')meus++;else if(e.equipe==='contra')deles++;}
  return {
-  pro:limitar(taxas.pro*Math.exp(.025*limitar(ataque,-8,8))*config.ataqueExpulsao**(meus+faltasIniciais)*config.defesaExpulsao**deles*fatores.pro*improviso('contra'),0,5.5),
-  contra:limitar(taxas.contra*Math.exp(-.025*limitar(defesa,-8,8))*config.ataqueExpulsao**deles*config.defesaExpulsao**(meus+faltasIniciais)*fatores.contra*improviso('pro'),0,5.5),
+  pro:limitar(taxas.pro*Math.exp(.025*limitar(ataque,-8,8))*config.ataqueExpulsao**(meus+faltasIniciais)*config.defesaExpulsao**(deles+faltasAdversario)*fatores.pro*improviso('contra'),0,5.5),
+  contra:limitar(taxas.contra*Math.exp(-.025*limitar(defesa,-8,8))*config.ataqueExpulsao**(deles+faltasAdversario)*config.defesaExpulsao**(meus+faltasIniciais)*fatores.contra*improviso('pro'),0,5.5),
  };
 }
 // Uma decisão de interface só pode agir no próximo minuto ainda não resolvido.
@@ -209,10 +212,11 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
  // mínimo à equipe que iniciou com pelo menos sete jogadores identificados
  // (ou ao adversário abstrato com onze vagas simuladas).
  const inicial=estado.participantes.length?estado.participantes.filter(p=>p.titular).length:estado.genericosPro.length;
- if(inicio===0&&estado.escalacao?.cadastroConfirmadoHistoria&&inicial<7){
-  estado.encerramento={tipo:'insuficiencia',antesDoInicio:true,minuto:0,lados:['pro'],jogadores:{pro:inicial,contra:11}};
+ const ladosWO=[...(estado.escalacao?.cadastroConfirmadoHistoria&&inicial<7?['pro']:[]),...(estado.adversarioConfirmadoHistoria&&estado.numeroInicialAdversarioHistoria<7?['contra']:[])];
+ if(inicio===0&&ladosWO.length){
+  estado.encerramento={tipo:'insuficiencia',antesDoInicio:true,minuto:0,lados:ladosWO,jogadores:{pro:inicial,contra:estado.oponentes.length}};
   for(const p of [...estado.participantes,...estado.oponentes])p.fim=0;
-  (estado.emergencias??=[]).push({tipo:'encerramento',minuto:0,time:estado.pro,descricao:'W.O. — menos de sete jogadores elegíveis antes do início'});
+  (estado.emergencias??=[]).push({tipo:'encerramento',minuto:0,time:estado[ladosWO[0]],descricao:'W.O. — menos de sete jogadores elegíveis antes do início'});
   return {pro:0,contra:0,resultado:'E',finalizacoes:[],dinamicaHistoria:estado};
  }
  for(let minuto=inicio+1;minuto<=fim;minuto++){

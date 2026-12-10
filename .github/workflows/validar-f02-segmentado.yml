@@ -7,6 +7,7 @@ on:
       - 'tests/arquivo-historico-segmentado.test.mjs'
       - 'src/simulacao/persistenciaSegmentadaHistoria.js'
       - 'src/simulacao/cacheSegmentosHistoria.js'
+      - 'src/simulacao/integridadeSegmentosHistoria.js'
       - 'tests/persistencia-segmentada-historia.test.mjs'
       - '.github/workflows/validar-f02-segmentado.yml'
   workflow_dispatch:

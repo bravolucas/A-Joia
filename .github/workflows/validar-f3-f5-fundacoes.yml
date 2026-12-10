@@ -5,6 +5,9 @@ on:
       - 'src/simulacao/momentosAtributosF3.js'
       - 'src/simulacao/posseDuelosF3.js'
       - 'src/treinador/PainelPartidaHistoria.jsx'
+      - 'src/treinador/EditorTaticoF4.jsx'
+      - 'src/treinador/EditorTaticoF4.css'
+      - 'src/treinador/sessaoPartidaHistoria.js'
       - 'tests/fm-f3-f4-posse.test.mjs'
       - 'src/simulacao/finalizacoesHistoria.js'
       - 'src/simulacao/dinamicaPartidaHistoria.js'
@@ -26,3 +29,4 @@ jobs:
           node-version: 22
       - run: npm install --no-package-lock --no-audit --no-fund
       - run: node --test tests/fm-f3-f5-fundacoes.test.mjs tests/fm-f3-f4-posse.test.mjs
+      - run: npm run build

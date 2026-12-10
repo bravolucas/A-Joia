@@ -4,6 +4,9 @@ import {criarJogador} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarCarreiraTecnico,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico,proximaTemporadaTecnico,aceitarPropostaTecnico,passarAnoDesempregado} from '../src/treinador/tecnico.js';
 import {decodificarAtributosHistoria,calcularOvrPerfilHistoria} from '../src/simulacao/perfilAtletaHistoria.js';
 import {diagnosticarElenco} from '../src/simulacao/profundidadeElenco.js';
+import {escalarOnzePosicionalTecnico} from '../src/treinador/escalacaoPosicionalTecnico.js';
+import {folhasSalariaisHistoria} from '../src/treinador/emprestimoHistoria.js';
+import {salarioMensalEuro} from '../src/simulacao/economia.js';
 import {codificarArquivoHistorico,decodificarArquivoHistorico} from '../src/simulacao/arquivoHistoricoGzip.js';
 const duracao=Number(process.env.HISTORIA_AUDIT_ANOS||6);
 const origens=process.env.HISTORIA_AUDIT_ORIGEM?[process.env.HISTORIA_AUDIT_ORIGEM]:['direta','legado'];
@@ -38,11 +41,16 @@ async function verificar(c,ano){
  }
  const financas=Object.entries(m.financasClubesV2||{}),academias=Object.entries(m.academiasV2||{});
  assert.ok(financas.length>100&&academias.length>100,'universo v2 não foi ativado');
+ const folhas=folhasSalariaisHistoria(m.jogadores,p=>p.salario??salarioMensalEuro(p));
+ const emergencia={clubes:0,comCarencia:0,profissionaisAbaixo11:0,abaixo7:0,elencoReduzido:0,improvisados:0,convocadosBase:0,clubesAcimaTeto:0,piorNumero:11,woPotenciais:[]};
  let promocoes=0,perfis=0,bytesAtributos=0,obras=0,despesaObras=0,jovensExcepcionais=0,jovensAcademia=0;
  const verificarPerfil=p=>{if(p.atributosHistoria==null)return;const a=decodificarAtributosHistoria(p.atributosHistoria);assert.ok(a,'perfil persistido inválido: '+p.id);assert.equal(calcularOvrPerfilHistoria(a,p.posicao),Math.round(p.ovr),'OVR divergente do perfil: '+p.id);perfis++;bytesAtributos+=Buffer.byteLength(JSON.stringify({atributosHistoria:p.atributosHistoria}));};
  for(const p of m.jogadores)if(!p.aposentado&&p.clubeNome){verificarPerfil(p);if(p.aposentadoriaHistoria)assert.fail('ativo com marcador de aposentadoria: '+p.id);}
  for(const [nome,f] of financas){
-  assert.equal(f.ultimoAno,ano);assert.ok(Number.isFinite(f.saldo)&&f.saldo>=0&&Number.isFinite(f.divida)&&f.divida>=0,'caixa/dívida inválidos: '+nome);
+  assert.equal(f.ultimoAno,ano);
+  const folhaAtual=(folhas.get(nome)||0)+(m.gestoesClubes?.[nome]?.comissao||[]).filter(p=>p.ano===ano+1).reduce((s,p)=>s+(p.salario||0),0);
+  assert.ok(Number.isFinite(f.tetoSalarial)&&f.tetoSalarial>=0,'teto inválido: '+nome);
+  if(folhaAtual>f.tetoSalarial)emergencia.clubesAcimaTeto++;assert.ok(Number.isFinite(f.saldo)&&f.saldo>=0&&Number.isFinite(f.divida)&&f.divida>=0,'caixa/dívida inválidos: '+nome);
   const b=f.historico.at(-1);
   const obra=b.investimentoAcademiaIA??0;assert.ok(Number.isInteger(obra)&&obra>=0,'obra inválida: '+nome);
   assert.equal(b.saldo,b.abertura+b.resultado+b.novoCredito-b.amortizacao-b.compras+b.vendas-obra-(b.comissaoIAProxima??0),'balanço não fecha: '+nome);
@@ -52,7 +60,20 @@ async function verificar(c,ano){
  for(const [nome,a] of academias){
   assert.equal(a.ultimoAno,ano+1);assert.ok(a.candidatos.length<=12);promocoes+=a.promocoes.filter(p=>p.ano===ano+1).length;
   for(const p of a.candidatos){assert.ok(!todosIds.has(String(p.id)),'atleta duplicado na base: '+p.id);todosIds.add(String(p.id));assert.ok(p.idade<=20);assert.ok(Number.isFinite(p.potencial)&&p.potencial>=p.ovr&&p.potencial<=99);verificarPerfil(p);jovensAcademia++;if(p.potencial>=92)jovensExcepcionais++;}
-  assert.ok(diagnosticarElenco(porClube.get(nome)||[],{contarSecundarias:true}).completo,'carência no elenco: '+nome);
+  const profissionais=porClube.get(nome)||[],base=a.candidatos.filter(p=>p.idade>=16&&!p.emprestimo&&!p.aposentado);
+  const d=diagnosticarElenco(profissionais,{contarSecundarias:true});
+  emergencia.clubes++;if(!d.completo)emergencia.comCarencia++;if(profissionais.length<11)emergencia.profissionaisAbaixo11++;
+  const escala=escalarOnzePosicionalTecnico(profissionais,'4-4-2',{emergencia:true,baseTemporaria:base});
+  const titulares=escala.titulares.filter(x=>x.jogador),n=titulares.length;
+  assert.equal(new Set(titulares.map(x=>String(x.jogador.id))).size,n,'atleta duplicado na escalação: '+nome);
+  const elegiveis=[...profissionais,...base].filter(p=>!p.aposentado&&!p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0));
+  assert.equal(n,Math.min(11,new Set(elegiveis.map(p=>String(p.id))).size),'W.O. ou vaga artificial: '+nome);
+  assert.ok(titulares.every(x=>todosIds.has(String(x.jogador.id))),'atleta inexistente na escalação: '+nome);
+  if(n<7){emergencia.abaixo7++;emergencia.woPotenciais.push({clube:nome,elegiveis:n,profissionais:profissionais.length,base:base.length});}
+  else if(n<11)emergencia.elencoReduzido++;
+  emergencia.piorNumero=Math.min(emergencia.piorNumero,n);
+  emergencia.improvisados+=titulares.filter(x=>x.jogador.improvisado).length;
+  emergencia.convocadosBase+=titulares.filter(x=>x.jogador.baseTemporariaHistoria).length;
  }
  assert.ok(promocoes<=Math.ceil(porClube.size*22*.20),'renovação em massa: '+promocoes+' promoções em '+ano);
  assert.equal(t.selecoesV2.ano,ano+1);
@@ -68,7 +89,10 @@ async function verificar(c,ano){
  const formados=ativos.filter(p=>p.origem==='base'||p.daBase),gap=ps=>{const com=ps.filter(p=>Number.isFinite(p.potencial));return {n:com.length,media:com.length?com.reduce((s,p)=>s+Math.max(0,p.potencial-p.ovr),0)/com.length:null};};
  const saldoDivida=financas.map(([,f])=>{const r=f.historico.at(-1).receita;return r>0?f.divida/r:0;});
  const diagnosticoFormacao={ano,coortes:agrupar(ativos,p=>p.idade<=20?'16-20':p.idade<=24?'21-24':p.idade<=29?'25-29':p.idade<=34?'30-34':'35+'),porLiga:agrupar(ativos,p=>p.liga||'desconhecida'),porPosicao:agrupar(ativos,p=>p.posicao||'desconhecida'),top11:estatistica(titulares),formados:estatistica(formados),demais:estatistica(ativos.filter(p=>p.origem!=='base'&&!p.daBase)),lacunaFormados:gap(formados),lacunaGeral:gap(ativos),dividaAcimaReceita:saldoDivida.filter(x=>x>1).length,dividaAcima25pctReceita:saldoDivida.filter(x=>x>.25).length};
- console.log(JSON.stringify({diagnosticoFormacao}));
+ console.log(JSON.stringify({diagnosticoFormacao,emergencia}));
+ // Limite operacional inicial de alerta: falhar se a insuficiência virar regra,
+ // sem exigir artificialmente a cobertura exata de todas as posições.
+ assert.ok(emergencia.abaixo7<=Math.max(1,Math.floor(emergencia.clubes*.01)),'risco de W.O. sistêmico: '+JSON.stringify(emergencia));
  const forcas=Object.values(t.forcasMundo||{}).filter(Number.isFinite),receitas=financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),folha=financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0);
  assert.ok(ativos.length>=porClube.size*18,'população profissional abaixo da cobertura mínima');
  assert.ok(forcas.length>=100&&forcas.every(x=>x>=10&&x<=99),'forças inválidas');

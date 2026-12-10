@@ -2,6 +2,7 @@ import {proximoJogoPainel} from './painelTecnico.js';
 import {painelProfissionalHistoria} from './transicoesProfissionaisHistoria.js';
 import {diagnosticoDiretoriaF9} from './diagnosticoDiretoriaF9.js';
 import {estadoConvivenciaHistoria,avaliarExpectativaHistoria} from './convivenciaHistoria.js';
+import {aposentadoriasAnunciadasF2} from './aposentadoriaAnunciadaF2.js';
 // Atalhos de consulta, não uma segunda fila de ações ou notificações.
 // F10.1: com a carreira completa (c), agrupa também alertas de outras fases
 // (finanças F9 e vestiário F6) em um item por assunto, sem duplicar a origem.
@@ -28,6 +29,8 @@ export function pendenciasPortalF10(t,c=null){
    const pedidos=st.filter(x=>x==='pedido_transferencia').length,insatisfeitos=st.filter(x=>x==='insatisfeito').length;
    if(pedidos||insatisfeitos)itens.push({id:'vestiario',titulo:[pedidos&&pedidos+' pedido(s) de saída',insatisfeitos&&insatisfeitos+' atleta(s) insatisfeito(s)'].filter(Boolean).join(' · '),area:'elenco',prioridade:3});
   }
+  const ap=c?.tecnico===t?aposentadoriasAnunciadasF2(c):null;
+  if(ap?.encerra.length)itens.push({id:'aposentadorias',titulo:ap.encerra.length+' atleta(s) encerram a carreira ao fim da temporada',area:'elenco',prioridade:4});
   const d=c?.tecnico===t?diagnosticoDiretoriaF9(c):null;
   if(d){
    const textos={'folha-acima-teto':'folha acima do teto','caixa-zero':'caixa zerado','caixa-negativo-projetado':'caixa negativo em '+d.projecao12m?.primeiroMesNegativo+' mês(es)'};

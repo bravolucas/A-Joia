@@ -27,3 +27,9 @@ test('F10.1: carreira de outro objeto ou seleção não mistura diagnósticos',(
  assert.equal(pendenciasPortalF10(c.tecnico,{...c,tecnico:{...c.tecnico}}).some(x=>x.id==='financas'),false);
  assert.deepEqual(pendenciasPortalF10({...c.tecnico,tipoEquipe:'selecao'},c).filter(x=>['financas','vestiario'].includes(x.id)),[]);
 });
+test('F10.1/F2.6: aposentadorias garantidas viram um item do elenco',()=>{
+ const c=carreira();
+ c.tecnico.gestao.elenco=[{mundoId:9}];c.mundo.jogadores=[{id:9,nome:'Veterano',posicao:'ATA',idade:41,ovr:60,clubeNome:'A'}];
+ const it=pendenciasPortalF10(c.tecnico,c).find(x=>x.id==='aposentadorias');
+ assert.equal(it.titulo,'1 atleta(s) encerram a carreira ao fim da temporada');assert.equal(it.area,'elenco');
+});

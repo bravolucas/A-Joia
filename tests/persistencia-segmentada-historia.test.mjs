@@ -66,3 +66,36 @@ test('segmento ausente é detectado e não substituído silenciosamente; slots i
 test('recusa banco de produção',async()=>{
  await assert.rejects(abrirPersistenciaSegmentadaHistoria({indexedDB:new IDBFactory(),nomeBanco:'ajoia-carreiras'}),/banco não experimental/);
 });
+
+test('manifesto v2 leve: consulta anual não lê restante; leitura completa detecta ausência',async()=>{
+ const db=await abrir(),u=universo();await gravarUniversoSegmentadoHistoria(db,'A',u);
+ const chaves=[],original=db.transaction.bind(db);
+ const proxy={transaction(...args){
+  const tx=original(...args),store=tx.objectStore.bind(tx);
+  tx.objectStore=(...a)=>{const s=store(...a),get=s.get.bind(s);s.get=k=>{chaves.push(k);return get(k);};return s;};
+  return tx;
+ }};
+ assert.deepEqual((await carregarAnoSegmentadoHistoria(proxy,'A',2027)).edicoes,[u.edicoes[1]]);
+ assert.deepEqual(chaves,[['A','manifesto'],['A','ano',2027,1]]);
+ await transacao(db,s=>s.delete(['A','restante',1]));
+ assert.deepEqual((await carregarAnoSegmentadoHistoria(db,'A',2027)).edicoes,[u.edicoes[1]]);
+ await assert.rejects(carregarUniversoSegmentadoHistoria(db,'A'),/estado principal ausente/);db.close();
+});
+test('lê manifesto experimental v1 e migra atomicamente para manifesto leve v2',async()=>{
+ const db=await abrir(),u=universo(),p=await gravarUniversoSegmentadoHistoria(db,'A',u);
+ // Simula registro da revisão experimental anterior, sem reescrever os segmentos.
+ await transacao(db,s=>{
+  const r=s.get(['A','manifesto']);
+  r.onsuccess=()=>{
+   const {restanteRevisao,...h}=r.result;
+   s.put({...h,versao:1,restante:p.plano.restante},['A','manifesto']);
+   s.delete(['A','restante',restanteRevisao]);
+  };
+ });
+ const l=await carregarUniversoSegmentadoHistoria(db,'A');
+ assert.deepEqual(l.universo,u);
+ const n={...l.universo,edicoes:[...l.universo.edicoes,edicao(2028,'Liga')]};
+ const q=await gravarUniversoSegmentadoHistoria(db,'A',n,l);
+ assert.equal(q.metricas.segmentosReutilizados,2);
+ assert.deepEqual((await carregarUniversoSegmentadoHistoria(db,'A')).universo,n);db.close();
+});

@@ -81,7 +81,7 @@ export default function App({aberturaSeletiva=false}={}) {
     setAviso('');setAbrindo(true);
     try{
       if(aberturaSeletiva){
-        const chaves=CHAVES[modo]?[CHAVES[modo]]:modo==='museu'?chavesMuseu:modo==='carreira'?chavesMuseu.filter(k=>k.startsWith('ajoia_save_')):modo==='hallExpress'?[SAVE_EXPRESS_ANUAL]:modo==='desafios'?['ajoia_desafios_v1']:[];
+        const chaves=CHAVES[modo]?[CHAVES[modo]]:modo==='museu'?[]:modo==='carreira'?chavesMuseu.filter(k=>k.startsWith('ajoia_save_')):modo==='hallExpress'?[SAVE_EXPRESS_ANUAL]:modo==='desafios'?['ajoia_desafios_v1']:[];
         // Órfão não pode ser tratado como slot vazio de uma carreira nova.
         if(CHAVES[modo]&&diagnosticarRecuperacao().some(r=>r.chave===CHAVES[modo]&&localStorage.getItem(r.chave)===null))
           throw Error('Existe uma cópia sem marcador neste modo. Abra a recuperação para exportá-la antes de iniciar outra carreira.');
@@ -114,7 +114,7 @@ export default function App({aberturaSeletiva=false}={}) {
     const {modo, nova} = entrada;
     return <Suspense fallback={<div className="menu-carregando" role="status"><Gema size={48} />Carregando…</div>}>
       {modo === 'desafios' && <DesafiosHistoricos onVoltar={sair} />}
-      {modo === 'museu' && <Museu onVoltar={sair} />}
+      {modo === 'museu' && <Museu onVoltar={sair} aberturaSeletiva={aberturaSeletiva} />}
       {modo === 'hallExpress' && <HallExpress onVoltar={sair} />}
       {modo === 'carreira' && <AJoiaGame onSair={sair} />}
       {modo === 'express' && <ModoExpressAnual onSair={sair} nova={nova} />}

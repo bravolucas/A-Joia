@@ -939,6 +939,7 @@ function perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido=null,folha=n
  return [{forca,...(t.modalidade==='historia'&&t.motorTecnicoVersao===2?{calibracaoHistoria:t.liga}:{}),ataque:forca+(setores?setores.ataque-setores.forca:0)+(preparo?.ataque??0)+(preparoRodada?.ataque??0),defesa:forca+(setores?setores.defesa-setores.forca:0)+(preparo?.defesa??0)+(preparoRodada?.defesa??0),estilo:tatica.estilo,ajuste,forma:t.formaPartidaTecnico??0},perfilAdversarioIAHistoria(t,adversario),adversario?.casa ? .13 : -.13];
 }
 export function probabilidadesConfrontoTecnico(t, adversario, elencoMundoRapido=null, folha=null) {
+  if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&folha?.cadastroConfirmadoHistoria&&folha.titulares.filter(x=>x.jogador?.id!=null).length<7)return {vitoria:0,empate:0,derrota:1};
   if(t.motorTecnicoVersao===2)return probabilidadesMotorTecnico(...perfisConfrontoMotorTecnico(t,adversario,elencoMundoRapido,folha));
   const tatica=perfilTaticoTecnico(t,elencoMundoRapido);
   const bruta = forcaClubeTecnico(t) + tatica.ajuste - (adversario?.forca ?? 50);
@@ -1234,7 +1235,7 @@ export function prepararSessaoLigaHistoria(c,proximo=proximoCompromissoTecnico(c
  const perfis=perfisConfrontoMotorTecnico(plano,proximo.adversario,elenco,folha);
  const chave=chaveLigaManualHistoria(t,proximo);
  const sessao=iniciarSessaoPartidaHistoria(taxasPartidaTecnico(...perfis),{escalacao:folha,pro:t.clube,contra:proximo.adversario.nome,calibracaoHistoria:t.liga,semente:JSON.stringify(['historia-manual-liga',c.codigo||c.nome||'carreira',t.ano,t.liga,proximo.rodada,t.clube,proximo.adversario.nome])});
- return {chave,ano:t.ano,clube:t.clube,rodada:proximo.rodada,data:proximo.data,estrategia:'manter',probabilidades:probabilidadesMotorTecnico(...perfis),sessao:aplicarMandatoTrocasSessaoHistoria(t,sessao)};
+ return {chave,ano:t.ano,clube:t.clube,rodada:proximo.rodada,data:proximo.data,estrategia:'manter',probabilidades:probabilidadesConfrontoTecnico(plano,proximo.adversario,elenco,folha),sessao:aplicarMandatoTrocasSessaoHistoria(t,sessao)};
 }
 export function prepararSessaoCopaTecnicoHistoria(c,prox=proximoCompromissoTecnico(c.tecnico)){
  const t=c.tecnico;

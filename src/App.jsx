@@ -2,7 +2,7 @@ import React, {Suspense, lazy, useEffect, useMemo, useRef, useState} from 'react
 import {BotaoSom} from './comum/EstiloRapido.jsx';
 import {Gema} from './comum/Gema.jsx';
 import Icone from './comum/Icone.jsx';
-import {consultarPersistente,resumoPersistente,prepararSlotPersistente,descarregarCarreiraPersistente,diagnosticarRecuperacao} from './simulacao/armazenamentoMundo.js';
+import {consultarPersistente,resumoPersistente,prepararSlotPersistente,descarregarCarreiraPersistente,diagnosticarRecuperacao,snapshotRecuperacaoSobDemanda} from './simulacao/armazenamentoMundo.js';
 import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR, SAVES_DE_CARREIRA} from './simulacao/chavesCarreira.js';
 import tunel from '../arte/inicio/tunel-a-joia.webp';
 import './comum/LayoutDesktop.css';
@@ -96,6 +96,20 @@ export default function App({aberturaSeletiva=false}={}) {
     }finally{setAbrindo(false);}
   };
 
+  // Exportação explícita: não restaura o marcador nem inicia a carreira.
+  const exportarOrfao=async(chave)=>{
+    if(navegando.current)return;
+    navegando.current=true;setAbrindo(true);setAviso('');
+    try{
+      const snapshot=await snapshotRecuperacaoSobDemanda(chave,'indexeddb');
+      const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download=chave+'-indexeddb-recuperacao.json';document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      setAviso('Exportação solicitada. A carreira original permanece preservada.');
+    }catch(e){setAviso('Não foi possível exportar a carreira. '+e.message);}
+    finally{try{await descarregarCarreiraPersistente(chave);}catch{}navegando.current=false;setAbrindo(false);}
+  };
+
   if (entrada) {
     const {modo, nova} = entrada;
     return <Suspense fallback={<div className="menu-carregando" role="status"><Gema size={48} />Carregando…</div>}>
@@ -110,6 +124,7 @@ export default function App({aberturaSeletiva=false}={}) {
   }
 
   const historia = salvos.historia;
+  const orfaos=aberturaSeletiva?diagnosticarRecuperacao().filter(r=>['pendente','orfao'].includes(r.status)&&localStorage.getItem(r.chave)===null):[];
   return <div className="menu-carreiras">
     <img src={tunel} className="menu-foto" alt="" fetchPriority="high" />
     <div className="menu-luz" aria-hidden="true" />
@@ -150,6 +165,7 @@ export default function App({aberturaSeletiva=false}={}) {
     <footer className="menu-rodape">
       <button onClick={() => abrir('carreira')}>Modo Carreira completo</button>
       <button onClick={() => window.atualizarAJoia?.()}>Atualizar jogo · manter saves</button>
+      {orfaos.length>0&&<details className="menu-recuperacao"><summary>Exportar carreiras sem marcador</summary><p>As cópias continuam no banco. Exportar não ativa nem substitui uma carreira.</p>{orfaos.map(r=><button key={r.chave} disabled={abrindo} onClick={()=>exportarOrfao(r.chave)}>Exportar · {r.chave}</button>)}</details>}
       <details onToggle={e=>{if(e.currentTarget.open)setBackupSolicitado(true);}}><summary>Importar backup de treinador História</summary>{backupSolicitado&&<Suspense fallback={<p role="status">Carregando…</p>}><ImportarBackupHistoria/></Suspense>}</details>
       {salvos.expressLegado && <details className="menu-recuperacao"><summary>Recuperar carreira anterior</summary><p>Seu save anterior do Express está preservado. Abra somente para consultar ou continuar essa carreira no formato antigo.</p><button onClick={()=>abrir('expressLegado')}>Abrir carreira arquivada · {salvos.expressLegado.nome}</button></details>}
       <details>

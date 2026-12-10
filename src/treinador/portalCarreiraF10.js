@@ -1,6 +1,8 @@
 import {proximoJogoPainel} from './painelTecnico.js';
 import {painelProfissionalHistoria} from './transicoesProfissionaisHistoria.js';
 import {diagnosticoDiretoriaF9} from './diagnosticoDiretoriaF9.js';
+import {confiancaAreasF9} from './confiancaAreasF9.js';
+import {tabelaCalendarioTecnico} from './tecnico.js';
 import {estadoConvivenciaHistoria,avaliarExpectativaHistoria} from './convivenciaHistoria.js';
 import {aposentadoriasAnunciadasF2} from './aposentadoriaAnunciadaF2.js';
 // Atalhos de consulta, não uma segunda fila de ações ou notificações.
@@ -36,6 +38,9 @@ export function pendenciasPortalF10(t,c=null){
    const textos={'folha-acima-teto':'folha acima do teto','caixa-zero':'caixa zerado','caixa-negativo-projetado':'caixa negativo em '+d.projecao12m?.primeiroMesNegativo+' mês(es)'};
    const alertas=d.alertas.filter(a=>textos[a]);
    if(alertas.length)itens.push({id:'financas',titulo:'Finanças: '+alertas.map(a=>textos[a]).join(' · '),area:'transferencias',prioridade:3});
+   // F9.4: só a segurança já sob pressão vira pendência; o diagnóstico completo fica no planejamento.
+   const areas=confiancaAreasF9(d,tabelaCalendarioTecnico(t));
+   if(areas?.seguranca==='pressao')itens.push({id:'diretoria',titulo:'Diretoria: cargo sob pressão'+(areas.areas[0].status==='abaixo'?' · '+areas.areas[0].motivo:''),area:'transferencias',prioridade:2});
   }
  }
  return itens.sort((a,b)=>a.prioridade-b.prioridade||a.id.localeCompare(b.id));

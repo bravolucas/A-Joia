@@ -33,3 +33,9 @@ test('F10.1/F2.6: aposentadorias garantidas viram um item do elenco',()=>{
  const it=pendenciasPortalF10(c.tecnico,c).find(x=>x.id==='aposentadorias');
  assert.equal(it.titulo,'1 atleta(s) encerram a carreira ao fim da temporada');assert.equal(it.area,'elenco');
 });
+test('F10.1/F9.4: cargo sob pressão vira pendência só pelo diagnóstico, sem alterar a carreira',()=>{
+ const c=carreira();c.tecnico.diretoria=40;
+ const antes=JSON.stringify(c),it=pendenciasPortalF10(c.tecnico,c).find(x=>x.id==='diretoria');
+ assert.equal(it.titulo,'Diretoria: cargo sob pressão');assert.equal(it.prioridade,2);assert.equal(JSON.stringify(c),antes);
+ assert.equal(pendenciasPortalF10(carreira().tecnico,carreira()).some(x=>x.id==='diretoria'),false);
+});

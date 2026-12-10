@@ -77,7 +77,7 @@ export function prepararPartidaCopaHistoria(c, campanha) {
  const folha=escalacaoHistoricaTecnico(c,t,{tipo:campanha.tipo??'copa',competicao:campanha.nome,registros:registrosCopaDisciplinaHistoria(campanha),inscricoesMercadoHistoria:campanha.inscricoesMercadoHistoria,data:t.copasEmJogo?.dataAtual});
  if(!folha)return {campanha};
  const {perfilTecnicoUsuario}=contextoMotor(t,campanha.forcaUsuario,folha);
- return {campanha:{...campanha,perfilTecnicoUsuario},folha};
+ return {campanha:{...campanha,perfilTecnicoUsuario,woInicialHistoria:!!folha.cadastroConfirmadoHistoria&&folha.titulares.filter(x=>x.jogador?.id!=null).length<7},folha};
 }
 
 export function chaveCopaTecnico(t){if(t.copasEmJogo?.pausa)return chaveAgenda(t.copasEmJogo);const c=t.copasEmJogo?.campeonatos[t.copasEmJogo.indice];return c?(decisaoCopa(c)?.chave||chaveRodadaAutomaticaHistoria(c)||`${c.seed}|resultado|${c.etapa}`):null;}

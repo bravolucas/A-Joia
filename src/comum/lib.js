@@ -2026,11 +2026,11 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
   };
   const clubesPorNome = new Map(clubes.map(clube => [clube.nome, clube]));
   // F13.1 (História V2): no mercado da IA, um clube abaixo do seu patamar
-  // institucional ainda atrai e retém atletas próximos desse patamar (70% institucional).
+  // institucional ainda atrai e retém atletas a meio caminho desse patamar (70% medido sem ganho).
   // Só puxa para cima; não altera a força usada nas partidas nem eleva quem já
   // está acima. Sem isso, toda queda se reabastece no nível rebaixado.
   const ancoraMercadoHistoria=!!(desenvolvimentoHistoria&&mercadoTreinadorV2&&forcasInstitucionais);
-  const clubesMercado=ancoraMercadoHistoria?clubes.map(cl=>{const inst=forcasInstitucionais.get(cl.nome);return Number.isFinite(inst)&&Number.isFinite(cl.forca)&&inst>cl.forca?{...cl,forca:Math.round((cl.forca*.3+inst*.7)*10)/10}:cl;}):clubes;
+  const clubesMercado=ancoraMercadoHistoria?clubes.map(cl=>{const inst=forcasInstitucionais.get(cl.nome);return Number.isFinite(inst)&&Number.isFinite(cl.forca)&&inst>cl.forca?{...cl,forca:Math.round((cl.forca+inst)/2*10)/10}:cl;}):clubes;
   const mercadoPorNome=new Map(clubesMercado.map(cl=>[cl.nome,cl]));
   const forcaMercadoDe=nome=>mercadoPorNome.get(nome)?.forca??clubesPorNome.get(nome)?.forca;
   const jogadores = mundo.jogadores.map((j) => {

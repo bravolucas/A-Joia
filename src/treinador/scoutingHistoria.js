@@ -37,7 +37,7 @@ export function estadoScoutingHistoria(c){
  const relatorios=(Array.isArray(s.relatorios)?s.relatorios:[]).filter(r=>r&&typeof r.id==='string'&&Number.isInteger(r.ano)&&r.ano<=t.ano).slice(0,LIMITE_OBSERVACAO_HISTORIA);
  const gastos=s.ano===t.ano&&Number.isInteger(s.gastos)?Math.max(0,Math.min(CREDITOS_SCOUTING_HISTORIA,s.gastos)):0;
  const gastosDelegados=s.ano===t.ano&&Number.isInteger(s.gastosDelegados)?Math.max(0,Math.min(gastos,s.gastosDelegados)):0;
- const missoesF7=s.ano===t.ano&&Array.isArray(s.missoesF7)?s.missoesF7.filter(m=>m?.ano===t.ano&&m.clube===t.clube&&typeof m.chave==='string'&&Array.isArray(m.ids)).slice(0,12):[];
+ const missoesF7=s.ano===t.ano&&Array.isArray(s.missoesF7)?s.missoesF7.filter(m=>m?.ano===t.ano&&m.clube===t.clube&&typeof m.chave==='string'&&Array.isArray(m.ids)&&m.criterios&&typeof m.criterios==='object').slice(0,12):[];
  return {...base(t),observados,relatorios,gastos,...(gastosDelegados?{gastosDelegados}:{}),...(missoesF7.length?{missoesF7}:{})};
 }
 function valido(r,j,s){return !!r&&r.ano===s.ano&&r.clube===clube(j);}
@@ -183,7 +183,7 @@ export function executarRodadaOlheiroHistoria(c,chaveRodada){
 // para ordenar candidatos. A chave vincula a autorização à prévia exata.
 export function planejarMissaoScoutingF7(c,filtros={}){
  const s=estadoScoutingHistoria(c),t=c?.tecnico;
- if(!s||!podeOperarComissaoHistoria(t))return null;
+ if(!s||!podeOperarComissaoHistoria(t)||!filtros||typeof filtros!=='object'||Array.isArray(filtros))return null;
  const posicao=filtros.posicao?normalizarPosicao(filtros.posicao):'';
  const idadeMax=filtros.idadeMax??23,limite=filtros.limite??3,liga=filtros.liga??'';
  if(filtros.posicao&&!posicao||!Number.isInteger(idadeMax)||idadeMax<16||idadeMax>40||!Number.isInteger(limite)||limite<1||limite>5||typeof liga!=='string'||liga.length>64)return null;

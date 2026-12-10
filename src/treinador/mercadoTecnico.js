@@ -157,6 +157,8 @@ function vinculadoIntermediarioHistoria(c,id){
  if(m.equipes?.some(e=>e.nome===p.clubeNome)&&!m.elencos?.[p.clubeNome]?.some(x=>String(x.id)===String(id)))return null;
  return p;
 }
+// Liberdade posicional apenas no História v2 com cadastro completo: saves parciais mantêm proteção legada.
+export const liberdadePosicionalMercadoHistoria=c=>mercadoFinanceiroHistoria(c?.tecnico)&&c.mundo?.elencosCompletos===true;
 /** Consulta de compra no História. Não altera o cadastro, caixa ou RNG. */
 export function consultarCompraScoutingHistoria(c,id){
  const t=c?.tecnico,g=t?.gestao;
@@ -176,7 +178,7 @@ export function consultarCompraScoutingHistoria(c,id){
  const bloquear=(status,motivo)=>({...base,status,motivo});
  if(!Number.isFinite(base.pedido)||!Number.isFinite(base.salario)||!Number.isFinite(base.saldo)||!Number.isFinite(base.espacoSalarial))return bloquear('indisponivel','Dados financeiros incompletos.');
  if(alvo.negociavel===false)return bloquear('vendedor','O clube vendedor não aceita negociar este titular.');
- if(origem){
+ if(origem&&!liberdadePosicionalMercadoHistoria(c)){
   const elenco=c.mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome===origem);
   const antes=diagnosticarElenco(elenco,{contarSecundarias:true}),depois=diagnosticarElenco(elenco.filter(p=>String(p.id)!==String(id)),{contarSecundarias:true});
   if(depois.totalFaltante>antes.totalFaltante)return bloquear('vendedor','O vendedor não possui cobertura suficiente para liberar o atleta.');
@@ -239,7 +241,7 @@ export function consultarVendaIntermediariaHistoria(c,id){
  const disponivel=verificarSaidaDisponibilidadeHistoria(t,String(id),data);if(!disponivel.ok)return falha('memoria',disponivel.motivo);
  const ativos=c.mundo.jogadores.filter(x=>!x.aposentado&&x.clubeNome===t.clube);
  const d=diagnosticarElenco(ativos,{contarSecundarias:true}),resto=diagnosticarElenco(ativos.filter(x=>String(x.id)!==String(id)),{contarSecundarias:true});
- if(resto.totalFaltante>d.totalFaltante)return falha('elenco','A venda compromete a cobertura mínima.');
+ if(!liberdadePosicionalMercadoHistoria(c)&&resto.totalFaltante>d.totalFaltante)return falha('elenco','A venda compromete a cobertura mínima.');
  const valor=Math.max(1,Math.round(alvo.valor*.8)),salario=alvo.salario;
  if(!Number.isFinite(valor)||!Number.isFinite(salario)||salario<1)return falha('financeiro','Dados financeiros indisponíveis.');
  const porClube=new Map();
@@ -264,7 +266,7 @@ export function consultarVendaIntermediariaHistoria(c,id){
  candidatos.sort((a,b)=>b.prioridade-a.prioridade||a.nome.localeCompare(b.nome));
  const escolhido=candidatos[0],destino=escolhido?.nome;
  if(!destino)return falha('destino','Nenhum clube elegível apresentou proposta viável.');
- return {status:'negociavel',motivo:'Venda definitiva, sem dispensas de terceiros.',id:String(id),clube:t.clube,ano:t.ano,diaFiscal:janela.diaFiscal,destino,liga:escolhido.liga,valor,salario,contrato:3};
+ return {status:'negociavel',motivo:'Venda definitiva, sem dispensas de terceiros.'+(resto.totalFaltante>d.totalFaltante?' Atenção: a saída pode exigir improvisação ou base.':''),id:String(id),clube:t.clube,ano:t.ano,diaFiscal:janela.diaFiscal,destino,liga:escolhido.liga,valor,salario,contrato:3};
 }
 export function venderIntermediariaHistoria(c,id,{cotacao}={}){
  const q=consultarVendaIntermediariaHistoria(c,id);
@@ -283,7 +285,7 @@ export function venderJogadorTecnico(c,id){
  if(!alvo)throw new Error('Jogador não encontrado no elenco.');
  if(alvo.emprestimo)throw new Error('Atleta emprestado: ele volta ao clube dono ao fim da temporada.');
  const minimo={GOL:2,DEF:4,MEI:4,ATA:2};
- if(g.elenco.filter(j=>j.setor===alvo.setor).length<=minimo[alvo.setor])throw new Error('A venda deixaria o setor sem jogadores suficientes.');
+ if(!liberdadePosicionalMercadoHistoria(c)&&g.elenco.filter(j=>j.setor===alvo.setor).length<=minimo[alvo.setor])throw new Error('A venda deixaria o setor sem jogadores suficientes.');
  const valor=Math.round(alvo.valor*.8);
  const destino=g.cadastroUnificado?destinoDaVenda(c,alvo):null;
  const gestao={...g,saldo:g.saldo+valor,elenco:g.elenco.filter(j=>j.id!==id),movimentos:[...g.movimentos,{tipo:'venda',jogador:id,mundoId:alvo.mundoId,nome:alvo.nome,valor,moeda:'EUR',ano:g.ano,...(destino?{destino:destino.nome}:{})}]};
@@ -305,9 +307,9 @@ export function consultarDispensaHistoria(c,id){
  if(g.movimentos.some(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada','dispensa','renovacao'].includes(m.tipo)&&String(m.mundoId??m.jogador)===String(id)))return bloquear('movimento','O atleta já foi negociado nesta janela.');
  const atuais=g.elenco.map(a=>({...a,ovr:a.qualidade??a.ovr}));
  const antes=diagnosticarElenco(atuais,{contarSecundarias:true}),depois=diagnosticarElenco(atuais.filter(a=>String(a.mundoId??a.id)!==String(id)),{contarSecundarias:true});
- if(depois.totalFaltante>antes.totalFaltante)return bloquear('elenco','A saída compromete a cobertura mínima do elenco.');
+ if(!liberdadePosicionalMercadoHistoria(c)&&depois.totalFaltante>antes.totalFaltante)return bloquear('elenco','A saída compromete a cobertura mínima do elenco.');
  if(!Number.isFinite(g.saldo)||custo>g.saldo)return bloquear('orcamento','Orçamento insuficiente para a indenização contratual.');
- return {...base,status:'negociavel',motivo:'Rescisão mediante indenização integral do salário restante.'};
+ return {...base,status:'negociavel',motivo:'Rescisão mediante indenização integral do salário restante.'+(depois.totalFaltante>antes.totalFaltante?' Atenção: o elenco poderá precisar de improvisação ou da base.':'')};
 }
 export function dispensarJogadorHistoria(c,id,opcoes={}){
  c=prepararGestaoTecnico(c);
@@ -518,10 +520,10 @@ export function responderOfertaTecnico(c,idOferta,acao,pedido=1.15){
  if(acao!=='aceitar')throw new Error('Resposta inválida.');
  const j=g.elenco.find(x=>idAtleta(x)===String(o.mundoId));
  if(!j)throw new Error('Jogador não encontrado no elenco.');
- if(g.elenco.filter(x=>x.setor===j.setor).length<=MINIMO_SETOR[j.setor])throw new Error('A saída deixaria o setor sem jogadores suficientes.');
+ if(!liberdadePosicionalMercadoHistoria(c)&&g.elenco.filter(x=>x.setor===j.setor).length<=MINIMO_SETOR[j.setor])throw new Error('A saída deixaria o setor sem jogadores suficientes.');
  if(t.modalidade==='historia'&&t.motorTecnicoVersao===2){
   const antes=diagnosticarElenco(g.elenco,{contarSecundarias:true}),depois=diagnosticarElenco(g.elenco.filter(x=>x!==j),{contarSecundarias:true});
-  if(depois.totalFaltante>antes.totalFaltante)throw new Error('A saída compromete a cobertura mínima por posição.');
+  if(!liberdadePosicionalMercadoHistoria(c)&&depois.totalFaltante>antes.totalFaltante)throw new Error('A saída compromete a cobertura mínima por posição.');
   const ctx=contextoFinanceiroOfertasHistoria(c);
   if(!ctx.comporta(o,j,g.ofertas.itens,o.id)){g=comOferta(g,o.id,x=>({...x,status:'retirada',motivoRetirada:'capacidade-financeira-ou-inscricao'}));return {...aplicarNegociacaoMundo(c,g),respostaOferta:'retirada'};}
   const destinoAtual=c.mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome===o.clube);
@@ -557,7 +559,7 @@ export function consultarEmprestimoScoutingHistoria(c,id){
  if(!Number.isInteger(p?.contrato)||p.contrato<2)return bloquear('contrato','O vínculo com o proprietário precisa durar além do empréstimo.');
  const elenco=c.mundo.jogadores.filter(j=>!j.aposentado&&j.clubeNome===base.origem);
  const antes=diagnosticarElenco(elenco,{contarSecundarias:true}),depois=diagnosticarElenco(elenco.filter(j=>String(j.id)!==String(id)),{contarSecundarias:true});
- if(depois.totalFaltante>antes.totalFaltante)return bloquear('vendedor','O clube precisa manter cobertura suficiente nesta posição.');
+ if(!liberdadePosicionalMercadoHistoria(c)&&depois.totalFaltante>antes.totalFaltante)return bloquear('vendedor','O clube precisa manter cobertura suficiente nesta posição.');
  if(g.elenco.length>=30)return bloquear('inscricao','Limite de 30 jogadores atingido.');
  if(!Number.isSafeInteger(base.salario)||base.salario<1||!Number.isFinite(base.espacoSalarial)||base.espacoSalarial<Math.ceil(base.salario/2))return bloquear('salario','Mesmo 50% do salário ultrapassa o teto salarial.');
  return {...base,status:'negociavel',motivo:'Cessão até o fim da temporada, sem taxa. Escolha 50% ou 100% do salário.'};

@@ -38,13 +38,19 @@ test('cotação inválida, modo incompatível e janela fechada preservam caixa e
  }
 });
 
-test('proteção de posição mínima impede dispensar goleiro sem cobertura',()=>{
- const c=inicial(),g=c.tecnico.gestao;
- const candidatos=g.elenco.filter(j=>j.posicao==='GOL');
- assert.ok(candidatos.length>=3);
- const retirar=new Set(candidatos.slice(3).map(j=>String(j.mundoId??j.id)));
- const n=prepararGestaoTecnico({...c,mundo:{...c.mundo,jogadores:c.mundo.jogadores.filter(j=>!retirar.has(String(j.id))).map(j=>j.clubeNome===g.clube?{...j,posicoesSecundarias:[]}:j)}});
- for(const j of n.tecnico.gestao.elenco.filter(j=>j.posicao==='GOL')){
-  const q=consultarDispensaHistoria(n,j.mundoId??j.id);assert.equal(q.status,'elenco',q.motivo);
- }
+test('História com cadastro completo permite dispensar último goleiro; legado mantém proteção',()=>{
+ const c=inicial(),g=c.tecnico.gestao,candidatos=g.elenco.filter(j=>j.posicao==='GOL');
+ assert.ok(candidatos.length>=1);
+ const ultimo=String(candidatos[0].mundoId??candidatos[0].id);
+ const retirar=new Set(candidatos.slice(1).map(j=>String(j.mundoId??j.id)));
+ const n=prepararGestaoTecnico({...c,mundo:{...c.mundo,jogadores:c.mundo.jogadores.filter(j=>!retirar.has(String(j.id))).map(j=>j.clubeNome===g.clube?{...j,posicoesSecundarias:[],...(String(j.id)===ultimo?{contrato:1,salario:1}:{} )}:j)}});
+ assert.equal(n.tecnico.gestao.elenco.filter(j=>j.posicao==='GOL').length,1);
+ const q=consultarDispensaHistoria(n,ultimo);assert.equal(q.status,'negociavel',q.motivo);
+ assert.match(q.motivo,/improvisação ou da base/);
+ const legado={...n,mundo:{...n.mundo,elencosCompletos:false}};
+ assert.equal(consultarDispensaHistoria(legado,ultimo).status,'elenco');
+ const r=negociarElencoTecnico(n,'dispensa-historia',ultimo,{cotacao:q});
+ assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
+ assert.equal(r.mundo.jogadores.find(p=>String(p.id)===ultimo).clubeNome,null);
+ assert.equal(r.tecnico.gestao.elenco.filter(p=>p.posicao==='GOL').length,0);
 });

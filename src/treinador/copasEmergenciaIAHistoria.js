@@ -12,9 +12,10 @@ export function prepararPartidasCopaIAHistoria(c,campanha){
  const motor=prepararPartidasLigasRapidas(elencos,campanha.seed,{},tecnicos,null,{emergenciaHistoria:true,baseTemporaria});
  let rodada=Math.max(1,(campanha.etapa||0)+1,(campanha.rodada||0)+1);
  // Memória transitória desta ação, sem alterar saves nem registros anteriores.
- return (a,b,simular)=>{
+ const disputar=(a,b,simular)=>{
   const j=motor.jogar(a,b,rodada,rodada,simular,'copa:'+campanha.nome);
   rodada++;
   return {...j,casa:a.nome,fora:b.nome};
  };
+ disputar.emergenciaHistoria=true;return disputar;
 }

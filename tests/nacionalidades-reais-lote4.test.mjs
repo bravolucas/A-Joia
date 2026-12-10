@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {JOGADORES_REAIS_BASE,NACIONALIDADES} from '../src/dados/data.js';
 import {gerarMundoJogadores} from '../src/comum/lib.js';
 import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
-import {NACIONALIDADES_VERIFICADAS_LOTE4,nacionalidadeVerificadaLote4} from '../src/dados/nacionalidadesVerificadasLote4.js';
+import {NACIONALIDADES_VERIFICADAS_LOTE4,NACIONALIDADES_VERIFICADAS_LOTE5,NACIONALIDADES_FORA_CATALOGO_VERIFICADAS,nacionalidadeVerificadaLote4} from '../src/dados/nacionalidadesVerificadasLote4.js';
 import {corrigirNacionalidadesReais} from '../src/dados/corrigirNacionalidadeAtletasReais.js';
 test('lote 4: 39 identidades exatas, códigos válidos e nacionalidade invariável em duas seeds',()=>{
  assert.equal(NACIONALIDADES_VERIFICADAS_LOTE4.length,39);
@@ -28,4 +28,29 @@ test('migração preserva histórico, transferência, nomes iguais e universos c
  assert.equal(r.elenco[0].nac,'EQU');assert.equal(r.elenco[1],c.elenco[1]);assert.equal(r.tecnico.gestao.elenco[0].nac,'EQU');
  assert.equal(r.universo.atletas['4'].nac,'EQU');assert.equal(r.universo,r.tecnico.universo);assert.equal(r.universo.edicoes,u.edicoes);assert.equal(r.universo.atletas['4'].historico,u.atletas['4'].historico);
  assert.equal(JSON.stringify(c),antes);assert.equal(corrigirNacionalidadesReais(r),r);
+});
+
+test('lote 5: 37 identidades adicionais verificadas sem colisão, em novos mundos e saves antigos',()=>{
+ const lotes=[...NACIONALIDADES_VERIFICADAS_LOTE4,...NACIONALIDADES_VERIFICADAS_LOTE5];
+ assert.equal(NACIONALIDADES_VERIFICADAS_LOTE5.length,37);
+ assert.equal(new Set(lotes.map(([clube,nome])=>JSON.stringify([clube,nome]))).size,lotes.length);
+ const mundos=['a','b'].map(seed=>gerarMundoJogadores(geradorTecnico('lote5-'+seed)));
+ for(const [clube,nome,nac] of NACIONALIDADES_VERIFICADAS_LOTE5){
+  assert.equal(JOGADORES_REAIS_BASE.filter(j=>j.time===clube&&j.nome===nome).length,1,nome);
+  assert.ok(NACIONALIDADES.some(n=>n.id===nac),nac);
+  assert.equal(nacionalidadeVerificadaLote4(nome,clube),nac);
+  for(const m of mundos){const p=m.jogadores.find(j=>j.nome===nome&&j.clubeOrigem===clube);assert.equal(p?.nac,nac,nome);assert.equal(p?.nacOrigem,'verificada');}
+ }
+ const jogadores=NACIONALIDADES_VERIFICADAS_LOTE5.map(([clube,nome,nac],id)=>({id:id+1,nome,clubeOrigem:clube,clubeNome:'Outro clube',nac:nac==='BRA'?'ENG':'BRA',ovr:80,carreira:{jogos:2}}));
+ const c={mundo:{jogadores}},r=corrigirNacionalidadesReais(c);
+ for(const [i,[,nome,nac]] of NACIONALIDADES_VERIFICADAS_LOTE5.entries()){
+  assert.equal(r.mundo.jogadores[i].nac,nac,nome);
+  assert.equal(r.mundo.jogadores[i].clubeNome,'Outro clube');
+  assert.equal(r.mundo.jogadores[i].carreira,jogadores[i].carreira);
+ }
+ assert.equal(corrigirNacionalidadesReais(r),r);
+ for(const {iso,clube,nome} of NACIONALIDADES_FORA_CATALOGO_VERIFICADAS){
+  assert.equal(NACIONALIDADES.some(n=>n.id===iso),false,iso);
+  assert.equal(nacionalidadeVerificadaLote4(nome,clube),null);
+ }
 });

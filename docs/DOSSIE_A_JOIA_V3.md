@@ -1,4 +1,4 @@
-> **Versão 3.1 — revisão de 10/12/2026.** Acrescenta F0.1-H (teto salarial), F0.1-I (inventário de bloqueios) e F0.1-J (pesquisa sobre o FM). **Versão 3:** Esta versão mantém todo o texto da versão 2 e acrescenta: (1) o capítulo 12A, com o que foi conferido no código e o que muda no plano; (2) blocos **"Aprimoramento V3"** dentro de F0.1 e de cada fase F1–F16, que transformam as referências em regras, dados e testes concretos; (3) a seção 32.1, com a situação de cada referência. Nada de código foi alterado nesta revisão.
+> **Versão 3.2 — revisão de 10/12/2026.** Acrescenta 12A.4 (o que cada referência diz e o que muda) e corrige F0.1-H. **Versão 3.1:** Acrescenta F0.1-H (teto salarial), F0.1-I (inventário de bloqueios) e F0.1-J (pesquisa sobre o FM). **Versão 3:** Esta versão mantém todo o texto da versão 2 e acrescenta: (1) o capítulo 12A, com o que foi conferido no código e o que muda no plano; (2) blocos **"Aprimoramento V3"** dentro de F0.1 e de cada fase F1–F16, que transformam as referências em regras, dados e testes concretos; (3) a seção 32.1, com a situação de cada referência. Nada de código foi alterado nesta revisão.
 
 Versão 3 \| 10 de dezembro de 2026 (revisão da versão 2)
 
@@ -757,13 +757,39 @@ atuais.
 
 ### 12A.2 Situação das referências externas
 
-As páginas oficiais do Football Manager, do manual da Sports Interactive e da IFAB **não puderam ser abertas a partir do ambiente de trabalho** (bloqueio de rede). Por isso, nesta revisão:
+As páginas oficiais do Football Manager, do manual da Sports Interactive e da IFAB **não abrem diretamente a partir do ambiente de trabalho** (bloqueio de rede). Na V3.2 o conteúdo delas foi obtido por busca nas próprias páginas oficiais (ver 12A.4). Por isso, nesta revisão:
 
 - o que o dossiê diz sobre cada referência vem do **seu texto da V2 e do adendo do PR #258**, que resumem essas páginas — não foi reconferido na fonte;
 - as regras do futebol (Regra 3) usadas aqui são as conhecidas e estáveis (mínimo de 7, até 5 substituições em 3 oportunidades + intervalo, 1 extra na prorrogação quando a competição adota) e **foram comparadas com o código**;
 - todos os números novos (pesos, percentuais, prazos) continuam sendo **hipóteses de design do A JOIA**, marcadas como "a calibrar".
 
 Quando a rede permitir, a seção 32.1 lista o que conferir em cada página.
+
+### 12A.4 O que as referências dizem e o que muda no plano (V3.2)
+
+As páginas não abrem diretamente no ambiente de trabalho, mas o conteúdo delas foi obtido por **busca na própria página oficial** (footballmanager.com, manual da Sports Interactive e theifab.com) em 10/12/2026. São descrições de funcionalidades escritas pelos desenvolvedores, não fórmulas.
+
+| **Ref. / fase** | **O que a fonte diz (resumo)** | **Ajuste no plano do A JOIA** |
+|---|---|---|
+| IFAB Regra 3 (F0.1-E) | Menos de 7 em campo: a partida não começa nem continua. **Texto 2026/27:** o time responsável por ficar abaixo de 7 perde a partida por W.O., em princípio, conforme o regulamento da competição. Até 5 substituições em 3 oportunidades nas competições de topo; trocas não usadas podem ser usadas na prorrogação; trocas no intervalo da prorrogação e antes dela não contam como oportunidade; substituto adicional na prorrogação só se a competição permitir; competição define de 3 a 15 suplentes. | Confirma E: quem ficou com menos de 7 perde, e o placar oficial vem do regulamento. Adicionar ao regulamento de cada competição: `suplentes` (3–15) e `trocaAdicionalProrrogacao` (sim/não); hoje é fixo em +1. Conferir que trocas não usadas passam para a prorrogação. |
+| [1] FM24 Finanças e transferências (F0.1-H, F8, F9) | Orçamento de transferências **pode ficar negativo**: a caixa de entrada avisa quanto falta recuperar e sugere vender; se não recuperar no prazo, **a diretoria assume o orçamento e vende atletas** até cobrir ou a janela fechar. Relatórios separam empréstimos de compras definitivas e calculam melhor os compromissos futuros. A IA compra pesando forma e reputação, e para reserva/rodízio dá mais peso ao potencial. Planejador de elenco mostra profundidade por posição, jovens e alvos. | H e F9: em vez de travar, o clube acima do limite recebe **prazo para se ajustar**; vencido o prazo, a diretoria vende por regra explícita e avisada. A regra da IA de F8 ganha o critério "reserva → potencial". |
+| Manual SI — Finanças (F0.1-H, F9) | Tela de finanças mostra orçamento de transferências e de salários, e o **salário máximo** permitido por atleta. "Ajustar orçamentos" passa verba entre transferências e salários; **se o clube já está acima do orçamento, esse remanejamento fica restrito**. É possível pedir aumento à diretoria. | H-4 (remanejar verba) só vale para clube **dentro** do teto; clube acima usa o prazo de ajuste. Adicionar **salário máximo por atleta** (hoje só existe teto total) e pedido de aumento à diretoria (F9). |
+| [2] FM26 TransferRoom (F8) | **Necessidades:** o clube publica posição, funções com e sem bola, tempo de jogo esperado, tipo de negócio e perfil de idade; o anúncio vai para todos os clubes, que respondem em poucos dias; o diretor esportivo recomenda. **Oportunidades:** lista do que outros clubes procuram, com filtro compra/empréstimo; dá para oferecer um atleta direto e acompanhar propostas. | F8 já previa isso; acrescentar **tempo de jogo esperado** na necessidade e uma aba "minhas ofertas enviadas". Resposta da IA em 1–3 dias de jogo. |
+| [12] FM24 Intermediários (F8) | Intermediário é contratado pelo diretor esportivo, ganha parte da taxa (**máximo 10%**); alcance geográfico e qualidade mudam a procura; os melhores são mais rápidos e mais caros. **Ultimato:** sem ofertas, vale a primeira proposta que aparecer, com prazo de 1 mês. Usar intermediário passando por cima do empresário **pode irritar o atleta e o vestiário**. Antes, dá para perguntar ao empresário o interesse do mercado. | F8: comissão 0–10%; ultimato de 30 dias; efeito de moral (F6) se o atleta não quer sair; consulta prévia "como está o mercado para ele?" usando só clubes com lastro. |
+| [3] Recruitment Revamp (F7) | Foco de recrutamento substitui as missões antigas: **prioridade máxima usa 3 olheiros, padrão usa 1**. Conhecimento em 4 níveis: nenhum, mínimo, razoável, extenso. Reuniões só quando há algo novo (alvo encontrado, recomendação forte, relatório pronto). Reunião de recrutamento cerca de **1 mês antes de cada janela**. | F7: missão com prioridade (3 ou 1 olheiro dos créditos atuais); conhecimento em 4 faixas em vez de 0–100 na tela; reunião automática 30 dias antes da janela, que alimenta a caixa de entrada (F10). |
+| [4] Metas individuais (F2, F6) | Metas de treino (posição nova, função, característica, nota média), gols, assistências, jogos sem sofrer gol e atuações. Criadas ao elogiar/criticar, ao emprestar, no contrato ou ao resolver insatisfação; o atleta e o empresário podem negociar. Cumprida → elogio e eventual promessa (ex.: contrato); não cumprida → o responsável pelo vestiário explica a reação e a quem o atleta culpa; **falha por lesão é aceita**. Reações em 3 níveis de intensidade, para evitar exageros. | F6 já tinha a promessa verificável; acrescentar **metas de treino** e **3 níveis de reação** (leve, moderada, forte) em vez de efeito único na moral. |
+| Manual SI — Elenco e dinâmica (F6) | Hierarquia em pirâmide: líderes, muito influentes, influentes; grupos sociais com painel de harmonia ou facções; conferir **antes de transferências**. | F6: mostrar ao vender um atleta influente o impacto previsto no grupo dele. Hierarquia em 3 níveis. |
+| [5] FM26 Com e sem posse (F4) | Formação com bola e formação sem bola separadas; o jogo sugere a sem bola a partir da com bola; funções revisadas e novas funções sem bola; **as "tarefas" (ataque/apoio/defesa) foram removidas**; adequação depende de familiaridade e atributos-chave. | F4 já previa as duas formações; usar **função sem bola no lugar de tarefa** e sugerir a formação sem bola automaticamente. |
+| [6] FM27 Treino e eficácia tática (F4, F5) | Eficácia tática em **4 áreas: entendimento tático, capacidade dos atletas, adesão dos atletas e informação do próximo adversário**. Complexidade: plano simples funciona logo mas tem teto baixo; plano complexo demora mas vai mais longe. Preparação de jogo com **até 3 sessões** (com bola, sem bola, bola parada). Equipe principal foca coesão e entendimento. | F4: eficácia passa de 3 para **4 fatores** (inclui informação do adversário, ligada ao analista de F7) e ganha a curva simples × complexo. F5: preparação com até 3 sessões. |
+| Manual SI — Treino (F5) | Cronograma semanal com **3 sessões por dia**; prévia do jogo antes de cada partida e recuperação no dia seguinte; treino individual de posição, função e ponto fraco; intensidade normal, metade ou dobro; atenção à carga para evitar lesão. A preparação vale para o próximo jogo, não para a evolução longa. | Confirma F5. Acrescentar intensidade individual (½, 1, 2) e regra: preparação dá efeito só no próximo jogo; treino semanal dá evolução. |
+| [7] FM27 Ajustes táticos e motor (F3, F4) | **Ajustes durante o jogo** sem abrir a tela tática, por equipe e por atleta (ex.: pontas trocam de lado, goleiro sobe no fim), sem limite de quantidade; a comissão sugere quando usar e quando parar. Fôlego pesa mais em arrancadas repetidas; marcação e antecipação pesam mais; gritos mexem no estado mental, não em atributos. | F3/F4: catálogo de ajustes rápidos na sessão de 15 min já existente; sugestão do auxiliar com motivo. Gritos → moral/concentração do lance (F6). |
+| [8] Bola parada e treinadores (F4, F7) | Todo treinador tem atributo de **bola parada**; o especialista monta as jogadas a partir de perguntas: marcação (zona, mista, individual), contra-ataque, zonas-alvo, tipo de cobrança. Papéis (ex.: ameaça aérea, ameaça na área) escolhidos **pelos atributos, não pela posição**, atualizados sozinhos. Laterais por terço do campo; pênaltis em aba própria. | F4: bola parada criada por 4 perguntas e papéis automáticos por atributo. F7: atributo "bola parada" em todo membro da comissão. |
+| Manual SI — Staff (F7) | Tela de responsabilidades: quem cuida de cada tarefa; algumas só por pessoal qualificado; observação pode ser delegada. | Confirma a delegação existente; acrescentar a exigência de qualificação por tarefa. |
+| [13] FM27 Mundo mais imersivo (F13) | Sorteio de copa e **último dia da janela** como eventos; notícias redesenhadas e central de competições; **ofertas de empresários ativas durante toda a janela**; **jovens pesam mais o tempo de jogo** ao escolher clube; percentual de revenda nos relatórios. | F13: sorteios e último dia da janela como eventos da caixa de entrada; F8: jovem decide pelo tempo de jogo prometido; percentual de revenda visível. |
+| [15] FM27 Interface (F10) | Menu fixo: Portal, Elenco, Tática, Recrutamento, Treino, Clube; menos janelas sobrepostas; mensagens com cor por assunto; **várias ofertas pelo mesmo atleta numa só mensagem**; relatório do olheiro dentro da mensagem; atalhos e blocos do portal personalizáveis. Ritmo de avanço **Enxuto, Equilibrado, Completo e Personalizado**. | F10 já previa; fixar os 6 menus como estrutura da central e os 4 ritmos de avanço. |
+| [16] FM26 Seleções (F12) | **Lista provisória de até 55 → lista final de 26**; planejador dentro da convocação; lista de observação nacional; avisar o atleta se tende a ser chamado; foco para **dupla nacionalidade** e jogadores ainda não definidos; perguntas da imprensa sobre convocações. | F12: números do regulamento de cada torneio (55/26 para a Copa); convite a atleta elegível por dupla nacionalidade; perguntas da imprensa já existente. |
+
+**Correção importante para H.** Na V3.1 o remanejamento de verba aparecia como saída para quem está acima do teto. Pela fonte oficial, **no FM quem já está acima do orçamento fica restrito para remanejar**; a saída é vender dentro de um prazo, e a diretoria vende se o prazo vencer. O A JOIA segue isso: regra de transição (H-1) para o teto calibrado, prazo de ajuste para quem estoura depois, e remanejamento só dentro do teto.
 
 ### 12A.3 Como ler os blocos "Aprimoramento V3"
 
@@ -1082,8 +1108,8 @@ No primeiro ano a gestão usa folha × 1,25 (por isso a carreira nova parece nor
 **Correção proposta (mínima e com migração):**
 1. **Regra de transição:** teto aplicado = maior entre o teto pela receita e a folha atual × 1,10. Depois, a cada temporada, o teto anda 1/3 do caminho em direção ao valor pela receita. O clube nunca começa travado, e a pressão para ajustar a folha continua existindo.
 2. **Recalibrar o teto pela receita** para que, num mundo novo, a razão folha/teto mediana fique entre 0,85 e 0,90. Teste automático: pelo menos 90% dos clubes começam com folha ≤ teto.
-3. **Folha acima do teto não é bloqueio total:** vender, emprestar para fora, rescindir e renovar com redução são sempre permitidos. Compra, renovação com aumento e empréstimo de entrada são permitidos se a folha depois da operação não passar do teto, **ou** se a folha líquida não aumentar (operação casada com uma saída na mesma janela).
-4. **Remanejar verba:** como no FM, permitir passar verba de transferências para salários e vice-versa. Proposta: € 36 de verba de transferência viram € 1 de teto mensal, por 3 temporadas (hipótese a calibrar). Fica registrado no livro-caixa.
+3. **Folha acima do teto não é bloqueio total** e abre um **prazo de ajuste** (ex.: até o fim da próxima janela), como o orçamento negativo do FM24; vencido o prazo, a diretoria vende pela regra de F9, com aviso prévio: vender, emprestar para fora, rescindir e renovar com redução são sempre permitidos. Compra, renovação com aumento e empréstimo de entrada são permitidos se a folha depois da operação não passar do teto, **ou** se a folha líquida não aumentar (operação casada com uma saída na mesma janela).
+4. **Remanejar verba** (só para clube dentro do teto, como no FM — ver 12A.4): permitir passar verba de transferências para salários e vice-versa. Proposta: € 36 de verba de transferência viram € 1 de teto mensal, por 3 temporadas (hipótese a calibrar). Fica registrado no livro-caixa.
 5. **Tela:** "Folha € X acima do teto. Você pode vender, emprestar ou remanejar verba; compras só se não aumentarem a folha."
 6. **Migração:** saves existentes recalculam o teto na próxima carga pela regra de transição. Saldos e históricos antigos não são mexidos. Teste com um save de 10+ temporadas.
 
@@ -3258,26 +3284,28 @@ no A JOIA.
 
 ### 32.1 Situação de acesso e uso das referências (V3)
 
-| **Ref.** | **Fase** | **Acesso nesta revisão** | **O que conferir quando a página abrir** |
+| **Ref.** | **Fase** | **Acesso nesta revisão** | **Tema consultado** |
 |---|---|---|---|
 | Commit aece458, PR #258, adendo | F0.1 | Lido via GitHub (código e texto) | — |
-| [1] Smarter Transfers / Finance | F0.1, F8, F9 | Não acessível (rede) | Planejador de elenco, orçamento, projeção financeira |
-| [2] TransferRoom / Recruitment FM26 | F8 | Não acessível | Formato das "necessidades" publicadas e respostas dos clubes |
-| [3] Recruitment Revamp | F7, F8 | Não acessível | Campos de uma missão de observação |
-| [4] Individual Player Targets | F2, F6 | Não acessível | Tipos de meta e o que acontece ao cumprir/quebrar |
-| [5] In/Out of Possession FM26 | F4 | Não acessível | Separação com/sem bola e funções |
-| [6] Training & Tactical Effectiveness FM27 | F4, F5 | Não acessível | Componentes da eficácia tática |
-| [7] Tactical Tweaks & Match Engine FM27 | F3, F4 | Não acessível | Ajustes reativos e eventos do motor |
-| [8] Set Pieces & Coaches | F4, F7 | Não acessível | Papéis da bola parada e treinador especialista |
-| [9]–[11], [14] Manual SI (treino, elenco, staff, finanças) | F5, F6, F7, F9 | Não acessível | Blocos de treino, dinâmica do vestiário, cargos, relatórios financeiros |
-| [12] Intermediaries & Offloading | F8 | Não acessível | Comissão e prazo do intermediário |
-| [13] Deeper World FM27 | F13–F15 | Não acessível | Notícias, competições, ranking |
-| [15] Clearer Interface FM27 | F10 | Não acessível | Caixa de entrada e navegação |
-| [16] International Management FM26 | F12 | Não acessível | Lista prévia/final e calendário |
-| IFAB Regra 3 | F0.1 | Página não acessível; regra conhecida comparada com o código | Texto atual da regra sobre mínimo de 7 e substituições |
+| [1] Smarter Transfers / Finance | F0.1, F8, F9 | Obtido por busca na página oficial (10/12) | Planejador de elenco, orçamento, projeção financeira |
+| [2] TransferRoom / Recruitment FM26 | F8 | Obtido por busca na página oficial (10/12) | Formato das "necessidades" publicadas e respostas dos clubes |
+| [3] Recruitment Revamp | F7, F8 | Obtido por busca na página oficial (10/12) | Campos de uma missão de observação |
+| [4] Individual Player Targets | F2, F6 | Obtido por busca na página oficial (10/12) | Tipos de meta e o que acontece ao cumprir/quebrar |
+| [5] In/Out of Possession FM26 | F4 | Obtido por busca na página oficial (10/12) | Separação com/sem bola e funções |
+| [6] Training & Tactical Effectiveness FM27 | F4, F5 | Obtido por busca na página oficial (10/12) | Componentes da eficácia tática |
+| [7] Tactical Tweaks & Match Engine FM27 | F3, F4 | Obtido por busca na página oficial (10/12) | Ajustes reativos e eventos do motor |
+| [8] Set Pieces & Coaches | F4, F7 | Obtido por busca na página oficial (10/12) | Papéis da bola parada e treinador especialista |
+| [9]–[11], [14] Manual SI (treino, elenco, staff, finanças) | F5, F6, F7, F9 | Obtido por busca na página oficial (10/12) | Blocos de treino, dinâmica do vestiário, cargos, relatórios financeiros |
+| [12] Intermediaries & Offloading | F8 | Obtido por busca na página oficial (10/12) | Comissão e prazo do intermediário |
+| [13] Deeper World FM27 | F13–F15 | Obtido por busca na página oficial (10/12) | Notícias, competições, ranking |
+| [15] Clearer Interface FM27 | F10 | Obtido por busca na página oficial (10/12) | Caixa de entrada e navegação |
+| [16] International Management FM26 | F12 | Obtido por busca na página oficial (10/12) | Lista prévia/final e calendário |
+| IFAB Regra 3 | F0.1 | Obtido por busca na página oficial, inclusive o texto 2026/27 | Texto atual da regra sobre mínimo de 7 e substituições |
 
 Nenhuma fórmula proprietária foi usada. Todo número novo nos blocos "Aprimoramento V3" é hipótese do A JOIA, a calibrar com testes.
 
 Documento de trabalho: Dossiê A JOIA v1 (10/12/2026) e conversas de
 validação de mercado e expansão FM. A versão 2 substitui a ordem
 anterior de execução e mantém a Parte I como linha de base.
+
+**Fontes complementares usadas na V3.2** (comunidade, não oficiais, só para estimativas): FMInside — capacidade posicional; fm-arena — estimativa de perda por posição; Wikipedia — W.O. (Código Disciplinar da FIFA: 3–0).

@@ -38,3 +38,12 @@ Base de trabalho: d06dd2a141a8705f209565c0ff1ba0c57ffd7e34 (PR #258). Branch iso
 - Compressão por ano utiliza o codec existente. Leitura de um ano não solicita os outros. Segmento ausente, ano incompatível, descritor duplicado e ordem incompleta são rejeitados.
 - A identidade referencial permite reaproveitamento dentro da mesma sessão; após recarga, a estratégia persistente ainda precisa de controle de versão/integridade transacional. Não detecta mutações indevidas in-place nem substituição de um segmento por outro do mesmo ano e quantidade. Não ativar em produção antes da F0.2-C.
 - Quatro testes dirigidos e workflow isolado configurados (revisão 2692723). Nenhuma alteração no IndexedDB, nos saves ativos ou nas regras esportivas.
+
+## Baseline F0.1 — 45 temporadas aprovado
+Run 48580188925, duas origens concluídas. Direta: save bruto 359.309.895 bytes, gzip 154.758.996 bytes, gravação 9.820 ms, abertura largura 390 px 2.529 ms; legado: 361.410.763 bytes, gzip 156.755.868 bytes, gravação 8.803 ms, abertura 390 px 2.383 ms. Ambas preservaram os hashes de universo e demais componentes verificados. Métricas de Chromium em CI, não equivalem a celular físico.
+
+## Progresso F0.2-C — persistência experimental
+- Banco próprio ajoia-historia-segmentada-experimental-v1. Sem mudanças no banco de produção, nos marcadores do localStorage, ou no fluxo ativo.
+- Gravação prepara compressão fora da transação; cabeçalho, segmentos novos/alterados e remoções são aplicados atomicamente na mesma transação. Comparação de revisão impede sobrescrita concorrente; segmento reutilizado precisa existir. Recarga completa reconstitui o plano referencial. Consulta anual usa uma transação consistente e descomprime só o segmento solicitado (o cabeçalho ainda inclui o restante codificado).
+- Testes com fake-indexeddb: recarga, inclusão de ano, concorrência, rollback com erro injetado, segmento ausente e isolamento de slots/banco. Workflow 48584137800 iniciado. Dependência de teste instalada apenas no workflow experimental; antes de integrar à suíte geral, declarar dependência de desenvolvimento e testar no Chromium real.
+- Limites: restante do universo ainda é recodificado a cada gravação; o codec supõe snapshots imutáveis; não há verificação criptográfica de conteúdo nem cache limitado. Não há integração de saves, migração, exportação ou checkpoints ativos. Não publicar antes desses controles e homologação.

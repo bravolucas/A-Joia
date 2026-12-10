@@ -39,9 +39,10 @@ export function criarJovemBaseV2(clube,ano,posicao,id,seed='base',opcoes={}){
  const forca=clube.forcaInstitucional??clube.forca??60;
  const vantagem=clamp(Math.round((forca-60)*.32),-4,10);
  // F13.1 (História): o alcance institucional desloca o potencial de forma limitada
- // (−3 a +5). Sem isso, toda academia gera jovens equivalentes e o mundo converge
+ // (−5 a +10). Sem isso, toda academia gera jovens equivalentes e o mundo converge
  // para o meio ao longo das décadas. A raridade segue a mesma distribuição.
- const alcanceHistoria=clamp(Math.round((forca-68)/5),-3,5);
+ const atual=Number.isFinite(clube.forca)?clube.forca:forca,referencia=.7*forca+.3*atual;
+ const alcanceHistoria=clamp(Math.round((referencia-70)*.4),-5,10);
  const potencial=opcoes.historia?clamp(potencialNewgenHistoria(rng,opcoes.estrutura??base.estrutura)+alcanceHistoria,40,99):clamp(potencialNewgenV2(rng,base.estrutura)+vantagem,40,99);
  const idade=inteiro(rng,16,18),nac=opcoes.historia?nacionalidadeAcademiaHistoria(clube.liga,rng,opcoes.estrutura??base.estrutura):nacionalidadeNovoAtletaLiga(clube.liga,rng),ovr=clamp(potencial-inteiro(rng,10,22)+(idade-16),35,Math.min(73,potencial));
  const p={id,nome:gerarNomeRegional(nac,rng),nac,posicao,idade,ovr,potencial,picoIdade:inteiro(rng,26,30)+(posicao==='GOL'?2:0),clubeNome:clube.nome,clubeOrigem:clube.nome,liga:clube.liga,daBase:true,origem:'base',anoEntradaBase:ano,profissionalismo:inteiro(rng,35,90),traco:'',estilo:'',gols:0,assist:0,jogos:0,nota:0,carreira:{gols:0,assist:0,jogos:0,titulos:0,bolasDeOuro:0,premios:0,temporadas:0},aposentado:false,contrato:3};

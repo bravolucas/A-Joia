@@ -1,4 +1,5 @@
 import {analiseFinalizacoesF14} from './analiseFinalizacoesF14.js';
+import {dinastiasF13} from './dinastiasF13.js';
 import {recordesTitulosF15} from './recordesTitulosF15.js';
 import {recordesAtletasCompeticaoF15} from './recordesAtletasF15.js';
 import {formatarEuro} from './economia.js';
@@ -55,6 +56,10 @@ function AnaliseF14({r}){
  const fmt=n=>Number.isFinite(n)?n.toLocaleString('pt-BR',{maximumFractionDigits:2}):'—';
  return <section className="mv-painel" aria-label="Análise das finalizações"><h4>Desempenho com dados registrados</h4><p>{r.comDados}/{r.partidas-r.administrativas} partidas com finalizações verificáveis · {r.administrativas} administrativas excluídas{r.conflitos?' · '+r.conflitos+' conflitos excluídos':''}</p>{r.comDados>0?<div className="hf-tabela-scroll"><table className="hf-tabela"><thead><tr><th>Métrica</th><th>A favor</th><th>Contra</th></tr></thead><tbody>{[['gols','Gols'],['chutes','Finalizações'],['noAlvo','No alvo'],['xg','xG'],['xgPorJogo','xG por partida'],['golsMenosXg','Gols − xG']].map(([k,n])=><tr key={k}><th>{n}</th><td>{fmt(r.pro[k])}</td><td>{fmt(r.contra[k])}</td></tr>)}</tbody></table></div>:<p>Sem dados suficientes para calcular xG.</p>}<small>Somente partidas com súmulas compatíveis com o placar. Passes, posse e xA não são estimados.</small></section>;
 }
+function DinastiasF13({d}){
+ if(!d||(!d.dinastias.length&&!d.eras.length))return null;
+ return <details className="mv-painel"><summary>Dinastias e eras · {d.dinastias.length+d.eras.length}</summary><p>Só campeões registrados nesta carreira ({d.edicoes} edições){d.conflitos.length?` · ${d.conflitos.length} ano(s) com registro divergente fora do cálculo`:''}.</p><ul>{d.dinastias.map(x=><li key={'d'+x.clube+x.inicio}><strong>{x.clube}</strong> · {x.titulos} títulos seguidos ({x.inicio}–{x.fim})</li>)}{d.eras.map(x=><li key={'e'+x.clube+x.inicio}><strong>{x.clube}</strong> · era de domínio, {x.titulos} títulos em 6 edições ({x.inicio}–{x.fim})</li>)}</ul></details>;
+}
 function RecordesF15({r}){
  if(!r?.edicoesConfirmadas&&!r?.conflitos.length)return null;
  return <details className="mv-painel"><summary>Recordes de títulos da sua carreira · {r.edicoesConfirmadas} edições confirmadas</summary>{r.ranking.length>0&&<div className="hf-tabela-scroll"><table className="hf-tabela"><thead><tr><th>Equipe</th><th>Títulos</th><th>Primeiro</th><th>Último</th><th>Maior sequência</th></tr></thead><tbody>{r.ranking.slice(0,20).map(x=><tr key={x.clube}><th>{x.clube}</th><td>{x.titulos}</td><td>{x.primeiroAno}</td><td>{x.ultimoAno}</td><td>{x.maiorSequencia}</td></tr>)}</tbody></table></div>}{r.conflitos.length>0&&<p>Edições conflitantes excluídas: {r.conflitos.join(', ')}.</p>}<p>Somente campeões confirmados do universo simulado. A sequência conta anos consecutivos registrados, não inclui títulos reais anteriores à carreira.</p></details>;
@@ -87,6 +92,7 @@ export function EdicoesCompeticao({c,nome}){
  const partidasFiltradas=useMemo(()=>jogos.filter(j=>!equipe||[j.casa,j.fora].includes(equipe)),[jogos,equipe]);
  const analise=useMemo(()=>historia&&jogosAbertos&&nivel==='detalhada'&&equipe?analiseFinalizacoesF14(partidasFiltradas,equipe):null,[historia,jogosAbertos,nivel,equipe,partidasFiltradas]);
  const recordes=useMemo(()=>historia?recordesTitulosF15(edicoes,nome):null,[historia,edicoes,nome]);
+ const dinastias=useMemo(()=>historia?dinastiasF13(edicoes,nome):null,[historia,edicoes,nome]);
  const gruposPartidas=useMemo(()=>agruparPartidasCompeticao(edicao,partidasFiltradas),[edicao,partidasFiltradas]);
  const grupoPartidas=gruposPartidas.find(g=>g.chave===etapa)||gruposPartidas[0];
  const indicePartidas=gruposPartidas.findIndex(g=>g.chave===grupoPartidas?.chave);
@@ -105,6 +111,7 @@ export function EdicoesCompeticao({c,nome}){
  {edicao.grupos?.length>1&&<label className="hf-filtros">Classificação do grupo<select value={grupoAtual.grupo} onChange={e=>G(e.target.value)}>{edicao.grupos.map(g=><option key={g.grupo}>{g.grupo}</option>)}</select></label>}
  {classificacao?.length>0&&<div className="hf-tabela-scroll"><table className="hf-tabela"><thead><tr><th>Pos.</th><th>Clube</th><th>J</th><th>Pts</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th></tr></thead><tbody>{classificacao.map((t,i)=><tr key={t.nome}><td>{t.posicao||i+1}º</td><th><LinkEntidade tipo="clube" nome={t.nome}/></th>{['jogos','pontos','vitorias','empates','derrotas','golsPro','golsContra'].map(k=><td key={k}>{t[k]??'—'}</td>)}</tr>)}</tbody></table></div>}
  <RecordesF15 r={recordes}/>
+ {historia&&<DinastiasF13 d={dinastias}/>}
  {historia&&<RecordesAtletasF15 atletas={u?.atletas} nome={nome}/>}
  <PremiosTemporada premios={u?.premiosLigas?.[edicao.ano]?.[nome]} ano={edicao.ano}/>
  {destaques.length>0&&<div className="mv-lideres">{[['gols','Artilheiros'],['assist','Assistências'],['defesas','Defesas']].map(([campo,titulo])=>{const lista=destaques.filter(p=>p[campo]>0).sort((a,b)=>b[campo]-a[campo]||a.nome.localeCompare(b.nome)).slice(0,5);return lista.length>0&&<article key={campo}><h4>{titulo}</h4><ol>{lista.map(p=><li key={p.id}><span><LinkEntidade tipo="jogador" id={p.id} nome={p.nome}/><small><LinkEntidade tipo="clube" nome={p.clube}/></small></span><b>{p[campo]}</b></li>)}</ol></article>;})}</div>}

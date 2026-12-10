@@ -5,6 +5,7 @@ import {indisponibilidadeMedicaHistoria,painelMedicoHistoria,reabilitacaoHistori
 import {disponibilidadeFisicaHistoria,condicaoAtletaHistoria,overEmCampoHistoria} from './condicaoFisicaHistoria.js';
 import {disponibilidadeDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
+import {candidatosTemporariosHistoria} from './baseTemporariaHistoria.js';
 import {escalarOnzePosicionalTecnico} from './escalacaoPosicionalTecnico.js';
 
 const id=j=>String(j?.mundoId??j?.id);
@@ -15,6 +16,7 @@ const resumo=j=>({
  ...(Number.isFinite(j.condicaoHistoria)?{condicaoHistoria:j.condicaoHistoria,...Object.fromEntries(['finalizacao','moral','defesa'].flatMap(k=>Number.isFinite(j[k]??j.atributos?.[k])?[[k,j[k]??j.atributos[k]]]:[]))}:{}),
  ...(Number.isFinite(j.reabilitacaoHistoria)?{reabilitacaoHistoria:j.reabilitacaoHistoria}:{}),
  ...(Number.isFinite(j.ovrEfetivoHistoria)?{ovrEfetivoHistoria:j.ovrEfetivoHistoria}:{}),
+ ...(j.baseTemporariaHistoria?{baseTemporariaHistoria:true}:{}),
  ...(Array.isArray(j.posicoesSecundarias)?{posicoesSecundarias:j.posicoesSecundarias.filter(p=>p&&typeof p==='object'&&(p.apto===true||p.apta===true)).map(p=>({posicao:p.posicao??p.id,apto:true}))}:{}),
 });
 
@@ -31,17 +33,20 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  const inscritos=contexto.inscricoesMercadoHistoria;
  const elenco=inscritos&&t.modalidade==='historia'&&t.motorTecnicoVersao===2?elencoCompleto.filter(j=>inscritos[id(j)]?.clube!==t.clube):elencoCompleto;
  const emergencia=t.modalidade==='historia'&&t.motorTecnicoVersao===2;
- if(!elenco.length)return null;
+ const jovens=candidatosTemporariosHistoria(c,t).filter(j=>!inscritos||inscritos[id(j)]?.clube!==t.clube);
+ if(!elenco.length&&!jovens.length)return null;
  const disciplina=disponibilidadeDisciplinaHistoria(t,contexto);
- const suspensos=elenco.filter(j=>(disciplina.get(id(j))?.suspensao??0)>0).map(j=>({...resumo(j),jogosRestantes:disciplina.get(id(j)).suspensao}));
+ const suspensos=[...elenco,...jovens].filter(j=>(disciplina.get(id(j))?.suspensao??0)>0).map(j=>({...resumo(j),jogosRestantes:disciplina.get(id(j)).suspensao}));
  const fadiga=disponibilidadeFisicaHistoria(t,contexto);
  const treino=projetarTreinoHistoria(t,elenco,contexto),medico=aplicarTreinoProjetadoHistoria(t,treino),reabilitando=reabilitacaoHistoria(medico,contexto);
  const lesoes=indisponibilidadeMedicaHistoria(medico,contexto);
- const lesionados=painelMedicoHistoria(medico,elenco,contexto).map(e=>({id:e.id,nome:e.nome,posicao:e.posicao,gravidade:e.gravidade,diasRestantes:e.diasRestantes}));
+ const lesionados=painelMedicoHistoria(medico,[...elenco,...jovens],contexto).map(e=>({id:e.id,nome:e.nome,posicao:e.posicao,gravidade:e.gravidade,diasRestantes:e.diasRestantes}));
  const disponiveis=elenco.filter(j=>!(disciplina.get(id(j))?.suspensao>0)&&!lesoes.has(id(j)));
  const usarCondicao=t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Number.isFinite(contexto.data);
  const delegacao=usarCondicao?delegacaoEscalacaoHistoria(t):null;
- const previsao=escalarOnzePosicionalTecnico(usarCondicao?disponiveis.map(j=>{const base=condicaoAtletaHistoria(j,fadiga.get(id(j)));return treino||reabilitando.has(id(j))?ajustarCondicaoTreinoHistoria(base,treino,reabilitando.get(id(j))):base;}):disponiveis,t.formacao,{ajustePontuacao:delegacao?ajusteRotacaoAuxiliarHistoria:null,emergencia});
+ const condicionar=j=>{if(!usarCondicao)return j;const base=condicaoAtletaHistoria(j,fadiga.get(id(j)));return treino||reabilitando.has(id(j))?ajustarCondicaoTreinoHistoria(base,treino,reabilitando.get(id(j))):base;};
+ const baseTemporaria=jovens.filter(j=>!(disciplina.get(id(j))?.suspensao>0)&&!lesoes.has(id(j))).map(condicionar);
+ const previsao=escalarOnzePosicionalTecnico(disponiveis.map(condicionar),t.formacao,{ajustePontuacao:delegacao?ajusteRotacaoAuxiliarHistoria:null,emergencia,baseTemporaria});
  const resumoPartida=j=>{const r=resumo(j);if(t.modalidade==='historia'&&t.motorTecnicoVersao===2){const pesos=pesosAutoriaHistoria(j);if(pesos)r.pesosAutoriaHistoria=pesos;}return r;};
  const titulares=previsao.titulares.map(({posicao,jogador,secundaria,improvisado})=>({
   vaga:posicao,jogador:jogador?{...resumoPartida(jogador),...(secundaria?{secundaria:true}:{}),...(improvisado?{improvisado:true,penalidadePosicionalHistoria:jogador.penalidadePosicionalHistoria}:{})}:null,

@@ -34,7 +34,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { ARTE } from "../comum/arte.js";
 import { TacaCompeticao } from "../comum/trofeus.jsx";
 import { competicaoDoTitulo } from "../comum/tacas.js";
-import { montarSave, resumoDoSave, salvarLocal, carregarLocal, apagarLocal, listarSaves, listarSavesSeletivos, carregarLocalSeletivo, salvarLocalSeletivo, existeAlgumSave, baixarSave, lerArquivoSave, formatarData, normalizarSave, definirLabelSlot, SLOTS } from "./save.js";
+import { montarSave, resumoDoSave, salvarLocal, carregarLocal, apagarLocal, listarSaves, listarSavesSeletivos, carregarLocalSeletivo, salvarLocalSeletivo, apagarLocalSeletivo, aguardarSavesSeletivos, existeAlgumSave, baixarSave, lerArquivoSave, formatarData, normalizarSave, definirLabelSlot, SLOTS } from "./save.js";
 import { ANO_INICIO, anoInicioCarreira, anoTemporadaCarreira, APELIDOS_TORCIDA, ATTR_SLOTS, CAMINHOS_POS_CARREIRA, CATEGORIAS_HISTORICO, CLUBES, COMPETICOES_SELECAO, COMPS_PAIS, CONFEDERACAO_POR_NACAO, COSMETICOS, CRITERIOS_MEMORAVEL, DECISOES_JOGO, EIXOS_APROVACAO, EMPRESARIOS, EMOJI_NACIONALIDADE, ESPECIALIDADES_LISTA, ESTADUAIS, FAN_MSGS_NEG, FAN_MSGS_POS, FASES_COPA_MUNDO, FASES_COPINHA, FASES_POR_COMPETICAO, FUNCOES_ELENCO, JOGOS_FASE_CONTINENTAL, LANCES_POR_POSICAO, LENDAS, LIGAS, LOJA_ITENS, MARCOS_ESPECIAIS, METAS_COMPETICAO, NACIONALIDADES, NIVEIS, NIVEIS_INSIGNIA, NUM_ATTRS, OFERTAS_PATROCINIO, ORIGENS, PALMARES_HISTORICO, PAPEIS_TATICOS, PEDIDOS_DIRETORIA, PEDIDOS_TECNICO, PERSONALIDADES, PESO_OSTENTACAO, POSICOES, POSTURAS_JOGO, POS_GRUPO, PREPARACOES_SEMANA, REGRAS_CARTAO, RESPOSTAS_FA, RESPOSTAS_HATER, RIVAIS_PREMIO, ROTINAS_FISICAS, TIPOS_MARCO, TIPOS_NOTICIA, TIPOS_RELACAO, TONS_COLETIVA, TRAITS_DISPONIVEIS, multEfeitoInsignia, nomeDosTitulos, palmaresInicialDe, somaEfeitoInsignia } from "../dados/data.js";
 import { nomeMundo, agregarPorCompeticao, ajustarMeta, ajustesDoContexto, aplicarCartao, aplicarEfeitoCosmetico, aplicarEfeitosVestiario, aplicarLesao, aplicarPreparacaoSemana, artilhariaLiga, attrsIniciais, atualizarTraits, avaliarApelido, avaliarConvocacao, avaliarMetaIndividual, avaliarMetasCompeticao, avaliarPermanenciaTecnico, avaliarPremios, bonusEspecialidades, bonusParceria, bonusTraitsMataMata, calcOVR, calcularSucessoDecisivo, calcularSucessoFalta, canticoDoApelido, categorizarEvento, chanceFaseCopaMundo, chanceFaseGenerica, checarMarcosEspeciais, clamp, clampR, clubeAtual, competicaoSelecaoDoAno, concorrentesSelecao, continentalDaSelecao, definirImportanciaPartida, descreverMetaPromessa, detectarJogosMemoraveis, distribuirRodadasNaJanela, dividirPorCompeticao, efeitosOstentacao, ehClassicoReal, emojiClube, empresarioPorId, encaixeNoEstilo, escalacaoProvavel, escolherRivalDoMundo, especialidadesIniciais, estadoInicialClubes, estiloTecnico, evoluirAtributos, evoluirElenco, faixaValor, fatorDesempenhoTemporada, fatorTitulosTemporada, forcaEfetivaClube, formatarDinheiro, gerarChegadaClube, gerarColetivaPosJogo, gerarContextoLance, gerarElenco, gerarEventoAmbiente, gerarMetaIndividual, gerarMetasCompeticao, gerarMundoJogadores, gerarNoticias, gerarPlacar, gerarPromessaTecnico, gerarRecordeClube, gerarRelacoesVestiario, gerarRoteiroPartida, gerarTecnico, gerarTecnicoSelecao, girarLigas, imagemPost, janelasPorLiga, labelFaseCopaMundo, labelFaseGenerica, ligasOrdenadas, logHist, marcasDeGolAtingidas, melhoresEPioresConfrontos, nacDe, nivelDaInsignia, nivelFragilidade, noticia, ovrHexGradiente, palmaresDoClube, patrocinadoresDisponiveis, pick, poisson, pontosCampanhaCopa, poolRivalPorOvr, potencialDaOrigem, precoAjustado, promessaPorId, PIRAMIDE_LIGAS, rand, rankingBolaDeOuro, pesoTitulosBolaDeOuro, rankingPorPosicao, registrarConfrontos, registrarMarco, resolverLance, resumoConfronto, riscoLesao, rodarEventoClube, salarioClube, scoreInteresseClube, seguidoresBase, simularSelecao, simularTemporada, simularTemporadaMundo, situacaoAtual, sortearAdversario, sortearCartoes, sortearClima, sortearConcorrente, sortearFormacao, sortearPorInteresse, sortearRival, statsNoClube, statsSelecao, statusNoTime, statusSelecao, temporadaLabel, tierDoTeste, tierInfo, tierTorcida, tipoResultadoFalta, todosEmpresarios, valorDeMercado, valorMundo, veredito } from "../comum/lib.js";
 import { AttrBarDelta, AttrRadar, BallIcon, ApresentacaoNovoClube, Button, CalendarioTemporadaPopup, Card, CartaoCarreira,
@@ -4101,6 +4101,17 @@ function resolverTemporada(c, extraStats) {
     setAvisoSave({ erro: false, txt: "Carreira carregada." });
     setTimeout(() => setAvisoSave(null), 3000);
   }
+  async function apagarJogo(slot) {
+    if(!confirm("Apagar essa carreira salva?"))return;
+    const r=aberturaSeletiva?await apagarLocalSeletivo(slot):{ok:apagarLocal(slot)};
+    setTemSave(aberturaSeletiva?listarSavesSeletivos().some(x=>x.existe):existeAlgumSave());
+    setAvisoSave({erro:!r.ok,txt:r.ok?"Save apagado.":r.erro||"Não foi possível apagar o save."});
+    setTimeout(()=>setAvisoSave(null),2500);
+  }
+  async function sairCompleto(){
+    if(aberturaSeletiva)await aguardarSavesSeletivos();
+    onSair?.();
+  }
   async function carregarJogo(slot) {
     try {
       const save = aberturaSeletiva?await carregarLocalSeletivo(slot):carregarLocal(slot);
@@ -4403,7 +4414,7 @@ function resolverTemporada(c, extraStats) {
           const irParaFormulario = () => { setAparencia(normalizarAparencia()); setFormEtapa(0); setIntroFase("form"); };
           return (
             <div className="tela-titulo fixed inset-0 z-50 overflow-y-auto">
-              {onSair && <button onClick={onSair} className="absolute z-10 top-2 left-3 min-h-[44px] px-2 text-sm text-[#B9DEFF]"><span aria-hidden="true">← </span>Voltar ao menu</button>}
+              {onSair && <button onClick={sairCompleto} className="absolute z-10 top-2 left-3 min-h-[44px] px-2 text-sm text-[#B9DEFF]"><span aria-hidden="true">← </span>Voltar ao menu</button>}
 
               <div aria-hidden="true" className="tela-titulo-brilho" />
               <div className="relative min-h-full flex flex-col md:flex-row md:items-center md:justify-center md:gap-24 px-6 pt-16 pb-8 md:px-12 md:py-12">
@@ -8248,7 +8259,7 @@ function resolverTemporada(c, extraStats) {
                           {protegido&&<span role="status">Registro protegido: consulte a recuperação no menu.</span>}
                           <button disabled={protegido} onClick={() => carregarJogo(slot)} className="flex-1 text-[10px] text-emerald-400 border border-emerald-500/40 rounded-sm py-1.5 hover:bg-emerald-500/10">Carregar</button>
                           {slot !== "auto" && <button disabled={protegido} onClick={() => salvarJogo(slot)} className="flex-1 text-[10px] text-blue-400 border border-blue-500/40 rounded-sm py-1.5 hover:bg-blue-500/10">Sobrescrever</button>}
-                          <button disabled={protegido} onClick={() => { if (confirm("Apagar essa carreira salva?")) { apagarLocal(slot); setTemSave(aberturaSeletiva?listarSavesSeletivos().some(x=>x.existe):existeAlgumSave()); setAvisoSave({ erro: false, txt: "Save apagado." }); setTimeout(() => setAvisoSave(null), 2000); } }} className="text-[10px] text-red-400 border border-red-500/30 rounded-sm px-2 py-1.5 hover:bg-red-500/10">Apagar</button>
+                          <button disabled={protegido} onClick={() => apagarJogo(slot)} className="text-[10px] text-red-400 border border-red-500/30 rounded-sm px-2 py-1.5 hover:bg-red-500/10">Apagar</button>
                         </div>
                       </>
                     ) : (

@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JOGADORES_REAIS_BASE,NACIONALIDADES} from '../src/dados/data.js';
+import {gerarMundoJogadores} from '../src/comum/lib.js';
+import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
+import {NACIONALIDADES_VERIFICADAS_LOTE4,nacionalidadeVerificadaLote4} from '../src/dados/nacionalidadesVerificadasLote4.js';
+import {corrigirNacionalidadesReais} from '../src/dados/corrigirNacionalidadeAtletasReais.js';
+test('lote 4: 39 identidades exatas, códigos válidos e nacionalidade invariável em duas seeds',()=>{
+ assert.equal(NACIONALIDADES_VERIFICADAS_LOTE4.length,39);
+ const mundos=['a','b'].map(seed=>gerarMundoJogadores(geradorTecnico('lote4-'+seed)));
+ for(const [clube,nome,nac] of NACIONALIDADES_VERIFICADAS_LOTE4){
+  assert.equal(JOGADORES_REAIS_BASE.filter(j=>j.time===clube&&j.nome===nome).length,1,nome);
+  assert.ok(NACIONALIDADES.some(n=>n.id===nac),nac);
+  for(const m of mundos){const p=m.jogadores.find(j=>j.nome===nome&&j.clubeOrigem===clube);assert.equal(p?.nac,nac,nome);assert.equal(p?.nacOrigem,'verificada');}
+ }
+ for(const m of mundos){assert.equal(m.jogadores.find(j=>j.nome==='Alan Franco'&&j.clubeOrigem==='São Paulo')?.nac,'ARG');assert.equal(m.jogadores.find(j=>j.nome==='Mycael'&&j.clubeOrigem==='Athletico-PR')?.nacOrigem,'provisoria');}
+ assert.equal(nacionalidadeVerificadaLote4('Alan Franco','São Paulo'),null);
+});
+test('migração preserva histórico, transferência, nomes iguais e universos compartilhados',()=>{
+ const j={id:4,nome:'Alan Franco',clubeOrigem:'Atlético-MG',clubeNome:'Milan',nac:'ARG',ovr:78,carreira:{jogos:123}};
+ const outro={id:5,nome:'Alan Franco',clubeOrigem:'São Paulo',nac:'ARG'};
+ const jovem={id:6,nome:'Alan Franco',clubeOrigem:'Atlético-MG',nac:'BRA',daBase:true};
+ const u={atletas:{'4':{id:'4',nome:j.nome,nac:'ARG',historico:[[2030,'Milan',20]]}},edicoes:[{ano:2030}]};
+ const c={mundo:{jogadores:[j,outro,jovem]},universo:u,elenco:[{id:'m4',nome:j.nome,nac:'ARG'},{id:4,nome:'Outro',nac:'BRA'}],tecnico:{universo:u,gestao:{elenco:[{mundoId:4,nome:j.nome,nac:'ARG'}]}}};
+ const antes=JSON.stringify(c),r=corrigirNacionalidadesReais(c);
+ assert.equal(r.mundo.jogadores[0].nac,'EQU');assert.equal(r.mundo.jogadores[0].clubeNome,'Milan');assert.equal(r.mundo.jogadores[0].carreira,j.carreira);
+ assert.equal(r.mundo.jogadores[1].nac,'ARG');assert.equal(r.mundo.jogadores[2],jovem);
+ assert.equal(r.elenco[0].nac,'EQU');assert.equal(r.elenco[1],c.elenco[1]);assert.equal(r.tecnico.gestao.elenco[0].nac,'EQU');
+ assert.equal(r.universo.atletas['4'].nac,'EQU');assert.equal(r.universo,r.tecnico.universo);assert.equal(r.universo.edicoes,u.edicoes);assert.equal(r.universo.atletas['4'].historico,u.atletas['4'].historico);
+ assert.equal(JSON.stringify(c),antes);assert.equal(corrigirNacionalidadesReais(r),r);
+});

@@ -30,7 +30,8 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  const elencoCompleto=elencoPainelTecnico({...c,tecnico:t});
  const inscritos=contexto.inscricoesMercadoHistoria;
  const elenco=inscritos&&t.modalidade==='historia'&&t.motorTecnicoVersao===2?elencoCompleto.filter(j=>inscritos[id(j)]?.clube!==t.clube):elencoCompleto;
- if(!elenco.length)return null;
+ const emergencia=t.modalidade==='historia'&&t.motorTecnicoVersao===2;
+ if(!elenco.length&&!emergencia)return null;
  const disciplina=disponibilidadeDisciplinaHistoria(t,contexto);
  const suspensos=elenco.filter(j=>(disciplina.get(id(j))?.suspensao??0)>0).map(j=>({...resumo(j),jogosRestantes:disciplina.get(id(j)).suspensao}));
  const fadiga=disponibilidadeFisicaHistoria(t,contexto);
@@ -40,15 +41,16 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  const disponiveis=elenco.filter(j=>!(disciplina.get(id(j))?.suspensao>0)&&!lesoes.has(id(j)));
  const usarCondicao=t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Number.isFinite(contexto.data);
  const delegacao=usarCondicao?delegacaoEscalacaoHistoria(t):null;
- const previsao=escalarOnzePosicionalTecnico(usarCondicao?disponiveis.map(j=>{const base=condicaoAtletaHistoria(j,fadiga.get(id(j)));return treino||reabilitando.has(id(j))?ajustarCondicaoTreinoHistoria(base,treino,reabilitando.get(id(j))):base;}):disponiveis,t.formacao,{ajustePontuacao:delegacao?ajusteRotacaoAuxiliarHistoria:null});
+ const previsao=escalarOnzePosicionalTecnico(usarCondicao?disponiveis.map(j=>{const base=condicaoAtletaHistoria(j,fadiga.get(id(j)));return treino||reabilitando.has(id(j))?ajustarCondicaoTreinoHistoria(base,treino,reabilitando.get(id(j))):base;}):disponiveis,t.formacao,{ajustePontuacao:delegacao?ajusteRotacaoAuxiliarHistoria:null,emergencia});
  const resumoPartida=j=>{const r=resumo(j);if(t.modalidade==='historia'&&t.motorTecnicoVersao===2){const pesos=pesosAutoriaHistoria(j);if(pesos)r.pesosAutoriaHistoria=pesos;}return r;};
- const titulares=previsao.titulares.map(({posicao,jogador,secundaria})=>({
-  vaga:posicao,jogador:jogador?{...resumoPartida(jogador),...(secundaria?{secundaria:true}:{})}:null,
+ const titulares=previsao.titulares.map(({posicao,jogador,secundaria,improvisado})=>({
+  vaga:posicao,jogador:jogador?{...resumoPartida(jogador),...(secundaria?{secundaria:true}:{}),...(improvisado?{improvisado:true,penalidadePosicionalHistoria:jogador.penalidadePosicionalHistoria}:{})}:null,
  }));
  const banco=previsao.banco.map(resumoPartida);
  return {
   versao:1,clube:t.clube,formacao:previsao.formacao,
   titulares,banco,vagasAbertas:previsao.vagasAbertas,
+  ...(emergencia?{emergenciaPosicionalHistoria:true}:{}) ,
   ...(suspensos.length?{suspensos}:{}),
   ...(lesionados.length?{lesionados}:{}),
   ...(treino?{treinoHistoria:treino}:{}),

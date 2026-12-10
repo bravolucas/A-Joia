@@ -6,7 +6,7 @@ import {condicaoDurantePartidaHistoria} from './condicaoFisicaHistoria.js';
 // Sessão serializável. A semente é independente da segmentação e de recargas.
 // O calendário só deverá confirmar o resultado uma vez, após a sessão terminar.
 export function iniciarSessaoPartidaHistoria(taxas,contexto){
- if(!Number.isFinite(taxas?.pro)||!Number.isFinite(taxas?.contra)||!contexto?.semente||!contexto?.escalacao?.titulares?.some(t=>t.jogador?.id!=null))throw new Error('Prévia de partida incompleta.');
+ if(!Number.isFinite(taxas?.pro)||!Number.isFinite(taxas?.contra)||!contexto?.semente||(!contexto?.escalacao?.cadastroConfirmadoHistoria&&!contexto?.escalacao?.titulares?.some(t=>t.jogador?.id!=null)))throw new Error('Prévia de partida incompleta.');
  return {versao:1,taxas:{pro:taxas.pro,contra:taxas.contra},estado:criarEstadoDinamicoHistoria({...contexto,manual:true}),pro:0,contra:0,finalizacoes:[]};
 }
 export function decidirSessaoPartidaHistoria(sessao,decisao){

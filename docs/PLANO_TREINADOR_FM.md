@@ -1,5 +1,8 @@
 # Plano — Técnico História no padrão Football Manager
 
+> **Atualização 10/12/2026:** o guia completo do jogo e o plano detalhado F1–F10 estão em `docs/DOSSIE_A_JOIA.md`, que substitui o dossiê citado abaixo. Este arquivo continua valendo pela linha de base de desempenho (seção 1) e pelas regras de save; a matriz de lacunas foi corrigida no capítulo 12 do dossiê.
+
+
 Fase 0 (diagnóstico e plano). Escrito em 08/12/2026 sobre o `main` em `993e4ca`.
 
 > **Atenção:** o `docs/DOSSIE_FOOTBALL_MANAGER.md` citado no pedido **não estava no repositório** quando este plano foi escrito (nem no `main` remoto). As referências a capítulos (Cap. 4, 5, 9, 10-B, 11-B) vêm do texto do pedido; os números de FM usados aqui são o conhecimento geral do jogo e devem ser **conferidos contra o dossiê** antes da F1. Quando o arquivo entrar, este plano ganha uma revisão curta (seção 7).

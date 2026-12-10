@@ -57,7 +57,7 @@ Quando o usuário envia mais uma solicitação durante o trabalho, incorporá-la
 
 - PR #232 (ramo `claude/tecnico-historia-fm-diagnostico-nnbw6o`): integra os capítulos 1–6 do Treinador História (#256) à main, cria `docs/PLANO_TREINADOR_FM.md` (Fase 0) e a ficha de jogador FM (`src/simulacao/FichaJogadorFM.jsx`, `fichaJogadorFM.js`, `FichaJogadorFM.css`).
 - Ficha: só leitura do save; testes `tests/ficha-jogador-fm.test.mjs` e `tests/ficha-jogador-fm.spec.mjs` (390 px e 1366 px). Capturas em `docs/ficha-jogador-fm/`.
-- Fases F1–F10 do Treinador FM aguardam o dossiê `docs/DOSSIE_FOOTBALL_MANAGER.md` (não está no repositório) e a decisão sobre carreiras em andamento.
+- Dossiê do jogo e plano detalhado F1–F10: `docs/DOSSIE_A_JOIA.md` (substitui o `DOSSIE_FOOTBALL_MANAGER.md`, que nunca foi enviado). Antes da F1 falta a decisão do usuário sobre carreiras em andamento e sobre a escala exibida (1–20 ou 1–99).
 - Pendência conhecida: partidas do usuário no calendário do técnico usam sorteio sem semente (`avancarCalendarioTecnico`), tratada na F1 do plano.
 - `docs/EXECUCAO_FICHA_JOGADOR_FM.md` é temporário: apagar depois da publicação conferida.
 

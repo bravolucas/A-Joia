@@ -1,4 +1,5 @@
-import {lerPersistente} from '../simulacao/armazenamentoMundo.js';
+import {lerPersistente,resumoPersistente,prepararSlotPersistente,descarregarCarreiraPersistente} from '../simulacao/armazenamentoMundo.js';
+import {SAVES_DE_CARREIRA,SAVE_HISTORIA} from '../simulacao/chavesCarreira.js';
 import Personalizacao from '../comum/Personalizacao.jsx';
 import { CamisaPremium, MedalhaFeito } from '../comum/VisualFutebol.jsx';
 import Icone from '../comum/Icone.jsx';
@@ -100,7 +101,68 @@ export function ColecaoPermanente({ onVoltar, destino='menu' }) {
   </main>;
 }
 
-export default function Museu({onVoltar}) {
+
+// No piloto seletivo, o catálogo usa apenas resumos. O acervo pessoal de
+// uma carreira é aberto por escolha explícita e liberado ao voltar à lista.
+const SLOTS_COMPLETOS=['auto','1','2','3','4','5'].map(x=>'ajoia_save_'+x);
+const SLOTS_MUSEU=[SAVE_HISTORIA,...SLOTS_COMPLETOS];
+function MuseuSeletivo({onVoltar}){
+ const [ativa,A]=useState(null),[colecao,C]=useState(false),[ocupado,O]=useState(false),[aviso,V]=useState('');
+ const bloqueio=useRef(false);
+ const [encerradas]=useState(()=>carreirasDisponiveis(undefined,{chaves:[]}));
+ const [slots]=useState(()=>SLOTS_MUSEU.flatMap(chave=>{
+  try{const r=resumoPersistente(chave);return r?[{chave,...r}]:[];}catch{return [];}
+ }));
+ const executar=async(fn)=>{
+  if(bloqueio.current)return;bloqueio.current=true;O(true);V('');
+  try{await fn();}catch(e){V(e.message||'Não foi possível abrir a carreira.');}
+  finally{bloqueio.current=false;O(false);}
+ };
+ const abrir=chave=>executar(async()=>{
+  try{
+   await prepararSlotPersistente(chave);
+   const [carreira]=carreirasDisponiveis(undefined,{chaves:[chave],incluirEncerradas:false});
+   if(!carreira)throw Error('Não foi possível consultar o acervo desta carreira.');
+   A({...carreira,chave});
+  }catch(e){try{await descarregarCarreiraPersistente(chave);}catch{}throw e;}
+ });
+ const voltar=()=>executar(async()=>{
+  const chave=ativa?.chave;
+  A(null);
+  if(chave)await descarregarCarreiraPersistente(chave);
+ });
+ const abrirColecao=()=>executar(async()=>{
+  const chaveAtiva=ativa?.chave;A(null);
+  if(chaveAtiva)await descarregarCarreiraPersistente(chaveAtiva);
+  let parcial=false;
+  for(const chave of [...new Set([...SAVES_DE_CARREIRA,...SLOTS_COMPLETOS])]){
+   try{
+    if(!localStorage.getItem(chave))continue;
+    await prepararSlotPersistente(chave);
+    if(!sincronizarMuseuDosSaves(undefined,[chave]))parcial=true;
+   }catch{parcial=true;}
+   finally{try{await descarregarCarreiraPersistente(chave);}catch{parcial=true;}}
+  }
+  C(true);if(parcial)V('Parte da coleção não pôde ser atualizada. Os saves permanecem preservados.');
+ });
+ if(colecao)return <><ColecaoPermanente destino="museu" onVoltar={()=>{C(false);V('');}}/>{aviso&&<p role="alert">{aviso}</p>}</>;
+ if(ativa)return <><MuseuPessoal key={ativa.id} c={ativa.c} temporadas={ativa.temporadas} modo={ativa.modo} onVoltar={voltar} rotuloVoltar="Escolher outra carreira" onColecao={abrirColecao}/><Personalizacao/>{ocupado&&<p role="status">Atualizando acervo…</p>}{aviso&&<p role="alert">{aviso}</p>}</>;
+ return <main className="mu">
+  <header className="mu-top"><button className="mu-back" disabled={ocupado} onClick={onVoltar}>← Voltar ao menu</button><span>A JOIA · MUSEU PESSOAL</span></header>
+  <section className="mu-hero"><div><span className="mu-eyebrow">SEU ACERVO</span><h1>Escolha uma carreira</h1><p>Abra apenas o histórico que deseja consultar.</p></div></section>
+  <div className="mu-toolbar"><button className="mu-button" disabled={ocupado} onClick={abrirColecao}>Coleção permanente</button></div>
+  {ocupado&&<p role="status">Carregando acervo selecionado…</p>}{aviso&&<p role="alert">{aviso}</p>}
+  <section aria-label="Carreiras salvas" className="mu-grid">{slots.map(r=><button className="mu-card" key={r.chave} disabled={ocupado} onClick={()=>abrir(r.chave)}><strong>{r.nome||'Carreira salva'}</strong><span>{r.chave===SAVE_HISTORIA?'História':'Completo · '+r.chave.replace('ajoia_save_','')}</span></button>)}</section>
+  <section aria-label="Carreiras encerradas" className="mu-grid">{encerradas.map(r=><button className="mu-card" key={r.id} disabled={ocupado} onClick={()=>A(r)}><strong>{r.nome}</strong><span>Acervo encerrado</span></button>)}</section>
+  {!slots.length&&!encerradas.length&&<p>Nenhuma carreira registrada.</p>}
+ </main>;
+}
+
+export default function Museu({onVoltar,aberturaSeletiva=false}) {
+ if(aberturaSeletiva)return <MuseuSeletivo onVoltar={onVoltar}/>;
+ return <MuseuConvencional onVoltar={onVoltar}/>;
+}
+function MuseuConvencional({onVoltar}) {
  const [carreiras]=useState(()=>carreirasDisponiveis()),[selecionada,S]=useState(carreiras[0]?.id),[colecao,C]=useState(false);
  const carreira=carreiras.find(c=>c.id===selecionada);
  if(colecao)return <ColecaoPermanente destino="museu" onVoltar={()=>C(false)}/>;

@@ -1128,7 +1128,7 @@ export const JOGADORES_REAIS_BASE = [
   { nome: "Alexsander", time: "Atlético-MG", posicao: "VOL", ovr: 81 },
   { nome: "Igor Toledo", time: "Atlético-MG", posicao: "VOL", ovr: 61 },
   { nome: "Patrick", time: "Atlético-MG", posicao: "VOL", ovr: 61 },
-  { nome: "Alan Franco", time: "Atlético-MG", posicao: "MC", ovr: 78, nac: "ARG" },
+  { nome: "Alan Franco", time: "Atlético-MG", posicao: "MC", ovr: 78, nac: "EQU" },
   { nome: "Maycon", time: "Atlético-MG", posicao: "MC", ovr: 70 },
   { nome: "Índio", time: "Atlético-MG", posicao: "MC", ovr: 61 },
   { nome: "Victor Hugo", time: "Atlético-MG", posicao: "MEI", ovr: 68 },

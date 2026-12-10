@@ -16,8 +16,53 @@ export const NACIONALIDADES_VERIFICADAS_LOTE4=Object.freeze([
  ['São Paulo','Bobadilla','PAR'],['Vasco da Gama','Andrés Gómez','COL'],['Botafogo','Danilo','BRA'],
  ['Arsenal','Piero Hincapié','EQU'],['Chelsea','Moisés Caicedo','EQU'],['PSG','Willian Pacho','EQU'],['Milan','Pervis Estupiñán','EQU']
 ].map(Object.freeze));
-const mapa=new Map(NACIONALIDADES_VERIFICADAS_LOTE4.map(([clube,nome,nac])=>[clube+'\u0000'+nome,nac]));
+// Lote 5 — conferência de identidade e nacionalidade esportiva nos plantéis e press kits UEFA.
+// https://www.uefa.com/uefachampionsleague/clubs/52919--man-city/squad/
+// https://www.uefa.com/uefachampionsleague/clubs/50080--barcel/squad/
+// https://www.uefa.com/uefachampionsleague/clubs/7889--liverpool/squad/
+// https://www.uefa.com/news-media/mediaservices/informationkits/competitions/uefachampionsleague/2026/match/2046030/
+// https://www.uefa.com/news-media/mediaservices/informationkits/competitions/uefachampionsleague/2026/match/2045958/
+export const NACIONALIDADES_VERIFICADAS_LOTE5=Object.freeze([
+ ["Manchester City","James Trafford","ENG"],
+ ["Manchester City","Marcus Bettinelli","ENG"],
+ ["Manchester City","Josko Gvardiol","CRO"],
+ ["Manchester City","Marc Guéhi","ENG"],
+ ["Manchester City","John Stones","ENG"],
+ ["Manchester City","Nathan Aké","HOL"],
+ ["Manchester City","Max Alleyne","ENG"],
+ ["Manchester City","Rayan Aït-Nouri","ALG"],
+ ["Manchester City","Nico O'Reilly","ENG"],
+ ["Manchester City","Matheus Nunes","POR"],
+ ["Manchester City","Rico Lewis","ENG"],
+ ["Manchester City","Mateo Kovacic","CRO"],
+ ["Manchester City","Rayan Cherki","FRA"],
+ ["Manchester City","Jérémy Doku","BEL"],
+ ["Manchester City","Antoine Semenyo","GAN"],
+ ["Barcelona","Joan García","ESP"],
+ ["Barcelona","Wojciech Szczęsny","POL"],
+ ["Barcelona","Pau Cubarsí","ESP"],
+ ["Barcelona","Eric García","ESP"],
+ ["Barcelona","Andreas Christensen","DIN"],
+ ["Barcelona","Gerard Martín","ESP"],
+ ["Barcelona","João Cancelo","POR"],
+ ["Barcelona","Marc Bernal","ESP"],
+ ["Barcelona","Fermín López","ESP"],
+ ["Liverpool","Freddie Woodman","ENG"],
+ ["Liverpool","Ibrahima Konaté","FRA"],
+ ["Liverpool","Giovanni Leoni","ITA"],
+ ["Liverpool","Joe Gomez","ENG"],
+ ["Liverpool","Milos Kerkez","HUN"],
+ ["Liverpool","Andrew Robertson","ESC"],
+ ["Liverpool","Jeremie Frimpong","HOL"],
+ ["Liverpool","Conor Bradley","IRN"],
+ ["Liverpool","Ryan Gravenberch","HOL"],
+ ["Liverpool","Wataru Endo","JAP"],
+ ["Liverpool","Trey Nyoni","ENG"],
+ ["Liverpool","Rio Ngumoha","ENG"],
+ ["Liverpool","Hugo Ekitiké","FRA"]
+].map(Object.freeze));
+const mapa=new Map([...NACIONALIDADES_VERIFICADAS_LOTE4,...NACIONALIDADES_VERIFICADAS_LOTE5].map(([clube,nome,nac])=>[clube+'\u0000'+nome,nac]));
 export function nacionalidadeVerificadaLote4(nome,clube){return mapa.get(clube+'\u0000'+nome)??null;}
 // Lunin é ucraniano, mas UKR não existe no catálogo de seleções. Registrar a
 // pendência explicitamente até suportar o país sem quebrar torneios.
-export const NACIONALIDADES_FORA_CATALOGO_VERIFICADAS=Object.freeze([{nome:'Andriy Lunin',clube:'Real Madrid',iso:'UKR',pais:'Ucrânia'}]);
+export const NACIONALIDADES_FORA_CATALOGO_VERIFICADAS=Object.freeze([{nome:'Andriy Lunin',clube:'Real Madrid',iso:'UKR',pais:'Ucrânia'},{nome:'Abdukodir Khusanov',clube:'Manchester City',iso:'UZB',pais:'Uzbequistão'},{nome:'Giorgi Mamardashvili',clube:'Liverpool',iso:'GEO',pais:'Geórgia'}]);

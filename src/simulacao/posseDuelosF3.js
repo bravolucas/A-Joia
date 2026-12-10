@@ -42,7 +42,7 @@ export function simularPosseMinutoF3(estado,minuto,cache=new Map()){
   if(lado==='pro')linha[1]+=30;
   const base=lado==='pro'?2:4;
   const tentativas=Math.max(1,Math.round(2+rng()*2+(instr(p,'ritmo')-50)/50));
-  const acerto=clamp(.78+(x.passe-70)/180+(x.decisao-70)/400-(instr(op,'pressao')-50)/500,.42,.96);
+  const acerto=clamp(.78+(x.passe-70)/180+(x.decisao-70)/400-(instr(op,'pressao')-50)/500-Math.abs(instr(p,'largura')-instr(op,'largura'))/1000,.42,.96);
   linha[base]+=tentativas;
   for(let k=0;k<tentativas;k++)linha[base+1]+=Number(rng()<acerto);
   const duelo=clamp(.5+(x.drible+x.forca-y.desarme-y.forca)/240,.20,.80);
@@ -50,7 +50,7 @@ export function simularPosseMinutoF3(estado,minuto,cache=new Map()){
  }
  // Posse do próprio minuto influencia moderadamente o volume de chances.
  // Ambos os lados continuam capazes de finalizar mesmo em transição.
- const fatores={pro:clamp(.9+linha[1]/300,.9,1.1),contra:clamp(.9+(60-linha[1])/300,.9,1.1)};
+ const fatores={pro:clamp(.9+linha[1]/300+(instr(pb,'linha')-50)/1500,.87,1.13),contra:clamp(.9+(60-linha[1])/300+(instr(pa,'linha')-50)/1500,.87,1.13)};
  return {linha,fatores};
 }
 export function resumoPosseF3(estado){

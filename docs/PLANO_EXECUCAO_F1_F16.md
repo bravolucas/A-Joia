@@ -242,7 +242,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#273: diagnóstico somente leitura de caixa, folha, teto, margem, dívida, confiança e campanha anterior, com desconhecidos explícitos. Não muda as regras de demissão. F0.1 e finanças V2 são a base. **F9.1 (candidato integrado):** projeção de caixa de 12 meses no diagnóstico, com receitas recorrentes do último balanço, folha vigente, operação e juros, e alerta de caixa negativo. Premiações e transferências não são presumidas, e dado ausente deixa a projeção indisponível. Ainda pendentes: compromissos plurianuais (parcelas, cláusulas), confiança por área, objetivos, instalações e regulamentos.
+#273: diagnóstico somente leitura de caixa, folha, teto, margem, dívida, confiança e campanha anterior, com desconhecidos explícitos. Não muda as regras de demissão. F0.1 e finanças V2 são a base. **F9.1 (candidato integrado):** projeção de caixa de 12 meses no diagnóstico, com receitas recorrentes do último balanço, folha vigente, operação e juros, e alerta de caixa negativo. Premiações e transferências não são presumidas, e dado ausente deixa a projeção indisponível. **F9.4 (candidato integrado):** confiança por área (esportiva pela tabela atual contra a meta, com amostra mínima de 6 jogos; financeira por teto, caixa e projeção) e segurança no cargo, sempre marcadas como diagnóstico e não decisão. A área financeira entra no motivo, mas sozinha não muda a segurança. Ainda pendentes: compromissos plurianuais (parcelas, cláusulas), área de desenvolvimento, objetivos, instalações e regulamentos.
 
 **Aceite:** reconciliação de receitas/despesas, sem saldo fictício, obrigações preservadas após troca de treinador, comparações por porte de clube, alertas explicáveis, metas proporcionais, IA submetida aos mesmos limites, testes de promoção/rebaixamento e 30/45 temporadas.
 
@@ -326,7 +326,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#275: notícias de movimentos profissionais vinculadas aos eventos do mercado de treinadores, com deduplicação e filtro. O universo persistente e o calendário já existem parcialmente. **F13.4 (candidato integrado):** rivalidades construídas por frequência, equilíbrio e jogos decisivos, e dinastias/eras pelos campeões registrados. **F13.1 (em calibração):** o diagnóstico `scripts/diagnosticar-forca-clubes-historia.mjs` mostrou convergência ao meio em 20–30 temporadas (grandes −4, pequenos +3, atletas 85+ −44%, gigantes como Bayern 92→74). Correções no História V2: âncora institucional no mercado da IA e alcance institucional limitado (−3 a +5) no potencial da base. Restam reputação, integração de eventos entre sistemas e homologação de longo prazo.
+#275: notícias de movimentos profissionais vinculadas aos eventos do mercado de treinadores, com deduplicação e filtro. O universo persistente e o calendário já existem parcialmente. **F13.4 (candidato integrado):** rivalidades construídas por frequência, equilíbrio e jogos decisivos, e dinastias/eras pelos campeões registrados. **F13.1 (em calibração):** o diagnóstico `scripts/diagnosticar-forca-clubes-historia.mjs` mostrou convergência ao meio em 20–30 temporadas (grandes −4, pequenos +3, atletas 85+ −44%, gigantes como Bayern 92→74). Correções no História V2: âncora institucional no mercado da IA e potencial da base seguindo a força do clube (referência 70% institucional + 30% atual, deslocamento de −5 a +10). Em 20 temporadas e duas sementes, a queda média dos grandes passou de −4 para cerca de −2, sem grandes rebaixados, e os atletas 85+ passaram de 150 para 200–205. Os maiores gigantes ainda caem de 95 para 85–87, tema de calibração do F16.3. Restam reputação, integração de eventos entre sistemas e homologação de longo prazo.
 
 **Aceite:** notícias reproduzíveis com origem rastreável, nenhum evento inventado ou duplicado, transferências e passagens coerentes, classificação e campeões consistentes, identidade e histórico intactos, estabilidade de população e desempenho em 30/45 temporadas.
 
@@ -347,7 +347,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#275: xG e finalizações por equipe/edição, cobertura, conflitos e exclusão de W.O. #278/#279: posse/passes/duelos em piloto manual. Ainda não há autoria individual integral, arquivamento longitudinal dessas novas métricas, mapas de calor ou xA/PPDA completos.
+#275: xG e finalizações por equipe/edição, cobertura, conflitos e exclusão de W.O. #278/#279: posse/passes/duelos em piloto manual. Ainda não há autoria individual integral, arquivamento longitudinal dessas novas métricas, mapas de calor ou xA/PPDA completos. **F14.5 (candidato integrado):** comparação, no painel da partida, dos trechos antes e depois de cada ajuste tático (F4.5): posse, precisão de passe e duelos por trecho, com aviso de amostra curta abaixo de 15 minutos.
 
 **Aceite:** placar e súmula reconciliados; posse total 100%; passes certos ≤ tentados; métricas por 90 usam minutos reais; conflitos e ausências explícitos; mapas apenas com coordenadas registradas; comparação de períodos consistente e desempenho de consulta aceitável.
 

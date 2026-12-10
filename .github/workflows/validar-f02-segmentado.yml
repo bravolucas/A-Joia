@@ -8,6 +8,8 @@ on:
       - 'src/simulacao/persistenciaSegmentadaHistoria.js'
       - 'src/simulacao/cacheSegmentosHistoria.js'
       - 'src/simulacao/integridadeSegmentosHistoria.js'
+      - 'src/simulacao/migracaoSegmentadaHistoria.js'
+      - 'tests/migracao-segmentada-historia.test.mjs'
       - 'tests/persistencia-segmentada-historia.test.mjs'
       - '.github/workflows/validar-f02-segmentado.yml'
   workflow_dispatch:
@@ -23,4 +25,4 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock --no-audit --no-fund fake-indexeddb@6.2.4
-      - run: node --test tests/arquivo-historico-segmentado.test.mjs tests/persistencia-segmentada-historia.test.mjs
+      - run: node --test tests/arquivo-historico-segmentado.test.mjs tests/persistencia-segmentada-historia.test.mjs tests/migracao-segmentada-historia.test.mjs

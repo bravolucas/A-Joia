@@ -1,0 +1,36 @@
+name: Auditar candidaturas livres no navegador
+on:
+  push:
+    branches: ['audit/candidaturas-livres-navegador']
+    paths:
+      - 'tests/candidaturas-livres-historia.spec.mjs'
+      - '.github/workflows/auditar-candidaturas-livres.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Validar sete candidaturas consecutivas e reload
+        shell: bash
+        run: |
+          set -euo pipefail
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/candidaturas-livres-historia.spec.mjs --workers=2 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidaturas-livres-chromium
+          path: test-results/
+          if-no-files-found: ignore

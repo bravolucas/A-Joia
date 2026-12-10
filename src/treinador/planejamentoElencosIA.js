@@ -1,5 +1,5 @@
 // Janela de reforços do treinador História v2. Nenhum jogador criado aqui.
-import {folhasSalariaisHistoria} from './emprestimoHistoria.js';
+import {folhasSalariaisHistoria,dividirSalarioEmprestimo} from './emprestimoHistoria.js';
 import {MINIMOS_ELENCO,normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {salarioMensalEuro,fatorLiga} from '../simulacao/economia.js';
 import {valorTransferenciaMundo,sorteioTransferencia} from '../simulacao/transferenciasMundo.js';
@@ -41,13 +41,15 @@ function atletaJaMovidoIA(p,temporada){
 }
 
 // O callback mover é o mesmo do mercado central: baixa/credita caixa e grava históricos.
-export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clubeControlado=null,ano,temporada,mover,maxCompras=3,historia=false}){
+export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clubeControlado=null,ano,temporada,mover,maxCompras=3,historia=false,ceder=null}){
  const clubesMapa=new Map(clubes.map(c=>[c.nome,c])),contagens=new Map(),folhas=folhasSalariaisHistoria(jogadores,salario),totais=new Map(),porPos=new Map();
  const add=(nome,pos,d)=>{if(!nome)return;let c=contagens.get(nome);if(!c){c={};contagens.set(nome,c);}if(pos)c[pos]=(c[pos]||0)+d;totais.set(nome,(totais.get(nome)||0)+d);};
  for(const p of jogadores){if(!ativos(p))continue;const pos=normalizarPosicao(p.posicao);add(p.clubeNome,pos,1);if(pos){if(!porPos.has(pos))porPos.set(pos,[]);porPos.get(pos).push(p);}}
  // Priorizar carências graves. Empates variam por ano, sem favorecer ordem alfabética.
  const ordem=clubes.filter(c=>c.nome!==clubeControlado&&projetos[c.nome]).map(c=>({c,falta:Object.entries(MINIMOS_ELENCO).reduce((s,[p,n])=>s+Math.max(0,n-(contagens.get(c.nome)?.[p]||0)),0)})).sort((a,b)=>b.falta-a.falta||sorteioTransferencia(ano,a.c.nome,'ordem')-sorteioTransferencia(ano,b.c.nome,'ordem'));
  const movidos=new Set(),negocios=[],comprasPorClube=new Map();
+ // A IA prefere manter cobertura, mas não tem veto absoluto de posição.
+ const custoEsportivo=(p,origem)=>origem&&!podeLiberarPosicaoIA(p,contagens.get(origem))?12+Math.max(0,11-(totais.get(origem)||0)+1)*4:0;
  // História: antes de reforços por posição, evitar insuficiência numérica real.
  // Apenas agentes livres existentes; não consome taxa fictícia nem dispensa terceiros.
  if(historia&&maxCompras>0){
@@ -65,6 +67,24 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
     mover(p,c,{tipo:'livre',valor:0});add(c.nome,pos,1);folhas.set(c.nome,(folhas.get(c.nome)||0)+novoSalario);
     movidos.add(String(p.id));comprasPorClube.set(c.nome,(comprasPorClube.get(c.nome)||0)+1);negocios.push({id:p.id,de:null,para:c.nome,posicao:pos,valor:0,motivo:'emergencia-numerica'});
    }
+   // Se agentes livres não bastarem, procurar cessão real com vínculo válido.
+   // O cedente deve ter elenco confortável: escolha esportiva da IA, não veto do usuário.
+   if(typeof ceder==='function')while((totais.get(c.nome)||0)<11){
+    const candidatos=jogadores.filter(p=>ativos(p)&&p.id!=null&&p.clubeNome&&p.clubeNome!==c.nome&&p.clubeNome!==clubeControlado&&clubesMapa.has(p.clubeNome)&&!p.emprestimo&&!p.voce&&!p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0)&&!movidos.has(String(p.id))&&!atletaJaMovidoIA(p,temporada)&&Number.isInteger(p.contrato)&&p.contrato>=2&&idade(p)<=30&&(totais.get(p.clubeNome)||0)>14).flatMap(p=>{
+     const pos=normalizarPosicao(p.posicao),total=salario(p);if(!pos||!Number.isSafeInteger(total)||total<1)return [];
+     const margem=projeto.teto-(folhas.get(c.nome)||0);
+     const percentual=[100,50].find(x=>dividirSalarioEmprestimo(total,x).cessionario<=margem);
+     if(!percentual)return [];
+     const parcelas=dividirSalarioEmprestimo(total,percentual);
+     return [{p,pos,percentual,...parcelas,nota:qualidade(p)-custoEsportivo(p,p.clubeNome)+Math.min(4,Math.max(0,MINIMOS_ELENCO[pos]-(contagens.get(c.nome)?.[pos]||0)))*3}];
+    }).sort((a,b)=>b.nota-a.nota||a.cessionario-b.cessionario||String(a.p.id).localeCompare(String(b.p.id)));
+    const melhor=candidatos[0];if(!melhor)break;
+    const {p,pos,percentual,cessionario}=melhor,origem=p.clubeNome;
+    ceder(p,c,{percentual,temporada});add(origem,pos,-1);add(c.nome,pos,1);
+    folhas.set(origem,Math.max(0,(folhas.get(origem)||0)-cessionario));folhas.set(c.nome,(folhas.get(c.nome)||0)+cessionario);
+    movidos.add(String(p.id));comprasPorClube.set(c.nome,(comprasPorClube.get(c.nome)||0)+1);
+    negocios.push({id:p.id,de:origem,para:c.nome,posicao:pos,valor:0,tipo:'emprestimo',percentual,motivo:'emergencia-numerica'});
+   }
   }
  }
  for(const {c} of ordem){
@@ -76,13 +96,13 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
     for(const p of porPos.get(pos)||[]){
      const origem=p.clubeNome,origemClube=clubesMapa.get(origem);
      if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
-     if(origem&&(!origemClube||!podeLiberarPosicaoIA(p,contagens.get(origem))))continue;
+     if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
      if(qualidade(p)<c.forca-9||qualidade(p)>c.forca+10||idade(p)>37&&pos!=='GOL')continue;
      if(origemClube&&idade(p)<29&&fatorLiga(c.liga)<fatorLiga(origemClube.liga)*.8)continue;
      const valor=origem?valorTransferenciaMundo(p,c,ano):0,novoSalario=salarioMensalEuro({...p,liga:c.liga});
      const disponivel=Math.max(0,caixa[c.nome]||0),limite=perfil.id==='economico'?.35:.6;
      if(valor>disponivel*limite||(folhas.get(c.nome)||0)+novoSalario>projeto.teto)continue;
-     const n=notaReforcoInstitucional(p,c,valor)+sorteioTransferencia(ano,p.id,c.nome,'reforco')*3;
+     const n=notaReforcoInstitucional(p,c,valor)-(historia?custoEsportivo(p,origem):0)+sorteioTransferencia(ano,p.id,c.nome,'reforco')*3;
      if(n>nota){nota=n;melhor={p,origem,valor,novoSalario,salarioOrigem:salario(p)};}
     }
     if(!melhor)break;
@@ -113,7 +133,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
    for(const p of porPos.get(pos)||[]){
     const origem=p.clubeNome,origemClube=clubesMapa.get(origem),q=qualidade(p),a=idade(p);
     if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
-    if(origem&&(!origemClube||!podeLiberarPosicaoIA(p,contagens.get(origem))))continue;
+    if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
     if(!Number.isFinite(p.ovr)||q<c.forca-5||q>c.forca+10)continue;
     if(motivo==='sucessao'?(a>26||q<referencia-5):(a>(pos==='GOL'?36:32)||q<referencia+3))continue;
     if(origemClube&&a<29&&fatorLiga(c.liga)<fatorLiga(origemClube.liga)*.8)continue;
@@ -121,7 +141,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
     if(valor>disponivel*limite||(folhas.get(c.nome)||0)+novoSalario>projeto.teto)continue;
     // Não compromete a última margem de folha com contratação preventiva.
     if((folhas.get(c.nome)||0)+novoSalario>projeto.teto*.95)continue;
-    const n=notaReforcoInstitucional(p,c,valor)+(motivo==='sucessao'?(26-a)*.4:0)+sorteioTransferencia(ano,p.id,c.nome,'preventivo')*2;
+    const n=notaReforcoInstitucional(p,c,valor)-(historia?custoEsportivo(p,origem):0)+(motivo==='sucessao'?(26-a)*.4:0)+sorteioTransferencia(ano,p.id,c.nome,'preventivo')*2;
     if(n>nota){nota=n;melhor={p,origem,valor,novoSalario,salarioOrigem:salario(p)};}
    }
    if(!melhor)continue;

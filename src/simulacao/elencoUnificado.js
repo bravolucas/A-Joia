@@ -1,3 +1,4 @@
+import {mercadoFinanceiroHistoria,contextoFinanceiroOfertasHistoria} from '../treinador/financasOfertasHistoria.js';
 import {folhasSalariaisHistoria} from '../treinador/emprestimoHistoria.js';
 import {CLUBES} from '../dados/data.js';
 import {contratoInicialTecnicoV2} from '../treinador/contratosIA_V2.js';
@@ -99,6 +100,8 @@ export function conectarElencoMundo(c,g,{legado=false}={}){
 export function destinoDaVenda(c,j){
  const g=c.tecnico.gestao,porClube=new Map(),preco=Math.round(j.valor*.8);
  const qualidade=Number.isFinite(j.qualidade)?j.qualidade:j.ovr;
+ const ctx=mercadoFinanceiroHistoria(c.tecnico)?contextoFinanceiroOfertasHistoria(c):null;
+ const pendentes=(g.ofertas?.ano===g.ano?g.ofertas.itens:[]).filter(o=>String(o.mundoId)!==chave(idMundo(j)));
  for(const p of c.mundo.jogadores){
   if(p.aposentado||!p.clubeNome)continue;
   if(!porClube.has(p.clubeNome))porClube.set(p.clubeNome,[]);
@@ -114,8 +117,9 @@ export function destinoDaVenda(c,j){
   const saldo=(salva?.economia===VERSAO_ECONOMIA||c.mundo.economia===VERSAO_ECONOMIA)&&Number.isFinite(salva?.saldo)?salva.saldo:
    Number.isFinite(c.mundo.caixaClubes?.[cl.nome])?Math.max(0,c.mundo.caixaClubes[cl.nome]):
    Math.max(0,verbaEstimadaClube(porClube.get(cl.nome)||[])+(c.mundo.economia===VERSAO_ECONOMIA?(c.mundo.receitasMercado?.[cl.nome]||0):0));
-  if(saldo<preco)return [];
+  if(ctx?!ctx.comporta({clube:cl.nome,tipo:'definitiva',valor:preco},j,pendentes):saldo<preco)return [];
   const elenco=porClube.get(cl.nome)||[];
+  if(ctx&&elenco.length>=30)return [];
   const necessidades=diagnosticarElenco(elenco,{contarSecundarias:true});
   const dispensarIds=[],reserva=[...elenco];
   const chegada={...j,posicao:j.posicao,aposentado:false,clubeNome:cl.nome};

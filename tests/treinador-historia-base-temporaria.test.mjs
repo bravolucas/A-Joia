@@ -11,8 +11,8 @@ const clube='Santos',tecnico={clube,modalidade:'historia',motorTecnicoVersao:2,f
 const equipe=()=>FORMACOES_POSICIONAIS_TECNICO['4-4-2'].map((posicao,i)=>({id:'p'+i,nome:'Profissional '+i,clubeNome:clube,posicao,ovr:80,idade:25}));
 const jovem=(id,posicao='LE')=>({id,nome:'Jovem '+id,clubeNome:clube,liga:'brasileirao',posicao,ovr:55,idade:17,contrato:3,salario:12,carreira:{jogos:0,gols:0,assist:0}});
 const fixture=()=>({tecnico,mundo:{temporada:0,jogadores:equipe().filter(j=>j.posicao!=='LE').concat({id:'r',nome:'Reserva',clubeNome:clube,posicao:'ZAG',ovr:70,idade:26}),academiasV2:{[clube]:{candidatos:[jovem('base-le'),jovem('base-ata','ATA')]}}}});
-test('convocação de base usa jovem apto antes de improvisação; não altera elenco, contrato ou academia',()=>{
- const c=fixture(),antes=structuredClone(c);
+test('convocação de base só ocorre depois de esgotar os profissionais; não altera elenco, contrato ou academia',()=>{
+ const c=fixture();c.mundo.jogadores=c.mundo.jogadores.filter(p=>p.id!=='r');const antes=structuredClone(c);
  const folha=escalacaoHistoricaTecnico(c),le=folha.titulares.find(t=>t.vaga==='LE').jogador;
  assert.equal(le.id,'base-le');assert.equal(le.baseTemporariaHistoria,true);assert.equal(le.improvisado,undefined);
  assert.equal(preverEscalacaoTecnico(c,c.mundo.jogadores).titulares.find(t=>t.setor==='LE').id,'base-le');
@@ -21,6 +21,22 @@ test('convocação de base usa jovem apto antes de improvisação; não altera e
  assert.equal(c.mundo.academiasV2[clube].candidatos.length,2);
  const normal={...c,mundo:{...c.mundo,jogadores:equipe()}};
  assert.ok(escalacaoHistoricaTecnico(normal).titulares.every(t=>!t.jogador?.baseTemporariaHistoria));
+});
+test('profissional improvisado tem prioridade mesmo com jovem natural disponível',()=>{
+ const c=fixture(),antes=structuredClone(c),f=escalacaoHistoricaTecnico(c);
+ const le=f.titulares.find(t=>t.vaga==='LE').jogador;
+ assert.equal(le.id,'r');assert.equal(le.improvisado,true);assert.equal(le.ovr,70);assert.equal(le.ovrEfetivoHistoria,63);
+ assert.ok(f.titulares.every(t=>!t.jogador?.baseTemporariaHistoria));
+ assert.equal(preverEscalacaoTecnico(c,c.mundo.jogadores).titulares.find(t=>t.setor==='LE').id,'r');
+ assert.deepEqual(c,antes);
+});
+test('esgotar profissionais e jovens inclusive improvisados antes de aceitar vagas abertas',()=>{
+ const c=fixture();c.mundo.jogadores=equipe().slice(0,6);
+ c.mundo.academiasV2[clube].candidatos=[jovem('base-gol','GOL')];
+ const f=escalacaoHistoricaTecnico(c),jogadores=f.titulares.filter(t=>t.jogador).map(t=>t.jogador);
+ assert.equal(jogadores.length,7);assert.equal(f.vagasAbertas,4);
+ assert.ok(jogadores.some(j=>j.id==='base-gol'&&j.baseTemporariaHistoria&&j.improvisado));
+ assert.equal(new Set(jogadores.map(j=>j.id)).size,7);
 });
 test('convocação não repete IDs, exclui suspensos, lesionados, inelegíveis e não afeta Express',()=>{
  const c=fixture();const a=c.mundo.academiasV2[clube];

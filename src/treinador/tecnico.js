@@ -973,10 +973,12 @@ export function registrarGolsTecnico(linha, pro, contra) {
 // à partida nesta entrega, sem alterar ou ressortear rodadas já registradas.
 export function prepararRivaisLocaisHistoria(c,t=c?.tecnico){
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!c.mundo?.elencosCompletos)return null;
- const elencos=elencosParaLigasRapidas(c.mundo.jogadores,{atributosHistoria:true});
+ const {clubes,ligasMundo}=participantesDaLigaLegadaTecnico(t,t.liga);
+ const nomes=new Set(clubes.filter(x=>(ligasMundo[x.nome]||x.liga)===t.liga).map(x=>x.nome));
+ const elencos=elencosParaLigasRapidas(c.mundo.jogadores.filter(p=>nomes.has(p.clubeNome)),{atributosHistoria:true});
  const ids=new Set(c.mundo.jogadores.map(p=>String(p.id)));
- const baseTemporaria=elencosParaLigasRapidas(Object.entries(c.mundo.academiasV2||{}).flatMap(([nome,a])=>(a.candidatos||[]).filter(p=>p.clubeNome===nome&&p.idade>=16&&p.idade<=20&&!p.emprestimo&&!ids.has(String(p.id)))),{atributosHistoria:true});
- for(const nome of Object.keys(c.mundo.academiasV2||{}))elencos[nome]??=[];
+ const baseTemporaria=elencosParaLigasRapidas(Object.entries(c.mundo.academiasV2||{}).filter(([nome])=>nomes.has(nome)).flatMap(([nome,a])=>(a.candidatos||[]).filter(p=>p.clubeNome===nome&&p.idade>=16&&p.idade<=20&&!p.emprestimo&&!ids.has(String(p.id)))),{atributosHistoria:true});
+ for(const nome of nomes)if(c.mundo.academiasV2?.[nome])elencos[nome]??=[];
  const tecnicos=t.universo?.tecnicos||c.universo?.tecnicos||{};
  return (a,b,fa,fb,rodada,rng)=>{
   const motor=prepararPartidasLigasRapidas(elencos,JSON.stringify(['historia-rivais-locais',c.codigo||c.nome,t.ano,t.liga,rodada]),{},tecnicos,null,{emergenciaHistoria:true,baseTemporaria});
@@ -1266,7 +1268,7 @@ export function prepararSessaoLigaHistoria(c,proximo=proximoCompromissoTecnico(c
 export function prepararSessaoCopaTecnicoHistoria(c,prox=proximoCompromissoTecnico(c.tecnico)){
  const t=c.tecnico;
  if(t.modalidade!=='historia'||t.motorTecnicoVersao!==2||!temCalendarioTecnico(t)||t.resultadoLigaPendente||prox?.tipo!=='copa'||!prox.decisao||prox.decisao.penaltis||!Number.isFinite(prox.data))return null;
- const {campanha,folha}=prepararPartidaCopaHistoria(c,prox.campanha),sessao=iniciarSessaoCopaHistoria(campanha,folha);
+ const {campanha,folha,folhaAdversaria}=prepararPartidaCopaHistoria(c,prox.campanha),sessao=iniciarSessaoCopaHistoria(campanha,folha,folhaAdversaria);
  return sessao?{tipo:'copa',chave:prox.chave,ano:t.ano,clube:t.clube,data:prox.data,estrategia:'controlar',perfilTecnicoUsuario:campanha.perfilTecnicoUsuario,sessao:aplicarMandatoTrocasSessaoHistoria(t,sessao)}:null;
 }
 export function definirAcompanhamentoTecnico(c,ativo){

@@ -1,0 +1,25 @@
+name: Validar fundações F3 F4 F5
+on:
+  pull_request:
+    paths:
+      - 'src/simulacao/momentosAtributosF3.js'
+      - 'src/simulacao/finalizacoesHistoria.js'
+      - 'src/simulacao/dinamicaPartidaHistoria.js'
+      - 'src/treinador/planoTaticoF4.js'
+      - 'src/treinador/treinoSemanalF5.js'
+      - 'tests/fm-f3-f5-fundacoes.test.mjs'
+      - '.github/workflows/validar-f3-f5-fundacoes.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fundacoes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/fm-f3-f5-fundacoes.test.mjs

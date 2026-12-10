@@ -363,6 +363,17 @@ export function snapshotRecuperacao(chave,fonte,storage=globalThis.localStorage)
 }
 
 
+// Recuperação explícita de um slot adiado, inclusive sem marcador local.
+// Não reativa o save, não escreve no banco e não carrega os outros slots.
+export async function snapshotRecuperacaoSobDemanda(chave,fonte,storage=globalThis.localStorage){
+ if(fonte==='indexeddb'&&adiados.has(chave)){
+  if(storage!==globalThis.localStorage||!chavesRecuperacao.includes(chave))throw Error('Origem de recuperação inválida.');
+  await carregarCarreiraPersistente(chave);
+ }
+ return snapshotRecuperacao(chave,fonte,storage);
+}
+
+
 /** Restaura só em slot vazio. add() e verificação de prefixo na mesma
  * transação impedem substituir registros inclusive órfãos. */
 export async function importarBackupHistoria(valor){

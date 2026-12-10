@@ -1,0 +1,67 @@
+import {geradorTecnico} from '../treinador/momentosTecnico.js';
+import {perfilAtletaHistoria} from './perfilAtletaHistoria.js';
+import {vagaEmMinutoHistoria} from './papeisPartidaHistoria.js';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const ativos=(l,m)=>l.filter(p=>p.id!=null&&p.inicio<=m&&p.fim>=m&&!p.expulso&&!p.lesionado);
+const media=(l,k)=>l.reduce((s,p)=>s+p[k],0)/l.length;
+function atributos(lista,minuto,plano,comBola,cache){
+ const vagas=new Map((comBola?plano?.comBola:plano?.semBola||[])?.map(x=>[x.id,x.posicao])||[]);
+ const campo=ativos(lista,minuto).filter(p=>vagaEmMinutoHistoria(p,minuto)!=='GOL');
+ if(campo.length<6)return null;
+ const ps=[];
+ for(const p of campo){
+  const pos=vagaEmMinutoHistoria(p,minuto),papel=vagas.get(String(p.id))||pos;
+  const key=JSON.stringify([p.id,p.ovr??p.qualidade,p.posicao??pos,p.atributosHistoria]);
+  if(!cache.has(key))cache.set(key,perfilAtletaHistoria({...p,ovr:p.ovr??p.qualidade,posicao:p.posicao??pos})?.atributos??null);
+  const a=cache.get(key);if(!a)return null;
+  ps.push({...a,papel});
+ }
+ const meio=ps.filter(p=>['MC','VOL','MEI'].includes(p.papel));
+ return {passe:media(meio.length?meio:ps,'passe'),visao:media(meio.length?meio:ps,'visao'),decisao:media(ps,'decisao'),desarme:media(ps,'desarme'),forca:media(ps,'forca'),drible:media(ps,'drible'),n:ps.length};
+}
+const instr=(p,k)=>p?.instrucoes?.[k]??50;
+const estilo=p=>({posse:.04,pressao:.025,'bloco-baixo':-.04,'contra-ataque':-.025}[p?.estilo]??0);
+// Uma linha compacta por minuto: [minuto, posseProEmSegundos,
+// passesPro, certosPro, passesContra, certosContra, duelosPro, duelosContra].
+// Os dois intervalos de 30s são eventos simulados do motor, não inferência do placar.
+export function simularPosseMinutoF3(estado,minuto,cache=new Map()){
+ if(!estado?.pilotoPosseF3||!estado.adversarioConfirmadoHistoria||!estado.escalacao?.cadastroConfirmadoHistoria)return null;
+ const planos=estado.planosTaticosF4??{},lados={pro:estado.participantes,contra:estado.oponentes};
+ const a={},d={};
+ for(const lado of ['pro','contra']){
+  a[lado]=atributos(lados[lado],minuto,planos[lado],true,cache);
+  d[lado]=atributos(lados[lado],minuto,planos[lado],false,cache);
+  if(!a[lado]||!d[lado])return null;
+ }
+ const pa=planos.pro,pb=planos.contra;
+ const controle=x=>.6*x.passe+.25*x.visao+.15*x.decisao;
+ const prob=clamp(.5+(controle(a.pro)-controle(a.contra))/180+(a.pro.n-a.contra.n)*.035+estilo(pa)-estilo(pb)+(instr(pa,'pressao')-instr(pb,'pressao'))/1000,.22,.78);
+ const rng=geradorTecnico(estado.semente+'|posse-f3-v1|'+minuto),linha=[minuto,0,0,0,0,0,0,0];
+ for(let i=0;i<2;i++){
+  const lado=rng()<prob?'pro':'contra',rival=lado==='pro'?'contra':'pro',p=planos[lado],op=planos[rival],x=a[lado],y=d[rival];
+  if(lado==='pro')linha[1]+=30;
+  const base=lado==='pro'?2:4;
+  const tentativas=Math.max(1,Math.round(2+rng()*2+(instr(p,'ritmo')-50)/50));
+  const acerto=clamp(.78+(x.passe-70)/180+(x.decisao-70)/400-(instr(op,'pressao')-50)/500-Math.abs(instr(p,'largura')-instr(op,'largura'))/1000,.42,.96);
+  linha[base]+=tentativas;
+  for(let k=0;k<tentativas;k++)linha[base+1]+=Number(rng()<acerto);
+  const duelo=clamp(.5+(x.drible+x.forca-y.desarme-y.forca)/240,.20,.80);
+  linha[rng()<duelo?(lado==='pro'?6:7):(lado==='pro'?7:6)]++;
+ }
+ // Posse do próprio minuto influencia moderadamente o volume de chances.
+ // Ambos os lados continuam capazes de finalizar mesmo em transição.
+ const fatores={pro:clamp(.9+linha[1]/300+(instr(pb,'linha')-50)/1500,.87,1.13),contra:clamp(.9+(60-linha[1])/300+(instr(pa,'linha')-50)/1500,.87,1.13)};
+ return {linha,fatores};
+}
+export function resumoPosseF3(estado){
+ if(!estado?.pilotoPosseF3||!Array.isArray(estado.posseF3))return null;
+ const r={minutos:0,pro:{segundos:0,passes:0,certos:0,duelos:0},contra:{segundos:0,passes:0,certos:0,duelos:0}};
+ const vistos=new Set();
+ for(const l of estado.posseF3){
+  if(!Array.isArray(l)||l.length!==8||!l.every(Number.isInteger)||l[0]<1||l[0]>120||vistos.has(l[0])||![0,30,60].includes(l[1])||l.slice(2).some(n=>n<0)||l[3]>l[2]||l[5]>l[4]||l[6]+l[7]!==2)return null;
+  vistos.add(l[0]);r.minutos++;r.pro.segundos+=l[1];r.contra.segundos+=60-l[1];
+  for(const [lado,i,j] of [['pro',2,6],['contra',4,7]]){r[lado].passes+=l[i];r[lado].certos+=l[i+1];r[lado].duelos+=l[j];}
+ }
+ if(!r.minutos)return null;
+ return {...r,cobertura:r.minutos/(estado.encerramento?Math.max(1,estado.encerramento.minuto-1):Math.max(1,estado.ate)),pro:{...r.pro,posse:r.pro.segundos/(60*r.minutos)},contra:{...r.contra,posse:r.contra.segundos/(60*r.minutos)}};
+}

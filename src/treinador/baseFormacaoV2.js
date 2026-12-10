@@ -56,7 +56,7 @@ export function evoluirAtletaV2(p,{variacao=0,utilizacao=.5,estrutura=55,treino=
 }
 export function promoverJovemBaseV2(p,ano,clube){return {...p,liga:clube.liga,clubeNome:clube.nome,anoPromocaoBase:ano,origem:'base',contrato:3,salario:salarioMensalEuro({...p,liga:clube.liga}),valor:valorMercadoEuro({...p,liga:clube.liga,contrato:3})};}
 // Avança cada academia uma vez por ano. Só atletas promovidos entram no cadastro profissional.
-export function atualizarAcademiasV2({jogadores,clubes,academias={},ano,seed='base',historia=false}){
+export function atualizarAcademiasV2({jogadores,clubes,academias={},ano,seed='base',historia=false,promocaoAutomatica=!historia}){
  const novos=[...jogadores],saida={...academias},ids=new Set(novos.map(p=>String(p.id))),porClube=new Map(),processados=new Set();
  for(const a of Object.values(academias))for(const p of a.candidatos||[])ids.add(String(p.id));
  for(const p of novos)if(!p.aposentado&&p.clubeNome){if(!porClube.has(p.clubeNome))porClube.set(p.clubeNome,[]);porClube.get(p.clubeNome).push(p);}
@@ -69,7 +69,8 @@ export function atualizarAcademiasV2({jogadores,clubes,academias={},ano,seed='ba
   const gerar=pos=>{let id;do{id='base-v2:'+encodeURIComponent(c.nome)+':'+ano+':'+seq++;}while(ids.has(id));ids.add(id);return criarJovemBaseV2(c,ano,pos,id,seed,{historia,estrutura});};
   if(novoAno){const turma=estruturaBaseV2(c).turma;for(let i=0;i<turma;i++)candidatos.push(gerar(posicoes[inteiro(rng,0,posicoes.length-1)]));}
   const faltas=diagnosticarElenco(elenco,{contarSecundarias:true}).faltantes,promocoes=[];
-  for(const [pos,qtd] of Object.entries(faltas))for(let i=0;i<qtd;i++){
+  // História usa a academia temporariamente; não gera nem promove atleta por mera carência.
+  if(promocaoAutomatica)for(const [pos,qtd] of Object.entries(faltas))for(let i=0;i<qtd;i++){
    const p=candidatos.filter(p=>p.posicao===pos).sort((a,b)=>b.ovr-a.ovr||b.potencial-a.potencial||String(a.id).localeCompare(String(b.id)))[0]||gerar(pos);
    candidatos=candidatos.filter(x=>x.id!==p.id);
    const atleta=promoverJovemBaseV2(p,ano,c);novos.push(atleta);elenco.push(atleta);promocoes.push({id:p.id,nome:p.nome,posicao:p.posicao,ano,ovr:p.ovr,potencial:p.potencial});

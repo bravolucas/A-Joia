@@ -17,6 +17,8 @@ const resumo=j=>({
  ...(Number.isFinite(j.reabilitacaoHistoria)?{reabilitacaoHistoria:j.reabilitacaoHistoria}:{}),
  ...(Number.isFinite(j.ovrEfetivoHistoria)?{ovrEfetivoHistoria:j.ovrEfetivoHistoria}:{}),
  ...(j.baseTemporariaHistoria?{baseTemporariaHistoria:true}:{}),
+ ...(j.familiaridadePosicionalHistoria?{familiaridadePosicionalHistoria:j.familiaridadePosicionalHistoria}:{}),
+ ...(j.pe?{pe:j.pe}:{}),
  ...(Array.isArray(j.posicoesSecundarias)?{posicoesSecundarias:j.posicoesSecundarias.filter(p=>p&&typeof p==='object'&&(p.apto===true||p.apta===true)).map(p=>({posicao:p.posicao??p.id,apto:true}))}:{}),
 });
 

@@ -6,7 +6,7 @@ export function planejarSemanaF5({inicio,jogos=[],intensidade='normal'}={}){
  const dias=new Set(jogos);
  return Array.from({length:7},(_,i)=>{
   const dia=inicio+i;
-  const tipo=dias.has(dia)?'jogo':dias.has(dia-1)?'recuperacao':dias.has(dia+1)?'tatica':intensidade==='leve'?'tecnica':intensidade==='alta'&&i%2===0?'fisico':i%2===0?'tatica':'tecnica';
+  const tipo=dias.has(dia)?'jogo':dias.has(dia-1)?'recuperacao':dias.has(dia+1)?'tatica':dias.has(dia-2)||i===6?'descanso':intensidade==='leve'?'tecnica':intensidade==='alta'&&i%2===0?'fisico':i%2===0?'tatica':'tecnica';
   return {dia,tipo,carga:sessoes[tipo]};
  });
 }

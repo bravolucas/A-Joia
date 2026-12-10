@@ -3405,7 +3405,7 @@ export const PESO_OSTENTACAO = { Joias: 3.2, Garagem: 2.4, Luxo: 3.6, "Imóveis"
 
 export const EFEITO_FISICO_BENS = { casaCT: -0.35, academiaParticular: -0.3, coberturaLuxo: 0.2, iate: 0.25, boate: 0.4 };
 
-export const FORMACAO_433 = ["GOL", "LD", "ZAG", "ZAG", "LE", "VOL", "MC", "MEI", "PD", "ATA", "PE"];
+export {FORMACAO_433} from './formacoesBase.js';
 
 export const ESTILOS_TECNICO = [
   { id: "ofensivo", nome: "Ofensivo", icone: "⚔️", cor: "#D6483F", valoriza: ["finalizacao", "drible", "velocidade"],

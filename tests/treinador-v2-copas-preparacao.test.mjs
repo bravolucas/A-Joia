@@ -86,7 +86,13 @@ test('copa do História atualiza a prévia e registra o onze em campo sem altera
  assert.ok(chancesDecisaoCopa(d,'controlar').derrota>chancesDecisaoCopa(previa(c),'controlar').derrota);
  const atual=aplicarCopaTecnico(desfalcado,d.chave,'controlar').tecnico.copasEmJogo.campeonatos[0];
  assert.deepEqual(atual.resultado.revelacao.probabilidades,chancesDecisaoCopa(d,'controlar'));
- assert.equal(atual.resultado.jogo.escalacao.titulares[0].jogador,null);
+ const improvisado=atual.resultado.jogo.escalacao.titulares[0].jogador;
+ assert.ok(improvisado?.improvisado);
+ assert.notEqual(improvisado.id,'0','goleiro suspenso não pode atuar');
+ assert.equal(improvisado.ovr,75);
+ assert.ok(improvisado.ovrEfetivoHistoria<=30);
+ const escalados=atual.resultado.jogo.escalacao.titulares.filter(t=>t.jogador).map(t=>t.jogador.id);
+ assert.equal(escalados.length,10);assert.equal(new Set(escalados).size,10);
  assert.ok(atual.resultado.jogo.partidaId);
  assert.equal(atual.resultado.jogo.cronologia.filter(e=>e.tipo==='gol').length,atual.resultado.jogo.golsCasa+atual.resultado.jogo.golsFora);
  assert.deepEqual(atual.jogosUsuario[0],anterior);

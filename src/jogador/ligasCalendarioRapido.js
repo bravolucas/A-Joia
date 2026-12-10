@@ -57,7 +57,7 @@ export function avancarCalendarioLigasRapido(estado, data) {
   const chancesUsuario={...(estado.chancesUsuario||{})};
   const memoria = Object.fromEntries(Object.entries(estado.memoria ?? {}).map(([id, dados]) => [id, {...dados}]));
   const {tecnicos, elencos, decisoes, iniciarRodada} = prepararDecisoesLigas(estado, memoria);
-  const partidas = prepararPartidasLigasRapidas(elencos, estado.seed, {}, tecnicos, memoria);
+  const partidas = prepararPartidasLigasRapidas(elencos, estado.seed, {}, tecnicos, memoria,{emergenciaHistoria:estado.emergenciaIAHistoria===true,baseTemporaria:estado.baseTemporariaIAHistoria});
   // Jogos do clube do atleta: a estratégia escolhida no calendário pesa no placar.
   const disputar = estado.usuario
     ? (casa, fora, rodada, formaCasa, formaFora, sorteio) => {
@@ -136,7 +136,7 @@ export function prepararPartidasDeCopa(estado, data, competicao) {
     const total = 2 * (n + n % 2 - 1);
     return (data - periodo.inicio) / (periodo.fim - periodo.inicio) * total;
   };
-  const {jogar} = prepararPartidasLigasRapidas(estado.elencos, estado.seed, {}, estado.tecnicos, memoria);
+  const {jogar} = prepararPartidasLigasRapidas(estado.elencos, estado.seed, {}, estado.tecnicos, memoria,{emergenciaHistoria:estado.emergenciaIAHistoria===true,baseTemporaria:estado.baseTemporariaIAHistoria});
   const partida = (a, b, simular) => {
     const casa = equipes.get(a.nome) ?? a, fora = equipes.get(b.nome) ?? b;
     const ajustar = (original, base, time) => ({...original, forca: original.forca +

@@ -3,7 +3,7 @@ import {CLUBES} from '../src/dados/data.js';
 import assert from 'node:assert/strict';
 import {gerarMundoJogadores} from '../src/comum/lib.js';
 import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
-import {prepararGestaoTecnico,negociarElencoTecnico,consultarCompraScoutingHistoria,consultarVendaIntermediariaHistoria} from '../src/treinador/mercadoTecnico.js';
+import {prepararGestaoTecnico,negociarElencoTecnico,consultarCompraScoutingHistoria,consultarVendaIntermediariaHistoria,venderJogadorTecnico} from '../src/treinador/mercadoTecnico.js';
 import {pausaJanelaIntermediariaHistoria,fecharJanelaIntermediariaHistoria} from '../src/treinador/janelaRecrutamentoHistoria.js';
 import {jogadorDaGestao} from '../src/simulacao/elencoUnificado.js';
 import {estatisticasDasPartidas} from '../src/simulacao/estatisticasMundo.js';
@@ -151,4 +151,31 @@ test('compra externa após recuperação comprovada preserva memória histórica
   const bloqueado={...c,tecnico:{...c.tecnico,temporadaPausada:{...c.tecnico.temporadaPausada,mundo:{...m,memoria:{[p.id]:{...mem,...mod}}}}}};
   assert.equal(consultarCompraScoutingHistoria(bloqueado,p.id).status,'janela',JSON.stringify(mod));
  }
+});
+
+test('venda do último centroavante nas duas janelas não exige reposição posicional',()=>{
+ let c=fixture();const t=c.tecnico,g=t.gestao;
+ const destino=CLUBES.find(cl=>cl.nome!==t.clube&&cl.liga===t.liga&&c.mundo.jogadores.filter(p=>p.clubeNome===cl.nome&&!p.aposentado).length>0&&c.mundo.jogadores.filter(p=>p.clubeNome===cl.nome&&!p.aposentado).length<30);
+ assert.ok(destino);
+ const modelo=c.mundo.jogadores.find(p=>p.clubeNome===t.clube&&!p.aposentado&&p.posicao==='ATA');
+ assert.ok(modelo);
+ const p={...modelo,id:'ultimo-ata-fixture',nome:'Último centroavante',ovr:destino.forca,contrato:2,salario:5,valor:50,voce:false,emprestimo:undefined,movimentos:[],posicoesSecundarias:[]};
+ const jogadores=c.mundo.jogadores.filter(j=>!(j.clubeNome===t.clube&&j.posicao==='ATA')).map(j=>j.clubeNome===t.clube?{...j,posicoesSecundarias:[]}:j).concat(p);
+ const elenco=jogadores.filter(j=>j.clubeNome===t.clube&&!j.aposentado).map(jogadorDaGestao);
+ c={...c,mundo:{...c.mundo,elencosCompletos:true,jogadores,caixaClubes:{[t.clube]:g.saldo,[destino.nome]:100000},financasClubesV2:{[destino.nome]:{tetoSalarial:100000}}},tecnico:{...t,gestao:{...g,elenco},calendarioRecentes:[{ano:t.ano,data:6.9}]}};
+ assert.equal(c.tecnico.gestao.elenco.filter(j=>j.posicao==='ATA').length,1);
+ const q=consultarVendaIntermediariaHistoria(c,p.id);assert.equal(q.status,'negociavel',q.motivo);
+ assert.match(q.motivo,/improvisação ou base/);
+ const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'venda-intermediaria',p.id,{cotacao:q});
+ assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
+ assert.equal(JSON.stringify(c),antes);
+ assert.equal(r.tecnico.gestao.elenco.filter(j=>j.posicao==='ATA').length,0);
+ assert.equal(r.mundo.jogadores.find(j=>j.id===p.id).clubeNome,destino.nome);
+ const pre={...c,tecnico:{...c.tecnico,fase:'pretemporada',temporadaPausada:null,janelaIntermediariaHistoria:null,calendarioRecentes:[]}};
+ const preparado=prepararGestaoTecnico(pre),alvo=preparado.tecnico.gestao.elenco.find(j=>String(j.mundoId??j.id)===p.id);
+ assert.ok(alvo);
+ const vendido=venderJogadorTecnico(preparado,alvo.id);
+ assert.equal(vendido.tecnico.gestao.elenco.filter(j=>j.posicao==='ATA').length,0);
+ assert.notEqual(vendido.mundo.jogadores.find(j=>j.id===p.id).clubeNome,t.clube);
+ assert.equal(vendido.mundo.jogadores.length,preparado.mundo.jogadores.length);
 });

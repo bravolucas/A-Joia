@@ -1,3 +1,4 @@
+import {candidatosTemporariosHistoria} from './baseTemporariaHistoria.js';
 import {escalarOnzePosicionalTecnico} from './escalacaoPosicionalTecnico.js';
 
 const elegivel=j=>!!j&&!j.aposentado&&!j.indisponivel&&!j.suspenso&&
@@ -14,7 +15,8 @@ const id=j=>String(j?.mundoId??j?.id);
  */
 export function preverEscalacaoTecnico(c={},elencoPainel=[]) {
  const tecnico=c.tecnico||{};
- if(!tecnico.clube||tecnico.tipoEquipe==='selecao'||!Array.isArray(elencoPainel)||!elencoPainel.length)return null;
+ const baseTemporaria=candidatosTemporariosHistoria(c,tecnico);
+ if(!tecnico.clube||tecnico.tipoEquipe==='selecao'||!Array.isArray(elencoPainel)||(!elencoPainel.length&&!baseTemporaria.length))return null;
  const unicos=[],vistos=new Set();
  for(const j of elencoPainel){
   if(!j||j.id==null)continue;
@@ -24,11 +26,11 @@ export function preverEscalacaoTecnico(c={},elencoPainel=[]) {
   unicos.push(j);
  }
  const disponiveis=unicos.filter(elegivel);
- const previa=escalarOnzePosicionalTecnico(unicos,tecnico.formacao);
- const titulares=previa.titulares.map(({posicao,jogador,secundaria},i)=>jogador?{
+ const previa=escalarOnzePosicionalTecnico(unicos,tecnico.formacao,{emergencia:tecnico.modalidade==='historia'&&tecnico.motorTecnicoVersao===2,baseTemporaria});
+ const titulares=previa.titulares.map(({posicao,jogador,secundaria,improvisado},i)=>jogador?{
   id:id(jogador),nome:jogador.nome||'Atleta sem nome',
   posicao:jogador.posicao||'—',setor:posicao,
-  ovr:ovr(jogador),secundaria,vaga:i+1,
+  ovr:ovr(jogador),secundaria,vaga:i+1,...(jogador.baseTemporariaHistoria?{baseTemporariaHistoria:true}:{}),...(improvisado?{improvisado:true,ovrEfetivoHistoria:jogador.ovrEfetivoHistoria}:{}),
  }:{vaga:i+1,id:null,nome:null,setor:posicao});
  const banco=previa.banco.map(j=>({
   id:id(j),nome:j.nome||'Atleta sem nome',posicao:j.posicao||'—',ovr:ovr(j),
@@ -38,5 +40,6 @@ export function preverEscalacaoTecnico(c={},elencoPainel=[]) {
   indisponiveis:unicos.length-disponiveis.length,
   vagasAbertas:previa.vagasAbertas,
   totalDisponiveis:disponiveis.length,
+  convocadosBase:previa.titulares.filter(t=>t.jogador?.baseTemporariaHistoria).length,
  };
 }

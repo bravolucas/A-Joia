@@ -1,4 +1,5 @@
-import {FORMACAO_433} from '../dados/data.js';
+import {preencherImprovisosHistoria} from './improvisacaoHistoria.js';
+import {FORMACAO_433} from '../dados/formacoesBase.js';
 import {escalarVagasAptas} from '../simulacao/escalacaoApta.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 
@@ -22,11 +23,11 @@ const over=j=>Number.isFinite(j.ovrEfetivoHistoria)?j.ovrEfetivoHistoria:Number.
 /**
  * Onze individualizado por posição, com banco de no máximo sete atletas
  * incluindo um goleiro reserva quando houver. NÃO gera jogadores,
- * NÃO improvisa sem aptidão e NÃO grava a escalação no estado do treinador.
- * Atletas históricos sem posição comprovável ficam no banco, não viram
- * automaticamente laterais ou centroavantes.
+ * NÃO grava a escalação no estado do treinador. Por padrão exige aptidão.
+ * História v2: profissionais aptos, profissionais improvisados, academia
+ * temporária apta e, se necessário, jovens improvisados. Não cria atletas.
  */
-export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2',{ajustePontuacao=null}={}){
+export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2',{ajustePontuacao=null,emergencia=false,baseTemporaria=[]}={}){
  const idFormacao=Object.hasOwn(FORMACOES_POSICIONAIS_TECNICO,formacao)?formacao:'4-4-2';
  const vagas=FORMACOES_POSICIONAIS_TECNICO[idFormacao];
  const atletas=[],identidades=new Set();
@@ -37,11 +38,33 @@ export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2',{ajusteP
   identidades.add(id);
   atletas.push(atleta);
  }
- const correspondencias=escalarVagasAptas(atletas,vagas,{ajustePontuacao});
+ const aptos=escalarVagasAptas(atletas,vagas,{ajustePontuacao});
+ // Esgotar os profissionais, inclusive fora de posição, ANTES de chamar a base.
+ const profissionais=emergencia?preencherImprovisosHistoria(atletas,vagas,aptos):aptos;
+ if(emergencia&&profissionais.some(j=>!j)){
+  const jovens=[],idsBase=new Set(identidades);
+  for(const j of baseTemporaria){
+   if(!disponivel(j)||j.id==null||idsBase.has(identidade(j)))continue;
+   idsBase.add(identidade(j));jovens.push({...j,baseTemporariaHistoria:true});
+  }
+  const lacunas=vagas.map((v,i)=>({v,i})).filter(x=>!profissionais[x.i]);
+  const alocados=escalarVagasAptas(jovens,lacunas.map(x=>x.v));
+  for(let i=0;i<alocados.length;i++){
+   if(!alocados[i])continue;
+   profissionais[lacunas[i].i]=alocados[i];atletas.push(alocados[i]);identidades.add(identidade(alocados[i]));
+  }
+  // Se faltarem pessoas, convoca outros jovens reais, sem preencher o banco artificialmente.
+  const faltam=Math.max(0,vagas.length-atletas.length);
+  for(const j of jovens.filter(j=>!identidades.has(identidade(j))).sort((a,b)=>over(b)-over(a)||identidade(a).localeCompare(identidade(b))).slice(0,faltam)){
+   atletas.push(j);identidades.add(identidade(j));
+  }
+ }
+ const correspondencias=emergencia?preencherImprovisosHistoria(atletas,vagas,profissionais):profissionais;
  const titulares=correspondencias.map((j,i)=>({
    posicao:vagas[i],
    jogador:j?{...j}:null,
-   secundaria:!!j?.secundaria,
+   secundaria:!!j?.secundaria&&!j?.improvisado,
+   ...(j?.improvisado?{improvisado:true}:{}),
  }));
  const titularesIds=new Set(titulares.filter(t=>t.jogador).map(t=>identidade(t.jogador)));
  const candidatos=atletas.filter(j=>!titularesIds.has(identidade(j)))

@@ -1,3 +1,4 @@
+import {mercadoFinanceiroHistoria,contextoFinanceiroOfertasHistoria} from '../treinador/financasOfertasHistoria.js';
 import {folhasSalariaisHistoria} from '../treinador/emprestimoHistoria.js';
 import {CLUBES} from '../dados/data.js';
 import {contratoInicialTecnicoV2} from '../treinador/contratosIA_V2.js';
@@ -99,6 +100,8 @@ export function conectarElencoMundo(c,g,{legado=false}={}){
 export function destinoDaVenda(c,j){
  const g=c.tecnico.gestao,porClube=new Map(),preco=Math.round(j.valor*.8);
  const qualidade=Number.isFinite(j.qualidade)?j.qualidade:j.ovr;
+ const ctx=mercadoFinanceiroHistoria(c.tecnico)?contextoFinanceiroOfertasHistoria(c):null;
+ const pendentes=(g.ofertas?.ano===g.ano?g.ofertas.itens:[]).filter(o=>String(o.mundoId)!==chave(idMundo(j)));
  for(const p of c.mundo.jogadores){
   if(p.aposentado||!p.clubeNome)continue;
   if(!porClube.has(p.clubeNome))porClube.set(p.clubeNome,[]);
@@ -114,8 +117,9 @@ export function destinoDaVenda(c,j){
   const saldo=(salva?.economia===VERSAO_ECONOMIA||c.mundo.economia===VERSAO_ECONOMIA)&&Number.isFinite(salva?.saldo)?salva.saldo:
    Number.isFinite(c.mundo.caixaClubes?.[cl.nome])?Math.max(0,c.mundo.caixaClubes[cl.nome]):
    Math.max(0,verbaEstimadaClube(porClube.get(cl.nome)||[])+(c.mundo.economia===VERSAO_ECONOMIA?(c.mundo.receitasMercado?.[cl.nome]||0):0));
-  if(saldo<preco)return [];
+  if(ctx?!ctx.comporta({clube:cl.nome,tipo:'definitiva',valor:preco},j,pendentes):saldo<preco)return [];
   const elenco=porClube.get(cl.nome)||[];
+  if(ctx&&elenco.length>=30)return [];
   const necessidades=diagnosticarElenco(elenco,{contarSecundarias:true});
   const dispensarIds=[],reserva=[...elenco];
   const chegada={...j,posicao:j.posicao,aposentado:false,clubeNome:cl.nome};
@@ -198,11 +202,23 @@ export function atualizarProjecaoGestao(c){
  const t=c.tecnico;let g=t?.gestao;if(!g?.cadastroUnificado||!c.mundo?.jogadores)return c;
  // Uma gestão de um emprego anterior não pode sobrescrever o novo clube.
  if(g.clube!==t.clube)return c;
- const mundo=migrarEconomiaMundo(c.mundo);
+ let mundo=migrarEconomiaMundo(c.mundo);
  g=converterGestaoEconomia(g,ativos(mundo,g.clube),t.liga);
  const antigos=new Map(g.elenco.map(j=>[chave(idMundo(j)),j]));
  const gestao={...g,elenco:ativos(mundo,g.clube).map(p=>jogadorDaGestao(p,antigos.get(chave(p.id))))};
- if(t.modalidade==='historia'&&t.motorTecnicoVersao===2)gestao.folhaJogadoresHistoria=folhasSalariaisHistoria(mundo.jogadores,p=>financeiro(p).salario).get(g.clube)||0;
+ if(t.modalidade==='historia'&&t.motorTecnicoVersao===2){
+  const folhas=folhasSalariaisHistoria(mundo.jogadores,p=>financeiro(p).salario);
+  gestao.folhaJogadoresHistoria=folhas.get(g.clube)||0;
+  if(mundo.financasClubesV2){
+   const financas={...mundo.financasClubesV2};
+   for(const [nome,fin] of Object.entries(financas)){
+    const comissao=(nome===g.clube?gestao:mundo.gestoesClubes?.[nome])?.comissao||[];
+    const folhaMensal=(folhas.get(nome)||0)+comissao.filter(p=>p.ano===t.ano).reduce((n,p)=>n+(p.salario||0),0);
+    if(fin.folhaMensal!==folhaMensal)financas[nome]={...fin,folhaMensal};
+   }
+   mundo={...mundo,financasClubesV2:financas};
+  }
+ }
  gestao.mercado=mercadoDoMundo(mundo,gestao);
  return {...c,mundo,tecnico:{...t,gestao}};
 }

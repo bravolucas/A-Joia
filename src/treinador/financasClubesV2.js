@@ -2,11 +2,12 @@
 import {valorBaseOvr,fatorLiga,salarioMensalEuro,valorMercadoEuro,verbaTransferenciasEuro} from '../simulacao/economia.js';
 import {despesaSalarialAnualHistoria} from './ajustesSalariaisHistoria.js';
 import {folhasSalariaisHistoria} from './emprestimoHistoria.js';
+import {planejarTetoSalarialHistoria} from './tetoSalarialHistoria.js';
 import {perfilInstitucionalClube} from './perfilInstitucional.js';
 const n=(v,d=0)=>Number.isFinite(v)?v:d;
 const money=v=>Math.max(0,Math.round(n(v)));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function prepararFinancasClubesV2({mundo,clubes,ano,temporada,clubeControlado=null,gestaoAtual=null}){
+export function prepararFinancasClubesV2({mundo,clubes,ano,temporada,clubeControlado=null,gestaoAtual=null,historia=false}){
  const elencos=new Map(),resultados=new Map(),premios=new Map(),vistos=new Set(),caixa={},balancos={};
  for(const p of mundo.jogadores||[])if(!p.aposentado&&p.clubeNome){if(!elencos.has(p.clubeNome))elencos.set(p.clubeNome,[]);elencos.get(p.clubeNome).push(p);}
  for(const [liga,t] of Object.entries(temporada?.classificacoesMundo||{})){
@@ -46,9 +47,10 @@ export function prepararFinancasClubesV2({mundo,clubes,ano,temporada,clubeContro
   const dividaInicial=money(ant?.divida),juros=money(dividaInicial*.04),resultado=receita-salarios-operacao-juros,disponivel=abertura+resultado;
   const novoCredito=money(-disponivel),amortizacao=money(Math.min(dividaInicial,Math.max(0,resultado)*.35,Math.max(0,disponivel)*.5));
   const divida=dividaInicial+novoCredito-amortizacao,saldoAntesMercado=money(disponivel+novoCredito-amortizacao);
-  const tetoSalarial=money((receitaTV+bilheteria+patrocinio)*(['economico','vendedor'].includes(perfil.id)?.66:.76)/12);
+  const metaSalarial=money((receitaTV+bilheteria+patrocinio)*(['economico','vendedor'].includes(perfil.id)?.66:.76)/12);
+  const teto=historia?planejarTetoSalarialHistoria({meta:metaSalarial,folha:folhas.get(nome)||0,saldo:saldoAntesMercado,divida}):{tetoSalarial:metaSalarial};
   caixa[nome]=saldoAntesMercado;
-  balancos[nome]={ano,liga,forcaInstitucional,forcaComercial,referenciaComercial:Math.round(referencia),posicao:r?.posicao??null,abertura,receitaTV,bilheteria,patrocinio,premiacoes,receita,salarios,salariosJogadores,...(custosAnuais?{ajusteSalarialIntermediario:salariosJogadores-12*(folhas.get(nome)||0)}:{}),salariosComissao,comissaoPrePaga,operacao,juros,resultado,dividaInicial,novoCredito,amortizacao,divida,saldoAntesMercado,tetoSalarial,compras:0,vendas:0};
+  balancos[nome]={ano,liga,forcaInstitucional,forcaComercial,referenciaComercial:Math.round(referencia),posicao:r?.posicao??null,abertura,receitaTV,bilheteria,patrocinio,premiacoes,receita,salarios,salariosJogadores,...(custosAnuais?{ajusteSalarialIntermediario:salariosJogadores-12*(folhas.get(nome)||0)}:{}),salariosComissao,comissaoPrePaga,operacao,juros,resultado,dividaInicial,novoCredito,amortizacao,divida,saldoAntesMercado,...teto,compras:0,vendas:0};
  }
  return {caixa,balancos};
 }
@@ -59,9 +61,11 @@ export function registrarMovimentoFinanceiroV2(balancos,de,para,valor){
 export function finalizarFinancasClubesV2(mundo,preparo,jogadores){
  const financas={...mundo.financasClubesV2},gestoes={...mundo.gestoesClubes},receitasMercado={...mundo.receitasMercado},folhas=folhasSalariaisHistoria(jogadores||[],p=>p.salario??salarioMensalEuro(p));
  for(const [nome,b] of Object.entries(preparo.balancos)){
-  const saldo=money(preparo.caixa[nome]),g=gestoes[nome],folhaMensal=(folhas.get(nome)||0)+(g?.comissao||[]).reduce((s,p)=>s+money(p.salario),0);
-  financas[nome]={ultimoAno:b.ano,forcaInstitucional:b.forcaInstitucional,saldo,divida:b.divida,tetoSalarial:b.tetoSalarial,folhaMensal,historico:[...(financas[nome]?.historico||[]).slice(-11),{...b,saldo,folhaMensal,resultadoMercado:b.vendas-b.compras}]};
-  if(g)gestoes[nome]={...g,saldo,tetoSalarial:b.tetoSalarial,orcamentoInicial:saldo,financasAno:b.ano};
+  const saldo=money(preparo.caixa[nome]),g=gestoes[nome],historia=b.tetoSalarialVersao===2;
+  const folhaMensal=(folhas.get(nome)||0)+(g?.comissao||[]).filter(p=>!historia||p.ano===b.ano+1).reduce((s,p)=>s+money(p.salario),0);
+  const teto=historia?planejarTetoSalarialHistoria({meta:b.metaSalarial,folha:folhaMensal,saldo,divida:b.divida}):{tetoSalarial:b.tetoSalarial};
+  financas[nome]={ultimoAno:b.ano,forcaInstitucional:b.forcaInstitucional,saldo,divida:b.divida,...teto,folhaMensal,historico:[...(financas[nome]?.historico||[]).slice(-11),{...b,...teto,saldo,folhaMensal,resultadoMercado:b.vendas-b.compras}]};
+  if(g)gestoes[nome]={...g,saldo,...teto,orcamentoInicial:saldo,financasAno:b.ano};
   delete receitasMercado[nome];
  }
  return {financasClubesV2:financas,gestoesClubes:gestoes,receitasMercado,...(mundo.ajustesSalariaisHistoria?{ajustesSalariaisHistoria:null}:{})};

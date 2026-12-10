@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {contextoFinanceiroOfertasHistoria,conciliarOfertasFinanceirasHistoria,inicializarOrcamentoMercadoHistoria} from '../src/treinador/financasOfertasHistoria.js';
+import {CLUBES,LIGAS} from '../src/dados/data.js';
 import {gerarOfertasTecnico} from '../src/treinador/mercadoTecnico.js';
 const atleta=(id,salario=20)=>({id,mundoId:id,nome:'Atleta '+id,idade:25,qualidade:70,ovr:70,posicao:'MC',setor:'MEI',valor:500,salario,contrato:3,clubeNome:'A',liga:'brasileirao'});
 const proposta=(id,valor=600,extra={})=>({id:'o'+id,mundoId:id,clube:'B',tipo:'definitiva',valor,status:'pendente',...extra});
@@ -34,4 +35,20 @@ test('orçamento conhecido zero não é recriado; geração não usa estimativas
  const c=estado(0),r=inicializarOrcamentoMercadoHistoria(c);
  assert.equal(r.mundo.caixaClubes.B,0);
  assert.deepEqual(gerarOfertasTecnico(c),[]);
+});
+
+test('gerador real não oferece por clube insolvente e oferece apenas dentro das reservas',()=>{
+ const candidatos=CLUBES.filter(cl=>cl.forca>=65&&cl.forca<=75&&!LIGAS[cl.liga]?.naoJogavel);
+ assert.ok(candidatos.length>1);
+ const c=estado(),nome=candidatos[0].nome,elenco=Array.from({length:10},(_,i)=>({...atleta(i+1),clubeNome:nome}));
+ c.tecnico.clube=nome;c.tecnico.gestao={...c.tecnico.gestao,clube:nome,elenco,listaTransferencia:elenco.map(j=>j.id),ofertas:{ano:2026,itens:[]}};
+ c.mundo.jogadores=elenco.concat(candidatos.slice(1).map((cl,i)=>({...atleta(100+i,10),clubeNome:cl.nome,liga:cl.liga})));
+ c.mundo.caixaClubes=Object.fromEntries(candidatos.map(cl=>[cl.nome,0]));
+ c.mundo.financasClubesV2=Object.fromEntries(candidatos.map(cl=>[cl.nome,{tetoSalarial:100}]));
+ assert.deepEqual(gerarOfertasTecnico(c),[]);
+ const comprador=candidatos[1].nome;c.mundo.caixaClubes[comprador]=2000;
+ const ofertas=gerarOfertasTecnico(c);assert.ok(ofertas.length>0);
+ assert.ok(ofertas.every(o=>o.clube===comprador));
+ assert.ok(ofertas.reduce((n,o)=>n+o.valor,0)<=2000);
+ assert.ok(ofertas.length*20+10<=100);
 });

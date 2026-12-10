@@ -1,3 +1,4 @@
+import {ajusteAdversarioEmergencialHistoria} from './adversarioEmergencialHistoria.js';
 import {provaTerceirosLibertadoresHistoria,inscritosLibertadores} from '../competicoes/repescagensPersistentes.js';
 import {prepararPenaltisHistoria,validarOrdemPenaltisHistoria,disputarPenaltisHistoria,PREFIXO_ORDEM_PENALTIS_HISTORIA} from './penaltisHistoria.js';
 import {regraTrocasCompeticaoHistoria,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
@@ -36,7 +37,7 @@ function esperadosTecnicoCopa(a,b,plano,perfil,mando){
 }
 const equipeCampanha=(c,nome)=>({nome,forca:c.forcas[nome],...(c.motorTecnicoVersao===2?{motorTecnico:2,...(nome===c.usuario?c.perfilTecnicoUsuario:c.estilosIAHistoria?.[nome]?perfilEstiloIAHistoria(c.forcas[nome],c.estilosIAHistoria[nome]):{})}:{})});
 export function chancesDecisaoCopa(d,plano='controlar'){
- if(d.woInicialHistoria&&!d.penaltis)return {vitoria:0,empate:0,derrota:1};
+ if(!d.penaltis&&(d.woInicialHistoria||d.woAdversarioHistoria)){const a=!!d.woInicialHistoria,b=!!d.woAdversarioHistoria;return {vitoria:Number(!a&&b),empate:Number(a&&b),derrota:Number(a&&!b)};}
  if(d.motorTecnicoVersao!==2)return chancesCopa(d.forcaUsuario,d.forcaAdv,plano,d.final,d.perfilAdversario,d.mando);
  return probabilidadesPlacar(esperadosTecnicoCopa({forca:d.forcaUsuario,...d.perfilTecnicoUsuario},{forca:d.forcaAdv,...d.perfilTecnicoAdversario},plano,d.perfilAdversario,d.mando));
 }
@@ -344,7 +345,7 @@ export function decisaoCopa(c){
  // Melhor campanha (ou, sem classificação geral, o mais forte) decide em casa.
  const decideEmCasa=paulistaoA1(c)?melhorPaulista(c,c.usuario,adv):c.ranqueGeral?posicaoGeral(c,c.usuario)<=posicaoGeral(c,adv):c.forcaUsuario>=c.forcas[adv];
  const casa=grupo?j.casa===c.usuario:perna==='ida'?!decideEmCasa:perna==='volta'?decideEmCasa:paulistaoA1(c)?decideEmCasa:true;
- return {...(c.woInicialHistoria?{woInicialHistoria:true}:{}),...(c.motorTecnicoVersao===2?{motorTecnicoVersao:2,perfilTecnicoUsuario:c.perfilTecnicoUsuario,...(Object.hasOwn(c.estilosIAHistoria||{},adv)?{perfilTecnicoAdversario:perfilEstiloIAHistoria(c.forcas[adv],c.estilosIAHistoria[adv])}:{})}:{}),chave:`${c.seed}|${c.etapa}|${c.rodada}|${c.resultado?.penaltisPendentes?'penaltis':perna||'jogo'}`,fase:c.roteiroMundial?(c.roteiroMundial.length===1?'Final':c.roteiroMundial.length===3?'Derby das Américas':'Copa Challenger'):grupo?`${paulistaoA1(c)?'Primeira fase':c.fase==='liga'?'Fase de liga':'Fase de grupos'} · jogo ${c.rodada+1}/${c.totalRodadas}`:c.preContinental?`Pré-classificação continental${c.preliminarAtivaHistoria?' · rodada '+c.preliminarAtivaHistoria.rodada:''}`:c.playoff&&c.tamanho===32?'Playoff de acesso às oitavas':nomeFase(c,c.tamanho),adversario:adv,perfilAdversario:perfilAdversario(adv,c.ano),forcaUsuario:c.forcaUsuario,forcaAdv:c.forcas[adv],final:!grupo&&c.tamanho===2&&!c.preContinental,grupo,penaltis:!!c.resultado?.penaltisPendentes,casa,perna,idaAnterior:c.pernaIda||null,mando:campoNeutro(c,!grupo&&c.tamanho===2&&!c.preContinental&&!perna)||c.roteiroMundial?0:casa?1:-1};
+ return {...(c.woInicialHistoria?{woInicialHistoria:true}:{}),...(c.woAdversarioHistoria===adv?{woAdversarioHistoria:true}:{}),...(c.motorTecnicoVersao===2?{motorTecnicoVersao:2,perfilTecnicoUsuario:c.perfilTecnicoUsuario,...(Object.hasOwn(c.estilosIAHistoria||{},adv)?{perfilTecnicoAdversario:perfilEstiloIAHistoria(c.forcas[adv],c.estilosIAHistoria[adv])}:{})}:{}),chave:`${c.seed}|${c.etapa}|${c.rodada}|${c.resultado?.penaltisPendentes?'penaltis':perna||'jogo'}`,fase:c.roteiroMundial?(c.roteiroMundial.length===1?'Final':c.roteiroMundial.length===3?'Derby das Américas':'Copa Challenger'):grupo?`${paulistaoA1(c)?'Primeira fase':c.fase==='liga'?'Fase de liga':'Fase de grupos'} · jogo ${c.rodada+1}/${c.totalRodadas}`:c.preContinental?`Pré-classificação continental${c.preliminarAtivaHistoria?' · rodada '+c.preliminarAtivaHistoria.rodada:''}`:c.playoff&&c.tamanho===32?'Playoff de acesso às oitavas':nomeFase(c,c.tamanho),adversario:adv,perfilAdversario:perfilAdversario(adv,c.ano),forcaUsuario:c.forcaUsuario,forcaAdv:c.forcas[adv],final:!grupo&&c.tamanho===2&&!c.preContinental,grupo,penaltis:!!c.resultado?.penaltisPendentes,casa,perna,idaAnterior:c.pernaIda||null,mando:campoNeutro(c,!grupo&&c.tamanho===2&&!c.preContinental&&!perna)||c.roteiroMundial?0:casa?1:-1};
 }
 // All clubs play their side of the bracket. Later opponents are survivors, never fresh draws.
 export function jogoEliminatorio(a,b,rng,ctx={}){
@@ -539,11 +540,11 @@ function registrarMata(c,jogo,partidaIA){
  }
 }
 // A sessão usa exatamente o perfil da campanha e a estratégia inicial de controle.
-export function iniciarSessaoCopaHistoria(c,folha){
+export function iniciarSessaoCopaHistoria(c,folha,folhaAdversaria=null){
  const d=decisaoCopa(c);
  if(!d||d.penaltis||c.motorTecnicoVersao!==2||folha?.clube!==c.usuario||folha.titulares?.length!==11||(!folha.cadastroConfirmadoHistoria&&folha.titulares.some(t=>!t.jogador)))return null;
- const eu=equipeCampanha(c,c.usuario),rival=equipeCampanha(c,d.adversario),taxas=esperadosTecnicoCopa(eu,rival,'controlar',d.perfilAdversario,d.mando);
- return iniciarSessaoPartidaHistoria({pro:taxas.a,contra:taxas.b},{escalacao:folha,pro:eu.nome,contra:rival.nome,regraTrocasHistoria:regraTrocasCompeticaoHistoria({nome:c.nome,tipo:c.tipo,ano:c.regrasMataMataVersao?c.ano:undefined,final:d.final,idaVolta:d.perna==='volta',grupo:d.grupo,ida:d.perna==='ida'}),semente:JSON.stringify(['historia','copa-manual',c.ano,c.nome,d.chave])});
+ const eu=equipeCampanha(c,c.usuario),rival=equipeCampanha(c,d.adversario);const ajuste=ajusteAdversarioEmergencialHistoria(folhaAdversaria);if(ajuste){rival.ataque=(rival.ataque??rival.forca)+ajuste;rival.defesa=(rival.defesa??rival.forca)+ajuste;}const taxas=esperadosTecnicoCopa(eu,rival,'controlar',d.perfilAdversario,d.mando);
+ return iniciarSessaoPartidaHistoria({pro:taxas.a,contra:taxas.b},{escalacao:folha,escalacaoAdversariaHistoria:folhaAdversaria,pro:eu.nome,contra:rival.nome,regraTrocasHistoria:regraTrocasCompeticaoHistoria({nome:c.nome,tipo:c.tipo,ano:c.regrasMataMataVersao?c.ano:undefined,final:d.final,idaVolta:d.perna==='volta',grupo:d.grupo,ida:d.perna==='ida'}),semente:JSON.stringify(['historia','copa-manual',c.ano,c.nome,d.chave])});
 }
 export function copaExigeProrrogacaoHistoria(c,sessao){
  const d=decisaoCopa(c);
@@ -590,6 +591,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   delete novo.pernaIda;registrarMata(novo,j,partidaIA);novo.etapa++;return novo;
  }
  const eu=equipeCampanha(novo,novo.usuario),rival=equipeCampanha(novo,d.adversario);
+ const ajusteRival=ajusteAdversarioEmergencialHistoria(contextoPenalti.escalacaoAdversariaHistoria);if(ajusteRival){rival.ataque=(rival.ataque??rival.forca)+ajusteRival;rival.defesa=(rival.defesa??rival.forca)+ajusteRival;}
  const manual=contextoPenalti.sessaoManual;
  let j;
  if(manual){
@@ -597,7 +599,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
   if(copaExigeProrrogacaoHistoria(c,manual))throw new Error('Prorrogação ainda pendente.');
   const r=resultadoSessaoPartidaHistoria(manual);
   j={casa:eu.nome,fora:rival.nome,golsCasa:r.pro,golsFora:r.contra,vencedor:r.pro>r.contra?eu.nome:r.pro<r.contra?rival.nome:null,res:r.resultado,finalizacoes:nomearFinalizacoes(r.finalizacoes,eu.nome,rival.nome),dinamicaHistoria:r.dinamicaHistoria,...(r.prorrogacao?{prorrogacao:{golsCasa:r.prorrogacao.pro,golsFora:r.prorrogacao.contra}}:{})};
- }else j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando,contextoPenalti.registroHistoria?{escalacao:contextoPenalti.escalacao,pro:eu.nome,contra:rival.nome,regraTrocasHistoria:regraTrocasCompeticaoHistoria({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:d.perna==='volta',grupo:d.grupo,ida:d.perna==='ida'}),semente:JSON.stringify(['historia','copa',novo.ano,novo.nome,d.chave])}:null);
+ }else j=partida(eu,rival,rng,opcao,d.final,d.perfilAdversario,d.mando,contextoPenalti.registroHistoria?{escalacao:contextoPenalti.escalacao,escalacaoAdversariaHistoria:contextoPenalti.escalacaoAdversariaHistoria,pro:eu.nome,contra:rival.nome,regraTrocasHistoria:regraTrocasCompeticaoHistoria({nome:novo.nome,tipo:novo.tipo,ano:novo.regrasMataMataVersao?novo.ano:undefined,final:d.final,idaVolta:d.perna==='volta',grupo:d.grupo,ida:d.perna==='ida'}),semente:JSON.stringify(['historia','copa',novo.ano,novo.nome,d.chave])}:null);
  if(contextoPenalti.escalacao)j={...j,escalacao:contextoPenalti.escalacao};
  if(!d.casa){j={...j,casa:j.fora,fora:j.casa,golsCasa:j.golsFora,golsFora:j.golsCasa,...(j.prorrogacao?{prorrogacao:{golsCasa:j.prorrogacao.golsFora,golsFora:j.prorrogacao.golsCasa}}:{})};}
  const decidir=x=>({...x,vencedor:x.golsCasa>x.golsFora?x.casa:x.golsFora>x.golsCasa?x.fora:null});

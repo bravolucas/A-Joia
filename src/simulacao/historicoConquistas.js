@@ -1,4 +1,5 @@
 import {indexarLances} from './lancesMundo.js';
+import LZString from 'lz-string';
 /**
  * Acervo de conquistas dos atletas.
  * As súmulas anuais e os dados do elenco usam formatos compactos diferentes;
@@ -93,7 +94,39 @@ function participouPeloCampeao(edicao,id){
   }catch{/* Um arquivo ilegível não deve impedir a consulta dos outros anos. */}
   return false;
 }
-export function recuperarConquistasArquivadas(u,id,existentes=[]){
+// Saves antigos não registram inscrição completa por competição. A ficha
+// nominal comprova convocação; a linha anual comprova vínculo de elenco,
+// desde que a edição tenha partidas reais e não haja movimento conflitante.
+function temJogoDoCampeao(e){
+ const clube=e.campeao;
+ if(Array.isArray(e.jogos))return e.jogos.some(j=>(j.casa===clube||j.fora===clube)&&Number.isFinite(j.golsCasa)&&Number.isFinite(j.golsFora));
+ const {nomes=[],partidas=[]}=e.jogos||{},i=nomes.indexOf(clube);
+ return i>=0&&partidas.some(j=>(j[0]===i||j[1]===i)&&Number.isFinite(j[2])&&Number.isFinite(j[3]));
+}
+function relacionadoPeloCampeao(e,id){
+ const pertence=folha=>folha?.clube===e.campeao&&[...(folha.titulares||[]).map(v=>v.jogador),...(folha.banco||[])].some(p=>p?.id!=null&&String(p.id)===id);
+ try{
+  if(Array.isArray(e.jogos))return e.jogos.some(j=>Number.isFinite(j.golsCasa)&&Number.isFinite(j.golsFora)&&(j.casa===e.campeao||j.fora===e.campeao)&&pertence(j.escalacao));
+  const {nomes=[],partidas=[],registrosHistoria}=e.jogos||{},i=nomes.indexOf(e.campeao);
+  if(i<0||!registrosHistoria)return false;
+  const registros=JSON.parse(LZString.decompressFromUTF16(registrosHistoria));
+  return partidas.some((j,k)=>(j[0]===i||j[1]===i)&&Number.isFinite(j[2])&&Number.isFinite(j[3])&&pertence(registros[k]?.escalacao));
+ }catch{return false;}
+}
+function vinculoAnualLegado(e,historico,jogador){
+ const linhas=historico.filter(l=>campoLinha(l,0,'ano')===e.ano);
+ if(!linhas.length||linhas.some(l=>campoLinha(l,1,'clube')!==e.campeao))return false;
+ // Uma chegada intermediária conhecida não prova vínculo antes de uma copa.
+ if(jogador?.chegadaIntermediariaHistoria?.ano===e.ano&&e.tipo!=='liga')return false;
+ const movimentos=(jogador?.movimentos||[]).filter(m=>m?.ano===e.ano&&m.de&&m.para&&m.de!==m.para);
+ if(movimentos.some(m=>m.para===e.campeao&&m.de!==e.campeao))return false;
+ // Ano anterior em outro clube não impede título de liga no elenco atual;
+ // em copas antigas sem datas, exigir prova nominal nesses casos.
+ const anterior=historico.find(l=>campoLinha(l,0,'ano')===e.ano-1);
+ if(e.tipo!=='liga'&&anterior&&campoLinha(anterior,1,'clube')!==e.campeao)return false;
+ return temJogoDoCampeao(e);
+}
+export function recuperarConquistasArquivadas(u,id,existentes=[],{elencoHistoria=false,jogador=null}={}){
   const historico=u.atletas?.[id]?.historico||[];
   const disputadas=new Set();
   for(const linha of historico){
@@ -106,9 +139,14 @@ export function recuperarConquistasArquivadas(u,id,existentes=[]){
   const recuperados=[];
   for(const e of u.edicoes||[]){
     if(!e?.campeao||typeof e.campeao!=='string'||e.historicoIncompleto||e.finalPendente||!tiposColetivos.has(e.tipo))continue;
-    if(!disputadas.has(JSON.stringify([e.ano,e.nome])))continue;
     const chave=JSON.stringify([e.ano,e.nome,e.campeao]);
-    if(conhecidos.has(chave)||!participouPeloCampeao(e,id))continue;
+    if(conhecidos.has(chave))continue;
+    const disputou=disputadas.has(JSON.stringify([e.ano,e.nome]));
+    const anoRegistrado=historico.some(l=>campoLinha(l,0,'ano')===e.ano);
+    if(!disputou&&!(elencoHistoria&&anoRegistrado))continue;
+    const comprovado=disputou&&participouPeloCampeao(e,id);
+    const vinculo=elencoHistoria&&anoRegistrado&&(vinculoAnualLegado(e,historico,jogador)||relacionadoPeloCampeao(e,id));
+    if(!comprovado&&!vinculo)continue;
     conhecidos.add(chave);
     recuperados.push(registroConquista(e.ano,'titulo',e.nome,e.campeao,e.tipo));
   }
@@ -138,7 +176,8 @@ export function conquistasDasSelecoes(u,id){
 
 export function conquistasDoJogador(c={},jogadorId='voce'){
   const id=String(jogadorId),u=c.tecnico?.universo||c.universo||{};
-  const atleta=u.atletas?.[id],jogador=id==='voce'?null:(c.mundo?.jogadores||[]).find(p=>String(p.id)===id);
+  const atleta=u.atletas?.[id],elencoHistoria=c.tecnico?.modalidade==='historia'&&c.tecnico?.motorTecnicoVersao===2;
+  const jogador=id==='voce'?null:(c.mundo?.jogadores||[]).find(p=>String(p.id)===id)??(elencoHistoria?c.mundo?.historicoBaseTemporariaHistoria?.[id]??Object.values(c.mundo?.academiasV2||{}).flatMap(a=>a.candidatos||[]).find(p=>String(p.id)===id):null);
   const existentes=atleta?.conquistas||[];
   const cadastro=conquistasDoCadastroMundo(jogador);
   const usuario=id==='voce'?
@@ -163,7 +202,7 @@ export function conquistasDoJogador(c={},jogadorId='voce'){
       .map(nome=>registroConquista(ano,'titulo',nome,clube,'registro-de-participacao'));
   });
   const registrados=combinarConquistas(existentes,cadastro,usuario,legado);
-  const recuperados=id==='voce'?[]:recuperarConquistasArquivadas(u,id,registrados);
+  const recuperados=id==='voce'?[]:recuperarConquistasArquivadas(u,id,registrados,{elencoHistoria,jogador});
   const selecoes=id==='voce'?[]:conquistasDasSelecoes(u,id);
   return combinarConquistas(selecoes,registrados,recuperados).map(expandirConquista);
 }

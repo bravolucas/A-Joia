@@ -34,7 +34,8 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  const elenco=inscritos&&t.modalidade==='historia'&&t.motorTecnicoVersao===2?elencoCompleto.filter(j=>inscritos[id(j)]?.clube!==t.clube):elencoCompleto;
  const emergencia=t.modalidade==='historia'&&t.motorTecnicoVersao===2;
  const jovens=candidatosTemporariosHistoria(c,t).filter(j=>!inscritos||inscritos[id(j)]?.clube!==t.clube);
- if(!elenco.length&&!jovens.length)return null;
+ const cadastroConfirmado=emergencia&&c.mundo?.elencosCompletos===true&&!!(elencoCompleto.length||c.mundo.academiasV2?.[t.clube]||(t.gestao?.clube===t.clube&&t.gestao.cadastroUnificado));
+ if(!elenco.length&&!jovens.length&&!cadastroConfirmado)return null;
  const disciplina=disponibilidadeDisciplinaHistoria(t,contexto);
  const suspensos=[...elenco,...jovens].filter(j=>(disciplina.get(id(j))?.suspensao??0)>0).map(j=>({...resumo(j),jogosRestantes:disciplina.get(id(j)).suspensao}));
  const fadiga=disponibilidadeFisicaHistoria(t,contexto);
@@ -56,6 +57,7 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
   versao:1,clube:t.clube,formacao:previsao.formacao,
   titulares,banco,vagasAbertas:previsao.vagasAbertas,
   ...(emergencia?{emergenciaPosicionalHistoria:true}:{}),
+  ...(cadastroConfirmado?{cadastroConfirmadoHistoria:true}:{}),
   ...(suspensos.length?{suspensos}:{}),
   ...(lesionados.length?{lesionados}:{}),
   ...(treino?{treinoHistoria:treino}:{}),

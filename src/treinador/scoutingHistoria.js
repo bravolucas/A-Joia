@@ -1,3 +1,4 @@
+import {perfilAtletaHistoria,GRUPOS_ATRIBUTOS_HISTORIA} from '../simulacao/perfilAtletaHistoria.js';
 import {VERSAO_ECONOMIA} from '../simulacao/economia.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {elegivelPlanejamentoHistoria,planejarElencoHistoria} from './planejamentoElencoHistoria.js';
@@ -92,6 +93,16 @@ function faixa(ovr,nivel){
  const min=Math.floor((ovr-1)/largura)*largura+1;
  return [min,Math.min(99,min+largura-1)];
 }
+// F7: apenas relatório aprofundado revela bandas de atributos simulados.
+// Nunca expõe o valor pontual, CA/PA interno ou medidas reais desconhecidas.
+function bandasAtributosF7(j){
+ const perfil=perfilAtletaHistoria(j);if(!perfil)return null;
+ return Object.fromEntries(Object.entries(GRUPOS_ATRIBUTOS_HISTORIA).map(([grupo,campos])=>[grupo,Object.fromEntries(campos.map(k=>{
+  const v=1+Math.round((perfil.atributos[k]-1)*19/98),min=1+Math.floor((v-1)/5)*5;
+  return [k,[min,Math.min(20,min+4)]];
+ }))]));
+}
+
 export function agirScoutingHistoria(c,acao={}){
  const s=estadoScoutingHistoria(c);
  if(!s||acao.clube!==s.clube||acao.ano!==s.ano)return c;
@@ -114,6 +125,7 @@ export function agirScoutingHistoria(c,acao={}){
     (aprofundar?(!vigente||anterior.nivel!=='inicial'):vigente))return c;
   const nivel=aprofundar?'aprofundado':'inicial';
   const r={id:chave,clube:clube(j),ano:s.ano,nivel,faixa:faixa(ovr,nivel),posicao:normalizarPosicao(j.posicao),...(aprofundar&&Number.isFinite(j.potencial)&&j.potencial>=ovr&&j.potencial<=99?{potencialFaixa:faixa(Math.round(j.potencial),'aprofundado')}: {})};
+  if(aprofundar){const bandas=bandasAtributosF7(j);if(bandas)r.atributosObservadosF7=bandas;}
   const relatorios=[r,...s.relatorios.filter(x=>x.id!==chave)].slice(0,LIMITE_OBSERVACAO_HISTORIA);
   novo={...s,gastos:s.gastos+custo,relatorios};
  }else return c;

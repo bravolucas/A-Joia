@@ -241,15 +241,16 @@ export function consultarVendaIntermediariaHistoria(c,id){
  if(resto.totalFaltante>d.totalFaltante)return falha('elenco','A venda compromete a cobertura mínima.');
  const valor=Math.max(1,Math.round(alvo.valor*.8)),salario=alvo.salario;
  if(!Number.isFinite(valor)||!Number.isFinite(salario)||salario<1)return falha('financeiro','Dados financeiros indisponíveis.');
- const folhas=folhasSalariaisHistoria(c.mundo.jogadores,x=>x.salario??salarioMensalEuro(x)),porClube=new Map();
+ const porClube=new Map();
  for(const x of c.mundo.jogadores)if(!x.aposentado&&x.clubeNome){if(!porClube.has(x.clubeNome))porClube.set(x.clubeNome,[]);porClube.get(x.clubeNome).push(x);}
- const candidatos=[];
+ const candidatos=[],ctx=contextoFinanceiroOfertasHistoria(c);
+ const pendentes=(g.ofertas?.ano===g.ano?g.ofertas.itens:[]).filter(o=>String(o.mundoId)!==String(id));
  for(const cl of CLUBES){
   const ligaDestino=t.ligasMundo?.[cl.nome]||cl.liga;
   if(cl.nome===t.clube||!rotaIntermediariaHistoria(t,p,{clubeNome:cl.nome,liga:ligaDestino}).ok)continue;
-  const elenco=porClube.get(cl.nome)||[],fin=c.mundo.financasClubesV2?.[cl.nome],gestao=c.mundo.gestoesClubes?.[cl.nome],saldo=c.mundo.caixaClubes?.[cl.nome],teto=fin?.tetoSalarial??gestao?.tetoSalarial;
+  const elenco=porClube.get(cl.nome)||[];
   // Exigir caixa e teto conhecidos; não usar verba fictícia nem dispensas.
-  if(!elenco.length||elenco.length>=30||!Number.isFinite(saldo)||saldo<valor||!Number.isFinite(teto)||(folhas.get(cl.nome)||0)+comissaoAtivaGestao(gestao||{}).reduce((n,x)=>n+x.salario,0)+salario>teto)continue;
+  if(!elenco.length||!ctx.comporta({clube:cl.nome,tipo:'definitiva',valor},alvo,pendentes))continue;
   if((t.copasEmJogo?.campeonatos||[]).some(cp=>cp.fase!=='fim'&&cp.etapa!=='fim'&&Object.hasOwn(cp.forcas||{},cl.nome)&&!inscricaoCopaAposTransferenciaHistoria(cp,p,t.clube).liberado))continue;
   const forca=t.forcasMundo?.[cl.nome]??cl.forca;
   if(Number.isFinite(forca)&&Math.abs(forca-p.ovr)>22)continue;
@@ -456,7 +457,7 @@ export function gerarOfertasTecnico(c,{apenas=null}={}){
    const proposta={id:`${g.ano}|${id}|${cl.nome}`,mundoId:id,nome:j.nome,setor:j.setor,idade:j.idade,qualidade:j.qualidade,
     clube:cl.nome,liga:cl.liga,tipo:emprestimo?'emprestimo':'definitiva',valor,valorMercado:j.valor,
     ...(emprestimo?{salarioPago:sorteioTransferencia(g.ano,id,cl.nome,'salario')<.5?100:50}:{}),...(pedido?{motivo:'pedido-saida'}:{}),status:'pendente'};
-   if(existentes.some(o=>o.id===proposta.id)||ctx&&(!emprestimo&&valor<=0||!ctx.comporta(proposta,j,[...pendentes,...ofertas]))){n--;continue;}
+   if(ctx&&(existentes.some(o=>o.id===proposta.id)||!emprestimo&&valor<=0||!ctx.comporta(proposta,j,[...pendentes,...ofertas]))){n--;continue;}
    ofertas.push(proposta);
   }
  }

@@ -1229,7 +1229,7 @@ export function prepararSessaoLigaHistoria(c,proximo=proximoCompromissoTecnico(c
  const plano=planoDaRodadaTecnico(base,undefined,confrontos);
  const folha=escalacaoHistoricaTecnico(c,plano,{registros:confrontos,data:proximo.data});
  // Primeira entrega interativa exige um onze completo, inclusive goleiro.
- if(folha?.titulares?.length!==11||folha.titulares.some(x=>!x.jogador))return null;
+ if(folha?.titulares?.length!==11||(!folha.cadastroConfirmadoHistoria&&folha.titulares.some(x=>!x.jogador)))return null;
  const elenco=t.modoTreinadorRapido?elencoTaticoRapidoDoMundo(c.mundo,t.clube):null;
  const perfis=perfisConfrontoMotorTecnico(plano,proximo.adversario,elenco,folha);
  const chave=chaveLigaManualHistoria(t,proximo);

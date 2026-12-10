@@ -1,7 +1,11 @@
 import {proximoJogoPainel} from './painelTecnico.js';
 import {painelProfissionalHistoria} from './transicoesProfissionaisHistoria.js';
+import {diagnosticoDiretoriaF9} from './diagnosticoDiretoriaF9.js';
+import {estadoConvivenciaHistoria,avaliarExpectativaHistoria} from './convivenciaHistoria.js';
 // Atalhos de consulta, não uma segunda fila de ações ou notificações.
-export function pendenciasPortalF10(t){
+// F10.1: com a carreira completa (c), agrupa também alertas de outras fases
+// (finanças F9 e vestiário F6) em um item por assunto, sem duplicar a origem.
+export function pendenciasPortalF10(t,c=null){
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.aposentado)return [];
  const p=painelProfissionalHistoria(t),itens=[];
  if(p.status==='sem-clube'||p.status==='inicio'){
@@ -18,6 +22,18 @@ export function pendenciasPortalF10(t){
   if(ofertas)itens.push({id:'ofertas',titulo:ofertas+' oferta(s) pendente(s)',area:'transferencias',prioridade:3});
   const contratos=(g.elenco||[]).filter(j=>!j.aposentado&&!j.emprestimo&&Number.isInteger(j.contrato)&&j.contrato<=1).length;
   if(contratos)itens.push({id:'contratos',titulo:contratos+' contrato(s) a revisar',area:'elenco',prioridade:4});
+  const s=estadoConvivenciaHistoria(t);
+  if(s){
+   const st=s.acordos.map(a=>avaliarExpectativaHistoria(a).status);
+   const pedidos=st.filter(x=>x==='pedido_transferencia').length,insatisfeitos=st.filter(x=>x==='insatisfeito').length;
+   if(pedidos||insatisfeitos)itens.push({id:'vestiario',titulo:[pedidos&&pedidos+' pedido(s) de saída',insatisfeitos&&insatisfeitos+' atleta(s) insatisfeito(s)'].filter(Boolean).join(' · '),area:'elenco',prioridade:3});
+  }
+  const d=c?.tecnico===t?diagnosticoDiretoriaF9(c):null;
+  if(d){
+   const textos={'folha-acima-teto':'folha acima do teto','caixa-zero':'caixa zerado','caixa-negativo-projetado':'caixa negativo em '+d.projecao12m?.primeiroMesNegativo+' mês(es)'};
+   const alertas=d.alertas.filter(a=>textos[a]);
+   if(alertas.length)itens.push({id:'financas',titulo:'Finanças: '+alertas.map(a=>textos[a]).join(' · '),area:'transferencias',prioridade:3});
+  }
  }
  return itens.sort((a,b)=>a.prioridade-b.prioridade||a.id.localeCompare(b.id));
 }

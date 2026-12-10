@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'src/simulacao/momentosAtributosF3.js'
+      - 'src/simulacao/posseDuelosF3.js'
+      - 'src/treinador/PainelPartidaHistoria.jsx'
+      - 'tests/fm-f3-f4-posse.test.mjs'
       - 'src/simulacao/finalizacoesHistoria.js'
       - 'src/simulacao/dinamicaPartidaHistoria.js'
       - 'src/treinador/planoTaticoF4.js'
@@ -22,4 +25,4 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-package-lock --no-audit --no-fund
-      - run: node --test tests/fm-f3-f5-fundacoes.test.mjs
+      - run: node --test tests/fm-f3-f5-fundacoes.test.mjs tests/fm-f3-f4-posse.test.mjs

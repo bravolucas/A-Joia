@@ -34,3 +34,34 @@ for(const width of [390,1366])test('menu seletivo abre Manager sem ler o univers
  expect(await page.evaluate(k=>localStorage.getItem(k),SAVE_HISTORIA)).toBe('{"arquivoMundo":1}');
  expect(erros).toEqual([]);
 });
+
+
+for(const width of [390,1366])test('Museu seletivo consulta somente a carreira escolhida em '+width+'px',async({page})=>{
+ test.setTimeout(120000);
+ const H=SAVE_HISTORIA,Q='ajoia_save_1',c=criarJogador({nome:'Museu História',nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'MUSEU-H'});
+ await page.setViewportSize({width,height:900});await page.goto(URL);
+ await page.evaluate(async({H,Q,c})=>{
+  const db=await new Promise((ok,no)=>{const r=indexedDB.open('ajoia-carreiras',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  const u={versao:1,anos:[2026],edicoes:[],atletas:{},clubes:{}};
+  await new Promise((ok,no)=>{const tx=db.transaction('saves','readwrite'),s=tx.objectStore('saves');
+   s.put({etapa:'inicio',c:{...c,universo:{arquivoSeparado:H+'::c.universo'}}},H);s.put(u,H+'::c.universo');
+   s.put({nome:'Museu Completo',carreira:{...c,nome:'Museu Completo',codigo:'MUSEU-Q',universo:{arquivoSeparado:Q+'::carreira.universo'}},temporadas:[]},Q);s.put(u,Q+'::carreira.universo');
+   tx.oncomplete=ok;tx.onerror=()=>no(tx.error);
+  });db.close();for(const k of [H,Q])localStorage.setItem(k,'{"arquivoMundo":1}');
+ },{H,Q,c});
+ await page.addInitScript(()=>{window.__leituras=[];const get=IDBObjectStore.prototype.get;IDBObjectStore.prototype.get=function(k){window.__leituras.push(String(k));return get.call(this,k);};});
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ await page.goto(URL+'?aberturaSeletiva=1');
+ await page.getByRole('button',{name:'Meu museu'}).click();
+ await expect(page.getByRole('heading',{name:'Escolha uma carreira'})).toBeVisible();
+ expect(await page.evaluate(()=>window.__leituras.filter(k=>k.endsWith('.universo')))).toEqual([]);
+ await page.getByRole('button',{name:'Museu História História'}).click();
+ await expect(page.getByText('Museu História',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>window.__leituras.filter(k=>k.endsWith('.universo')))).toEqual([H+'::c.universo']);
+ await page.getByRole('button',{name:/Escolher outra carreira/}).click();
+ await expect(page.getByRole('heading',{name:'Escolha uma carreira'})).toBeVisible();
+ await page.getByRole('button',{name:/Museu Completo.*Completo/}).click();
+ await expect(page.getByText('Museu Completo',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>window.__leituras.filter(k=>k.endsWith('.universo')))).toEqual([H+'::c.universo',Q+'::carreira.universo']);
+ expect(erros).toEqual([]);
+});

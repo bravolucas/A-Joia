@@ -1,4 +1,5 @@
 import {escalarOnzePosicionalTecnico,FORMACOES_POSICIONAIS_TECNICO} from '../treinador/escalacaoPosicionalTecnico.js';
+import {podeAtuarNaVaga} from '../simulacao/escalacaoApta.js';
 import {pesosAutoriaHistoria} from '../simulacao/atributosAutoriaHistoria.js';
 import {gerarLancesAoJogar} from '../simulacao/lancesMundo.js';
 import {ESTILOS, formacaoTecnico} from './decisoesLigasRapidas.js';
@@ -95,12 +96,16 @@ function escalarHistoria(clube,elenco,base,memoria,rodada,tecnico,disciplina){
  const profissionais=preparar(elenco),jovens=preparar(base);
  const preferida=formacaoTecnico(tecnico);
  const formacoes=[...new Set([Object.hasOwn(FORMACOES_POSICIONAIS_TECNICO,preferida)?preferida:'4-4-2',...Object.keys(FORMACOES_POSICIONAIS_TECNICO)])];
- const opcoes=formacoes.map(formacao=>{
+ const avaliar=formacao=>{
   const r=escalarOnzePosicionalTecnico(profissionais,formacao,{emergencia:true,baseTemporaria:jovens});
   const nota=r.titulares.reduce((n,t)=>n+(t.jogador?(t.jogador.ovrEfetivoHistoria??t.jogador.ovr??50):0),0);
   return {...r,nota};
- }).sort((a,b)=>a.vagasAbertas-b.vagasAbertas||b.nota-a.nota);
- const melhor=opcoes[0],titulares=melhor.titulares.filter(t=>t.jogador),n=titulares.length;
+ };
+ const primeira=avaliar(formacoes[0]);
+ // Só procura outra formação quando a preferida apresenta carência real.
+ const melhor=primeira.vagasAbertas||primeira.titulares.some(t=>t.jogador?.improvisado||t.jogador?.baseTemporariaHistoria)
+  ?[primeira,...formacoes.slice(1).map(avaliar)].sort((a,b)=>a.vagasAbertas-b.vagasAbertas||b.nota-a.nota)[0]:primeira;
+ const titulares=melhor.titulares.filter(t=>t.jogador),n=titulares.length;
  const ficha={formacao:melhor.formacao,...(tecnico?{tecnico:tecnico.nome}:{}),minutos:[],ausencias,titulares:n};
  if(n<7)return {ficha:{...ficha,woInicialHistoria:true},equipe:clube,elencoPartida:[]};
  const elencoPartida=[],setores={GOL:[],DEF:[],MEI:[],ATA:[]};
@@ -108,6 +113,20 @@ function escalarHistoria(clube,elenco,base,memoria,rodada,tecnico,disciplina){
   const setor=setorJogador({posicao}),ovr=p.ovrEfetivoHistoria??p.ovr??50;
   setores[setor].push(ovr);elencoPartida.push({...p,setor,ovr});
   ficha.minutos.push(p.id,90);
+ }
+ // Preserva a gestão automática de minutos: até três trocas aptas, sem duplicar.
+ const usados=new Set(titulares.map(t=>String(t.jogador.id)));
+ let trocas=0;
+ for(const setor of ['DEF','MEI','ATA']){
+  const pares=titulares.filter(t=>setorJogador({posicao:t.posicao})===setor).sort((a,b)=>(memoria[b.jogador.id]?.carga??0)-(memoria[a.jogador.id]?.carga??0));
+  const sai=pares.find(t=>melhor.banco.some(p=>!usados.has(String(p.id))&&podeAtuarNaVaga(p,t.posicao)));
+  if(!sai)continue;
+  const entra=melhor.banco.filter(p=>!usados.has(String(p.id))&&podeAtuarNaVaga(p,sai.posicao)).sort((a,b)=>(b.ovrEfetivoHistoria??b.ovr)-(a.ovrEfetivoHistoria??a.ovr))[0];
+  if(!entra)continue;
+  const minuto=62+7*trocas++;
+  const indice=ficha.minutos.findIndex((id,i)=>i%2===0&&String(id)===String(sai.jogador.id));
+  ficha.minutos[indice+1]=minuto;ficha.minutos.push(entra.id,90-minuto);
+  usados.add(String(entra.id));elencoPartida.push({...entra,setor,ovr:entra.ovrEfetivoHistoria??entra.ovr??50});
  }
  const vagas=FORMACOES_POSICIONAIS_TECNICO[melhor.formacao];
  const referencia=clube.elenco??clube.forca??50;

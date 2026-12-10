@@ -1,7 +1,9 @@
 # A JOIA | Plano de execução F1–F16
 
-**Versão consolidada 1.2 • 10 de dezembro de 2026 • Treinador História V2**
+**Versão consolidada 1.3 • 10 de dezembro de 2026 • Treinador História V2**
 
+> **Revisão 1.3:** quatro subentregas novas no mesmo candidato: F1.3 (personalidade e traços ocultos derivados, relatório só por faixas), F2.6 (aposentadoria anunciada, coerente com a regra real), F3.2 (autoria individual de passes e duelos no piloto) e F4.5 (ajustes táticos durante o jogo). Detalhes na seção 5.1.
+>
 > **Revisão 1.2:** candidato integrado na branch `claude/practical-sagan-gtrq4y`, com todos os PRs das fases, a correção do #257 e quatro subentregas novas (F8.7, F9.1, F10.1, F15.4). Detalhes na seção 5.1.
 >
 > **Revisão 1.1 (10/12/2026, 20h30 UTC):** estado dos PRs conferido ao vivo no GitHub (seção 5), riscos de integração verificados nos diffs (seção 4.1), decisões de produto pendentes (seção 2) e ordem operacional revista (seção 4). As demais seções seguem a versão 1.0.
@@ -70,7 +72,7 @@ Bloqueiam a homologação (F16), não o desenvolvimento das fundações. Precisa
 
 ### Situação e critérios de aceite
 
-Base inicial no PR #270; integração F1–F2 no #276: escalas derivadas, sete funções, comparação de atletas aptos e ficha de formação. Expansão completa, atributos ocultos, contrato de migração e calibração ainda pendentes. Não confundir a projeção 1–20 atual com um motor interno completo de CA/PA.
+Base inicial no PR #270; integração F1–F2 no #276: escalas derivadas, sete funções, comparação de atletas aptos e ficha de formação. **F1.3 (candidato integrado):** nove traços ocultos derivados de forma determinística (sem gravar no save), rótulo de personalidade e relatório da comissão apenas por faixas. Expansão completa de atributos (F1.2), contrato de migração e calibração ainda pendentes. Não confundir a projeção 1–20 atual com um motor interno completo de CA/PA.
 
 **Aceite:** monotonicidade e limites testados; OVR e força preservados na migração; ausência de PA exato na interface de scouting; identidade e aptidão intactas; geração determinística; perfil após salvar/recarregar idêntico; teste de newgens e aposentados; interface desktop/mobile; consumo dentro do orçamento F16.
 
@@ -92,7 +94,7 @@ Base inicial no PR #270; integração F1–F2 no #276: escalas derivadas, sete f
 
 ### Situação e critérios de aceite
 
-PRs #264, #276 e #277: curvas fracionárias e perfis de desenvolvimento, integração anual, histórico de OVR e acompanhamento mensal de minutos/treinos confirmados. O OVR permanente ainda muda no fechamento anual; registrar meses não significa evolução mensal executada. Restam aplicação mensal real, aprendizado, peneiras, empréstimos e aposentadoria integrada.
+PRs #264, #276 e #277: curvas fracionárias e perfis de desenvolvimento, integração anual, histórico de OVR e acompanhamento mensal de minutos/treinos confirmados. O OVR permanente ainda muda no fechamento anual; registrar meses não significa evolução mensal executada. **F2.6 (candidato integrado):** aviso de aposentadoria ("encerra"/"avalia") na ficha e no portal, verificado contra a regra real em 3.000 casos; não altera a regra. Restam aplicação mensal real (F2.2), aprendizado, peneiras e empréstimos.
 
 **Aceite:** curvas determinísticas e plausíveis em diferentes idades, PA respeitado, nenhuma dupla aplicação após recarga ou fechamento, preservação de transferidos e jovens, geração populacional sustentável, 30/45 temporadas e regressão dos modos fora de escopo.
 
@@ -113,7 +115,7 @@ PRs #264, #276 e #277: curvas fracionárias e perfis de desenvolvimento, integra
 
 ### Situação e critérios de aceite
 
-PR #271: conversão de chances por atributos com piloto desligado por padrão. #278: dois intervalos simulados de 30 segundos por minuto, posse/passes/duelos agregados e influência limitada no volume de chances. #279: ativação voluntária na sessão manual antes do início. Autoria individual de passes/duelos, arquivamento completo, fluxo automático, calibração e validação visual ainda pendentes.
+PR #271: conversão de chances por atributos com piloto desligado por padrão. #278: dois intervalos simulados de 30 segundos por minuto, posse/passes/duelos agregados e influência limitada no volume de chances. #279: ativação voluntária na sessão manual antes do início. **F3.2 (candidato integrado):** autoria individual de passes e duelos, distribuída a partir dos totais por minuto (somas individuais = totais do time), com semente própria. Arquivamento completo, fluxo automático, calibração e validação visual ainda pendentes.
 
 **Aceite:** placar igual aos gols registrados; posse soma 100%; passes certos ≤ tentados; autoria só de jogadores ativos; recarga e simulação em blocos reproduzem os eventos; adversário sem ficha não recebe estatística fictícia; simulações em lote e benchmarks F16; piloto desligado mantém comportamento convencional.
 
@@ -134,7 +136,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#271 contém contrato inicial de táticas; #278 liga instruções ao motor piloto; #279 implementa editor responsivo pré-jogo, duas formações, estilos e quatro controles. A edição não muda a aptidão cadastral; não está integrada ao fluxo automático e não permite ajustes avançados após o apito inicial. A organização espacial ainda é simplificada.
+#271 contém contrato inicial de táticas; #278 liga instruções ao motor piloto; #279 implementa editor responsivo pré-jogo, duas formações, estilos e quatro controles. A edição não muda a aptidão cadastral; não está integrada ao fluxo automático. **F4.5 (candidato integrado):** ajustes após o apito, validados contra quem está em campo (inclusive após trocas), goleiro preservado, efeito só nos minutos seguintes, histórico `ajustesF4` no save e limite de 5 ajustes; com expulsão ou lesão sem reposição o ajuste fica indisponível. A organização espacial ainda é simplificada.
 
 **Aceite:** mesmas onze identidades nas duas fases; goleiro e integridade do elenco preservados; instruções válidas e efeitos limitados; comparação entre estratégias sem exploits; mudanças durante o jogo não alteram passado; presets, rotinas e IA funcionam; usabilidade em telas pequenas e grandes.
 
@@ -475,7 +477,7 @@ Conferido ao vivo no GitHub em 10/12/2026, por volta das 20h30 UTC. `main` em `6
 | #274 | F10–F12 portal, candidaturas e convocação | main | `45a0cf9` | ✅6 ⏳11 | Implementado; testes em andamento |
 | #275 | F13–F15 notícias, análise e recordes | main | `0a42208` | ✅6 ⏳10 | Implementado; testes em andamento |
 
-### 5.1 Candidato integrado (revisão 1.2)
+### 5.1 Candidato integrado (revisões 1.2 e 1.3)
 
 Branch `claude/practical-sagan-gtrq4y`, a partir da `main` `6515b69`:
 
@@ -483,6 +485,7 @@ Branch `claude/practical-sagan-gtrq4y`, a partir da `main` `6515b69`:
 2. Merge do #257 com conflito em `src/museu/museuPessoal.js` e `Museu.jsx`, resolvido mantendo as chaves separadas da `main` (História, Express e Treinador) e acrescentando a consulta seletiva por chave. O Museu seletivo passou a listar também os saves Express e Treinador.
 3. Falha do #257 diagnosticada como corrida no teste: o nome da carreira aparece no cartão da lista antes de a abertura assíncrona terminar. O teste agora aguarda a tela pessoal e passou 12 de 12 em três repetições locais.
 4. Subentregas novas, com testes próprios em `tests/fm-*.test.mjs`: F15.4, F9.1, F10.1 e F8.7.
+5. Revisão 1.3, também com testes próprios: F1.3 e F2.6 (`fm-f1-f2-personalidade-aposentadoria`), F3.2 (`fm-f3-autoria`) e F4.5 (`fm-f4-ajuste-jogo`). O teste antigo do F4 que exigia bloqueio total após o apito foi atualizado: agora só um plano idêntico ao em vigor é recusado.
 
 Fechar os PRs de origem como incorporados só depois do merge do candidato.
 

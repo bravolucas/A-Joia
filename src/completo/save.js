@@ -102,21 +102,48 @@ export function listarSavesSeletivos() {
   return {slot,existe:!!r||protegido,resumo:r?{nome:r.nome||'Carreira salva',clube:r.clube??'—',idade:r.idade??'—',temporadas:r.temporadas??0,posicao:r.posicao??'—',encerrada:!!r.encerrada,salvoEm:r.salvoEm}:protegido?{nome:'Carreira protegida',clube:'Recuperação necessária',idade:'—',temporadas:0,posicao:'—'}:null,label:labels[slot]||null,protegido};
  });
 }
-export async function carregarLocalSeletivo(slot){
- const k=chave(slot);if(!localStorage.getItem(k))return null;
- try{await prepararSlotPersistente(k);return carregarLocal(slot);}
- finally{await descarregarCarreiraPersistente(k);}
+// Serializa o ciclo inteiro (hidratar → operar → liberar), não apenas a
+// transação IndexedDB. Uma segunda operação não pode descarregar a primeira.
+const filaSeletiva=new Map();
+function operarSlotSeletivo(slot,fn){
+ if(!SLOTS.includes(slot))return Promise.reject(Error('Espaço de save inválido.'));
+ const anterior=filaSeletiva.get(slot)||Promise.resolve();
+ const atual=anterior.catch(()=>{}).then(fn);
+ filaSeletiva.set(slot,atual);
+ atual.finally(()=>{if(filaSeletiva.get(slot)===atual)filaSeletiva.delete(slot);}).catch(()=>{});
+ return atual;
 }
-export async function salvarLocalSeletivo(slot,save){
- const k=chave(slot),d=diagnosticarRecuperacao().find(x=>x.chave===k);
- if(d&&(!localStorage.getItem(k)||d.status==='indisponivel'))return {ok:false,erro:'Existe uma carreira protegida neste espaço. Exporte a cópia pelo menu de recuperação antes de substituir.'};
- try{
-  await prepararSlotPersistente(k);
-  const r=salvarLocal(slot,save);
-  if(r.pendente){const ok=await r.pendente;if(!ok)return {ok:false,erro:'A gravação foi interrompida.'};}
-  return r;
- }catch(e){return {ok:false,erro:e.message||'Não foi possível salvar a carreira.'};}
- finally{try{await descarregarCarreiraPersistente(k);}catch{}}
+export function aguardarSavesSeletivos(){
+ return Promise.allSettled([...filaSeletiva.values()]);
+}
+export function carregarLocalSeletivo(slot){
+ return operarSlotSeletivo(slot,async()=>{
+  const k=chave(slot);if(!localStorage.getItem(k))return null;
+  try{await prepararSlotPersistente(k);return carregarLocal(slot);}
+  finally{await descarregarCarreiraPersistente(k);}
+ });
+}
+export function salvarLocalSeletivo(slot,save){
+ return operarSlotSeletivo(slot,async()=>{
+  const k=chave(slot),d=diagnosticarRecuperacao().find(x=>x.chave===k);
+  if(d&&(!localStorage.getItem(k)||d.status==='indisponivel'))return {ok:false,erro:'Existe uma carreira protegida neste espaço. Use a recuperação do menu.'};
+  try{
+   await prepararSlotPersistente(k);
+   const r=gravarPersistente(k,save);
+   if(r.pendente){const ok=await r.pendente;if(!ok)return {ok:false,erro:'A gravação foi interrompida.'};}
+   if(save.carreira||save.fim?.c)registrarMuseu({... (save.fim?.c||save.carreira),nome:save.nome||save.fim?.c?.nome||save.carreira?.nome},{modo:'completo',temporadas:save.temporadas||[]});
+   return {ok:r.ok};
+  }catch(e){return {ok:false,erro:e.message||'Não foi possível salvar a carreira.'};}
+  finally{try{await descarregarCarreiraPersistente(k);}catch{}}
+ });
+}
+export function apagarLocalSeletivo(slot){
+ return operarSlotSeletivo(slot,async()=>{
+  const k=chave(slot),d=diagnosticarRecuperacao().find(x=>x.chave===k);
+  if(d&&(!localStorage.getItem(k)||d.status==='indisponivel'))return {ok:false,erro:'Registro protegido. Use a recuperação do menu.'};
+  try{await apagarPersistente(k);definirLabelSlot(slot,null);return {ok:true};}
+  catch(e){return {ok:false,erro:e.message||'Não foi possível apagar a carreira.'};}
+ });
 }
 
 export function existeAlgumSave() {

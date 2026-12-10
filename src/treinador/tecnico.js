@@ -38,7 +38,7 @@ import {prepararCopasTecnico,aplicarCopaTecnico,estadualAutomaticoTecnico,chaveC
 import {rodadaAutomaticaCopa,decisaoCopa,iniciarSessaoCopaHistoria,copaExigeProrrogacaoHistoria} from './copasEscolha.js';
 import {selecionarAgenda} from '../competicoes/calendarioCopas.js';
 import {criarCalendarioLigasRapido,avancarCalendarioLigasRapido,finalizarCalendarioLigasRapido} from '../jogador/ligasCalendarioRapido.js';
-import {elencosParaLigasRapidas} from '../jogador/escalacoesLigasRapido.js';
+import {elencosParaLigasRapidas,prepararPartidasLigasRapidas} from '../jogador/escalacoesLigasRapido.js';
 import {vagaTecnico,nomeVaga,calcularVagasRapidas,idContinental,classificacoesHistoricas} from '../competicoes/regrasCopasRapidas.js';
 import {atualizarSelecoesDinamicasV2,catalogoSelecoesV2} from './selecoesDinamicasV2.js';
 import {classificadosCopaDoMundo} from '../competicoes/copaDoMundo.js';
@@ -969,7 +969,24 @@ export function registrarGolsTecnico(linha, pro, contra) {
   linha.golsContra = (linha.golsContra || 0) + contra;
   linha.saldoGols = linha.golsPro - linha.golsContra;
 }
-export function simularRodadaRivaisTecnico(t, classificacaoAnterior, adversario, resultado, rng = sorteio, rodada = 1, placarTreinador = null, registrarJogo = null) {
+// Mesma escalação emergencial das ligas externas; a memória local é restrita
+// à partida nesta entrega, sem alterar ou ressortear rodadas já registradas.
+export function prepararRivaisLocaisHistoria(c,t=c?.tecnico){
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!c.mundo?.elencosCompletos)return null;
+ const elencos=elencosParaLigasRapidas(c.mundo.jogadores,{atributosHistoria:true});
+ const ids=new Set(c.mundo.jogadores.map(p=>String(p.id)));
+ const baseTemporaria=elencosParaLigasRapidas(Object.entries(c.mundo.academiasV2||{}).flatMap(([nome,a])=>(a.candidatos||[]).filter(p=>p.clubeNome===nome&&p.idade>=16&&p.idade<=20&&!p.emprestimo&&!ids.has(String(p.id)))),{atributosHistoria:true});
+ for(const nome of Object.keys(c.mundo.academiasV2||{}))elencos[nome]??=[];
+ const tecnicos=t.universo?.tecnicos||c.universo?.tecnicos||{};
+ return (a,b,fa,fb,rodada,rng)=>{
+  const motor=prepararPartidasLigasRapidas(elencos,JSON.stringify(['historia-rivais-locais',c.codigo||c.nome,t.ano,t.liga,rodada]),{},tecnicos,null,{emergenciaHistoria:true,baseTemporaria});
+  return motor.jogar({nome:a,liga:t.liga,elenco:fa},{nome:b,liga:t.liga,elenco:fb},rodada,rodada,(x,y)=>{
+   const r=placarMotorTecnico({forca:fa,ataque:x.ataque,defesa:x.defesa},{forca:fb,ataque:y.ataque,defesa:y.defesa},.13,rng);
+   return {golsCasa:r.pro,golsFora:r.contra};
+  });
+ };
+}
+export function simularRodadaRivaisTecnico(t, classificacaoAnterior, adversario, resultado, rng = sorteio, rodada = 1, placarTreinador = null, registrarJogo = null, disputarRivais = null) {
   const linhas = classificacaoAnterior.map(x => ({ ...x }));
   const calendario = calendarioLigaTecnico(t);
   const partidas = calendario?.[rodada - 1];
@@ -982,7 +999,8 @@ export function simularRodadaRivaisTecnico(t, classificacaoAnterior, adversario,
       const forcaCasa = t.forcasMundo?.[casa.nome] ?? CLUBES_CONVITES_TECNICO.find(x => x.nome === casa.nome)?.elenco ?? t.elenco ?? 50;
       const forcaFora = t.forcasMundo?.[fora.nome] ?? CLUBES_CONVITES_TECNICO.find(x => x.nome === fora.nome)?.elenco ?? t.elenco ?? 50;
       const chanceCasa = limitar(0.42 + (forcaCasa - forcaFora) * 0.007, 0.16, 0.69);
-      const novoPlacar=!envolveTreinador&&t.motorTecnicoVersao===2?placarMotorTecnico({forca:forcaCasa},{forca:forcaFora},.13,rng):null;
+      const rivalSimulado=!envolveTreinador&&disputarRivais?disputarRivais(casa.nome,fora.nome,forcaCasa,forcaFora,rodada,rng):null;
+      const novoPlacar=rivalSimulado?{pro:rivalSimulado.golsCasa,contra:rivalSimulado.golsFora,resultado:rivalSimulado.golsCasa>rivalSimulado.golsFora?'V':rivalSimulado.golsCasa<rivalSimulado.golsFora?'D':'E'}:!envolveTreinador&&t.motorTecnicoVersao===2?placarMotorTecnico({forca:forcaCasa},{forca:forcaFora},.13,rng):null;
       const r = envolveTreinador||novoPlacar ? null : rng();
       const desfecho = envolveTreinador
         ? (casa.meuClube ? resultado : resultado === 'V' ? 'D' : resultado === 'D' ? 'V' : 'E')
@@ -1003,7 +1021,7 @@ export function simularRodadaRivaisTecnico(t, classificacaoAnterior, adversario,
         registrarGolsTecnico(casa, placar.pro, placar.contra);
         registrarGolsTecnico(fora, placar.contra, placar.pro);
         registrarJogo?.({rodada,casa:casa.nome,fora:fora.nome,
-          golsCasa:placar.pro,golsFora:placar.contra});
+          golsCasa:placar.pro,golsFora:placar.contra,...(rivalSimulado?.sumula?{sumula:rivalSimulado.sumula}:{}),...(rivalSimulado?.lancesAtletas?{lancesAtletas:rivalSimulado.lancesAtletas}:{})});
         casa.jogos++; fora.jogos++;
         if (desfecho === 'V') { casa.vitorias++; fora.derrotas++; casa.pontos += 3; }
         else if (desfecho === 'E') { casa.empates++; fora.empates++; casa.pontos++; fora.pontos++; }
@@ -1030,13 +1048,14 @@ export function simularRodadaRivaisTecnico(t, classificacaoAnterior, adversario,
     const forcaA = t.forcasMundo?.[a.nome] ?? CLUBES_CONVITES_TECNICO.find(x => x.nome === a.nome)?.elenco ?? 50;
     const forcaB = t.forcasMundo?.[b.nome] ?? CLUBES_CONVITES_TECNICO.find(x => x.nome === b.nome)?.elenco ?? 50;
     const chanceA = limitar(0.38 + (forcaA - forcaB) * 0.007, 0.16, 0.68);
-    const novoPlacar=t.motorTecnicoVersao===2?placarMotorTecnico({forca:forcaA},{forca:forcaB},.13,rng):null;
+    const rivalSimulado=disputarRivais?.(a.nome,b.nome,forcaA,forcaB,rodada,rng);
+    const novoPlacar=rivalSimulado?{pro:rivalSimulado.golsCasa,contra:rivalSimulado.golsFora,resultado:rivalSimulado.golsCasa>rivalSimulado.golsFora?'V':rivalSimulado.golsCasa<rivalSimulado.golsFora?'D':'E'}:t.motorTecnicoVersao===2?placarMotorTecnico({forca:forcaA},{forca:forcaB},.13,rng):null;
     const r=novoPlacar?null:rng();
     const desfecho=novoPlacar?.resultado??(r<chanceA?'V':r<chanceA+.25?'E':'D');
     const placar=novoPlacar||placarTecnico(desfecho,rng);
     registrarGolsTecnico(a, placar.pro, placar.contra);
     registrarGolsTecnico(b, placar.contra, placar.pro);
-    registrarJogo?.({rodada,casa:a.nome,fora:b.nome,golsCasa:placar.pro,golsFora:placar.contra});
+    registrarJogo?.({rodada,casa:a.nome,fora:b.nome,golsCasa:placar.pro,golsFora:placar.contra,...(rivalSimulado?.sumula?{sumula:rivalSimulado.sumula}:{}),...(rivalSimulado?.lancesAtletas?{lancesAtletas:rivalSimulado.lancesAtletas}:{})});
     if (desfecho==='V') { a.vitorias++; b.derrotas++; a.pontos += 3; }
     else if (desfecho==='E') { a.empates++; b.empates++; a.pontos++; b.pontos++; }
     else { b.vitorias++; a.derrotas++; b.pontos += 3; }
@@ -1176,10 +1195,11 @@ export function simularEtapaTecnico(c, rng = sorteio) {
     }
   }
   // Mantém os resultados dos rivais entre etapas; saves antigos iniciam pela tabela estimada.
+  const disputarRivais=prepararRivaisLocaisHistoria(c,t);
   const base = anterior.classificacao || tabelaClassificacaoTecnico(t, { jogos: anterior.jogos, pontos: anterior.pontos, vitorias: anterior.vitorias, empates: anterior.empates, derrotas: anterior.derrotas });
   let classificacao = base;
   for (let rodada = rodadasAnteriores; rodada < limite; rodada++) {
-    classificacao = simularRodadaRivaisTecnico(t, classificacao, confrontos[rodada]?.nome, confrontos[rodada]?.resultado, rng, rodada + 1, { pro: confrontos[rodada]?.golsPro, contra: confrontos[rodada]?.golsContra }, jogo => partidasLiga.push(jogo));
+    classificacao = simularRodadaRivaisTecnico(t, classificacao, confrontos[rodada]?.nome, confrontos[rodada]?.resultado, rng, rodada + 1, { pro: confrontos[rodada]?.golsPro, contra: confrontos[rodada]?.golsContra }, jogo => partidasLiga.push(jogo),disputarRivais);
   }
   const golsPro = confrontos.reduce((n, j) => n + (j.golsPro || 0), 0);
   const golsContra = confrontos.reduce((n, j) => n + (j.golsContra || 0), 0);
@@ -1305,6 +1325,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
   const pausaComum = { ...(classico ? { classico } : {}), ...(pausa?.classicoFeito ? { classicoFeito: true } : {}) };
   let copasCalendario = modoCalendario ? (pausa ? t.copasEmJogo || null : iniciarAgendaCalendarioTecnico(t,folhaJogo)) : null;
   const datasCalendario = modoCalendario ? (pausa?.datas || datasRodadasTecnico(copasCalendario, ligaAtual, calendario.length)) : null;
+  const disputarRivais=prepararRivaisLocaisHistoria(c,{...t,liga:ligaAtual});
   const mundoCalendario = modoCalendario ? (pausa ? pausa.mundo || null : criarMundoCalendarioTecnico(c, t, ligaAtual)) : null;
   for (let rodada = pausa?.indice ?? 0; rodada < calendario.length; rodada++) {
     if (modoCalendario && rodada >= (opcoes.pararNaRodada ?? 0)) {
@@ -1315,7 +1336,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const adversario = calendario[rodada];
     if (adversario.folga) {
       confrontos.push({ ...adversario });
-      classificacao = simularRodadaRivaisTecnico({ ...t, liga: ligaAtual }, classificacao, null, null, rng, rodada + 1, null, jogo=>partidasLiga.push(jogo));
+      classificacao = simularRodadaRivaisTecnico({ ...t, liga: ligaAtual }, classificacao, null, null, rng, rodada + 1, null, jogo=>partidasLiga.push(jogo),disputarRivais);
       continue;
     }
     if (paradas.includes(rodada) && !(pausa?.paradasFeitas || []).includes(rodada)) {
@@ -1367,7 +1388,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const registroPartida=registrarLigaHistoria(planoJogo,adversario,rodada+1,placar,folhaRodada);
     confrontos.push({ ...adversario, ...(registroPartida?{registroPartida}:{}), estilo: perfilTaticoTecnico(planoJogo).estilo, formacao: perfilTaticoTecnico(planoJogo).formacao, ...(folhaRodada?{escalacao:folhaRodada}:{}), ...(intervencao?{intervencao}:{}), ...(modoCalendario?{probabilidades:odds,forcaUsuario:forcaClubeTecnico(planoJogo)}:{}), resultado, golsPro: placar.pro, golsContra: placar.contra });
     if (pausa?.tipo === 'rival' && rodada === pausa.indice) classico = { rodada: rodada + 1, rival: rivalInicial?.nome, clube: adversario.nome, escolha: pausa.escolha, resultado, golsPro: placar.pro, golsContra: placar.contra };
-    classificacao = simularRodadaRivaisTecnico({ ...t, liga: ligaAtual }, classificacao, adversario.nome, resultado, rng, rodada + 1, placar, jogo=>partidasLiga.push(jogo));
+    classificacao = simularRodadaRivaisTecnico({ ...t, liga: ligaAtual }, classificacao, adversario.nome, resultado, rng, rodada + 1, placar, jogo=>partidasLiga.push(jogo),disputarRivais);
   }
   const pontos = vitorias * 3 + empates;
   const jogosDisputados = confrontos.filter(j => !j.folga).length;

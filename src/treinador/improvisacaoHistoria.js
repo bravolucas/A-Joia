@@ -1,20 +1,23 @@
 // Aptidão de emergência: não altera posição, OVR natural ou contrato.
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {podeAtuarNaVaga} from '../simulacao/escalacaoApta.js';
+import {posicoesEspelhadasHistoria,familiaridadeHistoria,ajustePePosicionalHistoria} from '../simulacao/perfilPosicionalHistoria.js';
 const setores={ZAG:'DEF',LD:'DEF',LE:'DEF',VOL:'MEI',MC:'MEI',MEI:'MEI',PD:'ATA',PE:'ATA',ATA:'ATA'};
 const perto={ZAG:['VOL','LD','LE'],LD:['ZAG','LE','PD','VOL'],LE:['ZAG','LD','PE','VOL'],VOL:['ZAG','MC'],MC:['VOL','MEI'],MEI:['MC','PD','PE','ATA'],PD:['PE','LD','MEI','ATA'],PE:['PD','LE','MEI','ATA'],ATA:['PD','PE','MEI']};
-export function perdaPosicionalHistoria(j,vaga){
+export function perdaPosicionalHistoria(j,vaga,funcao=null){
  const p=normalizarPosicao(j?.posicao),v=normalizarPosicao(vaga);
  if(podeAtuarNaVaga(j,v))return 0;
+ // Não converter experiência genérica de linha em aptidão de goleiro.
  if(v==='GOL')return .60;
  if(p==='GOL')return .45;
- if(!p||!v)return .30;
- if(perto[v]?.includes(p))return .10;
- if(setores[p]&&setores[p]===setores[v])return .18;
- return .30;
+ let base=.30;
+ if(posicoesEspelhadasHistoria(p,v))base=.05;
+ else if(perto[v]?.includes(p))base=.10;
+ else if(setores[p]&&setores[p]===setores[v])base=.18;
+ return Math.max(0,base+ajustePePosicionalHistoria(j,v,funcao))*(1-familiaridadeHistoria(j,v)/100);
 }
-export function projetarImprovisoHistoria(j,vaga){
- const perda=perdaPosicionalHistoria(j,vaga);
+export function projetarImprovisoHistoria(j,vaga,funcao=null){
+ const perda=perdaPosicionalHistoria(j,vaga,funcao);
  if(!perda)return {...j};
  const base=Number.isFinite(j.ovrEfetivoHistoria)?j.ovrEfetivoHistoria:Number.isFinite(j.ovr)?j.ovr:Number.isFinite(j.qualidade)?j.qualidade:50;
  return {...j,improvisado:true,penalidadePosicionalHistoria:perda,ovrEfetivoHistoria:Math.max(1,Math.round(base*(1-perda)))};

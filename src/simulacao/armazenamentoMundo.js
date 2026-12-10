@@ -238,7 +238,7 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{c
  // mercadoTecnicosIA e edições acumuladas. O formato antigo gravava tudo no
  // localStorage e atingia a cota antes da aposentadoria.
  const expressTecnico=chave===SAVE_EXPRESS_ANUAL&&!!valor?.tecnicoExpress;
- const temArquivo=expressTecnico||[valor?.ativo?.c,valor?.c,valor?.carreira,valor].some(c=>c?.universo||c?.tecnico?.universo||c?.mundo?.jogadores);
+ const temArquivo=expressTecnico||[valor?.ativo?.c,valor?.c,valor?.carreira,valor].some(c=>c?.universo||c?.tecnico?.universo||c?.mundo?.jogadores)||confirmados.has(chave);
  if(!banco||storage!==globalThis.localStorage||!temArquivo){
   try{storage.setItem(chave,serializarCarreira(valor));return {ok:true};}
   catch(e){

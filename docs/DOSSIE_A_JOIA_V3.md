@@ -1,4 +1,4 @@
-> **Versão 3 — revisão de 10/12/2026.** Esta versão mantém todo o texto da versão 2 e acrescenta: (1) o capítulo 12A, com o que foi conferido no código e o que muda no plano; (2) blocos **"Aprimoramento V3"** dentro de F0.1 e de cada fase F1–F16, que transformam as referências em regras, dados e testes concretos; (3) a seção 32.1, com a situação de cada referência. Nada de código foi alterado nesta revisão.
+> **Versão 3.1 — revisão de 10/12/2026.** Acrescenta F0.1-H (teto salarial), F0.1-I (inventário de bloqueios) e F0.1-J (pesquisa sobre o FM). **Versão 3:** Esta versão mantém todo o texto da versão 2 e acrescenta: (1) o capítulo 12A, com o que foi conferido no código e o que muda no plano; (2) blocos **"Aprimoramento V3"** dentro de F0.1 e de cada fase F1–F16, que transformam as referências em regras, dados e testes concretos; (3) a seção 32.1, com a situação de cada referência. Nada de código foi alterado nesta revisão.
 
 Versão 3 \| 10 de dezembro de 2026 (revisão da versão 2)
 
@@ -752,6 +752,7 @@ atuais.
 | Partida com menos de 7 e W.O. "pendentes" | **Já existe em parte.** `dinamicaPartidaHistoria.js` (linhas 211–217) interrompe a partida quando um lado fica com menos de 7; `regrasPartidaHistoria.js` (`placarAdministrativoHistoria`) aplica placar oficial (perde por pelo menos 3–0; dupla insuficiência = 0–0) e guarda o placar de campo separado. Copas usam isso (`copasEscolha.js` 67) e a sessão manual também. | F0.1-E deixa de ser "criar do zero" e passa a ser **estender**: (a) motor do mundo e `motorPartidaTecnico` ainda não usam a regra; (b) o lado do usuário que **começa** com menos de 7 não é interrompido (condição `inicial>=7`), então falta a checagem **antes** do jogo; (c) regra por competição (hoje é uma política fixa). |
 | Trocas: 5 em 3 janelas | Confirmado (`REGRA_TROCAS_HISTORIA`). **E já há +1 troca e +1 janela na prorrogação** (`REGRA_COPA_HISTORIA`). | Acompanha a prática atual das competições (Regra 3). Falta só torná-la configurável por competição em F8/F12. |
 | Pênaltis | `penaltisHistoria.js` exige 7 aptos por lado. | Coerente com o mínimo. Testar W.O. durante a disputa de pênaltis em F0.1-G. |
+| Teto salarial vs. folha | **Problema novo confirmado:** 82% dos clubes de um mundo novo têm folha acima do teto pela receita; a partir do 1º fechamento de temporada esse teto substitui o de folha × 1,25. | Novo subbloco **F0.1-H**, antes de tudo. |
 | PR #258 (finanças) | Aberto, sem merge. `financasOfertasHistoria.js`: orçamento inicial persistido uma vez, reservas pelas ofertas pendentes, retirada de oferta inviável com motivo. CI: 14 verificações verdes e 1 pendente na consulta. | O subbloco A está bem encaminhado. Ver "Aprimoramento V3" de F0.1-A para os 5 ajustes antes do merge. |
 
 ### 12A.2 Situação das referências externas
@@ -1063,6 +1064,61 @@ subblocos não forem entregues.
 - **Familiaridade** guardada por atleta e posição em 0–20 (casa com a escala de F1): 20 natural, 15–19 muito familiar, 10–14 competente, 5–9 improvisado, 0–4 desconhecida. A tabela de penalidades da V2 passa a ser lida a partir desse número. Aprendizado: +1 a cada ~6 jogos completos na posição ou treino de posição (F5), até o limite do perfil — hipótese a calibrar.
 - **Convocação temporária (C):** registro `{atletaId, origem:'academia', clube, desde, ate, competicoes:[…]}` em `c.tecnico.convocacoesBase`; o atleta continua com o mesmo ID e volta sozinho quando `ate` passa. Estatísticas ficam na ficha FM com a marca "pela equipe principal".
 - **IA de reposição (D):** a carência vira número `riscoPosicao(clube, setor)` 0–100 usado para ordenar prioridades de compra/empréstimo e para pedir preço maior na venda — nunca para recusar automaticamente.
+
+### H. Teto salarial coerente com a folha (V3.1 — prioridade máxima)
+
+**Problema relatado.** Ao abrir uma carreira e passar por 10 clubes, em todos a folha atual estava acima do teto salarial, o que trava compras, renovações, empréstimos e comissão.
+
+**Medição no código (mundo gerado pelo próprio jogo, seed fixa; reproduzir com `node scripts/medir-folha-teto.mjs`).** Usando `prepararFinancasClubesV2` sobre um mundo novo: **334 de 407 clubes (82%) já começam com folha maior que o teto**; razão folha/teto mediana **1,29** (10% dos clubes até 0,87; 10% acima de 1,61). Exemplos: América-MG 2,21×, Ceará 1,65×, Juventude 1,14×, Bahia 1,01×, Palmeiras 0,99×; só gigantes ficam folgados (Flamengo 0,68×, Real Madrid 0,64×).
+
+**Causa.** Duas réguas que nunca foram calibradas entre si:
+- o **teto** vem da receita comercial (`financasClubesV2.js` linha 49: (TV + bilheteria + patrocínio) × 0,66 ou 0,76 ÷ 12), que depende da força institucional;
+- a **folha** vem do salário de cada atleta pela curva de OVR mais o piso da liga (`economia.js`, `salarioMensalEuro`), somado em 25–30 atletas.
+
+No primeiro ano a gestão usa folha × 1,25 (por isso a carreira nova parece normal), mas **a partir do primeiro fechamento de temporada** `finalizarFinancasClubesV2` sobrescreve o teto de todos os clubes pelo valor da receita, e `mercadoTecnico.js` linha 371 aplica esse teto ao assumir um clube. Por isso, ao trocar de clube, o problema aparece em quase todos.
+
+**O plano anterior não cobria isso.** F0.1-A trata a margem (teto − folha − reservas), mas supõe um teto correto. Este subbloco vem **antes** de A.
+
+**Correção proposta (mínima e com migração):**
+1. **Regra de transição:** teto aplicado = maior entre o teto pela receita e a folha atual × 1,10. Depois, a cada temporada, o teto anda 1/3 do caminho em direção ao valor pela receita. O clube nunca começa travado, e a pressão para ajustar a folha continua existindo.
+2. **Recalibrar o teto pela receita** para que, num mundo novo, a razão folha/teto mediana fique entre 0,85 e 0,90. Teste automático: pelo menos 90% dos clubes começam com folha ≤ teto.
+3. **Folha acima do teto não é bloqueio total:** vender, emprestar para fora, rescindir e renovar com redução são sempre permitidos. Compra, renovação com aumento e empréstimo de entrada são permitidos se a folha depois da operação não passar do teto, **ou** se a folha líquida não aumentar (operação casada com uma saída na mesma janela).
+4. **Remanejar verba:** como no FM, permitir passar verba de transferências para salários e vice-versa. Proposta: € 36 de verba de transferência viram € 1 de teto mensal, por 3 temporadas (hipótese a calibrar). Fica registrado no livro-caixa.
+5. **Tela:** "Folha € X acima do teto. Você pode vender, emprestar ou remanejar verba; compras só se não aumentarem a folha."
+6. **Migração:** saves existentes recalculam o teto na próxima carga pela regra de transição. Saldos e históricos antigos não são mexidos. Teste com um save de 10+ temporadas.
+
+**Testes:** mundo novo com ≥ 90% dentro do teto; assumir clube na temporada 5 sem travamento; clube acima do teto consegue vender e comprar com a folha líquida igual; a migração não altera o saldo.
+
+### I. Inventário completo dos bloqueios de mercado (V3.1)
+
+Levantamento de todas as mensagens que hoje impedem uma negociação (`mercadoTecnico.js` e `elencoUnificado.js`), com a decisão para cada uma.
+
+| **Bloqueio (linha)** | **Decisão** | **Substituído por** |
+|---|---|---|
+| "A venda deixaria o setor sem jogadores suficientes" (283) | **Remover** | Alerta + confirmação; escalação de emergência (B), base (C), W.O. (E) |
+| "A saída compromete a cobertura mínima do elenco" (305) | **Remover** | Idem |
+| "A saída deixaria o setor sem jogadores…" (506) e "…cobertura mínima por posição" (509) | **Remover** | Idem, ao aceitar proposta recebida |
+| "O clube precisa manter cobertura suficiente nesta posição" (543) e "O vendedor não possui cobertura suficiente…" (180) | **Remover como veto** | A IA vendedora pede preço maior (risco da posição, subbloco D) ou recusa por decisão esportiva explicada |
+| "O clube vendedor não aceita negociar este titular" (176) e "não negocia titular com clube de menor porte" (214) | **Trocar** | Preço maior por titular + interesse do próprio atleta (já existe: "não está interessado") |
+| "O clube interessado atingiu o limite de elenco" (511) / "não possui margem salarial" (513) / "Caixa insuficiente do comprador" (`elencoUnificado` 179) / "Nenhum clube apresentou proposta viável" (140) | **Nunca chegar ao usuário** | Clube sem verba, sem margem ou sem vaga **não faz oferta** (PR #258). Se a situação mudar até o aceite, a oferta é retirada com motivo, não mostrada como erro |
+| "O salário ultrapassa o teto" (190, 219, 340, 355, 545, 566, 589) | **Manter, depois de H** | Teto coerente + regra da folha líquida + remanejamento |
+| "Limite de 30 jogadores" (189, 215, 544, 565, 587 e no novo arquivo do PR #258) | **Manter por enquanto** | Uma única função `limiteElenco()`; regras por competição em F8 |
+| Orçamento/caixa insuficiente do **próprio** clube (193, 218, 306, 339, 354, 588) | **Manter** | Legítimo: sem dinheiro não há compra |
+| Jogador não interessado (188), janela fechada (137), já negociado na janela (302), contrato de empréstimo (540) | **Manter** | Regras legítimas |
+| "O clube só empresta jovens que não são titulares" (559) | **Manter como política** | Varia pelo perfil institucional |
+
+**Regra de ouro do mercado:** o usuário só vê bloqueios que dependem **dele** (dinheiro, teto, janela, vontade do atleta). Problema do **outro** clube é resolvido antes, gerando apenas ofertas viáveis. Problema **esportivo** do próprio clube (ficar sem posição) vira aviso e consequência em campo, nunca proibição.
+
+### J. Como o FM trata posição improvisada e falta de atletas (pesquisa V3.1)
+
+- **Familiaridade de posição em 1–20:** natural 19–20, muito boa 13–17, competente 10–12, improvisado (*unconvincing*) 6–8/9 e desconfortável (*awkward*) 1–5. O manual oficial diz que o conforto na posição modifica diretamente o rendimento.
+- **Tamanho da perda:** o FM não publica a fórmula. A estimativa da comunidade (fm-arena, não oficial) é de cerca de 10% a menos para "muito boa", 20% para improvisado e 35% para desconfortável. A tabela da V2 (5–30%, goleiro 45–65%) fica coerente com isso. Proposta final para o A JOIA: natural 0%, muito boa 5%, competente 10%, improvisado 20%, desconfortável 35%, linha no gol 50% — a calibrar.
+- **Aprendizado:** o FM indica de 6 a 9 meses para treinar uma posição nova e cerca de 12 meses para ela virar natural, mais rápido com boa comissão e posições parecidas. Para o A JOIA: +1 de familiaridade a cada 4 jogos completos na posição ou por mês de treino de posição (F5), até 20.
+- **Atributos importam mais que o rótulo:** um improvisado com atributos melhores pode render como um natural. Por isso o OVR efetivo deve vir do encaixe dos atributos (F1) e não só de um percentual fixo, quando F1 existir.
+- **Falta de atletas:** não achei regra do FM específica para isso. A referência usada é a regra real: menos de 7 jogadores impede iniciar ou continuar a partida (IFAB, Regra 3), e o W.O. vale como derrota por 3–0 (Código Disciplinar da FIFA). O A JOIA já faz isso dentro da partida; falta antes do jogo e nos outros motores (ver E). Perda de pontos extra só se o regulamento da competição previr.
+- **Teto salarial:** no FM a diretoria define o orçamento de salários, existe um controle que passa verba entre transferências e salários, e a oferta só consome o orçamento depois de enviada. Inspirou os itens 3 e 4 de H.
+
+**Ordem revisada de F0.1:** H (teto) → A (finanças/ofertas, PR #258 com ajustes) → I (aplicar o inventário) junto com B, C, D e E → F (remoção final dos vetos) → G (homologação). H e A resolvem os travamentos mais sentidos; B–E garantem que vender o último jogador da posição tenha consequência em campo em vez de proibição.
 
 ## 13B. F0.2 — Desempenho, armazenamento e estabilidade
 

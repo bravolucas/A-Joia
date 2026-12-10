@@ -1,25 +1,45 @@
 // F0.1: orçamento único para propostas História v2. Valores em EUR mil.
 import {folhasSalariaisHistoria,dividirSalarioEmprestimo} from './emprestimoHistoria.js';
 import {salarioMensalEuro,valorMercadoEuro,verbaTransferenciasEuro} from '../simulacao/economia.js';
-import {comissaoAtivaGestao} from './comissaoTecnico.js';
+import {planejarTetoSalarialHistoria,VERSAO_TETO_SALARIAL_HISTORIA} from './tetoSalarialHistoria.js';
 const valido=n=>Number.isFinite(n)&&n>=0;
 export function mercadoFinanceiroHistoria(t){return t?.modalidade==='historia'&&t.motorTecnicoVersao===2;}
 export function inicializarOrcamentoMercadoHistoria(c){
  if(!mercadoFinanceiroHistoria(c.tecnico)||!c.mundo?.jogadores)return c;
- const m=c.mundo,g=c.tecnico.gestao,caixa={...m.caixaClubes},tetos={...m.tetosMercadoInicialHistoria},grupos=new Map();
+ const m=c.mundo,g=c.tecnico.gestao,caixa={...m.caixaClubes},tetos={...m.tetosMercadoInicialHistoria},planos={...m.planosSalariaisIniciaisHistoria},financas={...m.financasClubesV2},gestoes={...m.gestoesClubes},grupos=new Map();
  for(const p of m.jogadores){if(p.aposentado||!p.clubeNome)continue;if(!grupos.has(p.clubeNome))grupos.set(p.clubeNome,[]);grupos.get(p.clubeNome).push(p);}
  const folhas=folhasSalariaisHistoria(m.jogadores,p=>p.salario??salarioMensalEuro(p));
- for(const [nome,elenco] of grupos){
-  const fin=m.financasClubesV2?.[nome],gestao=m.gestoesClubes?.[nome];
-  if(!valido(caixa[nome])&&caixa[nome]==null){
-   if(valido(gestao?.saldo))caixa[nome]=gestao.saldo;
-   else if(valido(fin?.saldo))caixa[nome]=fin.saldo;
+ const nomes=new Set([...grupos.keys(),...folhas.keys(),...(g?.clube?[g.clube]:[])]);
+ let atual=g;
+ for(const nome of nomes){
+  const elenco=grupos.get(nome)||[],fin=financas[nome],gestao=nome===g?.clube?g:gestoes[nome];
+  if(caixa[nome]==null){
+   if(valido(fin?.saldo))caixa[nome]=fin.saldo;
+   else if(valido(gestao?.saldo))caixa[nome]=gestao.saldo;
    else if((m.temporada??0)===0)caixa[nome]=Math.max(0,verbaTransferenciasEuro(elenco.map(p=>({valor:valorMercadoEuro(p)})))+(m.receitasMercado?.[nome]||0));
   }
-  if((m.temporada??0)===0&&!valido(tetos[nome])&&!valido(fin?.tetoSalarial)&&!valido(gestao?.tetoSalarial))tetos[nome]=Math.ceil((folhas.get(nome)||0)*1.25);
+  const folha=(folhas.get(nome)||0)+(gestao?.comissao||[]).filter(p=>p.ano===c.tecnico.ano).reduce((n,p)=>n+(p.salario||0),0);
+  let plano;
+  if(fin){
+   plano=fin.tetoSalarialVersao===VERSAO_TETO_SALARIAL_HISTORIA?fin:planejarTetoSalarialHistoria({meta:fin.tetoSalarial,folha,saldo:caixa[nome],divida:fin.divida});
+   if(plano!==fin||fin.folhaMensal!==folha)financas[nome]={...fin,...plano,folhaMensal:folha};
+  }else if(valido(caixa[nome])){
+   plano=planos[nome];
+   if(plano?.tetoSalarialVersao!==VERSAO_TETO_SALARIAL_HISTORIA){
+    // Sem receitas anuais consolidadas, a primeira meta é a folha real, não um elenco provisório.
+    plano=planejarTetoSalarialHistoria({meta:folha,folha,saldo:caixa[nome]});
+    planos[nome]=plano;
+   }
+   tetos[nome]=plano.tetoSalarial;
+  }
+  if(plano){
+   const {tetoSalarial,metaSalarial,folhaBaseOrcamento,margemContingencia,tetoSalarialVersao}=plano;
+   const dados={tetoSalarial,metaSalarial,folhaBaseOrcamento,margemContingencia,tetoSalarialVersao};
+   if(gestoes[nome])gestoes[nome]={...gestoes[nome],...dados};
+   if(nome===g?.clube)atual={...g,...dados,...(valido(caixa[nome])?{saldo:caixa[nome]}:{})};
+  }
  }
- if(g&&valido(g.saldo))caixa[g.clube]=g.saldo;
- return {...c,mundo:{...m,caixaClubes:caixa,tetosMercadoInicialHistoria:tetos}};
+ return {...c,mundo:{...m,caixaClubes:caixa,tetosMercadoInicialHistoria:tetos,planosSalariaisIniciaisHistoria:planos,financasClubesV2:financas,gestoesClubes:gestoes},tecnico:{...c.tecnico,gestao:atual}};
 }
 export function contextoFinanceiroOfertasHistoria(c){
  const m=c.mundo||{},g=c.tecnico?.gestao||{},atletas=new Map((g.elenco||[]).map(j=>[String(j.mundoId??j.id),j]));
@@ -27,9 +47,9 @@ export function contextoFinanceiroOfertasHistoria(c){
  for(const p of m.jogadores||[])if(!p.aposentado&&p.clubeNome)ocupacao.set(p.clubeNome,(ocupacao.get(p.clubeNome)||0)+1);
  const custo=(o,j)=>o.tipo==='emprestimo'?dividirSalarioEmprestimo(j.salario,o.salarioPago===50?50:100).cessionario:j.salario;
  const disponivel=(nome,pendentes=[],ignorar=null)=>{
-  const fin=m.financasClubesV2?.[nome],gestao=m.gestoesClubes?.[nome],saldo=m.caixaClubes?.[nome],teto=fin?.tetoSalarial??gestao?.tetoSalarial??m.tetosMercadoInicialHistoria?.[nome];
+  const fin=m.financasClubesV2?.[nome],gestao=m.gestoesClubes?.[nome],saldo=m.caixaClubes?.[nome],teto=fin?.tetoSalarial??m.tetosMercadoInicialHistoria?.[nome]??gestao?.tetoSalarial;
   if(!valido(saldo)||!valido(teto))return null;
-  let caixa=saldo,folha=teto-(folhas.get(nome)||0)-comissaoAtivaGestao(gestao||{}).reduce((s,p)=>s+(p.salario||0),0),vagas=30-(ocupacao.get(nome)||0);
+  let caixa=saldo,folha=teto-(folhas.get(nome)||0)-(gestao?.comissao||[]).filter(p=>p.ano===c.tecnico.ano).reduce((s,p)=>s+(p.salario||0),0),vagas=30-(ocupacao.get(nome)||0);
   for(const o of pendentes){if(o.id===ignorar||o.clube!==nome||o.status!=='pendente')continue;const j=atletas.get(String(o.mundoId));if(!j)continue;caixa-=o.tipo==='emprestimo'?0:o.valor;folha-=custo(o,j);vagas--;}
   return {caixa,folha,vagas};
  };

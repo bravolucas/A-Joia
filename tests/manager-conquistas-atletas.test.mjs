@@ -47,3 +47,34 @@ for(const origem of ['direta','legado'])test('Manager '+origem+' credita título
  const recarregado=JSON.parse(JSON.stringify(c));assert.deepEqual(resumoConquistas(recarregado,p.id),lido);
  console.log(JSON.stringify({origem,ano,atleta:p.nome,titulos:lido.titulos.length,atletasPremiados:c.mundo.jogadores.filter(p=>p.titulosConquistados?.some(t=>t[1]===ano)).length}));
 });
+
+test('História V2: reserva, terceiro goleiro e lesionado recebem título sem fabricar minutos',async()=>{
+ const {estatisticasDasPartidas}=await import('../src/simulacao/estatisticasMundo.js');
+ const jogador=(id,clubeNome,extra={})=>({id,nome:id,clubeNome,liga:'brasileirao',posicao:'GOL',ovr:70,idade:25,carreira:{jogos:0,titulos:0},...extra});
+ const antes={jogadores:[jogador('titular','A'),jogador('reserva','A'),jogador('terceiro','A'),jogador('lesionado','A',{indisponivel:true}),jogador('rival','B'),jogador('aposentado','A',{aposentado:true}),jogador('reforco','A',{chegadaIntermediariaHistoria:{ano:2030,clube:'A',origem:'B'}})]};
+ const depois={temporada:1,jogadores:[...antes.jogadores.map(p=>({...p,clubeNome:p.id==='terceiro'?'C':p.clubeNome})),jogador('novo','A')]};
+ const jogo={casa:'A',fora:'B',golsCasa:1,golsFora:0,sumula:[{minutos:['titular',90]},{minutos:['rival',90]}]};
+ const card={ano:2030,clube:'X',classificacoesMundo:{brasileirao:{jogos:[jogo]}},torneios:[{nome:'Copa teste',tipo:'copa',campeao:'A',fases:[{fase:'Final',jogos:[jogo]}]}],campeoesCalendarioMundo:[{nome:'Brasileirão',tipo:'liga',clube:'A',ano:2030},{nome:'Copa teste',tipo:'copa',clube:'A',ano:2030},{nome:'Copa inexistente',tipo:'copa',clube:'A',ano:2030}]};
+ const r=estatisticasDasPartidas(depois,antes,card,'elenco-campeao',{separarClubesHistoria:true});
+ for(const id of ['reserva','terceiro','lesionado']){
+  const p=r.jogadores.find(p=>p.id===id);assert.equal(p.jogos,0);assert.equal(p.carreira.jogos,0);assert.equal(p.carreira.titulos,2);assert.equal(p.titulosConquistados.length,2);
+ }
+ for(const id of ['rival','aposentado','novo'])assert.equal(r.jogadores.find(p=>p.id===id).titulosConquistados?.length||0,0);
+ assert.equal(r.jogadores.find(p=>p.id==='reforco').titulosConquistados.length,1);
+ const outra=estatisticasDasPartidas(depois,antes,card,'elenco-campeao',{separarClubesHistoria:true});assert.deepEqual(r,outra);
+ const legado=estatisticasDasPartidas(depois,antes,card,'elenco-campeao');assert.equal(legado.jogadores.find(p=>p.id==='terceiro').titulosConquistados?.length||0,0);
+});
+test('História V2: recupera título antigo de terceiro goleiro, mas não edição vazia ou chegada conhecida',()=>{
+ const l=(ano,clube)=>[ano,clube,0,0,0,null,null,[],null,0,[]];
+ const u={atletas:{'3':{historico:[l(2027,'A')]},'4':{historico:[l(2027,'B')]},'5':{historico:[l(2027,'A')]}},edicoes:[edicao(2027,'Brasileirão','A',[]),edicao(2027,'Copa do Brasil','A',[]),{ano:2027,nome:'Inexistente',tipo:'copa',campeao:'A',jogos:[]}]};
+ const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,universo:u},mundo:{jogadores:[{id:5,movimentos:[{ano:2027,de:'B',para:'A'}]}]}};
+ assert.equal(resumoConquistas(c,3).titulos.length,2);
+ assert.equal(resumoConquistas(c,4).titulos.length,0);
+ assert.equal(resumoConquistas(c,5).titulos.length,0);
+ assert.equal(resumoConquistas(JSON.parse(JSON.stringify(c)),3).titulos.length,2);
+});
+test('História V2: banco nominal de campeão antes de transferência comprova título sem minutos',()=>{
+ const u={atletas:{'7':{historico:[[2027,'B',0,0,0,null,null,[],null,0,[]]]}},edicoes:[{ano:2027,nome:'Copa do Brasil',tipo:'copa',campeao:'A',jogos:[{casa:'A',fora:'B',golsCasa:1,golsFora:0,escalacao:{clube:'A',titulares:[],banco:[{id:7}]}}]}]};
+ const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,universo:u}};
+ assert.deepEqual(resumoConquistas(c,7).titulos.map(x=>x.nome),['Copa do Brasil']);
+});

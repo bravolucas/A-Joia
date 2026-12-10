@@ -113,12 +113,39 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
   if(registros.length)arquivo[comp.nome]=compactarLances(registros);
  }
  const campeoes=card.campeoesCalendarioMundo||[];
- const premiar=j=>creditarTitulosAtleta(j,campeoes,mundo.temporada,clubesPorAtleta.get(String(j.id)));
+ // O elenco profissional antes da virada anual é a fonte de vínculo, não
+ // o elenco após transferências, aposentadorias e promoções da nova temporada.
+ const elencoCampeao=new Map();
+ const vincular=(id,nome,clube)=>{id=String(id);if(!elencoCampeao.has(id))elencoCampeao.set(id,new Set());elencoCampeao.get(id).add(`${nome}|${clube}`);};
+ if(separarClubesHistoria){
+  const porNome=new Map(unicas.map(comp=>[comp.nome,comp]));
+  for(const titulo of campeoes){
+   if(!['liga','copa','continental','mundial','estadual'].includes(titulo.tipo)||titulo.ano!==card.ano)continue;
+   const jogos=(porNome.get(titulo.nome)?.jogos||[]).filter(j=>Number.isFinite(j.golsCasa)&&Number.isFinite(j.golsFora)&&(j.casa===titulo.clube||j.fora===titulo.clube));
+   if(!jogos.length)continue;
+   for(const p of times.get(titulo.clube)||[]){
+    // Reforço intermediário não ganha copa retroativa. Para liga concluída
+    // ao fim da temporada, o profissional ainda vinculado integra o elenco.
+    if(p.chegadaIntermediariaHistoria?.ano===card.ano&&titulo.tipo!=='liga')continue;
+    vincular(p.id,titulo.nome,titulo.clube);
+   }
+   for(const j of jogos){
+    const folha=j.escalacao;
+    if(folha?.clube!==titulo.clube)continue;
+    // Escalado ou relacionado no banco, mesmo sem entrar em campo.
+    for(const p of [...(folha.titulares||[]).map(v=>v.jogador),...(folha.banco||[])]){
+     if(p?.id!=null&&originais.has(chaveAtleta(p.id)))vincular(p.id,titulo.nome,titulo.clube);
+    }
+   }
+  }
+ }
+ const premiar=j=>creditarTitulosAtleta(j,campeoes,mundo.temporada,clubesPorAtleta.get(String(j.id)),elencoCampeao.get(String(j.id)));
  const atualizar=p=>{
   const original=originais.get(chaveAtleta(p.id));
   if(original?.aposentado)return p;
+  const membroCampeao=elencoCampeao.has(String(p.id));
   if(legados.has(original?.clubeNome)){const atual={...p,origemEstatisticas:'projecao-legada'};delete atual.porCompeticao;return atual;}
-  const comps=linhas.get(String(p.id)),chegada=separarClubesHistoria&&original?.chegadaIntermediariaHistoria?.ano===card.ano;if(!comps&&!chegada&&!(clubesWO.has(original?.clubeNome)&&!clubesComPartida.has(original?.clubeNome))&&(!zerarSemPartidas||!cobertos.has(original?.clubeNome)))return p;
+  const comps=linhas.get(String(p.id)),chegada=separarClubesHistoria&&original?.chegadaIntermediariaHistoria?.ano===card.ano;if(!comps&&!chegada&&!membroCampeao&&!(clubesWO.has(original?.clubeNome)&&!clubesComPartida.has(original?.clubeNome))&&(!zerarSemPartidas||!cobertos.has(original?.clubeNome)))return p;
   const linhasClube=[...(comps?.values()||[])];
   const clubes=new Map(),compiladas=new Map();
   if(separarClubesHistoria)for(const row of linhasClube){
@@ -150,12 +177,12 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
   const profissionais=new Set(jogadores.map(p=>chaveAtleta(p.id))),retidos=new Set();
   const academias=Object.fromEntries(Object.entries(mundo.academiasV2||{}).map(([nome,a])=>[nome,{...a,candidatos:(a.candidatos||[]).map(p=>{
    const id=chaveAtleta(p.id);retidos.add(id);
-   return baseAnterior.has(id)&&linhas.has(String(id))&&!profissionais.has(id)?atualizar(p):p;
+   return baseAnterior.has(id)&&(linhas.has(String(id))||elencoCampeao.has(String(id)))&&!profissionais.has(id)?atualizar(p):p;
   })}]));
   // Um jovem dispensado ao envelhecer ainda conserva o histórico comprovado.
   const arquivoBase={...mundo.historicoBaseTemporariaHistoria};
-  for(const [id,p] of baseAnterior)if(!profissionais.has(id)&&!retidos.has(id)&&(linhas.has(String(id))||p.historicoTemporadas?.length)){
-   arquivoBase[id]=linhas.has(String(id))?atualizar(p):p;
+  for(const [id,p] of baseAnterior)if(!profissionais.has(id)&&!retidos.has(id)&&(linhas.has(String(id))||elencoCampeao.has(String(id))||p.historicoTemporadas?.length)){
+   arquivoBase[id]=linhas.has(String(id))||elencoCampeao.has(String(id))?atualizar(p):p;
   }
   for(const id of profissionais)delete arquivoBase[id];
   for(const id of retidos)delete arquivoBase[id];

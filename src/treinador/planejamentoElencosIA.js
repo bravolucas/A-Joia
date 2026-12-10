@@ -60,7 +60,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
    while((totais.get(c.nome)||0)<11){
     const candidatos=livres.filter(p=>!p.clubeNome&&!movidos.has(String(p.id))&&!atletaJaMovidoIA(p,temporada)&&!p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0)).map(p=>({p,novoSalario:salarioMensalEuro({...p,liga:c.liga}),pos:normalizarPosicao(p.posicao)})).filter(x=>x.pos&&Number.isFinite(x.novoSalario)&&x.novoSalario>0&&(folhas.get(c.nome)||0)+x.novoSalario<=projeto.teto).sort((a,b)=>{
      const falta=x=>Math.max(0,MINIMOS_ELENCO[x.pos]-(contagens.get(c.nome)?.[x.pos]||0));
-     return falta(b)-falta(a)||qualidade(b.p)-qualidade(a.p)||a.novoSalario-b.novoSalario||String(a.p.id).localeCompare(String(b.p.id));
+     return ((totais.get(c.nome)||0)<7?a.novoSalario-b.novoSalario:0)||falta(b)-falta(a)||qualidade(b.p)-qualidade(a.p)||a.novoSalario-b.novoSalario||String(a.p.id).localeCompare(String(b.p.id));
     });
     const melhor=candidatos[0];if(!melhor)break;
     const {p,pos,novoSalario}=melhor;
@@ -73,11 +73,14 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
     const candidatos=jogadores.filter(p=>ativos(p)&&p.id!=null&&p.clubeNome&&p.clubeNome!==c.nome&&p.clubeNome!==clubeControlado&&clubesMapa.has(p.clubeNome)&&!p.emprestimo&&!p.voce&&!p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0)&&!movidos.has(String(p.id))&&!atletaJaMovidoIA(p,temporada)&&Number.isInteger(p.contrato)&&p.contrato>=2&&idade(p)<=30&&(totais.get(p.clubeNome)||0)>14).flatMap(p=>{
      const pos=normalizarPosicao(p.posicao),total=salario(p);if(!pos||!Number.isSafeInteger(total)||total<1)return [];
      const margem=projeto.teto-(folhas.get(c.nome)||0);
-     const percentual=[100,50].find(x=>dividirSalarioEmprestimo(total,x).cessionario<=margem);
+     // Reservar margem para as demais vagas: evitar gastar tudo no primeiro empréstimo.
+     const vagas=Math.max(1,11-(totais.get(c.nome)||0));
+     const ordemPercentual=margem>=total*vagas?[100,50]:[50,100];
+     const percentual=ordemPercentual.find(x=>dividirSalarioEmprestimo(total,x).cessionario<=margem);
      if(!percentual)return [];
      const parcelas=dividirSalarioEmprestimo(total,percentual);
      return [{p,pos,percentual,...parcelas,nota:qualidade(p)-custoEsportivo(p,p.clubeNome)+Math.min(4,Math.max(0,MINIMOS_ELENCO[pos]-(contagens.get(c.nome)?.[pos]||0)))*3}];
-    }).sort((a,b)=>b.nota-a.nota||a.cessionario-b.cessionario||String(a.p.id).localeCompare(String(b.p.id)));
+    }).sort((a,b)=>(totais.get(c.nome)<7?a.cessionario-b.cessionario:0)||b.nota-a.nota||a.cessionario-b.cessionario||String(a.p.id).localeCompare(String(b.p.id)));
     const melhor=candidatos[0];if(!melhor)break;
     const {p,pos,percentual,cessionario}=melhor,origem=p.clubeNome;
     ceder(p,c,{percentual,temporada});add(origem,pos,-1);add(c.nome,pos,1);

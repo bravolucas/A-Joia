@@ -20,6 +20,7 @@ import {escalarVagasAptas} from '../simulacao/escalacaoApta.js';
 import { gerarNomeRegional, sortearNacionalidadeMundo } from '../simulacao/nomesRegionais.js';
 import {nacionalidadeInicialLiga, nacionalidadeNovoAtletaLiga} from '../simulacao/nacionalidadesLiga.js';
 import { metadadosAtletaReal, idadeAtletaReal } from '../dados/metadadosAtletasReais.js';
+import {nacionalidadeAtletaReal} from '../dados/nacionalidadesAtletasReais.js';
 import { registrarHistoricoTemporada, registrarPremioIndividual } from '../simulacao/historicoJogadorMundo.js';
 import { destinosTransferenciaIA, fatorMobilidadeVeteranoIA, duracaoContratoIA } from '../simulacao/mercadoIA.js';
 import {ampliarParticipantesInternacionais,clubeInternacional} from '../competicoes/clubesInternacionais.js';
@@ -1914,8 +1915,8 @@ export function gerarMundoJogadores(rng = Math.random) {
         const metadados = metadadosAtletaReal(jr.nome, clube.nome);
         const idade = idadeAtletaReal(metadados?.nascimento, ANO_INICIO) ?? idadeSorteada;
         const teto = clampR(jr.ovr + rand(0, idade < 23 ? 12 : 4), 58, 99);
-        const nacSorteada = jr.nac ? null : nomeParaNac(clube);
-        const nac = jr.nac || metadados?.nac || nacSorteada;
+        if (!jr.nac) nomeParaNac(clube); // Mantém a sequência de geração das carreiras existentes.
+        const nac = nacionalidadeAtletaReal(jr.nome, clube.nome) ?? null;
         jogadores.push({
           id: id++, nome: jr.nome, nac, posicao: jr.posicao,
           idade, ovr: jr.ovr, potencial: teto, picoIdade: rand(26, 30), clubeNome: clube.nome, clubeOrigem: clube.nome, liga: clube.liga,

@@ -48,7 +48,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
   const registros=[];
   const reserva={...(card.porCompeticao||[]).find(t=>t.nome===comp.nome)};
   for(const jogo of comp.jogos){
-   if(!Number.isFinite(jogo.golsCasa)||!Number.isFinite(jogo.golsFora))continue;
+   if(!Number.isFinite(jogo.golsCasa)||!Number.isFinite(jogo.golsFora)||jogo.dinamicaHistoria?.encerramento?.antesDoInicio)continue;
    const lados=arquivarLances?[null,null]:null;
    const participacao=usuario.mapa.get(chaveJogo(comp.nome,jogo))?.shift();
    const placarCampo=placarCampoHistoria(jogo);

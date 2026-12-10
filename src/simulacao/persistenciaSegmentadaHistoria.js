@@ -161,5 +161,5 @@ export async function gravarUniversoSegmentadoHistoria(db,slot,universo,anterior
    };
   }catch(e){if(tx)abortar(e);else reject(e);}
  });
- return {slot,revisao,integridade:true,universo,plano,metricas:{segmentosGravados:novos.size,segmentosReutilizados:plano.segmentos.size-novos.size,segmentosRemovidos:plano.removidos.length}};
+ return {slot,revisao,integridade:true,universo,plano,metricas:{segmentosGravados:novos.size,segmentosReutilizados:plano.segmentos.size-novos.size,segmentosRemovidos:anterior?[...anterior.plano.segmentos.keys()].filter(ano=>!plano.segmentos.has(ano)).length:0}};
 }

@@ -37,7 +37,8 @@ export function estadoScoutingHistoria(c){
  const relatorios=(Array.isArray(s.relatorios)?s.relatorios:[]).filter(r=>r&&typeof r.id==='string'&&Number.isInteger(r.ano)&&r.ano<=t.ano).slice(0,LIMITE_OBSERVACAO_HISTORIA);
  const gastos=s.ano===t.ano&&Number.isInteger(s.gastos)?Math.max(0,Math.min(CREDITOS_SCOUTING_HISTORIA,s.gastos)):0;
  const gastosDelegados=s.ano===t.ano&&Number.isInteger(s.gastosDelegados)?Math.max(0,Math.min(gastos,s.gastosDelegados)):0;
- return {...base(t),observados,relatorios,gastos,...(gastosDelegados?{gastosDelegados}:{})};
+ const missoesF7=s.ano===t.ano&&Array.isArray(s.missoesF7)?s.missoesF7.filter(m=>m?.ano===t.ano&&m.clube===t.clube&&typeof m.chave==='string'&&Array.isArray(m.ids)&&m.criterios&&typeof m.criterios==='object').slice(0,12):[];
+ return {...base(t),observados,relatorios,gastos,...(gastosDelegados?{gastosDelegados}:{}),...(missoesF7.length?{missoesF7}:{})};
 }
 function valido(r,j,s){return !!r&&r.ano===s.ano&&r.clube===clube(j);}
 function secundariasPublicas(j){
@@ -106,6 +107,7 @@ function bandasAtributosF7(j){
 export function agirScoutingHistoria(c,acao={}){
  const s=estadoScoutingHistoria(c);
  if(!s||acao.clube!==s.clube||acao.ano!==s.ano)return c;
+ if(acao.tipo==='missao-f7')return executarMissaoScoutingF7(c,acao.filtros,acao.chaveMissao);
  if(acao.tipo==='rodada-olheiro')return executarRodadaOlheiroHistoria(c,acao.chaveRodada);
  if(acao.id==null)return c;
  const chave=String(acao.id);
@@ -173,4 +175,36 @@ export function executarRodadaOlheiroHistoria(c,chaveRodada){
  if(novo===c)return c;
  const depois=estadoScoutingHistoria(novo);
  return {...novo,tecnico:{...novo.tecnico,scoutingHistoria:{...depois,gastosDelegados:(s.gastosDelegados||0)+depois.gastos-s.gastos}}};
+}
+
+
+// Missão de observação explícita, utilizando o mesmo limite de créditos e
+// a mesma rotina de relatório. Não oferece contratos nem descobre OVR oculto
+// para ordenar candidatos. A chave vincula a autorização à prévia exata.
+export function planejarMissaoScoutingF7(c,filtros={}){
+ const s=estadoScoutingHistoria(c),t=c?.tecnico;
+ if(!s||!podeOperarComissaoHistoria(t)||!filtros||typeof filtros!=='object'||Array.isArray(filtros))return null;
+ const posicao=filtros.posicao?normalizarPosicao(filtros.posicao):'';
+ const idadeMax=filtros.idadeMax??23,limite=filtros.limite??3,liga=filtros.liga??'';
+ if(filtros.posicao&&!posicao||!Number.isInteger(idadeMax)||idadeMax<16||idadeMax>40||!Number.isInteger(limite)||limite<1||limite>5||typeof liga!=='string'||liga.length>64)return null;
+ const responsavel=delegacaoScoutingHistoria(t),delegada=filtros.delegada===true;
+ if(delegada&&!responsavel)return null;
+ const restantes=Math.max(0,Math.min(CREDITOS_SCOUTING_HISTORIA-s.gastos,delegada?responsavel.limite-(s.gastosDelegados||0):Infinity));
+ const alvos=pesquisarScoutingHistoria(c,{posicao,idadeMax,liga,ordem:'valor',direcao:'asc'}).filter(j=>j.disponivelParaRelatorio&&!j.relatorio).slice(0,Math.min(limite,restantes));
+ const criterios={posicao,idadeMax,limite,liga,delegada};
+ const chave=JSON.stringify(['missao-f7',s.clube,s.ano,criterios,s.gastos,s.gastosDelegados||0,delegada?responsavel.responsavel:null,alvos.map(j=>[j.id,j.clube,j.posicao,j.idade,j.liga,j.valor])]);
+ return {criterios,chave,alvos,restantes,responsavel:delegada?responsavel.responsavel:'treinador'};
+}
+export function executarMissaoScoutingF7(c,filtros,chave){
+ const p=planejarMissaoScoutingF7(c,filtros),s=estadoScoutingHistoria(c);
+ if(!p?.alvos.length||p.chave!==chave||s.missoesF7?.some(m=>m.chave===chave))return c;
+ let novo=c;const ids=[];
+ for(const j of p.alvos){
+  const atual=agirScoutingHistoria(novo,{tipo:'relatorio',id:j.id,ano:s.ano,clube:s.clube});
+  if(atual!==novo){ids.push(j.id);novo=atual;}
+ }
+ if(!ids.length)return c;
+ const depois=estadoScoutingHistoria(novo),custo=depois.gastos-s.gastos;
+ const missao={chave,ano:s.ano,clube:s.clube,criterios:p.criterios,responsavel:p.responsavel,ids,custo};
+ return {...novo,tecnico:{...novo.tecnico,scoutingHistoria:{...depois,...(p.criterios.delegada?{gastosDelegados:(s.gastosDelegados||0)+custo}:{}),missoesF7:[missao,...(s.missoesF7||[])].slice(0,12)}}};
 }

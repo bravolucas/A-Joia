@@ -30,6 +30,14 @@ export function agirConvivenciaHistoria(c,acao={}){
   const acordo={id:chave,papel:acao.papel,jogos:[],conversa:false};
   return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:[...s.acordos,acordo].slice(0,30)}}};
  }
+ if(acao.tipo==='conversa-f6'){
+  if(!anterior||anterior.conversa||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)return c;
+  const avaliacao=avaliarExpectativaHistoria(anterior),opcao=Object.hasOwn(OPCOES_CONVERSA_F6,acao.resposta)?OPCOES_CONVERSA_F6[acao.resposta]:null;
+  if(!opcao||!opcao.status.includes(avaliacao.status))return c;
+  // Reconhecer uma situação não garante titularidade, transferência ou bônus.
+  const conversaF6={resposta:acao.resposta,status:avaliacao.status,minutos:avaliacao.minutos,possiveis:avaliacao.possiveis,jogos:avaliacao.jogos};
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,conversa:true,conversaF6}:a)}}};
+ }
  if(acao.tipo==='conversar'&&anterior&&!anterior.conversa&&avaliarExpectativaHistoria(anterior).status==='insatisfeito'){
   return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,conversa:true}:a)}}};
  }
@@ -63,7 +71,7 @@ export function registrarConvivenciaHistoria(t,j){
   if(afastados.has(a.id)||(!registrados.has(a.id)&&!convocados.has(a.id)&&!minutos.has(a.id)))return a;
   const jogos=[...(a.jogos||[]),{minutos:minutos.get(a.id)||0,duracao}].slice(-8);
   const novo={...a,jogos};
-  if(avaliarExpectativaHistoria(novo).status==='satisfeito')novo.conversa=false;
+  if(avaliarExpectativaHistoria(novo).status==='satisfeito'){novo.conversa=false;delete novo.conversaF6;}
   return novo;
  });
  return {...t,convivenciaHistoria:{...s,acordos,partidas:[...s.partidas,j.partidaId]}};
@@ -160,3 +168,9 @@ export function pautaConversasF6(t,atletas=elenco(t)){
    conversaRegistrada:!!acordo.conversa,prioridade:a.status==='pedido_transferencia'?3:a.status==='insatisfeito'?2:1}];
  }).sort((a,b)=>b.prioridade-a.prioridade||a.proporcao-b.proporcao||a.id.localeCompare(b.id));
 }
+
+export const OPCOES_CONVERSA_F6=Object.freeze({
+ ouvir:{nome:'Ouvir e reconhecer a insatisfação',status:['atencao','insatisfeito','pedido_transferencia']},
+ oportunidades:{nome:'Reavaliar oportunidades, sem garantir minutos',status:['atencao','insatisfeito']},
+ saida:{nome:'Reconhecer o pedido de saída, sem garantir negociação',status:['pedido_transferencia']}
+});

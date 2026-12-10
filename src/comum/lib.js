@@ -2207,7 +2207,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     const folhasAtuais=folhasSalariaisHistoria(jogadores,p=>p.salario??salarioMensalEuro(p));
     for(const [nome,projeto] of Object.entries(projetos))projeto.folha=folhasAtuais.get(nome)||0;
     for(const p of jogadores){const projeto=projetos[p.clubeNome];if(!p.aposentado&&projeto)projeto.setores[setorJogador(p)]++;}
-    planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clubeControlado,ano,temporada:temporadaNova,mover});
+    planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clubeControlado,ano,temporada:temporadaNova,mover,historia:!!desenvolvimentoHistoria});
   }
   const ativosArquivados=jogadores.filter(j=>!j.aposentado||j.idade<=45);
   const baseV2=mercadoTreinadorV2?atualizarAcademiasV2({jogadores:ativosArquivados,clubes:clubes.map(c=>({...c,forcaInstitucional:forcasInstitucionais.get(c.nome)??c.forcaInstitucional??c.forca})),academias:mundo.academiasV2,ano:ano+1,historia:!!desenvolvimentoHistoria}):null;

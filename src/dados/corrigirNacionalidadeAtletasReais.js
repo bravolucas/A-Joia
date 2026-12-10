@@ -36,7 +36,8 @@ import {JOGADORES_REAIS_BASE} from './data.js';
 import {metadadosAtletaReal} from './metadadosAtletasReais.js';
 import {nacionalidadeVerificadaLote4} from './nacionalidadesVerificadasLote4.js';
 const identidade=(nome,clube)=>clube+'\u0000'+nome;
-const catalogo=new Map(JOGADORES_REAIS_BASE.map(j=>[identidade(j.nome,j.time),j]));
+const catalogo=new Map();
+for(const j of JOGADORES_REAIS_BASE){const k=identidade(j.nome,j.time);catalogo.set(k,catalogo.has(k)?null:j);}
 const idMundo=j=>String(j.mundoId??j.id).replace(/^m(?=\d+$)/,'');
 // Sem refazer partidas ou convocatórias históricas. Corrige o cadastro vivo e
 // seus espelhos por ID; usa o clube de origem, inclusive após transferências.
@@ -49,20 +50,20 @@ export function corrigirNacionalidadesReais(c){
   if(!registro)return j;
   const confirmada=nacionalidadeVerificadaLote4(j.nome,j.clubeOrigem)||metadadosAtletaReal(j.nome,j.clubeOrigem)?.nac;
   const nac=confirmada||registro.nac||j.nac,origem=confirmada?'verificada':registro.nac?'catalogo':'provisoria';
-  alterados.set(String(j.id),{nac,nacOrigem:origem});
+  alterados.set(String(j.id),{nome:j.nome,dados:{nac,nacOrigem:origem}});
   return j.nac===nac&&j.nacOrigem===origem?j:{...j,nac,nacOrigem:origem};
  });
  const atualizar=j=>{
   if(!j||j.voce)return j;
-  const dados=alterados.get(idMundo(j));
-  return dados&&(j.nac!==dados.nac||j.nacOrigem!==dados.nacOrigem)?{...j,...dados}:j;
+  const ref=alterados.get(idMundo(j)),dados=ref?.dados;
+  return dados&&(j.mundoId!=null||j.doMundo||String(j.id).startsWith('m')||j.nome===ref.nome)&&(j.nac!==dados.nac||j.nacOrigem!==dados.nacOrigem)?{...j,...dados}:j;
  };
  const lista=a=>{if(!Array.isArray(a))return a;const b=a.map(atualizar);return b.some((j,i)=>j!==a[i])?b:a;};
  const cache=new Map();
  const universo=u=>{
   if(!u?.atletas)return u;if(cache.has(u))return cache.get(u);
   let atletas=u.atletas;
-  for(const [id,dados] of alterados){const a=atletas[id];if(a&&!a.voce&&(a.nac!==dados.nac||a.nacOrigem!==dados.nacOrigem)){if(atletas===u.atletas)atletas={...atletas};atletas[id]={...a,...dados};}}
+  for(const [id,{nome,dados}] of alterados){const a=atletas[id];if(a&&!a.voce&&a.nome===nome&&(a.nac!==dados.nac||a.nacOrigem!==dados.nacOrigem)){if(atletas===u.atletas)atletas={...atletas};atletas[id]={...a,...dados};}}
   const novo=atletas===u.atletas?u:{...u,atletas};cache.set(u,novo);return novo;
  };
  const elenco=lista(c.elenco),u=universo(c.universo),t=c.tecnico;

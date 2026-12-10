@@ -5,6 +5,7 @@ import MiniaturaConquista from '../comum/MiniaturaConquista.jsx';
 import {tipoTransferencia,valorTransferencia} from './historicoTransferencias.js';
 import {montarFichaJogador} from './fichaJogadorFM.js';
 import {NACIONALIDADES,POSICOES} from '../dados/data.js';
+import FichaAtributosHistoria,{atletaPerfilFichaHistoria} from './FichaAtributosHistoria.jsx';
 import './FichaJogadorFM.css';
 
 /* Ficha de jogador no padrão da tela de perfil do Football Manager:
@@ -228,21 +229,25 @@ function Selecao({f}){
 }
 
 export default function FichaJogadorFM({c,p,bruto=null,conquistas,adversarios=null,acoes=null,abaInicial='geral'}){
- const [aba,setAba]=useState(ABAS.some(([id])=>id===abaInicial)?abaInicial:'geral'),[modo,setModo]=useState('temporada');
+ const dadosPerfil=useMemo(()=>atletaPerfilFichaHistoria(c,p,bruto),[c?.tecnico?.modalidade,c?.tecnico?.motorTecnicoVersao,p,bruto]);
+ const abas=dadosPerfil?[ABAS[0],['atributos','Atributos'],...ABAS.slice(1)]:ABAS;
+ const [aba,setAba]=useState(abas.some(([id])=>id===abaInicial)?abaInicial:'geral'),[modo,setModo]=useState('temporada');
+ const atual=abas.some(([id])=>id===aba)?aba:'geral';
  const f=useMemo(()=>montarFichaJogador(c,p,{bruto,conquistas}),[c,p,bruto,conquistas]);
  const ir=(destino,m)=>{setAba(destino);if(m)setModo(m);};
  return <article className="fj-ficha fm27-player-sheet" aria-label={`Ficha de ${p.nome}`}>
   <Cabecalho p={p} bruto={bruto} ultima={f.ultima} totais={f.totais} contrato={f.contrato}/>
   {acoes}
-  <nav className="fj-abas" aria-label="Seções do jogador">{ABAS.map(([id,rotulo])=><button key={id} type="button" aria-current={aba===id?'page':undefined} onClick={()=>setAba(id)}>{rotulo}</button>)}</nav>
+  <nav className="fj-abas" aria-label="Seções do jogador">{abas.map(([id,rotulo])=><button key={id} type="button" aria-current={atual===id?'page':undefined} onClick={()=>setAba(id)}>{rotulo}</button>)}</nav>
   <div className="fj-corpo">
-   {aba==='geral'&&<VisaoGeral f={f} p={p} ir={ir}/>}
-   {aba==='historico'&&<Historico f={f} p={p} modo={modo} setModo={setModo}/>}
-   {aba==='estatisticas'&&<Estatisticas f={f} p={p}/>}
-   {aba==='transferencias'&&<Transferencias f={f}/>}
-   {aba==='trofeus'&&<Trofeus f={f}/>}
-   {aba==='selecao'&&<Selecao f={f}/>}
-   {aba==='adversarios'&&(adversarios||<p className="fj-vazio">Sem confrontos registrados.</p>)}
+   {atual==='geral'&&<VisaoGeral f={f} p={p} ir={ir}/>}
+   {atual==='atributos'&&<FichaAtributosHistoria dados={dadosPerfil}/>}
+   {atual==='historico'&&<Historico f={f} p={p} modo={modo} setModo={setModo}/>}
+   {atual==='estatisticas'&&<Estatisticas f={f} p={p}/>}
+   {atual==='transferencias'&&<Transferencias f={f}/>}
+   {atual==='trofeus'&&<Trofeus f={f}/>}
+   {atual==='selecao'&&<Selecao f={f}/>}
+   {atual==='adversarios'&&(adversarios||<p className="fj-vazio">Sem confrontos registrados.</p>)}
   </div>
  </article>;
 }

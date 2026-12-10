@@ -36,6 +36,8 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
  const competicoes=Object.entries(card.classificacoesMundo||{}).map(([liga,t])=>({nome:LIGAS[liga]?.nome||liga,jogos:liga===card.liga?jogosLigaComRegistrosHistoria(t.jogos,card.confrontos):t.jogos||[]}));
  for(const t of torneiosDaEdicao(card))competicoes.push({nome:t.nome,tipo:t.tipo,jogos:jogosDaCampanha(t)});
  const cobertos=new Set(competicoes.flatMap(t=>t.jogos.flatMap(j=>[j.casa,j.fora])));
+ const clubesWO=new Set(),clubesComPartida=new Set();
+ if(separarClubesHistoria)for(const t of competicoes)for(const j of t.jogos){if(!Number.isFinite(j.golsCasa)||!Number.isFinite(j.golsFora))continue;const destino=j.dinamicaHistoria?.encerramento?.antesDoInicio?clubesWO:clubesComPartida;destino.add(j.casa);destino.add(j.fora);}
  const legados=new Set(clubesLegados);
  const usuario=participacoesUsuario(card);
  const arquivo={};
@@ -115,7 +117,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
   const original=originais.get(chaveAtleta(p.id));
   if(original?.aposentado)return p;
   if(legados.has(original?.clubeNome)){const atual={...p,origemEstatisticas:'projecao-legada'};delete atual.porCompeticao;return atual;}
-  const comps=linhas.get(String(p.id)),chegada=separarClubesHistoria&&original?.chegadaIntermediariaHistoria?.ano===card.ano;if(!comps&&!chegada&&(!zerarSemPartidas||!cobertos.has(original?.clubeNome)))return p;
+  const comps=linhas.get(String(p.id)),chegada=separarClubesHistoria&&original?.chegadaIntermediariaHistoria?.ano===card.ano;if(!comps&&!chegada&&!(clubesWO.has(original?.clubeNome)&&!clubesComPartida.has(original?.clubeNome))&&(!zerarSemPartidas||!cobertos.has(original?.clubeNome)))return p;
   const linhasClube=[...(comps?.values()||[])];
   const clubes=new Map(),compiladas=new Map();
   if(separarClubesHistoria)for(const row of linhasClube){

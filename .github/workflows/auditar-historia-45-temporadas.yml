@@ -1,5 +1,7 @@
 name: Auditar História 45 temporadas e persistência
 on:
+  push:
+    branches: ['audit/f01-historia-45-temporadas']
   pull_request:
     branches: ['feat/historia-capitulo5-universo']
     paths:

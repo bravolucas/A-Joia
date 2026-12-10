@@ -1,0 +1,28 @@
+name: Validar F1 perfil posicional História
+on:
+  push:
+    branches: ['feat/f1-perfil-posicional-historia']
+    paths:
+      - 'src/simulacao/perfilPosicionalHistoria.js'
+      - 'src/simulacao/perfilAtletaHistoria.js'
+      - 'src/treinador/improvisacaoHistoria.js'
+      - 'src/treinador/PerfilFormacaoHistoria.jsx'
+      - 'src/treinador/escalacaoHistoricaTecnico.js'
+      - 'src/jogador/escalacoesLigasRapido.js'
+      - 'tests/f1-perfil-posicional-historia.test.mjs'
+      - '.github/workflows/validar-f1-perfil-posicional.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/f1-perfil-posicional-historia.test.mjs tests/treinador-historia-improvisacao.test.mjs tests/treinador-historia-formacao-perfil.test.mjs tests/treinador-historia-formacao-atributos.test.mjs tests/treinador-historia-base-temporaria.test.mjs
+      - run: npm run build

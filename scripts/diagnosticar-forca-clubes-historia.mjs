@@ -17,11 +17,16 @@ const inicial=new Map(CLUBES.map(cl=>[cl.nome,cl]));
 const nivelLiga=id=>LIGAS[id]?.nivel??(LIGAS[id]?.promocao?2:1);
 const linhas=[],t0=performance.now();
 for(let i=0;i<anos;i++){
- if(c.tecnico.fase==='resultado'){
-  if(c.tecnico.demitido||c.tecnico.desempregado){const p=c.tecnico.propostas?.find(p=>p.tipo!=='selecao');if(!p){c=passarAnoDesempregado(c);}else c=aceitarPropostaTecnico(c,p.nome);}
-  if(c.tecnico.fase==='resultado')c=proximaTemporadaTecnico(c);
+ // Sem proposta, o técnico passa o ano desempregado e o mundo segue simulado.
+ let desempregado=false;
+ if(c.tecnico.fase==='resultado'&&(c.tecnico.demitido||c.tecnico.desempregado)){
+  const p=c.tecnico.propostas?.find(p=>p.tipo!=='selecao');
+  if(p)c=aceitarPropostaTecnico(c,p.nome);else{c=passarAnoDesempregado(c);desempregado=true;}
  }
- c=prepararElencoTecnico(c);c=simularAnoCompletoTecnico(c);
+ if(!desempregado){
+  if(c.tecnico.fase==='resultado')c=proximaTemporadaTecnico(c);
+  c=prepararElencoTecnico(c);c=simularAnoCompletoTecnico(c);
+ }
  const t=c.tecnico,f=t.forcasMundo||{},ligas=t.ligasMundo||{};
  const grupos={};
  for(const [nome,cl] of inicial){
@@ -34,7 +39,9 @@ for(let i=0;i<anos;i++){
  linhas.push({ano:t.ano-1,
   ...Object.fromEntries(Object.entries(grupos).flatMap(([k,g])=>[[k+'_media',+(g.soma/g.n).toFixed(1)],[k+'_delta',+(g.delta/g.n).toFixed(1)],[k+'_queda8',g.quedaForte],[k+'_desceu',g.caiuDivisao]])),
   elite80:ativos.filter(j=>j.ovr>=80).length,elite85:ativos.filter(j=>j.ovr>=85).length,ativos:ativos.length,
-  seg:Math.round((performance.now()-t0)/1000)});
+  desempregado,seg:Math.round((performance.now()-t0)/1000)});
+ console.error('temporada',i+1,'ok');
+ if(saida)writeFileSync(saida,JSON.stringify({semente,anos,parcial:true,linhas},null,1));
  c=JSON.parse(JSON.stringify(c));
 }
 const piores=[...inicial.values()].filter(cl=>cl.forca>=78).map(cl=>({clube:cl.nome,inicial:cl.forca,final:c.tecnico.forcasMundo?.[cl.nome],liga:(c.tecnico.ligasMundo||{})[cl.nome]||cl.liga,ligaInicial:cl.liga})).filter(x=>Number.isFinite(x.final)).sort((a,b)=>(a.final-a.inicial)-(b.final-b.inicial)).slice(0,12);

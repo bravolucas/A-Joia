@@ -1,4 +1,5 @@
 import {setorJogador} from '../simulacao/forcaEquipe.js';
+import {notaConvocacaoV2,disponivelConvocacaoV2} from './selecoesDinamicasV2.js';
 // Consulta da convocação registrada, sem reescrever listas ou trocar nacionalidades.
 export function diagnosticoSelecaoF12(c){
  const t=c?.tecnico;if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe!=='selecao'||!t.selecao)return null;
@@ -15,6 +16,16 @@ export function diagnosticoSelecaoF12(c){
   else if(j.aposentado||j.indisponivel||j.suspenso||j.lesao?.jogosRestantes>0)alertas.push({id,tipo:'indisponibilidade-atual'});
   if(j?.nacOrigem==='provisoria')alertas.push({id,tipo:'nacionalidade-provisoria'});
  }
- return {versao:1,nac:t.selecao,ano:Number.isInteger(snapshot.ano)?snapshot.ano:null,total:vistos.size,contagem,alertas,
+ // F12.3: sugestão de reposição para quem está indisponível agora, mesmo setor,
+ // mesma nacionalidade e mesmo critério da convocação. Não reescreve a lista.
+ const usados=new Set(vistos),reposicoes=[];
+ const candidatos=[...mundo.values()].filter(j=>j.nac===t.selecao&&disponivelConvocacaoV2(j)&&!vistos.has(String(j.id))).sort((a,b)=>notaConvocacaoV2(b)-notaConvocacaoV2(a)||String(a.id).localeCompare(String(b.id)));
+ for(const a of alertas.filter(a=>a.tipo==='indisponibilidade-atual')){
+  const sai=mundo.get(a.id),setor=setorJogador(sai);
+  const entra=candidatos.find(j=>setorJogador(j)===setor&&!usados.has(String(j.id)));
+  if(entra)usados.add(String(entra.id));
+  reposicoes.push({sai:{id:a.id,nome:sai?.nome??null,posicao:sai?.posicao??null},entra:entra?{id:entra.id,nome:entra.nome,posicao:entra.posicao,ovr:entra.ovr,clubeNome:entra.clubeNome}:null,setor});
+ }
+ return {versao:1,nac:t.selecao,ano:Number.isInteger(snapshot.ano)?snapshot.ano:null,total:vistos.size,contagem,alertas,reposicoes,
   acimaLimite:vistos.size>26,goleirosInsuficientes:contagem.GOL<3};
 }

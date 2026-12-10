@@ -5,6 +5,8 @@ const num=(n,d)=>Number.isFinite(n)?n:d;
 const disponivel=p=>p&&!p.aposentado&&p.clubeNome&&!p.indisponivel&&!p.suspenso&&!(typeof p.lesao==='object'&&p.lesao?.jogosRestantes>0);
 const nota=p=>num(p.ovr,50)+clamp(num(p.forma,0),-3,3)*.4+clamp((num(p.nota,6.5)-6.5)*1.2,-2,2)+(num(p.jogos,0)>=20?.5:0);
 const cotas={GOL:3,DEF:8,MEI:7,ATA:8};
+export const notaConvocacaoV2=p=>nota(p);
+export const disponivelConvocacaoV2=p=>disponivel(p);
 export function convocarSelecaoV2(jogadores,nac){
  const elegiveis=jogadores.filter(p=>disponivel(p)&&p.nac===nac).sort((a,b)=>nota(b)-nota(a)||String(a.id).localeCompare(String(b.id)));
  const convocados=[],ids=new Set();

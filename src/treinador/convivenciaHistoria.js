@@ -32,7 +32,7 @@ export function agirConvivenciaHistoria(c,acao={}){
  }
  if(acao.tipo==='conversa-f6'){
   if(!anterior||anterior.conversa||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)return c;
-  const avaliacao=avaliarExpectativaHistoria(anterior),opcao=OPCOES_CONVERSA_F6[acao.resposta];
+  const avaliacao=avaliarExpectativaHistoria(anterior),opcao=Object.hasOwn(OPCOES_CONVERSA_F6,acao.resposta)?OPCOES_CONVERSA_F6[acao.resposta]:null;
   if(!opcao||!opcao.status.includes(avaliacao.status))return c;
   // Reconhecer uma situação não garante titularidade, transferência ou bônus.
   const conversaF6={resposta:acao.resposta,status:avaliacao.status,minutos:avaliacao.minutos,possiveis:avaliacao.possiveis,jogos:avaliacao.jogos};

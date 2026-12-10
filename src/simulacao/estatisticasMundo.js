@@ -25,6 +25,10 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
  if(!mundo?.jogadores||!antes?.jogadores)return mundo;
  const chaveAtleta=id=>separarClubesHistoria?String(id):id;
  const originais=new Map(antes.jogadores.map(p=>[chaveAtleta(p.id),p]));
+ const baseAnterior=new Map();
+ if(separarClubesHistoria)for(const a of Object.values(antes.academiasV2||{}))for(const p of a.candidatos||[]){
+  const id=chaveAtleta(p.id);if(!originais.has(id)){baseAnterior.set(id,p);originais.set(id,p);}
+ }
  const times=new Map(),linhas=new Map(),clubesPorAtleta=new Map(),posicoes={GOL:1,DEF:4,MEI:3,ATA:3};
  for(const p of antes.jogadores){if(p.aposentado)continue;if(!times.has(p.clubeNome))times.set(p.clubeNome,[]);times.get(p.clubeNome).push(p);}
  const emprestados=new Set(Object.values(card.classificacoesMundo||{}).flatMap(t=>
@@ -107,7 +111,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
  }
  const campeoes=card.campeoesCalendarioMundo||[];
  const premiar=j=>creditarTitulosAtleta(j,campeoes,mundo.temporada,clubesPorAtleta.get(String(j.id)));
- return {...mundo,...(arquivarLances?{lancesTemporada:{ano:card.ano,competicoes:arquivo}}:{}),jogadores:mundo.jogadores.map(p=>{
+ const atualizar=p=>{
   const original=originais.get(chaveAtleta(p.id));
   if(original?.aposentado)return p;
   if(legados.has(original?.clubeNome)){const atual={...p,origemEstatisticas:'projecao-legada'};delete atual.porCompeticao;return atual;}
@@ -128,11 +132,31 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
   // Ao substituir projeções pelas estatísticas reais da temporada, sincronize
   // o registro mantendo clube, idade e OVR de origem (pré-transferência).
   const registro=p.historicoTemporadas?.find(r=>Array.isArray(r)&&r[0]===mundo.temporada);
-  if(!registro&&(!separarClubesHistoria||!atualizado.porClubeTemporada))return premiar(atualizado);
-  if(!registro)return premiar({...atualizado,historicoTemporadas:registrarHistoricoTemporada(atualizado,{temporada:mundo.temporada,ano:card.ano,clube:original?.clubeNome||atualizado.porClubeTemporada[0][0],liga:original?.liga,idadeInicial:original?.idade,ovrInicial:original?.ovr})});
+  if(!registro&&(!separarClubesHistoria||!atualizado.porClubeTemporada)&&!baseAnterior.has(chaveAtleta(p.id)))return premiar(atualizado);
+  if(!registro)return premiar({...atualizado,historicoTemporadas:registrarHistoricoTemporada(atualizado,{temporada:mundo.temporada,ano:card.ano,clube:original?.clubeNome||atualizado.porClubeTemporada?.[0]?.[0]||atualizado.clubeNome,liga:original?.liga,idadeInicial:original?.idade,ovrInicial:original?.ovr})});
   return premiar({...atualizado,historicoTemporadas:registrarHistoricoTemporada(atualizado,{
     temporada:registro[0],ano:registro[1],clube:registro[2],
     liga:registro[3],idadeInicial:registro[4],ovrInicial:registro[5],
   })});
- })};
+ };
+ const jogadores=mundo.jogadores.map(atualizar);
+ // Só os jovens com participação comprovada entram no histórico profissional.
+ // Não entram no cadastro de profissionais nem nas distribuições genéricas da IA.
+ let base={};
+ if(separarClubesHistoria&&baseAnterior.size){
+  const profissionais=new Set(jogadores.map(p=>chaveAtleta(p.id))),retidos=new Set();
+  const academias=Object.fromEntries(Object.entries(mundo.academiasV2||{}).map(([nome,a])=>[nome,{...a,candidatos:(a.candidatos||[]).map(p=>{
+   const id=chaveAtleta(p.id);retidos.add(id);
+   return baseAnterior.has(id)&&linhas.has(String(id))&&!profissionais.has(id)?atualizar(p):p;
+  })}]));
+  // Um jovem dispensado ao envelhecer ainda conserva o histórico comprovado.
+  const arquivoBase={...mundo.historicoBaseTemporariaHistoria};
+  for(const [id,p] of baseAnterior)if(!profissionais.has(id)&&!retidos.has(id)&&(linhas.has(String(id))||p.historicoTemporadas?.length)){
+   arquivoBase[id]=linhas.has(String(id))?atualizar(p):p;
+  }
+  for(const id of profissionais)delete arquivoBase[id];
+  for(const id of retidos)delete arquivoBase[id];
+  base={academiasV2:academias,...(Object.keys(arquivoBase).length||mundo.historicoBaseTemporariaHistoria?{historicoBaseTemporariaHistoria:arquivoBase}:{})};
+ }
+ return {...mundo,...base,...(arquivarLances?{lancesTemporada:{ano:card.ano,competicoes:arquivo}}:{}),jogadores};
 }

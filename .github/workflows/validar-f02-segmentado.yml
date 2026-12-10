@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/simulacao/arquivoHistoricoSegmentado.js'
       - 'tests/arquivo-historico-segmentado.test.mjs'
+      - 'src/simulacao/persistenciaSegmentadaHistoria.js'
+      - 'tests/persistencia-segmentada-historia.test.mjs'
       - '.github/workflows/validar-f02-segmentado.yml'
   workflow_dispatch:
 permissions:
@@ -18,4 +20,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/arquivo-historico-segmentado.test.mjs
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund fake-indexeddb@6.2.4
+      - run: node --test tests/arquivo-historico-segmentado.test.mjs tests/persistencia-segmentada-historia.test.mjs

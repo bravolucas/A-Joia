@@ -5,6 +5,7 @@ import {taxasPartidaTecnico} from './motorPartidaTecnico.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {participacaoPartidaHistoria} from '../treinador/participacaoPartidaHistoria.js';
 import {setorJogador} from './forcaEquipe.js';
+import {projetarImprovisoHistoria} from '../treinador/improvisacaoHistoria.js';
 import {podeAtuarNaVaga} from './escalacaoApta.js';
 import {vagaEmMinutoHistoria} from './papeisPartidaHistoria.js';
 import {saldoTrocasHistoria,placarAdministrativoHistoria} from './regrasPartidaHistoria.js';
@@ -26,7 +27,7 @@ export function criarEstadoDinamicoHistoria({escalacao,semente,pro,contra,manual
  const plano=participacaoPartidaHistoria({escalacao,partidaId:semente,finalizacoes:[]},titulares);
  return {versao:1,semente:String(semente??'partida'),pro:pro||escalacao?.clube||'Equipe',contra:contra||'Adversário',escalacao,
   participantes:titulares.map(p=>({...p,inicio:1,fim:90,titular:true,amarelos:0})),
-  genericosPro:titulares.length?[]:anonimos(),oponentes:anonimos(),
+  genericosPro:titulares.length||escalacao?.cadastroConfirmadoHistoria?[]:anonimos(),oponentes:anonimos(),
   ...(regraTrocasHistoria?{regraTrocasHistoria}:{}),...(perfilCalibracaoHistoria(calibracaoHistoria)?{calibracaoHistoria:perfilCalibracaoHistoria(calibracaoHistoria)}:{}),plano:manual?[]:plano.substituicoes,substituicoes:[],disciplina:[],periodos:[],ate:0,...(manual?{manual:true,intervencoes:[]}: {})};
 }
 
@@ -56,22 +57,28 @@ export function taxasDinamicasHistoria(taxas,estado,minuto,config=PARAMETROS_DIS
  const instrucoes=estado.intervencoes||[];let tatica;
  for(let i=instrucoes.length-1;i>=0;i--)if(instrucoes[i].minuto<=minuto){tatica=instrucoes[i].estilo;break;}
  const fatores=tatica==='atacar'?{pro:1.12,contra:1.12}:tatica==='proteger'?{pro:.88,contra:.84}:{pro:1,contra:1};
+ const faltasIniciais=estado.escalacao?.cadastroConfirmadoHistoria?Math.max(0,11-estado.participantes.filter(p=>p.titular).length):0;
  const improviso=lado=>(lado==='pro'?(estado.participantes.length?estado.participantes:estado.genericosPro):estado.oponentes).some(p=>p.inicio<=minuto&&p.fim>=minuto&&!p.expulso&&!p.lesionado&&Number.isInteger(p.goleiroDesde)&&p.goleiroDesde<=minuto)?1.35:1;
  let meus=0,deles=0;
  for(const e of estado.disciplina)if(e.tipo==='vermelho'&&e.minuto<=minuto){if(e.equipe==='pro')meus++;else if(e.equipe==='contra')deles++;}
  return {
-  pro:limitar(taxas.pro*Math.exp(.025*limitar(ataque,-8,8))*config.ataqueExpulsao**meus*config.defesaExpulsao**deles*fatores.pro*improviso('contra'),0,5.5),
-  contra:limitar(taxas.contra*Math.exp(-.025*limitar(defesa,-8,8))*config.ataqueExpulsao**deles*config.defesaExpulsao**meus*fatores.contra*improviso('pro'),0,5.5),
+  pro:limitar(taxas.pro*Math.exp(.025*limitar(ataque,-8,8))*config.ataqueExpulsao**(meus+faltasIniciais)*config.defesaExpulsao**deles*fatores.pro*improviso('contra'),0,5.5),
+  contra:limitar(taxas.contra*Math.exp(-.025*limitar(defesa,-8,8))*config.ataqueExpulsao**deles*config.defesaExpulsao**(meus+faltasIniciais)*fatores.contra*improviso('pro'),0,5.5),
  };
 }
 // Uma decisão de interface só pode agir no próximo minuto ainda não resolvido.
 // Manual e automático são políticas distintas; não se misturam listas de trocas.
+export function podeSubstituirHistoria(escalacao,entra,vaga){
+ if(!entra||!vaga)return false;
+ return escalacao?.emergenciaPosicionalHistoria===true||((vaga==='GOL')===(entra.posicao==='GOL')&&podeAtuarNaVaga(entra,vaga));
+}
+const atletaNaVaga=(estado,entra,vaga)=>estado.escalacao?.emergenciaPosicionalHistoria?projetarImprovisoHistoria(entra,vaga):entra;
 export function programarTrocaManualHistoria(estado,saiId,entraId){
  if(!estado?.manual||estado.ate<0||estado.ate>=(estado.limiteManual??90))throw new Error('Janela de substituição indisponível.');
  const minuto=estado.ate+1;
  const sai=ativos(estado.participantes,Math.max(1,estado.ate)).find(p=>p.id===String(saiId));
  const entra=estado.escalacao?.banco?.find(p=>String(p.id)===String(entraId));
- if(!sai||!entra||(vagaEmMinutoHistoria(sai,Math.max(1,estado.ate))==='GOL')!==(entra.posicao==='GOL')||!podeAtuarNaVaga(entra,vagaEmMinutoHistoria(sai,Math.max(1,estado.ate)))||
+ if(!sai||!entra||!podeSubstituirHistoria(estado.escalacao,entra,vagaEmMinutoHistoria(sai,Math.max(1,estado.ate)))||
   estado.participantes.some(p=>p.id===String(entraId))||
   estado.plano.some(t=>t.minuto>estado.ate&&(t.sai.id===String(saiId)||t.entra.id===String(entraId))))throw new Error('Substituição inválida.');
  if(!saldoTrocasHistoria(estado,minuto,{incluirPlano:true}).podeTrocar)throw new Error('Limite de substituições ou janelas.');
@@ -114,9 +121,10 @@ function aplicarTrocas(estado,minuto,fim){
   const sai=ativos(estado.participantes,minuto).find(p=>p.id===troca.sai.id);
   const entra=estado.escalacao?.banco?.find(p=>String(p.id)===troca.entra.id);
   if(!sai||!entra||estado.participantes.some(p=>p.id===troca.entra.id))continue;
-  if(!permiteTrocaHistoria(estado,minuto)||!podeAtuarNaVaga(entra,vagaEmMinutoHistoria(sai,minuto)))continue;
+  if(!permiteTrocaHistoria(estado,minuto)||!podeSubstituirHistoria(estado.escalacao,entra,vagaEmMinutoHistoria(sai,minuto)))continue;
   sai.fim=minuto-1;
-  estado.participantes.push({...entra,id:String(entra.id),vaga:vagaEmMinutoHistoria(sai,minuto),inicio:minuto,fim,titular:false,amarelos:0});
+  const vaga=vagaEmMinutoHistoria(sai,minuto),projetado=atletaNaVaga(estado,entra,vaga);
+  estado.participantes.push({...projetado,id:String(entra.id),vaga,inicio:minuto,fim,titular:false,amarelos:0});
   estado.substituicoes.push({...troca});
  }
 }
@@ -150,7 +158,7 @@ function reservaAptaHistoria(estado,vaga){
 function trocaEmergencialHistoria(estado,sai,entra,vaga,minuto,fim,motivo){
  const troca={tipo:'substituicao',time:estado.pro,minuto,emergencial:true,motivo,sai:{id:sai.id,nome:sai.nome},entra:{id:String(entra.id),nome:entra.nome},descricao:`Entra ${entra.nome} · Sai ${sai.nome} (${motivo})`};
  sai.fim=minuto-1;
- estado.participantes.push({...entra,id:String(entra.id),vaga,inicio:minuto,fim,titular:false,amarelos:0});
+ estado.participantes.push({...atletaNaVaga(estado,entra,vaga),id:String(entra.id),vaga,inicio:minuto,fim,titular:false,amarelos:0});
  estado.substituicoes.push(troca);
  // Cancela só as decisões futuras incompatíveis; não apaga trocas executadas.
  estado.plano=estado.plano.filter(t=>t.minuto<=minuto||t.sai.id!==sai.id&&t.entra.id!==String(entra.id));
@@ -167,7 +175,7 @@ function aplicarLesaoHistoria(estado,minuto,fim,config){
  const recuperacao=classificarLesaoHistoria(geradorTecnico(`${estado.semente}|gravidade-lesao-v1|${minuto}|${p.id}`)());
  p.lesionado=true;p.fim=minuto-1;
  (estado.emergencias??=[]).push({tipo:'lesao',time:estado.pro,minuto,atleta:{id:p.id,nome:p.nome},recuperacao,descricao:`${p.nome} saiu lesionado · ${recuperacao.dias} dias estimados`});
- const reserva=reservaAptaHistoria(estado,vaga);
+ const reserva=reservaAptaHistoria(estado,vaga)??(estado.escalacao?.emergenciaPosicionalHistoria?(estado.escalacao.banco||[]).filter(p=>p.id!=null&&!estado.participantes.some(x=>x.id===String(p.id))).sort((a,b)=>overEmCampoHistoria(atletaNaVaga(estado,b,vaga))-overEmCampoHistoria(atletaNaVaga(estado,a,vaga))||String(a.id).localeCompare(String(b.id)))[0]:null);
  if(reserva&&permiteTrocaHistoria(estado,minuto))trocaEmergencialHistoria(estado,p,reserva,vaga,minuto,fim,'Lesão');
 }
 function recomporGoleiroHistoria(estado,minuto,fim){
@@ -201,6 +209,12 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
  // mínimo à equipe que iniciou com pelo menos sete jogadores identificados
  // (ou ao adversário abstrato com onze vagas simuladas).
  const inicial=estado.participantes.length?estado.participantes.filter(p=>p.titular).length:estado.genericosPro.length;
+ if(inicio===0&&estado.escalacao?.cadastroConfirmadoHistoria&&inicial<7){
+  estado.encerramento={tipo:'insuficiencia',antesDoInicio:true,minuto:0,lados:['pro'],jogadores:{pro:inicial,contra:11}};
+  for(const p of [...estado.participantes,...estado.oponentes])p.fim=0;
+  (estado.emergencias??=[]).push({tipo:'encerramento',minuto:0,time:estado.pro,descricao:'W.O. — menos de sete jogadores elegíveis antes do início'});
+  return {pro:0,contra:0,resultado:'E',finalizacoes:[],dinamicaHistoria:estado};
+ }
  for(let minuto=inicio+1;minuto<=fim;minuto++){
   programarTrocaAuxiliarHistoria(estado,minuto);
   aplicarTrocas(estado,minuto,fim);

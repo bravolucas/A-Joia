@@ -28,3 +28,23 @@ export function cargaTaticaF4(plano){
  const {pressao,ritmo,linha}=plano.instrucoes;
  return clamp((.5*pressao+.35*ritmo+.15*linha)/100,0,1);
 }
+
+
+// O editor trabalha com o onze congelado da sessão, não muda a escalação.
+// Mantém o goleiro real e permite rearranjos de linha somente entre jogadores
+// de campo. A aptidão cadastral não é adquirida ao editar uma formação.
+export function planoInicialF4(titulares){
+ if(!Array.isArray(titulares)||titulares.some(p=>p?.id==null))return null;
+ const folha=titulares.map(p=>({id:String(p.id),posicao:normalizarPosicao(p.vaga??p.posicao)}));
+ return validarPlanoTaticoF4({estilo:'equilibrado',comBola:folha,semBola:folha,instrucoes:{}},folha.map(p=>p.id));
+}
+export function validarPlanoDaSessaoF4(plano,estado){
+ if(!estado?.manual||!estado.pilotoPosseF3||estado.ate!==0||estado.encerramento)return null;
+ const atletas=estado.participantes.filter(p=>p.titular);
+ const inicial=planoInicialF4(atletas);
+ const valido=validarPlanoTaticoF4(plano,atletas.map(p=>p.id));
+ if(!inicial||!valido)return null;
+ const g=inicial.comBola.find(p=>p.posicao==='GOL').id;
+ if(valido.comBola.find(p=>p.posicao==='GOL').id!==g)return null;
+ return valido;
+}

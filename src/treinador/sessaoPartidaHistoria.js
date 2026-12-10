@@ -1,4 +1,5 @@
 import {criarEstadoDinamicoHistoria,simularDinamicaHistoria,programarTrocaManualHistoria,definirTaticaManualHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
+import {planoInicialF4,validarPlanoDaSessaoF4} from './planoTaticoF4.js';
 import {saldoTrocasHistoria,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {vagaEmMinutoHistoria} from '../simulacao/papeisPartidaHistoria.js';
 import {condicaoDurantePartidaHistoria} from './condicaoFisicaHistoria.js';
@@ -11,6 +12,22 @@ export function iniciarSessaoPartidaHistoria(taxas,contexto){
 }
 export function decidirSessaoPartidaHistoria(sessao,decisao){
  if(sessao.estado.encerramento||sessao.estado.ate>=(sessao.estado.limiteManual??90))throw new Error('Partida concluída.');
+ if(decisao?.tipo==='piloto-f3-f4'){
+  const e=sessao.estado;
+  if(!e.manual||e.ate!==0||typeof decisao.ativo!=='boolean'||!e.adversarioConfirmadoHistoria||!e.escalacao?.cadastroConfirmadoHistoria)throw Error('Piloto disponível apenas antes do jogo, com elencos confirmados.');
+  if(!decisao.ativo){
+   const {pilotoPosseF3,pilotoAtributosF3,posseF3,planosTaticosF4,...estado}=e;
+   return {...sessao,estado};
+  }
+  const pro=planoInicialF4(e.participantes.filter(p=>p.titular)),contra=planoInicialF4(e.oponentes);
+  if(!pro||!contra)throw Error('O piloto exige duas escalações completas.');
+  return {...sessao,estado:{...e,pilotoPosseF3:true,pilotoAtributosF3:true,posseF3:[],planosTaticosF4:{pro,contra}}};
+ }
+ if(decisao?.tipo==='plano-f4'){
+  const e=sessao.estado,plano=validarPlanoDaSessaoF4(decisao.plano,e);
+  if(!plano)throw Error('Plano inválido ou partida já iniciada.');
+  return {...sessao,estado:{...e,planosTaticosF4:{...e.planosTaticosF4,pro:plano}}};
+ }
  if(decisao?.tipo==='delegacao-trocas'){
   if(!sessao.estado.auxiliarTrocasHistoria||typeof decisao.ativo!=='boolean')throw Error('Delegação indisponível.');
   return {...sessao,estado:{...sessao.estado,auxiliarTrocasHistoria:{...sessao.estado.auxiliarTrocasHistoria,ativo:decisao.ativo}}};

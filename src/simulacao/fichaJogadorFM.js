@@ -13,6 +13,18 @@ import {conquistaDeSelecao} from './historicoConquistas.js';
 import {LIGAS} from '../dados/data.js';
 import {valorMercadoEuro, salarioMensalEuro} from './economia.js';
 
+// Os saves antigos usam strings; os novos usam {posicao, apto}.
+// Preserva códigos legados e nunca envia objetos ou valores vazios ao JSX.
+export function posicoesVisiveisFicha(p={},bruto=null){
+ const rotulo=v=>{
+  const x=typeof v==='string'?v:v&&typeof v==='object'?v.posicao??v.id:null;
+  return typeof x==='string'?x.trim().toUpperCase():null;
+ };
+ const principal=rotulo(bruto?.posicao)||rotulo(p.posicao);
+ const secundarias=Array.isArray(bruto?.posicoesSecundarias)?bruto.posicoesSecundarias:Array.isArray(p.posicoesSecundarias)?p.posicoesSecundarias:[];
+ return [...new Set([principal,...secundarias.map(rotulo)].filter(Boolean))];
+}
+
 const nomeLiga = l => (l && LIGAS[l]?.nome) || l || null;
 const num = x => Number.isFinite(x) ? x : null;
 const soma = (linhas, campo) => linhas.reduce((s, l) => s + (Number.isFinite(l[campo]) ? l[campo] : 0), 0);

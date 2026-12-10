@@ -64,6 +64,8 @@ for(const width of [390,1366])test('Manager: títulos antigos recuperados na fic
  const atleta=c.tecnico.gestao.elenco[0],id=String(atleta.mundoId??atleta.id);
  const nome='Brasileirão Série B',jogo={casa:'Avaí',fora:'Figueirense',golsCasa:1,golsFora:0,rodada:1};
  const universo={versao:1,desde:2029,anos:[2029],clubes:{},atletas:{[id]:{id,nome:atleta.nome,posicao:atleta.posicao||'ATA',clube:'Avaí',historico:[[2029,'Avaí',1,0,0,null,null,[],null,0,[[nome,1,0,0]]]],conquistas:[]}},edicoes:[{ano:2029,nome,tipo:'liga',campeao:'Avaí',jogos:[jogo],lancesAtletas:compactarLances([[chaveLances(jogo),[{ids:[id],gols:[]},{ids:[],gols:[]}]]])}]};
+ const posicao=atleta.posicao||'ATA',secundaria=posicao==='LE'?'LD':'LE';
+ c.mundo.jogadores=c.mundo.jogadores.map(p=>String(p.id)===id?{...p,posicao,posicoesSecundarias:[{posicao:secundaria,apto:true},secundaria]}:p);
  c.universo=universo;c.tecnico.universo=universo;
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.goto(url);await instalarSave(page,{v:1,etapa:'tecnico',c});
@@ -80,6 +82,7 @@ for(const width of [390,1366])test('Manager: títulos antigos recuperados na fic
  await linha.getByRole('button',{name:atleta.nome,exact:true}).click();
  const ficha=page.getByRole('article',{name:'Ficha de '+atleta.nome});
  await expect(ficha).toBeVisible();
+ await expect(ficha.locator('.fj-pos.is-secundaria').filter({hasText:secundaria})).toHaveCount(1);
  await ficha.getByRole('navigation',{name:'Seções do jogador'}).getByRole('button',{name:'Troféus',exact:true}).click();
  const trofeu=ficha.locator('.fj-trofeus li').filter({hasText:nome});
  await expect(trofeu).toHaveCount(1);

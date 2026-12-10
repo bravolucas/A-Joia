@@ -9,6 +9,7 @@ on:
       - '.github/workflows/auditar-universo-prompt-mestre.yml'
       - 'tests/longevidade-elencos.test.mjs'
       - 'tests/nomes-regionais.test.mjs'
+      - 'src/dados/data.js'
       - 'tests/profundidade-elenco.test.mjs'
   workflow_dispatch:
 
@@ -36,11 +37,11 @@ jobs:
       - name: Smoke de 3 temporadas, 830 nomes
         run: |
           node scripts/auditar-universo-prompt-mestre.mjs --anos=3 --amostra=830 --semente=2026 --cobertura=qualificada --json > resultados-auditoria/universo-smoke.json
-          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync(process.argv[1])); if(a.parametros.nacionalidades!==83||a.mundo.temporadasSimuladas!==3||a.mundo.violacoes!==0) process.exit(1);' resultados-auditoria/universo-smoke.json
+          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync(process.argv[1])); if(a.parametros.nacionalidades!==86||a.mundo.temporadasSimuladas!==3||a.mundo.violacoes!==0) process.exit(1);' resultados-auditoria/universo-smoke.json
       - name: Ensaio de 50 temporadas, 10 mil nomes
         run: |
           node scripts/auditar-universo-prompt-mestre.mjs --anos=50 --amostra=10000 --semente=2026 --cobertura=qualificada --json > resultados-auditoria/universo-50-anos-10k.json
-          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync(process.argv[1])); if(a.parametros.nacionalidades!==83||a.parametros.amostraNomes!==10000||a.mundo.temporadasSimuladas!==50||a.mundo.violacoes!==0) process.exit(1);' resultados-auditoria/universo-50-anos-10k.json
+          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync(process.argv[1])); if(a.parametros.nacionalidades!==86||a.parametros.amostraNomes!==10000||a.mundo.temporadasSimuladas!==50||a.mundo.violacoes!==0) process.exit(1);' resultados-auditoria/universo-50-anos-10k.json
       - name: Resumo das métricas observadas
         if: always()
         run: |

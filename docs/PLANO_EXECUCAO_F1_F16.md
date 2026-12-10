@@ -305,7 +305,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#262, consolidado em #263: lotes de correções de nacionalidades e expansão candidata de 83 para 86 seleções. #274: auditoria da convocação por identidade, nacionalidade, disponibilidade, duplicidade e cobertura posicional. Gestão manual completa, suplentes e regulamentos específicos ainda pendentes; alertas atuais não substituem regras de inscrição por competição.
+#262, consolidado em #263: lotes de correções de nacionalidades e expansão candidata de 83 para 86 seleções. #274: auditoria da convocação por identidade, nacionalidade, disponibilidade, duplicidade e cobertura posicional. **F12.3 (candidato integrado):** sugestão de reposição para convocados indisponíveis, mesmo setor e mesmo critério da convocação, sem reescrever a lista. Gestão manual completa e regulamentos específicos ainda pendentes; alertas atuais não substituem regras de inscrição por competição.
 
 **Aceite:** nenhum atleta duplicado ou inelegível sem tratamento; cadastro e identidade consistentes; limites por competição testados; convocação preservada após recarga e transferência; títulos internacionais registrados; ausência de regressão nos demais modos.
 
@@ -326,7 +326,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#275: notícias de movimentos profissionais vinculadas aos eventos do mercado de treinadores, com deduplicação e filtro. O universo persistente e o calendário já existem parcialmente. Restam evolução institucional aprofundada, reputação, rivalidades, integração de eventos entre sistemas e homologação de longo prazo.
+#275: notícias de movimentos profissionais vinculadas aos eventos do mercado de treinadores, com deduplicação e filtro. O universo persistente e o calendário já existem parcialmente. **F13.4 (candidato integrado):** rivalidades construídas por frequência, equilíbrio e jogos decisivos, e dinastias/eras pelos campeões registrados. **F13.1 (em calibração):** o diagnóstico `scripts/diagnosticar-forca-clubes-historia.mjs` mostrou convergência ao meio em 20–30 temporadas (grandes −4, pequenos +3, atletas 85+ −44%, gigantes como Bayern 92→74). Correções no História V2: âncora institucional no mercado da IA e alcance institucional limitado (−3 a +5) no potencial da base. Restam reputação, integração de eventos entre sistemas e homologação de longo prazo.
 
 **Aceite:** notícias reproduzíveis com origem rastreável, nenhum evento inventado ou duplicado, transferências e passagens coerentes, classificação e campeões consistentes, identidade e histórico intactos, estabilidade de população e desempenho em 30/45 temporadas.
 
@@ -486,6 +486,7 @@ Branch `claude/practical-sagan-gtrq4y`, a partir da `main` `6515b69`:
 3. Falha do #257 diagnosticada como corrida no teste: o nome da carreira aparece no cartão da lista antes de a abertura assíncrona terminar. O teste agora aguarda a tela pessoal e passou 12 de 12 em três repetições locais.
 4. Subentregas novas, com testes próprios em `tests/fm-*.test.mjs`: F15.4, F9.1, F10.1 e F8.7.
 5. Revisão 1.3, também com testes próprios: F1.3 e F2.6 (`fm-f1-f2-personalidade-aposentadoria`), F3.2 (`fm-f3-autoria`) e F4.5 (`fm-f4-ajuste-jogo`). O teste antigo do F4 que exigia bloqueio total após o apito foi atualizado: agora só um plano idêntico ao em vigor é recusado.
+6. Depois da 1.3: F12.3 (`fm-f12-reposicao`), F13.4 (`fm-f13-rivalidades`, `fm-f13-dinastias`) e F13.1 em calibração, com o diagnóstico de força em várias sementes.
 
 Fechar os PRs de origem como incorporados só depois do merge do candidato.
 

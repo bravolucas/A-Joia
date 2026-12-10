@@ -6,12 +6,11 @@ function rngDaChave(s){let n=hash(s)||1;return ()=>{n^=n<<13;n^=n>>>17;n^=n<<5;r
 const quantidade=n=>Number.isInteger(n)&&n>=0?n:0;
 const valido=(j)=>!!j?.casa&&!!j?.fora&&j.casa!==j.fora&&Number.isInteger(j.golsCasa)&&j.golsCasa>=0&&Number.isInteger(j.golsFora)&&j.golsFora>=0;
 const minutoValido=m=>Number.isInteger(m)&&m>=1&&m<=130;
-export function criarCronologiaPartida(j,usuario,lances,chave){
+export function criarCronologiaPartida(j,usuario,lances,chave,duracao=j?.prorrogacao?120:90){
  if(!valido(j))return null;
  const rng=rngDaChave(`cronologia-v1|${chave}|${j.casa}|${j.fora}|${j.golsCasa}|${j.golsFora}`);
  const eventos=[],usados=new Set(),ladoUsuario=j.casa===usuario?'casa':j.fora===usuario?'fora':null;
  const cont={casa:0,fora:0},limite={casa:j.golsCasa,fora:j.golsFora};
- const duracao=j.prorrogacao?120:90;
  const inserir=(lado,minuto,participacao=null)=>{eventos.push({tipo:'gol',lado,time:j[lado],minuto,participacao});cont[lado]++;usados.add(minuto);};
  if(ladoUsuario&&lances?.jogou)for(const e of lances.eventos||[]){
   if(!['gol','assistencia'].includes(e.tipo)||!minutoValido(e.minuto)||cont[ladoUsuario]>=limite[ladoUsuario])continue;
@@ -36,7 +35,8 @@ export function comCronologiaPartida(j,usuario,lances,chave){
 // times: show the recorded contributions plus the unrecorded goal counts.
 export function resumoPartida(j,usuario,lances){
  if(!valido(j))return null;
- const c=lances?.cronologia;
+ const c=j.partidaId&&Array.isArray(j.cronologia)?j.cronologia:lances?.cronologia;
+ if(j.dinamicaHistoria?.encerramento&&Array.isArray(c))return {eventos:c,completo:true};
  if(Array.isArray(c)&&c.filter(x=>x.tipo==='gol'&&x.lado==='casa').length===j.golsCasa&&c.filter(x=>x.tipo==='gol'&&x.lado==='fora').length===j.golsFora)
   return {eventos:c,completo:true};
  const lado=j.casa===usuario?'casa':j.fora===usuario?'fora':null;

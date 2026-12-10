@@ -141,3 +141,96 @@ test('treinador pode alterar ritmo na temporada atual e persistir a opção',()=
  c=T.avancarCalendarioTecnico(JSON.parse(JSON.stringify(c)),{modo:'ritmoLiga',ritmo:'jogo-a-jogo'},()=>.4);
  assert.equal(c.tecnico.simulacaoLiga,'jogo-a-jogo');assert.deepEqual(c.tecnico.calendarioRecentes,antes);
 });
+
+test('História v2 mostra a projeção da estratégia que será aplicada à próxima rodada',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');
+ c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2,modalidade:'historia'}};
+ for(let i=0;i<80;i++){
+  const p=T.proximoCompromissoTecnico(c.tecnico);
+  if(p?.tipo==='liga'&&!p.adversario.folga)break;
+  c=T.avancarCalendarioTecnico(c,{modo:'pular'},()=>.4);
+ }
+ const prox=T.proximoCompromissoTecnico(c.tecnico);
+ assert.equal(prox.tipo,'liga');
+ const antes=JSON.stringify(c);
+ const previa=T.prepararRodadaHistoria(c,prox);
+ assert.notDeepEqual(previa.proteger,previa.atacar);
+ assert.equal(JSON.stringify(c),antes);
+ const rivalMaisForte={...prox,adversario:{...prox.adversario,forca:99}};
+ assert.notDeepEqual(T.prepararRodadaHistoria(c,rivalMaisForte).atacar,previa.atacar);
+ const n=T.avancarCalendarioTecnico(c,{modo:'jogar',estrategia:'proteger',apresentarResultado:true},()=>.4);
+ assert.deepEqual(n.tecnico.resultadoLigaPendente.resultado.probabilidades,previa.proteger);
+ assert.equal(n.tecnico.estilo,c.tecnico.estilo);
+ assert.equal(n.tecnico.estrategiaRodada,undefined);
+ assert.equal(T.prepararRodadaHistoria({...c,tecnico:{...c.tecnico,modalidade:'express'}},prox),null);
+});
+
+test('o Histórico de liga e o pós-jogo reutilizam a cronologia salva',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');
+ c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2,modalidade:'historia'}};
+ for(let i=0;i<80;i++){
+  const p=T.proximoCompromissoTecnico(c.tecnico);
+  if(p?.tipo==='liga'&&!p.adversario.folga)break;
+  c=T.avancarCalendarioTecnico(c,{modo:'pular'},()=>.4);
+ }
+ c=T.avancarCalendarioTecnico(c,{modo:'jogar',estrategia:'atacar',apresentarResultado:true},()=>.4);
+ const j=c.tecnico.temporadaPausada.confrontos.at(-1).registroPartida;
+ const resultado=c.tecnico.resultadoLigaPendente.resultado;
+ assert.equal(resultado.partidaId,j.partidaId);
+ assert.deepEqual(resultado.cronologia,j.cronologia);
+ assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.finalizacoes.filter(e=>e.desfecho==='gol').length);
+ const reaberto=JSON.parse(JSON.stringify(c));
+ assert.deepEqual(reaberto.tecnico.resultadoLigaPendente.resultado.cronologia,j.cronologia);
+});
+
+test('História v2 fecha temporada com chances, trocas e defesas preservadas depois de recarregar',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');
+ const posicoes=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA','ATA','MC','ZAG','GOL'];
+ c={...c,mundo:{temporada:1,jogadores:posicoes.map((posicao,id)=>({id,nome:`Atleta ${id}`,clubeNome:'Real Madrid',liga:'espanha',posicao,ovr:75,idade:25,potencial:80,carreira:{}}))},tecnico:{...c.tecnico,motorTecnicoVersao:2,modalidade:'historia'}};
+ c=T.avancarCalendarioTecnico(c,{modo:'ate',data:c.tecnico.temporadaPausada.datas[10]},()=>.4);
+ const jaSalvos=JSON.parse(JSON.stringify(c.tecnico.temporadaPausada.confrontos));
+ c=JSON.parse(JSON.stringify(c));
+ c=T.avancarCalendarioTecnico(c,{modo:'ate',data:Infinity},()=>.4);
+ const a=c.tecnico.temporadas.at(-1);
+ assert.equal(c.tecnico.fase,'resultado');assert.equal(a.jogos,38);
+ assert.deepEqual(a.confrontos.slice(0,jaSalvos.length),jaSalvos);
+ for(const confronto of a.confrontos.filter(j=>!j.folga)){
+  const j=confronto.registroPartida;assert.ok(Array.isArray(j.finalizacoes));
+  assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.finalizacoes.filter(e=>e.desfecho==='gol').length);
+  const titulares=j.escalacao.titulares.filter(x=>x.jogador).length;
+  assert.equal(j.participantesHistoria.filter(p=>p.titular).length,titulares);
+  assert.ok(j.participantesHistoria.length>=titulares);
+  assert.ok(j.escalacao.suspensos?.every(p=>!j.participantesHistoria.some(x=>x.id===p.id))??true);
+  const f=j.lancesAtletas[j.casa==='Real Madrid'?0:1];
+  const expulsos=j.dinamicaHistoria.disciplina.filter(e=>e.tipo==='vermelho'&&e.time==='Real Madrid');
+  assert.equal(f.minutos.reduce((s,n)=>s+n,0),j.dinamicaHistoria.periodos.reduce((s,p)=>s+(p.fim-p.inicio+1)*p.jogadores.pro,0));
+ }
+ assert.ok(c.mundo.jogadores.some(p=>p.jogos>0&&p.posicao==='GOL'));
+});
+
+
+test('História manual: partida parcial persiste e fecha uma única rodada e súmula',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');
+ const posicoes=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA','ATA','MC','ZAG','GOL'];
+ c={...c,mundo:{temporada:1,jogadores:posicoes.map((posicao,id)=>({id,nome:`Atleta ${id}`,clubeNome:'Real Madrid',liga:'espanha',posicao,ovr:75,idade:25,potencial:80,carreira:{}}))},tecnico:{...c.tecnico,motorTecnicoVersao:2,modalidade:'historia'}};
+ for(let i=0;i<80;i++){const p=T.proximoCompromissoTecnico(c.tecnico);if(p?.tipo==='liga'&&!p.adversario.folga&&T.prepararSessaoLigaHistoria(c,p))break;c=T.avancarCalendarioTecnico(c,{modo:'pular'},()=>.4);}
+ const inicial=T.prepararSessaoLigaHistoria(c);assert.ok(inicial);
+ const indice=c.tecnico.temporadaPausada.indice,chave=inicial.chave;
+ c=T.avancarCalendarioTecnico(c,{modo:'iniciarManualHistoria',chave});
+ assert.ok(c.tecnico.partidaManualHistoria);
+ c=T.avancarCalendarioTecnico(c,{modo:'avancarManualHistoria',chave,minuto:0});
+ assert.equal(c.tecnico.partidaManualHistoria.sessao.estado.ate,15);
+ assert.equal(c.tecnico.temporadaPausada.indice,indice);
+ assert.strictEqual(T.avancarCalendarioTecnico(c,{modo:'pular'}),c);
+ c=JSON.parse(JSON.stringify(c));
+ const primeiros=c.tecnico.partidaManualHistoria.sessao.finalizacoes;
+ c=T.avancarCalendarioTecnico(c,{modo:'decidirManualHistoria',chave,minuto:15,decisao:{tipo:'tatica',estilo:'atacar'}});
+ for(let minuto=15;minuto<90;minuto+=15)c=T.avancarCalendarioTecnico(c,{modo:'avancarManualHistoria',chave,minuto},()=>.4);
+ assert.equal(c.tecnico.partidaManualHistoria,undefined);assert.equal(c.tecnico.temporadaPausada.indice,indice+1);
+ const j=c.tecnico.resultadoLigaPendente.resultado;
+ assert.ok(j.partidaId);assert.ok(j.dinamicaHistoria.manual);
+ assert.deepEqual(j.dinamicaHistoria.intervencoes,[{minuto:16,estilo:'atacar'}]);
+ assert.deepEqual(j.finalizacoes.filter(f=>f.minuto<=15).map(({time,...f})=>({...f,lado:time==='Real Madrid'?'pro':'contra'})),primeiros);
+ assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.finalizacoes.filter(e=>e.desfecho==='gol').length);
+ assert.strictEqual(T.avancarCalendarioTecnico(c,{modo:'avancarManualHistoria',chave,minuto:75}),c);
+});

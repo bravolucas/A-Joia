@@ -1,0 +1,55 @@
+name: Auditar formação História em 30 temporadas
+on:
+  pull_request:
+    branches: ['feat/historia-capitulo2-recrutamento']
+    paths:
+      - '.github/workflows/auditar-formacao-historia-longa.yml'
+      - 'tests/treinador-historia-v2-carreira-real.test.mjs'
+      - 'src/simulacao/perfilAtletaHistoria.js'
+      - 'src/simulacao/desenvolvimentoAtletaHistoria.js'
+      - 'src/treinador/transicaoAtletaHistoria.js'
+      - 'src/treinador/baseFormacaoV2.js'
+      - 'src/treinador/mercadoTecnicosIA.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: formacao-longa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  carreira:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        origem: [direta, legado]
+    env:
+      HISTORIA_AUDIT_ANOS: 30
+      HISTORIA_AUDIT_ORIGEM: ${{ matrix.origem }}
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          for tentativa in 1 2 3; do
+            if npm install --no-package-lock --no-audit --no-fund; then exit 0; fi
+            if [ "$tentativa" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
+      - name: Simular carreira completa e restaurar save a cada ano
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p auditoria
+          node --test tests/treinador-historia-v2-carreira-real.test.mjs | tee auditoria/carreira-${{ matrix.origem }}.log
+      - name: Preservar métricas e logs mesmo em caso de falha
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formacao-30-anos-${{ matrix.origem }}
+          path: auditoria/
+          if-no-files-found: warn
+          retention-days: 14

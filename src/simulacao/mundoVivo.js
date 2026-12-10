@@ -1,4 +1,7 @@
+import {historiaV2Titulo,campeaoLigaArquivoHistoria,provaTituloSerieCHistoria} from './provaTituloSerieCHistoria.js';
+import {jogosLigaComRegistrosHistoria} from '../treinador/autoriaPartidaHistoria.js';
 import LZString from 'lz-string';
+import {compactarRegistroHistoria,expandirRegistroHistoria} from './codecRegistroHistoria.js';
 import {indexarLances,retirarLances,chaveLances,compactarLances} from './lancesMundo.js';
 import {CLUBES_REGIONAIS_EXTRAS} from '../competicoes/estaduaisRapidos.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
@@ -176,6 +179,9 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
         ...jogo, rodada: 39 + indice, fase: `playoff-${confronto.chave}-${jogo.fase}`
       })));
     const edicaoC=t.edicaoSerieC;
+    const cHistoria=historiaV2Titulo(c.tecnico)&&liga==='serieC';
+    const tituloC=cHistoria?provaTituloSerieCHistoria(edicaoC):null;
+    const campeao=cHistoria?campeaoLigaArquivoHistoria(liga,t):(edicaoC?.campeao||t.classificacao?.[0]?.nome);
     const inicioQuadrangular=edicaoC?.regulamento?.rodadas??0;
     const jogosQuadrangulares=(edicaoC?.quadrangulares||[]).flatMap(grupo=>
       (grupo.jogos||[]).map(j=>({...j,rodada:inicioQuadrangular+j.rodada,
@@ -190,12 +196,11 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
       if(!jogosUnicos.has(chave))jogosUnicos.set(chave,jogo);
     }
     u.edicoes.push({ano:a.ano,nome:LIGAS[liga]?.nome||liga,tipo:'liga',
-      classificacao:t.classificacao,jogos:compactarJogos([...jogosUnicos.values()], {arquivarSumulas:true}),
+      classificacao:t.classificacao,jogos:compactarJogos(jogosLigaComRegistrosHistoria([...jogosUnicos.values()],a.liga===liga?a.confrontos:[]), {arquivarSumulas:true}),
       // Uma edição pendente (ex.: Série C ainda sem tabela) não tem campeão:
       // omitir a propriedade evita gerar `campeao: undefined` no save, que é
       // descartado na serialização JSON e quebra a idempotência da carreira.
-      ...((edicaoC?.campeao||t.classificacao?.[0]?.nome)
-        ? {campeao:edicaoC?.campeao||t.classificacao?.[0]?.nome} : {}),
+      ...(campeao?{campeao}:{}),...(tituloC?{vice:tituloC.vice}:{}),...(cHistoria&&!tituloC?{historicoIncompleto:true}:{}),
       ...(t.playoffs ? { playoffs:t.playoffs } : {}),
       ...(edicaoC ? { serieC:{
         regulamento:edicaoC.regulamento, promovidos:edicaoC.promovidos,
@@ -205,7 +210,7 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
         })),
       }} : {})});
   }
-  if(!a.classificacoesMundo?.[a.ligaId||a.liga]&&(a.classificacao?.length||a.tabelaLiga?.length))u.edicoes.push({ano:a.ano,nome:a.ligaNome||LIGAS[a.ligaId||a.liga]?.nome||a.liga,tipo:'liga',classificacao:a.classificacao||a.tabelaLiga.map((nome,i)=>({nome,posicao:i+1})),jogos:compactarJogos(a.jogosLiga||[]),campeao:a.vencedorLiga||a.classificacao?.[0]?.nome||a.tabelaLiga?.[0]});
+  if(!(historiaV2Titulo(c.tecnico)&&(a.ligaId||a.liga)==='serieC')&&!a.classificacoesMundo?.[a.ligaId||a.liga]&&(a.classificacao?.length||a.tabelaLiga?.length))u.edicoes.push({ano:a.ano,nome:a.ligaNome||LIGAS[a.ligaId||a.liga]?.nome||a.liga,tipo:'liga',classificacao:a.classificacao||a.tabelaLiga.map((nome,i)=>({nome,posicao:i+1})),jogos:compactarJogos(a.jogosLiga||[]),campeao:a.vencedorLiga||a.classificacao?.[0]?.nome||a.tabelaLiga?.[0]});
   for(const t of torneiosDaEdicao(a))if(t.campeao&&!t.finalPendente)u.edicoes.push({ano:a.ano,nome:t.nome,tipo:t.tipo,campeao:t.campeao,vice:t.vice,classificacao:t.classificacao||[],grupos:(t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),jogos:compactarJogos(jogosTorneio(t),{arquivarSumulas:true})});
   u.edicoes=[...new Map(u.edicoes.map(e=>[`${e.ano}|${e.nome}`,e])).values()];
   // As mesmas atribuições que alimentaram as estatísticas são arquivadas uma vez.
@@ -243,18 +248,22 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false}={}) {
   const sumulas=arquivarSumulas&&validos.some(j=>j.sumula)
     ? LZString.compressToUTF16(JSON.stringify(validos.map(j=>j.sumula??null)))
     : null;
+  const historia=validos.some(j=>j.partidaId&&j.finalizacoes)
+    ? LZString.compressToUTF16(JSON.stringify(validos.map(compactarRegistroHistoria)))
+    : null;
   const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
-  return {nomes,partidas,...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
+  return {nomes,partidas,...(historia?{registrosHistoria:historia}:{}),...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
 }
 export function jogosDaEdicao(edicao, {incluirSumulas=true}={}) {
   if(Array.isArray(edicao?.jogos))return edicao.jogos;
-  const {nomes=[],partidas=[],sumulas}=edicao?.jogos||{};
+  const {nomes=[],partidas=[],sumulas,registrosHistoria}=edicao?.jogos||{};
+  const historia=incluirSumulas&&registrosHistoria?JSON.parse(LZString.decompressFromUTF16(registrosHistoria)):null;
   const arquivadas=incluirSumulas&&sumulas ? JSON.parse(LZString.decompressFromUTF16(sumulas)) : null;
   const lances=incluirSumulas?indexarLances(edicao):null;
   return partidas.map(([a,b,golsCasa,golsFora,rodada,v,penaltis,fase,sumula],i)=>{
     const ficha=incluirSumulas&&(sumula??arquivadas?.[i]);
     const jogo={casa:nomes[a],fora:nomes[b],golsCasa,golsFora,rodada,vencedor:v==null?null:nomes[v],
-      penaltis:!!penaltis,...(fase?{fase}:{}),...(ficha?{sumula:ficha}:{})};
+      penaltis:!!penaltis,...(fase?{fase}:{}),...(ficha?{sumula:ficha}:{}),...(expandirRegistroHistoria(historia?.[i])||{})};
     const detalhes=retirarLances(lances,jogo);return detalhes?{...jogo,lancesAtletas:detalhes}:jogo;
   });
 }
@@ -263,11 +272,11 @@ export function resumirTabelas(classificacoes) {
 }
 
 // Linhas compactas mantêm décadas de carreiras pequenas também durante a simulação.
-function compactarLinhaAtleta(a){return [a.ano,a.clube,a.jogos,a.gols,a.assist,a.defesas??null,a.cleanSheets??null,a.titulos||[],a.destino||null,a.aposentou?1:0,(a.porCompeticao||[]).map(t=>[t.nome,t.jogos,t.gols,t.assist,t.defesas||0,t.cleanSheets||0,...(t.jogosClassicos?[t.jogosClassicos,t.golsClassicos||0]:[])])];}
+function compactarLinhaAtleta(a){return [a.ano,a.clube,a.jogos,a.gols,a.assist,a.defesas??null,a.cleanSheets??null,a.titulos||[],a.destino||null,a.aposentou?1:0,(a.porCompeticao||[]).map(t=>[t.nome,t.jogos,t.gols,t.assist,t.defesas||0,t.cleanSheets||0,...(Number.isFinite(t.amarelos)?[t.jogosClassicos||0,t.golsClassicos||0,t.amarelos,t.vermelhos||0]:t.jogosClassicos?[t.jogosClassicos,t.golsClassicos||0]:[])])];}
 const historicosLidos=new WeakMap();
 export function historicoAtleta(p){
  if(!p)return [];
  if(historicosLidos.has(p))return historicosLidos.get(p);
- const linhas=(p.historico||[]).map(a=>!Array.isArray(a)?a:{ano:a[0],clube:a[1],jogos:a[2],gols:a[3],assist:a[4],defesas:a[5],cleanSheets:a[6],titulos:a[7],destino:a[8],aposentou:!!a[9],porCompeticao:(a[10]||[]).map(t=>({nome:t[0],jogos:t[1],gols:t[2],assist:t[3],defesas:t[4],cleanSheets:t[5],...(t.length>6?{jogosClassicos:t[6],golsClassicos:t[7]}:{})}))});
+ const linhas=(p.historico||[]).map(a=>!Array.isArray(a)?a:{ano:a[0],clube:a[1],jogos:a[2],gols:a[3],assist:a[4],defesas:a[5],cleanSheets:a[6],titulos:a[7],destino:a[8],aposentou:!!a[9],porCompeticao:(a[10]||[]).map(t=>({nome:t[0],jogos:t[1],gols:t[2],assist:t[3],defesas:t[4],cleanSheets:t[5],...(t.length>6?{jogosClassicos:t[6],golsClassicos:t[7]}:{}),...(t.length>8?{amarelos:t[8],vermelhos:t[9]}:{})}))});
  historicosLidos.set(p,linhas);return linhas;
 }

@@ -56,9 +56,11 @@ test('navegar entre clube, competição e jogador sem perder o retorno à carrei
  await expect(historia.locator('.fm27-player-sheet')).toContainText('Navegador FM');
  await historia.getByRole('button',{name:'Jogadores',exact:true}).click();
  await expect(historia.locator('.fm27-player-sheet')).toContainText('Navegador FM');
- await expect(historia.getByRole('button',{name:'Carreira',exact:true})).toBeVisible();
- await historia.getByRole('button',{name:'Carreira',exact:true}).click();
- await expect(historia.locator('.fm27-player-body')).toContainText('Carreira por temporada');
+ const secoes=historia.getByRole('navigation',{name:'Seções do jogador'});
+ await expect(secoes.getByRole('button',{name:'Histórico',exact:true})).toBeVisible();
+ await secoes.getByRole('button',{name:'Histórico',exact:true}).click();
+ await expect(historia.getByRole('button',{name:'Por temporada',exact:true})).toBeVisible();
+ await expect(historia.locator('.fm27-player-sheet')).toContainText('As temporadas aparecem conforme a carreira avançar.');
  await historia.getByRole('button',{name:'Fechar história'}).click();
  await expect(historia).toHaveCount(0);
  await expect(page.locator('.ct-annual-header-club')).toBeVisible();

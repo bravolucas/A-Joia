@@ -140,3 +140,26 @@ test('Completo seletivo: lista seis slots sem abrir universos, lê um e protege 
  expect(r.leituraGravacao.filter(k=>k.startsWith('ajoia_save_1')||k.startsWith('ajoia_save_3'))).toEqual([]);
  expect(r.igual&&r.gravou&&r.novoIgual).toBe(true);expect(r.status).toBe('pendente');
 });
+
+
+test('Completo seletivo serializa leitura, duas gravações e exclusão do mesmo slot',async({page})=>{
+ await iniciar(page);
+ const b=await build({stdin:{contents:"export * from './src/completo/save.js'; export * from './src/simulacao/armazenamentoMundo.js';",resolveDir:process.cwd()},bundle:true,write:false,platform:'browser',format:'iife',globalName:'__completoFila',logLevel:'silent'});
+ await page.addScriptTag({content:b.outputFiles[0].text});
+ const r=await page.evaluate(async()=>{
+  const a=window.__completoFila,k='ajoia_save_1',outro='ajoia_save_2';
+  const save=(nome,grande=true)=>({versao:1,nome,carreira:{nome,idade:20,clube:{nome:'Santos'},...(grande?{universo:{versao:1,anos:[2026],edicoes:[],atletas:{}}}:{})},temporadas:[]});
+  await a.prepararArmazenamento();
+  await a.gravarPersistente(k,save('Inicial')).pendente;
+  await a.gravarPersistente(outro,save('Intocado')).pendente;
+  await a.prepararArmazenamento({seletivo:true});
+  const [primeiro,x,y,ultimo]=await Promise.all([a.carregarLocalSeletivo('1'),a.salvarLocalSeletivo('1',save('Segundo')),a.salvarLocalSeletivo('1',save('Terceiro',false)),a.carregarLocalSeletivo('1')]);
+  const marcador=localStorage.getItem(k);
+  await a.prepararArmazenamento({seletivo:true});
+  const recarga=await a.carregarLocalSeletivo('1');
+  const [apagar,recriar]=await Promise.all([a.apagarLocalSeletivo('1'),a.salvarLocalSeletivo('1',save('Recriado'))]);
+  const final=await a.carregarLocalSeletivo('1');
+  return {primeiro:primeiro?.nome,x:x.ok,y:y.ok,ultimo:ultimo?.nome,marcador,recarga:recarga?.nome,apagar:apagar.ok,recriar:recriar.ok,final:final?.nome,outro:a.resumoPersistente(outro)};
+ });
+ expect(r).toMatchObject({primeiro:'Inicial',x:true,y:true,ultimo:'Terceiro',marcador:'{"arquivoMundo":1}',recarga:'Terceiro',apagar:true,recriar:true,final:'Recriado',outro:{nome:'Intocado',status:'pendente'}});
+});

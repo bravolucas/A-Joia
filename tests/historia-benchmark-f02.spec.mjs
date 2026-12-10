@@ -14,6 +14,7 @@ let URL;const CHAVE=DURACAO===30?'ajoia_rapido_v1':ORIGEM==='direta'?'ajoia_trei
 const medidasAnuais=[];
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 let bundle,esperado,servidor;
+test.skip(process.env.HISTORIA_BENCHMARK_F02!=='1','Benchmark longo executado apenas no workflow dedicado');
 test.setTimeout(600000);
 test.beforeAll(async({},info)=>{
  info.setTimeout(1800000);

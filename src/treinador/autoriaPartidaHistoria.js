@@ -12,14 +12,15 @@ export function atribuirAutoriaHistoria(jogo) {
  const folha=jogo.escalacao;
  const lado=folha?.clube===jogo.casa?0:folha?.clube===jogo.fora?1:null;
  if(lado===null||!Array.isArray(jogo.cronologia))return jogo;
+ if(jogo.dinamicaHistoria?.encerramento?.antesDoInicio)return {...jogo,participantesHistoria:[],lancesAtletas:[null,null]};
  const titulares=[...new Map((folha.titulares||[]).filter(x=>x.jogador?.id!=null)
   .map(x=>[String(x.jogador.id),{...x.jogador,id:String(x.jogador.id),vaga:x.vaga}])).values()];
  const {participantes,substituicoes}=participacaoPartidaHistoria(jogo,titulares);
- const campo=participantes.filter(p=>setorJogador({posicao:p.vaga})!=='GOL'&&p.posicao!=='GOL');
+ const campo=participantes.filter(p=>setorJogador({posicao:p.vaga})!=='GOL'&&(folha.emergenciaPosicionalHistoria||p.posicao!=='GOL'));
  if(!titulares.length)return jogo;
  const rng=geradorTecnico(`autoria-historia-v1|${jogo.partidaId}`);
  const escolher=(lista,pesos,assistencia=false)=>{
-  const peso=p=>(pesos[setorJogador({posicao:p.vaga})]||1)*Math.max(1,(p.ovr??50)-30)*multiplicadorAutoriaHistoria(p,assistencia);
+  const peso=p=>(pesos[setorJogador({posicao:p.vaga})]||1)*Math.max(1,((folha.emergenciaPosicionalHistoria?p.ovrEfetivoHistoria:undefined)??p.ovr??50)-30)*multiplicadorAutoriaHistoria(p,assistencia);
   let n=rng()*lista.reduce((s,p)=>s+peso(p),0);
   return lista.find(p=>(n-=peso(p))<0)||lista.at(-1);
  };

@@ -1,0 +1,34 @@
+# F0.2 — persistência segmentada e estabilidade em dispositivos
+Base de trabalho: d06dd2a141a8705f209565c0ff1ba0c57ffd7e34 (PR #258). Branch isolada; não integrar antes da homologação F0.1. Escopo inicial: Treinador História v2, carreira direta e pós-aposentadoria.
+
+## Evidências da F0.1
+- Workflow Capítulo 1 (run 48576377526): 305/305 testes e build aprovados.
+- Auditoria 30 temporadas (run 48576377436): ambas as origens aprovadas, 518.061 partidas registradas, 319.629 com evidência de emergência, 198.432 sem evidência, zero W.O. inicial comprovado, 100 jogos com equipes reduzidas e zero violações. Nenhum clube acima do teto salarial nas avaliações anuais.
+- Na edição de 2055, carência posicional em 366/407 clubes na carreira direta e 375/407 no legado; nenhum abaixo de sete elegíveis na avaliação. Melhorar planejamento preventivo posteriormente sem reintroduzir veto.
+- Métricas Node da edição de 2055: universo serializado de 165.927.005 bytes na origem direta e 180.754.257 bytes na origem legado. O campo arquivoCompactado antigo ignorava Blob.size e recaía no tamanho bruto. **Não interpretar esses valores como gzip medido.** Corrigida a medição para ArrayBuffer.byteLength ou Blob.size, registrar formato e tipo. O teste real de Chromium já usa ambos os campos.
+- Run 48580188925: 45 temporadas com persistência no Chromium em andamento, duas origens. Não equivale a testar aparelho físico.
+
+## Diagnóstico confirmado no código
+1. O armazenamento já separa universo do estado mutável e evita regravar arquivo se sua referência não mudou.
+2. A virada anual cria uma nova referência do universo e dispara nova compressão do histórico inteiro, inclusive edições antigas imutáveis.
+3. A leitura inicial percorre os registros principais e hidrata todos os universos referenciados antes de popular o cache; o codec ainda materializa JSON completo na leitura.
+4. Compactação gzip direta em fluxo está disponível e já é utilizada na gravação. Acima de 16 MiB usa Blob. Não regredir para serialização monolítica sem necessidade.
+5. Universo contém edições, mapas de clubes e atletas com históricos, seleções e índices derivados. Segmentar apenas edições não elimina todo o crescimento; medir antes de alterar mapas.
+
+## Roteiro de implementação (sem integração nesta revisão)
+| Bloco | Entrega | Critério de aceite |
+|---|---|---|
+| F0.2-A | Medir bytes efetivos, tempo de compressão, escrita, leitura, heap, quota estimada, bytes por componente e por slot | Distinguir JSON bruto, gzip, fallback JSON e Blob; métricas reproduzíveis |
+| F0.2-B | Codec experimental de edições históricas por ano e manifesto ordenado | Reconstrução JSON equivalente, preservar ordem, campos desconhecidos, IDs e resultados; falhar quando faltar segmento |
+| F0.2-C | Persistência versionada com gravação transacional de segmentos novos e manifesto | Reutilizar anos imutáveis sem recompactação; não publicar ponteiro parcial; falha preserva último save |
+| F0.2-D | Leitura sob demanda e cache com limite | Consultar temporada específica sem hidratar todas; manter APIs síncronas antigas até migração segura |
+| F0.2-E | Migração de gzip-v1/JSON/embutido, exportação e checkpoints | Compatibilidade bidirecional da exportação lógica, validar identidade; sem apagar o original até confirmação |
+| F0.2-F | Auditoria 6/30/45 temporadas e aparelhos físicos | Desktop, Android Chrome e iOS Safari reais quando disponíveis; aferir tempo, memória e recuperação após interrupção |
+
+## Restrições
+- Nenhuma perda de informação, redução arbitrária de histórico ou exclusão automática de saves.
+- Identidade, chaves de edição, súmulas, lances, conquistas, tabelas e histórico de cada atleta preservados.
+- O fechamento do ano continua sendo a única origem de atualização esportiva. A leitura não simula.
+- Isolar Express, História legado e demais modos; não alterar regras esportivas nesta fase.
+- Sem metas numéricas inventadas de desempenho: estabelecer baseline com logs de 45 temporadas; comparar mesma carreira e dispositivo. Avaliar redução de escrita e memória separadamente.
+- Até homologação: não integrar ao PR #258, não publicar.

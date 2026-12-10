@@ -1,4 +1,4 @@
-name: Auditar nacionalidades reais lote 4
+name: Auditar nacionalidades reais e catálogo de seleções
 on:
   pull_request:
     branches: [main]
@@ -6,6 +6,11 @@ on:
       - 'src/dados/nacionalidadesVerificadasLote4.js'
       - 'src/dados/corrigirNacionalidadeAtletasReais.js'
       - 'src/dados/data.js'
+      - 'src/simulacao/nomesRegionais.js'
+      - 'arte/bandeiras/**'
+      - 'tests/nomes-regionais.test.mjs'
+      - 'tests/acervo-selecoes-historicas.test.mjs'
+      - 'tests/elenco-selecao-nomes-regionais.test.mjs'
       - 'src/comum/lib.js'
       - 'tests/nacionalidades-reais-lote4.test.mjs'
 permissions:
@@ -20,5 +25,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-package-lock --no-audit --no-fund
-      - run: node --test tests/nacionalidades-reais-lote4.test.mjs tests/metadados-atletas-reais.test.mjs tests/jhon-arias-colombia.test.mjs tests/selecoes-dinamicas-v2.test.mjs
+      - run: node --test tests/nacionalidades-reais-lote4.test.mjs tests/metadados-atletas-reais.test.mjs tests/jhon-arias-colombia.test.mjs tests/selecoes-dinamicas-v2.test.mjs tests/nomes-regionais.test.mjs tests/acervo-selecoes-historicas.test.mjs tests/elenco-selecao-nomes-regionais.test.mjs tests/sorteio-copas.test.mjs
       - run: GITHUB_PAGES=true npm run build

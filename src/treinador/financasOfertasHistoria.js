@@ -35,14 +35,14 @@ export function contextoFinanceiroOfertasHistoria(c){
  };
  const comporta=(o,j,pendentes=[],ignorar=null)=>{
   const d=disponivel(o.clube,pendentes,ignorar),v=o.tipo==='emprestimo'?0:o.valor;
-  return !!d&&valido(v)&&valido(j?.salario)&&v<=d.caixa&&custo(o,j)<=d.folha&&d.vagas>0;
+  return !!d&&valido(v)&&valido(j?.salario)&&j.salario>0&&v<=d.caixa&&custo(o,j)<=d.folha&&d.vagas>0;
  };
  return {disponivel,comporta,atletas};
 }
 // Ofertas antigas inviáveis não continuam aparecendo como propostas ativas.
 export function conciliarOfertasFinanceirasHistoria(c){
  const g=c.tecnico?.gestao;
- if(!mercadoFinanceiroHistoria(c.tecnico)||g?.ofertas?.ano!==g.ano)return c;
+ if(!mercadoFinanceiroHistoria(c.tecnico)||!g||g.ofertas?.ano!==g.ano)return c;
  const ctx=contextoFinanceiroOfertasHistoria(c),validas=[];
  const itens=g.ofertas.itens.map(o=>{
   if(o.status!=='pendente')return o;

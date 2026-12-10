@@ -20,11 +20,16 @@ export function projetarImprovisoHistoria(j,vaga){
  return {...j,improvisado:true,penalidadePosicionalHistoria:perda,ovrEfetivoHistoria:Math.max(1,Math.round(base*(1-perda)))};
 }
 // Preenche somente vagas restantes, usando atletas reais ainda não utilizados.
-// Escolhe primeiro as vagas de linha para reservar a maior aptidão de goleiro disponível.
+// Prioriza a presença de um goleiro, inclusive com equipe incompleta.
 export function preencherImprovisosHistoria(atletas,vagas,resultado){
  const id=j=>String(j.mundoId??j.id);
  const usados=new Set(resultado.filter(Boolean).map(id)),restantes=atletas.filter(j=>!usados.has(id(j)));
  const saida=[...resultado];
+ const gk=vagas.indexOf('GOL');
+ if(gk>=0&&!saida[gk]&&!restantes.length){
+  const ocupados=saida.map((j,i)=>({j,i})).filter(x=>x.j&&x.i!==gk).sort((a,b)=>projetarImprovisoHistoria(b.j,'GOL').ovrEfetivoHistoria-projetarImprovisoHistoria(a.j,'GOL').ovrEfetivoHistoria||id(a.j).localeCompare(id(b.j)));
+  if(ocupados.length){const {j,i}=ocupados[0];restantes.push(j);saida[i]=null;}
+ }
  const abertos=vagas.map((vaga,i)=>({vaga,i})).filter(x=>!saida[x.i]);
  // Selecionar o par com melhor rendimento; a goleira recebe um atleta se houver.
  // Prioriza existência de goleiro, mesmo se a equipe não tiver 11 disponíveis.
@@ -33,7 +38,7 @@ export function preencherImprovisosHistoria(atletas,vagas,resultado){
   if(!restantes.length)break;
   const candidatos=restantes.map(j=>({j,p:projetarImprovisoHistoria(j,vaga)})).sort((a,b)=>
     (vaga==='GOL'?(a.j.posicao==='GOL'?0:1)-(b.j.posicao==='GOL'?0:1):0)||
-    b.p.ovrEfetivoHistoria-a.p.ovrEfetivoHistoria||id(a.j).localeCompare(id(b.j)));
+    (b.p.ovrEfetivoHistoria??b.p.ovr??b.p.qualidade??0)-(a.p.ovrEfetivoHistoria??a.p.ovr??a.p.qualidade??0)||id(a.j).localeCompare(id(b.j)));
   const escolhido=candidatos[0];saida[i]={...escolhido.p,vaga};restantes.splice(restantes.indexOf(escolhido.j),1);
  }
  return saida;

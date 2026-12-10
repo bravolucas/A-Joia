@@ -1,0 +1,499 @@
+# A JOIA | Plano de execução F1–F16
+
+**Versão consolidada 1.1 • 10 de dezembro de 2026 • Treinador História V2**
+
+> **Revisão 1.1 (10/12/2026, 20h30 UTC):** estado dos PRs conferido ao vivo no GitHub (seção 5), riscos de integração verificados nos diffs (seção 4.1), decisões de produto pendentes (seção 2) e ordem operacional revista (seção 4). As demais seções seguem a versão 1.0.
+
+Documento mestre de produto, arquitetura, implementação e homologação. Referência: plano técnico inspirado no Football Manager, ampliado pelo adendo do dossiê e pelas decisões de desenvolvimento tomadas nas conversas. Não é uma declaração de conclusão nem de publicação das funcionalidades.
+
+## 1. Objetivo e escopo
+
+Transformar o Treinador História em um simulador de gestão esportiva profundo, coerente e responsivo, preservando a identidade visual azul do A JOIA, a liberdade de decisão do treinador e a continuidade dos saves. O objetivo é usar os princípios de gestão do Football Manager como referência, sem copiar interfaces, fórmulas proprietárias ou conteúdo protegido.
+
+O mesmo sistema deve servir tanto ao treinador que inicia uma carreira diretamente quanto ao atleta do Modo História que se aposenta e vira técnico. O Treinador Express continua sendo a sequência simples e anual do Jogador Express, sem receber a complexidade do História. Jogador História, Jogador Express, Completo, Desafios e carreiras técnicas legadas não devem sofrer regressões por compartilharem o universo ou o motor.
+
+### Cinco frentes paralelas
+
+| Frente | Fases | Resultado esperado |
+|---|---|---|
+| 01 · Atletas e formação | F1–F2 | Ficha, atributos, evolução, base e aposentadoria |
+| 02 · Motor esportivo | F3–F5 | Partidas, tática, treino e medicina |
+| 03 · Gestão profissional | F6–F9 | Vestiário, comissão, mercado e diretoria |
+| 04 · Carreira e experiência | F10–F13 | Portal, carreira, seleções e mundo vivo |
+| 05 · Histórico e qualidade | F14–F16 | Análise, recordes e homologação |
+
+**Estratégia:** desenvolver blocos maiores em branches independentes ou empilhadas; começar as fases em paralelo, mas integrar contratos de dados e dependências na ordem necessária. Abrir uma fase não equivale a concluí-la. F1–F10 são o núcleo do plano original; F11–F16 são as expansões formalizadas no adendo.
+
+## 2. Arquitetura, limites e pré-requisitos
+
+### Contratos transversais
+
+- O OVR continua sendo a referência compatível com o universo atual; CA/PA, atributos, posições e funções devem evoluir sob um contrato versionado, determinístico e sem alteração silenciosa da força dos clubes. A escala de 35–99 para 1–200 é uma proposta implementada na F1 inicial (inclui jovens abaixo de 40); o modelo definitivo deve ser calibrado.
+- Utilizar IDs estáveis de atletas, clubes e competições, sementes por carreira/ano/partida, registros de eventos únicos e funções puras onde possível. A interface consulta a fonte canônica; não duplica o motor nem inventa dados ausentes.
+- O plano-base previa `c.tecnico.fm.versao` como chave de migração; os candidatos recentes usam também guardas História V2 e flags específicas de piloto. Consolidar um contrato de ativação e migração antes da publicação geral, sem presumir que a chave única já existe em todos os módulos.
+- Estado diário detalhado apenas para o elenco controlado; liga do usuário e ligas relevantes com simulação intermediária; demais ligas com motor agregado e evolução anual. Mesma regra competitiva essencial, sem bônus artificial ao usuário. Guardar eventos de forma compacta e calcular relatórios sob demanda.
+- Preservar histórico, títulos, contratos e dados reais. Não reescrever partidas antigas para preencher métricas inexistentes. Migração idempotente, backup, integridade após recarga e proteção de carreiras legadas. Carreiras existentes devem receber migração segura e opção explícita para alterações incompatíveis, preferencialmente na virada da temporada.
+
+### F0.1 e Capítulo 6: dependências de infraestrutura
+
+- F0.1 A: impedir propostas sem caixa, folha ou capacidade legítima; reservar recursos de ofertas formais, expirar e liberar reservas; registrar venda, compra, dívida e parcelas sem dinheiro fictício. Interesse não é proposta formal. PR #258 integrou parte dessa frente; auditar concorrência e reservas globais.
+- F0.1 B: liberdade de mercado e escalação de emergência. Profissionais aptos → improvisar profissionais → convocar temporariamente jovens reais elegíveis → improvisar jovens → jogar com 7–10 → W.O. abaixo de sete conforme política/regulamento. Não bloquear venda pela mera ausência de posição nem fabricar gols/minutos em W.O. A IA deve tentar reposição legítima. Auditar todas as rotas de liga, copa e mercado antes de remover guardas remanescentes.
+- Capítulo 6: otimização de saves com IndexedDB, abertura seletiva por slot, recuperação, exportação, Museu e Completo (PR #257). Continuar medição, integridade e testes antes da ativação padrão. Não há uma fase formal F0.2 no adendo.
+
+### Decisões de produto e insumos ainda pendentes
+
+Bloqueiam a homologação (F16), não o desenvolvimento das fundações. Precisam de resposta explícita e registro neste plano.
+
+| # | Pendência | Origem | Impacto se ficar aberta | Recomendação |
+|---|---|---|---|---|
+| D1 | `docs/DOSSIE_FOOTBALL_MANAGER.md` (e o "Dossiê A JOIA v1" citado no adendo) **não estão no repositório** | Plano-base §7.1; adendo | Calibração da F1 (pesos por posição, mapeamento CA) sem referência versionada | Versionar o dossiê em `docs/` ou declarar formalmente que os pesos são escolhas de design calibráveis |
+| D2 | Carreiras V2 em andamento: migração automática, convite na virada da temporada ou nenhuma | Plano-base §7.2 | Sem decisão não há como homologar a F1.6, a F2.2 nem a ativação dos pilotos | Convite único na virada, sem volta, com backup prévio (recomendação original) |
+| D3 | Contrato único de ativação: `c.tecnico.fm.versao` ou guardas História V2 mais flags de piloto (`pilotoPosseF3` etc.) | §2, contratos transversais | Cada módulo testa uma condição diferente e a publicação parcial fica inconsistente | Definir antes do Pacote C: `fm.versao` como chave e as flags de piloto como subcampos documentados |
+| D4 | Vínculo duplo clube + seleção | F12.4 | Bloqueia a F12.5 | Decidir em F12; até lá, manter vínculo único |
+
+## F1 — Atributos e ficha dos atletas
+
+**Objetivo:** criar um perfil técnico individual consistente, que sustente as decisões do motor, do treinador e da IA sem perder compatibilidade com o OVR existente.
+
+**Dependências:** base de identidades e save; nenhuma fase funcional anterior. Alimenta F2, F3, F4, F6, F7 e F8.
+
+### Entregas e sequência
+
+- F1.1 — Normalizar CA/PA (1–200) e atributos (1–20), com mapeamento monotônico, extremos completos, potencial desconhecido nulo e OVR canônico. Não confundir capacidade interna com nota exibida.
+- F1.2 — Expandir os 15 atributos iniciais para um conjunto completo de técnicos, mentais, físicos e de goleiro, inspirado nas categorias do FM; definir pesos por posição e função, orçamento de habilidade, precisão e recalibração. Empacotar em esquema versionado e compacto, com decodificação sob demanda.
+- F1.3 — Personalidade e atributos ocultos: consistência, jogos importantes, propensão a lesões, adaptabilidade, versatilidade, profissionalismo, ambição, lealdade, pressão e demais traços úteis. Derivar rótulos e movimentos preferidos; preservar o comportamento antigo onde necessário.
+- F1.4 — Pé dominante, altura, aptidão posicional e funções com/sem bola; separar dado cadastral confirmado de projeção simulada. Não inventar medidas reais nem conceder aptidão automática por nota técnica.
+- F1.5 — Ficha individual com atributos coloridos, estrelas/faixas de habilidade e potencial, comparação por função, histórico de evolução, links e contexto do clube. Atletas externos recebem conhecimento limitado pelos relatórios F7.
+- F1.6 — Gerar perfis determinísticos para ativos e newgens, migrar saves V2, sincronizar mudanças antigas de OVR até a F2 plena. Remover pacote dispensável após aposentadoria, preservando o histórico.
+
+### Situação e critérios de aceite
+
+Base inicial no PR #270; integração F1–F2 no #276: escalas derivadas, sete funções, comparação de atletas aptos e ficha de formação. Expansão completa, atributos ocultos, contrato de migração e calibração ainda pendentes. Não confundir a projeção 1–20 atual com um motor interno completo de CA/PA.
+
+**Aceite:** monotonicidade e limites testados; OVR e força preservados na migração; ausência de PA exato na interface de scouting; identidade e aptidão intactas; geração determinística; perfil após salvar/recarregar idêntico; teste de newgens e aposentados; interface desktop/mobile; consumo dentro do orçamento F16.
+
+## F2 — Desenvolvimento, formação e envelhecimento
+
+**Objetivo:** evolução progressiva e plausível dos atletas durante toda a carreira, com crescimento individual, formação de jovens e declínio relacionado à idade.
+
+**Dependências:** F1; F5 para treino, F7 para staff de base, F8 para empréstimos e F9 para instalações. Pode avançar com fatores neutros até essas integrações.
+
+### Entregas e sequência
+
+- F2.1 — Evolução fracionária por atributo: idade, margem até PA, personalidade, profissionalismo, estrutura, minutos, rendimento e treino. Perfis precoce, regular e tardio; declínio físico gradual e específico por posição, sem impedir regressão quando não há folga de potencial.
+- F2.2 — Elenco do usuário evolui nos meses do calendário; mundo agregado executa a mesma função em 12 passos no fechamento. Gravar progresso acumulado e período já aplicado; no fechamento contabilizar apenas saldo não aplicado, evitando dupla evolução. Transferências e empréstimos preservam o estado correto.
+- F2.3 — Medir minutos e desempenho em súmulas válidas, com cobertura explícita e contexto de lesão, suspensão, chegada intermediária e clube. Treino do clube não comprova presença individual. Dados ausentes são neutros, não zero.
+- F2.4 — Peneira anual por país e data; rating de formação nacional, estrutura, diretor de base e personalidade. Turmas e faixa de PA coerentes, potencial excepcional raro; promoção por mérito e orçamento. Convocação temporária usa o ID do jovem e não é promoção automática.
+- F2.5 — Empréstimos de desenvolvimento com objetivo de nível/minutos, relatórios do cedido, retorno e plano de sucessão. Aprendizado gradual de posição e função por treinamento e utilização real; não altera cadastro por mera escalação improvisada.
+- F2.6 — Aposentadoria anunciada no curso da temporada (`vaiAposentar` ou equivalente versionado); transição elegível para treinador/staff; eliminar atributos permanentes desnecessários sem apagar carreira, títulos ou recordes.
+- F2.7 — Ficha de evolução, tendência, histórico por temporada/mês, formação, relatórios da academia e empréstimos; exibir lacunas e potencial observado, não PA exato.
+
+### Situação e critérios de aceite
+
+PRs #264, #276 e #277: curvas fracionárias e perfis de desenvolvimento, integração anual, histórico de OVR e acompanhamento mensal de minutos/treinos confirmados. O OVR permanente ainda muda no fechamento anual; registrar meses não significa evolução mensal executada. Restam aplicação mensal real, aprendizado, peneiras, empréstimos e aposentadoria integrada.
+
+**Aceite:** curvas determinísticas e plausíveis em diferentes idades, PA respeitado, nenhuma dupla aplicação após recarga ou fechamento, preservação de transferidos e jovens, geração populacional sustentável, 30/45 temporadas e regressão dos modos fora de escopo.
+
+## F3 — Motor de partidas
+
+**Objetivo:** substituir a dependência exclusiva de força agregada nas partidas detalhadas por simulação causal de eventos, com resultado e estatísticas provenientes do mesmo motor.
+
+**Dependências:** F1; F4 para instruções, F5/F6 para condição e moral. Mundo agregado mantém motor leve; igualdade de princípios competitivos entre IA e usuário.
+
+### Entregas e sequência
+
+- F3.1 — Motor determinístico por partida e minuto: posse, passe, risco, recuperação, duelo, transição, movimentação e finalização. Separar qualidade da chance (xG) da execução, com influência de atributos, contexto e oposição.
+- F3.2 — Atribuir autoria e assistência com identidades efetivamente em campo, posição, minuto e posse. Defesas, cartões, substituições, lesões e prorrogação respeitam o registro canônico. Não reconstruir eventos antigos como se fossem reais.
+- F3.3 — Calcular estatísticas coletivas/individuais, notas, xG/xA e participação a partir dos eventos; vincular placar, autoria e súmula. Eventos de W.O. são administrativos e não geram gols/minutos fictícios.
+- F3.4 — Sessão manual por blocos, pausa e retomada, substituições, instruções e prorrogação; semente independente do tamanho do bloco. Motor automático e manual devem compartilhar regras, sem vantagem oculta ao usuário.
+- F3.5 — Campo 2D e replay do evento registrado, não uma nova simulação. Narrativa, painel de estatísticas, acontecimentos e participação individual. Não prometer motor 3D antes de decisão de escopo.
+- F3.6 — Arquivar eventos compactos com ID, versão e cobertura; parametrizar por liga, calibrar gols, finalizações, posse, passes, duelos, cartões e lesões. Medir custo por partida e limitar processamento mundial.
+
+### Situação e critérios de aceite
+
+PR #271: conversão de chances por atributos com piloto desligado por padrão. #278: dois intervalos simulados de 30 segundos por minuto, posse/passes/duelos agregados e influência limitada no volume de chances. #279: ativação voluntária na sessão manual antes do início. Autoria individual de passes/duelos, arquivamento completo, fluxo automático, calibração e validação visual ainda pendentes.
+
+**Aceite:** placar igual aos gols registrados; posse soma 100%; passes certos ≤ tentados; autoria só de jogadores ativos; recarga e simulação em blocos reproduzem os eventos; adversário sem ficha não recebe estatística fictícia; simulações em lote e benchmarks F16; piloto desligado mantém comportamento convencional.
+
+## F4 — Táticas, formações e funções
+
+**Objetivo:** permitir que o treinador controle o comportamento coletivo e individual, criando identidade tática e respostas reais ao adversário.
+
+**Dependências:** F1 e F3; F5 para familiaridade e carga; F7 para analista e especialistas.
+
+### Entregas e sequência
+
+- F4.1 — Duas organizações (com/sem bola) para o mesmo onze, com campo visual, posição e função, goleiro preservado, instruções de pressão, largura, ritmo e linha defensiva. Separar seleção de jogadores de organização tática.
+- F4.2 — Funções com pesos de atributos e adequação por fase; instruções individuais, ocupação de espaços, equilíbrio, saída de bola, transições, pressão e reação à estratégia adversária. Improviso temporário não dá aptidão permanente.
+- F4.3 — Estilos e presets copiáveis, editor flexível, escalação e banco; comparação de formação e alertas de conflitos. Permitir reorganização após substituições ou expulsões, sem jogadores duplicados ou mudança inválida de goleiro.
+- F4.4 — Familiaridade tática por áreas (oito grupos como proposta de design), evolução com treino e continuidade; complexidade tem custo quando o elenco não domina a estratégia. Nenhum preset oferece vitória garantida.
+- F4.5 — Ajustes durante o jogo: instruções, funções, corredor, espaços, gritos e reação ao adversário; só efeito em minutos futuros, com histórico da decisão e continuidade após recarga.
+- F4.6 — Bolas paradas: rotina ofensiva/defensiva, cobradores, papéis, alternativas e especialista. IA escolhe postura por atributos, força, tabela, forma, placar e estilo do treinador; recrutamento F8 considera encaixe.
+
+### Situação e critérios de aceite
+
+#271 contém contrato inicial de táticas; #278 liga instruções ao motor piloto; #279 implementa editor responsivo pré-jogo, duas formações, estilos e quatro controles. A edição não muda a aptidão cadastral; não está integrada ao fluxo automático e não permite ajustes avançados após o apito inicial. A organização espacial ainda é simplificada.
+
+**Aceite:** mesmas onze identidades nas duas fases; goleiro e integridade do elenco preservados; instruções válidas e efeitos limitados; comparação entre estratégias sem exploits; mudanças durante o jogo não alteram passado; presets, rotinas e IA funcionam; usabilidade em telas pequenas e grandes.
+
+## F5 — Treinamento, condição física e departamento médico
+
+**Objetivo:** conectar preparação, descanso, condição e risco médico ao calendário real do jogo e ao desenvolvimento do atleta.
+
+**Dependências:** F3, F4; integração com F2, F6 e F7. Estado detalhado restrito ao elenco controlado.
+
+### Entregas e sequência
+
+- F5.1 — Cronograma de sete dias, com sessões técnicas, táticas, físicas, bolas paradas, descanso, recuperação e partidas; presets leve/normal/alta e editor copiável. Considerar datas confirmadas e distinguir prévia de execução.
+- F5.2 — Executar sessões conforme relógio simulado, inclusive calendário congestionado, folgas e virada de mês. Registrar sessão por chave única e contabilizar carga sem duplicar treino pré-jogo existente. Permitir delegação ao preparador vigente.
+- F5.3 — Condição, ritmo, fadiga e prontidão individuais; recuperação proporcional ao intervalo, carga, minutos, atributos e histórico. Feedback semanal e alertas de sobrecarga. Efeito temporário não altera OVR natural.
+- F5.4 — Treino individual por posição, função e atributo; metas e evolução mensal F2. Jogadores afastados ou em reabilitação não realizam sessões incompatíveis; presença individual exige registro.
+- F5.5 — Lesões por propensão, carga, histórico e contexto; diagnóstico, duração, tratamento, reabilitação e retorno gradual. Integração com disponibilidade da escalação e substituições emergenciais, sem divergência entre liga e copas.
+- F5.6 — Qualidade da comissão, avaliação das sessões, planejamento da preparação com/sem bola e bola parada; recomendações explicáveis, sem garantir vitória. Interface semanal, relatórios e histórico médico.
+
+### Situação e critérios de aceite
+
+#271: função pura de microciclo, descanso, recuperação e carga. #277: prévia de sete dias no calendário, vinculada aos compromissos conhecidos e plano vigente; acompanhamento de treinos já aceitos pelo motor médico. Ainda não há execução diária de novas sessões nem contabilidade individual de frequência ou integração mensal permanente.
+
+**Aceite:** jogos prevalecem sobre treino; descanso e recuperação coerentes; nenhuma sessão duplicada na recarga; lesão e retorno respeitam a data e elegibilidade; carga e efeito de treino limitados; calendário congestionado e delegação testados; evolução F2 não duplicada; performance e UI verificadas.
+
+## F6 — Vestiário, moral, liderança e comunicação
+
+**Objetivo:** criar relações profissionais entre treinador e elenco, com consequências proporcionais ao cumprimento de acordos e ao comportamento real.
+
+**Dependências:** F1 e F5; F8 para pedidos de saída e contratos; F9 para confiança institucional.
+
+### Entregas e sequência
+
+- F6.1 — Moral individual separada de traços permanentes; calcular impacto relativo ao contexto coletivo. Hierarquia, capitão, vice, líderes e grupos com critérios explícitos. Não inferir amizades ou conflitos de nacionalidade.
+- F6.2 — Papéis de titular, rotação e reserva; metas de minutos mensuráveis (referências iniciais 70%, 40%, 15%). Janela de avaliação, amostra mínima, prazo e exclusão de afastamentos comprovados. Não penalizar impossibilidade alheia.
+- F6.3 — Ampliar promessas negociáveis: minutos, gols, assistências, notas de treino, aprendizado de posição, desenvolvimento no empréstimo, renovação e status. Registros únicos com prazo e consequência mensurável; permitir honra real ao acordo.
+- F6.4 — Pauta de conversas individuais, respostas contextualizadas, preleções, reuniões e coletivas. Personalidade, confiança e mérito influenciam resultados calibrados; conversar não apaga evidência, não compra moral e não garante titularidade.
+- F6.5 — Insatisfação, pedidos de saída, agentes e negociação com F8; nenhuma venda automática sem regra/ação legítima. Histórico de interações e alertas agrupados no portal.
+- F6.6 — Impacto moderado na partida e no grupo; moral coletiva reconciliada com a individual sem contabilizar duas vezes. Interface de satisfação, motivos, compromissos, liderança e prioridade.
+
+### Situação e critérios de aceite
+
+#272: pauta de conversas baseada em minutos, correção de participação em prorrogação e integração aos fundamentos de moral já existentes. #280: respostas de ouvir, reavaliar oportunidades e reconhecer saída; pauta integrada à tela do vestiário. Não modifica promessa ou moral automaticamente; faltam metas ampliadas, preleções, grupos avançados, efeitos por personalidade e homologação.
+
+**Aceite:** registros de conversa idempotentes, acordos preservados, pedido de saída não cancelado por clique, amostra mínima respeitada, suspensões/lesões tratadas, contexto clube/temporada válido, nenhuma ação durante partida bloqueada, feedback compreensível e impacto competitivo calibrado.
+
+## F7 — Comissão técnica, delegação e scouting
+
+**Objetivo:** ampliar o trabalho da comissão e o conhecimento progressivo sobre atletas, com recrutamento orientado por objetivos e limites reais.
+
+**Dependências:** F1 e F5; F4 para análise e bolas paradas; F8/F9 para gestão de recursos e staff.
+
+### Entregas e sequência
+
+- F7.1 — Cadastro de profissionais com identidade, atributos de treino, mentais, médico, conhecimento, julgamento, estilo e especialidade; contratos, salários e mercado de staff. Migrar cargos existentes sem inventar contratos.
+- F7.2 — Expandir cargos: auxiliar, preparadores, olheiros, analista de adversário, diretor de base, diretor esportivo e treinador de bolas paradas. Comissão pessoal do treinador pode acompanhá-lo quando contratualmente viável.
+- F7.3 — Delegação separada de treino, escalação, substituições, scouting, amistosos, coletivas e renovações da base. Mandato por profissional/clube/ano, limite, revogação e histórico; não autoriza compra/venda implicitamente.
+- F7.4 — Névoa de atributos externos: nível de conhecimento, relatórios iniciais e aprofundados, faixas de OVR/PA e atributos 1–20; expiração e atualização por mudança de clube/temporada. Limite de armazenamento, sem exposição de valor interno exato.
+- F7.5 — Missões por função, atributos mínimos, idade, região/liga, tipo de negócio, custo, prioridade e prazo. Prévia, autorização, observação ao longo do calendário, relatório e lista de recomendados/quase compatíveis. Ordenação apenas por dados conhecidos.
+- F7.6 — Relatórios de partida, adversário, treino e mercado integrados; recomendações explicáveis e delegação conforme qualidade do profissional. Interface de staff e scouting, comparação e histórico das missões.
+
+### Situação e critérios de aceite
+
+#272: bandas de atributos após aprofundamento. #280: missões por posição, idade, liga e limite de relatórios, com chave de autorização e créditos compartilhados, mandato de olheiro e histórico por temporada; bandas exibidas na pesquisa e comparação. A missão atual emite relatórios imediatamente após autorização; ainda não avança ao longo do calendário. Teste específico do mandato delegado e validação visual pendentes.
+
+**Aceite:** créditos nunca excedidos, prévia não cobra, autorização obsoleta rejeitada, missão não repetida, informação oculta preservada, mandato expirado não executa, nenhum contrato ou caixa alterado por observar, relatórios expiram corretamente, interface utilizável em mobile.
+
+## F8 — Mercado de transferências e planejamento de elenco
+
+**Objetivo:** criar um mercado acessível, dinâmico e competitivo, com liberdade esportiva e viabilidade econômica para usuário e IA.
+
+**Dependências:** F0.1 A/B, F1, F7; F9 para compromissos financeiros, F6 para insatisfação e F2 para empréstimos.
+
+### Entregas e sequência
+
+- F8.1 — Planejador do elenco atual e das duas próximas temporadas: carências, funções, idade, contratos, academia, sucessão e alvos hipotéticos. Filtros globais por nome, clube, liga, posição, idade, nacionalidade, salário, valor, contrato, empréstimo, OVR/PA observado.
+- F8.2 — Clubes anunciam necessidades e orçamento, recebem ofertas compatíveis; permitir oferecer atletas ao mercado, negociar com vários compradores, intermediários e agentes. Interesse não garante proposta ou contratação.
+- F8.3 — Propostas formais com reserva de caixa, folha e vagas quando aplicável, expiração, cancelamento, contraproposta, concorrência entre clubes e prazo de janela. Reavaliar elegibilidade e valores na confirmação, inclusive negócios simultâneos.
+- F8.4 — Pacote contratual: transferência, salários, luvas, duração, parcelas, bônus, multa, cláusula de revenda, opções de compra e empréstimos. Separar valor de mercado de preço pedido. Avaliar custo total, compromisso futuro e capacidade de cada clube.
+- F8.5 — IA recruta por necessidades, atributos/função, tática, reputação, forma, potencial, minutagem, liderança e custo; reposição de saída e contratações ao longo da janela. Não bloquear usuário por limite posicional universal; manter restrições legítimas e alertas de carência.
+- F8.6 — Empréstimo para desenvolvimento com objetivo de minutos e nível, salário compartilhado, retorno e opção; preservar identidade e vínculo. Negociações atômicas com histórico e obrigações no clube, mesmo após troca de técnico.
+- F8.7 — Central de mercado e Dia D, lista de observação, propostas agrupadas por atleta, comparação, alertas e decisão explícita; pesquisa eficiente sem entrar clube por clube.
+
+### Situação e critérios de aceite
+
+#273: shortlist por carência, dados conhecidos, orçamento conjunto, margem salarial e vagas, exibida no planejamento. É estimativa, não oferta nem reserva de verba. Mercado anterior já possui compra, venda, empréstimo, renovação e filtros; aprofundar contrapropostas, concorrência, reservas globais, cláusulas e IA. F0.1 deve ser auditada conjuntamente.
+
+**Aceite:** nenhuma contratação sem financiamento, saldo/folha coerentes, reservas liberadas na expiração, transação idempotente, identidade preservada, nenhuma venda proibida só por posição, liberdade nas duas janelas, IA sem dinheiro fictício, filtros úteis, carreira longa sustentável.
+
+## F9 — Diretoria, economia e gestão institucional
+
+**Objetivo:** simular a sustentabilidade esportiva e financeira do clube, com objetivos contextualizados e relação profissional transparente.
+
+**Dependências:** F0.1, F6; F8 para contratos, F7 para staff, F2 para estrutura de formação.
+
+### Entregas e sequência
+
+- F9.1 — Projeção de caixa por 12 meses e compromissos plurianuais: receitas, folha, dívidas, parcelas, cláusulas, bônus, premiação, transferências e custos de staff. Distinguir saldo disponível de compromisso futuro; dado desconhecido não é zero.
+- F9.2 — Orçamento de transferências e salários por contexto, reserva e liquidez. Déficit pode resultar em pressão ou medidas institucionais segundo regras explícitas, nunca permitir proposta sem cobertura nem inventar sanções.
+- F9.3 — Visão do clube em áreas esportiva, financeira e de desenvolvimento, objetivos com prioridade/obrigatoriedade, metas por porte, promoção/rebaixamento, calendário, sucessão e política etária. Reaproveitar `exigenciasTecnico` e perfil institucional.
+- F9.4 — Confiança por área, notas e segurança no cargo; avaliação de mérito contextual e transparência do motivo de permanência, renovação ou demissão. Torcida e diretoria 0–100 compatíveis com dados anteriores; não confundir diagnóstico com decisão de demissão.
+- F9.5 — Perfis de proprietário e torcida, instalações de treino/base, pedidos de melhoria, orçamento de infraestrutura e evolução do clube. Integrar formação e comissão sem multiplicar bônus artificiais.
+- F9.6 — Regulamentos financeiros por competição apenas quando documentados e implementados, incluindo eventual custo de elenco. Painéis de projeção, compromissos, metas, alertas e prestação de contas.
+
+### Situação e critérios de aceite
+
+#273: diagnóstico somente leitura de caixa, folha, teto, margem, dívida, confiança e campanha anterior, com desconhecidos explícitos. Não muda as regras de demissão. F0.1 e finanças V2 são a base. Projeção plurianual completa, confiança por área, objetivos, instalações e regulamentos ainda pendentes.
+
+**Aceite:** reconciliação de receitas/despesas, sem saldo fictício, obrigações preservadas após troca de treinador, comparações por porte de clube, alertas explicáveis, metas proporcionais, IA submetida aos mesmos limites, testes de promoção/rebaixamento e 30/45 temporadas.
+
+## F10 — Portal, interface e fluxo de carreira
+
+**Objetivo:** tornar a complexidade da gestão fácil de navegar, com uma central de decisões clara, responsiva e sem interrupções desnecessárias.
+
+**Dependências:** interface de todas as fases; começar cedo, consolidar após integração dos sistemas.
+
+### Entregas e sequência
+
+- F10.1 — Portal com próximos compromissos, pendências, resultados, propostas, avisos, mensagens e decisões prioritárias; agrupar notificações por atleta/assunto e eliminar duplicidades. Ação no item quando possível, com contexto e consequência.
+- F10.2 — Fluxo de avanço simplificado, equilibrado, completo e personalizado; permitir jogo a jogo, principais jogos e avanço até data. Somente decisões obrigatórias interrompem; demais eventos aparecem em resumo ou são delegados.
+- F10.3 — Busca global, favoritos, nomes de atletas, clubes e competições clicáveis, histórico de navegação e retorno ao ponto anterior. Consultar dados de múltiplas temporadas sem perder a tela atual.
+- F10.4 — Tabelas configuráveis com filtros, ordenação, paginação, busca e colunas úteis; reutilizar componentes de mercado, elenco, calendário e arquivo. Não exigir pesquisa clube por clube.
+- F10.5 — Identidade visual própria azul-diamante, hierarquia clara, componentes consistentes e responsivos; acessibilidade, foco, contraste, movimento reduzido, estados de carregamento, erro e vazio. Evitar modais escondidos e ações bloqueadas sem motivo.
+- F10.6 — Integrar dados dos demais sistemas com carregamento sob demanda; central de decisões permanece fonte canônica, sem criar segundo fluxo de ações. Manter o Express simples e independente.
+
+### Situação e critérios de aceite
+
+#274: central de pendências por estado vigente, com atalhos de decisões, calendário, competições, transferências e contratos. Faltam presets completos, busca global, favoritos, navegação avançada e homologação visual integrada.
+
+**Aceite:** atalhos chegam à tela correta; nenhuma pendência duplicada ou de temporada antiga; usuário entende por que avançar ou parar; zero erros de renderização de objetos React; testagem desktop/mobile (390/1366 px como referências iniciais), navegação por teclado e saves existentes.
+
+## F11 — Carreira profissional do treinador
+
+**Objetivo:** permitir trajetória profissional plausível, com progressão por currículo, liberdade de candidatura e reconhecimento do mérito contextual.
+
+**Dependências:** F6/F7 para competências e comissão; F9 para avaliação do cargo; F13 para mercado mundial de técnicos.
+
+### Entregas e sequência
+
+- F11.1 — Perfil profissional: licenças, competências, estilo, experiência, idiomas/regiões de conhecimento e reputação contextual. Não tornar OVR técnico a nota pública central; usar currículo, mérito e conquistas.
+- F11.2 — Progressão de ofertas por desempenho, porte de clube, títulos, promoção, consistência e reputação. Um campeão em liga forte não deve receber apenas propostas inferiores sem justificativa. Oportunidades menores permanecem possíveis por escolha.
+- F11.3 — Candidatura livre a toda vaga efetivamente aberta, independentemente do nível superior ou inferior do clube. O clube pode rejeitar por mérito, perfil ou interesse, mas o jogo não impede enviar a candidatura por nível. Distinguir vagas, candidaturas, entrevistas e propostas espontâneas.
+- F11.4 — Processo de entrevista, expectativas, contrato, salário, duração, multa, renovação, demissão, saída e desemprego. Não tratar manifestação de interesse como contrato fechado; preservar histórico de passagens e escolhas.
+- F11.5 — Comissão pessoal e relacionamentos profissionais, respeitando contratos. Transição de ex-atleta para técnico ou staff; carreira direta e pós-aposentadoria no mesmo motor História, com encerramento voluntário e limite etário conforme regra adotada.
+- F11.6 — Histórico de candidaturas, recusas, interesses, empregos, títulos, rankings e reputação regional. Portal mostra vagas abertas e critérios; nenhuma candidatura inventada retroativamente.
+
+### Situação e critérios de aceite
+
+#261 (incluído no pacote #263): remoção de bloqueios artificiais por nível e do limite geral de cinco candidaturas no História V2; uma candidatura por clube/ano e vaga real, mantendo ofertas espontâneas separadas. #274: histórico deduplicado de interesses/recusas. Faltam licenças, entrevistas, contratos ampliados, comissão pessoal e calibração. Candidaturas atuais no fluxo entre temporadas; ampliar janelas depende do desenho do mercado.
+
+**Aceite:** candidatar-se a qualquer vaga real sem veto de nível; clube pode rejeitar; interesse não vira contrato automaticamente; mérito melhora qualidade das oportunidades; desemprego e transição preservam mundo e histórico; Express e legado não mudam.
+
+## F12 — Seleções nacionais e competições internacionais
+
+**Objetivo:** desenvolver a carreira de seleção, com convocação legítima, calendário, elegibilidade e histórico consistentes.
+
+**Dependências:** F1/F2 para atletas e desenvolvimento; F3/F4 para partidas; F11 para carreira; F13 para calendário e mundo.
+
+### Entregas e sequência
+
+- F12.1 — Cadastro de seleções e atletas por nacionalidade/eligibilidade. Preservar identidade em transferências, distinguir nacionalidade confirmada de provisória e não atribuir nacionalidades por mera inferência. Corrigir catálogo mediante fonte verificável, sem alterar histórico passado.
+- F12.2 — Pool de elegíveis, observação de atletas, lista preliminar e convocação final; filtros por posição, forma, minutagem, idade, condição e clube. Seleção automática pela IA e convocação manual pelo treinador, com regras equivalentes.
+- F12.3 — Suplentes, substituição de convocados por lesão, limite de inscrição, número de goleiros e critérios específicos de cada competição. Alertas de divergência e duplicação sem reescrever convocações já encerradas.
+- F12.4 — Calendário internacional e preparação, amistosos, eliminatórias, copas continentais e Copa do Mundo com regulamentos e fases coerentes; integração com clube, descanso e disponibilidade. Não presumir vínculo duplo simultâneo: exige decisão de produto e regras próprias.
+- F12.5 — Mercado e carreira em seleções, reputação, objetivos da federação, desempenho e renovação. Ranking dinâmico por resultados simulados, histórico de convocações, jogos, gols, títulos e recordes internacionais.
+- F12.6 — Central da seleção com elenco, calendário, relatório de elegibilidade e histórico; preservação de símbolos e cadastros, sem reatribuir títulos de forma artificial.
+
+### Situação e critérios de aceite
+
+#262, consolidado em #263: lotes de correções de nacionalidades e expansão candidata de 83 para 86 seleções. #274: auditoria da convocação por identidade, nacionalidade, disponibilidade, duplicidade e cobertura posicional. Gestão manual completa, suplentes e regulamentos específicos ainda pendentes; alertas atuais não substituem regras de inscrição por competição.
+
+**Aceite:** nenhum atleta duplicado ou inelegível sem tratamento; cadastro e identidade consistentes; limites por competição testados; convocação preservada após recarga e transferência; títulos internacionais registrados; ausência de regressão nos demais modos.
+
+## F13 — Mundo vivo e universo dinâmico
+
+**Objetivo:** fazer clubes, ligas, federações e profissionais evoluírem por resultados efetivos do universo de cada carreira.
+
+**Dependências:** F2, F8, F9, F11 e F12; F10 para notícias e navegação.
+
+### Entregas e sequência
+
+- F13.1 — Evolução de clubes por desempenho, estrutura, formação, finanças, promoções, rebaixamentos e reputação; conservar a identidade do clube e não alterar força arbitrariamente.
+- F13.2 — Mercado mundial de jogadores, técnicos e staff com vagas, contratações, demissões, aposentadorias e passagens. Eventos canônicos com ID, data/ano, origem, destino e motivo quando registrado.
+- F13.3 — Notícias e acontecimentos por fase da temporada, agrupados por assunto, com link à evidência: competição, partida, transferência ou movimento profissional. Não criar rumores ou fatos sem evento registrado; não duplicar notícia na recarga.
+- F13.4 — Rivalidades, dinastias, mudanças de reputação e rankings baseados em resultados. Gestão de federações e equilíbrio de competições como extensão das regras existentes, sem fabricar estatísticas históricas reais.
+- F13.5 — Centro mundial de competições, calendário e classificações; simulação em níveis de detalhe, evitando manter estado diário de milhares de atletas não controlados. Atualizar somente o necessário por contexto e período.
+- F13.6 — Eventos relevantes na caixa de entrada, filtros de notícias e consulta de clubes/treinadores ao longo do tempo; manter arquivos compactos e cobertura explícita de dados.
+
+### Situação e critérios de aceite
+
+#275: notícias de movimentos profissionais vinculadas aos eventos do mercado de treinadores, com deduplicação e filtro. O universo persistente e o calendário já existem parcialmente. Restam evolução institucional aprofundada, reputação, rivalidades, integração de eventos entre sistemas e homologação de longo prazo.
+
+**Aceite:** notícias reproduzíveis com origem rastreável, nenhum evento inventado ou duplicado, transferências e passagens coerentes, classificação e campeões consistentes, identidade e histórico intactos, estabilidade de população e desempenho em 30/45 temporadas.
+
+## F14 — Análise avançada de desempenho
+
+**Objetivo:** permitir ao treinador analisar desempenho e tática a partir de eventos verificáveis, com cobertura e metodologia transparentes.
+
+**Dependências:** F3/F4 para eventos e papéis; F1/F2 para perfis e evolução; F13/F15 para séries e arquivo; F10 para interface.
+
+### Entregas e sequência
+
+- F14.1 — Estatísticas coletivas de gols, xG, finalizações, chutes no alvo, eficiência e desempenho defensivo; distinguir resultados administrativos e registros inconsistentes. Partida sem dados não equivale a zero.
+- F14.2 — Passes, precisão, posse, duelos, recuperações, zonas de atuação e pressão; xA e PPDA apenas quando o motor registrar os eventos e denominadores necessários. Definir fórmula, unidade, amostra e cobertura.
+- F14.3 — Autoria individual, minutos, notas, ações por 90 minutos, eficiência, evolução e comparação por posição/função. Separar desempenho individual de resultado coletivo e evitar atribuir ações a quem não estava em campo.
+- F14.4 — Mapas de calor, passes, finalizações, zonas de recuperação e sequência de eventos, derivados de coordenadas e lances armazenados. Replay fiel ao motor, sem nova simulação que contradiga o placar.
+- F14.5 — Comparação de táticas, formações, adversários e períodos; tendências, relatórios do analista e recomendações com base na amostra. Filtros por clube, atleta, liga, competição, temporada e intervalo.
+- F14.6 — Integração com arquivos compactos, cálculo sob demanda e cache limitado. Expor cobertura, exclusões e métricas indisponíveis; não inventar dados retrospectivos.
+
+### Situação e critérios de aceite
+
+#275: xG e finalizações por equipe/edição, cobertura, conflitos e exclusão de W.O. #278/#279: posse/passes/duelos em piloto manual. Ainda não há autoria individual integral, arquivamento longitudinal dessas novas métricas, mapas de calor ou xA/PPDA completos.
+
+**Aceite:** placar e súmula reconciliados; posse total 100%; passes certos ≤ tentados; métricas por 90 usam minutos reais; conflitos e ausências explícitos; mapas apenas com coordenadas registradas; comparação de períodos consistente e desempenho de consulta aceitável.
+
+## F15 — História, recordes, conquistas e legado
+
+**Objetivo:** tornar o histórico de atletas, técnicos, clubes, seleções e competições uma parte central da carreira, sem perder conquistas já obtidas.
+
+**Dependências:** F3/F14 para estatísticas; F11/F12/F13 para carreiras, seleções e universo; Capítulo 6 para arquivo e Museu.
+
+### Entregas e sequência
+
+- F15.1 — Histórico canônico de temporadas, confrontos, resultados, classificação e campeões; suportar formatos de competição e prova específica de título (ex.: Série C). Edição pendente ou conflitante não conta como título confirmado.
+- F15.2 — Conquistas dos atletas por identidade e vínculo no período elegível, incluindo reservas, terceiro goleiro e lesionados pertencentes ao elenco campeão quando aplicável. Não atribuir a quem chegou após a conquista. Lacunas antigas exigem evidência, não preenchimento arbitrário.
+- F15.3 — Ranking de títulos, primeiro/último título, sequências de conquistas, dinastias e seleção ideal por década; metodologia e desempate explícitos. Separar história real anterior da história simulada.
+- F15.4 — Recordes por clube, seleção, competição, jogador e treinador: gols, assistências, defesas, jogos, títulos, confrontos entre técnicos e prêmios individuais. Registrar autoria e edição, preservar recordes após aposentadoria.
+- F15.5 — Histórico de transferências e valores, evolução do atleta, passagens do técnico, imagens de conquistas e troféus, links navegáveis, Hall da Fama e Museu pessoal/de clubes. Prêmios individuais com posições e apresentação próprias.
+- F15.6 — Consulta e reconciliação sob demanda por IDs, cobertura e fonte; preservar acervo na migração, evitar duplicidade e perda de histórico em saves longos.
+
+### Situação e critérios de aceite
+
+#259: correção integrada de reconhecimento de títulos do elenco campeão, com limites de evidência para histórico antigo. #275: ranking de títulos, sequências e exclusão de conflitos no arquivo. #257: candidato de abertura seletiva e Museu. Faltam recordes individuais abrangentes, dinastias e integração/validação visual de todo o legado.
+
+**Aceite:** jogador campeão tem conquista na ficha mesmo no modo manager; nenhuma duplicação ou título sem prova; transferidos e aposentados mantêm história; rankings reproduzíveis; partidas e estatísticas não inventadas; arquivo acessível após 45 temporadas e em mobile.
+
+## F16 — Homologação, desempenho e publicação
+
+**Objetivo:** garantir estabilidade, integridade, desempenho e qualidade visual antes de entregar cada pacote ao usuário.
+
+**Dependências:** transversal desde F0.1; valida todas as fases e a integração entre elas.
+
+### Entregas e sequência
+
+- F16.1 — Testes unitários por regra, invariantes, integração entre sistemas, build e regressões de rotas reais. Adicionar workflow específico quando o filtro de caminhos não executar novos testes. Não tratar teste escrito como teste aprovado.
+- F16.2 — Fixtures de treinador História V2, carreira direta, jogador→técnico, Express, legado, Completo e Desafios; salvar, recarregar, avançar, transferir, trocar de clube e encerrar. Migração idempotente e backup verificável.
+- F16.3 — Calibração estatística por liga, idade, posição, força e perfil: gols, xG, passes, minutos, evolução, inflação, mercado, lesões, títulos e reputação. Definir intervalos plausíveis e testar sementes múltiplas, sem prometer números proprietários do FM.
+- F16.4 — Benchmarks em 4, 10, 30 e 45 temporadas; tempo de simulação, serialização, tamanho do save, heap, carregamento, arquivo e comportamento após recarga. Testar dispositivos reais, não somente emulação desktop.
+- F16.5 — Homologação visual e funcional de desktop/mobile: navegação, modais, ficha, mercado, formação, partida, calendário, vestiário, seleções, conquistas e Museu. Conferir screenshots, estados de erro/vazio e acessibilidade.
+- F16.6 — Integração em candidato consolidado sobre main atualizado, resolução de conflitos e execução de toda a suíte relevante. Merge só após aprovação; conferir build/deploy e teste no site publicado; manter plano de reversão e backup.
+
+### Situação e critérios de aceite
+
+Homologação transversal iniciada. Na consulta ao vivo da 1.1, o #263 tinha 27 checks aprovados, 5 em andamento e nenhuma falha. O teste de transição jogador→técnico passou depois de distinguir a migração explícita de nacionalidades de corrupção do mundo. O #257 tem uma falha real no Museu seletivo (seção 5). Os PRs empilhados recebem só validação parcial (seção 4.1). Não há publicação das fases F1–F16. Falta medir o orçamento técnico (seção 3) contra a linha de base, porque nenhum PR registrou benchmark próprio.
+
+**Aceite:** zero falhas bloqueantes, regressões conhecidas tratadas, métricas dentro do orçamento ou exceção formalmente justificada, integridade e interface confirmadas, release verificável no site. Uma branch aberta, build aprovado ou merge isolado não comprova publicação.
+
+## 3. Orçamento técnico e critérios de homologação
+
+Metas do plano-base (referência histórica, não medições desta revisão): comparar antes/depois nas mesmas sementes e ambiente. Os limites acumulados originais foram definidos para F1–F10; F11–F16 devem respeitar o orçamento remanescente ou exigir revisão expressa, nunca aprovação automática por extrapolação.
+
+| Indicador | Limite por fase | Acumulado F1–F10 (10 anos) |
+|---|---|---|
+| Save compactado | +5% | +20% |
+| Mundo em JSON | +7% | +15% |
+| Tempo de simulação anual | +10% | +25% |
+| Heap após 10 temporadas | +8% | +20% |
+| Partida detalhada F3 | ≤ 30 ms desktop; referência ≈ 150 ms mobile | Calibrar e medir |
+
+Linha de base do plano de 08/12/2026 (main 993e4ca): 407 clubes, 22 ligas, cerca de 9,5 mil ativos. Nos quatro anos iniciais medidos, simulação anual 5,6–7,2 s, compactação 6,6–16,1 s, save 5,4–16,6 MB e heap 49–104 MB. São dados históricos do plano, não resultados dos PRs atuais.
+
+### Bateria mínima de testes
+
+- Unitários: limites, dados ausentes, chaves inválidas, idempotência, regras por posição, contrato, competição e versão.
+- Integração: carreira nova e save migrado; partida manual/automática, troca de clube, empréstimo, aposentadoria, transferência, seleção e fechamento anual. Executar `npm run test:rapido`, `npm test`, `npm run build` e suítes `tests/fm-*.test.mjs` e browser pertinentes, conforme scripts existentes.
+- Longitudinais: 4/10/30/45 temporadas, múltiplas sementes, clubes fortes/fracos, ligas nacionais e internacionais, desemprego, promoções, mercado e conquistas. Usar `node --expose-gc scripts/medir-treinador-historia.mjs <anos>` quando disponível e registrar ambiente.
+- Integridade: ausência de perda de saves, comparações de IDs, títulos, contratos, mundo e histórico; preservar campos fora de escopo. Qualquer migração intencional precisa ser declarada e comparada com a referência esperada.
+- Visual: verificar layout, interação e fluxo real no desktop e celular. Registrar evidências, erros encontrados e correções; teste automatizado de navegador não substitui a conferência do site e dos dispositivos reais.
+
+## 4. Roteiro de execução e integração
+
+A sequência abaixo organiza as entregas sem exigir que todas as fases anteriores estejam completamente prontas para iniciar as seguintes. As subdivisões F*.n e os pacotes são uma consolidação operacional deste documento, não uma renumeração dos documentos-base.
+
+| Pacote | Conteúdo | Condição para integração |
+|---|---|---|
+| A · Estabilidade | #263, #257 e F0.1 | Integridade do mundo, saves, candidaturas e nacionalidades; validar base e deploy separadamente |
+| B · Atleta | F1/F2 (#270/#264 → #276 → #277) | Perfil e OVR coerentes; mensal sem dupla evolução; compatibilidade de saves |
+| C · Esporte | F3/F4/F5 (#271 → #278 → #279; interface F5 em #277) | Motor calibrado, formação válida, sessões e treino conciliados; piloto opcional até aprovação |
+| D · Gestão | F6/F7 (#272 → #280) e F8/F9 (#273) | Créditos, moral, mandatos, ofertas, reservas e finanças coerentes |
+| E · Experiência | F10/F11/F12 (#274) | Portal navegável, candidatura livre, convocação e regras corretas |
+| F · Universo e legado | F13/F14/F15 (#275) | Eventos e recordes comprovados, métricas com cobertura, arquivo íntegro |
+| G · Release | F16 transversal | Candidato integrado, CI, benchmark, visual, merge, deploy e verificação |
+
+### Ordem operacional para a próxima rodada (revista na 1.1)
+
+A versão 1.0 propunha aprofundar F8–F15 antes de consolidar. Com 14 PRs abertos, quatro empilhados e arquivos compartilhados entre frentes (seção 4.1), cada novo bloco aumenta o custo de integração. A 1.1 inverte a ordem: **primeiro reduzir os candidatos abertos, depois aprofundar**.
+
+1. **Pacote A, estabilidade.** Investigar a falha do `indexeddb` no #257 (seção 5): ou o Museu seletivo deixou de ler `c.universo`, que é regressão, ou o teste ficou obsoleto. Depois integrar #256 → #257 e #263 na `main` e conferir o deploy.
+2. **Pacote B, atleta.** Integrar só o **#276**, que já contém #270 e #264, e fechar esses dois como substituídos (ou o caminho inverso, mas nunca os dois). Em seguida, reapontar o #277 para a `main` e rodar a suíte completa.
+3. **Pacote C, esporte.** Integrar #271 → #278 → #279 com o piloto **desligado**. Antes de juntar com o #277, manter um único dono de `treinoSemanalF5.js` (seção 4.1).
+4. **Pacote D, gestão.** Integrar #272 → #280 e o #273. Antes disso, auditar o #273 junto com a F0.1 A (reservas e teto).
+5. **Pacotes E e F.** Integrar #274 e #275, que são de leitura e diagnóstico e trazem menor risco.
+6. **Só então aprofundar**, sobre a `main` atualizada e com um PR por subentrega (F*.n) apontado para a `main`, para que a CI completa rode. Prioridade de conteúdo:
+   1. Lacunas estruturais que outras fases consomem: expansão dos atributos (F1.2/F1.3), evolução mensal efetiva sem dupla aplicação (F2.2), autoria individual de eventos (F3.2), execução diária de treino (F5.2).
+   2. F8/F9: contrapropostas, concorrência, reserva global de recursos, compromissos plurianuais e confiança por área.
+   3. F10–F15: navegação e busca global, entrevistas e contratos do treinador, convocação manual com suplentes, eventos do universo, métricas por 90 e recordes individuais.
+7. **Publicação** por pacote, após os gates específicos e globais da F16, com plano de reversão. Não confundir fases iniciadas com fases concluídas.
+
+### 4.1 Riscos de integração verificados nos diffs (10/12/2026)
+
+| Risco | Evidência | Tratamento |
+|---|---|---|
+| **Validação parcial dos PRs empilhados** | #277, #278, #279 e #280 rodam só 2 workflows (`regras-e-integracao` e o específico), porque a suíte completa dispara apenas em PRs para a `main`. "CI verde" nesses PRs não equivale ao Pacote homologado | Reexecutar a suíte completa quando cada PR for reapontado para a `main` |
+| **Arquivo criado em duas frentes** | `src/treinador/treinoSemanalF5.js` é *adicionado* pelo #271 (frente 02) e pelo #277 (frente 01). Hoje os dois são idênticos; qualquer edição em um só vira conflito add/add | Definir o #271 como dono; o #277 passa a importar o arquivo depois que o Pacote C entrar, ou o Pacote C entra antes do #277 |
+| **PRs duplicados por integração** | #276 contém os heads de #270 e #264 | Integrar um caminho só (Pacote B, passo 2) |
+| **Arquivos centrais compartilhados** | `src/comum/lib.js`: #263, #264, #276. `src/treinador/tecnico.js`: #263, #277 | O #263 entra primeiro (Pacote A); B e o #277 fazem rebase depois |
+| **Workflow editado em cadeia** | `.github/workflows/validar-f3-f5-fundacoes.yml`: #271, #278, #279 | Integrar o Pacote C em sequência, sem pular elos |
+| **Base fora da `main`** | O #257 aponta para `audit/historia-desempenho-integrado` (#256), não para a `main` | Integrar o #256 primeiro ou reapontar o #257 |
+
+## 5. Registro de entregas e rastreabilidade
+
+Conferido ao vivo no GitHub em 10/12/2026, por volta das 20h30 UTC. `main` em `6515b69` (merge do #259). Nenhum PR das fases F1–F16 está integrado. Contagem de checks do commit-cabeça: ✅ aprovados, ❌ falhas, ⏳ na fila ou em execução. A CI continuava rodando; reconsulte antes de integrar.
+
+| PR | Escopo | Base | Cabeça | Checks | Situação (definição de pronto) |
+|---|---|---|---|---|---|
+| #257 | Capítulo 6: saves, recuperação e Museu | #256 | `76937f4` | ✅1 ❌1 | Implementado. **Falha:** `menu-abertura-seletiva.spec.mjs:39` (390 e 1366 px) esperava a leitura `ajoia_rapido_v1::c.universo` ao abrir o Museu História, e nenhuma leitura ocorreu |
+| #258–259 | Viabilidade financeira; títulos do elenco campeão | main | — | — | **Integrado** (#259 é o cabeça da `main`); deploy não conferido aqui |
+| #263 (← #260–262) | React #31, candidaturas livres, nacionalidades | main | `d57b8fe` | ✅27 ⏳5 | Implementado; testes em andamento, sem falhas |
+| #270 | F1.1 escalas | main | `7b56a63` | ✅12 ⏳4 | Implementado; substituído pelo #276 |
+| #264 | F2.1 evolução fracionária | main | `c8ec7bb` | ✅15 ⏳4 | Implementado; substituído pelo #276 |
+| #276 | Integração F1–F2 | main | `d882e0f` | ✅8 ⏳12 | Implementado; testes em andamento |
+| #277 | F2/F5 acompanhamento mensal e microciclo | #276 | `013b9f9` | ✅2 | Implementado; **validação parcial** (seção 4.1) |
+| #271 | F3–F5 fundações | main | `91caec3` | ✅6 ⏳10 | Implementado; testes em andamento |
+| #278 | F3/F4 posse e instruções | #271 | `19ee53f` | ✅1 ⏳1 | Implementado; validação parcial |
+| #279 | F4 editor tático | #278 | `692e264` | ✅2 | Implementado; validação parcial |
+| #272 | F6/F7 vestiário e scouting | main | `6c74d50` | ✅5 ⏳10 | Implementado; testes em andamento |
+| #280 | F6/F7 conversas e missões | #272 | `c69db62` | ✅2 | Implementado; validação parcial |
+| #273 | F8/F9 shortlist e diagnóstico | main | `37509b3` | ✅3 ⏳12 | Implementado; testes em andamento |
+| #274 | F10–F12 portal, candidaturas e convocação | main | `45a0cf9` | ✅6 ⏳11 | Implementado; testes em andamento |
+| #275 | F13–F15 notícias, análise e recordes | main | `0a42208` | ✅6 ⏳10 | Implementado; testes em andamento |
+
+**Tamanho das entregas.** Cada PR de fase soma de +34 a +210 linhas, coerente com o rótulo de "fundação" ou "piloto". A cobertura de cada fase em relação às subentregas F*.n está nas seções "Situação" de cada fase. Nenhuma fase passou de *Implementado (parcial)*.
+
+Repositório: https://github.com/bravolucas/A-Joia
+
+Frentes de trabalho: issues #265 (F1/F2), #266 (F3–F5), #267 (F6–F9), #268 (F10–F13), #269 (F14–F16). Para consultar cada PR, use `https://github.com/bravolucas/A-Joia/pull/` seguido de seu número.
+
+### Definição de pronto
+
+- Planejado: escopo e dependências documentados.
+- Implementado: código existe em commit identificado; não equivale a funcionamento validado.
+- Testado: execução específica concluída com evidência; informar o que não foi coberto.
+- Homologado: CI relevante no candidato integrado, benchmark, regressão e validação visual aprovados.
+- Integrado: merge confirmado no branch de destino.
+- Publicado: deploy identificado e teste de funcionamento no ambiente acessível ao usuário confirmado.
+
+## 6. Documentos de referência e governança
+
+Fontes primárias do planejamento, consultadas no repositório nesta elaboração:
+
+- `docs/PLANO_TREINADOR_FM.md` — plano-base de 08/12/2026: arquitetura, F1–F10, limites, migração e testes.
+- `docs/ADENDO_DOSSIE_A_JOIA_FM.md` — complementos F0.1 e F1–F10, expansões F11–F16, regras de mercado e escalação, referências oficiais do Football Manager e IFAB.
+- Conversas de desenvolvimento do A JOIA até 10/12/2026 — cinco frentes simultâneas, decisões de produto, implementação incremental e PRs até #280.
+
+As referências ao Football Manager são inspiração funcional do plano e do adendo, não prova de acesso a código, algoritmos internos ou coeficientes proprietários. Os parâmetros experimentais do A JOIA são escolhas de design calibráveis. Os subitens deste documento detalham a execução pretendida; não representam certificação de que já foram implementados. Atualizar este plano após cada pacote homologado com SHA, PR, resultados, riscos, pendências e status de publicação.

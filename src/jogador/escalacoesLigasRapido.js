@@ -13,7 +13,7 @@ export function elencosParaLigasRapidas(jogadores = [],{atributosHistoria=false}
     if (atleta.aposentado || !atleta.clubeNome || atleta.id == null) continue;
     const pesos=atributosHistoria?pesosAutoriaHistoria(atleta):null;
     (elencos[atleta.clubeNome] ??= []).push({
-      id: atleta.id, nome: atleta.nome, idade: atleta.idade ?? null, setor: setorJogador(atleta), ovr: atleta.ovr ?? 50,...(atributosHistoria?{posicao:atleta.posicao,posicoesSecundarias:atleta.posicoesSecundarias,indisponivel:atleta.indisponivel,suspenso:atleta.suspenso,lesao:atleta.lesao}:{}),...(pesos?{pesosAutoriaHistoria:pesos}:{}),
+      id: atleta.id, nome: atleta.nome, idade: atleta.idade ?? null, setor: setorJogador(atleta), ovr: atleta.ovr ?? 50,...(atributosHistoria?{posicao:atleta.posicao,posicoesSecundarias:atleta.posicoesSecundarias,...(atleta.familiaridadePosicionalHistoria?{familiaridadePosicionalHistoria:atleta.familiaridadePosicionalHistoria}:{}),indisponivel:atleta.indisponivel,suspenso:atleta.suspenso,lesao:atleta.lesao}:{}),...(pesos?{pesosAutoriaHistoria:pesos}:{}),
     });
   }
   return elencos;

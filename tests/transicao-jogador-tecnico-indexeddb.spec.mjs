@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {mkdirSync,writeFileSync,unlinkSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {simularCarreiraAutomatica} from '../src/jogador/rapido.js';
+import {corrigirNacionalidadesReais} from '../src/dados/corrigirNacionalidadeAtletasReais.js';
 
 const URL='http://127.0.0.1:4173/A-Joia/';
 const CHAVE='ajoia_rapido_v1';
@@ -82,6 +83,14 @@ test('jogador aposentado reabre e vira técnico mantendo mundo, histórico e tí
   await page.setViewportSize({width:390,height:844});
   await page.goto(URL);
   await preparar(page);
+  // A migração explícita de nacionalidade no carregarRapido pode alterar somente
+  // nac/nacOrigem. Mantém a comparação bruta antes da migração e compara o
+  // mundo completo após a transição com a referência migrada, nunca com o resultado observado.
+  const migrado=corrigirNacionalidadesReais(retirado);
+  const semNac=m=>({...m,jogadores:m.jogadores.map(({nac,nacOrigem,...j})=>j)});
+  expect(hash(semNac(migrado.mundo))).toBe(hash(semNac(retirado.mundo)));
+  const digestMigrado=hash(migrado.mundo);
+  console.log('[transicao] atletas com migração de nacionalidade:',migrado.mundo.jogadores.filter((j,i)=>j!==retirado.mundo.jogadores[i]).length);
   const esperado={atletas:retirado.mundo.jogadores.length,
     digestMundo:hash(retirado.mundo),
     digestHistorico:hash(retirado.temporadas),
@@ -132,7 +141,7 @@ test('jogador aposentado reabre e vira técnico mantendo mundo, histórico e tí
   expect(transicao.historico).toBe(esperado.anosJogador);
 
   const posTransicao=await resumo(page);
-  expect(posTransicao.digestMundo).toBe(esperado.digestMundo);
+  expect(posTransicao.digestMundo).toBe(digestMigrado);
   expect(posTransicao.digestHistorico).toBe(esperado.digestHistorico);
   expect(posTransicao.digestTitulos).toBe(esperado.digestTitulos);
   expect(posTransicao.anosJogador).toBe(esperado.anosJogador);
@@ -158,7 +167,8 @@ test('jogador aposentado reabre e vira técnico mantendo mundo, histórico e tí
   const medidas={modo:'rapido-jogador-aposentado-para-tecnico',
     anosJogador:esperado.anosJogador,atletas:esperado.atletas,
     clubeTecnico:transicao.clube,jogosTecnico:transicao.jogos,
-    mantemMundo:recarga.digestMundo===esperado.digestMundo,
+    mantemMundo:recarga.digestMundo===digestMigrado,
+    migracaoNacionalidade: digestMigrado!==esperado.digestMundo,
     mantemHistorico:recarga.digestHistorico===esperado.digestHistorico,
     mantemTitulos:recarga.digestTitulos===esperado.digestTitulos,
     recarregouEmMobileEDesktop:true};

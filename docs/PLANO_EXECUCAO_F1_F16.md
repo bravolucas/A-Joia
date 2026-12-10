@@ -199,7 +199,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#272: bandas de atributos após aprofundamento. #280: missões por posição, idade, liga e limite de relatórios, com chave de autorização e créditos compartilhados, mandato de olheiro e histórico por temporada; bandas exibidas na pesquisa e comparação. A missão atual emite relatórios imediatamente após autorização; ainda não avança ao longo do calendário. Teste específico do mandato delegado e validação visual pendentes.
+#272: bandas de atributos após aprofundamento. #280: missões por posição, idade, liga e limite de relatórios, com chave de autorização e créditos compartilhados, mandato de olheiro e histórico por temporada; bandas exibidas na pesquisa e comparação. A missão atual emite relatórios imediatamente após autorização; ainda não avança ao longo do calendário. Teste específico do mandato delegado incluído (limite próprio, registro do responsável, revogação, troca ou ausência de olheiro e bloqueio durante a partida); validação visual pendente.
 
 **Aceite:** créditos nunca excedidos, prévia não cobra, autorização obsoleta rejeitada, missão não repetida, informação oculta preservada, mandato expirado não executa, nenhum contrato ou caixa alterado por observar, relatórios expiram corretamente, interface utilizável em mobile.
 

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {JOGADORES_REAIS_BASE,NACIONALIDADES} from '../src/dados/data.js';
+import {JOGADORES_REAIS_BASE,NACIONALIDADES,CONFEDERACAO_POR_NACAO} from '../src/dados/data.js';
 import {gerarMundoJogadores} from '../src/comum/lib.js';
 import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
-import {NACIONALIDADES_VERIFICADAS_LOTE4,NACIONALIDADES_VERIFICADAS_LOTE5,NACIONALIDADES_FORA_CATALOGO_VERIFICADAS,nacionalidadeVerificadaLote4} from '../src/dados/nacionalidadesVerificadasLote4.js';
+import {NACIONALIDADES_VERIFICADAS_LOTE4,NACIONALIDADES_VERIFICADAS_LOTE5,NACIONALIDADES_VERIFICADAS_LOTE6,NACIONALIDADES_FORA_CATALOGO_VERIFICADAS,nacionalidadeVerificadaLote4} from '../src/dados/nacionalidadesVerificadasLote4.js';
 import {corrigirNacionalidadesReais} from '../src/dados/corrigirNacionalidadeAtletasReais.js';
 test('lote 4: 39 identidades exatas, códigos válidos e nacionalidade invariável em duas seeds',()=>{
  assert.equal(NACIONALIDADES_VERIFICADAS_LOTE4.length,39);
@@ -52,5 +52,39 @@ test('lote 5: 37 identidades adicionais verificadas sem colisão, em novos mundo
  for(const {iso,clube,nome} of NACIONALIDADES_FORA_CATALOGO_VERIFICADAS){
   assert.equal(NACIONALIDADES.some(n=>n.id===iso),false,iso);
   assert.equal(nacionalidadeVerificadaLote4(nome,clube),null);
+ }
+});
+
+test('lote 6: novos países entram no catálogo, nas convocações e eliminatórias sem reescrever o histórico',async()=>{
+ const {SELECOES_TECNICO}=await import('../src/treinador/selecoesTecnico.js');
+ const {convocarSelecaoV2,atualizarSelecoesDinamicasV2}=await import('../src/treinador/selecoesDinamicasV2.js');
+ const {classificadosCopaDoMundo,participantesContinentalSelecoes}=await import('../src/competicoes/copaDoMundo.js');
+ const {origemNomes}=await import('../src/simulacao/nomesRegionais.js');
+ const {existsSync}=await import('node:fs');
+ const mundo=gerarMundoJogadores(geradorTecnico('lote6'));
+ const confs={UKR:'UEFA',GEO:'UEFA',UZB:'AFC'};
+ assert.equal(NACIONALIDADES.length,86);
+ assert.equal(NACIONALIDADES_FORA_CATALOGO_VERIFICADAS.length,0);
+ for(const [clube,nome,nac] of NACIONALIDADES_VERIFICADAS_LOTE6){
+  assert.equal(JOGADORES_REAIS_BASE.filter(j=>j.time===clube&&j.nome===nome).length,1,nome);
+  assert.equal(CONFEDERACAO_POR_NACAO[nac],confs[nac]);
+  assert.equal(origemNomes(nac),nac);
+  assert.ok(existsSync(new URL('../arte/bandeiras/'+nac+'.svg',import.meta.url)));
+  assert.ok(SELECOES_TECNICO.some(n=>n.nac===nac&&n.confederacao===confs[nac]));
+  assert.ok(participantesContinentalSelecoes(confs[nac]).some(n=>n.nac===nac));
+  const p=mundo.jogadores.find(j=>j.nome===nome&&j.clubeOrigem===clube);
+  assert.equal(p?.nac,nac,nome);assert.equal(p?.nacOrigem,'verificada');
+  assert.ok(convocarSelecaoV2([p],nac).some(j=>j.id===p.id));
+  const c={mundo:{jogadores:[{...p,nac:'BRA'}]},universo:{edicoes:[{ano:2026}]}};
+  const r=corrigirNacionalidadesReais(c);
+  assert.equal(r.mundo.jogadores[0].nac,nac);
+  assert.equal(r.universo,c.universo);
+ }
+ const estado=atualizarSelecoesDinamicasV2({jogadores:mundo.jogadores,catalogo:SELECOES_TECNICO,ano:2030});
+ for(const nac of Object.keys(confs))assert.ok(estado.selecoes[nac]);
+ for(const ano of [2030,2034,2038]){
+  const copa=classificadosCopaDoMundo(ano,{semente:'lote6'});
+  assert.equal(copa.classificadas.length,48);
+  assert.equal(new Set(copa.classificadas.map(n=>n.nac)).size,48);
  }
 });

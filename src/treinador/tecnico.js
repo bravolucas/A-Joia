@@ -1730,7 +1730,8 @@ function criarMundoCalendarioTecnico(c,t,liga){
  const historia=t.modalidade==='historia'&&t.motorTecnicoVersao===2;
  const elencos=elencosParaLigasRapidas(c.mundo?.jogadores||[],{atributosHistoria:historia});
  const emergenciaIAHistoria=historia&&c.mundo?.elencosCompletos===true;
- const jovens=emergenciaIAHistoria?elencosParaLigasRapidas(Object.entries(c.mundo.academiasV2||{}).flatMap(([nome,a])=>(a.candidatos||[]).filter(p=>p.clubeNome===nome&&p.idade>=16&&p.idade<=20&&!p.emprestimo)),{atributosHistoria:true}):{};
+ const idsProfissionais=new Set(emergenciaIAHistoria?(c.mundo.jogadores||[]).map(p=>String(p.id)):[]);
+ const jovens=emergenciaIAHistoria?elencosParaLigasRapidas(Object.entries(c.mundo.academiasV2||{}).flatMap(([nome,a])=>(a.candidatos||[]).filter(p=>p.clubeNome===nome&&p.idade>=16&&p.idade<=20&&!p.emprestimo&&!idsProfissionais.has(String(p.id)))),{atributosHistoria:true}):{};
  const mundo=criarCalendarioLigasRapido(equipes,`${c.codigo||c.nome||'tecnico'}|tecnico`,t.ano,
   Object.fromEntries(equipes.filter(x=>elencos[x.nome]||(emergenciaIAHistoria&&c.mundo.academiasV2?.[x.nome])).map(x=>[x.nome,elencos[x.nome]||[]])),t.universo?.tecnicos||c.universo?.tecnicos||{});
  return t.modalidade==='historia'&&t.motorTecnicoVersao===2?{...mundo,mercadoCanonicoHistoria:true,compactacaoSumulasHistoria:true,...(emergenciaIAHistoria?{emergenciaIAHistoria:true,baseTemporariaIAHistoria:Object.fromEntries(equipes.filter(e=>jovens[e.nome]?.length).map(e=>[e.nome,jovens[e.nome]]))}:{})}:mundo;

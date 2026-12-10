@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {REGRA_COPA_HISTORIA,saldoTrocasHistoria,placarAdministrativoHistoria,placarCampoHistoria} from '../src/simulacao/regrasPartidaHistoria.js';
+import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,decidirSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
+import {PARAMETROS_DISCIPLINA_HISTORIA as D} from '../src/simulacao/dinamicaPartidaHistoria.js';
+import {nomearFinalizacoes} from '../src/simulacao/finalizacoesHistoria.js';
+import {registrarPartidaHistoria} from '../src/treinador/registroPartidaHistoria.js';
+import {resumoPartida} from '../src/comum/cronologiaPartida.js';
+const estado=(minutos,extra=false)=>({ate:90,substituicoes:minutos.map(minuto=>({minuto})),plano:[],...(extra?{regraTrocasHistoria:REGRA_COPA_HISTORIA}:{})});
+test('intervalo não consome janela e prorrogação da copa libera troca adicional',()=>{
+ const e=estado([10,20,30,46]);
+ assert.equal(saldoTrocasHistoria(e,80).podeTrocar,false);
+ assert.equal(saldoTrocasHistoria(e,46).podeTrocar,true);
+ const c=estado([10,20,30,46,46],true);
+ assert.equal(saldoTrocasHistoria(c,90).podeTrocar,false);
+ assert.deepEqual(saldoTrocasHistoria(c,91),{trocasRestantes:1,janelasRestantes:1,podeTrocar:true});
+ assert.equal(saldoTrocasHistoria(estado([10,20,30,46,46]),91).podeTrocar,false);
+});
+test('resultado administrativo não altera gols de campo e não muta estado',()=>{
+ const e={pro:'A',contra:'B',encerramento:{minuto:60,lados:['pro']}};
+ const r=placarAdministrativoHistoria(e,2,1);
+ assert.equal(r.pro,0);assert.equal(r.contra,3);
+ assert.deepEqual(r.dinamicaHistoria.encerramento.placarCampo,{pro:2,contra:1});
+ assert.equal(e.encerramento.placarCampo,undefined);
+ assert.deepEqual(placarCampoHistoria({casa:'B',fora:'A',golsCasa:3,golsFora:0,dinamicaHistoria:r.dinamicaHistoria}),{golsCasa:1,golsFora:2});
+ assert.equal(placarAdministrativoHistoria(e,1,5).contra,5);
+ assert.equal(placarAdministrativoHistoria({...e,encerramento:{lados:['pro','contra']}},2,1).resultado,'E');
+});
+test('interrupção por insuficiência encerra a sessão sem inventar gols nem minutos',()=>{
+ const vagas=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA'];
+ const folha={clube:'A',titulares:vagas.map((vaga,i)=>({vaga,jogador:{id:String(i),nome:'Atleta '+i,posicao:vaga,ovr:75,condicaoHistoria:100}})),banco:[]};
+ const contexto={escalacao:folha,semente:'abandono-teste',pro:'A',contra:'B'};
+ const s=iniciarSessaoPartidaHistoria({pro:0,contra:0},contexto);
+ const n=avancarSessaoPartidaHistoria(s,15,{...D,amareloPorMinuto:0,vermelhoPorMinuto:1,cartaoGoleiro:0,lesaoPorMinuto:0});
+ assert.equal(n.estado.ate,5);assert.deepEqual(n.estado.encerramento.lados,['pro','contra']);
+ assert.equal(n.estado.periodos.at(-1).fim,4);
+ assert.throws(()=>avancarSessaoPartidaHistoria(n,30));assert.throws(()=>iniciarProrrogacaoManualHistoria(n));assert.throws(()=>decidirSessaoPartidaHistoria(n,{tipo:'tatica',estilo:'atacar'}));
+ const r=resultadoSessaoPartidaHistoria(n);
+ assert.equal(r.pro+r.contra,0);
+ const j=registrarPartidaHistoria({casa:'A',fora:'B',golsCasa:r.pro,golsFora:r.contra,escalacao:folha,finalizacoes:nomearFinalizacoes(r.finalizacoes,'A','B'),dinamicaHistoria:r.dinamicaHistoria},['teste-abandono']);
+ assert.ok(j.cronologia.some(e=>e.tipo==='encerramento'));
+ assert.equal(j.lancesAtletas[0].minutos.reduce((a,b)=>a+b,0),34);
+ assert.equal(resumoPartida(j,'A').completo,true);
+ assert.deepEqual(registrarPartidaHistoria(JSON.parse(JSON.stringify(j)),['outra-chave']),j);
+});
+test('placar administrativo não vira gols sem minuto na súmula',()=>{
+ const e={pro:'A',contra:'B',encerramento:{minuto:60,lados:['pro']},participantes:[],substituicoes:[],disciplina:[],emergencias:[{tipo:'encerramento',time:'A',minuto:60,descricao:'Interrompida'}]};
+ const r=placarAdministrativoHistoria(e,1,0);
+ const j=registrarPartidaHistoria({casa:'A',fora:'B',golsCasa:r.pro,golsFora:r.contra,finalizacoes:[{time:'A',minuto:10,xg:.16,desfecho:'gol'}],dinamicaHistoria:r.dinamicaHistoria},['admin']);
+ assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,1);
+ assert.equal(j.cronologia.filter(e=>e.tipo==='gol')[0].time,'A');
+ assert.equal(resumoPartida(j,'A').semMinuto,undefined);
+});

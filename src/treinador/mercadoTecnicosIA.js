@@ -27,7 +27,7 @@ function liberar(m,nome,ano,motivo){
 function ocuparVaga(m,c,ano,seed){
  const p=m.postos[c.nome];if(!p||p.tecnicoId!==null)return;
  const nivel=prestigioClubeMercado(c);
- const livres=Object.values(m.tecnicos).filter(t=>!t.clube&&!t.aposentado&&t.id!==p.anterior&&t.idade<75&&Math.abs(t.reputacao+5-nivel)<=18)
+ const livres=Object.values(m.tecnicos).filter(t=>!t.clube&&!t.aposentado&&t.id!==p.anterior&&t.idade<75&&Math.abs(t.reputacao+5-nivel)<=18&&(!t.atletaId||t.temporadas>0||nivel<=Math.min(72,t.reputacao+12)))
  .sort((a,b)=>Math.abs(a.reputacao+5-nivel)-Math.abs(b.reputacao+5-nivel)||a.id.localeCompare(b.id));
  contratar(m,c,livres[0]||novoTecnico(m,c,ano,seed),ano);
 }
@@ -67,7 +67,7 @@ export function fecharJanelaMercadoIA(m,clubes,ano,seed='mercado'){
 export function rankingMercadoIA(classificacoes={}){
  return Object.fromEntries(Object.entries(classificacoes||{}).map(([liga,t])=>[liga,(Array.isArray(t)?t:t?.classificacao||t?.tabela||[]).map(x=>typeof x==='string'?x:x.nome||x.clube).filter(Boolean)]));
 }
-export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='mercado',clubeUsuario=null,demitido=false,titulosPorClube={}}){
+export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='mercado',clubeUsuario=null,demitido=false,titulosPorClube={},transicoes=null}){
  if(mercado?.ultimoAno!=null&&mercado.ultimoAno>=ano)return mercado;
  const cs=lista(clubes),mapa=new Map(cs.map(c=>[c.nome,c]));
  let m=mercado?structuredClone(mercado):criarMercadoTecnicosIA({clubes:cs,ano,seed,clubeUsuario});
@@ -108,6 +108,22 @@ export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='me
   if(m.postos[c.nome]?.tecnicoId!==null||sorte(seed+'|movimento|'+ano+'|'+c.nome)>=.4)continue;
   const nivel=prestigioClubeMercado(c),candidatos=Object.values(m.tecnicos).filter(t=>t.clube&&!t.aposentado&&!movidos.has(t.id)&&t.ultima?.ano===ano&&(t.ultima.delta>=3||t.ultima.campeao)&&Math.abs(nivel-t.reputacao-5)<=16&&nivel>=prestigioClubeMercado(mapa.get(t.clube))+4).sort((a,b)=>b.reputacao-a.reputacao||a.id.localeCompare(b.id));
   const t=candidatos[0];if(!t)continue;const origem=t.clube;liberar(m,origem,ano+1,'contratado-outro-clube');contratar(m,c,t,ano+1,'contratacao-externa');movidos.add(t.id);
+ }
+ // Ingressantes começam na edição seguinte, sem idade ou campanha técnica
+ // creditada antes da primeira contratação. Identidade do atleta preservada.
+ if(Array.isArray(transicoes)){
+  const equipe=(m.candidatosComissaoHistoria||[]).filter(p=>p.anoEntrada>=ano-3).map(p=>({...p,idade:p.idade+1}));
+  const usados=new Set([...Object.values(m.tecnicos).map(p=>String(p.atletaId??'')),...equipe.map(p=>String(p.atletaId))]);
+  for(const p of transicoes){
+   if(p?.atletaId==null||p.anoEntrada!==ano+1||usados.has(String(p.atletaId)))continue;
+   usados.add(String(p.atletaId));
+   if(p.cargo==='treinador'){
+    if(Object.hasOwn(m.tecnicos,p.id))continue;
+    m.tecnicos[p.id]={...p,clube:null,temporadas:0,titulos:0,passagens:[],ultima:null,aposentado:false};
+    evento(m,ano+1,'transicao-atleta',p.ultimoClube,p.id);
+   }else equipe.push(p);
+  }
+  m.candidatosComissaoHistoria=equipe.slice(-64);
  }
  // Parte das vagas fica aberta durante a janela do usuário; as demais são preenchidas pela IA.
  const vagas=cs.filter(c=>m.postos[c.nome]?.tecnicoId===null);

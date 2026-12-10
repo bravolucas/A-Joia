@@ -1,0 +1,92 @@
+{
+  "versao": 1,
+  "fontes": [
+    "https://www.football-data.co.uk/germanym.php",
+    "https://www.football-data.co.uk/spainm.php",
+    "https://www.football-data.co.uk/notes.txt"
+  ],
+  "partidas": 1372,
+  "observacao": "HY/AY são amarelos; HR/AR são vermelhos. Os agregados não permitem estimar o efeito causal da expulsão nem a sanção de uma competição. Campos de odds não são utilizados.",
+  "amostras": [
+    {
+      "liga": "Bundesliga",
+      "arquivo": "D1-2223.csv",
+      "temporada": "2223",
+      "papel": "referencia",
+      "partidas": 306,
+      "sha256": "b716517b25033ce8e0243e967aa961876425a4c41e97c8aa8fa59f2aca061341",
+      "medias_por_jogo": {
+        "FTHG": 1.8562091503267975,
+        "FTAG": 1.3169934640522876,
+        "HS": 14.022875816993464,
+        "AS": 11.264705882352942,
+        "HST": 5.4869281045751634,
+        "AST": 4.091503267973856,
+        "HY": 1.9248366013071896,
+        "AY": 2.215686274509804,
+        "HR": 0.058823529411764705,
+        "AR": 0.08169934640522876
+      }
+    },
+    {
+      "liga": "Bundesliga",
+      "arquivo": "D1-2324.csv",
+      "temporada": "2324",
+      "papel": "validacao_temporal",
+      "partidas": 306,
+      "sha256": "1de8bc12a133dbbf71bc6ffda62082642f087f61b1b7c15ae9f2d320876fb07e",
+      "medias_por_jogo": {
+        "FTHG": 1.8071895424836601,
+        "FTAG": 1.411764705882353,
+        "HS": 15.261437908496733,
+        "AS": 11.918300653594772,
+        "HST": 5.588235294117647,
+        "AST": 4.313725490196078,
+        "HY": 1.9215686274509804,
+        "AY": 2.218954248366013,
+        "HR": 0.0784313725490196,
+        "AR": 0.10130718954248366
+      }
+    },
+    {
+      "liga": "La Liga",
+      "arquivo": "SP1-2223.csv",
+      "temporada": "2223",
+      "papel": "referencia",
+      "partidas": 380,
+      "sha256": "53348112526b5165539df240be350083989bb258f30c0ff7cacbc0165ca7e4b3",
+      "medias_por_jogo": {
+        "FTHG": 1.4552631578947368,
+        "FTAG": 1.0578947368421052,
+        "HS": 13.942105263157895,
+        "AS": 10.68157894736842,
+        "HST": 4.826315789473684,
+        "AST": 3.5657894736842106,
+        "HY": 2.392105263157895,
+        "AY": 2.626315789473684,
+        "HR": 0.1631578947368421,
+        "AR": 0.19210526315789472
+      }
+    },
+    {
+      "liga": "La Liga",
+      "arquivo": "SP1-2324.csv",
+      "temporada": "2324",
+      "papel": "validacao_temporal",
+      "partidas": 380,
+      "sha256": "5323f596c7ed318e4bce95557a369d809d98501fa499ea5f41350cd45cf3c7d9",
+      "medias_por_jogo": {
+        "FTHG": 1.4842105263157894,
+        "FTAG": 1.1605263157894736,
+        "HS": 13.860526315789473,
+        "AS": 10.602631578947369,
+        "HST": 4.918421052631579,
+        "AST": 3.7,
+        "HY": 2.3236842105263156,
+        "AY": 2.444736842105263,
+        "HR": 0.11052631578947368,
+        "AR": 0.11842105263157894
+      }
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import {Gema} from './Gema.jsx';
+export {Gema} from './Gema.jsx';
 import ResumoPartida from './ResumoPartida.jsx';
 import {resumoFichaCompleta} from './cronologiaPartida.js';
 import ApresentacaoOficial from './ApresentacaoOficial.jsx';
@@ -34,25 +36,6 @@ export function Button({ children, onClick, variant = "primary", disabled }) {
 export function Estrelas({ n }) { return <span className="text-amber-400 text-[11px]">{"★".repeat(n)}<span className="text-zinc-700">{"★".repeat(5 - n)}</span></span>; }
 
 /* Gema da marca A JOIA (vetorial, cores da paleta) */
-export function Gema({ size = 64, className = "", titulo = "A JOIA" }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" className={`joia-gema ${className}`} role="img" aria-label={titulo}>
-      <g stroke="#071321" strokeWidth="3" strokeLinejoin="round">
-        <polygon points="30,12 70,12 62,30 38,30" fill="#BCEAFF" />
-        <polygon points="30,12 38,30 28,42 8,40" fill="#9BDEFF" />
-        <polygon points="70,12 92,40 72,42 62,30" fill="#74C9F5" />
-        <polygon points="8,40 28,42 50,70 50,92" fill="#4597D5" />
-        <polygon points="61,56 50,70 50,92 71,66" fill="#9BDEFF" />
-        <polygon points="92,40 72,42 61,56 71,66" fill="#2E6FE0" />
-        <polygon points="38,30 62,30 72,42 50,70 28,42" fill="#D8F2FF" />
-      </g>
-      <polygon points="50,30 62,30 72,42 50,70" fill="#8FD5F8" />
-      <polygon points="38,30 50,30 50,42 28,42" fill="#F3FCFF" />
-      <polygon points="38,30 62,30 72,42 50,70 28,42" fill="none" stroke="#071321" strokeWidth="3" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export function Diamond({ size = 64 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={{ filter: "drop-shadow(0 6px 20px rgba(155,222,255,0.4))" }}>

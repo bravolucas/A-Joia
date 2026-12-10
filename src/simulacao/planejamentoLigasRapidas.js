@@ -1,3 +1,4 @@
+import {folhasSalariaisHistoria} from '../treinador/emprestimoHistoria.js';
 import {jogosDaCampanha} from '../competicoes/jogosCampanha.js';
 import {salarioMensalEuro} from './economia.js';
 import {SETORES_FORCA, setorJogador} from './forcaEquipe.js';
@@ -62,11 +63,7 @@ export function prepararProjetosClubes(mundo, clubes, perfis, ano, caixa, clubeD
 }
 
 export function finalizarProjetosClubes(projetos, caixa, ano, jogadores) {
-  const folhas = new Map();
-  for (const p of jogadores) {
-    if (!p.clubeNome || p.aposentado) continue;
-    folhas.set(p.clubeNome,(folhas.get(p.clubeNome)??0)+(p.salario??salarioMensalEuro(p)));
-  }
+  const folhas=folhasSalariaisHistoria(jogadores,p=>p.salario??salarioMensalEuro(p));
   return Object.fromEntries(Object.entries(projetos).map(([nome,p])=>{
     const {historico,setores,...projeto}=p;
     projeto.folha=folhas.get(nome)??0;

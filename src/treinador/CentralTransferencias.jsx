@@ -6,7 +6,7 @@ import {valorTransferencia,tipoTransferencia} from '../simulacao/historicoTransf
 import {filtrarCentral,ligaDoClube} from './centralTransferencias.js';
 import './CentralTransferencias.css';
 
-const TIPOS=[['todos','Todos os tipos'],['transferencia','Transferências'],['emprestimo','Empréstimos'],['livre','Sem custos']];
+const TIPOS=[['todos','Todos os tipos'],['transferencia','Transferências'],['emprestimo','Empréstimos'],['livre','Sem custos'],['dispensa','Dispensas']];
 export default function CentralTransferencias({c}){
  const t=c.tecnico,lista=useMemo(()=>c.mundo?.transferencias||[],[c.mundo]);
  const anos=useMemo(()=>[...new Set(lista.map(x=>x.ano??x.temporada))].filter(v=>v!==undefined).sort((a,b)=>b-a),[lista]);
@@ -33,7 +33,7 @@ export default function CentralTransferencias({c}){
      <td data-rotulo="Atleta"><strong><LinkEntidade tipo="jogador" id={x.id} nome={x.nome}/></strong><small>{x.posicao} · {x.idade} anos · OVR {x.ovr}</small></td>
      <td data-rotulo="Origem → destino"><span className="ctr-rota"><span><Escudo nome={x.de||''} size={20}/><LinkEntidade tipo="clube" nome={x.de||''}>{x.de||'Sem clube'}</LinkEntidade></span><i aria-hidden="true">→</i><span><Escudo nome={x.para||''} size={20}/><LinkEntidade tipo="clube" nome={x.para||''}>{x.para||'Sem clube'}</LinkEntidade></span></span></td>
      <td data-rotulo="Tipo">{x.tipo==='livre'?'Sem custos':tipoTransferencia(x.tipo)}</td>
-     <td data-rotulo="Valor"><strong>{x.tipo==='transferencia'?valorTransferencia(x.valor,x.moeda):'—'}</strong></td>
+     <td data-rotulo="Valor"><strong>{x.tipo==='transferencia'?valorTransferencia(x.valor,x.moeda):x.tipo==='dispensa'&&Number.isFinite(x.indenizacao)?'Indenização: '+valorTransferencia(x.indenizacao,x.moeda):'—'}</strong></td>
      <td data-rotulo="Ano">{x.ano??'—'}</td></tr>)}</tbody></table></div>
    {filtrada.length>limite&&<button type="button" className="ctr-mais" onClick={()=>setLimite(n=>n+40)}>Mostrar mais negócios</button>}
   </>}

@@ -1,3 +1,4 @@
+import { PLANOS_PREPARACAO_HISTORIA } from './preparacaoHistoria.js';
 import {CLASSICOS} from '../dados/data.js';
 import {registrarPersonagemTecnico,personagemDestaqueTecnico} from './momentosTecnico.js';
 const limitar=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -50,6 +51,15 @@ function cartasDe(t){
  const destaque=personagemDestaqueTecnico(t);
  const op=(id,nome,descricao,efeitos={},custo=0,futuro={})=>({id,nome,descricao,efeitos,custo,futuro});
  const manter=op('manter','Manter o grupo','Sem gasto. Moral +2.',{moral:2});
+ if(t.motorTecnicoVersao===2&&t.modalidade==='historia')return {
+  'preparacao-v2': {
+   titulo:'Plano de jogo e preparação',
+   texto:'Escolha como o time joga com e sem posse. O plano vale para o clube nesta temporada e afeta o ataque e a defesa.',
+   opcoes:PLANOS_PREPARACAO_HISTORIA.map(plano=>({
+    ...op(plano.id,plano.nome,plano.descricao),estilo:plano.estilo,planoHistoria:plano.id
+   })),
+  },
+ };
  if(t.motorTecnicoVersao===2)return {'preparacao-v2':{titulo:'Preparação do elenco',texto:'Defina a prioridade esportiva. Contratações e vendas são feitas no mercado real do elenco.',opcoes:[{...op('coletivo','Organização coletiva','Preparação tática temporária +1; moral +2.',{moral:2}),preparacao:1,estilo:'equilibrado'},{...op('ataque','Trabalhar as transições','Preparação tática temporária +1; moral −2. Estilo ofensivo.',{moral:-2}),preparacao:1,estilo:'ofensivo'},{...op('recuperacao','Recuperar e proteger','Moral +5. Estilo defensivo.',{moral:5}),preparacao:0,estilo:'defensivo'}]}};
  const cartas={
   filosofia:{titulo:'Uma filosofia para o próximo ciclo',texto:'Uma escolha muda a identidade do trabalho, sem administrar o elenco.',opcoes:[{...op('posse','Posse e construção','Time +2. Moral −1: o grupo precisa se adaptar.',{elenco:2,moral:-1}),filosofia:'posse',estilo:'equilibrado'},{...op('transicao','Transição rápida','Time +3 agora e −1 no próximo ano. Menos controle, mais ataques.',{elenco:3},0,{elenco:-1}),filosofia:'transicao',estilo:'ofensivo'},{...op('pressao','Pressão coordenada','Time +2 e moral −2 agora; +2 no próximo ano.',{elenco:2,moral:-2},200,{elenco:2}),filosofia:'pressao',estilo:'ofensivo'}]},
@@ -91,6 +101,7 @@ export function aplicarPretemporadaRapida(c,chave,opcaoId,quantidade=1){
  if(op.custo>carta.verba)throw new Error('Verba insuficiente.');
  const plano=planoPretemporadaRapida(t,quantidade),resposta={carta:carta.id,opcao:op.id,nome:op.nome,resultado:op.descricao,impacto:{...op.efeitos},custo:op.custo};
  const novo={...t,modoTreinadorRapido:t.motorTecnicoVersao===2?!!t.modoTreinadorRapido:true,...(t.motorTecnicoVersao===2?{preparacaoTemporada:op.preparacao||0}:{}),acompanharJogo:false,verbaRapida:carta.verba-op.custo,planoRapido:{...plano,respostas:[...plano.respostas,resposta]},historicoRapido:[...(t.historicoRapido||[]),carta.id].slice(-12),decisoes:[...(t.decisoes||[]),resposta]};
+ if(op.planoHistoria)novo.preparoHistoria={ano:t.ano,clube:t.clube,plano:op.planoHistoria};
  for(const [atributo,valor] of Object.entries(op.efeitos))novo[atributo]=limitar((t[atributo]??50)+valor,atributo==='elenco'?10:0,atributo==='elenco'?99:100);
  if(op.filosofia)novo.filosofia=op.filosofia;if(op.estilo)novo.estilo=op.estilo;if(op.formacao)novo.formacao=op.formacao;
  if(t.motorTecnicoVersao!==2)novo.personagens=registrarPersonagemTecnico(t,carta.id,op);

@@ -1,3 +1,5 @@
+import {perfilCalibracaoHistoria} from './calibracaoHistoria.js';
+import {adaptarPerfilIAHistoria} from '../treinador/identidadeTaticaIAHistoria.js';
 // Motor puro de placares para os dois modos treinador. Nenhuma vantagem pelo usuário.
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const num=(n,d)=>Number.isFinite(n)?n:d;
@@ -8,10 +10,10 @@ function perfil(e={}){
 }
 // Os coeficientes iniciais são hipóteses de equilíbrio, não parâmetros oficiais do FM.
 export function taxasPartidaTecnico(a,b,mando=0){
- const x=perfil(a),y=perfil(b);
+ const x=perfil(adaptarPerfilIAHistoria(a,b,mando)),y=perfil(adaptarPerfilIAHistoria(b,a,-mando)),calibracao=perfilCalibracaoHistoria(a?.calibracaoHistoria??b?.calibracaoHistoria);
  const ritmo=e=>e.estilo==='ofensivo'?.09:e.estilo==='defensivo'?-.09:0;
- const tempo=ritmo(x)+ritmo(y),casa=clamp(num(mando,0),-.2,.2),contexto=(x.forma+x.ajuste-y.forma-y.ajuste)*.022;
- const taxa=(delta,loc)=>clamp(1.28*Math.exp(.025*delta+loc+tempo),.16,5.5);
+ const tempo=ritmo(x)+ritmo(y),casa=clamp(num(mando,0)*(calibracao?calibracao.mando/.13:1),calibracao?-.25:-.2,calibracao?.mando? .25:.2),contexto=(x.forma+x.ajuste-y.forma-y.ajuste)*.022;
+ const taxa=(delta,loc)=>clamp((calibracao?.baseGols??1.28)*Math.exp(.025*delta+loc+tempo),.16,5.5);
  return {pro:taxa(x.ataque-y.defesa,casa+contexto),contra:taxa(y.ataque-x.defesa,-casa-contexto)};
 }
 function poisson(lambda,rng){

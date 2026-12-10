@@ -1,0 +1,33 @@
+name: Validar Capítulo 1 História
+on:
+  pull_request:
+    paths:
+      - 'src/treinador/**'
+      - 'src/simulacao/**'
+      - 'src/comum/**'
+      - 'src/competicoes/**'
+      - 'tests/treinador-historia-*.test.mjs'
+      - 'tests/treinador-v2-copas-preparacao.test.mjs'
+      - 'tests/calendario-temporada-tecnico.test.mjs'
+      - '.github/workflows/validar-capitulo1-historia.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: capitulo1-historia-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regras-e-integracao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar dependências
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Testes dirigidos de partidas História e calendário
+        run: node --test tests/treinador-historia-*.test.mjs tests/treinador-v2-copas-preparacao.test.mjs tests/calendario-temporada-tecnico.test.mjs
+      - name: Build de produção
+        run: npm run build

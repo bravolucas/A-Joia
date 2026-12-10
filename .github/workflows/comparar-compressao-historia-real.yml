@@ -1,0 +1,75 @@
+name: Comparar compressão História em carreiras reais
+on:
+  pull_request:
+    branches: ['perf/historia-serializacao-incremental', 'audit/historia-conquistas-mercado-integrados', 'audit/historia-candidato-integrado']
+    paths:
+      - '.github/workflows/comparar-compressao-historia-real.yml'
+      - 'src/simulacao/armazenamentoMundo.js'
+      - 'tests/historia-formacao-30-indexeddb.spec.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  carreira:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        origem: [direta, legado]
+        compressao: [original, direta]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      HISTORIA_BROWSER_ANOS: 45
+      HISTORIA_BROWSER_ORIGEM: ${{ matrix.origem }}
+      HISTORIA_BROWSER_COMPRESSAO: ${{ matrix.compressao }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test esbuild
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Gravação real e recarga de 45 temporadas
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p auditoria
+          npx playwright test tests/historia-formacao-30-indexeddb.spec.mjs --workers=1 --reporter=list | tee auditoria/carreira.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compressao-real-${{ matrix.origem }}-${{ matrix.compressao }}
+          path: |
+            auditoria/
+            test-results/
+          retention-days: 14
+  comparar:
+    needs: carreira
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: compressao-real-*
+          path: resultados
+      - name: Verificar igualdade entre caminhos e registrar tempos
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const ler=(o,m)=>{
+            const log=fs.readFileSync('resultados/compressao-real-'+o+'-'+m+'/auditoria/carreira.log','utf8');
+            const linhas=log.split('\n').filter(l=>l.includes('{"relatorioPersistencia":'));
+            if(linhas.length!==1)throw Error('Relatório ausente ou duplicado: '+o+' '+m);
+            return JSON.parse(linhas[0].slice(linhas[0].indexOf('{"relatorioPersistencia":'))).relatorioPersistencia;
+          };
+          const resultados=[];
+          for(const origem of ['direta','legado']){
+            const a=ler(origem,'original'),b=ler(origem,'direta');
+            if(a.origem!==origem||b.origem!==origem||a.compressao!=='original'||b.compressao!=='direta'||a.duracao!==45||b.duracao!==45||!a.hashUniverso||a.hashUniverso!==b.hashUniverso)throw Error('Carreiras não equivalentes: '+origem);
+            if(a.gravacao.formato!==b.gravacao.formato||a.gravacao.bytesArquivo!==b.gravacao.bytesArquivo)throw Error('Formato ou tamanho divergente: '+origem);
+            resultados.push({origem,hash:a.hashUniverso,bytes:a.gravacao.bytesArquivo,gravacaoMsOriginal:a.gravacao.gravacaoMs,gravacaoMsDireta:b.gravacao.gravacaoMs,recargasOriginal:a.recargas,recargasDireta:b.recargas});
+          }
+          console.log(JSON.stringify({resultados,publicacaoAutorizada:false},null,2));
+          JS

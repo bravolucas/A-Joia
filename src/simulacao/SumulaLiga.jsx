@@ -25,7 +25,7 @@ export default function SumulaLiga({jogo, atletas}) {
       <strong>{lado===0?jogo.casa:jogo.fora}</strong>
       <ul>{ficha.gols.map(([autor,assist,minuto],i)=><li key={i}>⚽ {minuto!=null&&`${minuto}' `}{nome(autor)}{assist&&<> · assistência: {nome(assist)}</>}</li>)}</ul>
       {ficha.gols.length===0&&<small>{(lado?jogo.golsFora:jogo.golsCasa)>0?'Autores não registrados':'Sem gols'}</small>}
-      {ficha.goleiro&&<p>🧤 {nome(ficha.goleiro[0])} · {ficha.goleiro[1]} defesas</p>}
+      {(ficha.goleiros??(ficha.goleiro?[ficha.goleiro]:[])).map(g=><p key={g[0]}>🧤 {nome(g[0])} · {g[1]} defesas</p>)}
       {!jogo.sumula?.[lado]&&<details><summary>Atletas utilizados ({ficha.ids.length})</summary><ul>{ficha.ids.map((id,i)=><li key={id}><AtletaDoLance id={id} atletas={atletas}/>{Number.isFinite(ficha.notas?.[i])&&` · Nota ${ficha.notas[i].toFixed(1)}`}</li>)}</ul></details>}
     </div>)}</div>}
     <div className="grid gap-2 sm:grid-cols-2">

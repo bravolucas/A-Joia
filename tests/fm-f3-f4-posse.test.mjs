@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarEstadoDinamicoHistoria,simularDinamicaHistoria} from '../src/simulacao/dinamicaPartidaHistoria.js';
 import {resumoPosseF3,simularPosseMinutoF3} from '../src/simulacao/posseDuelosF3.js';
-import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
+import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria,decidirSessaoPartidaHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
 const pos=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','PD','PE','ATA'];
 const folha=(clube,ovr=75)=>({clube,cadastroConfirmadoHistoria:true,banco:[],titulares:pos.map((vaga,i)=>({vaga,jogador:{id:clube+i,nome:clube+i,posicao:vaga,ovr}}))});
 const plano=(clube,estilo='equilibrado',instrucoes={})=>({estilo,comBola:pos.map((posicao,i)=>({id:clube+i,posicao})),semBola:pos.map((posicao,i)=>({id:clube+i,posicao})),instrucoes});
@@ -41,4 +41,24 @@ test('F4: plano inválido rejeitado; instruções mudam a distribuição simulad
  const invalido=criarEstadoDinamicoHistoria({...ctx,planosTaticosF4:{pro:plano('Z')}});
  assert.equal(invalido.planosTaticosF4.pro,undefined);
  const corrompido={...a,ate:1,posseF3:[[1,30,1,2,0,0,1,1]]};assert.equal(resumoPosseF3(corrompido),null);
+});
+
+
+test('F4: adesão explícita, edição válida e bloqueio depois do apito',()=>{
+ const padrao=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false});
+ const piloto=decidirSessaoPartidaHistoria(padrao,{tipo:'piloto-f3-f4',ativo:true});
+ assert.equal(piloto.estado.pilotoPosseF3,true);assert.equal(piloto.estado.pilotoAtributosF3,true);
+ const p=structuredClone(piloto.estado.planosTaticosF4.pro);p.estilo='posse';p.instrucoes.pressao=85;p.semBola.find(x=>x.posicao==='PD').posicao='MC';
+ const editado=decidirSessaoPartidaHistoria(piloto,{tipo:'plano-f4',plano:p});
+ assert.deepEqual(editado.estado.planosTaticosF4.pro,p);
+ assert.deepEqual(editado.estado.participantes,padrao.estado.participantes);
+ const invalido=structuredClone(p);invalido.comBola[0].posicao='MC';invalido.semBola[0].posicao='MC';invalido.comBola[1].posicao='GOL';invalido.semBola[1].posicao='GOL';
+ assert.throws(()=>decidirSessaoPartidaHistoria(piloto,{tipo:'plano-f4',plano:invalido}));
+ const desligado=decidirSessaoPartidaHistoria(editado,{tipo:'piloto-f3-f4',ativo:false});assert.deepEqual(desligado,padrao);
+ const recarregado=JSON.parse(JSON.stringify(editado)),andamento=avancarSessaoPartidaHistoria(recarregado,15,semDisciplina);
+ assert.equal(andamento.estado.ate,15);assert.ok(resumoPosseF3(andamento.estado));
+ assert.throws(()=>decidirSessaoPartidaHistoria(andamento,{tipo:'plano-f4',plano:p}));
+ assert.throws(()=>decidirSessaoPartidaHistoria(andamento,{tipo:'piloto-f3-f4',ativo:false}));
+ const parcial=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false,escalacaoAdversariaHistoria:null});
+ assert.throws(()=>decidirSessaoPartidaHistoria(parcial,{tipo:'piloto-f3-f4',ativo:true}));
 });

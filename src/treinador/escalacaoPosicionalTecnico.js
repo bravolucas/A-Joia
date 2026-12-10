@@ -1,3 +1,4 @@
+import {preencherImprovisosHistoria} from './improvisacaoHistoria.js';
 import {FORMACAO_433} from '../dados/data.js';
 import {escalarVagasAptas} from '../simulacao/escalacaoApta.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
@@ -26,7 +27,7 @@ const over=j=>Number.isFinite(j.ovrEfetivoHistoria)?j.ovrEfetivoHistoria:Number.
  * Atletas históricos sem posição comprovável ficam no banco, não viram
  * automaticamente laterais ou centroavantes.
  */
-export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2',{ajustePontuacao=null}={}){
+export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2',{ajustePontuacao=null,emergencia=false}={}){
  const idFormacao=Object.hasOwn(FORMACOES_POSICIONAIS_TECNICO,formacao)?formacao:'4-4-2';
  const vagas=FORMACOES_POSICIONAIS_TECNICO[idFormacao];
  const atletas=[],identidades=new Set();
@@ -37,11 +38,13 @@ export function escalarOnzePosicionalTecnico(elenco=[],formacao='4-4-2',{ajusteP
   identidades.add(id);
   atletas.push(atleta);
  }
- const correspondencias=escalarVagasAptas(atletas,vagas,{ajustePontuacao});
+ const aptos=escalarVagasAptas(atletas,vagas,{ajustePontuacao});
+ const correspondencias=emergencia?preencherImprovisosHistoria(atletas,vagas,aptos):aptos;
  const titulares=correspondencias.map((j,i)=>({
    posicao:vagas[i],
    jogador:j?{...j}:null,
-   secundaria:!!j?.secundaria,
+   secundaria:!!j?.secundaria&&!j?.improvisado,
+   ...(j?.improvisado?{improvisado:true}:{}),
  }));
  const titularesIds=new Set(titulares.filter(t=>t.jogador).map(t=>identidade(t.jogador)));
  const candidatos=atletas.filter(j=>!titularesIds.has(identidade(j)))

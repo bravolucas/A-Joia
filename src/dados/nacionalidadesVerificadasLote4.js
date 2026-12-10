@@ -61,8 +61,10 @@ export const NACIONALIDADES_VERIFICADAS_LOTE5=Object.freeze([
  ["Liverpool","Rio Ngumoha","ENG"],
  ["Liverpool","Hugo Ekitiké","FRA"]
 ].map(Object.freeze));
-const mapa=new Map([...NACIONALIDADES_VERIFICADAS_LOTE4,...NACIONALIDADES_VERIFICADAS_LOTE5].map(([clube,nome,nac])=>[clube+'\u0000'+nome,nac]));
+// Lote 6 — países recém-integrados ao catálogo, com nacionalidade esportiva confirmada.
+export const NACIONALIDADES_VERIFICADAS_LOTE6=Object.freeze([
+ ['Real Madrid','Andriy Lunin','UKR'],['Manchester City','Abdukodir Khusanov','UZB'],['Liverpool','Giorgi Mamardashvili','GEO']
+].map(Object.freeze));
+const mapa=new Map([...NACIONALIDADES_VERIFICADAS_LOTE4,...NACIONALIDADES_VERIFICADAS_LOTE5,...NACIONALIDADES_VERIFICADAS_LOTE6].map(([clube,nome,nac])=>[clube+'\u0000'+nome,nac]));
 export function nacionalidadeVerificadaLote4(nome,clube){return mapa.get(clube+'\u0000'+nome)??null;}
-// Lunin é ucraniano, mas UKR não existe no catálogo de seleções. Registrar a
-// pendência explicitamente até suportar o país sem quebrar torneios.
-export const NACIONALIDADES_FORA_CATALOGO_VERIFICADAS=Object.freeze([{nome:'Andriy Lunin',clube:'Real Madrid',iso:'UKR',pais:'Ucrânia'},{nome:'Abdukodir Khusanov',clube:'Manchester City',iso:'UZB',pais:'Uzbequistão'},{nome:'Giorgi Mamardashvili',clube:'Liverpool',iso:'GEO',pais:'Geórgia'}]);
+export const NACIONALIDADES_FORA_CATALOGO_VERIFICADAS=Object.freeze([]);

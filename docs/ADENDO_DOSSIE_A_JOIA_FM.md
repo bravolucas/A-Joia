@@ -1,0 +1,84 @@
+# A JOIA — adendo ao dossiê: mercado livre e aprofundamento FM
+Data: 10/12/2026. Referência: Dossiê A JOIA v1 (main aece458). Este adendo complementa F1–F10 e propõe F11–F16; não declara as fases concluídas. Escopo: Treinador História v2, direto e pós-carreira de atleta; outros modos protegidos. Não reproduzir identidade visual, ativos ou algoritmos proprietários do FM.
+
+## F0.1 — integridade do mercado (prioridade de manutenção)
+### A. Correção financeira — código na branch, CI e publicação pendentes
+- Um orçamento inicial persistido para o mundo novo, usando a régua econômica existente, e caixa/teto conhecidos para clubes já simulados. Zero não pode ser substituído por estimativa. Dados ausentes em saves antigos exigem conciliação.
+- Ofertas formais, contrapropostas e venda direta/intermediária passam por caixa disponível, folha, comissão ativa e vagas. Reservas derivadas das ofertas pendentes da janela do treinador. Recusa, expiração/retirada ou venda liberam a respectiva reserva. Revalidar imediatamente antes da operação; ofertas antigas inviáveis são retiradas.
+- A compra não deve causar dispensa automática de terceiros; no fluxo direto História, clube lotado fica inelegível até abrir vaga legitimamente.
+- Pendente: estender reserva canônica a todos os negócios IA, múltiplas janelas e obrigações parceladas, expiração explícita, auditoria de saldos e apresentação de motivo de retirada. Testar de fato em saves novos e existentes.
+
+### B. Liberdade esportiva — dependente do motor de escalação de emergência
+- Mínimos posicionais passam de veto para alerta e sinal de prioridade (venda, empréstimo, rescisão e negociação com IA). Não remover guardas isoladamente antes de testar escalações incompletas. A IA pode recusar por política esportiva, preço ou interesse, mas não por um limite universal artificial.
+- Escalação usa atletas naturais, posições secundárias, formação alternativa, jovens elegíveis da academia com o mesmo ID (convocação temporária, sem promoção definitiva), improvisados e reposição por agentes livres/mercado quando permitido. Não criar atletas retroativos ou preencher com força fictícia em elenco completo.
+- OVR natural imutável por uma partida; OVR efetivo dependente de familiaridade, pé, atributos, função e posição. Perda temporária, com aprendizado gradual, não redução permanente automática. Coeficientes de design a calibrar.
+- 7–10 elegíveis: partida com menos atletas, se regulamento permitir; abaixo de 7: partida não pode iniciar/continuar, aplicar resultado administrativo segundo competição. Não atribuir gols a atletas em W.O.; dedução adicional só se prevista. Liga, copa, prorrogação, pênaltis e IA devem manter consistência.
+- Retirar bloqueios de fadiga/cartões/lesões apenas quando memória médica, condição e disciplina estiverem corretamente conciliadas entre calendários. Inscrição não equivale a contrato. Remover limite universal de 30 apenas após regras por competição e migração.
+- Testes: vender último LE/ATA em ambas as janelas, sem comprador legítimo não inventar oferta; goleiro improvisado; 7/6 elegíveis; convocar jovem/retornar mantendo ID; suspenso não escala; caixa não negativo; 30/45 temporadas; desktop/mobile e saves antigos.
+- Arquivos: mercadoTecnico.js, elencoUnificado.js, financasOfertasHistoria.js, planejamentoElencosIA.js, escalacaoPosicionalTecnico.js, escalacaoApta.js, forcaEquipe.js, baseFormacaoV2.js, inscricoesMercadoHistoria.js, motores e regulamentos.
+
+## F1–F10 — complementos com base em fontes oficiais
+### F1. Ficha e atributos
+Preservar OVR 40–99, perfil técnico 1–20, habilidade/potencial observados em faixas. Adicionar pé, altura, versatilidade e adequação com/sem bola; comparação de atletas por função e histórico de evolução. Corrigir CA/PA: a transformação atual não chega a 200 em OVR 99; definir função monotônica e precisão interna, testar extremos. Incluir lealdade/adaptabilidade se consumidas por outras fases. Não inventar medidas de atletas reais: dado desconhecido ou projeção explicitamente marcada.
+
+### F2. Desenvolvimento e base
+A IA deve usar jovens no banco e em minutos de baixo risco quando a partida permite, sem favoritismo arbitrário. Perfis de evolução precoce/tardia, metas de empréstimo por nível e minutos, plano de sucessão. Aprendizado de posição e progresso fracionário; ciclo de declínio independente de folga ao potencial. Base temporária de F0.1 evolui com minutos reais. Peneira, relatórios de emprestados e trajetória ex-atleta→staff.
+Fonte: FM24 Smarter Transfers e Individual Player Targets [1,4].
+
+### F3/F4. Partida e tática
+Criar motor por eventos, com decisões de passe/risco, recuperação, transições, movimentos sem bola e duelos. Cada lance produz dados auditáveis; xG e execução distintos. Mesmo princípio competitivo na IA; detalhe de apresentação pode variar. Campo 2D inicialmente, replays do evento registrado, não nova simulação.
+Formações e funções separadas com/sem bola, instruções individuais e adversário; mudanças reativas (ex.: bloquear corredor, atacar espaço deixado pelo lateral). Rotina de bola parada por papéis, cobrador e alternativa; treinador especialista opcional. A eficácia tática depende de compreensão, capacidade do elenco, preparação do adversário e adesão dos jogadores. Complexidade excessiva tem custo em equipes pouco preparadas, sem bônus artificial por escolher uma tática.
+Fontes: FM26 Tactical Evolution, FM27 Tactical Effectiveness, FM27 Tactical Tweaks e Set Pieces [5–8].
+
+### F5. Treinamento e medicina
+Combinar plano semanal, preparação do próximo compromisso (com bola, sem bola, bola parada), treino individual, descanso e retorno gradual. Presets copiáveis, carga projetada e feedback semanal. Preparação influencia execução, não garante vitória. Testar congestionamento de calendário, delegação e evolução mensal.
+Fontes: manual de treino e FM27 Training [6,9].
+
+### F6. Vestiário, metas e comunicação
+Promessas mensuráveis com prazo: minutos, gols, assistências, nota de treino, aprendizagem de posição, desenvolvimento no empréstimo. Metas negociáveis e proporcionais a oportunidade, lesão e papel. Cumprimento exige honra à promessa (renovação, promoção de status). Feedback explica causa da moral, relação com agente, liderança e grupos. Não duplicar eventos nem penalizar jogador por impossibilidade alheia.
+Fonte: FM24 Individual Player Targets e manual de elenco [4,10].
+
+### F7. Comissão, análise e observação
+Missões contínuas de recrutamento por função, atributos mínimos, idade, região, tipo de negócio, custo e prioridade. Relatórios graduais com conhecimento e erro explícito, lista de recomendados e quase compatíveis; comissão pode delegar. Diretor esportivo, analista de adversário e treinador de bolas paradas. Equipe pessoal acompanha treinador quando contratualmente viável. Relatórios de partida, mercado e treino integrados.
+Fontes: Recruitment Revamp, Staff, Set Pieces [3,8,11].
+
+### F8. Mercado: central de necessidades e oportunidades
+Adicionar ao sistema existente um planejador de elenco para temporada atual + duas próximas; lista de prioridades, evolução etária, contratos próximos ao fim, jogadores da base e alvos hipotéticos (sem efeito real no elenco/moral).
+Clubes publicam necessidades (posição/função com e sem bola, faixa etária, orçamento, tipo de contrato, salário máximo); outros clubes oferecem atletas compatíveis. Interesse não é proposta. Proposta formal reserva caixa e salário, expira e respeita o mercado. Oferecer ao mercado por valor pedido, intermediários com comissão e expectativas do atleta, vários compradores, negociações livres, propostas ao longo de toda a janela, alertas agrupados por atleta e Dia D. IA contrata por necessidade, forma, reputação, potencial, liderança, minutagem, custo e encaixe tático. Empréstimos para desenvolvimento, não só despejo de excedentes. Custos futuros persistem no clube mesmo após saída do treinador; débito/crédito e histórico atômicos.
+Fontes: [1–3,12,13].
+
+### F9. Diretoria e economia
+Projeção financeira por 12 meses e compromissos futuros; receitas, folha, dívida, venda, parcelas, cláusula de revenda, orçamento e equilíbrio financeiro. Orçamento negativo pode provocar pressão e venda pela diretoria mediante regras explícitas; não é licença para ofertas sem cobertura. Perfis institucionais, instalações, objetivos, confiança por área, políticas de idade e sucessão, efeitos de promoção/rebaixamento. Regulamentos de custo de elenco por competição, sem punição inventada.
+Fontes: FM24 Finance e manual de finanças [1,14].
+
+### F10. Portal e fluxo
+Começar o esqueleto desde F0.1, não somente ao fim. Portal com mensagens agrupadas (todas as ofertas de um atleta), ações no próprio item, contexto de orçamento, atalhos, busca global, favoritos, tabelas configuráveis e layouts responsivos. Ritmos de avanço simplificado/equilibrado/completo/customizado. Apenas decisões mandatórias interrompem; permitir delegação e resumo das decisões automáticas. Preservar Express como modo distinto.
+Fontes: FM27 Navigation e World [13,15].
+
+## Expansões propostas F11–F16
+- F11 Carreira do treinador: licenças, competências, histórico profissional, reputação por região, candidaturas/entrevistas, desemprego, contrato/multa, comissão pessoal. OVR técnico apenas interno se necessário; currículo e mérito contextual visíveis.
+- F12 Seleções: grupo elegível, lista preliminar e convocação final por regulamento, observação, suplentes, preparação de jogos, histórico. Vínculo duplo somente se autorizado como nova decisão de design. Fonte FM26 International Management [16].
+- F13 Mundo vivo: clubes, ligas, federações, treinadores, mercado, rivalidades e economia evoluem por resultados reais do save. Notícias por fases da temporada, centro de competições e ranking dinâmico. Não gerar estatística inexistente. Fonte FM27 World [13].
+- F14 Análise: mapas de passes e calor, xG/xA, zonas de recuperação, PPDA, duelos, estatística por 90; só produzir métricas que eventos do motor suportam. Comparar táticas e tendências. Fontes FM27 Match e World [7,13].
+- F15 História: seleção ideal por década, rankings com metodologia explícita, dinastias, recordes, confrontos de técnicos, museus de clubes. Preservar conquistas existentes e dados documentados.
+- F16 Homologação: testes de invariantes, calibração estatística por liga, tempo/heap/save após 4/10/30/45 temporadas, dispositivos móveis reais, regressões Express/História jogador/Completo, backups e CI. Sem merge antes de validação; distinguir implementado/testado/CI/publicado/conferido.
+
+## Referências oficiais (não revelam os algoritmos proprietários)
+[1] https://www.footballmanager.com/features/smarter-transfers-squad-building-and-finance
+[2] https://www.footballmanager.com/fm26/features/powered-transferroom-fm26s-recruitment-revamp
+[3] https://www.footballmanager.com/features/recruitment-revamp
+[4] https://www.footballmanager.com/features/individual-player-targets-and-interaction-logic
+[5] https://www.footballmanager.com/fm26/features/possession-out-possession-fm26s-new-tactical-evolution
+[6] https://www.footballmanager.com/fm27/features/fm27-training-and-tactical-effectiveness
+[7] https://www.footballmanager.com/fm27/features/fm27-tactical-tweaks-and-match-engine-upgrades
+[8] https://www.footballmanager.com/features/set-pieces-refresh-and-coaches-debut
+[9] https://community.sports-interactive.com/sigames-manual/football-manager-2024/training-r4961/
+[10] https://community.sports-interactive.com/sigames-manual/football-manager-2024/your-squad-team-report-and-dynamics-r4957/
+[11] https://community.sports-interactive.com/sigames-manual/football-manager-2024/staff-r4959/
+[12] https://www.footballmanager.com/features/introducing-intermediaries-and-offloading-players
+[13] https://www.footballmanager.com/fm27/features/deeper-more-immersive-world
+[14] https://community.sports-interactive.com/sigames-manual/football-manager-2024/finances-r4964/
+[15] https://www.footballmanager.com/fm27/features/fm27-clearer-interface-smoother-navigation
+[16] https://www.footballmanager.com/fm26/features/chase-fifa-world-cup-2026tm-glory-international-management-arrives-fm26
+Regra 3: https://www.theifab.com/laws/latest/the-players/
+Os artigos FM27 são descrições oficiais de funcionalidades, alguns publicados durante desenvolvimento; não inferir implementação interna ou números exatos. Todos os coeficientes A JOIA são hipóteses a calibrar.

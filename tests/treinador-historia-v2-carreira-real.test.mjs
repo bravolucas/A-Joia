@@ -1,3 +1,4 @@
+import {auditarEmergenciaAnoHistoria} from '../src/simulacao/auditoriaEmergenciaHistoria.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarJogador} from '../src/jogador/rapido.js';
@@ -89,7 +90,10 @@ async function verificar(c,ano){
  const formados=ativos.filter(p=>p.origem==='base'||p.daBase),gap=ps=>{const com=ps.filter(p=>Number.isFinite(p.potencial));return {n:com.length,media:com.length?com.reduce((s,p)=>s+Math.max(0,p.potencial-p.ovr),0)/com.length:null};};
  const saldoDivida=financas.map(([,f])=>{const r=f.historico.at(-1).receita;return r>0?f.divida/r:0;});
  const diagnosticoFormacao={ano,coortes:agrupar(ativos,p=>p.idade<=20?'16-20':p.idade<=24?'21-24':p.idade<=29?'25-29':p.idade<=34?'30-34':'35+'),porLiga:agrupar(ativos,p=>p.liga||'desconhecida'),porPosicao:agrupar(ativos,p=>p.posicao||'desconhecida'),top11:estatistica(titulares),formados:estatistica(formados),demais:estatistica(ativos.filter(p=>p.origem!=='base'&&!p.daBase)),lacunaFormados:gap(formados),lacunaGeral:gap(ativos),dividaAcimaReceita:saldoDivida.filter(x=>x>1).length,dividaAcima25pctReceita:saldoDivida.filter(x=>x>.25).length};
- console.log(JSON.stringify({diagnosticoFormacao,emergencia}));
+ const partidasEmergencia=auditarEmergenciaAnoHistoria(u,ano);
+ console.log(JSON.stringify({diagnosticoFormacao,emergencia,partidasEmergencia}));
+ assert.equal(partidasEmergencia.violacoes.length,0,'irregularidades de emergência: '+JSON.stringify(partidasEmergencia.violacoes.slice(0,10)));
+ assert.ok(partidasEmergencia.woInicial<=Math.max(1,Math.floor(partidasEmergencia.comEvidencia*.005)),'W.O. deixou de ser excepcional: '+JSON.stringify(partidasEmergencia));
  // Limite operacional inicial de alerta: falhar se a insuficiência virar regra,
  // sem exigir artificialmente a cobertura exata de todas as posições.
  assert.ok(emergencia.abaixo7<=Math.max(1,Math.floor(emergencia.clubes*.01)),'risco de W.O. sistêmico: '+JSON.stringify(emergencia));

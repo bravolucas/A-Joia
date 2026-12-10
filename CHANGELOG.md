@@ -2,6 +2,18 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 10/12/2026 — Ficha de jogador no padrão Football Manager + integração do Treinador História
+
+- **Ficha de jogador nova** (seu jogador, atletas reais do jogo e jogadores criados ao longo da carreira), aberta pela História do futebol → Jogadores:
+  - cabeçalho com OVR, posição, nacionalidade, clube, situação, valor de mercado, salário, contrato e resumo da carreira;
+  - abas **Visão geral, Histórico, Estatísticas, Transferências, Troféus, Seleção e Adversários**;
+  - histórico por temporada, por clube e por competição, com linha de **Total**;
+  - gráficos de jogos/gols por temporada e da evolução do OVR; linha do tempo de transferências com soma e maior taxa; troféus agrupados com anos e clubes; marcos da carreira.
+- A ficha só **lê** o save: nada é gravado e nada é inventado. Quando falta um dado, aparece "—" ou um aviso de que ainda não há registro.
+- Jogadores do mundo sem economia salva passam a mostrar valor e salário pela mesma fórmula do elenco; nomes de liga aparecem por extenso (ex.: "La Liga").
+- **Treinador História:** entram na main os capítulos 1–6 (PR #256, já validados na CI do ramo de integração), mais o plano FM (`docs/PLANO_TREINADOR_FM.md`) e o script de medição `scripts/medir-treinador-historia.mjs`.
+- Correção: chave duplicada `viceFinal` no fechamento da Copa do Mundo (Carreira completa), sem mudança de comportamento.
+
 ## 28/11/2026 — Calendário contínuo da temporada (Modo Rápido: jogador e treinador)
 
 - Liga e copas agora dividem o mesmo calendário, com datas: cada rodada do campeonato nacional é um compromisso, entre os jogos do estadual, da copa nacional, do continental e do Mundial.

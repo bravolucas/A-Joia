@@ -1,13 +1,12 @@
 import React,{useMemo,useState} from 'react';
 import {historicoAtleta} from './mundoVivo.js';
-import {resumoConquistas,conquistaDeSelecao} from './historicoConquistas.js';
+import {resumoConquistas} from './historicoConquistas.js';
 import {resumoConfrontosAtleta,partidasDoAtleta} from './historicoConfrontos.js';
 import {escudoDe} from '../comum/arte.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
-import MiniaturaConquista from '../comum/MiniaturaConquista.jsx';
-import {historicoTransferenciasAtleta,tipoTransferencia,valorTransferencia} from './historicoTransferencias.js';
 import {setorJogador} from './forcaEquipe.js';
 import {NACIONALIDADES} from '../dados/data.js';
+import FichaJogadorFM from './FichaJogadorFM.jsx';
 import './PesquisaJogadores.css';
 
 const n=x=>Number.isFinite(x)?x.toLocaleString('pt-BR'):'—';
@@ -15,40 +14,6 @@ const texto=x=>String(x||'').toLocaleLowerCase('pt-BR');
 const total=(linhas,campo)=>linhas.reduce((s,t)=>s+(Number(t[campo])||0),0);
 const seTemNumero=(linhas,campo)=>linhas.some(t=>Number.isFinite(t[campo]));
 const tituloAno=(ano,clube)=>[ano??'Ano não registrado',clube||'Sem clube'].filter(Boolean).join(' · ');
-function NumerosCarreira({linhas,conquistas}){
- const dados=[
-  [n(total(linhas,'jogos')),'Jogos'],[n(total(linhas,'gols')),'Gols'],
-  [n(total(linhas,'assist')),'Assistências'],
-  [seTemNumero(linhas,'defesas')?n(total(linhas,'defesas')):'—','Defesas'],
-  [conquistas.titulos.length,'Títulos'],[conquistas.premios.length,'Prêmios'],
- ];
- return <div className="fm27-kpis" aria-label="Estatísticas de carreira">
-  {dados.map(([v,rotulo])=><div className="fm27-kpi" key={rotulo}><strong>{v}</strong><span>{rotulo}</span></div>)}
- </div>;
-}
-function TabelaCarreira({linhas,conquistas}){
- if(!linhas.length)return <p className="fm27-empty">As estatísticas por temporada serão exibidas conforme a carreira avançar.</p>;
- return <div className="fm27-data-scroll"><table className="fm27-data">
-  <thead><tr><th>Temporada</th><th>Clube</th><th>Jogos</th><th>Gols</th><th>Ast.</th><th>Defesas</th><th>Títulos / prêmios</th></tr></thead>
-  <tbody>{[...linhas].reverse().map((r,i)=>{
-   const registros=conquistas.todas.filter(x=>x.ano===r.ano);
-   return <tr key={String(r.ano)+'|'+r.clube+'|'+i}>
-    <td><strong>{r.ano??'—'}</strong></td><td className="fm27-club-cell"><img src={escudoDe(r.clube)} alt=""/><LinkEntidade tipo="clube" nome={r.clube||""}>{r.clube||"Sem clube"}</LinkEntidade></td>
-    <td>{n(r.jogos)}</td><td>{n(r.gols)}</td><td>{n(r.assist)}</td><td>{n(r.defesas)}</td>
-    <td className="fm27-season-honours">{registros.length?registros.map((x,j)=><span key={j} className="fm27-mini-honour" title={x.categoria==='premio'?'Prêmio individual':conquistaDeSelecao(x)?'Título de seleção':'Título coletivo'}><MiniaturaConquista nome={x.nome} categoria={x.categoria} size={20}/> <LinkEntidade tipo={x.categoria==='premio'?'premio':'competicao'} nome={x.nome}/>{x.clube&&x.clube!==r.clube&&<small> · <LinkEntidade tipo={conquistaDeSelecao(x)?"selecao":"clube"} nome={x.clube}/></small>}</span>):'—'}</td>
-   </tr>;
-  })}</tbody>
- </table></div>;
-}
-function ListaConquistas({registros,categoria}){
- const lista=categoria==='todas'?registros:registros.filter(x=>x.categoria===categoria);
- if(!lista.length)return <p className="fm27-empty">Ainda não há {categoria==='premio'?'premiações individuais':'conquistas'} documentadas neste save.</p>;
- return <div className="fm27-honours-list">{lista.map((x,i)=><article key={[x.ano,x.categoria,x.nome,x.clube,i].join('|')} className="fm27-honour">
-  <span className={'fm27-honour-symbol '+(x.categoria==='premio'?'is-award':'')}><MiniaturaConquista nome={x.nome} categoria={x.categoria} size={38}/></span>
-  <div><strong><LinkEntidade tipo={x.categoria==='premio'?'premio':'competicao'} nome={x.nome}/></strong><span>{x.categoria==='premio'?'Prêmio individual':'Título coletivo'} · {x.ano??'Ano não registrado'} · <LinkEntidade tipo={conquistaDeSelecao(x)?"selecao":"clube"} nome={x.clube||''}/></span></div>
-  <b>{x.ano??'—'}</b>
- </article>)}</div>;
-}
 function RetrospectoJogador({c,p,onConfrontos}){
  const dados=resumoConfrontosAtleta(c,{jogadorId:p.id});
  const adversarios=useMemo(()=>{
@@ -138,9 +103,8 @@ export default function ArquivoAtletasFM({c,onConfrontos,jogadorInicial=null}){
   return lista.sort((a,b)=>cmp(a,b)||a.nome.localeCompare(b.nome,'pt-BR'));
  },[todos,busca,clube,clubes,setor,nac,situacao,ordem]);
  const selecionado=id?todos.find(p=>p.id===id)||null:filtrados[0]||null;
- const linhas=useMemo(()=>selecionado?historicoAtleta(selecionado):[],[selecionado]);
  const conquistas=useMemo(()=>selecionado?resumoConquistas(c,selecionado.id):{todas:[],titulos:[],premios:[]},[c,selecionado?.id]);
- const transferencias=useMemo(()=>selecionado?historicoTransferenciasAtleta(selecionado,linhas):[],[selecionado,linhas]);
+ const brutos=useMemo(()=>new Map((c.mundo?.jogadores||[]).map(p=>[String(p.id),p])),[c.mundo]);
  const selecionar=novo=>{I(novo);A('resumo');Q('todas');F(true);};
  const filtrosAtivos=[busca,clube,setor,situacao,nac].filter(Boolean).length;
  const limpar=()=>{B('');C('');S('');SI('');N('');LI(POR_PAGINA);};
@@ -173,63 +137,13 @@ export default function ArquivoAtletasFM({c,onConfrontos,jogadorInicial=null}){
    </div>
    <main className="fm27-player-main pj-ficha">
     {fichaAberta&&<button type="button" className="pj-voltar" onClick={()=>F(false)}>← Voltar aos resultados</button>}
-    {!selecionado?<div className="fm27-empty">Selecione um jogador para abrir a ficha.</div>:<article className="fm27-player-sheet" aria-label={`Ficha de ${selecionado.nome}`}>
-     <div className="fm27-player-hero">
-      <div className="fm27-identity-symbol"><img src={escudoDe(selecionado.clube)} alt="" /></div>
-      <div className="fm27-player-identity">
-       <span className="fm27-eyebrow">FICHA DE CARREIRA {selecionado.voce?' / SEU JOGADOR':''}</span>
-       <h3>{selecionado.nome}</h3><p>{selecionado.posicao||'Jogador'} · <LinkEntidade tipo="clube" nome={selecionado.clube||""}>{selecionado.clube||"Sem clube"}</LinkEntidade> · {NACIONALIDADES.find(x=>x.id===selecionado.nac)?.label||selecionado.nac||'Nacionalidade não informada'}{!selecionado.aposentado&&Number.isFinite(selecionado.idade)?` · ${selecionado.idade} anos`:''}{Number.isFinite(selecionado.ovr)&&!selecionado.aposentado?` · OVR ${selecionado.ovr}`:''}</p>
-      </div>
-      <span className={'fm27-player-state '+(selecionado.aposentado?'is-retired':'')}>{selecionado.aposentado?'Aposentado':'Em atividade'}</span>
-      <button type="button" className="pj-comparar" onClick={()=>{CP(selecionado.id);A('resumo');}} aria-pressed={comparar===selecionado.id}>{comparar===selecionado.id?'Base da comparação':'Comparar'}</button>
-     </div>
-     {comparar&&comparar===selecionado.id&&<p className="pj-dica">Escolha outro jogador na lista para comparar com {selecionado.nome}.</p>}
-     {comparar&&comparar!==selecionado.id&&todos.find(p=>p.id===comparar)&&<Comparacao c={c} a={todos.find(p=>p.id===comparar)} b={selecionado} onTrocar={()=>CP(selecionado.id)} onFechar={()=>CP(null)}/>}
-     {Number.isInteger(selecionado.contrato)&&!selecionado.aposentado&&
-      <section className="fm27-contract-strip" aria-label="Contrato atual">
-       <p>Contrato: {selecionado.clube?`${selecionado.contrato} temporada(s)`:'Livre'}</p>
-      </section>}
-     <nav className="fm27-subtabs" aria-label="Seções do jogador">
-      {[['resumo','Visão geral'],['carreira','Carreira'],['transferencias','Transferências'],['conquistas','Conquistas'],['confrontos','Adversários']].map(([key,label])=>
-       <button type="button" key={key} aria-current={aba===key?'page':undefined} onClick={()=>A(key)}>{label}</button>)}
-     </nav>
-     <div className="fm27-player-body">
-      {aba==='resumo'&&<>
-       <NumerosCarreira linhas={linhas} conquistas={conquistas}/>
-       <div className="fm27-dashboard-columns">
-        <article className="fm27-panel"><div className="fm27-panel-heading"><div><h3>Trajetória</h3><p>Últimas temporadas registradas</p></div></div>
-         {linhas.length?<div className="fm27-timeline">{[...linhas].reverse().slice(0,7).map((x,i)=>
-          <div className="fm27-timeline-row" key={i}><time>{x.ano}</time><img src={escudoDe(x.clube)} alt=""/><span><strong><LinkEntidade tipo={conquistaDeSelecao(x)?"selecao":"clube"} nome={x.clube}/></strong><small>{n(x.jogos)} jogos · {n(x.gols)} gols · {n(x.assist)} assistências</small></span></div>)}</div>
-          :<p className="fm27-empty">Sem histórico de temporadas concluídas.</p>}
-        </article>
-        <article className="fm27-panel"><div className="fm27-panel-heading"><div><h3>Vitrine de conquistas</h3><p>{conquistas.titulos.length} títulos · {conquistas.premios.length} prêmios individuais</p></div>
-           <button className="fm27-text-button" onClick={()=>A('conquistas')}>Ver todas</button></div>
-          <ListaConquistas registros={conquistas.todas.slice(0,5)} categoria="todas"/>
-        </article>
-       </div>
-      </>}
-      {aba==='carreira'&&<><div className="fm27-panel-heading"><div><h3>Carreira por temporada</h3><p>Dados registrados no save, sem completar anos ausentes artificialmente.</p></div></div><TabelaCarreira linhas={linhas} conquistas={conquistas}/></>}
-      {aba==='transferencias'&&<>
-       <div className="fm27-panel-heading"><div><h3>Histórico de transferências</h3><p>Origem, destino e valor de cada movimentação registrada. Sem estimar valores ausentes.</p></div></div>
-       {transferencias.length?<div className="fm27-data-scroll"><table className="fm27-data fm27-transfers">
-        <thead><tr><th>Ano</th><th>Operação</th><th>Clube de origem</th><th>Clube de destino</th><th>Valor</th></tr></thead>
-        <tbody>{transferencias.map((m,i)=><tr key={[m.ano,m.tipo,m.de,m.para,i].join('|')}>
-         <td>{m.ano??'—'}</td><td>{tipoTransferencia(m.tipo)}{m.fonte==='temporadas'&&<small className="fm27-transfer-note">Modalidade não registrada</small>}</td>
-         <td><LinkEntidade tipo="clube" nome={m.de||''}>{m.de||'Sem clube'}</LinkEntidade></td>
-         <td><LinkEntidade tipo="clube" nome={m.para||''}>{m.para||'Sem clube'}</LinkEntidade></td>
-         <td><strong>{valorTransferencia(m.valor,m.moeda)}</strong></td>
-        </tr>)}</tbody>
-       </table></div>:<p className="fm27-empty">Não há transferências registradas para este atleta. Mudanças de clube só aparecem quando comprovadas pelo histórico.</p>}
-      </>}
-      {aba==='conquistas'&&<>
-       <div className="fm27-panel-heading"><div><h3>Conquistas e distinções</h3><p>Troféus coletivos e premiações individuais vinculados ao atleta.</p></div></div>
-       <div className="fm27-segmented" role="group" aria-label="Filtrar conquistas">{[['todas','Todas'],['titulo','Títulos'],['premio','Prêmios']].map(([value,label])=>
-         <button key={value} aria-pressed={categoria===value} onClick={()=>Q(value)}>{label}{value==='titulo'? ` (${conquistas.titulos.length})`:value==='premio'?` (${conquistas.premios.length})`:''}</button>)}</div>
-       <ListaConquistas registros={conquistas.todas} categoria={categoria}/>
-      </>}
-      {aba==='confrontos'&&<RetrospectoJogador c={c} p={selecionado} onConfrontos={onConfrontos}/>}
-     </div>
-    </article>}
+    {!selecionado?<div className="fm27-empty">Selecione um jogador para abrir a ficha.</div>:<FichaJogadorFM key={selecionado.id} c={c} p={selecionado} bruto={brutos.get(String(selecionado.id))||null} conquistas={conquistas} abaInicial={aba==='carreira'?'historico':'geral'}
+     acoes={<>
+      <div className="pj-acoes-ficha"><button type="button" className="pj-comparar" onClick={()=>CP(selecionado.id)} aria-pressed={comparar===selecionado.id}>{comparar===selecionado.id?'Base da comparação':'Comparar com outro jogador'}</button></div>
+      {comparar&&comparar===selecionado.id&&<p className="pj-dica">Escolha outro jogador na lista para comparar com {selecionado.nome}.</p>}
+      {comparar&&comparar!==selecionado.id&&todos.find(p=>p.id===comparar)&&<Comparacao c={c} a={todos.find(p=>p.id===comparar)} b={selecionado} onTrocar={()=>CP(selecionado.id)} onFechar={()=>CP(null)}/>}
+     </>}
+     adversarios={<RetrospectoJogador c={c} p={selecionado} onConfrontos={onConfrontos}/>}/>}
    </main>
   </div>
   <p className="fm27-archive-footnote">O arquivo mantém apenas conquistas documentadas. Registros antigos com participação comprovada podem ser recuperados, mas resultados ausentes não são inventados.</p>

@@ -80,10 +80,9 @@ for(const width of [390,1366])test('Manager: títulos antigos recuperados na fic
  await linha.getByRole('button',{name:atleta.nome,exact:true}).click();
  const ficha=page.getByRole('article',{name:'Ficha de '+atleta.nome});
  await expect(ficha).toBeVisible();
- await ficha.getByRole('button',{name:'Conquistas',exact:true}).click();
- await expect(ficha.getByRole('button',{name:'Títulos (1)',exact:true})).toBeVisible();
- await expect(ficha.locator('.fm27-honour')).toHaveCount(1);
- await expect(ficha.locator('.fm27-honour')).toContainText(nome);
- await expect(ficha.locator('.fm27-honour')).toContainText('2029');
+ await ficha.getByRole('navigation',{name:'Seções do jogador'}).getByRole('button',{name:'Troféus',exact:true}).click();
+ const trofeu=ficha.locator('.fj-trofeus li').filter({hasText:nome});
+ await expect(trofeu).toHaveCount(1);
+ await expect(trofeu).toContainText('2029');
  expect(erros).toEqual([]);
 });

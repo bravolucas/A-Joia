@@ -1531,7 +1531,7 @@ function concluirPartidaCopaDoMundo(c, ctx, resultado, golsMinha, assistMinha) {
     card.copaResultado = passou ? { resultado: "CAMPEÃO DO MUNDO", titulo: true, adversario, placar: placarTxt } : { resultado: "Vice-campeão do Mundo", titulo: false, adversario, placar: placarTxt };
     logHist(c, `Copa do Mundo — Final x ${adversario}: ${passou ? "vitória" : "derrota"} por ${placarTxt}${passou ? " — CAMPEÃO DO MUNDO!" : ""}.`);
     setCarreira(c);
-    setCompeticaoResultado({ titulo: passou ? "🏆 FINAL DA COPA DO MUNDO — CAMPEÃO!" : "Final da Copa do Mundo — Vice", texto: `${passou ? "Vitória" : "Derrota"} por ${placarTxt} contra ${adversario}. ${passou ? `Glória eterna! ${nac.label} é CAMPEÃ DO MUNDO com você em campo!` : "Perdeu a final. Vice-campeão do mundo."}`, icone: passou ? "🏆" : "🥈", epico: true, venceu: passou, nomeCompeticao: "Copa do Mundo", viceFinal: !passou, viceFinal: !passou });
+    setCompeticaoResultado({ titulo: passou ? "🏆 FINAL DA COPA DO MUNDO — CAMPEÃO!" : "Final da Copa do Mundo — Vice", texto: `${passou ? "Vitória" : "Derrota"} por ${placarTxt} contra ${adversario}. ${passou ? `Glória eterna! ${nac.label} é CAMPEÃ DO MUNDO com você em campo!` : "Perdeu a final. Vice-campeão do mundo."}`, icone: passou ? "🏆" : "🥈", epico: true, venceu: passou, nomeCompeticao: "Copa do Mundo", viceFinal: !passou });
     return;
   }
 

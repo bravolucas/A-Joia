@@ -1,7 +1,7 @@
 name: Auditar formação História em 30 temporadas
 on:
   pull_request:
-    branches: ['feat/historia-capitulo2-recrutamento']
+    branches: ['main', 'feat/historia-capitulo2-recrutamento']
     paths:
       - '.github/workflows/auditar-formacao-historia-longa.yml'
       - 'tests/treinador-historia-v2-carreira-real.test.mjs'
@@ -10,6 +10,11 @@ on:
       - 'src/treinador/transicaoAtletaHistoria.js'
       - 'src/treinador/baseFormacaoV2.js'
       - 'src/treinador/mercadoTecnicosIA.js'
+      - 'src/simulacao/auditoriaEmergenciaHistoria.js'
+      - 'src/treinador/planejamentoElencosIA.js'
+      - 'src/treinador/copasEmergenciaIAHistoria.js'
+      - 'src/treinador/financasOfertasHistoria.js'
+      - 'src/treinador/tetoSalarialHistoria.js'
   workflow_dispatch:
 permissions:
   contents: read

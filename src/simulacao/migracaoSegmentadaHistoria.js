@@ -30,8 +30,10 @@ function publicar(db,destino,manifesto){
 }
 const copiarPrincipal=valor=>({...valor,c:{...valor.c,tecnico:{...valor.c.tecnico}}});
 const donos=valor=>({carreira:valor.c,tecnico:valor.c.tecnico});
+const metadados=m=>({versao:1,destino:m.destino,lote:m.lote,seloPrincipal:m.seloPrincipal,refs:m.refs,resumo:m.resumo,codigo:m.codigo});
 async function reconstruir(db,m,destino){
  if(m?.versao!==1||m.destino!==destino||!Array.isArray(m.refs)||!seloValidoHistoria(m.seloPrincipal)||!m.principal||typeof m.lote!=='string'||!m.lote.startsWith('migracao:'))throw erro('manifesto inválido');
+ await verificarRegistroHistorico(metadados(m),m.seloManifesto);
  await verificarRegistroHistorico(m.principal,m.seloPrincipal);
  const envelope=await decodificarArquivoHistorico(m.principal);
  if(envelope?.versao!==1||!envelope.valor?.c?.tecnico)throw erro('principal inválido');
@@ -86,6 +88,7 @@ export async function migrarBackupSegmentadoHistoria(db,destino,valor,{opcoesCod
  const manifesto={versao:1,destino,lote,principal:codificado,seloPrincipal:await selarRegistroHistorico(codificado),refs,resumo,codigo:valor.c.codigo};
  // Nenhum backup fica visível ao leitor antes de reconstruir e validar.
  // Se falhar, o original permanece intocado; estágios órfãos não são ativados.
+ manifesto.seloManifesto=await selarRegistroHistorico(metadados(manifesto));
  const prova=await reconstruir(db,manifesto,destino);
  // Comparação lógica por hash, não por identidade de referências.
  if(await selarRegistroHistorico({versao:1,valor:prova.valor})!==await selarRegistroHistorico({versao:1,valor}))throw erro('cópia reconstruída divergente');

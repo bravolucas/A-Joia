@@ -1,3 +1,4 @@
+import {podeAlterarFolhaHistoria} from './tetoSalarialHistoria.js';
 import {mercadoFinanceiroHistoria,inicializarOrcamentoMercadoHistoria,contextoFinanceiroOfertasHistoria,conciliarOfertasFinanceirasHistoria} from './financasOfertasHistoria.js';
 import {responderImprensaHistoria} from './imprensaHistoria.js';
 import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configurarDelegacaoScoutingHistoria,configurarDelegacaoTrocasHistoria} from './delegacaoHistoria.js';
@@ -113,7 +114,7 @@ export function resumoGestaoTecnico(g){
  const folhaJogadores=g.folhaJogadoresHistoria??g.elenco.reduce((n,j)=>n+j.salario,0);
  const folhaComissao=comissaoAtivaGestao(g).reduce((n,p)=>n+p.salario,0);
  const folha=folhaJogadores+folhaComissao;
- return {folhaJogadores,folhaComissao,setores,jogadores:g.elenco.length,folha,tetoSalarial:g.tetoSalarial,espacoSalarial:g.tetoSalarial-folha,saldo:g.saldo};
+ return {folhaJogadores,folhaComissao,setores,jogadores:g.elenco.length,folha,tetoSalarial:g.tetoSalarial,espacoSalarial:g.tetoSalarial-folha,saldo:g.saldo,...(g.tetoSalarialVersao===2?{metaSalarial:g.metaSalarial,folhaBaseOrcamento:g.folhaBaseOrcamento,margemContingencia:g.margemContingencia,excessoMetaSalarial:Math.max(0,folha-g.metaSalarial)}:{})};
 }
 export function gerarMercadoTecnico(t){
  const g=criarGestaoTecnico(t);if(g.cadastroUnificado)return g.mercado||[];const rng=gerador(`${g.clube}|${g.ano}|mercado-v1`);
@@ -339,7 +340,8 @@ export function renovarJogadorTecnico(c,id,anos=3,{intermediaria=false}={}){
  if(g.movimentos.some(m=>m.tipo==='renovacao'&&m.jogador===id&&m.ano===g.ano))throw new Error('Esse contrato já foi renovado nesta janela.');
  const proposta=propostaRenovacaoTecnico(alvo,anos);
  if(g.saldo<proposta.luvas)throw new Error('Orçamento insuficiente para pagar as luvas.');
- if(resumoGestaoTecnico(g).folha-alvo.salario+proposta.salario>g.tetoSalarial)throw new Error('A renovação ultrapassa o teto salarial.');
+ const folhaAtual=resumoGestaoTecnico(g).folha,folhaProjetada=folhaAtual-alvo.salario+proposta.salario;
+ if(mercadoFinanceiroHistoria(t)?!podeAlterarFolhaHistoria(folhaAtual,folhaProjetada,g.tetoSalarial):folhaProjetada>g.tetoSalarial)throw new Error('A renovação ultrapassa o teto salarial.');
  const gestao={...g,saldo:g.saldo-proposta.luvas,
   elenco:g.elenco.map(j=>j.id===id?{...j,salario:proposta.salario,contrato:proposta.contrato}:j),
   movimentos:[...g.movimentos,{tipo:'renovacao',jogador:id,nome:alvo.nome,valor:proposta.luvas,moeda:'EUR',salario:proposta.salario,contrato:proposta.contrato,ano:g.ano}]};
@@ -371,7 +373,8 @@ export function prepararGestaoTecnico(c){
  const gestao=criarGestaoTecnico(referencia);
  const fin=t.motorTecnicoVersao===2?c.mundo?.financasClubesV2?.[t.clube]:null;
  if(fin){gestao.saldo=Math.max(0,c.mundo.caixaClubes?.[t.clube]??fin.saldo);gestao.orcamentoInicial=fin.saldo;gestao.tetoSalarial=fin.tetoSalarial;gestao.financasAno=fin.ultimoAno;}
- if(!fin&&c.mundo&&!salva&&(!t.gestao?.cadastroUnificado||t.gestao.clube!==t.clube))gestao.saldo+=c.mundo.receitasMercado?.[t.clube]||0;
+ if(mercadoFinanceiroHistoria(t)&&Number.isFinite(c.mundo?.caixaClubes?.[t.clube]))gestao.saldo=Math.max(0,c.mundo.caixaClubes[t.clube]);
+ else if(!fin&&c.mundo&&!salva&&(!t.gestao?.cadastroUnificado||t.gestao.clube!==t.clube))gestao.saldo+=c.mundo.receitasMercado?.[t.clube]||0;
  const virada=t.gestao?.versao===1&&t.gestao.clube===t.clube&&gestao.ano>t.gestao.ano;
  const delta=virada?mediaElenco(gestao)-mediaElenco(t.gestao):0;
  gestao.ajusteNumerico=t.gestao?.clube===t.clube?(t.gestao.ajusteNumerico||0)+delta:0;

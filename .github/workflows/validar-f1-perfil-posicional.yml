@@ -4,6 +4,8 @@ on:
     branches: ['feat/f1-perfil-posicional-historia']
     paths:
       - 'src/simulacao/perfilPosicionalHistoria.js'
+      - 'src/simulacao/atributosExpandidosHistoria.js'
+      - 'tests/f1-atributos-expandidos-historia.test.mjs'
       - 'src/simulacao/perfilAtletaHistoria.js'
       - 'src/treinador/improvisacaoHistoria.js'
       - 'src/treinador/PerfilFormacaoHistoria.jsx'
@@ -24,5 +26,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-package-lock --no-audit --no-fund
-      - run: node --test tests/f1-perfil-posicional-historia.test.mjs tests/treinador-historia-improvisacao.test.mjs tests/treinador-historia-formacao-perfil.test.mjs tests/treinador-historia-formacao-atributos.test.mjs tests/treinador-historia-base-temporaria.test.mjs
+      - run: node --test tests/f1-atributos-expandidos-historia.test.mjs tests/f1-perfil-posicional-historia.test.mjs tests/treinador-historia-improvisacao.test.mjs tests/treinador-historia-formacao-perfil.test.mjs tests/treinador-historia-formacao-atributos.test.mjs tests/treinador-historia-base-temporaria.test.mjs
       - run: npm run build

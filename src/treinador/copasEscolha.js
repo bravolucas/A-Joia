@@ -540,7 +540,7 @@ function registrarMata(c,jogo,partidaIA){
 // A sessão usa exatamente o perfil da campanha e a estratégia inicial de controle.
 export function iniciarSessaoCopaHistoria(c,folha){
  const d=decisaoCopa(c);
- if(!d||d.penaltis||c.motorTecnicoVersao!==2||folha?.clube!==c.usuario||folha.titulares?.length!==11||folha.titulares.some(t=>!t.jogador))return null;
+ if(!d||d.penaltis||c.motorTecnicoVersao!==2||folha?.clube!==c.usuario||folha.titulares?.length!==11||(!folha.cadastroConfirmadoHistoria&&folha.titulares.some(t=>!t.jogador)))return null;
  const eu=equipeCampanha(c,c.usuario),rival=equipeCampanha(c,d.adversario),taxas=esperadosTecnicoCopa(eu,rival,'controlar',d.perfilAdversario,d.mando);
  return iniciarSessaoPartidaHistoria({pro:taxas.a,contra:taxas.b},{escalacao:folha,pro:eu.nome,contra:rival.nome,regraTrocasHistoria:regraTrocasCompeticaoHistoria({nome:c.nome,tipo:c.tipo,ano:c.regrasMataMataVersao?c.ano:undefined,final:d.final,idaVolta:d.perna==='volta',grupo:d.grupo,ida:d.perna==='ida'}),semente:JSON.stringify(['historia','copa-manual',c.ano,c.nome,d.chave])});
 }

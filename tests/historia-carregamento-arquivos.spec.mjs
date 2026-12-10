@@ -86,3 +86,26 @@ test('abertura seletiva: falha em um slot não impede abrir outro e não permite
  expect(r.bloqueou&&r.igual).toBe(true);expect(r.diagnostico.find(x=>x.chave===CHAVE).status).toBe('indisponivel');
  expect(r.marcador).toBe('{"arquivoMundo":1}');
 });
+
+
+test('recuperação sob demanda exporta órfão, preserva marcador ausente e libera o arquivo sem ler outro slot',async({page})=>{
+ await iniciar(page);
+ const r=await page.evaluate(async({CHAVE,OUTRO,base})=>{
+  const a=window.__abertura,segundo=structuredClone(base);segundo.c.nome='Carreira órfã';segundo.c.codigo='ORFAO';
+  await a.gravarPersistente(CHAVE,base).pendente;await a.gravarPersistente(OUTRO,segundo).pendente;localStorage.removeItem(OUTRO);
+  await a.prepararArmazenamento({seletivo:true});
+  const original=IDBObjectStore.prototype.get,leituras=[];
+  IDBObjectStore.prototype.get=function(k){leituras.push(String(k));return original.call(this,k);};
+  try{
+   const antes=a.diagnosticarRecuperacao().find(x=>x.chave===OUTRO);
+   const snapshot=await a.snapshotRecuperacaoSobDemanda(OUTRO,'indexeddb');
+   const depois=a.diagnosticarRecuperacao().find(x=>x.chave===OUTRO);
+   const liberou=await a.descarregarCarreiraPersistente(OUTRO);
+   return {antes,depois,igual:JSON.stringify(snapshot)===JSON.stringify(segundo),liberou,leituras,marcador:localStorage.getItem(OUTRO),principal:a.resumoPersistente(CHAVE),final:a.diagnosticarRecuperacao().find(x=>x.chave===OUTRO)};
+  }finally{IDBObjectStore.prototype.get=original;}
+ },{CHAVE,OUTRO,base});
+ expect(r.antes.status).toBe('pendente');expect(r.depois.status).toBe('orfao');
+ expect(r.igual&&r.liberou).toBe(true);expect(r.marcador).toBeNull();
+ expect(r.leituras).toEqual([OUTRO,OUTRO+'::c.tecnico.universo']);
+ expect(r.principal.status).toBe('pendente');expect(r.final.status).toBe('pendente');
+});

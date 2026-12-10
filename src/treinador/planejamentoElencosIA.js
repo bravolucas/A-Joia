@@ -41,15 +41,34 @@ function atletaJaMovidoIA(p,temporada){
 }
 
 // O callback mover é o mesmo do mercado central: baixa/credita caixa e grava históricos.
-export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clubeControlado=null,ano,temporada,mover,maxCompras=3}){
+export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clubeControlado=null,ano,temporada,mover,maxCompras=3,historia=false}){
  const clubesMapa=new Map(clubes.map(c=>[c.nome,c])),contagens=new Map(),folhas=folhasSalariaisHistoria(jogadores,salario),totais=new Map(),porPos=new Map();
  const add=(nome,pos,d)=>{if(!nome)return;let c=contagens.get(nome);if(!c){c={};contagens.set(nome,c);}if(pos)c[pos]=(c[pos]||0)+d;totais.set(nome,(totais.get(nome)||0)+d);};
  for(const p of jogadores){if(!ativos(p))continue;const pos=normalizarPosicao(p.posicao);add(p.clubeNome,pos,1);if(pos){if(!porPos.has(pos))porPos.set(pos,[]);porPos.get(pos).push(p);}}
  // Priorizar carências graves. Empates variam por ano, sem favorecer ordem alfabética.
  const ordem=clubes.filter(c=>c.nome!==clubeControlado&&projetos[c.nome]).map(c=>({c,falta:Object.entries(MINIMOS_ELENCO).reduce((s,[p,n])=>s+Math.max(0,n-(contagens.get(c.nome)?.[p]||0)),0)})).sort((a,b)=>b.falta-a.falta||sorteioTransferencia(ano,a.c.nome,'ordem')-sorteioTransferencia(ano,b.c.nome,'ordem'));
  const movidos=new Set(),negocios=[],comprasPorClube=new Map();
+ // História: antes de reforços por posição, evitar insuficiência numérica real.
+ // Apenas agentes livres existentes; não consome taxa fictícia nem dispensa terceiros.
+ if(historia&&maxCompras>0){
+  const livres=jogadores.filter(p=>ativos(p)&&!p.clubeNome&&!p.emprestimo&&p.id!=null&&p.contrato===0&&idade(p)<=40);
+  const urgentes=[...ordem].sort((a,b)=>(totais.get(a.c.nome)||0)-(totais.get(b.c.nome)||0));
+  for(const {c} of urgentes){
+   const projeto=projetos[c.nome];if(!Number.isFinite(projeto.teto)||!Number.isFinite(caixa[c.nome])||caixa[c.nome]<0)continue;
+   while((totais.get(c.nome)||0)<11){
+    const candidatos=livres.filter(p=>!p.clubeNome&&!movidos.has(String(p.id))&&!atletaJaMovidoIA(p,temporada)&&!p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0)).map(p=>({p,novoSalario:salarioMensalEuro({...p,liga:c.liga}),pos:normalizarPosicao(p.posicao)})).filter(x=>x.pos&&Number.isFinite(x.novoSalario)&&x.novoSalario>0&&(folhas.get(c.nome)||0)+x.novoSalario<=projeto.teto).sort((a,b)=>{
+     const falta=x=>Math.max(0,MINIMOS_ELENCO[x.pos]-(contagens.get(c.nome)?.[x.pos]||0));
+     return falta(b)-falta(a)||qualidade(b.p)-qualidade(a.p)||a.novoSalario-b.novoSalario||String(a.p.id).localeCompare(String(b.p.id));
+    });
+    const melhor=candidatos[0];if(!melhor)break;
+    const {p,pos,novoSalario}=melhor;
+    mover(p,c,{tipo:'livre',valor:0});add(c.nome,pos,1);folhas.set(c.nome,(folhas.get(c.nome)||0)+novoSalario);
+    movidos.add(String(p.id));comprasPorClube.set(c.nome,(comprasPorClube.get(c.nome)||0)+1);negocios.push({id:p.id,de:null,para:c.nome,posicao:pos,valor:0,motivo:'emergencia-numerica'});
+   }
+  }
+ }
  for(const {c} of ordem){
-  const projeto=projetos[c.nome],perfil=perfilInstitucionalClube(c.nome);let compras=0;
+  const projeto=projetos[c.nome],perfil=perfilInstitucionalClube(c.nome);let compras=comprasPorClube.get(c.nome)||0;
   const posicoes=Object.keys(MINIMOS_ELENCO).sort((a,b)=>(MINIMOS_ELENCO[b]-(contagens.get(c.nome)?.[b]||0))-(MINIMOS_ELENCO[a]-(contagens.get(c.nome)?.[a]||0)));
   for(const pos of posicoes){
    while((contagens.get(c.nome)?.[pos]||0)<MINIMOS_ELENCO[pos]&&compras<maxCompras&&(totais.get(c.nome)||0)<30){

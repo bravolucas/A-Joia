@@ -1,5 +1,6 @@
 import {analiseFinalizacoesF14} from './analiseFinalizacoesF14.js';
 import {recordesTitulosF15} from './recordesTitulosF15.js';
+import {recordesAtletasCompeticaoF15} from './recordesAtletasF15.js';
 import {formatarEuro} from './economia.js';
 import {feedHistoria,selecionarFeedHistoria} from './feedHistoria.js';
 import {consultarPartidasHistoria,quantidadePartidasHistoria} from './profundidadeConsultaHistoria.js';
@@ -58,6 +59,18 @@ function RecordesF15({r}){
  if(!r?.edicoesConfirmadas&&!r?.conflitos.length)return null;
  return <details className="mv-painel"><summary>Recordes de títulos da sua carreira · {r.edicoesConfirmadas} edições confirmadas</summary>{r.ranking.length>0&&<div className="hf-tabela-scroll"><table className="hf-tabela"><thead><tr><th>Equipe</th><th>Títulos</th><th>Primeiro</th><th>Último</th><th>Maior sequência</th></tr></thead><tbody>{r.ranking.slice(0,20).map(x=><tr key={x.clube}><th>{x.clube}</th><td>{x.titulos}</td><td>{x.primeiroAno}</td><td>{x.ultimoAno}</td><td>{x.maiorSequencia}</td></tr>)}</tbody></table></div>}{r.conflitos.length>0&&<p>Edições conflitantes excluídas: {r.conflitos.join(', ')}.</p>}<p>Somente campeões confirmados do universo simulado. A sequência conta anos consecutivos registrados, não inclui títulos reais anteriores à carreira.</p></details>;
 }
+function RecordesAtletasF15({atletas,nome}){
+ // Cálculo sob demanda: percorre o arquivo de atletas só quando o painel é aberto.
+ const [aberto,A]=useState(false);
+ const r=useMemo(()=>aberto?recordesAtletasCompeticaoF15(atletas,nome):null,[aberto,atletas,nome]);
+ const listas=[['artilheiros','gols','Artilheiros históricos'],['assistencias','assist','Assistências'],['jogos','jogos','Mais partidas'],['defesas','defesas','Defesas (goleiros)']];
+ return <details className="mv-painel" onToggle={e=>A(e.currentTarget.open)}><summary>Recordes individuais da competição</summary>
+  {r&&(r.atletasComDados?<><div className="mv-lideres">{listas.map(([lista,campo,titulo])=>r[lista].length>0&&<article key={lista}><h4>{titulo}</h4><ol>{r[lista].map(p=><li key={p.id}><span><LinkEntidade tipo="jogador" id={p.id} nome={p.nome}/><small>{p.temporadas} temp.</small></span><b>{p[campo]}</b></li>)}</ol></article>)}
+   {r.melhoresTemporadas.length>0&&<article><h4>Mais gols em uma edição</h4><ol>{r.melhoresTemporadas.map(p=><li key={p.id+'-'+p.ano}><span><LinkEntidade tipo="jogador" id={p.id} nome={p.nome}/><small>{p.ano}{p.clube?' · ':''}{p.clube&&<LinkEntidade tipo="clube" nome={p.clube}/>}</small></span><b>{p.gols}</b></li>)}</ol></article>}</div>
+   <p>{r.atletasComDados} atletas com números registrados nesta competição{r.temporadasConflitantes?' · '+r.temporadasConflitantes+' temporadas com registros divergentes excluídas':''}.</p></>
+  :<p>Ainda não há números individuais registrados nesta competição.</p>)}
+  <small>Somente temporadas simuladas na carreira, sem estatísticas reais anteriores.</small></details>;
+}
 export function EdicoesCompeticao({c,nome}){
  const u=universo(c),edicoes=useMemo(()=>(u?.edicoes||[]).filter(e=>e.nome===nome).sort((a,b)=>b.ano-a.ano),[u,nome]);
  const [ano,A]=useState(null),[equipe,E]=useState(''),[grupo,G]=useState('');
@@ -92,6 +105,7 @@ export function EdicoesCompeticao({c,nome}){
  {edicao.grupos?.length>1&&<label className="hf-filtros">Classificação do grupo<select value={grupoAtual.grupo} onChange={e=>G(e.target.value)}>{edicao.grupos.map(g=><option key={g.grupo}>{g.grupo}</option>)}</select></label>}
  {classificacao?.length>0&&<div className="hf-tabela-scroll"><table className="hf-tabela"><thead><tr><th>Pos.</th><th>Clube</th><th>J</th><th>Pts</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th></tr></thead><tbody>{classificacao.map((t,i)=><tr key={t.nome}><td>{t.posicao||i+1}º</td><th><LinkEntidade tipo="clube" nome={t.nome}/></th>{['jogos','pontos','vitorias','empates','derrotas','golsPro','golsContra'].map(k=><td key={k}>{t[k]??'—'}</td>)}</tr>)}</tbody></table></div>}
  <RecordesF15 r={recordes}/>
+ {historia&&<RecordesAtletasF15 atletas={u?.atletas} nome={nome}/>}
  <PremiosTemporada premios={u?.premiosLigas?.[edicao.ano]?.[nome]} ano={edicao.ano}/>
  {destaques.length>0&&<div className="mv-lideres">{[['gols','Artilheiros'],['assist','Assistências'],['defesas','Defesas']].map(([campo,titulo])=>{const lista=destaques.filter(p=>p[campo]>0).sort((a,b)=>b[campo]-a[campo]||a.nome.localeCompare(b.nome)).slice(0,5);return lista.length>0&&<article key={campo}><h4>{titulo}</h4><ol>{lista.map(p=><li key={p.id}><span><LinkEntidade tipo="jogador" id={p.id} nome={p.nome}/><small><LinkEntidade tipo="clube" nome={p.clube}/></small></span><b>{p[campo]}</b></li>)}</ol></article>;})}</div>}
  {totalJogos>0?<section className="mv-arquivo-jogos" aria-label="Arquivo de partidas desta edição">

@@ -36,8 +36,9 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
  const competicoes=Object.entries(card.classificacoesMundo||{}).map(([liga,t])=>({nome:LIGAS[liga]?.nome||liga,jogos:liga===card.liga?jogosLigaComRegistrosHistoria(t.jogos,card.confrontos):t.jogos||[]}));
  for(const t of torneiosDaEdicao(card))competicoes.push({nome:t.nome,tipo:t.tipo,jogos:jogosDaCampanha(t)});
  const cobertos=new Set(competicoes.flatMap(t=>t.jogos.flatMap(j=>[j.casa,j.fora])));
+ const woInicial=j=>j.dinamicaHistoria?.encerramento?.antesDoInicio||j.sumula?.some(f=>f?.woInicialHistoria);
  const clubesWO=new Set(),clubesComPartida=new Set();
- if(separarClubesHistoria)for(const t of competicoes)for(const j of t.jogos){if(!Number.isFinite(j.golsCasa)||!Number.isFinite(j.golsFora))continue;const destino=j.dinamicaHistoria?.encerramento?.antesDoInicio?clubesWO:clubesComPartida;destino.add(j.casa);destino.add(j.fora);}
+ if(separarClubesHistoria)for(const t of competicoes)for(const j of t.jogos){if(!Number.isFinite(j.golsCasa)||!Number.isFinite(j.golsFora))continue;const destino=woInicial(j)?clubesWO:clubesComPartida;destino.add(j.casa);destino.add(j.fora);}
  const legados=new Set(clubesLegados);
  const usuario=participacoesUsuario(card);
  const arquivo={};
@@ -50,7 +51,7 @@ export function estatisticasDasPartidas(mundo,antes,card,seed='mundo',{zerarSemP
   const registros=[];
   const reserva={...(card.porCompeticao||[]).find(t=>t.nome===comp.nome)};
   for(const jogo of comp.jogos){
-   if(!Number.isFinite(jogo.golsCasa)||!Number.isFinite(jogo.golsFora)||jogo.dinamicaHistoria?.encerramento?.antesDoInicio)continue;
+   if(!Number.isFinite(jogo.golsCasa)||!Number.isFinite(jogo.golsFora)||woInicial(jogo))continue;
    const lados=arquivarLances?[null,null]:null;
    const participacao=usuario.mapa.get(chaveJogo(comp.nome,jogo))?.shift();
    const placarCampo=placarCampoHistoria(jogo);

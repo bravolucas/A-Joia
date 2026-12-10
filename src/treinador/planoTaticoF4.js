@@ -1,5 +1,6 @@
 // F4: contrato de tática independente do calendário, ainda sem UI.
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
+import {vagaEmMinutoHistoria} from '../simulacao/papeisPartidaHistoria.js';
 const estilos=['equilibrado','pressao','bloco-baixo','contra-ataque','posse'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function validarPlanoTaticoF4(plano,idsTitulares){
@@ -46,5 +47,34 @@ export function validarPlanoDaSessaoF4(plano,estado){
  if(!inicial||!valido)return null;
  const g=inicial.comBola.find(p=>p.posicao==='GOL').id;
  if(valido.comBola.find(p=>p.posicao==='GOL').id!==g)return null;
+ return valido;
+}
+
+// F4.5: ajuste durante o jogo. Vale apenas para os minutos ainda não simulados
+// (o motor lê o plano a cada minuto e nunca refaz minutos passados). Valida
+// contra quem está em campo agora (após trocas) e mantém o goleiro em campo.
+// Com expulsão ou lesão sem reposição (menos de 11), o ajuste fica indisponível.
+export const LIMITE_AJUSTES_F4=5;
+export function emCampoF4(estado){
+ const m=Math.max(1,estado?.ate??0);
+ return (estado?.participantes||[]).filter(p=>p.id!=null&&p.inicio<=m&&p.fim>=m&&!p.expulso&&!p.lesionado);
+}
+export function planoAtualF4(estado){
+ const campo=emCampoF4(estado),ids=campo.map(p=>String(p.id)),atual=estado?.planosTaticosF4?.pro;
+ if(atual&&validarPlanoTaticoF4(atual,ids))return atual;
+ const base=planoInicialF4(campo.map(p=>({...p,vaga:vagaEmMinutoHistoria(p,Math.max(1,estado.ate))})));
+ return base&&atual?{...base,estilo:atual.estilo,instrucoes:{...atual.instrucoes}}:base;
+}
+export function validarAjusteTaticoF4(plano,estado){
+ if(!estado?.manual||!estado.pilotoPosseF3||estado.encerramento)return null;
+ if(estado.ate===0)return validarPlanoDaSessaoF4(plano,estado);
+ if(!(estado.ate>0)||estado.ate>=(estado.limiteManual??90))return null;
+ if((estado.ajustesF4?.length??0)>=LIMITE_AJUSTES_F4)return null;
+ const campo=emCampoF4(estado),m=Math.max(1,estado.ate);
+ const valido=validarPlanoTaticoF4(plano,campo.map(p=>p.id));
+ const gol=campo.filter(p=>vagaEmMinutoHistoria(p,m)==='GOL');
+ if(!valido||gol.length!==1||valido.comBola.find(p=>p.posicao==='GOL').id!==String(gol[0].id))return null;
+ // Repetir o plano em vigor não é um ajuste e não consome o limite.
+ if(JSON.stringify(valido)===JSON.stringify(estado.planosTaticosF4?.pro))return null;
  return valido;
 }

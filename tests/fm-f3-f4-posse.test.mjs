@@ -44,7 +44,7 @@ test('F4: plano inválido rejeitado; instruções mudam a distribuição simulad
 });
 
 
-test('F4: adesão explícita, edição válida e bloqueio depois do apito',()=>{
+test('F4: adesão explícita, edição válida; após o apito só ajustes reais (F4.5)',()=>{
  const padrao=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false});
  const piloto=decidirSessaoPartidaHistoria(padrao,{tipo:'piloto-f3-f4',ativo:true});
  assert.equal(piloto.estado.pilotoPosseF3,true);assert.equal(piloto.estado.pilotoAtributosF3,true);
@@ -57,7 +57,10 @@ test('F4: adesão explícita, edição válida e bloqueio depois do apito',()=>{
  const desligado=decidirSessaoPartidaHistoria(editado,{tipo:'piloto-f3-f4',ativo:false});assert.deepEqual(desligado,padrao);
  const recarregado=JSON.parse(JSON.stringify(editado)),andamento=avancarSessaoPartidaHistoria(recarregado,15,semDisciplina);
  assert.equal(andamento.estado.ate,15);assert.ok(resumoPosseF3(andamento.estado));
+ // F4.5: repetir o plano em vigor não é ajuste; mudanças reais entram no histórico.
  assert.throws(()=>decidirSessaoPartidaHistoria(andamento,{tipo:'plano-f4',plano:p}));
+ const ajuste=decidirSessaoPartidaHistoria(andamento,{tipo:'plano-f4',plano:{...p,estilo:'pressao'}});
+ assert.deepEqual(ajuste.estado.ajustesF4.map(a=>a.aPartirDe),[16]);
  assert.throws(()=>decidirSessaoPartidaHistoria(andamento,{tipo:'piloto-f3-f4',ativo:false}));
  const parcial=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false,escalacaoAdversariaHistoria:null});
  assert.throws(()=>decidirSessaoPartidaHistoria(parcial,{tipo:'piloto-f3-f4',ativo:true}));

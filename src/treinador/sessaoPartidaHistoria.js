@@ -1,5 +1,5 @@
 import {criarEstadoDinamicoHistoria,simularDinamicaHistoria,programarTrocaManualHistoria,definirTaticaManualHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
-import {planoInicialF4,validarPlanoDaSessaoF4} from './planoTaticoF4.js';
+import {planoInicialF4,validarAjusteTaticoF4} from './planoTaticoF4.js';
 import {saldoTrocasHistoria,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {vagaEmMinutoHistoria} from '../simulacao/papeisPartidaHistoria.js';
 import {condicaoDurantePartidaHistoria} from './condicaoFisicaHistoria.js';
@@ -24,9 +24,12 @@ export function decidirSessaoPartidaHistoria(sessao,decisao){
   return {...sessao,estado:{...e,pilotoPosseF3:true,pilotoAtributosF3:true,posseF3:[],planosTaticosF4:{pro,contra}}};
  }
  if(decisao?.tipo==='plano-f4'){
-  const e=sessao.estado,plano=validarPlanoDaSessaoF4(decisao.plano,e);
-  if(!plano)throw Error('Plano inválido ou partida já iniciada.');
-  return {...sessao,estado:{...e,planosTaticosF4:{...e.planosTaticosF4,pro:plano}}};
+  const e=sessao.estado,plano=validarAjusteTaticoF4(decisao.plano,e);
+  if(!plano)throw Error('Plano inválido para os jogadores em campo ou limite de ajustes atingido.');
+  if(e.ate===0)return {...sessao,estado:{...e,planosTaticosF4:{...e.planosTaticosF4,pro:plano}}};
+  // F4.5: histórico serializável; vale a partir do próximo minuto simulado.
+  const ajustesF4=[...(e.ajustesF4||[]),{aPartirDe:e.ate+1,plano}];
+  return {...sessao,estado:{...e,ajustesF4,planosTaticosF4:{...e.planosTaticosF4,pro:plano}}};
  }
  if(decisao?.tipo==='delegacao-trocas'){
   if(!sessao.estado.auxiliarTrocasHistoria||typeof decisao.ativo!=='boolean')throw Error('Delegação indisponível.');

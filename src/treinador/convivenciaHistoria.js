@@ -114,17 +114,18 @@ export function painelVestiarioHistoria(t,atletas=elenco(t)){
  // Liderança estimada por evidência de participação recente, experiência etária
  // e função designada. Não presume amizade, nacionalidade ou afinidade pessoal.
  const minutos=new Map(),vistos=new Set();
- let partidas=0;
+ let partidas=0,minutosPossiveis=0;
  for(const jogo of t.calendarioRecentes||[]){
   if(jogo.ano!==t.ano||!jogo.partidaId||vistos.has(jogo.partidaId)||jogo.agregado||jogo.escalacao?.clube!==t.clube)continue;
   const cargas=cargaDaPartidaHistoria(jogo,t.clube).filter(x=>Number.isFinite(x[1])&&x[1]>0);
   if(!cargas.length)continue;
-  vistos.add(jogo.partidaId);partidas++;
-  for(const [k,v] of cargas)minutos.set(String(k),(minutos.get(String(k))||0)+limitar(v,0,120));
+  const duracao=jogo.prorrogacao||cargas.some(([,v])=>v>90)?120:90;
+  vistos.add(jogo.partidaId);partidas++;minutosPossiveis+=duracao;
+  for(const [k,v] of cargas)minutos.set(String(k),(minutos.get(String(k))||0)+limitar(v,0,duracao));
  }
  for(const j of jogadores){
   j.viceCapitao=!j.capitao&&s.viceCapitao===j.id;
-  const participacao=partidas>=3?limitar((minutos.get(j.id)||0)/(partidas*90),0,1):null;
+  const participacao=partidas>=3?limitar((minutos.get(j.id)||0)/minutosPossiveis,0,1):null;
   j.influencia=j.capitao?'capitao':j.viceCapitao?'vice-capitao':participacao!==null&&participacao>=.65&&j.idade!==null&&j.idade>=27?'referencia':participacao!==null&&participacao>=.65?'nucleo':j.idade!==null&&j.idade<=21?'jovem':'elenco';
   j.participacaoRecente=participacao;
  }
@@ -143,4 +144,19 @@ export function ajusteVestiarioHistoria(t,folha){
  if(avaliados.length<3)return 0;
  const impacto=avaliados.reduce((n,j)=>n+j.moral.impacto,0)/avaliados.length;
  return limitar(impacto*.035,-.6,.35);
+}
+
+
+// F6: pauta explicável de conversas. Não altera moral nem promete minutos.
+// Só apresenta alertas com evidência; sem acordo ou amostra, estado neutro.
+export function pautaConversasF6(t,atletas=elenco(t)){
+ const s=estadoConvivenciaHistoria(t);if(!s)return [];
+ const porId=new Map(s.acordos.map(a=>[a.id,a]));
+ return painelVestiarioHistoria(t,atletas).jogadores.flatMap(j=>{
+  const acordo=porId.get(j.id),a=avaliarExpectativaHistoria(acordo);
+  if(!acordo||!['atencao','insatisfeito','pedido_transferencia'].includes(a.status))return [];
+  return [{id:j.id,nome:j.nome,status:a.status,minutos:a.minutos,possiveis:a.possiveis,
+   meta:PAPEIS_CONVIVENCIA[acordo.papel].minimo,proporcao:a.proporcao,
+   conversaRegistrada:!!acordo.conversa,prioridade:a.status==='pedido_transferencia'?3:a.status==='insatisfeito'?2:1}];
+ }).sort((a,b)=>b.prioridade-a.prioridade||a.proporcao-b.proporcao||a.id.localeCompare(b.id));
 }

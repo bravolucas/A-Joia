@@ -109,8 +109,9 @@ export function registrarMuseuEncerrado(c,{modo='rapido',chaveSave,temporadas,fa
  todos.carreiras[id]=registro;storage.setItem(CHAVE_MUSEUS_ENCERRADOS,JSON.stringify(todos));return true;
  }catch{return false;}
 }
-export function carreirasDisponiveis(storage=armazenamento()){
+export function carreirasDisponiveis(storage=armazenamento(),{chaves=null,incluirEncerradas=true}={}){
  const lista=[],ids=new Set();
+ const permitida=chave=>!chaves||chaves.includes(chave);
  const incluirRegistro=r=>{
   if(!r?.c||!r.id||ids.has(r.id))return;
   ids.add(r.id);
@@ -127,9 +128,9 @@ export function carreirasDisponiveis(storage=armazenamento()){
   const temporadas=modo==='rapido'?c.temporadas||[]:s.temporadas||[];
   incluirRegistro({id:identidadeMuseuPessoal(carreira,modo,temporadas),c:carreira,modo,chaveSave,temporadas});
  };
- for(const chave of [SAVE_HISTORIA,SAVE_EXPRESS,SAVE_TREINADOR])try{incluir(lerPersistente(chave,storage),'rapido',chave);}catch{}
- for(const slot of ['auto','1','2','3','4','5'])try{incluir(lerPersistente(`ajoia_save_${slot}`,storage),'completo');}catch{}
- try{for(const r of Object.values(lerAcervos(storage).carreiras))incluirRegistro(r);}catch{}
+ for(const chave of [SAVE_HISTORIA,SAVE_EXPRESS,SAVE_TREINADOR])if(permitida(chave))try{incluir(lerPersistente(chave,storage),'rapido',chave);}catch{}
+ for(const slot of ['auto','1','2','3','4','5'])if(permitida(`ajoia_save_${slot}`))try{incluir(lerPersistente(`ajoia_save_${slot}`,storage),'completo');}catch{}
+ if(incluirEncerradas)try{for(const r of Object.values(lerAcervos(storage).carreiras))incluirRegistro(r);}catch{}
  return lista;
 }
 

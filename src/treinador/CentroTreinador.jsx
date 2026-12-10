@@ -1,6 +1,7 @@
 import React,{useDeferredValue,useMemo,useState} from 'react';
 import {pendenciasPortalF10} from './portalCarreiraF10.js';
 import {buscaGlobalF10,MINIMO_BUSCA_F10} from '../historia/buscaGlobalF10.js';
+import {lerFavoritosF10,alternarFavoritoF10,idFavoritoF10} from '../historia/favoritosF10.js';
 import {diagnosticoSelecaoF12} from './diagnosticoSelecaoF12.js';
 import {relatorioCandidaturasF11} from './relatorioCandidaturasF11.js';
 import FinancasClubeV2 from './FinancasClubeV2.jsx';
@@ -36,13 +37,22 @@ export function IconeCentro({tipo}){
 export function MenuCentroTreinador({aba,onMudar,clube,ano,onLoja,selecao=false,mercadoTecnicos=false}){
  return <aside className="ctm-sidebar"><div className="ctm-brand"><span className="ctm-brand-mark">AJ</span><div><strong>A JOIA</strong><small>CENTRAL DO TREINADOR</small></div></div><div className="ctm-sidebar-club"><Escudo nome={clube} size={42}/><div><strong><LinkEntidade tipo={selecao?'selecao':'clube'} nome={clube||""}>{clube||"Novo projeto"}</LinkEntidade></strong><span>Temporada {ano}</span></div></div><nav aria-label="Áreas do treinador">{SECOES_TREINADOR.filter(([id])=>id!=='tecnicos'||mercadoTecnicos).map(([id,nome,icone])=><button key={id} type="button" aria-label={selecao&&id==='elenco'?'Jogadores':nome} aria-current={aba===id?'page':undefined} onClick={()=>onMudar(id)}><IconeCentro tipo={icone}/><span className="ctm-nav-nome">{selecao&&id==='elenco'?'Jogadores':nome}</span><span className="ctm-nav-curto" aria-hidden="true">{selecao&&id==='elenco'?'Atletas':CURTOS[id]}</span>{aba===id&&<i aria-hidden="true"/>}</button>)}</nav>{onLoja&&<button type="button" className="ctm-sidebar-store" aria-label="Melhorias da carreira" onClick={onLoja}><span>Desenvolva sua carreira</span><strong>Loja de melhorias <IconeCentro tipo="seta"/></strong></button>}<div className="ctm-sidebar-foot"><span className="ctm-online-dot"/>Mundo em movimento</div></aside>;
 }
-const GRUPOS_BUSCA_F10=[['atletas','Atletas'],['clubes','Clubes'],['selecoes','Seleções'],['competicoes','Competições']];
+const GRUPOS_BUSCA_F10=[['clubes','Clubes'],['selecoes','Seleções'],['competicoes','Competições'],['atletas','Atletas']];
+const TIPO_BUSCA_F10={jogador:'atleta',clube:'clube',selecao:'seleção',competicao:'competição'};
+function ItemBuscaF10({x,favorito,onFavorito}){
+ return <li><LinkEntidade tipo={x.tipo} id={x.id} nome={x.nome}/>{x.detalhe?<small> · {x.detalhe}</small>:null}{onFavorito&&<button type="button" className="ctm-text-button" aria-pressed={favorito} aria-label={(favorito?'Remover dos favoritos: ':'Adicionar aos favoritos: ')+TIPO_BUSCA_F10[x.tipo]+' '+x.nome} onClick={()=>onFavorito(x)}>{favorito?'★':'☆'}</button>}</li>;
+}
 function BuscaGlobalF10({c}){
  const [termo,T]=useState(''),adiado=useDeferredValue(termo);
+ const codigo=c?.codigo||null,[favoritos,F]=useState(()=>lerFavoritosF10(codigo));
+ const ids=useMemo(()=>new Set(favoritos.map(idFavoritoF10)),[favoritos]);
+ const alternar=codigo?x=>F(alternarFavoritoF10(codigo,x)):null;
  const r=useMemo(()=>buscaGlobalF10(c,adiado),[c,adiado]);
- return <section className="ctm-panel" aria-label="Busca global"><label><h3>Buscar no mundo</h3><input type="search" value={termo} onChange={e=>T(e.target.value)} placeholder="Atleta, clube, seleção ou competição" aria-describedby="busca-f10-ajuda"/></label>
-  <small id="busca-f10-ajuda">{termo.trim().length<MINIMO_BUSCA_F10?`Digite ao menos ${MINIMO_BUSCA_F10} letras.`:r?.total?`${r.total} resultado(s). Clique para abrir a ficha.`:'Nada encontrado.'}</small>
-  {r?.total>0&&<div className="ctm-club-information">{GRUPOS_BUSCA_F10.map(([g,titulo])=>r.grupos[g].length>0&&<article key={g}><strong>{titulo}</strong><ul>{r.grupos[g].map(x=><li key={x.tipo+(x.id??x.nome)}><LinkEntidade tipo={x.tipo} id={x.id} nome={x.nome}/>{x.detalhe?<small> · {x.detalhe}</small>:null}</li>)}</ul></article>)}</div>}
+ const curto=termo.trim().length<MINIMO_BUSCA_F10;
+ return <section className="ctm-panel ctm-busca-f10" aria-label="Busca global"><label><h3>Buscar no mundo</h3><input type="search" value={termo} onChange={e=>T(e.target.value)} placeholder="Atleta, clube, seleção ou competição" aria-describedby="busca-f10-ajuda"/></label>
+  <small id="busca-f10-ajuda">{curto?`Digite ao menos ${MINIMO_BUSCA_F10} letras.`:r?.total?`${r.total} resultado(s). Clique para abrir a ficha.`:'Nada encontrado.'}</small>
+  {curto&&favoritos.length>0&&<article><strong>Favoritos</strong><ul>{favoritos.map(x=><ItemBuscaF10 key={idFavoritoF10(x)} x={x} favorito onFavorito={alternar}/>)}</ul></article>}
+  {!curto&&r?.total>0&&<div className="ctm-club-information">{GRUPOS_BUSCA_F10.map(([g,titulo])=>r.grupos[g].length>0&&<article key={g}><strong>{titulo}</strong><ul>{r.grupos[g].map(x=><ItemBuscaF10 key={idFavoritoF10(x)} x={x} favorito={ids.has(idFavoritoF10(x))} onFavorito={alternar}/>)}</ul></article>)}</div>}
  </section>;
 }
 function PendenciasF10({c,t,onDecisao,onMudar,encerrada}){

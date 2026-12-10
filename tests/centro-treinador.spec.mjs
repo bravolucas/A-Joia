@@ -37,3 +37,17 @@ for(const width of [320,390,768,1366])test(`central moderna: consultas, imagens 
 test('seleção diferencia atletas da nacionalidade de convocação e números do clube',async({page})=>{
  const c=carreira();Object.assign(c.tecnico,{tipoEquipe:'selecao',clube:'Brasil',nac:'BRA',gestao:null});await abrir(page,c);const nav=page.getByRole('navigation',{name:'Áreas do treinador'});await nav.getByRole('button',{name:'Jogadores',exact:true}).click();await expect(page.getByRole('heading',{name:'Jogadores de Brasil'})).toBeVisible();await expect(page.getByRole('button',{name:'Contratos e mercado'})).toHaveCount(0);await nav.getByRole('button',{name:'Estatísticas',exact:true}).click();await expect(page.getByText('Estatísticas nos clubes dos atletas da nacionalidade da seleção.')).toBeVisible();await expect(page.getByRole('columnheader',{name:'Clube na temporada'})).toBeVisible();await expect(page.getByRole('table')).toContainText('Santos');
 });
+for(const width of [390,1366])test(`F10.3: busca global e favoritos sem alterar o save em ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:900});const erros=[];page.on('pageerror',e=>erros.push(e.message));await abrir(page,carreira());const antes=await lerSave(page);
+ const busca=page.getByRole('region',{name:'Busca global'}),campo=busca.getByRole('searchbox');
+ await expect(busca).toContainText('Digite ao menos 2 letras');
+ await campo.fill('pedro arq');await expect(busca.getByRole('button',{name:'Pedro Arquivado',exact:true})).toBeVisible();
+ await campo.fill('santos');await expect(busca.getByRole('button',{name:'Santos',exact:true}).first()).toBeVisible();
+ await busca.getByRole('button',{name:'Adicionar aos favoritos: clube Santos'}).click();
+ await campo.fill('');await expect(busca.getByRole('button',{name:'Remover dos favoritos: clube Santos'})).toBeVisible();
+ await page.reload();await page.getByRole('button',{name:/Continuar · Central moderna/}).click();
+ await expect(page.getByRole('region',{name:'Busca global'}).getByRole('button',{name:'Remover dos favoritos: clube Santos'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path:`/tmp/busca-f10-${width}.png`});
+ expect(await lerSave(page)).toEqual(antes);expect(erros).toEqual([]);
+});

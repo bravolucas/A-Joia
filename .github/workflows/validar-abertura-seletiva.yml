@@ -7,6 +7,8 @@ on:
       - 'src/App.jsx'
       - 'src/main.jsx'
       - 'src/museu/museu.js'
+      - 'src/museu/Museu.jsx'
+      - 'src/museu/museuPessoal.js'
       - 'tests/menu-abertura-seletiva.spec.mjs'
       - 'tests/historia-carregamento-arquivos.spec.mjs'
       - '.github/workflows/validar-abertura-seletiva.yml'

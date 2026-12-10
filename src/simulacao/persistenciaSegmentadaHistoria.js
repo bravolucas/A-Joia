@@ -4,10 +4,11 @@ import {codificarArquivoHistorico,decodificarArquivoHistorico} from './arquivoHi
 const BANCO='ajoia-historia-segmentada-experimental-v1',LOJA='segmentos';
 const cabecalho=slot=>[slot,'manifesto'];
 const chave=(slot,ano,revisao)=>[slot,'ano',ano,revisao];
+const chaveRestante=(slot,revisao)=>[slot,'restante',revisao];
 const erro=m=>new Error('Persistência segmentada: '+m);
 const validarSlot=slot=>{if(typeof slot!=='string'||!slot.trim())throw erro('slot inválido');};
 function validarCabecalho(h,slot){
- if(!h||h.slot!==slot||h.versao!==1||!Number.isSafeInteger(h.revisao)||h.revisao<1||!h.manifesto||!Array.isArray(h.refs)||!h.restante)throw erro('cabeçalho inválido');
+ if(!h||h.slot!==slot||![1,2].includes(h.versao)||!Number.isSafeInteger(h.revisao)||h.revisao<1||!h.manifesto||!Array.isArray(h.refs)||(h.versao===1?!h.restante:h.restanteRevisao!==h.revisao))throw erro('cabeçalho inválido');
  const refs=new Map();
  for(const r of h.refs){
   if(!Number.isSafeInteger(r?.ano)||!Number.isSafeInteger(r.revisao)||r.revisao<1||r.revisao>h.revisao||refs.has(r.ano))throw erro('referência inválida');
@@ -32,13 +33,18 @@ export async function abrirPersistenciaSegmentadaHistoria({indexedDB=globalThis.
 function lerRegistros(db,slot,ano=null){
  validarSlot(slot);
  return new Promise((resolve,reject)=>{
-  let tx,h=null,falha;const registros=new Map();
+  let tx,h=null,restante=null,falha;const registros=new Map();
   try{
    tx=db.transaction(LOJA,'readonly');const loja=tx.objectStore(LOJA),r=loja.get(cabecalho(slot));
    r.onsuccess=()=>{
     h=r.result??null;if(!h)return;
     try{
      const refs=validarCabecalho(h,slot);
+     // Em v2 o manifesto é leve: leitura anual nunca toca nos mapas restantes.
+     if(ano===null){
+      if(h.versao===1)restante=h.restante;
+      else{const g=loja.get(chaveRestante(slot,h.restanteRevisao));g.onsuccess=()=>{restante=g.result??null;};}
+     }
      for(const [a,rev] of refs){
       if(ano!==null&&a!==ano)continue;
       const g=loja.get(chave(slot,a,rev));
@@ -46,15 +52,16 @@ function lerRegistros(db,slot,ano=null){
      }
     }catch(e){falha=e;tx.abort();}
    };
-   tx.oncomplete=()=>resolve({h,registros});tx.onabort=()=>reject(falha||tx.error||erro('leitura interrompida'));
+   tx.oncomplete=()=>resolve({h,registros,restante});tx.onabort=()=>reject(falha||tx.error||erro('leitura interrompida'));
    tx.onerror=()=>{};
   }catch(e){reject(e);}
  });
 }
 export async function carregarUniversoSegmentadoHistoria(db,slot){
- const {h,registros}=await lerRegistros(db,slot);
+ const {h,registros,restante:codificado}=await lerRegistros(db,slot);
  if(!h)return null;
- const restante=await decodificarArquivoHistorico(h.restante);
+ if(!codificado)throw erro('estado principal ausente');
+ const restante=await decodificarArquivoHistorico(codificado);
  const universo=await decodificarArquivoSegmentadoHistoria(h.manifesto,restante,k=>registros.get(k));
  return {slot,revisao:h.revisao,universo,plano:planejarArquivoSegmentadoHistoria(universo)};
 }
@@ -104,7 +111,9 @@ export async function gravarUniversoSegmentadoHistoria(db,slot,universo,anterior
      // Nenhum leitor observa cabeçalho novo com segmentos antigos/parciais.
      // Remoções e substituições pertencem ao mesmo commit do cabeçalho.
      for(const [ano,rev] of refs)if(novos.has(ano)||!plano.segmentos.has(ano))loja.delete(chave(slot,ano,rev));
-     loja.put({versao:1,slot,revisao,manifesto:plano.manifesto,refs:proximas,restante},cabecalho(slot));
+     loja.put(restante,chaveRestante(slot,revisao));
+     if(atual?.versao===2)loja.delete(chaveRestante(slot,atual.restanteRevisao));
+     loja.put({versao:2,slot,revisao,manifesto:plano.manifesto,refs:proximas,restanteRevisao:revisao},cabecalho(slot));
     }catch(e){abortar(e);}
    };
   }catch(e){if(tx)abortar(e);else reject(e);}

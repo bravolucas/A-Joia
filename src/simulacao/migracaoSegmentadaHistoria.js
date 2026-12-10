@@ -28,6 +28,25 @@ function publicar(db,destino,manifesto){
   }catch(e){try{tx?.abort();}catch{}reject(e);}
  });
 }
+// Reverte somente os registros do lote privado desta tentativa. Não toca
+// em outros backups ou no original. Se a publicação foi confirmada, preserva.
+function descartarLoteNaoPublicado(db,destino,lote){
+ return new Promise((resolve,reject)=>{
+  let tx,falha;
+  try{
+   tx=db.transaction(LOJA,'readwrite');const loja=tx.objectStore(LOJA),r=loja.get(chave(destino));
+   r.onsuccess=()=>{
+    if(r.result?.lote===lote)return;
+    // Percorre apenas chaves, sem carregar os registros grandes; filtra o UUID.
+    try{
+     const cursor=loja.openKeyCursor();
+     cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;if(typeof c.key[0]==='string'&&c.key[0].startsWith(lote+':'))loja.delete(c.primaryKey);c.continue();};
+    }catch(e){falha=e;tx.abort();}
+   };
+   tx.oncomplete=resolve;tx.onabort=()=>reject(falha||tx.error||erro('limpeza interrompida'));
+  }catch(e){try{tx?.abort();}catch{}reject(e);}
+ });
+}
 const copiarPrincipal=valor=>({...valor,c:{...valor.c,tecnico:{...valor.c.tecnico}}});
 const donos=valor=>({carreira:valor.c,tecnico:valor.c.tecnico});
 const metadados=m=>({versao:1,destino:m.destino,lote:m.lote,seloPrincipal:m.seloPrincipal,refs:m.refs,resumo:m.resumo,codigo:m.codigo});
@@ -70,6 +89,7 @@ export async function migrarBackupSegmentadoHistoria(db,destino,valor,{opcoesCod
  const resumo=validarBackupHistoria(valor);
  if(await lerManifesto(db,destino))throw erro('destino já contém backup');
  const lote='migracao:'+globalThis.crypto.randomUUID(),principal=copiarPrincipal(valor),originais=donos(valor),refs=[],unicos=new Map();
+ try{
  // Processar o treinador antes da carreira garante a ordem dos campos aninhados.
  for(const campo of ['tecnico','carreira']){
   const d=originais[campo],u=d.universo;
@@ -94,4 +114,9 @@ export async function migrarBackupSegmentadoHistoria(db,destino,valor,{opcoesCod
  if(await selarRegistroHistorico({versao:1,valor:prova.valor})!==await selarRegistroHistorico({versao:1,valor}))throw erro('cópia reconstruída divergente');
  await publicar(db,destino,manifesto);
  return {destino,resumo,universos:unicos.size,referencias:refs.length,verificado:true};
+ }catch(e){
+  // Falha de limpeza não disfarça o erro original e nunca ativa o lote.
+  try{await descartarLoteNaoPublicado(db,destino,lote);}catch{}
+  throw e;
+ }
 }

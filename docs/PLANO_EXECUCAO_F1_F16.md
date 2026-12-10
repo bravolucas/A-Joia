@@ -1,7 +1,9 @@
 # A JOIA | Plano de execução F1–F16
 
-**Versão consolidada 1.1 • 10 de dezembro de 2026 • Treinador História V2**
+**Versão consolidada 1.2 • 10 de dezembro de 2026 • Treinador História V2**
 
+> **Revisão 1.2:** candidato integrado na branch `claude/practical-sagan-gtrq4y`, com todos os PRs das fases, a correção do #257 e quatro subentregas novas (F8.7, F9.1, F10.1, F15.4). Detalhes na seção 5.1.
+>
 > **Revisão 1.1 (10/12/2026, 20h30 UTC):** estado dos PRs conferido ao vivo no GitHub (seção 5), riscos de integração verificados nos diffs (seção 4.1), decisões de produto pendentes (seção 2) e ordem operacional revista (seção 4). As demais seções seguem a versão 1.0.
 
 Documento mestre de produto, arquitetura, implementação e homologação. Referência: plano técnico inspirado no Football Manager, ampliado pelo adendo do dossiê e pelas decisões de desenvolvimento tomadas nas conversas. Não é uma declaração de conclusão nem de publicação das funcionalidades.
@@ -217,7 +219,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#273: shortlist por carência, dados conhecidos, orçamento conjunto, margem salarial e vagas, exibida no planejamento. É estimativa, não oferta nem reserva de verba. Mercado anterior já possui compra, venda, empréstimo, renovação e filtros; aprofundar contrapropostas, concorrência, reservas globais, cláusulas e IA. F0.1 deve ser auditada conjuntamente.
+#273: shortlist por carência, dados conhecidos, orçamento conjunto, margem salarial e vagas, exibida no planejamento. É estimativa, não oferta nem reserva de verba. Mercado anterior já possui compra, venda, empréstimo, renovação e filtros; aprofundar contrapropostas, concorrência, reservas globais, cláusulas e IA. F0.1 deve ser auditada conjuntamente. **F8.7 (candidato integrado):** propostas pendentes agrupadas por atleta, com número de propostas, melhor oferta definitiva e pedido de saída. Só no História V2; ações inalteradas.
 
 **Aceite:** nenhuma contratação sem financiamento, saldo/folha coerentes, reservas liberadas na expiração, transação idempotente, identidade preservada, nenhuma venda proibida só por posição, liberdade nas duas janelas, IA sem dinheiro fictício, filtros úteis, carreira longa sustentável.
 
@@ -238,7 +240,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#273: diagnóstico somente leitura de caixa, folha, teto, margem, dívida, confiança e campanha anterior, com desconhecidos explícitos. Não muda as regras de demissão. F0.1 e finanças V2 são a base. Projeção plurianual completa, confiança por área, objetivos, instalações e regulamentos ainda pendentes.
+#273: diagnóstico somente leitura de caixa, folha, teto, margem, dívida, confiança e campanha anterior, com desconhecidos explícitos. Não muda as regras de demissão. F0.1 e finanças V2 são a base. **F9.1 (candidato integrado):** projeção de caixa de 12 meses no diagnóstico, com receitas recorrentes do último balanço, folha vigente, operação e juros, e alerta de caixa negativo. Premiações e transferências não são presumidas, e dado ausente deixa a projeção indisponível. Ainda pendentes: compromissos plurianuais (parcelas, cláusulas), confiança por área, objetivos, instalações e regulamentos.
 
 **Aceite:** reconciliação de receitas/despesas, sem saldo fictício, obrigações preservadas após troca de treinador, comparações por porte de clube, alertas explicáveis, metas proporcionais, IA submetida aos mesmos limites, testes de promoção/rebaixamento e 30/45 temporadas.
 
@@ -259,7 +261,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#274: central de pendências por estado vigente, com atalhos de decisões, calendário, competições, transferências e contratos. Faltam presets completos, busca global, favoritos, navegação avançada e homologação visual integrada.
+#274: central de pendências por estado vigente, com atalhos de decisões, calendário, competições, transferências e contratos. **F10.1 (candidato integrado):** o portal reúne num item por assunto os pedidos de saída e as insatisfações do vestiário (F6) e os alertas financeiros (F9), com atalho para a área. Faltam presets completos, busca global, favoritos, navegação avançada e homologação visual integrada.
 
 **Aceite:** atalhos chegam à tela correta; nenhuma pendência duplicada ou de temporada antiga; usuário entende por que avançar ou parar; zero erros de renderização de objetos React; testagem desktop/mobile (390/1366 px como referências iniciais), navegação por teclado e saves existentes.
 
@@ -364,7 +366,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#259: correção integrada de reconhecimento de títulos do elenco campeão, com limites de evidência para histórico antigo. #275: ranking de títulos, sequências e exclusão de conflitos no arquivo. #257: candidato de abertura seletiva e Museu. Faltam recordes individuais abrangentes, dinastias e integração/validação visual de todo o legado.
+#259: correção integrada de reconhecimento de títulos do elenco campeão, com limites de evidência para histórico antigo. #275: ranking de títulos, sequências e exclusão de conflitos no arquivo. #257: candidato de abertura seletiva e Museu. **F15.4 (candidato integrado):** recordes individuais por competição (artilheiros, assistências, jogos, defesas e melhor edição), calculados só ao abrir o painel, com temporadas divergentes excluídas. Faltam recordes por clube e por treinador, dinastias e validação visual de todo o legado.
 
 **Aceite:** jogador campeão tem conquista na ficha mesmo no modo manager; nenhuma duplicação ou título sem prova; transferidos e aposentados mantêm história; rankings reproduzíveis; partidas e estatísticas não inventadas; arquivo acessível após 45 temporadas e em mobile.
 
@@ -472,6 +474,17 @@ Conferido ao vivo no GitHub em 10/12/2026, por volta das 20h30 UTC. `main` em `6
 | #273 | F8/F9 shortlist e diagnóstico | main | `37509b3` | ✅3 ⏳12 | Implementado; testes em andamento |
 | #274 | F10–F12 portal, candidaturas e convocação | main | `45a0cf9` | ✅6 ⏳11 | Implementado; testes em andamento |
 | #275 | F13–F15 notícias, análise e recordes | main | `0a42208` | ✅6 ⏳10 | Implementado; testes em andamento |
+
+### 5.1 Candidato integrado (revisão 1.2)
+
+Branch `claude/practical-sagan-gtrq4y`, a partir da `main` `6515b69`:
+
+1. Merge, sem conflitos, de #263, #276 (que contém #270 e #264), #277, #271 → #278 → #279, #272 → #280, #273, #274 e #275.
+2. Merge do #257 com conflito em `src/museu/museuPessoal.js` e `Museu.jsx`, resolvido mantendo as chaves separadas da `main` (História, Express e Treinador) e acrescentando a consulta seletiva por chave. O Museu seletivo passou a listar também os saves Express e Treinador.
+3. Falha do #257 diagnosticada como corrida no teste: o nome da carreira aparece no cartão da lista antes de a abertura assíncrona terminar. O teste agora aguarda a tela pessoal e passou 12 de 12 em três repetições locais.
+4. Subentregas novas, com testes próprios em `tests/fm-*.test.mjs`: F15.4, F9.1, F10.1 e F8.7.
+
+Fechar os PRs de origem como incorporados só depois do merge do candidato.
 
 **Tamanho das entregas.** Cada PR de fase soma de +34 a +210 linhas, coerente com o rótulo de "fundação" ou "piloto". A cobertura de cada fase em relação às subentregas F*.n está nas seções "Situação" de cada fase. Nenhuma fase passou de *Implementado (parcial)*.
 

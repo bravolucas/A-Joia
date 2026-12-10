@@ -1,6 +1,7 @@
 // F0.2-C: IndexedDB experimental separado. Não lê nem altera slots de produção.
 import {planejarArquivoSegmentadoHistoria,codificarSegmentoAnoHistoria,decodificarArquivoSegmentadoHistoria,lerSegmentoAnoHistoria} from './arquivoHistoricoSegmentado.js';
 import {codificarArquivoHistorico,decodificarArquivoHistorico} from './arquivoHistoricoGzip.js';
+import {criarCacheSegmentosHistoria} from './cacheSegmentosHistoria.js';
 const BANCO='ajoia-historia-segmentada-experimental-v1',LOJA='segmentos';
 const cabecalho=slot=>[slot,'manifesto'];
 const chave=(slot,ano,revisao)=>[slot,'ano',ano,revisao];
@@ -30,10 +31,10 @@ export async function abrirPersistenciaSegmentadaHistoria({indexedDB=globalThis.
 }
 // Todos os gets do cabeçalho e segmentos pertencem à mesma transação.
 // Descompressão ocorre depois do término, nunca dentro da transação.
-function lerRegistros(db,slot,ano=null){
+function lerRegistros(db,slot,ano=null,cache=null){
  validarSlot(slot);
  return new Promise((resolve,reject)=>{
-  let tx,h=null,restante=null,falha;const registros=new Map();
+  let tx,h=null,restante=null,falha,cacheHit=false,revAno=null;const registros=new Map();
   try{
    tx=db.transaction(LOJA,'readonly');const loja=tx.objectStore(LOJA),r=loja.get(cabecalho(slot));
    r.onsuccess=()=>{
@@ -47,12 +48,19 @@ function lerRegistros(db,slot,ano=null){
      }
      for(const [a,rev] of refs){
       if(ano!==null&&a!==ano)continue;
-      const g=loja.get(chave(slot,a,rev));
-      g.onsuccess=()=>{if(g.result!==undefined)registros.set('ano:'+a,g.result);};
+      if(ano!==null)revAno=rev;
+      const guardado=ano!==null?cache?.consultar(slot,a,rev):null;
+      if(guardado){
+       const g=loja.getKey(chave(slot,a,rev));
+       g.onsuccess=()=>{if(g.result!==undefined){registros.set('ano:'+a,guardado);cacheHit=true;}else cache.invalidar(slot,a,rev);};
+      }else{
+       const g=loja.get(chave(slot,a,rev));
+       g.onsuccess=()=>{if(g.result!==undefined)registros.set('ano:'+a,g.result);};
+      }
      }
     }catch(e){falha=e;tx.abort();}
    };
-   tx.oncomplete=()=>resolve({h,registros,restante});tx.onabort=()=>reject(falha||tx.error||erro('leitura interrompida'));
+   tx.oncomplete=()=>resolve({h,registros,restante,cacheHit,revAno});tx.onabort=()=>reject(falha||tx.error||erro('leitura interrompida'));
    tx.onerror=()=>{};
   }catch(e){reject(e);}
  });
@@ -70,6 +78,27 @@ export async function carregarAnoSegmentadoHistoria(db,slot,ano){
  const {h,registros}=await lerRegistros(db,slot,ano);
  if(!h)return null;
  return lerSegmentoAnoHistoria(h.manifesto,ano,k=>registros.get(k));
+}
+/** Sessão de consulta independente. Cache não altera saves e sempre confirma a
+ * revisão e a existência do segmento na mesma transação de leitura. */
+export function criarConsultaSegmentadaHistoria(db,opcoes={}){
+ const cache=criarCacheSegmentosHistoria(opcoes);
+ return {
+  async consultarAno(slot,ano){
+   if(!Number.isSafeInteger(ano))throw erro('ano inválido');
+   const geracao=cache.geracao();
+   const {h,registros,cacheHit,revAno}=await lerRegistros(db,slot,ano,cache);
+   if(!h)return null;
+   const resultado=await lerSegmentoAnoHistoria(h.manifesto,ano,k=>registros.get(k));
+   if(!resultado)return null;
+   if(cacheHit)return structuredClone(resultado);
+   const codificado=registros.get('ano:'+ano);
+   const tamanho=codificado?.bytesOriginais??new Blob([JSON.stringify(resultado)]).size;
+   return cache.guardar(slot,ano,revAno,resultado,tamanho,geracao)?structuredClone(resultado):resultado;
+  },
+  limpar:slot=>cache.limpar(slot),
+  metricas:()=>cache.metricas()
+ };
 }
 /** Gravação otimista. O anterior deve vir da última gravação confirmada ou
  * carregamento deste slot. Sem anterior, somente cria um slot inexistente.

@@ -136,7 +136,10 @@ export async function prepararArmazenamento({seletivo=false}={}){
 // O chamador precisa carregar um slot explicitamente antes de ler ou editar.
 function resumirPrincipal(v){
  const c=v.c??v.carreira??v.ativo?.c??v.fim?.c;
- return {nome:typeof (v.perfil?.nome??v.nome??c?.nome)==='string'?(v.perfil?.nome??v.nome??c?.nome):null,etapa:typeof v.etapa==='string'?v.etapa:null};
+ const r={nome:typeof (v.perfil?.nome??v.nome??c?.nome)==='string'?(v.perfil?.nome??v.nome??c?.nome):null,etapa:typeof v.etapa==='string'?v.etapa:null};
+ // Resumo do modo Completo: apenas escalares, sem reter o cadastro ou o universo.
+ if(v.carreira||v.fim?.c){const p=v.carreira??v.fim.c;Object.assign(r,{clube:p?.clube?.nome??(v.fim?'aposentado':'—'),idade:p?.idade??'—',temporadas:Array.isArray(v.temporadas)?v.temporadas.length:0,posicao:v.posicao??p?.posicao??'—',encerrada:!!v.fim,salvoEm:typeof v.salvoEm==='string'?v.salvoEm:null});}
+ return r;
 }
 export function resumoPersistente(chave,storage=globalThis.localStorage){
  const txt=storage?.getItem(chave);if(!txt)return null;

@@ -81,7 +81,7 @@ test('manifesto v2 leve: consulta anual não lê restante; leitura completa dete
  assert.deepEqual((await carregarAnoSegmentadoHistoria(db,'A',2027)).edicoes,[u.edicoes[1]]);
  await assert.rejects(carregarUniversoSegmentadoHistoria(db,'A'),/estado principal ausente/);db.close();
 });
-test('lê manifesto experimental v1 e migra atomicamente para manifesto leve v2',async()=>{
+test('lê manifesto experimental v1 e migra atomicamente para manifesto com selos v3',async()=>{
  const db=await abrir(),u=universo(),p=await gravarUniversoSegmentadoHistoria(db,'A',u);
  // Simula registro da revisão experimental anterior, sem reescrever os segmentos.
  await transacao(db,s=>{
@@ -96,7 +96,8 @@ test('lê manifesto experimental v1 e migra atomicamente para manifesto leve v2'
  assert.deepEqual(l.universo,u);
  const n={...l.universo,edicoes:[...l.universo.edicoes,edicao(2028,'Liga')]};
  const q=await gravarUniversoSegmentadoHistoria(db,'A',n,l);
- assert.equal(q.metricas.segmentosReutilizados,2);
+ assert.equal(q.metricas.segmentosReutilizados,0);assert.equal(q.metricas.segmentosGravados,3);
+ assert.equal((await carregarUniversoSegmentadoHistoria(db,'A')).integridade,true);
  assert.deepEqual((await carregarUniversoSegmentadoHistoria(db,'A')).universo,n);db.close();
 });
 
@@ -127,4 +128,29 @@ test('cache limitado por bytes, isolamento de slots e detecção de segmento aus
  await transacao(db,s=>s.delete(['A','ano',2026,1]));
  await assert.rejects(q.consultarAno('A',2026),/segmento inválido ou ausente/);
  assert.equal((await q.consultarAno('B',2026)).edicoes[0].nome,'Outra carreira');assert.equal(q.metricas().anos,1);db.close();
+});
+
+test('detecta modificação de conteúdo na mesma chave e revisão, inclusive em cache',async()=>{
+ const db=await abrir(),u=universo();await gravarUniversoSegmentadoHistoria(db,'A',u);
+ const q=criarConsultaSegmentadaHistoria(db,{maxBytes:100000});
+ assert.equal((await q.consultarAno('A',2026)).edicoes[0].nome,'Liga');
+ await transacao(db,s=>{const r=s.get(['A','ano',2026,1]);r.onsuccess=()=>{const v=r.result;v.edicoes[0].jogos[0].golsCasa=9;s.put(v,['A','ano',2026,1]);};});
+ await assert.rejects(q.consultarAno('A',2026),/Integridade histórica divergente/);
+ assert.equal(q.metricas().anos,0);
+ await assert.rejects(carregarAnoSegmentadoHistoria(db,'A',2026),/Integridade histórica divergente/);
+ await assert.rejects(carregarUniversoSegmentadoHistoria(db,'A'),/Integridade histórica divergente/);
+ assert.equal((await carregarAnoSegmentadoHistoria(db,'A',2027)).edicoes[0].nome,'Copa');db.close();
+});
+test('detecta corrupção no restante sem bloquear consulta a ano íntegro',async()=>{
+ const db=await abrir(),u=universo();await gravarUniversoSegmentadoHistoria(db,'A',u);
+ await transacao(db,s=>{const r=s.get(['A','restante',1]);r.onsuccess=()=>{const v=r.result;v.atletas.a.historico.push(2099);s.put(v,['A','restante',1]);};});
+ await assert.rejects(carregarUniversoSegmentadoHistoria(db,'A'),/Integridade histórica divergente/);
+ assert.deepEqual((await carregarAnoSegmentadoHistoria(db,'A',2026)).edicoes,[u.edicoes[0]]);db.close();
+});
+test('selo detecta alteração de Blob comprimido e metadados, preserva registros íntegros',async()=>{
+ const db=await abrir(),u=universo();u.edicoes[0].texto='Á⚽'.repeat(200000);
+ await gravarUniversoSegmentadoHistoria(db,'A',u,null,{opcoesCodec:{limiarBlob:1}});
+ assert.deepEqual((await carregarAnoSegmentadoHistoria(db,'A',2026)).edicoes,[u.edicoes[0]]);
+ await transacao(db,s=>{const r=s.get(['A','ano',2026,1]);r.onsuccess=()=>{const v=r.result;assert.ok(v.dados instanceof Blob);v.dados=new Blob([v.dados.slice(0,-1),new Uint8Array([255])]);s.put(v,['A','ano',2026,1]);};});
+ await assert.rejects(carregarAnoSegmentadoHistoria(db,'A',2026),/Integridade histórica divergente/);db.close();
 });

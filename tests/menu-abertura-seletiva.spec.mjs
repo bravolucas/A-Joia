@@ -56,12 +56,15 @@ for(const width of [390,1366])test('Museu seletivo consulta somente a carreira e
  await expect(page.getByRole('heading',{name:'Escolha uma carreira'})).toBeVisible();
  expect(await page.evaluate(()=>window.__leituras.filter(k=>k.endsWith('.universo')))).toEqual([]);
  await page.getByRole('button',{name:'Museu História História'}).click();
- await expect(page.getByText('Museu História',{exact:true})).toBeVisible();
+ // O nome também aparece no cartão da lista: aguardar a tela pessoal aberta.
+ await expect(page.getByRole('button',{name:/Escolher outra carreira/})).toBeVisible();
+ await expect(page.locator('.mp-owner',{hasText:'Museu História'})).toBeVisible();
  expect(await page.evaluate(()=>window.__leituras.filter(k=>k.endsWith('.universo')))).toEqual([H+'::c.universo']);
  await page.getByRole('button',{name:/Escolher outra carreira/}).click();
  await expect(page.getByRole('heading',{name:'Escolha uma carreira'})).toBeVisible();
  await page.getByRole('button',{name:/Museu Completo.*Completo/}).click();
- await expect(page.getByText('Museu Completo',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:/Escolher outra carreira/})).toBeVisible();
+ await expect(page.locator('.mp-owner',{hasText:'Museu Completo'})).toBeVisible();
  expect(await page.evaluate(()=>window.__leituras.filter(k=>k.endsWith('.universo')))).toEqual([H+'::c.universo',Q+'::carreira.universo']);
  expect(erros).toEqual([]);
 });

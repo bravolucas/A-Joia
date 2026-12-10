@@ -80,7 +80,12 @@ async function verificar(c,ano){
  assert.equal(t.selecoesV2.ano,ano+1);
  for(const s of Object.values(t.selecoesV2.selecoes)){assert.ok(Number.isFinite(s.forca)&&s.convocados.length<=26);assert.equal(new Set(s.convocados.map(p=>String(p.id))).size,s.convocados.length);assert.ok(s.convocados.every(p=>p.nac===s.nac&&todosIds.has(String(p.id))));}
  const arquivo=await codificarArquivoHistorico(u);const arquivoOriginal=Buffer.byteLength(JSON.stringify(u));
- const arquivoCompactado=arquivo.dados?.byteLength??arquivoOriginal;
+ const arquivoCompactado=arquivo.dados?.byteLength??arquivo.dados?.size??arquivoOriginal;
+ const formatoArquivo=arquivo.formatoArquivo??'objeto';
+ const tipoArquivo=arquivo.dados instanceof Blob?'blob':arquivo.dados instanceof ArrayBuffer?'arraybuffer':'objeto';
+ const economiaArquivoPct=100*(1-arquivoCompactado/arquivoOriginal);
+ assert.ok(Number.isFinite(arquivoCompactado)&&arquivoCompactado>0);
+ if(formatoArquivo==='ajoia-universo-gzip-v1')assert.ok(arquivoCompactado<arquivoOriginal,'gzip não reduziu tamanho');
  assert.deepEqual(JSON.parse(JSON.stringify(await decodificarArquivoHistorico(arquivo))),JSON.parse(JSON.stringify(u)));
  const ativos=[...porClube.values()].flat(),media=(lista,chave)=>lista.reduce((n,p)=>n+p[chave],0)/Math.max(1,lista.length);
  // Quantis e composição da população, sem alterar o motor.
@@ -100,7 +105,7 @@ async function verificar(c,ano){
  const forcas=Object.values(t.forcasMundo||{}).filter(Number.isFinite),receitas=financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),folha=financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0);
  assert.ok(ativos.length>=porClube.size*18,'população profissional abaixo da cobertura mínima');
  assert.ok(forcas.length>=100&&forcas.every(x=>x>=10&&x<=99),'forças inválidas');
- console.log(JSON.stringify({origem:c.codigo,perfisPersistidos:perfis,bytesAtributos,obras,despesaObras,jovensAcademia,jovensExcepcionais,exAtletasTreinadores:tecnicos.filter(p=>p.atletaId!=null).length,exAtletasComissao:comissao.length,ativos:ativos.length,livres:m.jogadores.filter(p=>!p.aposentado&&!p.clubeNome).length,aposentados:m.jogadores.filter(p=>p.aposentado).length,idadeMedia:media(ativos,'idade'),ovrMedio:media(ativos,'ovr'),forcaMedia:forcas.reduce((n,v)=>n+v,0)/forcas.length,folhaSobreReceita:receitas?folha/receitas:0,arquivoOriginal,arquivoCompactado,ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),clubesEndividados:financas.filter(([,f])=>f.divida>0).length,receitaTotal:financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),salariosTotais:financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
+ console.log(JSON.stringify({origem:c.codigo,perfisPersistidos:perfis,bytesAtributos,obras,despesaObras,jovensAcademia,jovensExcepcionais,exAtletasTreinadores:tecnicos.filter(p=>p.atletaId!=null).length,exAtletasComissao:comissao.length,ativos:ativos.length,livres:m.jogadores.filter(p=>!p.aposentado&&!p.clubeNome).length,aposentados:m.jogadores.filter(p=>p.aposentado).length,idadeMedia:media(ativos,'idade'),ovrMedio:media(ativos,'ovr'),forcaMedia:forcas.reduce((n,v)=>n+v,0)/forcas.length,folhaSobreReceita:receitas?folha/receitas:0,arquivoOriginal,arquivoCompactado,formatoArquivo,tipoArquivo,economiaArquivoPct,ano,clube:t.clube,atletas:m.jogadores.length,clubes:financas.length,academias:academias.length,promocoes,dividaTotal:financas.reduce((n,[,f])=>n+f.divida,0),clubesEndividados:financas.filter(([,f])=>f.divida>0).length,receitaTotal:financas.reduce((n,[,f])=>n+f.historico.at(-1).receita,0),salariosTotais:financas.reduce((n,[,f])=>n+f.historico.at(-1).salarios,0),caixaTotal:financas.reduce((n,[,f])=>n+f.saldo,0),bytes:JSON.stringify(c).length}));
 }
 for(const origem of origens)test('História v2: '+duracao+' anos completos, finanças, newgens e arquivo — '+origem,async()=>{
  let c=iniciar(origem);const legado=JSON.stringify(c.temporadas),primeiro=c.tecnico.ano;let campanhas=0;

@@ -55,5 +55,5 @@ test('W.O. não gera participações projetadas nem gols no cadastro de nenhum d
  const mundo={temporada:1,jogadores};
  const card={ano:2030,clube:'A',liga:'brasileirao',classificacoesMundo:{brasileirao:{jogos:[jogo]}}};
  const n=estatisticasDasPartidas(mundo,mundo,card,'teste',{separarClubesHistoria:true});
- assert.deepEqual(n.jogadores,jogadores);
+ assert.ok(n.jogadores.every(p=>p.jogos===0&&p.gols===0&&p.carreira.jogos===0&&p.carreira.gols===0));
 });

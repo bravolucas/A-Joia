@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {IDBFactory} from 'fake-indexeddb';
-import {abrirPersistenciaSegmentadaHistoria,gravarUniversoSegmentadoHistoria,carregarUniversoSegmentadoHistoria,carregarAnoSegmentadoHistoria} from '../src/simulacao/persistenciaSegmentadaHistoria.js';
+import {abrirPersistenciaSegmentadaHistoria,gravarUniversoSegmentadoHistoria,carregarUniversoSegmentadoHistoria,carregarAnoSegmentadoHistoria,criarConsultaSegmentadaHistoria} from '../src/simulacao/persistenciaSegmentadaHistoria.js';
 const edicao=(ano,nome)=>({ano,nome,jogos:[{casa:'A',fora:'B',golsCasa:2,golsFora:1}],texto:'História ⚽'});
 const universo=()=>({versao:1,anos:[2026,2027],edicoes:[edicao(2026,'Liga'),edicao(2027,'Copa')],atletas:{a:{id:'a',historico:[2026,2027]}},clubes:{A:{nome:'A'}}});
 const abrir=async(factory=new IDBFactory())=>abrirPersistenciaSegmentadaHistoria({indexedDB:factory});
@@ -98,4 +98,33 @@ test('lê manifesto experimental v1 e migra atomicamente para manifesto leve v2'
  const q=await gravarUniversoSegmentadoHistoria(db,'A',n,l);
  assert.equal(q.metricas.segmentosReutilizados,2);
  assert.deepEqual((await carregarUniversoSegmentadoHistoria(db,'A')).universo,n);db.close();
+});
+
+test('cache usa LRU, preserva revisão reutilizada e não permite mutação do segmento',async()=>{
+ const db=await abrir(),u=universo(),p=await gravarUniversoSegmentadoHistoria(db,'A',u);
+ const q=criarConsultaSegmentadaHistoria(db,{maxAnos:1,maxBytes:100000});
+ const primeira=await q.consultarAno('A',2026);primeira.edicoes[0].nome='Mutação';
+ assert.equal((await q.consultarAno('A',2026)).edicoes[0].nome,'Liga');
+ assert.equal(q.metricas().acertos,1);assert.equal(q.metricas().anos,1);
+ const n={...u,edicoes:[...u.edicoes,edicao(2028,'Nova')]};
+ const v=await gravarUniversoSegmentadoHistoria(db,'A',n,p);
+ await q.consultarAno('A',2026);assert.equal(q.metricas().acertos,2);
+ await q.consultarAno('A',2027);assert.equal(q.metricas().expulsoes,1);
+ await q.consultarAno('A',2026);assert.equal(q.metricas().faltas,3);
+ const a={...n,edicoes:[{...u.edicoes[0],nome:'Corrigida'},...n.edicoes.slice(1)]};
+ await gravarUniversoSegmentadoHistoria(db,'A',a,v);
+ assert.equal((await q.consultarAno('A',2026)).edicoes[0].nome,'Corrigida');
+ assert.equal(q.metricas().faltas,4);assert.equal(q.metricas().anos,1);
+ q.limpar('A');assert.equal(q.metricas().anos,0);assert.equal(q.metricas().bytes,0);db.close();
+});
+test('cache limitado por bytes, isolamento de slots e detecção de segmento ausente mesmo em cache',async()=>{
+ const db=await abrir(),u=universo();await gravarUniversoSegmentadoHistoria(db,'A',u);
+ await gravarUniversoSegmentadoHistoria(db,'B',{...u,edicoes:[edicao(2026,'Outra carreira')]});
+ const pequeno=criarConsultaSegmentadaHistoria(db,{maxBytes:1});
+ assert.equal((await pequeno.consultarAno('A',2026)).edicoes[0].nome,'Liga');assert.equal(pequeno.metricas().anos,0);
+ const q=criarConsultaSegmentadaHistoria(db,{maxAnos:3,maxBytes:100000});
+ await q.consultarAno('A',2026);assert.equal((await q.consultarAno('B',2026)).edicoes[0].nome,'Outra carreira');
+ await transacao(db,s=>s.delete(['A','ano',2026,1]));
+ await assert.rejects(q.consultarAno('A',2026),/segmento inválido ou ausente/);
+ assert.equal((await q.consultarAno('B',2026)).edicoes[0].nome,'Outra carreira');assert.equal(q.metricas().anos,1);db.close();
 });

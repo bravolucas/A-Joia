@@ -1,6 +1,7 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
+import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {definirPlanoTreinoHistoria,aplicarTreinoProjetadoHistoria} from './treinamentoHistoria.js';
 import {registrarConvivenciaHistoria,ajusteVestiarioHistoria} from './convivenciaHistoria.js';
 import {registrarLesoesHistoria} from './departamentoMedicoHistoria.js';
@@ -1807,7 +1808,11 @@ function registrarRecenteTecnico(c,jogo){
  const recentes=(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano&&(!historia||!registro.partidaId||x.partidaId!==registro.partidaId));
  const medico=historia?registrarLesoesHistoria(aplicarTreinoProjetadoHistoria(t,registro.escalacao?.treinoHistoria),registro):t;
  const convivencia=historia?registrarConvivenciaHistoria(medico,registro):medico;
- return {...c,tecnico:{...convivencia,calendarioRecentes:[registro,...recentes].slice(0,8)}};
+ // Registrar somente treino já aceito pelo motor médico, não a prévia rejeitada.
+ const treino=registro.escalacao?.treinoHistoria;
+ const confirmado=treino&&medico.ultimoTreinoHistoria?.chave===treino.chave?registro:{...registro,escalacao:{...registro.escalacao,treinoHistoria:null}};
+ const acompanhamento=historia?registrarAcompanhamentoMensalF2(convivencia,confirmado):convivencia;
+ return {...c,tecnico:{...acompanhamento,calendarioRecentes:[registro,...recentes].slice(0,8)}};
 }
 /** Um passo do calendário. Devolve {c, jogou, data, tipo} ou null. */
 function passoCalendarioTecnico(c,estrategia,rng,manualLigaHistoria=null){

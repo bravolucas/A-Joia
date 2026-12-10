@@ -5,6 +5,7 @@ import Icone from './comum/Icone.jsx';
 import {sincronizarMuseuDosSaves} from './museu/museu.js';
 import {consultarPersistente} from './simulacao/armazenamentoMundo.js';
 import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR} from './simulacao/chavesCarreira.js';
+import {carreiraTecnicoEncerrada} from './treinador/longevidadeTecnico.js';
 import tunel from '../arte/inicio/tunel-a-joia.webp';
 import './comum/LayoutDesktop.css';
 import './comum/MenuCarreiras.css';
@@ -23,7 +24,10 @@ function resumoSave(chave) {
   try {
     const salvo = consultarPersistente(chave);
     const nome = chave===SAVE_EXPRESS_ANUAL?salvo?.perfil?.nome:salvo?.c?.nome;
-    return nome ? {nome, etapa: salvo.etapa} : null;
+    const encerrada = chave === SAVE_TREINADOR
+      ? carreiraTecnicoEncerrada(salvo?.c?.tecnico, salvo?.c?.idade)
+      : salvo?.etapa === 'fim';
+    return nome ? {nome, encerrada} : null;
   } catch {
     return null;
   }
@@ -35,7 +39,7 @@ function AcessoModo({titulo, descricao, icone, salvo, onAbrir}) {
       <span className="menu-modo-icone" aria-hidden="true"><Icone e={icone} size={24} cor="#b9deff" /></span>
       <span className="menu-modo-texto">
         <strong>{titulo}</strong>
-        <small>{salvo ? `${salvo.etapa === 'fim' ? 'Rever legado' : 'Continuar'} · ${salvo.nome}` : descricao}</small>
+        <small>{salvo ? `${salvo.encerrada ? 'Rever legado' : 'Continuar'} · ${salvo.nome}` : descricao}</small>
       </span>
       <span className="menu-seta" aria-hidden="true">→</span>
     </button>
@@ -93,7 +97,7 @@ export default function App() {
         <p className="menu-descricao">Construa sua carreira temporada a temporada. Dispute as rodadas jogo a jogo ou decida só nos confrontos principais.</p>
         <div className="menu-acoes">
           <button className="menu-primario" onClick={() => abrir('historia', !historia)}>
-            {historia ? `${historia.etapa === 'fim' ? 'Rever legado' : 'Continuar'} · ${historia.nome}` : 'Começar carreira'}
+            {historia ? `${historia.encerrada ? 'Rever legado' : 'Continuar'} · ${historia.nome}` : 'Começar carreira'}
             <span aria-hidden="true">→</span>
           </button>
           {historia && <button className="menu-secundario" onClick={() => abrir('historia', true)}>Nova carreira</button>}

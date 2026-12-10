@@ -1,0 +1,7 @@
+# Express V3 — seleções, conquistas e legado
+
+O jogador Express recebe convocações em temporadas sem Copa do Mundo; o calendário compacto adiciona Eurocopa, Copa América, Copa Africana de Nações, Copa da Ásia, Copa Ouro e Copa das Nações da Oceania, conforme a confederação e o catálogo. Ciclos de quatro anos são uma abstração do jogo, não calendário oficial. Quando houver Copa do Mundo com convocação, não se duplicam amistosos. Em anos sem torneio, até quatro amistosos são simulados. Não são inventadas seleções fora do catálogo. O motor do Treinador e o Modo História não mudam.
+
+As competições registram campeão real da simulação; título individual de seleção exige participação em jogo. A tela separa estatísticas pessoais por competição, inclusive saves antigos, e a celebração inclui prêmios individuais. A aposentadoria, Hall da Fama, cartas e transição existentes permanecem preservados; necessitam regressão integrada.
+
+Teste isolado das funções com catálogo de nacionalidades: {"total":1200,"convocados":1165,"amistosos":878,"copas":287,"titulos":66,"torneios":{"Copa América":48,"Eurocopa":49,"Copa da Ásia":49,"Copa Africana de Nações":49,"Copa Ouro":42,"Copa das Nações da Oceania":50}}. São cenários de atleta de OVR 95, não frequência observada em carreiras completas. Troféus usam o componente existente, sem auditoria de novas imagens; conferência visual e homologação do legado pendentes.

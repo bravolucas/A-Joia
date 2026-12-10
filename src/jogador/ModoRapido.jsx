@@ -2623,7 +2623,13 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     const salvo = comecarDoZero ? null : carregarRapido(chaveSave);
     if (!salvo) return {etapa: 'criacao'};
     const classificado=salvo.c?.tecnico&&!salvo.c.tecnico.modalidade?{...salvo,c:{...salvo.c,tecnico:{...salvo.c.tecnico,modalidade:'historia',origem:treinadorDireto?'treinador-independente':'historia-jogador'}}}:salvo;
-    if (treinadorDireto) return classificado;
+    if (treinadorDireto) {
+      // Saves antigos podiam guardar a consulta ao legado como fim de uma carreira ativa.
+      if (classificado.etapa === 'fim' && !carreiraTecnicoEncerrada(classificado.c.tecnico, classificado.c.idade)) {
+        return {...classificado, etapa: 'tecnico'};
+      }
+      return classificado;
+    }
     const historia = limparClassicosAvulsos({
       ...classificado,
       ...(classificado.etapa === 'evento' && classificado.c.ritmo !== ritmoInicial ? {auto: false} : {}),
@@ -2632,6 +2638,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     return historia.resultadoLiga && historia.card ? historia : atualizarFluxoCopasJogador(historia);
   });
   const [estanteAberta, setEstanteAberta] = useState(false);
+  const [legadoTecnicoAberto, setLegadoTecnicoAberto] = useState(false);
   const [solicitacaoMuseuFinal,setSolicitacaoMuseuFinal]=useState(0);
   const [estadualAberto,setEstadualAberto]=useState(true);
   const [ligaMinimizada,setLigaMinimizada]=useState(null);
@@ -2645,6 +2652,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const [popup, setPopup] = useState(null); // resultado de decisão ou desafio
   const [erroSave,ERRO_SAVE]=useState(null),[salvando,SALVANDO]=useState(false);
   const estadoAtual=useRef(estado),filaDeEstados=useRef(Promise.resolve());
+  const sairParaMenu = () => filaDeEstados.current.then(onSair);
   function setEstado(valor){
     const aplicar=async()=>{
       try{
@@ -2950,8 +2958,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   return (
     <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : "rp rp-jogador"}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
-      {painel ? <CartaoCarreira c={c} etapa={etapa} onSair={() => filaDeEstados.current.then(onSair)} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
-        : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={onSair} onEstante={() => setEstanteAberta(true)} />}
+      {painel ? <CartaoCarreira c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
+        : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
         {etapa === "criacao" && (treinadorDireto
           ? <CriacaoTecnico onCriar={criarTecnico} salvando={salvando} />
@@ -3003,15 +3011,15 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {etapa === "resumo" && <TelaResumo c={c} card={card} voar={!!estado.voar} onPousou={() => setContadorPulsa((x) => x + 1)} onContinuar={continuar} onAposentar={encerrar} onRever={() => setEstado({etapa:"fechamento",c,card,retorno:estado,auto:false})} />}
         {etapa === "coletiva" && estado.coletiva && <TelaColetiva c={c} coletiva={estado.coletiva} resposta={estado.resposta} onResponder={responder} onSeguir={() => abrirJanela(c, estado.ultimo, false)} />}
         {etapa === "traco" && <TelaTraco c={c} opcoes={(opcoesTraco || []).map(tracoDe).filter(Boolean)} onEscolher={escolherT} />}
-        {etapa === "fim" && !apresentacao && <MuseuFimCarreira c={c} fase={c.tecnico&&carreiraTecnicoEncerrada(c.tecnico,c.idade)?"treinador":"jogador"} automatico={!c.tecnico||carreiraTecnicoEncerrada(c.tecnico,c.idade)} solicitacao={solicitacaoMuseuFinal}/>}
-        {etapa === "fim" && treinadorDireto && <section className="expresso-painel">
+        {etapa === "fim" && !apresentacao && <MuseuFimCarreira c={c} chaveSave={chaveSave} fase={c.tecnico&&carreiraTecnicoEncerrada(c.tecnico,c.idade)?"treinador":"jogador"} automatico={!c.tecnico||carreiraTecnicoEncerrada(c.tecnico,c.idade)} solicitacao={solicitacaoMuseuFinal}/>}
+        {treinadorDireto && (etapa === "fim" || legadoTecnicoAberto) && <section className="expresso-painel treinador-criacao">
           <span className="expresso-kicker">Legado no banco</span>
           <h1>{c.nome}</h1>
           <p>{c.tecnico.temporadas.length} temporadas · {c.tecnico.vitorias} vitórias · {c.tecnico.titulos} títulos</p>
-          <button className="expresso-primario" onClick={onSair}>Voltar ao menu</button>
+          <button className="expresso-primario" onClick={etapa === 'fim' ? sairParaMenu : () => setLegadoTecnicoAberto(false)}>{etapa === 'fim' ? 'Voltar ao início' : 'Voltar à carreira'}</button>
         </section>}
-        {etapa === "fim" && !treinadorDireto && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={onSair} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
-        {etapa === "tecnico" && <CarreiraTecnico c={c} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
+        {etapa === "fim" && !treinadorDireto && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={sairParaMenu} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
+        {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}
           onEscolhaRapida={(chave,op) => setEstado(st => ({...st,c:escolherPretemporadaRapidaTecnico(st.c,chave,op,undefined,{interativo:true,copasInterativas:true,calendario:true})}))}
           onParada={(chave, op) => setEstado(st => ({ ...st, c: responderParadaTecnico(st.c, chave, op) }))}
@@ -3032,8 +3040,13 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           onPedirDemissao={()=>setEstado(st=>({...st,c:pedirDemissaoTecnico(st.c)}))}
           onAposentar={()=>setEstado(st=>({...st,c:aposentarTecnico(st.c)}))}
           rotuloLegado={treinadorDireto ? 'Ver legado como treinador' : undefined}
-          onLegado={() => setEstado((st) => ({ ...st, etapa: "fim" }))}
-          onSair={onSair} />}
+          onLegado={() => {
+            if (treinadorDireto && !carreiraTecnicoEncerrada(c.tecnico, c.idade)) {
+              setLegadoTecnicoAberto(true);
+              window.scrollTo(0, 0);
+            } else setEstado(st => ({...st, etapa: 'fim'}));
+          }}
+          onSair={sairParaMenu} />}
       </RevelacaoTela>
       {selo && <div key={selo.k} className="rp-selo display text-[22px] px-5 py-2 rounded-2xl" style={{ background: "#071321", color: selo.cor, border: `2px solid ${selo.cor}`, boxShadow: `0 0 30px ${selo.cor}66` }}>{selo.txt}</div>}
       {gaveta === "ficha" && c && (
@@ -3050,7 +3063,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
             <span className="text-[15px] font-bold text-[#EBC557]">Ver loja →</span>
           </button>
           <BotaoSom />
-          <button onClick={onSair} className="rp-btn rp-sec text-[15px]">Voltar ao menu (o jogo fica salvo)</button>
+          <button onClick={sairParaMenu} className="rp-btn rp-sec text-[15px]">Voltar ao menu (o jogo fica salvo)</button>
         </Gaveta>
       )}
       {gaveta === "ovr" && c && (

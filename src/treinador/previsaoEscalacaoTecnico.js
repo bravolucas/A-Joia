@@ -24,11 +24,11 @@ export function preverEscalacaoTecnico(c={},elencoPainel=[]) {
   unicos.push(j);
  }
  const disponiveis=unicos.filter(elegivel);
- const previa=escalarOnzePosicionalTecnico(unicos,tecnico.formacao);
- const titulares=previa.titulares.map(({posicao,jogador,secundaria},i)=>jogador?{
+ const previa=escalarOnzePosicionalTecnico(unicos,tecnico.formacao,{emergencia:tecnico.modalidade==='historia'&&tecnico.motorTecnicoVersao===2});
+ const titulares=previa.titulares.map(({posicao,jogador,secundaria,improvisado},i)=>jogador?{
   id:id(jogador),nome:jogador.nome||'Atleta sem nome',
   posicao:jogador.posicao||'—',setor:posicao,
-  ovr:ovr(jogador),secundaria,vaga:i+1,
+  ovr:ovr(jogador),secundaria,vaga:i+1,...(improvisado?{improvisado:true,ovrEfetivoHistoria:jogador.ovrEfetivoHistoria}:{}),
  }:{vaga:i+1,id:null,nome:null,setor:posicao});
  const banco=previa.banco.map(j=>({
   id:id(j),nome:j.nome||'Atleta sem nome',posicao:j.posicao||'—',ovr:ovr(j),

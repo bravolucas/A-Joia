@@ -1,0 +1,53 @@
+# Projeto Football Manager no A JOIA
+
+## Intenção e fontes
+
+O dossiê técnico usa FM27 como referência e cruza documentação da Sports Interactive sobre partidas, táticas, mercado, categorias de base, finanças e desempenho com os materiais históricos de FM21, FM23, FM24 e FM26. As mecânicas públicas orientam soluções próprias. Distribuições, pesos e parâmetros propostos exigem calibração no A JOIA.
+
+O Treinador História é uma carreira de gestão detalhada. Pode começar direto como treinador ou continuar o jogador aposentado do História. O Treinador Express continua a carreira do jogador Express no mesmo save. Seu ciclo é escolher clube, simular a temporada, conferir resultados e decidir entre ficar e aceitar outra proposta. Copero é a referência de ritmo e simplicidade. O motor, as regras e o mercado podem ser compartilhados, com gestão automatizada no Express e estado independente em cada carreira. Preserve a identidade visual azul, o legado de atleta e o acervo pessoal.
+
+## Entregas e critérios
+
+| Fase | Escopo e estado | Critério de aceitação |
+| --- | --- | --- |
+| 0. Treinador 2.0 | PR #224 integrado em `993e4ca`. A publicação depende do CI da main e do GitHub Pages. | Confirmar revisão pública e navegar pelas entradas do História e pelo fluxo anual do Express. |
+| 1. Fundação esportiva | Há motor probabilístico compartilhado e copas História v2 integradas. Auditar força dinâmica, IA de escalação, dificuldade e regras por competição. | Distribuições plausíveis por liga e diferença de força, regras coerentes e um título por edição. |
+| 2. Jogadores e elencos | Há planejamento de elenco, contratos e formação v2. Aprofundar atributos por função, personalidade, evolução, base e reposição. | Elencos utilizáveis, potencial variado e distribuição sustentável entre gerações. |
+| 3. Gestão esportiva | Expandir mercado e contratos, empréstimos e cláusulas, scouting, comissão, delegação e treinamento. | Operações afetam caixa, elenco e força. Relatórios refletem observação e qualidade dos profissionais. |
+| 4. Táticas e partidas | Aprofundar formações, papéis, instruções, IA adversária e intervenção em partidas. Suportar jogo a jogo, jogos decisivos, avanço por data e anual. | Escolhas afetam o motor. Eventos e estatísticas conciliam com escalações e placar. |
+| 5. Gestão institucional | Evoluir finanças, investimentos, diretoria, torcida, vestiário e reputação. Mercado de técnicos já tem mérito e vagas na v2. | Orçamento sustentável e propostas proporcionais a conquistas, contexto e vagas reais. |
+| 6. Universo persistente | Expandir carreiras autônomas, seleções, Arquivo Vivo, recordes, notícias, rankings e enciclopédia. | O universo evolui sem intervenção. Perfis e notícias refletem eventos registrados e distinguem dados reais dos simulados. |
+| 7. Interface e imersão | Expandir a central História, filtros, gráficos, navegação, artes, troféus, Museu e Hall. Manter o Express anual. | Fluxos confirmados em desktop e mobile, com títulos e acervo disponíveis após recarga. |
+| 8. Auditoria | Calibrar desempenho, idade, força, finanças e longevidade. Auditar IndexedDB e migrações. | Testar horizontes de 5, 10, 15, 30 e 45 temporadas conforme o modo, revisões de saves e cenários de falha de armazenamento. |
+
+## Decisões de arquitetura
+
+- Reutilizar o núcleo esportivo e automatizar a gestão no Express. Validar cada modo pela entrada que o usuário utiliza.
+- Persistir entidades com IDs estáveis. Derivar placar, estatística, título e histórico do mesmo resultado registrado. Fechamentos repetidos devem conservar o estado.
+- Preservar a leitura de saves antigos. Migrações versionadas precisam de testes de ida e volta. Validar IndexedDB e recarga no navegador.
+- Medir força esportiva, reputação e finanças como dimensões distintas. Usar cenários reproduzíveis para verificar efeitos de mudanças no motor.
+
+## Verificações e publicações
+
+- [PR #224](https://github.com/bravolucas/A-Joia/pull/224): branch de funcionalidade e integração apontavam para `cd66347` antes do merge. A branch de auditoria tem ponta separada.
+- [CI integral](https://github.com/bravolucas/A-Joia/actions/runs/47929430663): lógica, build, dois grupos de navegador e carreiras massivas aprovados no candidato.
+- [Auditoria História e Express](https://github.com/bravolucas/A-Joia/actions/runs/47929418574): História direto e com legado por 15 temporadas, carreira longa Express, desemprego com catálogo real e salvamento História no navegador aprovados.
+- [Transição e IndexedDB](https://github.com/bravolucas/A-Joia/actions/runs/47929430553): fluxo de aposentadoria, entrada como treinador e duas recargas aprovados.
+- [Histórico técnico da implementação](MODO_TREINADOR_2_0.md).
+
+## Linha de base do motor esportivo
+
+Executado localmente sobre `993e4ca`. Foram 13 testes dirigidos aprovados, incluindo probabilidades, copas e os casos Londrina e Guingamp. A amostra abaixo executou diretamente o motor compartilhado, com força de catálogo, mando de 0,13 e 50 repetições de cada par ordenado. Goleada significa diferença de pelo menos quatro gols.
+
+| Liga | Partidas | Gols por jogo | Empates | Goleadas |
+| --- | ---: | ---: | ---: | ---: |
+| Brasileirão | 19.000 | 2,69 | 23,8% | 5,9% |
+| Espanha | 19.000 | 2,77 | 22,6% | 7,9% |
+| Alemanha | 15.300 | 2,71 | 23,3% | 6,5% |
+| França | 15.300 | 2,73 | 22,4% | 7,2% |
+
+Em 10.000 partidas adicionais por cenário, a vitória do mandante foi de 45,3% com forças iguais, 75,8% com vantagem de 20 pontos e 94,3% com vantagem de 40 pontos. No cenário de 40 pontos, 48,5% terminaram em goleada. São cenários controlados para orientar calibração com resultados reais e revisão de força por setor. Nenhum coeficiente foi alterado.
+
+## Próxima frente
+
+Medir o motor compartilhado antes de recalibrar. Comparar gols, empates, goleadas e zebras por faixa de força e competição com dados verificáveis. Verificar a coerência entre probabilidades exibidas, eventos persistidos e resultados. Manter os cenários Londrina e Guingamp como regressões para o mercado profissional.

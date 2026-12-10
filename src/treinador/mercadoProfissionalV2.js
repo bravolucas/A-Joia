@@ -122,6 +122,19 @@ export function avaliarCandidaturaTecnico({tecnico,clube,referencia,vagas}){
  if(!vagas?.has(clube.nome))return {status:'ocupado',motivo:'O clube não possui vaga aberta.'};
  const perfil=perfilMercadoTecnico(tecnico);
  const projetos=selecionarProjetosTecnico({tecnico,clubes:[clube],referencia,vagas,rng:()=>.5,limite:1});
+ // A candidatura voluntária não é uma oferta espontânea. No História
+ // V2, qualquer vaga real pode receber o currículo; mérito afeta a decisão.
+ if(historia(tecnico)){
+  const nivel=prestigioClubeMercado(clube),afinidade=afinidadeProjetoHistoria(perfil.contexto,clube);
+  const diferenca=nivel-perfil.prestigio;
+  // Projetos acima do nível: chance progressivamente menor, nunca veto.
+  // Projetos abaixo: possível dúvida sobre permanência, sem impedir candidatura.
+  const excesso=Math.max(0,diferenca-8),abaixo=Math.max(0,-diferenca-20);
+  const chance=clamp(.68+(12-diferenca)*.016+perfil.forma*.006+(clube.idolo?.08:0)+afinidade.nota*.006-excesso*.008-abaixo*.012,.01,.96);
+  const motivo=diferenca>20?'Projeto exigente: a diretoria poderá preferir candidatos mais experientes.':diferenca<-25?'Projeto abaixo do seu prestígio: a diretoria avaliará sua adequação.':'Seu perfil pode ser avaliado pela diretoria.';
+  const projeto=projetos[0]||{...clube,nivelProjeto:Math.round(nivel),afinidadeProjeto:afinidade,motivo:'Candidatura voluntária'};
+  return {status:'elegivel',chance,motivo,projeto,compatibilidade:projetos.length?'habitual':'fora-da-faixa'};
+ }
  if(!projetos.length)return {status:'incompativel',motivo:'O projeto está fora da faixa profissional atual.'};
  const nivel=prestigioClubeMercado(clube);
  const chance=clamp(.68+(perfil.prestigio+12-nivel)*.016+perfil.forma*.006+(clube.idolo?.08:0)+(projetos[0].afinidadeProjeto?.nota||0)*.006,.22,.96);

@@ -25,6 +25,7 @@ jobs:
           - origem: legado
             anos: 45
     env:
+      HISTORIA_BENCHMARK_F02: '1'
       NODE_OPTIONS: --max-old-space-size=4096
       HISTORIA_BROWSER_ANOS: ${{ matrix.anos }}
       HISTORIA_BROWSER_ORIGEM: ${{ matrix.origem }}

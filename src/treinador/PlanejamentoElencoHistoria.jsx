@@ -1,4 +1,6 @@
 import React,{useMemo,useState} from 'react';
+import {shortlistContratacoesF8} from './planejamentoContratacoesF8.js';
+import {diagnosticoDiretoriaF9} from './diagnosticoDiretoriaF9.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
 import {planejarElencoHistoria,elegivelPlanejamentoHistoria} from './planejamentoElencoHistoria.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
@@ -6,7 +8,9 @@ import './PlanejamentoElencoHistoria.css';
 const rotulos={urgente:'Reforço prioritário',alta:'Planejar próxima temporada',planejar:'Monitorar sucessão',coberta:'Coberta'};
 function Nomes({lista,titulo}){return lista.length>0?<p><b>{titulo}:</b> {lista.map((j,i)=><React.Fragment key={j.id}>{i>0?', ':''}<LinkEntidade tipo="jogador" id={j.id} nome={j.nome}/></React.Fragment>)}</p>:null;}
 export default function PlanejamentoElencoHistoria({c,data}){
- const [mostrarTodas,M]=useState(false),[aberto,A]=useState(null);
+ const [mostrarTodas,M]=useState(false),[aberto,A]=useState(null),[sugerir,S]=useState(false);
+ const shortlist=useMemo(()=>sugerir?shortlistContratacoesF8(c):null,[c,sugerir]);
+ const diretoria=useMemo(()=>diagnosticoDiretoriaF9(c),[c]);
  const plano=useMemo(()=>elegivelPlanejamentoHistoria(c.tecnico)?planejarElencoHistoria(c.tecnico,elencoPainelTecnico(c),{data}):null,[c,data]);
  if(!plano)return null;
  const prioridades=plano.necessidades.filter(n=>n.prioridade!=='coberta');
@@ -30,6 +34,8 @@ export default function PlanejamentoElencoHistoria({c,data}){
    <button type="button" onClick={()=>A(aberto===n.posicao?null:n.posicao)} aria-expanded={aberto===n.posicao}><b>{n.posicao}</b><span><strong>{rotulos[n.prioridade]}</strong><small>{n.atual}/{n.minimo} cobertura atual · {n.xiAbertas} vaga(s) no XI</small></span><span className="peh-futuro"><b>{n.proximaFalta}</b><small>Próx. ano</small></span><span className="peh-futuro"><b>{n.seguinteFalta}</b><small>2 anos</small></span><span aria-hidden="true">{aberto===n.posicao?'−':'+'}</span></button>
    {aberto===n.posicao&&<div className="peh-detalhe"><p>{n.principais} atleta(s) de posição principal. Cobertura com aptidão secundária comprovada, sem duplicar atletas.</p><p>Vagas no XI projetadas: {n.proximaXI} na próxima temporada, {n.seguinteXI} em duas. Desfalques podem abrir {n.xiDesfalques} vaga(s) adicional(is).</p><Nomes lista={n.vencem} titulo="Fim de contrato"/><Nomes lista={n.retornam} titulo="Retorno ao clube dono"/><Nomes lista={n.vencemDepois} titulo="Vencimento em duas temporadas"/><Nomes lista={n.veteranos} titulo="Monitorar idade (não aposentadoria confirmada)"/></div>}
   </article>)}</div>
+  <details className="peh-alerta"><summary>Diagnóstico financeiro e institucional</summary>{diretoria?<><p>Diretoria: {diretoria.confianca.diretoria??'—'} / 100 · Torcida: {diretoria.confianca.torcida??'—'} / 100</p><p>Caixa: {diretoria.financas.saldo??'—'} · Margem mensal: {diretoria.financas.margem??'—'} · Dívida registrada: {diretoria.financas.divida??'—'} (€ mil)</p>{diretoria.alertas.includes('folha-acima-teto')&&<p>Folha acima do teto salarial.</p>}</>:<p>Dados não disponíveis.</p>}</details>
+  <div className="peh-alerta"><button type="button" onClick={()=>S(v=>!v)} aria-expanded={sugerir}>{sugerir?'Ocultar sugestões':'Sugerir reforços dentro do orçamento'}</button>{sugerir&&(shortlist?<><p>Estimativas de mercado, não propostas. O saldo e a folha são considerados em conjunto.</p>{shortlist.escolhidos.length?shortlist.escolhidos.map(j=><p key={j.id}><LinkEntidade tipo="jogador" id={j.id} nome={j.nome}/> · {j.necessidade} · {j.valorEstimado} mil € · {j.salarioEstimado} mil €/mês{j.faixaObservada?' · OVR observado '+j.faixaObservada.join('–'):''}</p>):<p>Sem sugestões compatíveis com as carências e os valores conhecidos.</p>}<p>Caixa projetado: {shortlist.caixaProjetado} mil € · Margem mensal: {shortlist.margemSalarialProjetada} mil €</p></>:<p>Orçamento ou folha não confirmados.</p>)}</div>
   <small className="peh-nota">Cenário conservador. Os mínimos são os do jogo; idade é sinal de monitoramento, não previsão de aposentadoria. Suspensões de competição e lesões futuras ainda não são projetadas.</small>
  </section>;
 }

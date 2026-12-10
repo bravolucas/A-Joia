@@ -1,0 +1,54 @@
+name: Benchmark F0.2 em carreiras reais
+on:
+  push:
+    branches: ['feat/f02-persistencia-segmentada']
+    paths:
+      - '.github/workflows/benchmark-f02.yml'
+      - 'tests/historia-benchmark-f02.spec.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - origem: direta
+            anos: 6
+          - origem: legado
+            anos: 6
+          - origem: direta
+            anos: 45
+          - origem: legado
+            anos: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      HISTORIA_BROWSER_ANOS: ${{ matrix.anos }}
+      HISTORIA_BROWSER_ORIGEM: ${{ matrix.origem }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test esbuild
+      - run: npx playwright install --with-deps chromium
+      - run: mkdir -p dist
+      - name: Comparar persistência e acesso a um ano
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p auditoria
+          npx playwright test tests/historia-benchmark-f02.spec.mjs --workers=1 --reporter=list | tee auditoria/benchmark.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-f02-${{ matrix.origem }}-${{ matrix.anos }}
+          path: |
+            test-results/
+            auditoria/
+          retention-days: 14
+          if-no-files-found: warn

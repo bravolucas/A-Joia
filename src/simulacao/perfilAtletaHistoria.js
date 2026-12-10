@@ -1,6 +1,7 @@
 // Capítulo 3: projeção de atributos de jogo, sem inventar medições reais.
 // O OVR do cadastro permanece canônico; evolução opcional em formato compacto.
 import {normalizarPosicao} from './profundidadeElenco.js';
+import {perfilPosicionalHistoria,capacidadeEscala200Historia} from './perfilPosicionalHistoria.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const GRUPOS_ATRIBUTOS_HISTORIA=Object.freeze({
  tecnico:Object.freeze(['finalizacao','passe','drible','desarme','cruzamento','reflexos']),
@@ -64,7 +65,7 @@ export function perfilAtletaHistoria(p){
  const base=salvo?chaves.map(k=>salvo[k]):chaves.map((k,i)=>cap.atual+(w[i]-3)*4+(hash(chave+'|atributo|'+k)%17-8));
  const atributos=salvo&&calcularOvrPerfilHistoria(salvo,posicao)===cap.atual?salvo:ajustarAtributosAoOvr(base,posicao,cap.atual);
  const personalidade=personalidadeAtletaHistoria(p);
- return {versao:1,posicao,capacidade:cap,atributos,personalidade,origem:salvo?'evolucao-simulada':'projecao-simulada'};
+ return {versao:1,posicao,capacidade:cap,capacidadeEscala200:{atual:capacidadeEscala200Historia(cap.atual),potencial:capacidadeEscala200Historia(cap.potencial)},posicional:perfilPosicionalHistoria(p),atributos,personalidade,origem:salvo?'evolucao-simulada':'projecao-simulada'};
 }
 // O teto exato e os traços internos não são entregues à interface pública.
 export function potencialObservadoHistoria(p){

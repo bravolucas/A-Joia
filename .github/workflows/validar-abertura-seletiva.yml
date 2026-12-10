@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/simulacao/armazenamentoMundo.js'
       - 'src/App.jsx'
+      - 'src/completo/save.js'
+      - 'src/completo/AJoiaGame.jsx'
       - 'src/main.jsx'
       - 'src/museu/museu.js'
       - 'src/museu/Museu.jsx'

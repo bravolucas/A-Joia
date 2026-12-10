@@ -32,3 +32,9 @@ Base de trabalho: d06dd2a141a8705f209565c0ff1ba0c57ffd7e34 (PR #258). Branch iso
 - Isolar Express, História legado e demais modos; não alterar regras esportivas nesta fase.
 - Sem metas numéricas inventadas de desempenho: estabelecer baseline com logs de 45 temporadas; comparar mesma carreira e dispositivo. Avaliar redução de escrita e memória separadamente.
 - Até homologação: não integrar ao PR #258, não publicar.
+
+## Progresso F0.2-B — codec experimental
+- Implementado em src/simulacao/arquivoHistoricoSegmentado.js: manifesto versionado com ordem global, agrupamento anual, reconstrução das chaves originais, reaproveitamento de segmentos pela identidade das edições imutáveis, identificação de alterações e remoções. Dados de clubes, atletas e demais campos permanecem integralmente no restante do universo.
+- Compressão por ano utiliza o codec existente. Leitura de um ano não solicita os outros. Segmento ausente, ano incompatível, descritor duplicado e ordem incompleta são rejeitados.
+- A identidade referencial permite reaproveitamento dentro da mesma sessão; após recarga, a estratégia persistente ainda precisa de controle de versão/integridade transacional. Não detecta mutações indevidas in-place nem substituição de um segmento por outro do mesmo ano e quantidade. Não ativar em produção antes da F0.2-C.
+- Quatro testes dirigidos e workflow isolado configurados (revisão 2692723). Nenhuma alteração no IndexedDB, nos saves ativos ou nas regras esportivas.

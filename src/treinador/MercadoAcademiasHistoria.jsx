@@ -1,0 +1,19 @@
+import React,{useMemo,useState} from 'react';
+import {pesquisarAcademiasHistoria,consultarCessaoAcademiaUsuarioHistoria} from './mercadoAcademiasHistoria.js';
+import {MINIMOS_ELENCO} from '../simulacao/profundidadeElenco.js';
+import {formatarEuro} from '../simulacao/economia.js';
+import {LIGAS} from '../dados/data.js';
+export default function MercadoAcademiasHistoria({c,onNegociar}){
+ const [busca,B]=useState(''),[posicao,P]=useState(''),[clube,C]=useState(''),[idade,I]=useState(20),[limite,L]=useState(30),[alvo,A]=useState(null),[percentual,PC]=useState(100),[cotacao,Q]=useState(null),[ocupado,O]=useState(false),[mensagem,M]=useState('');
+ const todos=useMemo(()=>pesquisarAcademiasHistoria(c),[c]);
+ const clubes=useMemo(()=>[...new Set(todos.map(p=>p.clube))].sort((a,b)=>a.localeCompare(b,'pt-BR')),[todos]);
+ const resultados=useMemo(()=>pesquisarAcademiasHistoria(c,{busca,posicao,clube,idadeMax:idade}),[c,busca,posicao,clube,idade]);
+ const consultar=(id,p)=>{A(id);PC(p);Q(consultarCessaoAcademiaUsuarioHistoria(c,id,p));M('');};
+ const confirmar=async()=>{if(ocupado||cotacao?.status!=='negociavel'||!onNegociar)return;O(true);M('');try{const r=await onNegociar('emprestimo-academia-historia',alvo,{cotacao,percentual});M(r?.texto||'Operação não confirmada.');if(r&&!r.erro){A(null);Q(null);}}catch(e){M(e.message);}finally{O(false);}};
+ return <section className="ctm-panel" aria-label="Mercado de empréstimos da base"><div className="ctm-panel-heading"><div><span className="ctm-eyebrow">RECRUTAMENTO · FORMAÇÃO</span><h3>Empréstimos das academias</h3><p>Jovens de outros clubes para atuar no seu elenco profissional. A consulta não garante aceitação.</p></div></div>
+ <div className="sch-filtros"><label>Jogador ou clube<input type="search" value={busca} onChange={e=>{B(e.target.value);L(30);}}/></label><label>Posição<select value={posicao} onChange={e=>{P(e.target.value);L(30);}}><option value="">Todas</option>{Object.keys(MINIMOS_ELENCO).map(p=><option key={p}>{p}</option>)}</select></label><label>Academia<select value={clube} onChange={e=>{C(e.target.value);L(30);}}><option value="">Todas</option>{clubes.map(n=><option key={n}>{n}</option>)}</select></label><label>Idade máxima<select value={idade} onChange={e=>{I(Number(e.target.value));L(30);}}>{[18,19,20].map(n=><option key={n}>{n}</option>)}</select></label></div>
+ <p aria-live="polite">{resultados.length} jovens encontrados</p><div className="ctm-table-scroll"><table className="ctm-table"><thead><tr>{['Jogador','Academia','Liga','Posição','Idade','Contrato','Ação'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{resultados.slice(0,limite).map(p=><tr key={p.id}><td>{p.nome}</td><td>{p.clube}</td><td>{LIGAS[p.liga]?.nome||p.liga}</td><td>{p.posicao}</td><td>{p.idade}</td><td>{p.contrato} anos</td><td><button disabled={ocupado||!onNegociar} onClick={()=>consultar(p.id,100)}>Consultar empréstimo</button></td></tr>)}</tbody></table></div>
+ {resultados.length>limite&&<button onClick={()=>L(n=>n+30)}>Mostrar mais</button>}
+ {!resultados.length&&<p>Nenhum jovem corresponde aos filtros ou as academias ainda não estão disponíveis para esta edição.</p>}
+ {alvo!==null&&cotacao&&<div className="sch-negociacao"><h4>Proposta de empréstimo</h4><label>Parcela salarial do seu clube<select value={percentual} disabled={ocupado} onChange={e=>consultar(alvo,Number(e.target.value))}><option value={100}>100%</option><option value={50}>50%</option></select></label><p>{cotacao.motivo}</p>{cotacao.status==='negociavel'&&<><p>Taxa: € 0 · Seu clube: {formatarEuro(cotacao.cessionario)}/mês · Proprietário: {formatarEuro(cotacao.proprietario)}/mês</p><button disabled={ocupado||!onNegociar} onClick={confirmar}>Confirmar empréstimo</button></>}<button disabled={ocupado} onClick={()=>{A(null);Q(null);}}>Fechar</button></div>}{mensagem&&<p role="status">{mensagem}</p>}</section>;
+}

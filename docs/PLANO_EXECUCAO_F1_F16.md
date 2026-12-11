@@ -486,7 +486,7 @@ Conferido com `git merge-tree` entre `claude/practical-sagan-gtrq4y` e o cabeça
 | #306 Diamond V01–V02 | `CentroTreinador.jsx` | Mesma regra do centro acima. |
 | #305, #304, #300, #298 (F8) | `mercadoTecnico.js`; #305 e #304 também `GestaoElenco.jsx` e `ScoutingHistoria.css` | Estão contidos no #309; integrar pelo #309, com a mesma regra do limite. |
 | #303 (F8 interface) | `ScoutingHistoria.css` | Manter os dois blocos. |
-| #310 (base `integracao/f8-f9-diamond`) | `CentroTreinador.jsx` | Depois do #309. Sua pendência `elenco-projetado` já aparece no Escritório como mensagem do jurídico. |
+| #310 (base `integracao/f8-f9-diamond`) | `CentroTreinador.jsx`; contra a branch inteira (com o #309 embutido) também `ScoutingHistoria.jsx`, `GestaoElenco.jsx`, `ScoutingHistoria.css` e `mercadoTecnico.js` | Depois do #309, com as mesmas regras. Sua pendência `elenco-projetado` já aparece no Escritório como mensagem do jurídico. Os 18 WebP do Diamond (`5ed74a43`, 1,16 MiB, 1280×720 e 768×432, conferidos) ficam em `arte/diamond/` e não conflitam. |
 | #301, #302, #299, #297, #296, #295, #294 | — | Sem conflito com esta branch. |
 
 Proteção: `fm-f10-acoes-ficha` falha se a contratação direta ou a consulta de compra voltarem ao limite 30 (conferido por mutação).

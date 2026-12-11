@@ -688,12 +688,15 @@ export function aceitarPropostaTecnico(c, clube) {
   if (!proposta) throw new Error('Proposta indisponível.');
   const ruptura=riscosIdolatriaTecnico(t,proposta.nome).length>0;
   const nacional = proposta.tipo === 'selecao';
+  const trocaClubePorSelecao = nacional && t.modalidade === 'historia' && t.motorTecnicoVersao === 2
+    && t.clube && t.tipoEquipe !== 'selecao' && !t.demitido && !t.desempregado;
+  const origem = trocaClubePorSelecao ? pedirDemissaoTecnico(c) : c;
   const mercado=t.mercadoTecnicosIA;
   const mercadoTecnicosIA=mercado?trocarClubeMercadoIA(mercado,clubesMercadoHistoria(t),nacional?null:proposta.nome,t.ano):undefined;
   if(mercado&&!nacional&&mercadoTecnicosIA===mercado)throw new Error('A vaga não está mais disponível.');
-  return { ...c, tecnico: { ...t, ...registrarContratacaoHistoria(t,proposta), ...(mercado?{mercadoTecnicosIA}:{}), ...(t.modoTreinadorRapido?{verbaRapida:undefined,planoRapido:null}:{}), rupturasIdolo:registrarRupturasTecnico(t,proposta.nome), clube: proposta.nome, tipoEquipe: nacional ? 'selecao' : 'clube', selecao: nacional ? proposta.nac : null, classificacaoSelecao: proposta.classificacaoSelecao || null, rivalTecnico: nacional || t.tipoEquipe==='selecao' ? null : t.rivalTecnico, conviteSelecao: null, personagens: nacional || t.tipoEquipe==='selecao' ? [] : t.personagens, participantesLiga: null, contratoCurto: null, clubeReferencia: nacional ? null : proposta.nome, pais: proposta.pais, liga: proposta.liga, elenco: proposta.elenco, ofertasRecentes: [...(t.ofertasRecentes||[]),...(t.propostas||[]).map(p=>p.nome)].slice(-18),
+  return { ...origem, tecnico: { ...origem.tecnico, ...registrarContratacaoHistoria(t,proposta), ...(mercado?{mercadoTecnicosIA}:{}), ...(t.modoTreinadorRapido?{verbaRapida:undefined,planoRapido:null}:{}), rupturasIdolo:registrarRupturasTecnico(t,proposta.nome), clube: proposta.nome, tipoEquipe: nacional ? 'selecao' : 'clube', selecao: nacional ? proposta.nac : null, classificacaoSelecao: proposta.classificacaoSelecao || null, rivalTecnico: nacional || t.tipoEquipe==='selecao' ? null : t.rivalTecnico, conviteSelecao: null, personagens: nacional || t.tipoEquipe==='selecao' ? [] : t.personagens, participantesLiga: null, contratoCurto: null, clubeReferencia: nacional ? null : proposta.nome, pais: proposta.pais, liga: proposta.liga, elenco: proposta.elenco, ofertasRecentes: [...(t.ofertasRecentes||[]),...(t.propostas||[]).map(p=>p.nome)].slice(-18),
     moral: 50, diretoria: proposta.rival || ruptura ? 48 : 65, torcida: proposta.rival || ruptura ? 35 : 55,
-    demitido: false, desempregado: false, ultimaSaida:null, anosDesempregado: 0, estagioExterior: false, promessaContrato: null, retornoIdolo: !!vinculoAtivoTecnico(t,proposta.nome)?.idolatria, propostas: [], salario: proposta.salario, versaoSalario: VERSAO_SALARIO_TECNICO } };
+    demitido: false, desempregado: false, ultimaSaida:trocaClubePorSelecao ? origem.tecnico.ultimaSaida : null, anosDesempregado: 0, estagioExterior: false, promessaContrato: null, retornoIdolo: !!vinculoAtivoTecnico(t,proposta.nome)?.idolatria, propostas: [], salario: proposta.salario, versaoSalario: VERSAO_SALARIO_TECNICO } };
 }
 export function passarAnoDesempregado(c, rng = sorteio, escolha = 'esperar') {
   if(c?.tecnico?.copasEmJogo)throw new Error('Conclua as copas antes de avançar.');

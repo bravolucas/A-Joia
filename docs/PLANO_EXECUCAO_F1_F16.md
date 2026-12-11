@@ -1,6 +1,6 @@
 # A JOIA | Plano de execução F1–F16
 
-**Versão consolidada 1.3 • 10 de dezembro de 2026 • Treinador História V2**
+**Versão consolidada 1.4 • 11 de dezembro de 2026 • Treinador História V2**
 
 > **Revisão 1.3:** quatro subentregas novas no mesmo candidato: F1.3 (personalidade e traços ocultos derivados, relatório só por faixas), F2.6 (aposentadoria anunciada, coerente com a regra real), F3.2 (autoria individual de passes e duelos no piloto) e F4.5 (ajustes táticos durante o jogo). Detalhes na seção 5.1.
 >
@@ -34,9 +34,9 @@ O mesmo sistema deve servir tanto ao treinador que inicia uma carreira diretamen
 
 - O OVR continua sendo a referência compatível com o universo atual; CA/PA, atributos, posições e funções devem evoluir sob um contrato versionado, determinístico e sem alteração silenciosa da força dos clubes. A escala de 35–99 para 1–200 é uma proposta implementada na F1 inicial (inclui jovens abaixo de 40); o modelo definitivo deve ser calibrado.
 - Utilizar IDs estáveis de atletas, clubes e competições, sementes por carreira/ano/partida, registros de eventos únicos e funções puras onde possível. A interface consulta a fonte canônica; não duplica o motor nem inventa dados ausentes.
-- O plano-base previa `c.tecnico.fm.versao` como chave de migração; os candidatos recentes usam também guardas História V2 e flags específicas de piloto. Consolidar um contrato de ativação e migração antes da publicação geral, sem presumir que a chave única já existe em todos os módulos.
+- A ativação do motor experimental segue as condições do História V2 e a escolha por sessão descrita na decisão D3.
 - Estado diário detalhado apenas para o elenco controlado; liga do usuário e ligas relevantes com simulação intermediária; demais ligas com motor agregado e evolução anual. Mesma regra competitiva essencial, sem bônus artificial ao usuário. Guardar eventos de forma compacta e calcular relatórios sob demanda.
-- Preservar histórico, títulos, contratos e dados reais. Não reescrever partidas antigas para preencher métricas inexistentes. Migração idempotente, backup, integridade após recarga e proteção de carreiras legadas. Carreiras existentes devem receber migração segura e opção explícita para alterações incompatíveis, preferencialmente na virada da temporada.
+- Preservar histórico, títulos, contratos e dados reais. Não reescrever partidas antigas para preencher métricas inexistentes. Verificar backup, integridade após recarga e regressões dos modos legados. A migração de carreiras em andamento fica para uma etapa futura.
 
 ### F0.1 e Capítulo 6: dependências de infraestrutura
 
@@ -44,16 +44,14 @@ O mesmo sistema deve servir tanto ao treinador que inicia uma carreira diretamen
 - F0.1 B: liberdade de mercado e escalação de emergência. Profissionais aptos → improvisar profissionais → convocar temporariamente jovens reais elegíveis → improvisar jovens → jogar com 7–10 → W.O. abaixo de sete conforme política/regulamento. Não bloquear venda pela mera ausência de posição nem fabricar gols/minutos em W.O. A IA deve tentar reposição legítima. Auditar todas as rotas de liga, copa e mercado antes de remover guardas remanescentes.
 - Capítulo 6: otimização de saves com IndexedDB, abertura seletiva por slot, recuperação, exportação, Museu e Completo (PR #257). Continuar medição, integridade e testes antes da ativação padrão. Não há uma fase formal F0.2 no adendo.
 
-### Decisões de produto e insumos ainda pendentes
+### Decisões de produto de 11/12/2026
 
-Bloqueiam a homologação (F16), não o desenvolvimento das fundações. Precisam de resposta explícita e registro neste plano.
-
-| # | Pendência | Origem | Impacto se ficar aberta | Recomendação |
-|---|---|---|---|---|
-| D1 | `docs/DOSSIE_FOOTBALL_MANAGER.md` (e o "Dossiê A JOIA v1" citado no adendo) **não estão no repositório** | Plano-base §7.1; adendo | Calibração da F1 (pesos por posição, mapeamento CA) sem referência versionada | Versionar o dossiê em `docs/` ou declarar formalmente que os pesos são escolhas de design calibráveis |
-| D2 | Carreiras V2 em andamento: migração automática, convite na virada da temporada ou nenhuma | Plano-base §7.2 | Sem decisão não há como homologar a F1.6, a F2.2 nem a ativação dos pilotos | Convite único na virada, sem volta, com backup prévio (recomendação original) |
-| D3 | Contrato único de ativação: `c.tecnico.fm.versao` ou guardas História V2 mais flags de piloto (`pilotoPosseF3` etc.) | §2, contratos transversais | Cada módulo testa uma condição diferente e a publicação parcial fica inconsistente | Definir antes do Pacote C: `fm.versao` como chave e as flags de piloto como subcampos documentados |
-| D4 | Vínculo duplo clube + seleção | F12.4 | Bloqueia a F12.5 | Decidir em F12; até lá, manter vínculo único |
+| # | Decisão | Aplicação |
+|---|---|---|
+| D1 | Football Manager como referência principal. EA Sports FC/FIFA e outros simuladores de gestão como referências complementares. | Usar atributos, perfis por posição e distribuições observáveis. Documentar a edição, a amostra e as fontes. Ajustar os pesos do A JOIA usando as próprias simulações e verificar a preservação do OVR. |
+| D2 | Homologar esta etapa com carreiras novas. | Adiar a migração de carreiras em andamento. Manter os testes de salvar, recarregar e recuperar carreiras, além das regressões dos demais modos. |
+| D3 | Motor experimental F3/F4 desligado por padrão. | Ativação voluntária por partida manual elegível do História V2, antes do início e com as duas escalações confirmadas. A escolha pertence à sessão da partida. A simulação automática usa o motor convencional. A adoção como padrão depende de calibração e homologação. |
+| D4 | Um cargo por vez. | Um treinador empregado pode avaliar uma proposta de seleção. O aceite registra a saída voluntária do clube e a posse na seleção na mesma transição. Recusar mantém o vínculo vigente. |
 
 ## F1 — Atributos e ficha dos atletas
 
@@ -68,13 +66,13 @@ Bloqueiam a homologação (F16), não o desenvolvimento das fundações. Precisa
 - F1.3 — Personalidade e atributos ocultos: consistência, jogos importantes, propensão a lesões, adaptabilidade, versatilidade, profissionalismo, ambição, lealdade, pressão e demais traços úteis. Derivar rótulos e movimentos preferidos; preservar o comportamento antigo onde necessário.
 - F1.4 — Pé dominante, altura, aptidão posicional e funções com/sem bola; separar dado cadastral confirmado de projeção simulada. Não inventar medidas reais nem conceder aptidão automática por nota técnica.
 - F1.5 — Ficha individual com atributos coloridos, estrelas/faixas de habilidade e potencial, comparação por função, histórico de evolução, links e contexto do clube. Atletas externos recebem conhecimento limitado pelos relatórios F7.
-- F1.6 — Gerar perfis determinísticos para ativos e newgens, migrar saves V2, sincronizar mudanças antigas de OVR até a F2 plena. Remover pacote dispensável após aposentadoria, preservando o histórico.
+- F1.6 — Gerar perfis determinísticos para ativos e newgens e sincronizar mudanças de OVR até a F2 plena. A migração de carreiras em andamento fica adiada (D2). Remover pacote dispensável após aposentadoria, preservando o histórico.
 
 ### Situação e critérios de aceite
 
-Base inicial no PR #270; integração F1–F2 no #276: escalas derivadas, sete funções, comparação de atletas aptos e ficha de formação. **F1.3 (candidato integrado):** nove traços ocultos derivados de forma determinística (sem gravar no save), rótulo de personalidade e relatório da comissão apenas por faixas. Expansão completa de atributos (F1.2), contrato de migração e calibração ainda pendentes. Não confundir a projeção 1–20 atual com um motor interno completo de CA/PA.
+Base inicial no PR #270; integração F1–F2 no #276: escalas derivadas, sete funções, comparação de atletas aptos e ficha de formação. **F1.3 (candidato integrado):** nove traços ocultos derivados de forma determinística (sem gravar no save), rótulo de personalidade e relatório da comissão apenas por faixas. Expansão completa de atributos (F1.2) e calibração ainda pendentes. Não confundir a projeção 1–20 atual com um motor interno completo de CA/PA.
 
-**Aceite:** monotonicidade e limites testados; OVR e força preservados na migração; ausência de PA exato na interface de scouting; identidade e aptidão intactas; geração determinística; perfil após salvar/recarregar idêntico; teste de newgens e aposentados; interface desktop/mobile; consumo dentro do orçamento F16.
+**Aceite:** monotonicidade e limites testados; OVR e força preservados pelas escalas derivadas; ausência de PA exato na interface de scouting; identidade e aptidão intactas; geração determinística; perfil após salvar/recarregar idêntico; teste de newgens e aposentados; interface desktop/mobile; consumo dentro do orçamento F16.
 
 ## F2 — Desenvolvimento, formação e envelhecimento
 
@@ -299,7 +297,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 - F12.1 — Cadastro de seleções e atletas por nacionalidade/eligibilidade. Preservar identidade em transferências, distinguir nacionalidade confirmada de provisória e não atribuir nacionalidades por mera inferência. Corrigir catálogo mediante fonte verificável, sem alterar histórico passado.
 - F12.2 — Pool de elegíveis, observação de atletas, lista preliminar e convocação final; filtros por posição, forma, minutagem, idade, condição e clube. Seleção automática pela IA e convocação manual pelo treinador, com regras equivalentes.
 - F12.3 — Suplentes, substituição de convocados por lesão, limite de inscrição, número de goleiros e critérios específicos de cada competição. Alertas de divergência e duplicação sem reescrever convocações já encerradas.
-- F12.4 — Calendário internacional e preparação, amistosos, eliminatórias, copas continentais e Copa do Mundo com regulamentos e fases coerentes; integração com clube, descanso e disponibilidade. Não presumir vínculo duplo simultâneo: exige decisão de produto e regras próprias.
+- F12.4 — Calendário internacional e preparação, amistosos, eliminatórias, copas continentais e Copa do Mundo com regulamentos e fases coerentes; integração com clube, descanso e disponibilidade. O treinador ocupa um único cargo, conforme a decisão D4.
 - F12.5 — Mercado e carreira em seleções, reputação, objetivos da federação, desempenho e renovação. Ranking dinâmico por resultados simulados, histórico de convocações, jogos, gols, títulos e recordes internacionais.
 - F12.6 — Central da seleção com elenco, calendário, relatório de elegibilidade e histórico; preservação de símbolos e cadastros, sem reatribuir títulos de forma artificial.
 
@@ -381,7 +379,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 ### Entregas e sequência
 
 - F16.1 — Testes unitários por regra, invariantes, integração entre sistemas, build e regressões de rotas reais. Adicionar workflow específico quando o filtro de caminhos não executar novos testes. Não tratar teste escrito como teste aprovado.
-- F16.2 — Fixtures de treinador História V2, carreira direta, jogador→técnico, Express, legado, Completo e Desafios; salvar, recarregar, avançar, transferir, trocar de clube e encerrar. Migração idempotente e backup verificável.
+- F16.2 — Fixtures de treinador História V2, carreira direta, jogador→técnico, Express, legado, Completo e Desafios; salvar, recarregar, avançar, transferir, trocar de clube e encerrar. Backup verificável e regressão de leitura dos saves existentes.
 - F16.3 — Calibração estatística por liga, idade, posição, força e perfil: gols, xG, passes, minutos, evolução, inflação, mercado, lesões, títulos e reputação. Definir intervalos plausíveis e testar sementes múltiplas, sem prometer números proprietários do FM.
 - F16.4 — Benchmarks em 4, 10, 30 e 45 temporadas; tempo de simulação, serialização, tamanho do save, heap, carregamento, arquivo e comportamento após recarga. Testar dispositivos reais, não somente emulação desktop.
 - F16.5 — Homologação visual e funcional de desktop/mobile: navegação, modais, ficha, mercado, formação, partida, calendário, vestiário, seleções, conquistas e Museu. Conferir screenshots, estados de erro/vazio e acessibilidade.
@@ -389,7 +387,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-Homologação transversal iniciada. Na consulta ao vivo da 1.1, o #263 tinha 27 checks aprovados, 5 em andamento e nenhuma falha. O teste de transição jogador→técnico passou depois de distinguir a migração explícita de nacionalidades de corrupção do mundo. O #257 tem uma falha real no Museu seletivo (seção 5). Os PRs empilhados recebem só validação parcial (seção 4.1). Não há publicação das fases F1–F16. Falta medir o orçamento técnico (seção 3) contra a linha de base, porque nenhum PR registrou benchmark próprio.
+O pacote #281 foi integrado à main em 11/12/2026. O [workflow do candidato](https://github.com/bravolucas/A-Joia/actions/runs/48674503329) passou no build, testes de navegador e simulações em lote. A [auditoria de formação de 30 temporadas](https://github.com/bravolucas/A-Joia/actions/runs/48674503577) passou nos dois cenários. Ainda faltam as medições completas de desempenho e integridade, a bateria de 45 temporadas, a validação em aparelhos físicos e a confirmação da publicação.
 
 **Aceite:** zero falhas bloqueantes, regressões conhecidas tratadas, métricas dentro do orçamento ou exceção formalmente justificada, integridade e interface confirmadas, release verificável no site. Uma branch aberta, build aprovado ou merge isolado não comprova publicação.
 

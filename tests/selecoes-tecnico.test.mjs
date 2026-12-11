@@ -17,6 +17,26 @@ test('aceitar seleção encerra vínculo de clube; aceitar clube encerra seleç�
  let c=assumir('POR');assert.equal(c.tecnico.clube,'Portugal');assert.equal(c.tecnico.selecao,'POR');assert.equal(c.tecnico.tipoEquipe,'selecao');assert.equal(c.tecnico.clubeReferencia,null);
  c.tecnico.propostas=[T.CLUBES_CONVITES_TECNICO.find(x=>x.nome==='Bahia')];c=T.aceitarPropostaTecnico(c,'Bahia');assert.equal(c.tecnico.tipoEquipe,'clube');assert.equal(c.tecnico.selecao,null);
 });
+test('no História V2, aceitar o convite registra a saída voluntária do clube e a posse na seleção',()=>{
+ const c=carreira();
+ Object.assign(c.tecnico,{modalidade:'historia',motorTecnicoVersao:2,conviteSelecao:{nac:'POR',status:'pendente'}});
+ const recusada=T.responderConviteSelecaoTecnico(c,false);
+ assert.equal(recusada.tecnico.clube,'Bahia');
+ assert.equal(recusada.tecnico.saidasVoluntarias,undefined);
+
+ const contratada=T.responderConviteSelecaoTecnico(c,true);
+ assert.equal(contratada.tecnico.selecao,'POR');
+ assert.equal(contratada.tecnico.desempregado,false);
+ assert.deepEqual(contratada.tecnico.temporadas.map(({ano,clube})=>({ano,clube})),
+   c.tecnico.temporadas.map(({ano,clube})=>({ano,clube})));
+ assert.equal(contratada.tecnico.saidasVoluntarias.length,1);
+ assert.equal(contratada.tecnico.ultimaSaida.motivo,'pedido-demissao');
+ assert.equal(contratada.tecnico.ultimaSaida.clube,'Bahia');
+ assert.deepEqual(contratada.tecnico.contratacoesHistoria.at(-1),
+   {ano:2031,clube:'Portugal',retorno:false,tipoEquipe:'selecao'});
+ assert.equal(T.responderConviteSelecaoTecnico(contratada,true),contratada);
+ assert.equal(c.tecnico.clube,'Bahia');
+});
 test('cada confederação tem competição continental própria e somente adversários da região',()=>{
  for(const [nac,ano] of [['POR',2032],['BRA',2032],['JAP',2031],['MAR',2031],['MEX',2031],['NZL',2032]]){
  const c=assumir(nac),t={...c.tecnico,ano};const r=simularAnoSelecaoTecnico(t,78,85,geradorTecnico(nac));const a=r.temporadas.at(-1),base=SELECOES_TECNICO.find(n=>n.nac===nac),copa=a.torneios.find(x=>x.nome===CONTINENTAIS_TECNICO[base.confederacao]);assert.ok(copa,nac);

@@ -38,6 +38,8 @@ export function necessidadesPreventivasIA(elenco,c){
  return necessidades.sort((a,b)=>b.prioridade-a.prioridade||a.posicao.localeCompare(b.posicao));
 }
 function atletaJaMovidoIA(p,temporada){
+ // Fim de contrato não é contratação: o atleta recém-liberado pode assinar.
+ if(!p.clubeNome)return !!p.movimentos?.some(m=>m.temporada===temporada&&m.de!==m.para&&m.para);
  return !!p.movimentos?.some(m=>m.temporada===temporada&&m.de!==m.para&&m.para===p.clubeNome);
 }
 

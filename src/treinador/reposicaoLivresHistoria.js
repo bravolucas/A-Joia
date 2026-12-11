@@ -5,7 +5,7 @@ import {salarioMensalEuro} from '../simulacao/economia.js';
 export const LIMITE_ELENCO_REPOSICAO_HISTORIA=26;
 export function livreAptoReposicaoHistoria(p){
  return !!p&&p.id!=null&&!p.clubeNome&&!p.aposentado&&!p.emprestimo&&!p.voce&&p.contrato===0&&
-  Number.isFinite(p.idade)&&p.idade>=16&&p.idade<=(normalizarPosicao(p.posicao)==='GOL'?40:37)&&
+  Number.isFinite(p.idade)&&p.idade>=16&&p.idade<=40&&
   Number.isFinite(p.ovr)&&p.ovr>=1&&p.ovr<=99&&!!normalizarPosicao(p.posicao)&&
   !p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0);
 }
@@ -37,7 +37,7 @@ export function reporLivresPosMercadoHistoria({jogadores,clubes,caixa,projetos,c
    for(let i=0;i<pool.length;i++){
     const p=pool[i];if(!livreAptoReposicaoHistoria(p)||movidos.has(id(p)))continue;
     const pos=normalizarPosicao(p.posicao);
-    if(p.ovr<minOvr||p.ovr>c.forca+10)continue;
+    if(p.ovr<minOvr||p.ovr>c.forca+10||(!urgente&&pos!=='GOL'&&p.idade>37))continue;
     const falta=d.faltantes[pos]||0;
     // Posições já cobertas só servem para emergência numérica, sem exceder
     // a referência de uma posição por mais de um atleta. Não empilhar GOL.

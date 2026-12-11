@@ -47,3 +47,9 @@ test('F8: cobertura secundária válida evita contratação supérflua; margem �
  const lista=[...completo,p('l3',null)];
  assert.equal(reporLivresPosMercadoHistoria({jogadores:lista,clubes:[clube('B')],caixa:{B:0},projetos:{B:{teto:100000}},temporada:1,folhas:new Map(),movidos:new Set(),mover}).length,0);
 });
+
+test('F8: atleta recém-liberado pode ser contratado na própria janela, sem confundir fim de contrato com transferência',()=>{
+ const jogadores=[...elenco('A'),p('recem-livre',null,'GOL',{ovr:70,movimentos:[{temporada:1,tipo:'fim-contrato',de:'X',para:null}]})];
+ const r=executar({jogadores,clubes:[clube('A')]});
+ assert.equal(r.length,1);assert.equal(r[0].id,'recem-livre');assert.equal(r[0].valor,0);assert.notEqual(r[0].motivo,'reposicao-final-livre');
+});

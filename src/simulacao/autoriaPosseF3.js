@@ -7,7 +7,8 @@ import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {perfilAtletaHistoria} from './perfilAtletaHistoria.js';
 import {vagaEmMinutoHistoria} from './papeisPartidaHistoria.js';
 import {resumoPosseF3} from './posseDuelosF3.js';
-const ativos=(l,m)=>(l||[]).filter(p=>p.id!=null&&p.inicio<=m&&p.fim>=m&&!p.expulso&&!p.lesionado);
+// Saídas encerram o intervalo em campo. Lances anteriores continuam válidos.
+const ativos=(l,m)=>(l||[]).filter(p=>p.id!=null&&p.inicio<=m&&p.fim>=m);
 function escolher(rng,lista,peso){
  const total=lista.reduce((s,p)=>s+peso(p),0);let r=rng()*total;
  for(const p of lista){r-=peso(p);if(r<=0)return p;}

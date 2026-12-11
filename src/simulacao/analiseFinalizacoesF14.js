@@ -1,30 +1,47 @@
 import {cronologiaDasFinalizacoes} from './finalizacoesHistoria.js';
+import {autoriaPosseF3} from './autoriaPosseF3.js';
+import {estatisticasPilotoDaPartidaF3} from './posseDuelosF3.js';
 import {placarCampoHistoria} from './regrasPartidaHistoria.js';
 const valido=n=>Number.isInteger(n)&&n>=0;
 const arred=n=>Math.round(n*100)/100;
-// Universo de consulta explícito. Partidas sem súmula são ausência de dados,
-// não partidas com zero xG. Não confundir W.O. com desempenho em campo.
+const administrativa=j=>j.dinamicaHistoria?.encerramento?.tipo==='insuficiencia'||j.wo||j.placarAdministrativoHistoria;
+
+function partidasDeAnalise(jogos,clube,extrairDados,assinatura=JSON.stringify){
+ const unicos=new Map(),conflitos=new Set();
+ for(const jogo of jogos){
+  if(!jogo||jogo.agregado||jogo.finalPendente||jogo.casa===jogo.fora||![jogo.casa,jogo.fora].includes(clube)
+   ||!valido(jogo.golsCasa)||!valido(jogo.golsFora))continue;
+  // Sem identidade canônica, placares coincidentes podem ser jogos distintos.
+  const id=jogo.partidaId??Symbol();
+  if(conflitos.has(id))continue;
+  const anterior=unicos.get(id),dados=extrairDados(jogo);
+  if(!anterior){
+   unicos.set(id,{jogo,dados,administrativa:!!administrativa(jogo)});
+   continue;
+  }
+  const a=anterior.jogo;
+  const equipesOuPlacarDivergem=a.casa!==jogo.casa||a.fora!==jogo.fora||a.golsCasa!==jogo.golsCasa||a.golsFora!==jogo.golsFora;
+  const dadosDivergem=anterior.dados&&dados&&assinatura(anterior.dados)!==assinatura(dados);
+  if(equipesOuPlacarDivergem||dadosDivergem){
+   unicos.delete(id);
+   conflitos.add(id);
+   continue;
+  }
+  const excluida=anterior.administrativa||!!administrativa(jogo);
+  unicos.set(id,!anterior.dados&&dados?{jogo,dados,administrativa:excluida}:{...anterior,administrativa:excluida});
+ }
+ return {partidas:unicos.values(),conflitos:conflitos.size};
+}
+
+// Partidas administrativas e súmulas sem finalizações ficam fora das médias.
 export function analiseFinalizacoesF14(jogos,clube){
  if(!Array.isArray(jogos)||!clube)return null;
  const r={partidas:0,comDados:0,semDados:0,administrativas:0,conflitos:0,pro:{gols:0,chutes:0,noAlvo:0,xg:0},contra:{gols:0,chutes:0,noAlvo:0,xg:0}};
- const unicos=new Map(),conflitos=new Set();
- for(const j of jogos){
-  if(!j||j.agregado||j.finalPendente||j.casa===j.fora||![j.casa,j.fora].includes(clube)||!valido(j.golsCasa)||!valido(j.golsFora))continue;
-  // O arquivo de edições pode não ter partidaId. Nesse caso não deduplicar
-  // por placar (jogos distintos podem ter placares iguais).
-  const id=j.partidaId;
-  if(id==null){unicos.set(Symbol(),j);continue;}
-  if(conflitos.has(id))continue;
-  const a=unicos.get(id);
-  if(a){
-   if(a.casa!==j.casa||a.fora!==j.fora||a.golsCasa!==j.golsCasa||a.golsFora!==j.golsFora||a.finalizacoes&&j.finalizacoes&&JSON.stringify(a.finalizacoes)!==JSON.stringify(j.finalizacoes)){unicos.delete(id);conflitos.add(id);}
-   else if(!a.finalizacoes&&j.finalizacoes)unicos.set(id,j);
-  }else unicos.set(id,j);
- }
- r.conflitos=conflitos.size;
- for(const j of unicos.values()){
+ const {partidas,conflitos}=partidasDeAnalise(jogos,clube,jogo=>jogo.finalizacoes);
+ r.conflitos=conflitos;
+ for(const {jogo:j,administrativa:excluida} of partidas){
   r.partidas++;
-  if(j.dinamicaHistoria?.encerramento?.tipo==='insuficiencia'||j.wo||j.placarAdministrativoHistoria){r.administrativas++;continue;}
+  if(excluida){r.administrativas++;continue;}
   const campo=placarCampoHistoria(j),cronologia=cronologiaDasFinalizacoes(j);
   if(!cronologia){r.semDados++;continue;}
   r.comDados++;
@@ -35,4 +52,68 @@ export function analiseFinalizacoesF14(jogos,clube){
  const observadas=r.partidas-r.administrativas;
  const resumo=x=>r.comDados?{...x,xg:arred(x.xg),xgPorJogo:arred(x.xg/r.comDados),golsMenosXg:arred(x.gols-x.xg),conversao:x.chutes?x.gols/x.chutes:null}:null;
  return {...r,pro:resumo(r.pro),contra:resumo(r.contra),cobertura:observadas?r.comDados/observadas:null};
+}
+
+
+export function analisePilotoF14(jogos,clube){
+ if(!Array.isArray(jogos)||!clube)return null;
+ const {partidas,conflitos}=partidasDeAnalise(jogos,clube,estatisticasPilotoDaPartidaF3);
+ const totalEquipe=()=>({segundos:0,passes:0,certos:0,duelos:0});
+ const totais=[totalEquipe(),totalEquipe()];
+ const r={partidas:0,comDados:0,parciais:0,semDados:0,administrativas:0,conflitos,minutos:0};
+ for(const {jogo,dados,administrativa:excluida} of partidas){
+  r.partidas++;
+  if(excluida){r.administrativas++;continue;}
+  if(!dados){r.semDados++;continue;}
+  r.comDados++;
+  r.parciais+=Number(dados.cobertura<1);
+  r.minutos+=dados.minutos;
+  const [casa,fora]=dados.equipes;
+  const lados=jogo.casa===clube?[casa,fora]:[fora,casa];
+  totais.forEach((total,i)=>{
+   for(const chave of Object.keys(total))total[chave]+=lados[i][chave];
+  });
+ }
+ const resumo=total=>r.comDados?{
+  ...total,posse:total.segundos/(60*r.minutos),precisao:total.passes?total.certos/total.passes:null
+ }:null;
+ return {...r,pro:resumo(totais[0]),contra:resumo(totais[1])};
+}
+
+
+function autoriaDoClube(jogo,clube){
+ // A validação de lados e cobertura também vale para leitura da súmula individual.
+ const resumo=estatisticasPilotoDaPartidaF3(jogo);
+ if(!resumo)return null;
+ const autoria=autoriaPosseF3(jogo.dinamicaHistoria);
+ const equipe=resumo.equipes.find(e=>e.nome===clube);
+ if(!autoria||!equipe)return null;
+ const atletas=autoria[equipe.lado].slice().sort((a,b)=>a.id.localeCompare(b.id));
+ return {minutos:resumo.minutos,atletas};
+}
+
+export function analiseIndividualPilotoF14(jogos,clube){
+ if(!Array.isArray(jogos)||!clube)return null;
+ const {partidas,conflitos}=partidasDeAnalise(jogos,clube,
+  jogo=>administrativa(jogo)?null:autoriaDoClube(jogo,clube),
+  ({minutos,atletas})=>JSON.stringify([minutos,atletas.map(({nome,...acoes})=>acoes)]));
+ const r={partidas:0,comDados:0,administrativas:0,conflitos,minutos:0};
+ const atletas=new Map();
+ for(const {dados,administrativa:excluida} of partidas){
+  r.partidas++;
+  if(excluida){r.administrativas++;continue;}
+  if(!dados)continue;
+  r.comDados++;
+  r.minutos+=dados.minutos;
+  for(const {id,nome,passes,certos,duelos,duelosGanhos} of dados.atletas){
+   if(!atletas.has(id))atletas.set(id,{id,nome,jogosComAcoes:0,passes:0,certos:0,duelos:0,duelosGanhos:0});
+   const atleta=atletas.get(id);
+   atleta.jogosComAcoes++;
+   atleta.passes+=passes;
+   atleta.certos+=certos;
+   atleta.duelos+=duelos;
+   atleta.duelosGanhos+=duelosGanhos;
+  }
+ }
+ return {...r,atletas:[...atletas.values()]};
 }

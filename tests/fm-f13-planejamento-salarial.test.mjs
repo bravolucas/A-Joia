@@ -19,3 +19,9 @@ test('22 atletas podem esconder carência grave por posição',()=>{
  const e=elenco(22).map(p=>({...p,posicao:'ATA'}));const r=planejamentoSalarialF13(e,{espacoSalarial:500});
  assert.equal(r.vagasAtuais,0);assert.equal(r.carenciasAtuais,20);assert.equal(r.carenciasProjetadas,20);assert.equal(r.faltantesProjetados.ZAG,4);assert.equal(r.atencao,true);
 });
+
+test('posição inválida de save antigo não é apresentada como carência confirmada',()=>{
+ const e=elenco(22).map(p=>({...p,posicao:'ATA'}));e[0].posicao='DEF';
+ const r=planejamentoSalarialF13(e,{espacoSalarial:500});
+ assert.equal(r.vagasAtuais,0);assert.equal(r.carenciasAtuais,null);assert.equal(r.carenciasProjetadas,null);assert.equal(r.faltantesProjetados,null);
+});

@@ -70,3 +70,5 @@
 .ge-oferta .ge-acoes{flex-wrap:wrap;justify-content:flex-end}
 .ge-oferta .ge-acoes .ge-confirmar{background:#73d4ae;color:#071321;border-color:#73d4ae;font-weight:700}
 @media(max-width:650px){.ge-oferta .ge-acoes button{flex:1 1 45%}}
+
+.ge-filtro-vencimentos{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px}.ge-filtro-vencimentos button{min-height:44px;padding:8px 12px;border:1px solid #8f783e;border-radius:7px;background:#25251e;color:#f3e8cb;cursor:pointer}.ge-filtro-vencimentos button[aria-pressed=true]{background:#55472b;color:#fff5da;border-color:#c0a15e}.ge-filtro-vencimentos button:focus-visible{outline:2px solid #fff2d4;outline-offset:2px}.ge-filtro-vencimentos span{font-size:12px;color:#c8c0b0;line-height:1.4}

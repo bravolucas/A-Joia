@@ -13,7 +13,7 @@ export function diagnosticoSelecaoF12(c){
   if(Object.hasOwn(contagem,setor))contagem[setor]++;
   if(!j)alertas.push({id,tipo:'cadastro-ausente'});
   else if(j.nac!==t.selecao||p.nac!==t.selecao)alertas.push({id,tipo:'nacionalidade-divergente'});
-  else if(j.aposentado||j.indisponivel||j.suspenso||j.lesao?.jogosRestantes>0)alertas.push({id,tipo:'indisponibilidade-atual'});
+  else if(!disponivelConvocacaoV2(j))alertas.push({id,tipo:'indisponibilidade-atual'});
   if(j&&j.nac===t.selecao&&p.nac===t.selecao&&disponivelConvocacaoV2(j)){const atual=setorJogador(j);if(Object.hasOwn(aptos,atual))aptos[atual]++;}
   if(j?.nacOrigem==='provisoria')alertas.push({id,tipo:'nacionalidade-provisoria'});
  }

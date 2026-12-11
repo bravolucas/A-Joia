@@ -47,3 +47,13 @@ test('V12: cenarios decorativos usam somente arquivos locais de arte, sem import
   });
   assert.ok(count > 0);
 });
+
+test('V12: tokens Diamond têm declaração ou fallback explícito',()=>{
+ const declarados=new Set();
+ css.walkDecls(/^--dx-/,d=>declarados.add(d.prop));
+ css.walkDecls(d=>{
+  for(const m of d.value.matchAll(/var\(\s*(--dx-[\w-]+)\s*([,)])/g)){
+   assert.ok(declarados.has(m[1])||m[2]===',','Token sem definição nem fallback: '+m[1]);
+  }
+ });
+});

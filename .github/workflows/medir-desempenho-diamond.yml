@@ -1,0 +1,24 @@
+name: Medir desempenho do build Diamond
+on:
+  push:
+    branches: [feat/v12-auditoria-desempenho]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm run build -- --manifest
+      - run: node scripts/auditar-tamanho-build.mjs dist auditoria-build.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-build-diamond
+          path: auditoria-build.json
+          if-no-files-found: error

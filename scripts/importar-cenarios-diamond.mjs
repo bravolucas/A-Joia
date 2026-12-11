@@ -7,6 +7,7 @@ import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+import {dimensoesWebP} from './dimensoes-webp.mjs';
 const raiz=fileURLToPath(new URL('../arte/diamond/',import.meta.url));
 const origem=resolve(process.argv[2]||'.'),aplicar=process.argv.includes('--aplicar');
 assert.ok(process.argv[2]&&!process.argv[2].startsWith('--'),'Informe o diretório extraído do lote');
@@ -19,7 +20,8 @@ for(const f of lote.imagens){
  assert.ok(m,'Nome inválido: '+nome);assert.ok(!nomes.has(nome),'Duplicado: '+nome);nomes.add(nome);
  const tamanhos=grupos.get(m[1])||new Set();tamanhos.add(m[2]);grupos.set(m[1],tamanhos);
  const arquivo=join(origem,'arte','diamond',nome),bytes=readFileSync(arquivo);
- assert.equal(bytes.toString('ascii',0,4),'RIFF',nome);assert.equal(bytes.toString('ascii',8,12),'WEBP',nome);
+ const largura=Number(m[2]),altura=largura===1280?720:432;
+ assert.deepEqual(dimensoesWebP(bytes),[largura,altura],'Dimensões divergentes: '+nome);
  assert.equal(createHash('sha256').update(bytes).digest('hex'),f.sha256,'Hash divergente: '+nome);
  assert.ok(!manifesto.imagens.some(x=>x.arquivo===nome)&&!existsSync(join(raiz,nome)),'Não sobrescrever: '+nome);
  const revisada=f.distribuicaoPublicaRevisada===true&&f.usoNoJogoRevisado===true&&

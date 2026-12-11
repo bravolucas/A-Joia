@@ -1078,7 +1078,7 @@ export const CLUBES = [
 
 /* Jogadores reais cruzados de uma base externa (planilha do usuário) — usados
    como elenco real desses clubes específicos em vez de gerar nomes aleatórios.
-   Idade/potencial continuam sorteados a cada nova carreira, só nome/time/posição/OVR são fixos. */
+   O mundo combina esta base com o cadastro de nacionalidades auditado por nome e clube. */
 export const JOGADORES_REAIS_BASE = [
   { nome: "Mycael", time: "Athletico-PR", posicao: "GOL", ovr: 60 },
   { nome: "Santos", time: "Athletico-PR", posicao: "GOL", ovr: 72 },

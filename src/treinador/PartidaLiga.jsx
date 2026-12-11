@@ -20,11 +20,9 @@ import {temaLiga} from '../competicoes/temasLigas.js';
 import {imagemLogoLiga} from '../competicoes/logosLigas.js';
 const logosLocais=import.meta.glob('../../arte/ligas/logos/*.png',{eager:true,query:'?url',import:'default'});
 import './PartidaLiga.css';
-import manifestoDiamond from '../../arte/diamond/manifesto.json';
-import {resolverCenarioDiamond} from '../comum/diamond/cenariosDiamond.js';
+import {cenarioLocalDiamond} from '../comum/diamond/registroCenariosDiamond.js';
 import {idEstadioIlustrativoDiamond} from '../comum/diamond/estadiosDiamond.js';
 import {diamondPreviewAtivo} from '../comum/diamond/visualDiamond.js';
-const imagensEstadioDiamond=Object.fromEntries(Object.entries(import.meta.glob('../../arte/diamond/*.webp',{eager:true,query:'?url',import:'default'})).map(([path,url])=>[path.split('/').pop(),url]));
 export {temaLiga} from '../competicoes/temasLigas.js';
 const riscos={manter:'Risco moderado',atacar:'Mais exposição',proteger:'Menor exposição'};
 const cartas=INTERVENCOES_TECNICO.map(op=>({...op,risco:riscos[op.id]}));
@@ -77,7 +75,7 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
  const forcaFora=resultado?resultado.forcaFora:visitante===clube?dados.forca:adv?.forca;
  const forcas=[forcaCasa,forcaFora];
  const idEstadio=diamondPreviewAtivo()?idEstadioIlustrativoDiamond(tema.id):null;
- const estadioIlustrativo=idEstadio?resolverCenarioDiamond(manifestoDiamond,imagensEstadioDiamond,idEstadio,null):null;
+ const estadioIlustrativo=idEstadio?cenarioLocalDiamond(idEstadio,null):null;
 
 
  const revelacao=resultado?.probabilidades?{nome:INTERVENCOES_TECNICO.find(op=>op.id===(resultado.estrategia||'manter'))?.nome||'Manter o plano',probabilidades:resultado.probabilidades,projecaoInicial:!!resultado.dinamicaHistoria}:null;

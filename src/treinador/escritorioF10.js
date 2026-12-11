@@ -66,6 +66,12 @@ export function mensagensEscritorioF10(c={}){
   msgs.push({id:`lesao:${e.id}:${e.partidaId}`,remetente:'medico',cargo:REMETENTES_ESCRITORIO_F10.medico,categoria:'medico',
    titulo:`${nomeAtleta(t,e.id)||e.nome||'Atleta'}: lesão ${e.gravidade||''}`.trim()+` · cerca de ${dias} dia${dias>1?'s':''} fora`,area:'elenco',obrigatoria:false,prioridade:2,ano:t.ano,atletaId:e.id});
  }
+ // Liberados há menos de 7 dias: mesma janela de reabilitação usada no treino e na escalação.
+ if(Number.isFinite(med?.dia))for(const e of med.ativos||[]){
+  if(e.clube!==t.clube||!(e.retorno<=med.dia&&med.dia<e.retorno+7))continue;
+  msgs.push({id:`retorno:${e.id}:${e.partidaId}`,remetente:'medico',cargo:REMETENTES_ESCRITORIO_F10.medico,categoria:'medico',
+   titulo:`${nomeAtleta(t,e.id)||e.nome||'Atleta'} foi liberado e ainda recupera o ritmo de jogo`,area:'elenco',obrigatoria:false,prioridade:4,ano:t.ano,atletaId:e.id});
+ }
  // Comissão: mudanças de mandato e o que o profissional delegado fez.
  const totalMandatos=Array.isArray(t.historicoMandatosF7)?t.historicoMandatosF7.length:0;
  for(const [i,h] of historicoMandatosF7(t,{limite:8}).entries()){

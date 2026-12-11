@@ -74,7 +74,7 @@ test('F10.1a: jurídico nomeia os contratos no último ano', () => {
  assert.equal(m.cargo,'Departamento jurídico');
 });
 
-test('F10.1a: departamento médico lista só afastamentos vigentes do clube atual', () => {
+test('F10.1a: departamento médico lista afastamentos vigentes e retornos recentes do clube atual', () => {
  const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Meu FC',tipoEquipe:'clube',liga:'brasileirao',fase:'temporada',
   gestao:{ano:2030,clube:'Meu FC',elenco:[{id:'x',mundoId:'m1',nome:'Lesionado Um',contrato:3}]},
   medicoHistoria:{versao:1,dia:1000,ativos:[
@@ -82,7 +82,7 @@ test('F10.1a: departamento médico lista só afastamentos vigentes do clube atua
    {id:'m2',nome:'Recuperado',gravidade:'leve',clube:'Meu FC',partidaId:'p1',inicio:980,retorno:1000},
    {id:'m3',nome:'Outro clube',gravidade:'grave',clube:'Antigo FC',partidaId:'p0',inicio:990,retorno:1050}]}}};
  const m=mensagensEscritorioF10(c).filter(x=>x.categoria==='medico');
- assert.deepEqual(m.map(x=>x.titulo),['Lesionado Um: lesão moderada · cerca de 12 dias fora']);
+ assert.deepEqual(m.map(x=>x.titulo),['Lesionado Um: lesão moderada · cerca de 12 dias fora','Recuperado foi liberado e ainda recupera o ritmo de jogo']);
  assert.equal(m[0].cargo,'Departamento médico');
 });
 

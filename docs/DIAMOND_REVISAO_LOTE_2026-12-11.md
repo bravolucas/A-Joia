@@ -1,0 +1,5 @@
+# Revisão de procedência e instalação — 11/12/2026
+
+18 WebP em nove pares. Originais gerados para A JOIA, não fotografias de clubes coletadas na internet. Revisão assistida por ChatGPT: contato visual dos nove cenários, conferência de procedência e termos oficiais, decodificação e comparação SHA-256 local, conferência dos SHA de objetos Git após transferência. Nenhuma marca, pessoa reconhecível ou reprodução intencional de estádio identificado observada. A revisão é limitada: não foi realizada pesquisa exaustiva de similaridade nem parecer jurídico humano; outputs podem não ser exclusivos e direitos de terceiros continuam aplicáveis. Identificação de origem em cada ficha. https://openai.com/pt-BR/policies/terms-of-use/ e https://openai.com/policies/sharing-publication-policy/ consultados em 11/12/2026.
+
+O commit instala os arquivos somente na branch de homologação. O piloto Diamond permanece opt-in. A revisão visual no jogo e a validação com arquivos reais continuam pendentes; main não alterada. O roteiro DIAMOND_REVISAO_LOCAL.md documenta o estado anterior à instalação.

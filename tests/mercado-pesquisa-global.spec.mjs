@@ -33,7 +33,7 @@ for(const width of [390,1366])test('pesquisa mundial do Manager em '+width+'px',
  await expect(sch.getByRole('region',{name:'Negociação de contratação'})).toBeVisible();
  await sch.getByRole('button',{name:'Fechar negociação',exact:true}).click();
  await expect(busca).toHaveValue(p.nome);
- await sch.getByRole('button',{name:'Limpar filtros',exact:true}).click();await expect(busca).toHaveValue('');
+ await sch.getByRole('button',{name:'Limpar pesquisa',exact:true}).click();await expect(busca).toHaveValue('');
  await expect(tabela.locator('tbody tr')).toHaveCount(30);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
  await page.screenshot({path:'test-results/mercado-pesquisa-'+width+'.png',fullPage:true});

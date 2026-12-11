@@ -35,6 +35,10 @@ for(const width of [390,1366])test('pesquisa mundial do Manager em '+width+'px',
  await expect(busca).toHaveValue(p.nome);
  await sch.getByRole('button',{name:'Limpar pesquisa',exact:true}).click();await expect(busca).toHaveValue('');
  await expect(tabela.locator('tbody tr')).toHaveCount(30);
+ const nomeCelula=tabela.locator('tbody tr').first().locator('td').first();
+ const dimensoes=await nomeCelula.boundingBox();expect(dimensoes.width).toBeGreaterThanOrEqual(width===390?139:159);
+ expect(await nomeCelula.getByRole('button').first().evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(48);
+
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
  await page.screenshot({path:'test-results/mercado-pesquisa-'+width+'.png',fullPage:true});
  expect(erros).toEqual([]);

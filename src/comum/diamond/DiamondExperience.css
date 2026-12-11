@@ -479,3 +479,24 @@ html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros :is(
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros p{font-size:12px;color:var(--dx-secundario);margin:0 0 12px}
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia :is(button,select,input,summary):focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
 @media(max-width:480px){html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros{padding:10px;gap:8px}html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros p{flex-basis:100%;margin:0}}
+
+/* V10/R03: fotografia contextual da academia, somente no piloto. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-cenario{display:block;overflow:hidden;border-radius:10px;margin:0 0 14px;}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-cenario img{display:block;width:100%;height:clamp(120px,19vw,230px);object-fit:cover;object-position:center 62%;}
+
+/* R06: imagem contextual, sem sobrepor controles ou informações. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-negociacao-cenario{display:block;overflow:hidden;border-radius:10px;margin-bottom:12px;}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-negociacao-cenario img{display:block;width:100%;height:clamp(96px,16vw,180px);object-fit:cover;object-position:center 68%;}
+
+/* V11: R07 somente em apresentação modular de imprensa, sem trocar camisa ou retrato. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-apresentacao-cenario{position:absolute;inset:0;display:block;pointer-events:none;}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-apresentacao-cenario img{display:block;width:100%;height:100%;object-fit:cover;opacity:1;}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-apresentacao-cenario::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#071321b8,#07132140);}
+
+/* R08: cenário opcional, dentro dos serviços de scouting. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-scouting-cenario{display:block;grid-column:1/-1;overflow:hidden;border-radius:10px;margin-bottom:10px;}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-scouting-cenario img{display:block;width:100%;height:clamp(100px,18vw,200px);object-fit:cover;object-position:center 65%;}
+
+/* R09/R10: ilustração da competição, não foto do estádio do mandante. */
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo[data-cenario-estadio="ilustrativo"]{background-image:linear-gradient(90deg,#071321e6,#071321c9),var(--dx-estadio-desktop,none);background-position:center 60%;}
+@media(max-width:650px){html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo[data-cenario-estadio="ilustrativo"]{background-image:linear-gradient(90deg,#071321e6,#071321c9),var(--dx-estadio-mobile,none);}}

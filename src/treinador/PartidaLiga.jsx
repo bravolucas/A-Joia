@@ -20,6 +20,9 @@ import {temaLiga} from '../competicoes/temasLigas.js';
 import {imagemLogoLiga} from '../competicoes/logosLigas.js';
 const logosLocais=import.meta.glob('../../arte/ligas/logos/*.png',{eager:true,query:'?url',import:'default'});
 import './PartidaLiga.css';
+import {cenarioLocalDiamond} from '../comum/diamond/registroCenariosDiamond.js';
+import {idEstadioIlustrativoDiamond} from '../comum/diamond/estadiosDiamond.js';
+import {diamondPreviewAtivo} from '../comum/diamond/visualDiamond.js';
 export {temaLiga} from '../competicoes/temasLigas.js';
 const riscos={manter:'Risco moderado',atacar:'Mais exposição',proteger:'Menor exposição'};
 const cartas=INTERVENCOES_TECNICO.map(op=>({...op,risco:riscos[op.id]}));
@@ -71,6 +74,8 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
  const forcaCasa=resultado?resultado.forcaCasa:mandante===clube?dados.forca:adv?.forca;
  const forcaFora=resultado?resultado.forcaFora:visitante===clube?dados.forca:adv?.forca;
  const forcas=[forcaCasa,forcaFora];
+ const idEstadio=diamondPreviewAtivo()?idEstadioIlustrativoDiamond(tema.id):null;
+ const estadioIlustrativo=idEstadio?cenarioLocalDiamond(idEstadio,null):null;
 
 
  const revelacao=resultado?.probabilidades?{nome:INTERVENCOES_TECNICO.find(op=>op.id===(resultado.estrategia||'manter'))?.nome||'Manter o plano',probabilidades:resultado.probabilidades,projecaoInicial:!!resultado.dinamicaHistoria}:null;
@@ -96,7 +101,7 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
    {(resultado?.motivoImportancia||!resultado&&dados.proximo?.motivoImportancia)&&<p className="cce-pressao">JOGO IMPORTANTE · {resultado?.motivoImportancia||dados.proximo?.motivoImportancia}</p>}
    <div className={animar?"cce-conteudo cce-oculto":"cce-conteudo"}>
    {!resultado&&manual&&<PainelPartidaHistoria manual={manual} ocupado={ocupado} onAcao={onManual}/>}
-   {!resultado&&!manual&&<><div className="cce-confronto liga-duelo">{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={76}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'} · <span className="liga-forca" data-lado={i===0?'casa':'fora'} aria-label={`Força de ${n}`}>Força {Number.isFinite(forcas[i])?Math.round(forcas[i]):'—'}</span></span></div></React.Fragment>)}</div>
+   {!resultado&&!manual&&<><div className="cce-confronto liga-duelo" data-cenario-estadio={estadioIlustrativo?"ilustrativo":undefined} style={estadioIlustrativo?{"--dx-estadio-desktop":`url(${estadioIlustrativo.desktop})`,"--dx-estadio-mobile":`url(${estadioIlustrativo.mobile})`}:undefined}>{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={76}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'} · <span className="liga-forca" data-lado={i===0?'casa':'fora'} aria-label={`Força de ${n}`}>Força {Number.isFinite(forcas[i])?Math.round(forcas[i]):'—'}</span></span></div></React.Fragment>)}</div>
    <div className="cce-pressao cce-contexto-generico">QUAL VAI SER A SUA LEITURA DO JOGO?</div><p className="cce-situacao">Como encarar esta rodada? <span>{preparoRodada?'Compare as projeções para este adversário.':'As chances aparecem depois.'}</span></p>
    <CartasEstrategia opcoes={preparoRodada?cartas.map(carta=>({...carta,risco:`${Math.round(preparoRodada[carta.id].vitoria*100)}% de vitória · projeção inicial` })):cartas} ocupado={ocupado} onEscolher={escolher}/>{manualDisponivel&&onManual&&<button type="button" className="ct-primary" disabled={ocupado} onClick={()=>onManual({modo:'iniciarManualHistoria',chave:chaveManual})}>Comandar partida · etapas de 15 min <span>→</span></button>}<div className="liga-classificacao-previa"><MiniClassificacao dados={dados} resultado={resultado}/></div></>}
 

@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/treinador/**'
       - 'src/comum/diamond/**'
+      - 'arte/diamond/**'
       - 'tests/fm-f16-consultas-integradas.spec.mjs'
       - '.github/workflows/homologar-f16-consultas.yml'
   workflow_dispatch:

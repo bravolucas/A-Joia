@@ -330,3 +330,59 @@ html[data-diamond-preview="1"][data-visual="diamante"] :is(.mu,.mp,.mp-detail,.a
  html[data-diamond-preview="1"][data-visual="diamante"] .mu-hero{gap:12px}
  html[data-diamond-preview="1"][data-visual="diamante"] .mu-hero h1{font-size:clamp(28px,8vw,42px)}
 }
+
+/* V11: loja e convocação — superfícies sóbrias, sem alterar compras, identidade ou resultado. */
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-overlay{background:#071321e8;backdrop-filter:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj{background:var(--dx-fundo);color:var(--dx-texto);border-color:var(--dx-borda);border-radius:var(--dx-radius);box-shadow:var(--dx-shadow)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-header{background-image:linear-gradient(90deg,#071321f5,#071321bd 65%,#07132155),var(--lj-hero);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-header h2{font:650 clamp(24px,3vw,34px)/1.1 var(--dx-heading);letter-spacing:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-identidade p,.lj-wallet>span,.lj-info p,.lj-info small,.lj-resumo,.lj-footer,.lj-momento small,.lj-efeitos p,.lj-previa){color:var(--dx-secundario);font-size:12px;line-height:1.45}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-eyebrow,.lj-tipo){color:var(--dx-acento);font-size:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-wallet,.lj-grid article,.lj-momento,.lj-efeitos){background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-wallet strong{color:var(--dx-ouro);font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-filtros input,.lj-toolbar select,.lj-categorias button,.lj-toolbar>button){background:var(--dx-elevada);color:var(--dx-texto);border-color:var(--dx-borda);min-height:44px;font-size:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-categorias button,.lj-toolbar>button)[aria-pressed=true]{background:var(--dx-acento);color:var(--dx-fundo);border-color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-grid article:hover{background:var(--dx-elevada);border-color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-grid article:hover :is(.lj-arte>img,.lj-arte>svg){transform:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj h3{color:var(--dx-texto);font-size:15px;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-duracao,.lj-momento article,.lj-efeitos li,.lj-footer){background:var(--dx-fundo);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-duracao{color:var(--dx-secundario);font-size:11px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-efeitos li b,.lj-previa b,.lj-feedback){color:var(--dx-positivo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj .lj-feedback-erro{color:var(--dx-negativo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj .lj-comprar:not(:disabled){background:var(--dx-acento);color:var(--dx-fundo);border-color:var(--dx-acento);min-height:44px;flex-wrap:wrap}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj .lj-momento .lj-comprar:not(:disabled) strong{color:var(--dx-fundo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj .lj-comprar:disabled{background:var(--dx-fundo);border-color:var(--dx-borda);color:var(--dx-secundario);min-height:44px;flex-wrap:wrap}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj .lj-item-adquirido{opacity:1}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(button,input,select):focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-header>button{width:44px;height:44px;flex:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-cinema{color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-marca{font:650 clamp(17px,3vw,29px)/1 var(--dx-heading);color:var(--dx-ouro);text-shadow:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-visor{border-color:var(--dx-borda);border-radius:var(--dx-radius);box-shadow:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-iluminacao{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-tv{background:var(--dx-superficie);border:1px solid var(--dx-borda);transform:none;box-shadow:0 4px 15px #0006}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-tv-federacao{background:var(--dx-elevada)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-banner{background:#071321f5;box-shadow:0 4px 15px #0006}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-banner strong{font-family:var(--dx-heading);font-style:normal;text-shadow:none;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-etapa strong{font-family:var(--dx-body)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-progresso i.cs-ativo{box-shadow:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-legenda{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cp-convocacao-pop .janela-estrutura>button{background:var(--dx-acento);color:var(--dx-fundo);border-color:var(--dx-acento)}
+@media(max-width:600px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-header{padding:14px;gap:8px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-grid article{grid-template-columns:76px minmax(0,1fr);gap:8px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-arte{width:76px;height:124px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-momento>div{grid-template-columns:minmax(0,1fr)}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-toolbar{flex-wrap:wrap}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-wallet{max-width:100%}
+ html[data-diamond-preview="1"][data-visual="diamante"] .cs-cabecalho{flex-wrap:wrap}
+ html[data-diamond-preview="1"][data-visual="diamante"] .cs-edicao{max-width:35%}
+ html[data-diamond-preview="1"][data-visual="diamante"] .cs-banner{gap:4px}
+}
+@media(max-height:620px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj{overflow-y:auto;overscroll-behavior:contain}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-content{flex-shrink:0;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-wallet strong,.lj-grid article,.lj-arte>img,.lj-arte>svg){animation:none;transition:none}
+}

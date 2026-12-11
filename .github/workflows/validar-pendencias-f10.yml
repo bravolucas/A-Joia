@@ -1,0 +1,18 @@
+name: Validar pendências F10
+on:
+  push:
+    branches: [feat/f10-pendencias-projetadas]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f10-pendencias-projetadas.test.mjs tests/fm-f13-planejamento-salarial.test.mjs
+      - run: npm run build

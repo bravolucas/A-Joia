@@ -24,10 +24,10 @@ test('nacionalidades desconhecidas não recebem nomes brasileiros por padrão',(
   assert.equal(gerarNomeRegional('XXX',()=>0),'Alex Martin');
 });
 
-test('todas as 83 nacionalidades cadastradas possuem referência regional, sem fallback internacional', () => {
+test('todas as 86 nacionalidades cadastradas possuem referência regional, sem fallback internacional', () => {
   const codigos = NACIONALIDADES.map(n => n.id);
-  assert.equal(codigos.length, 83);
-  assert.equal(new Set(codigos).size, 83);
+  assert.equal(codigos.length, 86);
+  assert.equal(new Set(codigos).size, 86);
   for (const codigo of codigos) {
     assert.notEqual(origemNomes(codigo), 'INT', `fallback genérico não permitido: ${codigo}`);
     const nome = gerarNomeRegional(codigo, () => 0);
@@ -57,10 +57,10 @@ test('Islândia, Coreia do Norte e sete seleções do Pacífico geram nomes de s
   assert.equal(origemNomes('XXX'), 'INT', 'código desconhecido continua com fallback neutro');
 });
 
-test('sorteio global de novos jogadores alcança 83 nacionalidades sem inflar a Oceania',()=>{
+test('sorteio global de novos jogadores alcança 86 nacionalidades sem inflar a Oceania',()=>{
   const total=new Set([...NACS_MUNDO,...NACIONALIDADES_OCEANIA_NEWGEN]);
-  assert.equal(total.size,83);
-  assert.equal(NACS_MUNDO.length,76);
+  assert.equal(total.size,86);
+  assert.equal(NACS_MUNDO.length,79);
   assert.equal(NACIONALIDADES_OCEANIA_NEWGEN.length,7);
   assert.deepEqual([...total].sort(),NACIONALIDADES.map(p=>p.id).sort());
   assert.equal(sortearNacionalidadeMundo(()=>0),'BRA');
@@ -78,10 +78,10 @@ test('sorteio global de novos jogadores alcança 83 nacionalidades sem inflar a 
     if(NACIONALIDADES_OCEANIA_NEWGEN.includes(codigo))oceania++;
     assert.notEqual(origemNomes(codigo),'INT');
   }
-  assert.equal(observadas.size,83);
+  assert.equal(observadas.size,86);
   assert.equal(oceania,50,'política provisória: 0,5% de origens raras no sorteio global');
   for(const codigo of NACS_MUNDO){
-    assert.ok(contagens.get(codigo)>=130 && contagens.get(codigo)<=131,
+    assert.ok(contagens.get(codigo)>=125 && contagens.get(codigo)<=126,
       `pool legado distribuído uniformemente: ${codigo} recebeu ${contagens.get(codigo)} de 10.000 sorteios`);
   }
 });

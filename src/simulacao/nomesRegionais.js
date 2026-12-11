@@ -35,6 +35,9 @@ const ADICIONAIS = {
   IRN:[['Amir','Mehdi','Ali','Reza','Saeid'],['Hosseini','Mohammadi','Karimi','Rahimi','Ahmadi']],
   ISR:[['Noam','Daniel','Omer','Itay','Eitan'],['Cohen','Levi','Mizrahi','Peretz','Friedman']],
   AFS:[['Thabo','Sipho','Siyabonga','Lwazi','Kabelo'],['Dlamini','Ndlovu','Mokoena','Khumalo','Mthembu']],
+  UKR:[['Andrii','Oleksandr','Mykola','Viktor','Dmytro'],['Kovalenko','Shevchenko','Bondarenko','Melnyk','Tkachenko']],
+  GEO:[['Giorgi','Luka','Nika','Saba','Levan'],['Beridze','Kapanadze','Gelashvili','Maisuradze','Gogoladze']],
+  UZB:[['Aziz','Jasur','Sardor','Bekzod','Diyor'],['Karimov','Ismoilov','Rakhimov','Tursunov','Abdullayev']],
   // Até aqui havia fallback internacional para as nove nacionalidades abaixo.
   // Amostras linguísticas dos elencos regionais e seleções; não são identidades reais.
   ISL:[['Aron','Birkir','Jón','Albert','Andri'],['Gunnarsson','Sigurðsson','Guðmundsson','Þórðarson','Bjarnason']],
@@ -107,8 +110,8 @@ export function gerarNomeRegionalUnico(nacionalidade,chave,usados=new Set()) {
 }
 
 /**
- * A cobertura de nomes alcança as 83 nacionalidades, mas o pool legado
- * de novos jogadores continha só 76. As sete nações da Oceania abaixo
+ * A cobertura de nomes alcança as 86 nacionalidades, mas o pool legado
+ * de novos jogadores continha 79 códigos. As sete nações da Oceania abaixo
  * entram de forma rara no sorteio global (0,5% dos sorteios de origem).
  *
  * A ponderação é uma política PROVISÓRIA do jogo, não um dado demográfico

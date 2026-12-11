@@ -71,7 +71,8 @@ test('título francês não oferece segunda divisão brasileira, mesmo com pouca
   const somenteBaixo=selecionarProjetosTecnico({tecnico:{...t,...patch},clubes,referencia:ref,vagas:new Set(['Vila Nova']),rng:()=>.5});
   assert.deepEqual(somenteBaixo,[]);
  }
- assert.equal(avaliarCandidaturaTecnico({tecnico:t,clube:clubes[6],referencia:ref,vagas}).status,'incompativel');
+ const voluntaria=avaliarCandidaturaTecnico({tecnico:t,clube:clubes[6],referencia:ref,vagas});
+ assert.equal(voluntaria.status,'elegivel');assert.equal(voluntaria.compatibilidade,'fora-da-faixa');
  const express={...t,modalidade:'express'};
  assert.equal(perfilMercadoTecnico(express).contexto,undefined);
  assert.ok(selecionarProjetosTecnico({tecnico:express,clubes,referencia:ref,vagas,rng:()=>.5}).every(c=>!Object.hasOwn(c,'afinidadeProjeto')));

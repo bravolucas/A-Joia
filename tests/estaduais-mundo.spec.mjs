@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import {criarJogador,jogarTemporada,fecharTemporada,aplicarMomento,resolverCopaAuto} from '../src/jogador/rapido.js';
 import {ESTADUAIS} from '../src/dados/data.js';
+import {corrigirNacionalidadesReais} from '../src/dados/corrigirNacionalidadeAtletasReais.js';
 test.setTimeout(90000);
 const url='http://127.0.0.1:4173/A-Joia/';
 let pronto;
@@ -10,7 +11,11 @@ function fixture(){
  const c=criarJogador({nome:'Estaduais Vivos',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'equilibrado',codigo:'ESTADOS-UI'});
  c.clubeNome='Arsenal';c.flags.baseEscolhida=true;
  let r=jogarTemporada(c);while(r.card.pendente)r.card=aplicarMomento(r.card,true);r.card=resolverCopaAuto(r.c,r.card);
- const f=fecharTemporada(r.c,r.card);f.c.desafioAno=f.c.ano;pronto={v:1,etapa:'evento',c:f.c,auto:false};return structuredClone(pronto);
+ const f=fecharTemporada(r.c,r.card);f.c.desafioAno=f.c.ano;
+ // Save já no formato atual: a migração de nacionalidades (#263) roda ao carregar
+ // e seria gravada no próximo salvamento, mascarando o que este teste verifica
+ // (abrir o histórico não altera o universo).
+ pronto={v:1,etapa:'evento',c:corrigirNacionalidadesReais(f.c),auto:false};return structuredClone(pronto);
 }
 for(const width of [390,1366])test(`estaduais com histórico real e calendário externo salvo, jogando na Inglaterra em ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});const erros=[];page.on('pageerror',e=>erros.push(e.message));

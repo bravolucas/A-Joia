@@ -52,7 +52,19 @@ export function feedHistoria(c={}){
    texto:j.casa+' '+j.golsCasa+' × '+j.golsFora+' '+j.fora+' · '+j.competicao,
    fonte:{tipo:'partida',ano:j.ano,partidaId:j.partidaId,nome:j.competicao,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora}});
  }
- const ordem={partida:0,titulo:1,liga:2,mercado:3};
+ // F13: mudanças profissionais registradas pelo mercado canônico.
+ // Excluir inicializações sem nome recuperável, rumores e estados inferidos.
+ const mercado=t.mercadoTecnicosIA;
+ const rotulos={'contratacao':'Contratação','contratacao-externa':'Contratação','contratacao-usuario':'Contratação','demissao-desempenho':'Demissão','demissao-usuario':'Demissão','fim-contrato':'Fim de contrato','saida-usuario':'Saída','contratado-outro-clube':'Saída para outro clube','aposentadoria':'Aposentadoria'};
+ for(const e of mercado?.eventos||[]){
+  if(!anoValido(e?.ano)||!texto(e.clube)||!texto(e.tecnicoId)||!Object.hasOwn(rotulos,e.tipo))continue;
+  const nome=e.tecnicoId==='usuario'?c.nome:mercado.tecnicos?.[e.tecnicoId]?.nome;
+  if(!texto(nome))continue;
+  const id=chave('tecnico',e.ano,e.clube,e.tecnicoId,e.tipo);
+  adicionar(id,{id,ano:e.ano,tipo:'tecnico',clube:e.clube,texto:rotulos[e.tipo]+' · '+nome+' · '+e.clube,
+   fonte:{tipo:'evento-profissional',ano:e.ano,clube:e.clube,tecnicoId:e.tecnicoId,evento:e.tipo}});
+ }
+ const ordem={partida:0,titulo:1,liga:2,mercado:3,tecnico:4};
  const fatos=[...mapa.values()].sort((a,b)=>b.ano-a.ano||ordem[a.tipo]-ordem[b.tipo]||a.id.localeCompare(b.id));
  // Textos antigos seguem acessíveis em uma categoria separada, sem selo de referência.
  const legados=(u.noticias||[]).filter(n=>anoValido(n?.ano)&&texto(n.texto)).map((n,i)=>({...n,id:chave('legado',n.ano,i),fonte:null}));

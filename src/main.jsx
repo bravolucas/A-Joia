@@ -1,4 +1,4 @@
-import {prepararArmazenamento,diagnosticarRecuperacao,snapshotRecuperacao} from './simulacao/armazenamentoMundo.js';
+import {prepararArmazenamento,diagnosticarRecuperacao,snapshotRecuperacaoSobDemanda,descarregarCarreiraPersistente} from './simulacao/armazenamentoMundo.js';
 import {MovimentoProvider} from './comum/efeitos/Movimento.jsx';
 import {aplicarVisualSalvo} from './comum/Personalizacao.jsx';
 import React from "react";
@@ -12,12 +12,14 @@ import "./comum/ArenaMini.css";
 import "./comum/efeitos/Diamante.css";
 
 async function iniciar(){
-await prepararArmazenamento();
+// Piloto de navegação: só habilitado explicitamente até homologar o fluxo inteiro.
+const aberturaSeletiva=new URLSearchParams(location.search).get('aberturaSeletiva')==='1';
+await prepararArmazenamento({seletivo:aberturaSeletiva});
 aplicarVisualSalvo();
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <LimiteDeErro>
-      <MovimentoProvider><App /></MovimentoProvider>
+      <MovimentoProvider><App aberturaSeletiva={aberturaSeletiva}/></MovimentoProvider>
     </LimiteDeErro>
   </React.StrictMode>
 );
@@ -37,13 +39,16 @@ iniciar().catch(erro=>{
   const h=document.createElement('h2');h.textContent=nomes[item.chave]||item.chave;h.style.fontSize='1rem';
   const p=document.createElement('p');p.textContent=item.motivo||(item.status==='legivel'?'Cópia legível para exportação.':'Arquivo indisponível.');
   linha.append(h,p);
-  for(const fonte of item.fontes){
+  const fontes=item.status==='pendente'&&!item.fontes.includes('indexeddb')?[...item.fontes,'indexeddb']:item.fontes;
+  for(const fonte of fontes){
    const b=document.createElement('button');b.textContent='Exportar '+(fonte==='indexeddb'?'cópia do banco':'cópia local');
-   b.style.cssText='margin:4px;white-space:normal;';b.onclick=()=>{
-    try{const snapshot=snapshotRecuperacao(item.chave,fonte),url=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}));
+   b.style.cssText='margin:4px;white-space:normal;';b.onclick=async()=>{
+    b.disabled=true;const adiado=item.status==='pendente'&&fonte==='indexeddb';
+    try{const snapshot=await snapshotRecuperacaoSobDemanda(item.chave,fonte),url=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}));
      const a=document.createElement('a');a.href=url;a.download=item.chave+'-'+fonte+'-recuperacao.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
      p.textContent='Exportação solicitada. Guarde o arquivo em local seguro.';
     }catch(e){p.textContent='Não foi possível exportar: '+e.message;}
+    finally{if(adiado){try{await descarregarCarreiraPersistente(item.chave);}catch{}}b.disabled=false;}
    };linha.append(b);
   }
   lista.append(linha);

@@ -164,18 +164,20 @@ export function importarMuseu(dados, storage = armazenamentoMuseu()) {
   storage.setItem(CHAVE_MUSEU, JSON.stringify(museu));
   return museu;
 }
-export function sincronizarMuseuDosSaves(storage = armazenamentoMuseu()) {
+export function sincronizarMuseuDosSaves(storage = armazenamentoMuseu(), chaves = null) {
   let ok = true;
   try {
     if (!storage) return false;
     const colecao = storage.getItem(CHAVE_MUSEU);
     if (colecao) validarMuseu(JSON.parse(colecao));
     for (const chave of SAVES_DE_CARREIRA) {
+      if(chaves&&!chaves.includes(chave))continue;
       let salvo;
       try { salvo = consultarPersistente(chave, storage); } catch { continue; }
       if (salvo?.c) ok = registrarMuseu(salvo.c, {}, storage).ok && ok;
     }
     for (const slot of ['auto', '1', '2', '3', '4', '5']) {
+      if(chaves&&!chaves.includes(`ajoia_save_${slot}`))continue;
       let salvo;
       try { salvo = consultarPersistente(`ajoia_save_${slot}`,storage); } catch { continue; }
       if (salvo?.carreira || salvo?.fim?.c) ok = registrarMuseu({ ...(salvo.fim?.c || salvo.carreira), nome: salvo.nome || salvo.fim?.c?.nome || salvo.carreira?.nome }, { modo: 'completo', temporadas: salvo.temporadas || [] }, storage).ok && ok;

@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarEstadoDinamicoHistoria,simularDinamicaHistoria} from '../src/simulacao/dinamicaPartidaHistoria.js';
+import {codificarAtributosHistoria,GRUPOS_ATRIBUTOS_HISTORIA} from '../src/simulacao/perfilAtletaHistoria.js';
+import {fatoresConversaoF3} from '../src/simulacao/momentosAtributosF3.js';
 import {resumoPosseF3,simularPosseMinutoF3} from '../src/simulacao/posseDuelosF3.js';
-import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria,decidirSessaoPartidaHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
+import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,resultadoSessaoPartidaHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
 const pos=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','PD','PE','ATA'];
 const folha=(clube,ovr=75)=>({clube,cadastroConfirmadoHistoria:true,banco:[],titulares:pos.map((vaga,i)=>({vaga,jogador:{id:clube+i,nome:clube+i,posicao:vaga,ovr}}))});
 const plano=(clube,estilo='equilibrado',instrucoes={})=>({estilo,comBola:pos.map((posicao,i)=>({id:clube+i,posicao})),semBola:pos.map((posicao,i)=>({id:clube+i,posicao})),instrucoes});
@@ -64,4 +66,32 @@ test('F4: adesão explícita, edição válida; após o apito só ajustes reais 
  assert.throws(()=>decidirSessaoPartidaHistoria(andamento,{tipo:'piloto-f3-f4',ativo:false}));
  const parcial=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false,escalacaoAdversariaHistoria:null});
  assert.throws(()=>decidirSessaoPartidaHistoria(parcial,{tipo:'piloto-f3-f4',ativo:true}));
+});
+
+
+test('F3 v2 congela a ficha da carreira no aceite e preserva o piloto anterior ao recarregar',()=>{
+ const base=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false});
+ const atributos=Object.fromEntries(Object.values(GRUPOS_ATRIBUTOS_HISTORIA).flat().map(k=>[k,75]));
+ const arquivo=alteracoes=>codificarAtributosHistoria({...atributos,...alteracoes});
+ const escalar=(time,alteracoes)=>pos.map((vaga,i)=>({id:time+i,atributosHistoria:arquivo(alteracoes)}));
+ const mundo={jogadores:[...escalar('A',{controleBola:99,passeLongo:99,movimentacao:99}),
+  ...escalar('B',{controleBola:35,passeLongo:35,movimentacao:35}),{id:'fora',atributosHistoria:arquivo({})}]};
+ const piloto=decidirSessaoPartidaHistoria(base,{tipo:'piloto-f3-f4',ativo:true},mundo);
+ assert.equal(piloto.estado.versaoCalibracaoF3,2);
+ assert.equal(Object.keys(piloto.estado.atributosCalibracaoF3).length,22);
+ assert.ok(fatoresConversaoF3(piloto.estado,1).pro>fatoresConversaoF3(piloto.estado,1).contra);
+ const simular=s=>avancarSessaoPartidaHistoria(s,90,semDisciplina);
+ const direta=simular(piloto);
+ let porEtapas=piloto;
+ for(const m of [30,60,90])porEtapas=avancarSessaoPartidaHistoria(JSON.parse(JSON.stringify(porEtapas)),m,semDisciplina);
+ assert.deepEqual(porEtapas,direta);
+ assert.equal(resultadoSessaoPartidaHistoria(direta).dinamicaHistoria.atributosCalibracaoF3,undefined);
+ mundo.jogadores[0].atributosHistoria=arquivo({umContraUm:99});
+ assert.deepEqual(simular(piloto),direta);
+
+ const {versaoCalibracaoF3,atributosCalibracaoF3,...estadoV1}=piloto.estado;
+ const antiga={...piloto,estado:estadoV1};
+ assert.deepEqual(simular(JSON.parse(JSON.stringify(antiga))),simular(antiga));
+ assert.equal(simular(antiga).estado.versaoCalibracaoF3,undefined);
+ assert.deepEqual(decidirSessaoPartidaHistoria(piloto,{tipo:'piloto-f3-f4',ativo:false}),base);
 });

@@ -465,3 +465,9 @@ html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos st
 html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos small{color:var(--dx-secundario)}
 html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos button{background:var(--dx-elevada);color:var(--dx-texto);border-color:var(--dx-borda)}
 html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos button:focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+
+/* V07/F8: filtro contratual ativo e inequívoco. */
+html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos button{background:var(--dx-superficie);color:var(--dx-texto);border-color:var(--dx-borda);border-radius:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos button[aria-pressed=true]{background:var(--dx-elevada);color:var(--dx-texto);border-color:var(--dx-acento);box-shadow:inset 0 -2px var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos span{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos button:focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}

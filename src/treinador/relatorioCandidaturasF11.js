@@ -9,5 +9,10 @@ export function relatorioCandidaturasF11(t){
  }
  const registros=[...unicas.values()].sort((a,b)=>b.ano-a.ano||a.clube.localeCompare(b.clube,'pt-BR'));
  const aceitas=registros.filter(a=>a.aceito).length,atual=registros.filter(a=>a.ano===t.ano);
- return {total:registros.length,aceitas,recusadas:registros.length-aceitas,taxaInteresse:registros.length?aceitas/registros.length:null,anoAtual:atual.length,registros:registros.slice(0,100)};
+ const anos=[...new Set(registros.map(a=>a.ano))];
+ const porAno=anos.map(ano=>{const xs=registros.filter(a=>a.ano===ano),interesses=xs.filter(a=>a.aceito).length;return {ano,total:xs.length,aceitas:interesses,recusadas:xs.length-interesses};});
+ const motivos=new Map();
+ for(const a of registros.filter(a=>!a.aceito)){const motivo=a.motivo?.trim()||'Motivo não registrado';motivos.set(motivo,(motivos.get(motivo)||0)+1);}
+ const motivosRecusa=[...motivos].map(([motivo,total])=>({motivo,total})).sort((a,b)=>b.total-a.total||a.motivo.localeCompare(b.motivo,'pt-BR'));
+ return {total:registros.length,aceitas,recusadas:registros.length-aceitas,taxaInteresse:registros.length?aceitas/registros.length:null,anoAtual:atual.length,registros:registros.slice(0,100),porAno,motivosRecusa};
 }

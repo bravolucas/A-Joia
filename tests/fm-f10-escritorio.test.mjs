@@ -93,3 +93,14 @@ test('F10.1a: busca por atleta ou clube ignora acentos e caixa', () => {
  assert.deepEqual(filtrarEscritorioF10(msgs,{busca:'juridico'}).map(m=>m.id),['2']);
  assert.equal(filtrarEscritorioF10(msgs,{busca:'  '}).length,2);
 });
+
+test('F10.1a: vestiário detalha pedido de saída e insatisfação por atleta', () => {
+ const jogos=(n,min)=>Array.from({length:n},()=>({minutos:min,duracao:90}));
+ const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Meu FC',tipoEquipe:'clube',liga:'brasileirao',fase:'temporada',
+  gestao:{ano:2030,clube:'Meu FC',elenco:[{id:'a',nome:'Ana',contrato:3},{id:'b',nome:'Beto',contrato:3},{id:'d',nome:'Dudu',contrato:3}]},
+  convivenciaHistoria:{versao:1,clube:'Meu FC',ano:2030,partidas:[],acordos:[
+   {id:'a',papel:'titular',jogos:jogos(8,0)},{id:'b',papel:'titular',jogos:jogos(5,45)},{id:'d',papel:'titular',jogos:jogos(8,90)}]}}};
+ const m=mensagensEscritorioF10(c).filter(x=>x.categoria==='vestiario');
+ assert.deepEqual(m.map(x=>x.titulo),['Ana pede para sair: jogou 0% dos minutos prometidos como titular','Beto está insatisfeito com a minutagem (50% como titular)']);
+ assert.ok(!mensagensEscritorioF10(c).some(x=>x.id==='pendencia:vestiario'));
+});

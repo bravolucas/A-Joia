@@ -6,6 +6,7 @@ import {historicoMandatosF7,AREAS_MANDATO_F7} from './historicoMandatosF7.js';
 import {disponibilidadeDisciplinaHistoria,regraDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
 import {delegacaoRenovacaoBaseHistoria} from './delegacaoHistoria.js';
 import {formatarVerbaRapida} from './pretemporadaRapida.js';
+import {estadoConvivenciaHistoria,avaliarExpectativaHistoria,PAPEIS_CONVIVENCIA} from './convivenciaHistoria.js';
 
 export const REMETENTES_ESCRITORIO_F10={
  diretoria:'Diretoria',medico:'Departamento médico',financeiro:'Departamento financeiro',juridico:'Departamento jurídico',auxiliar:'Auxiliar técnico',
@@ -23,8 +24,12 @@ export function mensagensEscritorioF10(c={}){
  if(!historia(t)||t.aposentado)return [];
  const msgs=[];
  const g=t.gestao||{},ofertas=(g.ofertas?.ano===g.ano?g.ofertas.itens||[]:[]).filter(o=>o.status==='pendente');
+ // Vestiário: cada atleta insatisfeito ou que pediu saída fala por si.
+ const conv=t.tipoEquipe!=='selecao'?estadoConvivenciaHistoria(t):null;
+ const vest=(conv?.acordos||[]).map(a=>({a,v:avaliarExpectativaHistoria(a)})).filter(x=>x.v.status==='pedido_transferencia'||x.v.status==='insatisfeito');
  for(const p of pendenciasPortalF10(t,c)){
   if(p.id==='ofertas'&&ofertas.length)continue; // detalhadas abaixo, uma por proposta
+  if(p.id==='vestiario'&&vest.length)continue; // detalhado por atleta abaixo
   const r=REMETENTE_PENDENCIA[p.id]||'agenda';
   let titulo=p.titulo;
   if(p.id==='contratos'){ // o jurídico nomeia quem está no último ano
@@ -32,6 +37,12 @@ export function mensagensEscritorioF10(c={}){
    if(nomes.length)titulo=`Contrato no último ano: ${nomes.slice(0,3).join(', ')}${nomes.length>3?` e mais ${nomes.length-3}`:''}`;
   }
   msgs.push({id:'pendencia:'+p.id,remetente:r,cargo:REMETENTES_ESCRITORIO_F10[r],categoria:'pendencia',titulo,area:p.area,obrigatoria:OBRIGATORIAS.has(p.id),prioridade:p.prioridade,ano:t.ano});
+ }
+ for(const {a,v} of vest){
+  const nome=nomeAtleta(t,a.id)||'Atleta',pct=Number.isFinite(v.proporcao)?Math.round(v.proporcao*100):null,papel=PAPEIS_CONVIVENCIA[a.papel]?.nome?.toLowerCase()||a.papel;
+  msgs.push({id:`vestiario:${a.id}:${v.status}`,remetente:'vestiario',cargo:nome,categoria:'vestiario',
+   titulo:v.status==='pedido_transferencia'?`${nome} pede para sair: jogou ${pct??'—'}% dos minutos prometidos como ${papel}`:`${nome} está insatisfeito com a minutagem (${pct??'—'}% como ${papel})`,
+   area:'elenco',obrigatoria:false,prioridade:v.status==='pedido_transferencia'?2:3,ano:t.ano,atletaId:a.id});
  }
  // Outros clubes: cada proposta pendente vira uma mensagem do clube interessado.
  for(const o of ofertas)msgs.push({id:'oferta:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',

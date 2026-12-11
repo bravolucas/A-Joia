@@ -1,6 +1,6 @@
 # A JOIA | Plano de execução F1–F16
 
-**Versão consolidada 1.3 • 10 de dezembro de 2026 • Treinador História V2**
+**Versão consolidada 1.4 • 11 de dezembro de 2026 • Treinador História V2**
 
 > **Revisão 1.3:** quatro subentregas novas no mesmo candidato: F1.3 (personalidade e traços ocultos derivados, relatório só por faixas), F2.6 (aposentadoria anunciada, coerente com a regra real), F3.2 (autoria individual de passes e duelos no piloto) e F4.5 (ajustes táticos durante o jogo). Detalhes na seção 5.1.
 >
@@ -34,9 +34,9 @@ O mesmo sistema deve servir tanto ao treinador que inicia uma carreira diretamen
 
 - O OVR continua sendo a referência compatível com o universo atual; CA/PA, atributos, posições e funções devem evoluir sob um contrato versionado, determinístico e sem alteração silenciosa da força dos clubes. A escala de 35–99 para 1–200 é uma proposta implementada na F1 inicial (inclui jovens abaixo de 40); o modelo definitivo deve ser calibrado.
 - Utilizar IDs estáveis de atletas, clubes e competições, sementes por carreira/ano/partida, registros de eventos únicos e funções puras onde possível. A interface consulta a fonte canônica; não duplica o motor nem inventa dados ausentes.
-- O plano-base previa `c.tecnico.fm.versao` como chave de migração; os candidatos recentes usam também guardas História V2 e flags específicas de piloto. Consolidar um contrato de ativação e migração antes da publicação geral, sem presumir que a chave única já existe em todos os módulos.
+- A ativação do motor experimental segue as condições do História V2 e a escolha por sessão descrita na decisão D3.
 - Estado diário detalhado apenas para o elenco controlado; liga do usuário e ligas relevantes com simulação intermediária; demais ligas com motor agregado e evolução anual. Mesma regra competitiva essencial, sem bônus artificial ao usuário. Guardar eventos de forma compacta e calcular relatórios sob demanda.
-- Preservar histórico, títulos, contratos e dados reais. Não reescrever partidas antigas para preencher métricas inexistentes. Migração idempotente, backup, integridade após recarga e proteção de carreiras legadas. Carreiras existentes devem receber migração segura e opção explícita para alterações incompatíveis, preferencialmente na virada da temporada.
+- Preservar histórico, títulos, contratos e dados reais. Não reescrever partidas antigas para preencher métricas inexistentes. Verificar backup, integridade após recarga e regressões dos modos legados. A migração de carreiras em andamento fica para uma etapa futura.
 
 ### F0.1 e Capítulo 6: dependências de infraestrutura
 
@@ -44,16 +44,14 @@ O mesmo sistema deve servir tanto ao treinador que inicia uma carreira diretamen
 - F0.1 B: liberdade de mercado e escalação de emergência. Profissionais aptos → improvisar profissionais → convocar temporariamente jovens reais elegíveis → improvisar jovens → jogar com 7–10 → W.O. abaixo de sete conforme política/regulamento. Não bloquear venda pela mera ausência de posição nem fabricar gols/minutos em W.O. A IA deve tentar reposição legítima. Auditar todas as rotas de liga, copa e mercado antes de remover guardas remanescentes.
 - Capítulo 6: otimização de saves com IndexedDB, abertura seletiva por slot, recuperação, exportação, Museu e Completo (PR #257). Continuar medição, integridade e testes antes da ativação padrão. Não há uma fase formal F0.2 no adendo.
 
-### Decisões de produto e insumos ainda pendentes
+### Decisões de produto de 11/12/2026
 
-Bloqueiam a homologação (F16), não o desenvolvimento das fundações. Precisam de resposta explícita e registro neste plano.
-
-| # | Pendência | Origem | Impacto se ficar aberta | Recomendação |
-|---|---|---|---|---|
-| D1 | `docs/DOSSIE_FOOTBALL_MANAGER.md` (e o "Dossiê A JOIA v1" citado no adendo) **não estão no repositório** | Plano-base §7.1; adendo | Calibração da F1 (pesos por posição, mapeamento CA) sem referência versionada | Versionar o dossiê em `docs/` ou declarar formalmente que os pesos são escolhas de design calibráveis |
-| D2 | Carreiras V2 em andamento: migração automática, convite na virada da temporada ou nenhuma | Plano-base §7.2 | Sem decisão não há como homologar a F1.6, a F2.2 nem a ativação dos pilotos | Convite único na virada, sem volta, com backup prévio (recomendação original) |
-| D3 | Contrato único de ativação: `c.tecnico.fm.versao` ou guardas História V2 mais flags de piloto (`pilotoPosseF3` etc.) | §2, contratos transversais | Cada módulo testa uma condição diferente e a publicação parcial fica inconsistente | Definir antes do Pacote C: `fm.versao` como chave e as flags de piloto como subcampos documentados |
-| D4 | Vínculo duplo clube + seleção | F12.4 | Bloqueia a F12.5 | Decidir em F12; até lá, manter vínculo único |
+| # | Decisão | Aplicação |
+|---|---|---|
+| D1 | Football Manager como referência principal. EA Sports FC/FIFA e outros simuladores de gestão como referências complementares. | Usar atributos, perfis por posição e distribuições observáveis. Documentar a edição, a amostra e as fontes. Ajustar os pesos do A JOIA usando as próprias simulações e verificar a preservação do OVR. |
+| D2 | Homologar esta etapa com carreiras novas. | Adiar a migração de carreiras em andamento. Manter os testes de salvar, recarregar e recuperar carreiras, além das regressões dos demais modos. |
+| D3 | Motor experimental F3/F4 desligado por padrão. | Ativação voluntária por partida manual elegível do História V2, antes do início e com as duas escalações confirmadas. A escolha pertence à sessão da partida. A simulação automática usa o motor convencional. A adoção como padrão depende de calibração e homologação. |
+| D4 | Um cargo por vez. | Um treinador empregado pode avaliar uma proposta de seleção. O aceite registra a saída voluntária do clube e a posse na seleção na mesma transição. Recusar mantém o vínculo vigente. |
 
 ## F1 — Atributos e ficha dos atletas
 
@@ -68,13 +66,13 @@ Bloqueiam a homologação (F16), não o desenvolvimento das fundações. Precisa
 - F1.3 — Personalidade e atributos ocultos: consistência, jogos importantes, propensão a lesões, adaptabilidade, versatilidade, profissionalismo, ambição, lealdade, pressão e demais traços úteis. Derivar rótulos e movimentos preferidos; preservar o comportamento antigo onde necessário.
 - F1.4 — Pé dominante, altura, aptidão posicional e funções com/sem bola; separar dado cadastral confirmado de projeção simulada. Não inventar medidas reais nem conceder aptidão automática por nota técnica.
 - F1.5 — Ficha individual com atributos coloridos, estrelas/faixas de habilidade e potencial, comparação por função, histórico de evolução, links e contexto do clube. Atletas externos recebem conhecimento limitado pelos relatórios F7.
-- F1.6 — Gerar perfis determinísticos para ativos e newgens, migrar saves V2, sincronizar mudanças antigas de OVR até a F2 plena. Remover pacote dispensável após aposentadoria, preservando o histórico.
+- F1.6 — Gerar perfis determinísticos para ativos e newgens e sincronizar mudanças de OVR até a F2 plena. A migração de carreiras em andamento fica adiada (D2). Remover pacote dispensável após aposentadoria, preservando o histórico.
 
 ### Situação e critérios de aceite
 
-Base inicial no PR #270; integração F1–F2 no #276: escalas derivadas, sete funções, comparação de atletas aptos e ficha de formação. **F1.3 (candidato integrado):** nove traços ocultos derivados de forma determinística (sem gravar no save), rótulo de personalidade e relatório da comissão apenas por faixas. Expansão completa de atributos (F1.2), contrato de migração e calibração ainda pendentes. Não confundir a projeção 1–20 atual com um motor interno completo de CA/PA.
+Base inicial no PR #270; integração F1–F2 no #276: escalas derivadas, sete funções, comparação de atletas aptos e ficha de formação. **F1.3 (candidato integrado):** nove traços ocultos derivados de forma determinística (sem gravar no save), rótulo de personalidade e relatório da comissão apenas por faixas. Expansão completa de atributos (F1.2) e calibração ainda pendentes. Não confundir a projeção 1–20 atual com um motor interno completo de CA/PA.
 
-**Aceite:** monotonicidade e limites testados; OVR e força preservados na migração; ausência de PA exato na interface de scouting; identidade e aptidão intactas; geração determinística; perfil após salvar/recarregar idêntico; teste de newgens e aposentados; interface desktop/mobile; consumo dentro do orçamento F16.
+**Aceite:** monotonicidade e limites testados; OVR e força preservados pelas escalas derivadas; ausência de PA exato na interface de scouting; identidade e aptidão intactas; geração determinística; perfil após salvar/recarregar idêntico; teste de newgens e aposentados; interface desktop/mobile; consumo dentro do orçamento F16.
 
 ## F2 — Desenvolvimento, formação e envelhecimento
 
@@ -299,7 +297,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 - F12.1 — Cadastro de seleções e atletas por nacionalidade/eligibilidade. Preservar identidade em transferências, distinguir nacionalidade confirmada de provisória e não atribuir nacionalidades por mera inferência. Corrigir catálogo mediante fonte verificável, sem alterar histórico passado.
 - F12.2 — Pool de elegíveis, observação de atletas, lista preliminar e convocação final; filtros por posição, forma, minutagem, idade, condição e clube. Seleção automática pela IA e convocação manual pelo treinador, com regras equivalentes.
 - F12.3 — Suplentes, substituição de convocados por lesão, limite de inscrição, número de goleiros e critérios específicos de cada competição. Alertas de divergência e duplicação sem reescrever convocações já encerradas.
-- F12.4 — Calendário internacional e preparação, amistosos, eliminatórias, copas continentais e Copa do Mundo com regulamentos e fases coerentes; integração com clube, descanso e disponibilidade. Não presumir vínculo duplo simultâneo: exige decisão de produto e regras próprias.
+- F12.4 — Calendário internacional e preparação, amistosos, eliminatórias, copas continentais e Copa do Mundo com regulamentos e fases coerentes; integração com clube, descanso e disponibilidade. O treinador ocupa um único cargo, conforme a decisão D4.
 - F12.5 — Mercado e carreira em seleções, reputação, objetivos da federação, desempenho e renovação. Ranking dinâmico por resultados simulados, histórico de convocações, jogos, gols, títulos e recordes internacionais.
 - F12.6 — Central da seleção com elenco, calendário, relatório de elegibilidade e histórico; preservação de símbolos e cadastros, sem reatribuir títulos de forma artificial.
 
@@ -381,7 +379,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 ### Entregas e sequência
 
 - F16.1 — Testes unitários por regra, invariantes, integração entre sistemas, build e regressões de rotas reais. Adicionar workflow específico quando o filtro de caminhos não executar novos testes. Não tratar teste escrito como teste aprovado.
-- F16.2 — Fixtures de treinador História V2, carreira direta, jogador→técnico, Express, legado, Completo e Desafios; salvar, recarregar, avançar, transferir, trocar de clube e encerrar. Migração idempotente e backup verificável.
+- F16.2 — Fixtures de treinador História V2, carreira direta, jogador→técnico, Express, legado, Completo e Desafios; salvar, recarregar, avançar, transferir, trocar de clube e encerrar. Backup verificável e regressão de leitura dos saves existentes.
 - F16.3 — Calibração estatística por liga, idade, posição, força e perfil: gols, xG, passes, minutos, evolução, inflação, mercado, lesões, títulos e reputação. Definir intervalos plausíveis e testar sementes múltiplas, sem prometer números proprietários do FM.
 - F16.4 — Benchmarks em 4, 10, 30 e 45 temporadas; tempo de simulação, serialização, tamanho do save, heap, carregamento, arquivo e comportamento após recarga. Testar dispositivos reais, não somente emulação desktop.
 - F16.5 — Homologação visual e funcional de desktop/mobile: navegação, modais, ficha, mercado, formação, partida, calendário, vestiário, seleções, conquistas e Museu. Conferir screenshots, estados de erro/vazio e acessibilidade.
@@ -389,7 +387,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-Homologação transversal iniciada. Na consulta ao vivo da 1.1, o #263 tinha 27 checks aprovados, 5 em andamento e nenhuma falha. O teste de transição jogador→técnico passou depois de distinguir a migração explícita de nacionalidades de corrupção do mundo. O #257 tem uma falha real no Museu seletivo (seção 5). Os PRs empilhados recebem só validação parcial (seção 4.1). Não há publicação das fases F1–F16. Falta medir o orçamento técnico (seção 3) contra a linha de base, porque nenhum PR registrou benchmark próprio.
+O pacote #281 foi integrado à main em 11/12/2026. O [workflow do candidato](https://github.com/bravolucas/A-Joia/actions/runs/48674503329) passou no build, testes de navegador e simulações em lote. A [auditoria de formação de 30 temporadas](https://github.com/bravolucas/A-Joia/actions/runs/48674503577) passou nos dois cenários. Ainda faltam as medições completas de desempenho e integridade, a bateria de 45 temporadas, a validação em aparelhos físicos e a confirmação da publicação.
 
 **Aceite:** zero falhas bloqueantes, regressões conhecidas tratadas, métricas dentro do orçamento ou exceção formalmente justificada, integridade e interface confirmadas, release verificável no site. Uma branch aberta, build aprovado ou merge isolado não comprova publicação.
 
@@ -496,6 +494,12 @@ Repositório: https://github.com/bravolucas/A-Joia
 
 Frentes de trabalho: issues #265 (F1/F2), #266 (F3–F5), #267 (F6–F9), #268 (F10–F13), #269 (F14–F16). Para consultar cada PR, use `https://github.com/bravolucas/A-Joia/pull/` seguido de seu número.
 
+### 5.2 Candidato para homologação conjunta de F1, F3, F12 e F14
+
+O candidato reúne o PR #283 e a pilha #284 a #292 sobre a `main` `e5a13f83`. O PR #283 contém as decisões de produto e a saída voluntária do clube ao assumir uma seleção. A pilha contém os atributos e as funções da ficha, a calibração do piloto manual de partidas e a consulta de suas métricas na súmula e no Arquivo Vivo.
+
+A validação individual de #283 e #284 passou no workflow principal. A suíte conjunta roda no candidato contra a `main`. O teste de calendário ativa o piloto em uma partida manual, recarrega a sessão, confirma a rodada uma vez e compara os passes da súmula compactada com a análise por clube e a atribuição individual. A validação de longo prazo e a publicação continuam sujeitas aos critérios da F16.
+
 ### Definição de pronto
 
 - Planejado: escopo e dependências documentados.
@@ -506,6 +510,91 @@ Frentes de trabalho: issues #265 (F1/F2), #266 (F3–F5), #267 (F6–F9), #268 (
 - Publicado: deploy identificado e teste de funcionamento no ambiente acessível ao usuário confirmado.
 
 ## 6. Documentos de referência e governança
+
+### Calibração inicial das funções F1.2 (11/12/2026)
+
+As sete funções usam pesos próprios do A JOIA, totalizando 100 por função. As referências do Football Manager orientam a diferença entre aptidão posicional e capacidade de executar uma função, além da distinção entre circulação, proteção de espaços e amplitude. [Execução tática no Football Manager](https://www.footballmanager.com/the-dugout/tactical-effectiveness-understanding-fm27s-key-new-feature) · [Análise tática de Carrick no FM26](https://www.footballmanager.com/the-dugout/recreating-michael-carricks-tactics-fm26).
+
+A conferência complementar usou os 100 atletas presentes na primeira página pública de ratings do EA Sports FC, consultada em 11/12/2026. Na amostra, os 14 centroavantes tinham medianas de 90 em finalização, 90,5 em posicionamento ofensivo e 78,5 em força. Os 26 meias centrais ou ofensivos tinham medianas de 89 em passe curto e 87 em visão. A amostra é de atletas de elite e os rótulos de posição do EA não identificam as funções específicas do A JOIA. As medianas servem como comparação qualitativa e os pesos são escolhas de design. O posicionamento ofensivo e a leitura defensiva são distintos no EA, enquanto o perfil atual do A JOIA usa um atributo de posicionamento compartilhado. [Ratings do EA Sports FC](https://www.ea.com/games/ea-sports-fc/ratings).
+
+A ficha mostra os três atributos de maior peso por função. A tabela usa a média ponderada antes do arredondamento para ordenar notas visualmente iguais. OVR canônico, CA/PA, aptidão de posição e formato do save permanecem sob os contratos existentes. A calibração do motor de partidas segue pendente.
+
+Na geração inicial e em quatro viradas anuais do mundo História V2 com a semente `f1-calibracao-20261211`, foram verificados 48.138 perfis ativos e 57.450 notas de função. Todos os perfis mantiveram o OVR canônico e todas as notas ficaram no intervalo de 1–20. Os totais incluem o mesmo atleta em anos diferentes. O ensaio cobre o catálogo e as viradas anuais do motor mundial.
+
+### Expansão dos atributos simulados F1.2
+
+A ficha passa de 15 para 29 atributos, distribuídos entre técnicos, físicos, mentais e de goleiro. Os 14 novos usam atributos relacionados como ponto de partida e variam deterministicamente por identidade. A evolução anual registra seus valores separadamente. A ficha e o scouting aprofundado mostram os cinco atributos de goleiro quando essa é a posição principal. O scouting continua usando faixas na escala de 1 a 20.
+
+O pacote dos 29 atributos usa 36 caracteres ASCII, quatro a mais que o formato anterior. A leitura de um pacote antigo preserva os 15 valores originais e projeta os demais sob demanda. A gravação do pacote novo ocorre na evolução anual normal. O cálculo de OVR segue com os 15 atributos originais. Algumas funções já ponderam os novos atributos. O motor de partidas segue usando os atributos existentes até sua própria calibração.
+
+O ensaio pareado com a semente `f1-atributos-pareado` comparou a geração inicial e quatro viradas anuais. Em 48.250 perfis ativos, o OVR e os 15 atributos originais coincidiram com a versão anterior. Na quarta virada, os 9.763 pacotes de atletas ativos somaram 351.468 caracteres ASCII, contra 312.416 no formato anterior. A medida cobre o campo de atributos antes da compressão do save.
+
+### Calibração inicial do piloto de partidas F3 (11/12/2026)
+
+O piloto manual F3/F4 segue opcional. A versão 2 da calibração passou a consultar os atributos simulados dos atletas da ficha e do banco ao aceitar o piloto, usa a projeção por identidade onde falta um pacote válido e mantém essa informação fixa até o fim da sessão. O registro final guarda as métricas coletivas e a versão, sem duplicar os pacotes de atributos. Sessões já iniciadas com a versão 1 continuam com as fórmulas da versão 1.
+
+O domínio de bola e o passe longo entram na construção. Equilíbrio e aceleração entram nos duelos ofensivos, e marcação e antecipação nos defensivos. A conversão de chances passa a considerar movimentação ofensiva, um contra um e segurança do goleiro com as mãos. Seu multiplicador fica entre 0,90 e 1,10, ante 0,82 a 1,18 na versão anterior, porque a força já pesa nas taxas coletivas.
+
+Em 2.700 partidas sintéticas pareadas, com 300 por combinação de cenário e motor, as equipes com o mesmo OVR e perfis equilibrados tiveram 51,0% de posse média de A e 2,42 gols por jogo no piloto novo, ante 51,3% e 2,40 no piloto anterior. No cenário com vantagem apenas em habilidades expandidas, a posse de A passou de 51,5% a 53,4% e seu acerto de passe de 85,2% a 87,8%. Com forças de 85 contra 65, a diferença média de xG caiu de 1,74 a 1,66, frente a 1,36 no motor convencional. O ensaio usou partidas sem disciplina, lesões ou substituições. A aderência do piloto a partidas reais e a homologação ampliada continuam pendentes.
+
+### Cadência de passes do piloto F3 com referência externa (11/12/2026)
+
+A versão 3 calibra o volume e a variação dos passes usando 36 partidas da fase de grupos da Euro 2024. Os 48 jogos da fase de grupos da Copa de 2022 servem de comparação independente. A fonte dos eventos é StatsBomb Open Data, na revisão `4b73468fc5b0f1950f9f66fada70ad3a4f9327cb`. [Repositório e metodologia dos dados](https://github.com/statsbomb/open-data/tree/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb).
+
+| Amostra | Passes por jogo | Desvio-padrão de passes | Acerto | Maior posse | Chutes por jogo | xG por jogo | Gols por jogo |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Euro 2024 · ajuste | 1.022,1 | 97,9 | 83,7% | 60,4% | 25,1 | 2,36 | 2,25 |
+| Copa 2022 · comparação | 1.041,0 | 120,0 | 81,9% | 61,6% | 22,2 | 2,37 | 2,50 |
+| Piloto v2 · 300 simulações | 540,8 | 7,9 | 83,1% | 52,6% | 19,1 | 2,50 | 2,50 |
+| Piloto v3 · 300 simulações pareadas | 1.014,8 | 96,4 | 83,1% | 52,6% | 19,1 | 2,50 | 2,50 |
+
+A cadência adicional varia por partida e usa sorteio próprio. Nas 300 simulações pareadas, as finalizações foram idênticas evento a evento. A versão 3 vale para novas ativações voluntárias do piloto. Partidas em andamento preservam sua versão. As comparações usam eventos dos dois tempos regulamentares. Na amostra real, a posse é estimada pelos intervalos de até dez segundos entre eventos sucessivos da mesma posse. Trata-se de uma aproximação à posse medida em campo. No piloto, a posse é medida em blocos simulados. As equipes simuladas têm força e OVR 75, sem disciplina, lesões nem substituições. O teste compara médias de torneios, sem reproduzir elencos, decisões táticas ou confrontos reais. A variação observada na Copa e a calibração de chutes, posse e xG seguem abertas.
+
+Para reproduzir, use `node scripts/benchmark-piloto-f3.mjs <pasta data do StatsBomb> 300` com o repositório StatsBomb na revisão indicada.
+
+### Perfil de finalizações e diagnóstico de posse do piloto F3
+
+A versão 4 usa quatro faixas de xG por chute, inspiradas nas 902 finalizações da fase de grupos da Euro 2024. As faixas dividem os eventos nos cortes de 0,05, 0,15 e 0,35 de xG. As probabilidades usadas são 50%, 34%, 11% e 5%, com valores representativos de 0,03, 0,09, 0,23 e 0,575. São valores arredondados e suavizados para moderar o aumento do volume de chutes. O volume esperado parte da taxa de gols dividida pelo xG médio do perfil vigente. Com isso, a mudança aumenta as oportunidades e reduz a qualidade média por chute, preservando o xG esperado antes dos ajustes de conversão e dos limites. As novas partidas que optam pelo piloto usam o perfil novo. Sessões existentes preservam a versão.
+
+| Amostra | Chutes por jogo | xG por chute | xG por jogo | Gols por jogo |
+|---|---:|---:|---:|---:|
+| Euro 2024 · referência | 25,06 | 0,094 | 2,36 | 2,25 |
+| Copa 2022 · comparação independente | 22,21 | 0,107 | 2,37 | 2,50 |
+| Piloto v3 · 300 jogos pareados | 19,13 | 0,131 | 2,50 | 2,50 |
+| Piloto v4 · 300 jogos pareados | 25,62 | 0,096 | 2,45 | 2,43 |
+
+A média de chutes fica cerca de 3,4 acima da Copa de 2022. As quatro faixas representam qualidade agregada, sem atribuir origem ou tipo de lance a partir do xG. Os jogos pareados usam OVR 75, sem disciplina, lesões ou banco.
+
+O diagnóstico de posse usou os mesmos confrontos reais e um Elo aproximado obtido de resultados internacionais de 2002 até a véspera de cada torneio. A inicialização foi 1.500, com fator K de 20 e 60 pontos de mando fora de campo neutro. A conversão centra as seleções em OVR 75, usa 25 pontos de Elo por ponto de OVR e limita o resultado a 55–95. Na versão 4, o lado de maior posse ficou com 53,8% na amostra da Euro e 53,7% na da Copa, frente a 60,4% e 61,6% estimados dos eventos. A aproximação de força é genérica e as simulações usam planos equilibrados. Os números mostram a diferença residual com essa configuração. A calibração de posse permanece aberta. [Resultados internacionais usados no Elo](https://github.com/martj42/international_results/tree/ca84241bb3eed854a1956a2fab442fe4daad40dd).
+
+O mesmo benchmark reproduz as versões 2 a 4. Para incluir as forças aproximadas, execute `node scripts/benchmark-piloto-f3.mjs <pasta data do StatsBomb> 300 <results.csv>`.
+
+### Variação de posse no piloto F3
+
+A versão 5 aumenta o peso da diferença técnica no controle da bola e aplica duas variações simétricas, uma por partida e outra por fase de cinco minutos. As duas são determinísticas pela semente da sessão. A escalação, as instruções em vigor e as expulsões continuam afetando cada intervalo. A probabilidade de posse de uma equipe fica limitada a 22%–78% por bloco. A mudança vale para novas ativações manuais do piloto. Sessões iniciadas mantêm a versão registrada.
+
+| Confrontos com força estimada por Elo | Maior posse real | Piloto v4 | Piloto v5 | Posse real do favorito | Favorito no v4 | Favorito no v5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Euro 2024 · referência | 60,4% | 53,8% | 60,1% | 59,4% | 53,2% | 55,9% |
+| Copa 2022 · comparação | 61,6% | 53,7% | 59,1% | 57,8% | 52,6% | 54,5% |
+
+Foram testadas 324 simulações por versão na Euro e 336 na Copa, distribuídas igualmente entre os confrontos de cada torneio. A coluna do favorito usa apenas partidas com OVR diferente após converter o Elo pré-torneio. O piloto continua subestimando quanto a posse tende a favorecer a seleção mais forte. As fases de controle representam variação simulada e as equipes usam planos equilibrados no benchmark. A posse real é aproximada pelos intervalos dos eventos do StatsBomb, conforme a seção de cadência de passes.
+
+O volume médio de passes ficou em 1.019,5 na Euro e 1.029,4 na Copa em ambas as versões. Os chutes passaram de 26,07 para 26,10 e de 25,89 para 25,94. O xG médio passou de 2,619 para 2,624 e de 2,510 para 2,523. A rotina de benchmark da seção anterior reproduz os números e inclui a posse do favorito.
+
+### Métricas do piloto nas súmulas F3/F14
+
+O resumo da partida e a súmula em consulta detalhada mostram posse, passes certos e tentados, duelos ganhos e cobertura quando a ficha contém dados válidos do piloto. A apresentação segue a ordem mandante e visitante, mesmo quando o clube do treinador joga fora. A participação individual é calculada ao abrir o painel, com as linhas por minuto e os intervalos dos atletas em campo. As ações até a saída de um atleta são preservadas após lesão ou expulsão. Partidas antigas ou convencionais sem dados do piloto seguem sem esse painel.
+
+A consulta usa o registro de partida já preservado no arquivo compacto. Os totais são calculados a partir das linhas arquivadas, com os campos já existentes no save. A consulta compacta continua lendo os placares sem descomprimir as súmulas.
+
+### Análise do piloto por clube e edição F14
+
+No Arquivo Vivo, a consulta detalhada de uma edição com filtro de clube reúne posse, passes certos e tentados, precisão e duelos ganhos. A tabela compara o clube selecionado aos seus adversários. A posse é ponderada pelo tempo registrado e a precisão usa todos os passes tentados no recorte. A tela informa a quantidade de partidas elegíveis com dados, as coberturas parciais, os minutos registrados e as exclusões administrativas ou por conflito.
+
+O painel usa as linhas do piloto já disponíveis nas súmulas da edição. Cópias da mesma partida são consolidadas por ID. Se os totais das cópias divergem, a partida fica fora da análise. Jogos sem dados contam para a cobertura e ficam fora das taxas. A abertura do painel ocorre na consulta detalhada por clube.
+
+A participação individual da edição é calculada ao abrir o painel do clube. A tabela reúne passes certos e tentados, duelos ganhos e disputados e jogos com pelo menos uma ação atribuída. Pode ser ordenada por passes certos ou duelos ganhos. O agrupamento usa o ID do atleta e o clube que consta na súmula de cada partida, inclusive em caso de transferência. O painel informa a cobertura própria da atribuição individual. Uma súmula pode ter totais coletivos e carecer dos intervalos individuais necessários para esta consulta.
 
 Fontes primárias do planejamento, consultadas no repositório nesta elaboração:
 

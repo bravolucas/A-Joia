@@ -1,0 +1,25 @@
+name: Validar filtros da academia e cenarios Diamond
+on:
+  push:
+    branches: [feat/diamond-f9-academia]
+    paths:
+      - 'src/treinador/AcademiaClubeV2.jsx'
+      - 'src/treinador/filtrosAcademiaHistoria.js'
+      - 'src/comum/diamond/**'
+      - 'tests/fm-f9-filtros-academia.test.mjs'
+      - '.github/workflows/validar-piloto-academia-diamond.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f9-filtros-academia.test.mjs tests/diamond-v12-guardrails.test.mjs tests/diamond-cenarios.test.mjs tests/diamond-direitos-imagens.test.mjs
+      - run: npm run build

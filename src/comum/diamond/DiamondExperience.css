@@ -1,0 +1,481 @@
+/* V01/V02: opt-in. O menu aprovado, as personalizações e o motor permanecem intactos.
+   Escopo de tema explícito: nenhum tema desbloqueado é substituído. */
+html[data-diamond-preview="1"][data-visual="diamante"] {
+  --dx-fundo: #071321;
+  --dx-superficie: #11283E;
+  --dx-elevada: #18334D;
+  --dx-borda: #35536D;
+  --dx-texto: #EDF5FF;
+  --dx-secundario: #B3C7DA;
+  --dx-acento: #72C7FF;
+  --dx-ouro: #E9C778;
+  --dx-positivo: #83E0B5;
+  --dx-negativo: #FFAAA8;
+  --dx-radius: 14px;
+  --dx-gap: clamp(12px,1.5vw,24px);
+  --dx-page: 1440px;
+  --dx-heading: Oswald,Inter,system-ui,sans-serif;
+  --dx-body: Inter,system-ui,sans-serif;
+  --dx-shadow: 0 12px 30px #00000026;
+}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.rp,.ct-root,.ex-anual) {
+  background-color:var(--dx-fundo);
+  color:var(--dx-texto);
+}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.ctm-panel,.ctm-sidebar,.ct-manager .ct-profile,.ct-manager .ct-actions,.ct-manager .ct-timeline,.ex-anual .expresso-painel,.rp-jornada .rp-painel) {
+  min-width:0;
+  background-color:var(--dx-superficie);
+  border-color:var(--dx-borda);
+  border-radius:var(--dx-radius);
+  box-shadow:var(--dx-shadow);
+}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.ctm-page-heading h1,.ctm-hero-club h2,.rp-proximo-passo h1,.ex-v6-cabecalho h1) {
+  font-family:var(--dx-heading);
+  letter-spacing:.01em;
+  color:var(--dx-texto);
+  overflow-wrap:anywhere;
+}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.ctm-page-heading p,.ctm-panel-heading p,.ctm-eyebrow,.rp-proximo-passo p,.ex-v6-cabecalho p) {color:var(--dx-secundario);}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-sidebar nav button[aria-current="page"] {
+  background:var(--dx-elevada);border-color:var(--dx-acento);color:var(--dx-texto);
+}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-sidebar nav button[aria-current="page"] i {background:var(--dx-acento);}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.ctm-decision-button,.ex-anual .expresso-primario) {
+  background:var(--dx-acento);border-color:var(--dx-acento);color:var(--dx-fundo);
+}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.ctm-decision-button,.ex-anual .expresso-primario):hover:not(:disabled) {
+  background:var(--dx-texto);color:var(--dx-fundo);
+}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.ctm-sidebar,.ctm-page-heading,.rp-jornada,.ex-anual,.menu-grade) :is(button,a,summary,input,select):focus-visible {
+  outline:2px solid var(--dx-acento);outline-offset:3px;
+}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero {
+  border-color:var(--dx-borda);border-radius:var(--dx-radius);
+}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero:after {
+  background:linear-gradient(90deg,#071321f5 0%,#0d2239bb 48%,#0d223923 100%),linear-gradient(0deg,#071321dd,transparent 72%);
+}
+html[data-diamond-preview="1"][data-visual="diamante"] .rp-proximo-passo {
+  padding:clamp(16px,2vw,25px);
+  border:1px solid var(--dx-borda);
+  border-radius:var(--dx-radius);
+  background:linear-gradient(115deg,var(--dx-elevada),var(--dx-superficie));
+}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.rp-jornada,.ct-manager-layout,.expresso-layout)>* {min-width:0;}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-sidebar nav button {min-height:44px;}
+html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-nav button {min-height:44px;}
+@media(min-width:1024px) {
+  html[data-diamond-preview="1"][data-visual="diamante"] .rp-jornada {
+    max-width:var(--dx-page);grid-template-columns:minmax(250px,.75fr) minmax(0,1.6fr);gap:var(--dx-gap);
+  }
+  html[data-diamond-preview="1"][data-visual="diamante"] .rp-jogador>header>div {max-width:var(--dx-page);}
+  html[data-diamond-preview="1"][data-visual="diamante"] .ct.ct-manager:not(.ct-annual-flow) {width:min(100%,var(--dx-page));padding-inline:24px;}
+  html[data-diamond-preview="1"][data-visual="diamante"] .ct-manager:not(.ct-annual-flow) .ct-manager-layout {grid-template-columns:clamp(190px,16vw,235px) minmax(0,1fr);gap:var(--dx-gap);}
+  html[data-diamond-preview="1"][data-visual="diamante"] .ct-manager:not(.ct-annual-flow) .ctm-sidebar {max-height:calc(100dvh - 96px);min-height:0;overflow-y:auto;scrollbar-width:thin;}
+}
+@media(max-width:900px){
+  html[data-diamond-preview="1"][data-visual="diamante"] .ctm-sidebar {background:#0b1d30f5;}
+  html[data-diamond-preview="1"][data-visual="diamante"] .ctm-sidebar nav button {white-space:nowrap;}
+  html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero:after {background:linear-gradient(90deg,#071321ec,#0d223982),linear-gradient(0deg,#071321d9,transparent);}
+}
+@media(max-width:480px){
+  html[data-diamond-preview="1"][data-visual="diamante"] .rp-proximo-passo {padding:15px;}
+  html[data-diamond-preview="1"][data-visual="diamante"] .ctm-page-heading {flex-wrap:wrap;}
+  html[data-diamond-preview="1"][data-visual="diamante"] .ctm-page-heading>div {min-width:0;}
+  html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-nav button {white-space:normal;overflow-wrap:anywhere;}
+}
+/* V03 prévia: reutiliza cenários locais; nunca troca a foto do túnel nem o fluxo de acesso. */
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] {
+  position:relative;isolation:isolate;overflow:hidden;backdrop-filter:none;background-color:var(--dx-superficie);
+}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo]::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(90deg,#081625f5,#081625b8 60%,#08162545),var(--dx-modo-foto);
+  background-size:cover;background-position:center;
+}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="express"] {--dx-modo-foto:url("../../../arte/estadio-noite.webp");}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="treinador"] {--dx-modo-foto:url("../../../arte/cenarios/treino-premium.webp");}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-modo-entrada {min-height:96px;}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-nova {margin-bottom:8px;}
+@media(max-width:760px){
+  html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-modo-entrada {min-height:76px;}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-diamond-preview="1"][data-visual="diamante"] :is(.ctm-sidebar,.rp-proximo-passo,.menu-modo,.ex-v6-nav) {transition:none;animation:none;scroll-behavior:auto;}
+}
+
+/* V03–V06: cenários editoriais e retratos. Sem alteração no fluxo ou no motor. */
+.dx-coluna-trajetoria{display:contents}
+.dx-retrato,.dx-carreira-hero,.dx-tecnico-compacto{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-coluna-trajetoria{display:flex;flex-direction:column;gap:var(--dx-gap);min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-retrato{display:block;position:absolute;inset:auto 0 0 auto;width:43%;height:100%;pointer-events:none;overflow:hidden}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-personagem{width:100%;height:100%}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.dx-tecnico-compacto){display:block;position:relative;isolation:isolate;overflow:hidden;min-width:0;border:1px solid var(--dx-borda);border-radius:var(--dx-radius);background:linear-gradient(90deg,#071321f7,#102b4499),url("../../../arte/cenarios/estadio-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-hero{padding:18px 14px 12px;min-height:238px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-texto{position:relative;z-index:1;min-width:0;width:64%}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-kicker{display:block;font:650 10px/1.4 var(--dx-body);letter-spacing:.13em;color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.dx-tecnico-compacto) h2{font:650 clamp(22px,2.4vw,32px)/1.1 var(--dx-heading);margin:7px 0;color:var(--dx-texto);overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.dx-tecnico-compacto) p{color:var(--dx-secundario);font-size:12px;margin:6px 0;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-hero .dx-retrato{bottom:55px;height:calc(100% - 55px);width:49%}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-rating{display:inline-grid;margin:8px 0 12px;padding:7px 12px;border:1px solid #72c7ff70;border-radius:10px;background:#122c46e8;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-rating span{font-size:10px;color:var(--dx-acento);letter-spacing:.1em}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-rating b{font:650 32px/1.05 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:8px;background:#071321ec;border:1px solid #35536d;border-radius:10px;text-align:center}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-stats dt{font-size:10px;color:var(--dx-secundario);overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-stats dd{font:650 19px/1.3 var(--dx-heading);margin:2px 0 0;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho{position:relative;isolation:isolate;overflow:hidden;min-height:150px;padding:18px;background:linear-gradient(100deg,#071321fa,#11283eb0),url("../../../arte/cenarios/estadio-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho>div:first-child{position:relative;z-index:1;max-width:57%}
+html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho .dx-retrato{width:36%;right:10%}
+html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho .ex-v6-ovr{position:relative;z-index:2;background:#11283eee}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-content{position:relative;z-index:1;max-width:70%}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero .dx-retrato{width:42%;right:1%}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto{padding:16px;min-height:116px;margin:0 0 12px;background:linear-gradient(90deg,#071321fa,#11283ea0),url("../../../arte/cenarios/treino-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto>div:first-child{position:relative;z-index:1;max-width:65%}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="express"]{--dx-modo-foto:url("../../../arte/cenarios/estadio-premium.webp")}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="treinador"]{--dx-modo-foto:url("../../../arte/cenarios/treino-premium.webp")}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-modo-entrada{min-height:112px}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-rodape button[data-dx-area="completo"],html[data-diamond-preview="1"][data-visual="diamante"] .menu-cabecalho button[data-dx-area="museu"]{border-bottom:1px solid #72c7ff66}
+@media(max-width:1023px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-coluna-trajetoria{display:contents}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-hero{max-width:680px;margin:12px auto;padding-inline:14px}
+}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-hero{margin:12px 12px 0;min-height:206px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-stats dt{font-size:9px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho{padding:12px;min-height:134px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho .dx-retrato{opacity:.68;right:12%;width:38%}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-content{max-width:80%}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero .dx-retrato{opacity:.65;width:40%}
+ html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-modo-entrada{min-height:84px}
+ html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.ex-v6-cabecalho){background-image:linear-gradient(90deg,#071321f7,#102b4499),url("../../../arte/cenarios/estadio-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto{background-image:linear-gradient(90deg,#071321fa,#11283ea0),url("../../../arte/cenarios/treino-premium-mobile.webp")}
+}
+
+/* V03–V08 — realismo editorial esportivo: fotografia localizada, sem efeitos de ficção. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-hero,html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho{background-image:linear-gradient(90deg,#071321f5 0%,#071321b5 60%,#07132144),url("../../../arte/cenarios/treino-premium.webp")}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto{background-image:linear-gradient(90deg,#071321f5,#07132166),url("../../../arte/cenarios/treino-premium.webp")}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero:after{background:linear-gradient(90deg,#071321f2,#071321b0 55%,#07132135),linear-gradient(0deg,#071321c0,transparent 70%)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-retrato .dx-personagem{filter:drop-shadow(0 4px 6px #0005)!important}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-cabecalho{padding:0;overflow:hidden}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-cabecalho .ctm-panel-heading{min-height:124px;padding:20px 24px;background:linear-gradient(90deg,#071321f5,#071321a6 67%,#07132155),url("../../../arte/cenarios/treino-premium.webp") center 55%/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-cabecalho .ctm-panel-heading h2{font:650 clamp(24px,3vw,34px)/1.15 var(--dx-heading);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-janela{background:#071321e8;color:var(--dx-texto);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-janela.rh-aberta{color:var(--dx-acento);border-color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-metricas{margin:0;padding:14px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-metricas article{background:var(--dx-elevada);border-color:var(--dx-borda);border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-metricas small{color:var(--dx-secundario);font-size:11px}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-metricas strong{font:650 20px/1.3 var(--dx-heading);font-variant-numeric:tabular-nums}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-abas{padding:0 20px 14px;gap:6px}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-abas button{min-height:44px;border-color:var(--dx-borda);background:var(--dx-superficie);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-abas button[aria-pressed=true]{border-color:var(--dx-acento);background:var(--dx-elevada);box-shadow:inset 0 -2px var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-cabecalho>.ctm-note{margin:0;padding:0 20px 14px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch{gap:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.sch-filtros,.sch-negociacao){min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-filtros :is(input:not([type=checkbox]),select){min-height:44px;border-color:var(--dx-borda);background:var(--dx-fundo);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao{background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:12px;padding:16px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao h3{font:650 22px/1.2 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela-scroll{border-color:var(--dx-borda);border-radius:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela{font-variant-numeric:tabular-nums}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela :is(th,td){padding:10px;border-bottom-color:#35536d66}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela thead th,html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela thead th:first-child{background:#18334d;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela td:first-child{background:#11283e}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela tbody tr:nth-child(even) td:not(:first-child){background:#142b40}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela tbody tr:focus-within td{box-shadow:inset 0 -1px var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-acoes-menu summary{min-height:44px;align-content:center}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela :is(button,summary):focus-visible,html[data-diamond-preview="1"][data-visual="diamante"] .rh :is(button,input,select):focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-ficha{--fj-bg:var(--dx-fundo);--fj-surface:var(--dx-superficie);--fj-raised:var(--dx-elevada);--fj-border:var(--dx-borda);--fj-text:var(--dx-texto);--fj-muted:var(--dx-secundario);--fj-accent:var(--dx-acento);--fj-gold:var(--dx-ouro)}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-hero{background:linear-gradient(115deg,#18334d,#11283e 75%);border-color:var(--dx-borda);padding:18px}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-hero::after{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-avatar{border-radius:10px;background:#18334d;border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-identidade h3{font:650 clamp(22px,3vw,30px)/1.15 var(--dx-heading);letter-spacing:.01em}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-cartoes div{background:#07132180;border-color:#35536d99}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-kpi strong{font:650 24px/1.2 var(--dx-heading);font-variant-numeric:tabular-nums}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-abas button[aria-current=page]{background:#18334d}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-topo{padding:18px;border-radius:12px;min-height:118px;border:1px solid var(--dx-borda);border-left:4px solid var(--dx-liga-cor,var(--dx-acento));background:linear-gradient(90deg,#071321f5,#07132199),url("../../../arte/cenarios/estadio-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-topo h2{font-family:var(--dx-heading);font-size:clamp(22px,3vw,30px)!important;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-topo small,html[data-diamond-preview="1"][data-visual="diamante"] .cal-situacao span{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-situacao strong{color:var(--dx-texto);font:650 28px/1.1 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-liga-marca{display:flex;align-items:center;gap:10px;min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-liga-marca>div{min-width:0;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-liga-marca img{width:42px;height:42px;object-fit:contain;flex:none}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.cal-proximo,.cal-lista,.cal-ritmo){background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-proximo .ct-season-preview{background:var(--dx-elevada)}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.cal-item,.cal-recente,.cal-tabela td){border-color:#35536d66}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.cal-recente small,.cal-tabela th,.cal-topo small,.cal-proximo>small,.cal-nota){color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-mes h3,html[data-diamond-preview="1"][data-visual="diamante"] .cal-eu{color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-tabela tr.cal-eu td{background:#72c7ff12}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-hoje{background:var(--dx-acento);color:var(--dx-fundo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-ligas-exteriores{border-color:var(--dx-borda);border-radius:12px;background:var(--dx-superficie)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-ligas-exteriores .dx-liga-marca{padding:14px 12px;margin:12px 0;border-left:4px solid var(--dx-liga-cor,var(--dx-acento));background:#18334d;border-radius:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-ligas-exteriores :is(select,summary){min-height:44px;max-width:100%;align-content:center}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-ligas-exteriores table :is(th,td){padding:5px 4px;border-bottom:1px solid #35536d66}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-corpo{background:linear-gradient(160deg,color-mix(in srgb,var(--cce-fundo) 45%,#071321),#071321 70%)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-ambiente{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-topo{padding:14px 12px;border-bottom:2px solid var(--cce-cor);background:#071321a8;border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-topo h2{font-family:var(--dx-heading);letter-spacing:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-confronto:not(.cce-confronto-penaltis){padding:18px 10px;border:1px solid var(--dx-borda);border-radius:12px;background:#11283ee6}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-confronto strong{overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-opcoes button{background:#11283e;border-color:var(--dx-borda);border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-opcoes button:hover{transform:none;border-color:var(--cce-cor)}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.ex-v6-cabecalho,.dx-tecnico-compacto){background-image:linear-gradient(90deg,#071321f5,#07132180),url("../../../arte/cenarios/treino-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .rh-cabecalho .ctm-panel-heading{padding:16px;min-height:104px;background-image:linear-gradient(90deg,#071321f5,#071321a6),url("../../../arte/cenarios/treino-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .rh-metricas{padding:10px 12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-diamond-preview="1"][data-visual="diamante"] .rh-abas{padding:0 12px 12px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .fj-hero{padding:12px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .cal-topo{padding:12px;min-height:100px;background-image:linear-gradient(90deg,#071321f5,#07132199),url("../../../arte/cenarios/estadio-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-liga-marca img{width:30px;height:30px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .cce-topo{padding:10px 8px}
+}
+
+/* V09: placar esportivo, cronologia e decisões; sem efeitos artificiais. */
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo>.cce-foto{opacity:.28}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo>.liga-luz-cena{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo .liga-placar-topo{background:#11283ee8;border:1px solid var(--dx-borda);border-radius:12px;padding:18px 12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-placar-topo .cce-placar>strong{font:650 clamp(38px,7vw,58px)/1 var(--dx-heading);font-variant-numeric:tabular-nums}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo .liga-mini-tabela,html[data-diamond-preview="1"][data-visual="diamante"] .liga-participacao{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual{background:var(--dx-fundo);border-color:var(--dx-borda);border-radius:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual>header{padding:16px 12px;border:1px solid var(--dx-borda);border-radius:10px;background:linear-gradient(90deg,#071321ed,#071321d9),url("../../../arte/cenarios/estadio-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual header small{color:var(--dx-secundario);font-weight:650;letter-spacing:.045em}
+html[data-diamond-preview="1"][data-visual="diamante"] .hpm-placar span{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-placar-escudo{width:42px;height:42px;object-fit:contain}
+html[data-diamond-preview="1"][data-visual="diamante"] .hpm-placar strong{font:650 clamp(32px,6vw,48px)/1 var(--dx-heading);font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual progress{accent-color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.hpm-duas section,.hpm-tatica,.hpm-eventos){background:var(--dx-superficie);border:1px solid var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.hpm-duas select,.hpm-duas button,.hpm-tatica button){min-height:44px;border-color:var(--dx-borda);background:var(--dx-elevada)}
+html[data-diamond-preview="1"][data-visual="diamante"] .hpm-tatica button[aria-pressed=true]{border-color:var(--dx-acento);box-shadow:inset 0 -2px var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual details{max-width:100%;overflow-x:auto}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual details table{min-width:100%;border-collapse:collapse}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual details :is(th,td){padding:7px;border-bottom:1px solid var(--dx-borda);text-align:left}
+html[data-diamond-preview="1"][data-visual="diamante"] .resumo-partida{max-width:720px;background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .resumo-partida-topo{background:var(--dx-elevada);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .resumo-partida-lista li{border-color:#35536d66}
+html[data-diamond-preview="1"][data-visual="diamante"] .resumo-partida-individual{background:var(--dx-elevada)}
+html[data-diamond-preview="1"][data-visual="diamante"] .resumo-partida-individual b{font:650 24px/1.2 var(--dx-heading)}
+/* V10: departamentos reais, imagens somente nos cabeçalhos ou cartões de treino. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia{padding:0;overflow:hidden}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia>.ctm-panel-heading{min-height:112px;padding:18px;background:linear-gradient(90deg,#071321f5,#071321a6),url("../../../arte/cenarios/treino-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia>.ctm-panel-heading h3{font:650 clamp(22px,3vw,30px)/1.2 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia>.ctm-table-scroll{margin:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia>:is(details,.ctm-panel,.ctm-note){margin:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia button{min-height:44px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia{background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia header{padding:14px;border:1px solid var(--dx-borda);border-radius:8px;background:#18334d}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia h3{font:650 22px/1.2 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia li{background:#07132180}
+html[data-diamond-preview="1"][data-visual="diamante"] .pfh{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .pfh select{min-height:44px;max-width:100%}
+html[data-diamond-preview="1"][data-visual="diamante"] .pfh-resumo{border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp{background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:12px;padding:16px;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp h2{font-family:var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp header>div>span{color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp header p,html[data-diamond-preview="1"][data-visual="diamante"] .tp-conteudo>p{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-selo{color:var(--dx-texto);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-carta{background:var(--dx-fundo);border-radius:10px;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-carta:hover:not(:disabled){transform:none;box-shadow:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-imagem{height:130px;background:#11283e}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-imagem:after{background:linear-gradient(transparent,#071321bd)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-imagem>span,html[data-diamond-preview="1"][data-visual="diamante"] .tp-jogar{color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-ganhos>strong{color:var(--dx-positivo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-ganhos .tp-negativo{color:var(--dx-negativo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-efeitos>span{background:#18334d;color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.historia-partida-manual,.dx-academia,.pfh,.tp) :is(button,select,summary):focus-visible{outline:2px solid var(--dx-acento);outline-offset:3px}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual>header{padding:12px 8px;background-image:linear-gradient(90deg,#071321ed,#071321d9),url("../../../arte/cenarios/estadio-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-placar-escudo{width:34px;height:34px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia>.ctm-panel-heading{padding:14px;background-image:linear-gradient(90deg,#071321f5,#071321a6),url("../../../arte/cenarios/treino-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .tp{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-diamond-preview="1"][data-visual="diamante"] .tp-carta{transition:none;transform:none}
+}
+
+/* V11: apresentação editorial e memória esportiva; sem novas imagens ou alterações de resultados. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{padding:16px 18px;border-radius:10px;background:#18334d;border:1px solid var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading h3{font:650 clamp(22px,3vw,30px)/1.2 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa .ctm-metrics article{border-color:var(--dx-borda);background:var(--dx-superficie)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa .ctm-club-information{border-color:var(--dx-borda);background:var(--dx-superficie)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa .ctm-club-information button{min-height:44px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-overlay{background:#071321f5;backdrop-filter:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao{background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:14px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao>header{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda{background:var(--dx-superficie)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda>small,html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda h3 span{color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda h2{font-family:var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda>p,html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda p.ao-frase{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-termos>span{background:var(--dx-fundo);border-color:var(--dx-borda);color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-continuar{background:var(--dx-acento);color:var(--dx-fundo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-flash,html[data-diamond-preview="1"][data-visual="diamante"] .cb-cinema-flash,html[data-diamond-preview="1"][data-visual="diamante"] .cb-cinema-holofote{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cb-bola{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cb-cinema{box-shadow:none;border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cb-bola h1{font-family:var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct .ct-trophy-shelf.vc-shelf{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .vc-grid>button{background:var(--dx-fundo);border-color:var(--dx-borda);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .vc-grid>button:hover{background:var(--dx-elevada);border-color:var(--dx-ouro)}
+html[data-diamond-preview="1"][data-visual="diamante"] .vc-shelf-header strong span,html[data-diamond-preview="1"][data-visual="diamante"] .vc-summary>span{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cj-conquistas li{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cj-info strong{color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu{background:var(--dx-fundo);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-hero h1{font-family:var(--dx-heading);letter-spacing:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-hero p,html[data-diamond-preview="1"][data-visual="diamante"] .mu-categories small{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-categories button{background:var(--dx-superficie);border-color:var(--dx-borda);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-categories button[aria-selected=true]{background:var(--dx-elevada);border-color:var(--dx-ouro);color:var(--dx-ouro)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-search input,html[data-diamond-preview="1"][data-visual="diamante"] .mu-filters{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-filters button[aria-pressed=true]{background:var(--dx-elevada);color:var(--dx-texto)}
+/* Museu pessoal: respeitar temas escolhidos pelo jogador; somente foco e legibilidade. */
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.mu,.mp,.mp-detail,.ao,.dx-imprensa) :is(button,summary,select,input):focus-visible{outline:2px solid var(--dx-acento);outline-offset:3px}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{padding:12px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ao-termos>span{min-width:0;overflow-wrap:anywhere}
+ html[data-diamond-preview="1"][data-visual="diamante"] .mu-hero{gap:12px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .mu-hero h1{font-size:clamp(28px,8vw,42px)}
+}
+
+/* V11: loja e convocação — superfícies sóbrias, sem alterar compras, identidade ou resultado. */
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-overlay{background:#071321e8;backdrop-filter:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj{background:var(--dx-fundo);color:var(--dx-texto);border-color:var(--dx-borda);border-radius:var(--dx-radius);box-shadow:var(--dx-shadow)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-header{background-image:linear-gradient(90deg,#071321f5,#071321bd 65%,#07132155),var(--lj-hero);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-header h2{font:650 clamp(24px,3vw,34px)/1.1 var(--dx-heading);letter-spacing:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-identidade p,.lj-wallet>span,.lj-info p,.lj-info small,.lj-resumo,.lj-footer,.lj-momento small,.lj-efeitos p,.lj-previa){color:var(--dx-secundario);font-size:12px;line-height:1.45}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-eyebrow,.lj-tipo){color:var(--dx-acento);font-size:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-wallet,.lj-grid article,.lj-momento,.lj-efeitos){background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-wallet strong{color:var(--dx-ouro);font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-filtros input,.lj-toolbar select,.lj-categorias button,.lj-toolbar>button){background:var(--dx-elevada);color:var(--dx-texto);border-color:var(--dx-borda);min-height:44px;font-size:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-categorias button,.lj-toolbar>button)[aria-pressed=true]{background:var(--dx-acento);color:var(--dx-fundo);border-color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-grid article:hover{background:var(--dx-elevada);border-color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-grid article:hover :is(.lj-arte>img,.lj-arte>svg){transform:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj h3{color:var(--dx-texto);font-size:15px;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-duracao,.lj-momento article,.lj-efeitos li,.lj-footer){background:var(--dx-fundo);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-duracao{color:var(--dx-secundario);font-size:11px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-efeitos li b,.lj-previa b,.lj-feedback){color:var(--dx-positivo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj .lj-feedback-erro{color:var(--dx-negativo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj .lj-comprar:not(:disabled){background:var(--dx-acento);color:var(--dx-fundo);border-color:var(--dx-acento);min-height:44px;flex-wrap:wrap}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj .lj-momento .lj-comprar:not(:disabled) strong{color:var(--dx-fundo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj .lj-comprar:disabled{background:var(--dx-fundo);border-color:var(--dx-borda);color:var(--dx-secundario);min-height:44px;flex-wrap:wrap}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj .lj-item-adquirido{opacity:1}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(button,input,select):focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+html[data-diamond-preview="1"][data-visual="diamante"] .lj-header>button{width:44px;height:44px;flex:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-cinema{color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-marca{font:650 clamp(17px,3vw,29px)/1 var(--dx-heading);color:var(--dx-ouro);text-shadow:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-visor{border-color:var(--dx-borda);border-radius:var(--dx-radius);box-shadow:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-iluminacao{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-tv{background:var(--dx-superficie);border:1px solid var(--dx-borda);transform:none;box-shadow:0 4px 15px #0006}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-tv-federacao{background:var(--dx-elevada)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-banner{background:#071321f5;box-shadow:0 4px 15px #0006}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-banner strong{font-family:var(--dx-heading);font-style:normal;text-shadow:none;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-etapa strong{font-family:var(--dx-body)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-progresso i.cs-ativo{box-shadow:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cs-legenda{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cp-convocacao-pop .janela-estrutura>button{background:var(--dx-acento);color:var(--dx-fundo);border-color:var(--dx-acento)}
+@media(max-width:600px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-header{padding:14px;gap:8px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-grid article{grid-template-columns:76px minmax(0,1fr);gap:8px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-arte{width:76px;height:124px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-momento>div{grid-template-columns:minmax(0,1fr)}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-toolbar{flex-wrap:wrap}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-wallet{max-width:100%}
+ html[data-diamond-preview="1"][data-visual="diamante"] .cs-cabecalho{flex-wrap:wrap}
+ html[data-diamond-preview="1"][data-visual="diamante"] .cs-edicao{max-width:35%}
+ html[data-diamond-preview="1"][data-visual="diamante"] .cs-banner{gap:4px}
+}
+@media(max-height:620px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj{overflow-y:auto;overscroll-behavior:contain}
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj-content{flex-shrink:0;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-diamond-preview="1"][data-visual="diamante"] .lj :is(.lj-wallet strong,.lj-grid article,.lj-arte>img,.lj-arte>svg){animation:none;transition:none}
+}
+
+/* R03/R05/R11/R12: reaproveitamento provisório de cenários originais já creditados.
+   Imagens decorativas, sem logotipos adicionais; nenhuma nova fotografia. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{min-height:112px;background:linear-gradient(90deg,#071321fa 0%,#071321df 65%,#07132185),url("../../../arte/cenarios/imprensa-premium.webp") center 55%/cover;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading p{color:var(--dx-secundario);max-width:62ch}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header{min-height:100px;align-items:center;gap:10px;background:linear-gradient(90deg,#071321fa,#071321d9 62%,#07132199),url("../../../arte/cenarios/recuperacao-premium.webp") center 45%/cover;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header small{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header strong{color:var(--dx-texto);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{min-height:96px;background-image:linear-gradient(90deg,#071321f5,#071321d9 65%,#07132185),url("../../../arte/cenarios/imprensa-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header{min-height:88px;flex-wrap:wrap;background-position:65% center}
+}
+
+/* R04: vestiário original da jornada apenas no confronto pré-jogo, não na transmissão ou no placar final. */
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo{background:linear-gradient(90deg,#071321ef,#071321dc),url("../../../arte/jornada/vestiario.webp") center 55%/cover;border:1px solid var(--dx-borda);border-radius:var(--dx-radius);padding:clamp(12px,2vw,22px);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo>div{min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo strong{overflow-wrap:anywhere}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo{padding:12px 8px;background-position:60% center}
+}
+
+/* V07: compatibilidade antecipada com atalhos e serviços do candidato F8 (#305). */
+html[data-diamond-preview="1"][data-visual="diamante"] .sch .sch-visoes{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch .sch-visoes button{min-width:0;min-height:82px;background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:10px;color:var(--dx-texto);padding:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch .sch-visoes button[aria-pressed=true]{background:var(--dx-elevada)!important;border-color:var(--dx-acento)!important;box-shadow:inset 0 -3px var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-visoes strong{font-size:13px;line-height:1.25}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-visoes small{font-size:11px;color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch :is(.sch-servicos,.sch-avancados){border:1px solid var(--dx-borda);border-radius:10px;background:var(--dx-superficie);padding:12px;min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch :is(.sch-servicos,.sch-avancados)>summary{color:var(--dx-texto);min-height:44px;align-content:center}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-resultados-titulo h3{font:650 24px/1.2 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-resultados-titulo p{color:var(--dx-secundario);font-size:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-resultados-titulo>button{min-height:44px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"]{border-color:var(--dx-acento);padding:clamp(12px,2vw,20px)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"] :is(input,select){min-height:44px;max-width:100%;border-color:var(--dx-borda);background:var(--dx-fundo);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"] label{max-width:min(100%,360px)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"] button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch :is(.sch-servicos,.sch-avancados,.sch-visoes,.sch-negociacao) :is(summary,button,input,select):focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+@media(max-width:520px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .sch .sch-visoes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-diamond-preview="1"][data-visual="diamante"] .sch .sch-visoes button{min-height:74px;padding:9px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .sch-resultados-titulo h3{font-size:21px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"] label{max-width:100%}
+}
+
+/* V07/F8: hierarquia de valores da proposta, sem bloquear a edição. */
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-condicoes-proposta>div{background:var(--dx-elevada);border-color:var(--dx-borda);padding:14px;border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-condicoes-proposta small{color:var(--dx-secundario);font-size:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-condicoes-proposta strong{font:650 23px/1.2 var(--dx-heading);color:var(--dx-texto);font-variant-numeric:tabular-nums}
+
+/* V06: central do treinador. Preserva menus existentes e a navegação anual. */
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-club>div{min-width:0;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-bottom{flex-wrap:wrap;gap:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-bottom>span{min-width:0;max-width:100%;font-size:11px;color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-bottom strong{font-size:13px;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-form{flex-wrap:wrap}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-panel-heading>div{min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-panel-heading :is(h2,h3){font-family:var(--dx-heading);letter-spacing:0;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:1px;background:var(--dx-borda);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-metrics article{background:var(--dx-superficie)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-metrics span{font-size:11px;color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-metrics strong{font:650 clamp(20px,2.5vw,28px)/1.2 var(--dx-heading);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:650px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-content{max-width:100%;padding:16px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-club{max-width:72%;gap:10px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-club h2{font-size:clamp(20px,5vw,28px)}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero .dx-retrato{opacity:.38}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ct-manager:not(.ct-annual-flow) .ctm-sidebar nav button{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-panel-heading{flex-wrap:wrap;gap:10px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-metrics{margin-inline:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr))}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-metrics article{padding:12px}
+}
+
+/* V07/F8: aviso de risco contratual. Cor reservada ao significado, sem alterar mecânica. */
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos{background:var(--dx-superficie);border-color:#927c4f;color:var(--dx-texto);border-left-width:3px;border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos[data-critico=true]{border-color:#b57864}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos strong{font:650 17px/1.3 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos small{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos button{background:var(--dx-elevada);color:var(--dx-texto);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos button:focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+
+/* V07/F8: filtro contratual ativo e inequívoco. */
+html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos button{background:var(--dx-superficie);color:var(--dx-texto);border-color:var(--dx-borda);border-radius:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos button[aria-pressed=true]{background:var(--dx-elevada);color:var(--dx-texto);border-color:var(--dx-acento);box-shadow:inset 0 -2px var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos span{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos button:focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+
+/* F9/V10: seleção de jovens, sem alterar promoção, orçamento ou estatísticas. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:12px 16px;border-bottom:1px solid var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros label{display:grid;gap:6px;flex:1 1 140px;font-size:12px;color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros :is(select,input){min-height:44px;min-width:0;width:100%;max-width:100%;background:var(--dx-fundo);color:var(--dx-texto);border:1px solid var(--dx-borda);border-radius:8px;padding:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros p{font-size:12px;color:var(--dx-secundario);margin:0 0 12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia :is(button,select,input,summary):focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+@media(max-width:480px){html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros{padding:10px;gap:8px}html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros p{flex-basis:100%;margin:0}}

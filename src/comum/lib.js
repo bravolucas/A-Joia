@@ -24,6 +24,7 @@ import { gerarNomeRegional, sortearNacionalidadeMundo } from '../simulacao/nomes
 import {nacionalidadeInicialLiga, nacionalidadeNovoAtletaLiga} from '../simulacao/nacionalidadesLiga.js';
 import { metadadosAtletaReal, idadeAtletaReal } from '../dados/metadadosAtletasReais.js';
 import {nacionalidadeVerificadaLote4} from '../dados/nacionalidadesVerificadasLote4.js';
+import {nacionalidadeAtletaReal} from '../dados/nacionalidadesAtletasReais.js';
 import { registrarHistoricoTemporada, registrarPremioIndividual } from '../simulacao/historicoJogadorMundo.js';
 import { destinosTransferenciaIA, fatorMobilidadeVeteranoIA, duracaoContratoIA } from '../simulacao/mercadoIA.js';
 import {ampliarParticipantesInternacionais,clubeInternacional} from '../competicoes/clubesInternacionais.js';
@@ -1919,10 +1920,11 @@ export function gerarMundoJogadores(rng = Math.random) {
         const idade = idadeAtletaReal(metadados?.nascimento, ANO_INICIO) ?? idadeSorteada;
         const teto = clampR(jr.ovr + rand(0, idade < 23 ? 12 : 4), 58, 99);
         const nacSorteada = jr.nac ? null : nomeParaNac(clube);
-        const verificada=nacionalidadeVerificadaLote4(jr.nome,clube.nome)||metadados?.nac;
-        const nac = verificada || jr.nac || nacSorteada;
+        const auditada=nacionalidadeAtletaReal(jr.nome,clube.nome);
+        const verificada=auditada??(nacionalidadeVerificadaLote4(jr.nome,clube.nome)||metadados?.nac);
+        const nac = auditada!==undefined ? auditada : verificada || jr.nac || nacSorteada;
         jogadores.push({
-          id: id++, nome: jr.nome, nac, nacOrigem:verificada?'verificada':jr.nac?'catalogo':'provisoria', posicao: jr.posicao,
+          id: id++, nome: jr.nome, nac, nacOrigem:nac==null?'provisoria':verificada?'verificada':jr.nac?'catalogo':'provisoria', posicao: jr.posicao,
           idade, ovr: jr.ovr, potencial: teto, picoIdade: rand(26, 30), clubeNome: clube.nome, clubeOrigem: clube.nome, liga: clube.liga,
           traco: pick(TRACOS_MUNDO).id, estilo: pick(ESTILOS_JOGO_MUNDO).id,
           gols: 0, assist: 0, jogos: 0, nota: 0,

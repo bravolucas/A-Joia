@@ -4,11 +4,11 @@ import {criarJogador} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarCarreiraTecnico,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico,proximaTemporadaTecnico,aceitarPropostaTecnico,passarAnoDesempregado} from '../src/treinador/tecnico.js';
 import {CLUBES} from '../src/dados/data.js';
 import {auditarMercadoElencosHistoria,fotografiaVinculosHistoria,fluxosElencosHistoria,detalharSaidasMercadoF8} from '../src/simulacao/auditoriaMercadoElencosHistoria.js';
-import {renovarJogadorTecnico} from '../src/treinador/mercadoTecnico.js';
+import {renovarJogadorTecnico,consultarPromocaoBaseHistoria,promoverBaseHistoria} from '../src/treinador/mercadoTecnico.js';
 import {janelaRecrutamentoHistoria} from '../src/treinador/janelaRecrutamentoHistoria.js';
 const anos=Number(process.argv[2]||10),origem=process.argv[3]||'direta',seed=process.argv[4]||'A',saida=process.argv[5]||'auditoria/mercado-elencos.json';
 const politica=process.argv[6]||'sem-acoes';
-assert.ok(['sem-acoes','renovar-vencimentos'].includes(politica),'Política de auditoria inválida');
+assert.ok(['sem-acoes','renovar-vencimentos','renovar-e-formar'].includes(politica),'Política de auditoria inválida');
 assert.ok(Number.isInteger(anos)&&anos>=1&&anos<=30);assert.ok(['direta','legado'].includes(origem));
 const base=criarJogador({nome:'Auditoria Elencos '+seed,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'AUDIT-ELENCOS-'+seed});
 const perfil={...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null};
@@ -33,7 +33,7 @@ function registrar(etapa,ano){
 // Apenas na auditoria opcional: representar decisões contratuais humanas por
 // meio da mesma função de jogo, sem sobrescrever orçamento ou vínculo.
 function renovarVencimentos(ano){
- if(politica!=='renovar-vencimentos'||!janelaRecrutamentoHistoria(c.tecnico)?.aberta)return;
+ if(politica==='sem-acoes'||!janelaRecrutamentoHistoria(c.tecnico)?.aberta)return;
  const g=c.tecnico.gestao;
  if(!g?.cadastroUnificado||g.clube!==c.tecnico.clube||g.ano!==c.tecnico.ano)return;
  const candidatos=g.elenco.filter(p=>p.contrato===1&&!p.emprestimo).sort((a,b)=>(b.qualidade??0)-(a.qualidade??0)||String(a.id).localeCompare(String(b.id)));
@@ -47,6 +47,26 @@ function renovarVencimentos(ano){
   }catch(e){relatorio.acoesGestao.push({ano,clube:g.clube,id:p.id,tipo:'renovacao',aceita:false,motivo:e.message});}
  }
 }
+// Política experimental apenas da auditoria: promover jovens existentes por
+// consulta e confirmação reais, priorizando carências e respeitando o teto.
+function promoverCarencias(ano){
+ if(politica!=='renovar-e-formar'||!janelaRecrutamentoHistoria(c.tecnico)?.aberta)return;
+ const g=c.tecnico.gestao,a=c.mundo?.academiasV2?.[c.tecnico.clube];
+ if(!g?.cadastroUnificado||!a)return;
+ const candidatos=(a.candidatos||[]).filter(p=>p.idade>=18&&p.idade<=20&&Number.isFinite(p.ovr)).sort((a,b)=>b.ovr-a.ovr||String(a.id).localeCompare(String(b.id)));
+ for(const p of candidatos){
+  const atual=c.tecnico.gestao;
+  const mantidos=atual.elenco.filter(j=>!j.emprestimo&&Number.isInteger(j.contrato)&&j.contrato>1);
+  if(mantidos.length>=22||atual.elenco.length>=30)break;
+  const q=consultarPromocaoBaseHistoria(c,p.id);
+  if(q.status!=='negociavel'){relatorio.acoesGestao.push({ano,clube:g.clube,id:p.id,tipo:'promocao-base',aceita:false,motivo:q.motivo});continue;}
+  try{
+   const novo=promoverBaseHistoria(c,p.id,{cotacao:q});
+   if(!novo.tecnico.gestao.elenco.some(j=>String(j.mundoId??j.id)===String(p.id)))throw Error('Promoção não comprovada');
+   c=novo;relatorio.acoesGestao.push({ano,clube:g.clube,id:p.id,tipo:'promocao-base',aceita:true,custo:0,salario:q.salario,contrato:q.contrato});
+  }catch(e){relatorio.acoesGestao.push({ano,clube:g.clube,id:p.id,tipo:'promocao-base',aceita:false,motivo:e.message});}
+ }
+}
 registrar('inicio',c.tecnico.ano);
 for(let i=0;i<anos;i++){
  const ano=c.tecnico.ano;
@@ -58,7 +78,7 @@ for(let i=0;i<anos;i++){
   }
   c=proximaTemporadaTecnico(c);
  }
- c=prepararElencoTecnico(c);renovarVencimentos(ano);registrar('pretemporada',ano);
+ c=prepararElencoTecnico(c);renovarVencimentos(ano);promoverCarencias(ano);registrar('pretemporada',ano);
  c=simularAnoCompletoTecnico(c);
  assert.equal(c.tecnico.fase,'resultado');assert.equal(c.tecnico.ano,ano+1);
  registrar('fechamento',ano);c=JSON.parse(JSON.stringify(c));

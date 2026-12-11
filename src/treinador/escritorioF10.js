@@ -8,7 +8,7 @@ import {delegacaoRenovacaoBaseHistoria} from './delegacaoHistoria.js';
 import {formatarVerbaRapida} from './pretemporadaRapida.js';
 
 export const REMETENTES_ESCRITORIO_F10={
- diretoria:'Diretoria',financeiro:'Departamento financeiro',juridico:'Departamento jurídico',auxiliar:'Auxiliar técnico',
+ diretoria:'Diretoria',medico:'Departamento médico',financeiro:'Departamento financeiro',juridico:'Departamento jurídico',auxiliar:'Auxiliar técnico',
  preparador:'Preparador físico',olheiro:'Olheiro',mercado:'Mercado de transferências',vestiario:'Vestiário',imprensa:'Assessoria de imprensa',agenda:'Secretaria do clube',
 };
 // Pendências do portal que exigem decisão antes de avançar (as mesmas que o fluxo atual já interrompe).
@@ -46,6 +46,14 @@ export function mensagensEscritorioF10(c={}){
    else if(s.amarelos===regra.limiar-1)msgs.push({id:'pendurado:'+id,remetente:'juridico',cargo:REMETENTES_ESCRITORIO_F10.juridico,categoria:'disciplina',
     titulo:`${nomeAtleta(t,id)||'Atleta'} está pendurado (${s.amarelos} amarelos)`,area:'elenco',obrigatoria:false,prioridade:4,ano:t.ano});
   }
+ }
+ // Departamento médico: afastamentos vigentes no último dia confirmado (sem projetar datas).
+ const med=t.medicoHistoria;
+ if(Number.isFinite(med?.dia))for(const e of med.ativos||[]){
+  if(e.clube!==t.clube||!(e.inicio<=med.dia&&e.retorno>med.dia))continue;
+  const dias=e.retorno-med.dia;
+  msgs.push({id:`lesao:${e.id}:${e.partidaId}`,remetente:'medico',cargo:REMETENTES_ESCRITORIO_F10.medico,categoria:'medico',
+   titulo:`${nomeAtleta(t,e.id)||e.nome||'Atleta'}: lesão ${e.gravidade||''}`.trim()+` · cerca de ${dias} dia${dias>1?'s':''} fora`,area:'elenco',obrigatoria:false,prioridade:2,ano:t.ano,atletaId:e.id});
  }
  // Comissão: mudanças de mandato e o que o profissional delegado fez.
  const totalMandatos=Array.isArray(t.historicoMandatosF7)?t.historicoMandatosF7.length:0;

@@ -57,7 +57,7 @@ function BuscaGlobalF10({c}){
  </section>;
 }
 const ABA_ESCRITORIO_F10={comissao:'clube',imprensa:'clube'};
-const CATEGORIAS_ESCRITORIO_F10=[['','Todas'],['pendencia','Pendências'],['oferta','Ofertas'],['disciplina','Jurídico'],['comissao','Comissão'],['imprensa','Imprensa']];
+const CATEGORIAS_ESCRITORIO_F10=[['','Todas'],['pendencia','Pendências'],['oferta','Ofertas'],['disciplina','Jurídico'],['medico','Médico'],['comissao','Comissão'],['imprensa','Imprensa']];
 function EscritorioF10({c,onDecisao,onMudar,onNegociar,encerrada}){
  const t=c.tecnico,[categoria,setCategoria]=useState(''),[naoLidas,setNaoLidas]=useState(false);
  const [lidas,setLidas]=useState(()=>lerLidasEscritorioF10(t)),[ocupado,setOcupado]=useState(false),[erro,setErro]=useState('');

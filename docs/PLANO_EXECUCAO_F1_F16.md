@@ -530,7 +530,7 @@ Branch `claude/practical-sagan-gtrq4y`, após o merge do #281 (`e5a13f83`):
 7. Teste instável de escalação secundária corrigido (3.000 de 3.000 execuções).
 8. F10.1a Escritório (escopo aprovado em 11/12/2026): mensagens por remetente e cargo, ofertas com Aceitar/Recusar/Pedir +15% pelas ações do mercado, jurídico (suspensões e pendurados), comissão e imprensa, lidas/não lidas e filtro por categoria (`fm-f10-escritorio`).
 
-Validação antes do merge da `main`: `test:rapido` 1.838 aprovados e 0 falhas; specs de ficha 6 de 6; build sem erros. Depois do merge: build e testes das áreas tocadas (seção atualizada no commit). Sem PR para a `main` aberto por este lote; depende de pedido explícito.
+Validação antes do merge da `main`: `test:rapido` 1.838 aprovados e 0 falhas; specs de ficha 6 de 6; build sem erros. Depois do merge: `test:rapido` 1.858 aprovados e 0 falhas; specs de navegador da ficha, do mercado pela ficha, do centro do treinador, da remodelação do treinador e do elenco unificado 43 de 43 (inclui o Escritório na visão geral); build sem erros. Sem PR para a `main` aberto por este lote; depende de pedido explícito.
 
 ### Definição de pronto
 

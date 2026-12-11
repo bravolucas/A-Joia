@@ -14,3 +14,9 @@ test('R01: somente par de imagens revisadas e presentes substitui o cenário ant
  assert.equal(resolverCenarioDiamond({imagens:fichas},{[nomes[0]]:arquivos[nomes[0]]},id,fallback),fallback);
  assert.equal(resolverCenarioDiamond({imagens:fichas},arquivos,'../externo',fallback),fallback);
 });
+
+test('R01: rejeita origem externa, caminho ambíguo ou manifesto inválido',()=>{
+ for(const url of ['https://example.com/r01.webp','//example.com/r01.webp','/assets/../r01.webp','data:image/webp;base64,AAAA','/assets/r01.webp?x=1'])assert.equal(resolverCenarioDiamond({imagens:fichas},{...arquivos,[nomes[0]]:url},id,fallback),fallback);
+ for(const m of [{imagens:{}},{imagens:[...fichas,fichas[0]]},{imagens:[null,...fichas.slice(1)]}])assert.equal(resolverCenarioDiamond(m,arquivos,id,fallback),fallback);
+ const deploy=Object.fromEntries(nomes.map(n=>[n,'/A-Joia/assets/'+n]));assert.deepEqual(resolverCenarioDiamond({imagens:fichas},deploy,id,fallback),{desktop:deploy[nomes[0]],mobile:deploy[nomes[1]]});
+});

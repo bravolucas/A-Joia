@@ -25,3 +25,6 @@ Direção aprovada por Lucas: visual de FIFA/EA FC Modo Carreira, identidade pr�
 Não foram geradas novas imagens nesta rodada. O acervo atual foi inspecionado e imagens de campo/estádio foram escolhidas provisoriamente. R01–R12 aguardam seleção/produção, licença e validação visual.
 ## V07/V08 — implementação inicial
 Mercado: banner e janela, métricas em destaque, filtros com controles 44px, tabela com fundos e foco consistentes. Ficha: faixa de identidade limpa, dados e abas; mantém iniciais e escudos de terceiros. Não mexe em regras, pesquisa ou propostas; não sobrescreve candidato F8. Liga: marca existente e cor secundária, cabeçalho de calendário, tabela e ligas externas; copas: reduzir formas decorativas e valorizar escudos, troféus e confronto. Alterações opt-in, sem publicar. A composição e o contraste em navegador ainda precisam de homologação. Não há nova navegação nem mudança nas regras de competição.
+
+## Direitos e procedência
+Aplicar docs/DIAMOND_DIREITOS_E_PROCEDENCIA.md e manifesto arte/diamond/manifesto.json para novas artes. Não liberar acervo legado apenas porque existe crédito ou licença de código no repositório de origem.

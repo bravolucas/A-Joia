@@ -289,3 +289,44 @@ html[data-diamond-preview="1"][data-visual="diamante"] :is(.historia-partida-man
 @media(prefers-reduced-motion:reduce){
  html[data-diamond-preview="1"][data-visual="diamante"] .tp-carta{transition:none;transform:none}
 }
+
+/* V11: apresentação editorial e memória esportiva; sem novas imagens ou alterações de resultados. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{padding:16px 18px;border-radius:10px;background:#18334d;border:1px solid var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading h3{font:650 clamp(22px,3vw,30px)/1.2 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa .ctm-metrics article{border-color:var(--dx-borda);background:var(--dx-superficie)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa .ctm-club-information{border-color:var(--dx-borda);background:var(--dx-superficie)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa .ctm-club-information button{min-height:44px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-overlay{background:#071321f5;backdrop-filter:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao{background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:14px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao>header{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda{background:var(--dx-superficie)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda>small,html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda h3 span{color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda h2{font-family:var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda>p,html[data-diamond-preview="1"][data-visual="diamante"] .ao-legenda p.ao-frase{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-termos>span{background:var(--dx-fundo);border-color:var(--dx-borda);color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-continuar{background:var(--dx-acento);color:var(--dx-fundo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ao-flash,html[data-diamond-preview="1"][data-visual="diamante"] .cb-cinema-flash,html[data-diamond-preview="1"][data-visual="diamante"] .cb-cinema-holofote{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cb-bola{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cb-cinema{box-shadow:none;border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cb-bola h1{font-family:var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct .ct-trophy-shelf.vc-shelf{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .vc-grid>button{background:var(--dx-fundo);border-color:var(--dx-borda);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .vc-grid>button:hover{background:var(--dx-elevada);border-color:var(--dx-ouro)}
+html[data-diamond-preview="1"][data-visual="diamante"] .vc-shelf-header strong span,html[data-diamond-preview="1"][data-visual="diamante"] .vc-summary>span{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cj-conquistas li{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cj-info strong{color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu{background:var(--dx-fundo);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-hero h1{font-family:var(--dx-heading);letter-spacing:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-hero p,html[data-diamond-preview="1"][data-visual="diamante"] .mu-categories small{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-categories button{background:var(--dx-superficie);border-color:var(--dx-borda);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-categories button[aria-selected=true]{background:var(--dx-elevada);border-color:var(--dx-ouro);color:var(--dx-ouro)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-search input,html[data-diamond-preview="1"][data-visual="diamante"] .mu-filters{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .mu-filters button[aria-pressed=true]{background:var(--dx-elevada);color:var(--dx-texto)}
+/* Museu pessoal: respeitar temas escolhidos pelo jogador; somente foco e legibilidade. */
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.mu,.mp,.mp-detail,.ao,.dx-imprensa) :is(button,summary,select,input):focus-visible{outline:2px solid var(--dx-acento);outline-offset:3px}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{padding:12px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ao-termos>span{min-width:0;overflow-wrap:anywhere}
+ html[data-diamond-preview="1"][data-visual="diamante"] .mu-hero{gap:12px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .mu-hero h1{font-size:clamp(28px,8vw,42px)}
+}

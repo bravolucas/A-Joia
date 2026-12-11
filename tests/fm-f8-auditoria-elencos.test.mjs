@@ -17,3 +17,13 @@ test('fluxos líquidos distinguem aposentadoria, livres e empréstimos por ident
  assert.deepEqual(r.mercado,{saidasParaLivre:1,livresContratados:1,aposentadoriasLivres:0,novosProfissionais:1});
  assert.equal(r.clubes.A.aposentadoria,1);assert.equal(r.clubes.A.emprestimoEntrada,1);assert.equal(r.clubes.B.retornoEmprestimoEntrada,1);assert.equal(r.clubes.A.novoProfissional,1);
 });
+
+test('indicadores distinguem clubes sob comando humano dos clubes IA',()=>{
+ const c={tecnico:{clube:'A'},mundo:{jogadores:Array.from({length:11},(_,i)=>p(i,'B'))}};
+ const r=auditarMercadoElencosHistoria(c,clubes);
+ assert.equal(r.porControle.humano.clubes,1);
+ assert.equal(r.porControle.humano.abaixo11,1);
+ assert.equal(r.porControle.ia.clubes,2);
+ assert.equal(r.porControle.ia.abaixo11,1);
+ for(const k of Object.keys(r.resumo))assert.equal(r.resumo[k],r.porControle.ia[k]+r.porControle.humano[k],k);
+});

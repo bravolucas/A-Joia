@@ -528,6 +528,7 @@ Branch `claude/practical-sagan-gtrq4y`, após o merge do #281 (`e5a13f83`):
 5. Nomes de regens: catálogo por nacionalidade (`nomesNewgen.js`), testes de nomes adaptados ao catálogo.
 6. F14.3 (`fm-f14-por90`) e F11.1 (`fm-f11-perfil-profissional`).
 7. Teste instável de escalação secundária corrigido (3.000 de 3.000 execuções).
+8. F10.1a Escritório (escopo aprovado em 11/12/2026): mensagens por remetente e cargo, ofertas com Aceitar/Recusar/Pedir +15% pelas ações do mercado, jurídico (suspensões e pendurados), comissão e imprensa, lidas/não lidas e filtro por categoria (`fm-f10-escritorio`).
 
 Validação antes do merge da `main`: `test:rapido` 1.838 aprovados e 0 falhas; specs de ficha 6 de 6; build sem erros. Depois do merge: build e testes das áreas tocadas (seção atualizada no commit). Sem PR para a `main` aberto por este lote; depende de pedido explícito.
 

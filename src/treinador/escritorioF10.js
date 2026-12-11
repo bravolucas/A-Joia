@@ -26,7 +26,12 @@ export function mensagensEscritorioF10(c={}){
  for(const p of pendenciasPortalF10(t,c)){
   if(p.id==='ofertas'&&ofertas.length)continue; // detalhadas abaixo, uma por proposta
   const r=REMETENTE_PENDENCIA[p.id]||'agenda';
-  msgs.push({id:'pendencia:'+p.id,remetente:r,cargo:REMETENTES_ESCRITORIO_F10[r],categoria:'pendencia',titulo:p.titulo,area:p.area,obrigatoria:OBRIGATORIAS.has(p.id),prioridade:p.prioridade,ano:t.ano});
+  let titulo=p.titulo;
+  if(p.id==='contratos'){ // o jurídico nomeia quem está no último ano
+   const nomes=(g.elenco||[]).filter(j=>!j.aposentado&&!j.emprestimo&&Number.isInteger(j.contrato)&&j.contrato<=1).sort((a,b)=>(b.qualidade??0)-(a.qualidade??0)).map(j=>j.nome).filter(Boolean);
+   if(nomes.length)titulo=`Contrato no último ano: ${nomes.slice(0,3).join(', ')}${nomes.length>3?` e mais ${nomes.length-3}`:''}`;
+  }
+  msgs.push({id:'pendencia:'+p.id,remetente:r,cargo:REMETENTES_ESCRITORIO_F10[r],categoria:'pendencia',titulo,area:p.area,obrigatoria:OBRIGATORIAS.has(p.id),prioridade:p.prioridade,ano:t.ano});
  }
  // Outros clubes: cada proposta pendente vira uma mensagem do clube interessado.
  for(const o of ofertas)msgs.push({id:'oferta:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',

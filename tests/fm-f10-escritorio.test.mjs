@@ -63,3 +63,13 @@ test('F10.1a: cada oferta pendente vira mensagem do clube interessado', () => {
  assert.deepEqual(msgs.map(m=>m.ofertaId).sort(),['2030|a|Rival FC','2030|b|Rival FC'],'mesmo id que responderOfertaTecnico usa');
  assert.ok(!mensagensEscritorioF10(c).some(m=>m.id==='pendencia:ofertas'),'sem duplicar o resumo do portal');
 });
+
+test('F10.1a: jurídico nomeia os contratos no último ano', () => {
+ const j=(id,q,contrato)=>({id,nome:'Atleta '+id,qualidade:q,contrato});
+ const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Meu FC',tipoEquipe:'clube',liga:'brasileirao',fase:'temporada',
+  gestao:{ano:2030,clube:'Meu FC',elenco:[j('a',60,1),j('b',80,1),j('c',70,0),j('d',50,1),j('e',90,3)]}}};
+ const m=mensagensEscritorioF10(c).find(x=>x.id==='pendencia:contratos');
+ assert.ok(m,'pendência de contratos presente');
+ assert.equal(m.titulo,'Contrato no último ano: Atleta b, Atleta c, Atleta a e mais 1');
+ assert.equal(m.cargo,'Departamento jurídico');
+});

@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarEstadoDinamicoHistoria,simularDinamicaHistoria} from '../src/simulacao/dinamicaPartidaHistoria.js';
+import {codificarAtributosHistoria,GRUPOS_ATRIBUTOS_HISTORIA} from '../src/simulacao/perfilAtletaHistoria.js';
+import {simularFinalizacoesHistoria} from '../src/simulacao/finalizacoesHistoria.js';
+import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
+import {fatoresConversaoF3} from '../src/simulacao/momentosAtributosF3.js';
 import {resumoPosseF3,simularPosseMinutoF3} from '../src/simulacao/posseDuelosF3.js';
-import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria,decidirSessaoPartidaHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
+import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,resultadoSessaoPartidaHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
 const pos=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','PD','PE','ATA'];
 const folha=(clube,ovr=75)=>({clube,cadastroConfirmadoHistoria:true,banco:[],titulares:pos.map((vaga,i)=>({vaga,jogador:{id:clube+i,nome:clube+i,posicao:vaga,ovr}}))});
 const plano=(clube,estilo='equilibrado',instrucoes={})=>({estilo,comBola:pos.map((posicao,i)=>({id:clube+i,posicao})),semBola:pos.map((posicao,i)=>({id:clube+i,posicao})),instrucoes});
@@ -64,4 +68,101 @@ test('F4: adesão explícita, edição válida; após o apito só ajustes reais 
  assert.throws(()=>decidirSessaoPartidaHistoria(andamento,{tipo:'piloto-f3-f4',ativo:false}));
  const parcial=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false,escalacaoAdversariaHistoria:null});
  assert.throws(()=>decidirSessaoPartidaHistoria(parcial,{tipo:'piloto-f3-f4',ativo:true}));
+});
+
+
+test('O piloto F3 congela a ficha da carreira no aceite e preserva o piloto anterior ao recarregar',()=>{
+ const base=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false});
+ const atributos=Object.fromEntries(Object.values(GRUPOS_ATRIBUTOS_HISTORIA).flat().map(k=>[k,75]));
+ const arquivo=alteracoes=>codificarAtributosHistoria({...atributos,...alteracoes});
+ const escalar=(time,alteracoes)=>pos.map((vaga,i)=>({id:time+i,atributosHistoria:arquivo(alteracoes)}));
+ const mundo={jogadores:[...escalar('A',{controleBola:99,passeLongo:99,movimentacao:99}),
+  ...escalar('B',{controleBola:35,passeLongo:35,movimentacao:35}),{id:'fora',atributosHistoria:arquivo({})}]};
+ const piloto=decidirSessaoPartidaHistoria(base,{tipo:'piloto-f3-f4',ativo:true},mundo);
+ assert.equal(piloto.estado.versaoCalibracaoF3,5);
+ assert.equal(Object.keys(piloto.estado.atributosCalibracaoF3).length,22);
+ assert.ok(fatoresConversaoF3(piloto.estado,1).pro>fatoresConversaoF3(piloto.estado,1).contra);
+ const simular=s=>avancarSessaoPartidaHistoria(s,90,semDisciplina);
+ const direta=simular(piloto);
+ let porEtapas=piloto;
+ for(const m of [30,60,90])porEtapas=avancarSessaoPartidaHistoria(JSON.parse(JSON.stringify(porEtapas)),m,semDisciplina);
+ assert.deepEqual(porEtapas,direta);
+ assert.equal(resultadoSessaoPartidaHistoria(direta).dinamicaHistoria.atributosCalibracaoF3,undefined);
+ mundo.jogadores[0].atributosHistoria=arquivo({umContraUm:99});
+ assert.deepEqual(simular(piloto),direta);
+
+ const {versaoCalibracaoF3,atributosCalibracaoF3,...estadoV1}=piloto.estado;
+ const antiga={...piloto,estado:estadoV1};
+ assert.deepEqual(simular(JSON.parse(JSON.stringify(antiga))),simular(antiga));
+ assert.equal(simular(antiga).estado.versaoCalibracaoF3,undefined);
+ assert.deepEqual(decidirSessaoPartidaHistoria(piloto,{tipo:'piloto-f3-f4',ativo:false}),base);
+});
+
+
+test('F3 v3 aumenta os passes com as mesmas posses, duelos e finalizações da versão 2',()=>{
+ const convencional=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false});
+ const atualizado=decidirSessaoPartidaHistoria(convencional,{tipo:'piloto-f3-f4',ativo:true});
+ const piloto={...atualizado,estado:{...atualizado.estado,versaoCalibracaoF3:3}};
+ const v2={...piloto,estado:{...piloto.estado,versaoCalibracaoF3:2}};
+ const anterior=avancarSessaoPartidaHistoria(v2,90,semDisciplina);
+ const novo=avancarSessaoPartidaHistoria(piloto,90,semDisciplina);
+ const r2=resumoPosseF3(anterior.estado),r3=resumoPosseF3(novo.estado);
+ for(const lado of ['pro','contra']){
+  assert.ok(r3[lado].passes>r2[lado].passes);
+  assert.equal(r3[lado].segundos,r2[lado].segundos);
+  assert.equal(r3[lado].duelos,r2[lado].duelos);
+ }
+ assert.deepEqual(novo.finalizacoes,anterior.finalizacoes);
+ const recarga=JSON.parse(JSON.stringify(avancarSessaoPartidaHistoria(v2,45,semDisciplina)));
+ assert.deepEqual(avancarSessaoPartidaHistoria(recarga,90,semDisciplina),anterior);
+});
+
+
+test('F3 v4 liga o perfil de chutes apenas em partidas com conversão do piloto',()=>{
+ const gerar=(versao,conversaoF3,i)=>simularFinalizacoesHistoria(taxas,geradorTecnico('chutes-f3|'+i),{
+  conversaoF3,versaoCalibracaoF3:versao
+ });
+ assert.deepEqual(gerar(4,null,0),gerar(0,null,0));
+ const neutra={pro:1,contra:1},soma={antigo:{chutes:0,xg:0},novo:{chutes:0,xg:0}};
+ for(let i=0;i<800;i++){
+  for(const [nome,versao] of [['antigo',3],['novo',4]]){
+   const r=gerar(versao,neutra,i);
+   assert.equal(r.finalizacoes.filter(f=>f.desfecho==='gol').length,r.pro+r.contra);
+   soma[nome].chutes+=r.finalizacoes.length;
+   soma[nome].xg+=r.finalizacoes.reduce((n,f)=>n+f.xg,0);
+  }
+ }
+ assert.ok(soma.novo.chutes>soma.antigo.chutes*1.2);
+ assert.ok(Math.abs(soma.novo.xg-soma.antigo.xg)/soma.antigo.xg<.04);
+});
+
+test('F3 v5 permite fases de domínio sem dar vantagem fixa a uma equipe',()=>{
+ const simetrica=(clube,ovr)=>{
+  const f=folha(clube,ovr);
+  f.titulares.forEach(({jogador},i)=>{jogador.mundoId='perfil-'+i;});
+  return f;
+ };
+ const equilibradas={...ctx,semente:'controle-f3',escalacao:simetrica('A',75),escalacaoAdversariaHistoria:simetrica('B',75),
+  pilotoPosseF3:false,planosTaticosF4:null};
+ const parcela=(estado,cache)=>{
+  let segundos=0;
+  for(let minuto=1;minuto<=90;minuto++)segundos+=simularPosseMinutoF3(estado,minuto,cache).linha[1];
+  return segundos/5400;
+ };
+ const anterior=[],atual=[],favorecido=[];
+ for(let i=0;i<96;i++){
+  const contexto={...equilibradas,semente:equilibradas.semente+'|'+i};
+  const novo=decidirSessaoPartidaHistoria(iniciarSessaoPartidaHistoria(taxas,contexto),{tipo:'piloto-f3-f4',ativo:true});
+  const forte=decidirSessaoPartidaHistoria(iniciarSessaoPartidaHistoria(taxas,{
+   ...contexto,escalacao:simetrica('A',84),escalacaoAdversariaHistoria:simetrica('B',66)
+  }),{tipo:'piloto-f3-f4',ativo:true});
+  anterior.push(parcela({...novo.estado,versaoCalibracaoF3:4},new Map()));
+  atual.push(parcela(novo.estado,new Map()));
+  favorecido.push(parcela(forte.estado,new Map()));
+ }
+ const media=valores=>valores.reduce((total,valor)=>total+valor,0)/valores.length;
+ const desigualdade=valores=>media(valores.map(posse=>Math.abs(posse-.5)));
+ assert.ok(desigualdade(atual)>desigualdade(anterior)+.04);
+ assert.ok(Math.abs(media(atual)-.5)<.03, String(media(atual)));
+ assert.ok(media(favorecido)>media(atual)+.08);
 });

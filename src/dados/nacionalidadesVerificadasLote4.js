@@ -12,7 +12,7 @@ export const NACIONALIDADES_VERIFICADAS_LOTE4=Object.freeze([
  ['Bragantino','Isidro Pitta','PAR'],['Flamengo','Léo Pereira','BRA'],['Flamengo','Danilo','BRA'],['Flamengo','Alex Sandro','BRA'],
  ['Flamengo','Guillermo Varela','URU'],['Flamengo','De La Cruz','URU'],['Flamengo','Jorge Carrascal','COL'],['Flamengo','Lucas Paquetá','BRA'],['Flamengo','De Arrascaeta','URU'],['Flamengo','Gonzalo Plata','EQU'],
  ['Grêmio','Fábian Balbuena','PAR'],['Internacional','Sérgio Rochet','URU'],['Internacional','Félix Torres','EQU'],
- ['Palmeiras','Gustavo Gómez','PAR'],['Palmeiras','Maurício','BRA'],['Palmeiras','Ramón Sosa','PAR'],
+ ['Palmeiras','Gustavo Gómez','PAR'],['Palmeiras','Maurício','PAR'],['Palmeiras','Ramón Sosa','PAR'],
  ['São Paulo','Bobadilla','PAR'],['Vasco da Gama','Andrés Gómez','COL'],['Botafogo','Danilo','BRA'],
  ['Arsenal','Piero Hincapié','EQU'],['Chelsea','Moisés Caicedo','EQU'],['PSG','Willian Pacho','EQU'],['Milan','Pervis Estupiñán','EQU']
 ].map(Object.freeze));

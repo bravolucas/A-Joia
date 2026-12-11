@@ -53,3 +53,13 @@ test('F8: atleta recém-liberado pode ser contratado na própria janela, sem con
  const r=executar({jogadores,clubes:[clube('A')]});
  assert.equal(r.length,1);assert.equal(r[0].id,'recem-livre');assert.equal(r[0].valor,0);assert.notEqual(r[0].motivo,'reposicao-final-livre');
 });
+
+test('F8: contingência só usa livre de nível inferior depois das opções regulares e para vaga real',()=>{
+ const ps=elenco('A','GOL',1),qs=elenco('B','GOL',1);
+ const jogadores=[...ps,...qs,p('baixo',null,'GOL',{ovr:49}),p('regular',null,'GOL',{ovr:56}),p('fora',null,'GOL',{ovr:46})];
+ const r=executar({jogadores,clubes:[clube('B'),clube('A')]});
+ assert.deepEqual(r.map(x=>[x.id,x.motivo]),[['regular','reposicao-final-livre'],['baixo','reposicao-final-contingencia']]);
+ assert.equal(jogadores.find(x=>x.id==='fora').clubeNome,null);
+ assert.equal(jogadores.filter(x=>x.clubeNome==='A').length,22);
+ assert.equal(jogadores.filter(x=>x.clubeNome==='B').length,22);
+});

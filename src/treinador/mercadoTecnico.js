@@ -23,6 +23,7 @@ import {sorteioTransferencia,escolherEstavel} from '../simulacao/transferenciasM
 import {diagnosticarElenco} from '../simulacao/profundidadeElenco.js';
 import {nacionalidadeNovoAtletaLiga} from '../simulacao/nacionalidadesLiga.js';
 import {gerarNomeRegional} from '../simulacao/nomesRegionais.js';
+import {registrarMandatoF7} from './historicoMandatosF7.js';
 const limitar=(n,min,max)=>Math.max(min,Math.min(max,n));
 const mediaElenco=g=>g.elenco.reduce((n,j)=>n+j.qualidade,0)/Math.max(1,g.elenco.length);
 const NOMES=['André','Bruno','Caio','Daniel','Eduardo','Felipe','Gabriel','Henrique','Igor','João','Lucas','Matheus'];
@@ -698,19 +699,19 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Resposta registrada na imprensa.',erro:false}}};
   }
   if(tipo==='delegacao-trocas-historia'){
-   const novo=configurarDelegacaoTrocasHistoria(c,id,anos);
+   const configurado=configurarDelegacaoTrocasHistoria(c,id,anos),novo={...configurado,tecnico:registrarMandatoF7(c.tecnico,configurado.tecnico,'trocas')};
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Substituições sob seu comando.':'Substituições prudentes delegadas ao auxiliar.',erro:false}}};
   }
   if(tipo==='delegacao-scouting-historia'){
-   const novo=configurarDelegacaoScoutingHistoria(c,id,anos);
+   const configurado=configurarDelegacaoScoutingHistoria(c,id,anos),novo={...configurado,tecnico:registrarMandatoF7(c.tecnico,configurado.tecnico,'scouting')};
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Scouting sob seu comando.':'Mandato de observação autorizado.',erro:false}}};
   }
   if(tipo==='delegacao-escalacao-historia'){
-   const novo=configurarDelegacaoEscalacaoHistoria(c,id,anos);
+   const configurado=configurarDelegacaoEscalacaoHistoria(c,id,anos),novo={...configurado,tecnico:registrarMandatoF7(c.tecnico,configurado.tecnico,'escalacao')};
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Critério padrão de escalação retomado.':'Rotação prudente delegada ao auxiliar.',erro:false}}};
   }
   if(tipo==='delegacao-treino-historia'){
-   const novo=configurarDelegacaoHistoria(c,id,anos);
+   const configurado=configurarDelegacaoHistoria(c,id,anos),novo={...configurado,tecnico:registrarMandatoF7(c.tecnico,configurado.tecnico,'treino')};
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Treino sob seu comando.':'Treino delegado ao preparador.',erro:false}}};
   }
   const extras={'comissao-nominal-historia':()=>contratarComissaoNominalHistoria(c,id,anos),'promocao-base-historia':()=>promoverBaseHistoria(c,id,anos),'investimento-base-historia':()=>investirBaseHistoria(c,anos),'venda-intermediaria':()=>venderIntermediariaHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'renovacao-intermediaria':()=>renovarJogadorTecnico(c,id,anos,{intermediaria:true}),'opcao-compra-historia':()=>exercerOpcaoCompraHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'dispensa-historia':()=>dispensarJogadorHistoria(c,id,anos&&typeof anos==='object'?anos:{}),lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),'emprestimo-scouting':()=>pedirEmprestimoTecnico(c,id,anos&&typeof anos==='object'?anos:{}),

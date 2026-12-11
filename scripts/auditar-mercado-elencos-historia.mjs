@@ -18,12 +18,12 @@ let anterior=null;
 const observar=new Set(['CSA','Confiança']);
 function registrar(etapa,ano){
  const audit=auditarMercadoElencosHistoria(c,CLUBES),fluxos=anterior?fluxosElencosHistoria(anterior,c):null;
- const criticos=new Set([...observar,...audit.clubes.filter(x=>x.controlado||x.profissionais<11).map(x=>x.clube)]);
+ const criticos=new Set([...observar,...audit.clubes.filter(x=>x.controlado||x.profissionais<11).map(x=>x.clube),...(relatorio.fotografias.at(-1)?.clubes||[]).filter(x=>x.controlado||x.profissionais<11).map(x=>x.clube)]);
  const rastreio=anterior?detalharSaidasMercadoF8(anterior,c,criticos):[];
  relatorio.fotografias.push({etapa,ano,clubeTreinador:c.tecnico.clube,tipoEquipe:c.tecnico.tipoEquipe??null,...audit,fluxos,rastreio});
  if(rastreio.length)console.log(JSON.stringify({rastreioMercadoF8:true,etapa,ano,clubeTreinador:c.tecnico.clube,saidas:rastreio}));
  writeFileSync(saida,JSON.stringify(relatorio,null,2));
- console.log(JSON.stringify({etapa,ano,resumo:audit.resumo,mercado:audit.mercado,piores:audit.clubes.slice(0,5).map(x=>({clube:x.clube,profissionais:x.profissionais,carencia:x.carenciaPosicional,base:x.base,margem:x.margem})),fluxoMercado:fluxos?.mercado}));
+ console.log(JSON.stringify({etapa,ano,resumo:audit.resumo,porControle:audit.porControle,mercado:audit.mercado,piores:audit.clubes.slice(0,5).map(x=>({clube:x.clube,controlado:x.controlado,profissionais:x.profissionais,carencia:x.carenciaPosicional,base:x.base,margem:x.margem})),fluxoMercado:fluxos?.mercado}));
  anterior=fotografiaVinculosHistoria(c);
 }
 registrar('inicio',c.tecnico.ano);

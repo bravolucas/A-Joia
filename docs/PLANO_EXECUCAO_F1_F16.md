@@ -261,6 +261,12 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 ### Entregas e sequência
 
 - F10.1 — Portal com próximos compromissos, pendências, resultados, propostas, avisos, mensagens e decisões prioritárias; agrupar notificações por atleta/assunto e eliminar duplicidades. Ação no item quando possível, com contexto e consequência.
+  - F10.1a — **Escritório** (caixa de mensagens do treinador, inspirada na caixa de entrada do FM e na central do Modo Carreira). Escopo aprovado em 11/12/2026:
+    1. **Mensagens por remetente e cargo.** Cada item tem remetente identificado: auxiliar, preparador, departamento médico, olheiro, diretoria/financeiro, jurídico/competição (suspensões, inscrições, prazos), atletas (pedidos de conversa, minutagem), imprensa e outros clubes (ofertas). Mensagens de quem tem mandato delegado (F7.3) aparecem como "o auxiliar fez X", com link ao histórico de mandatos.
+    2. **Ações dentro da mensagem.** Aceitar, recusar, responder, delegar ou abrir a tela de origem. As ações chamam as mesmas funções da central de decisões e das telas de mercado, elenco, imprensa e comissão; não existe segundo fluxo de ações (F10.6).
+    3. **Itens que travam o avanço.** Só o obrigatório bloqueia "Continuar": proposta com prazo, inscrição pendente, entrevista ou coletiva não delegada, decisão contratual que expira. Os demais itens são informativos e não interrompem (F10.2).
+    4. **Arquivo com filtros.** Lidas e não lidas, por categoria, remetente, atleta e temporada. Deduplicação por assunto (um item por atleta e assunto, como no portal atual). Armazenamento compacto e limitado; mensagens derivadas de eventos registrados, sem inventar fatos (F13.3/F13.6).
+    - Aceite: toda mensagem tem origem rastreável e reproduzível na recarga; nenhuma ação diverge da tela de origem; o bloqueio de avanço só ocorre em itens obrigatórios; Express e legado inalterados; uso confortável em 390 px.
 - F10.2 — Fluxo de avanço simplificado, equilibrado, completo e personalizado; permitir jogo a jogo, principais jogos e avanço até data. Somente decisões obrigatórias interrompem; demais eventos aparecem em resumo ou são delegados.
 - F10.3 — Busca global, favoritos, nomes de atletas, clubes e competições clicáveis, histórico de navegação e retorno ao ponto anterior. Consultar dados de múltiplas temporadas sem perder a tela atual.
 - F10.4 — Tabelas configuráveis com filtros, ordenação, paginação, busca e colunas úteis; reutilizar componentes de mercado, elenco, calendário e arquivo. Não exigir pesquisa clube por clube.

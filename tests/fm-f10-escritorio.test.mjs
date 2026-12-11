@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {negociarElencoTecnico} from '../src/treinador/mercadoTecnico.js';
+import {mensagensEscritorioF10,filtrarEscritorioF10} from '../src/treinador/escritorioF10.js';
+const comissao=[{id:'olheiro',profissionalId:'p9',nome:'Zé Olheiro',ano:2030,salario:1},{id:'auxiliar',profissionalId:'p3',nome:'Tita',ano:2030,salario:1}];
+const atleta=(id,nome)=>({id,mundoId:id,nome,contrato:3,salario:10,qualidade:60,setor:'MEI'});
+const amarelo=(id,n)=>({time:'A',tipo:'amarelo',atleta:{id},minuto:n});
+const carreira=()=>({tecnico:{modalidade:'historia',motorTecnicoVersao:2,tipoEquipe:'clube',clube:'A',liga:'brasileirao',ano:2030,fase:'calendario',
+ gestao:{clube:'A',ano:2030,saldo:0,elenco:[atleta(1,'Rui'),atleta(2,'Davi')],movimentos:[],comissao},
+ temporadaPausada:{ano:2030,clube:'A',confrontos:[
+  {partidaId:'j1',casa:'A',fora:'B',dinamicaHistoria:{disciplina:[amarelo(1,10),amarelo(1,40),{time:'A',tipo:'vermelho',atleta:{id:2},minuto:70}]}},
+  {partidaId:'j2',casa:'C',fora:'A',dinamicaHistoria:{disciplina:[]}}]}},mundo:{jogadores:[]}});
+test('F10.1a: Escritório reúne jurídico, comissão e pendências com remetente e cargo',()=>{
+ let c=carreira();
+ c=negociarElencoTecnico(c,'delegacao-scouting-historia','olheiro',{clube:'A',ano:2030,limite:2});
+ const antes=JSON.stringify(c),m=mensagensEscritorioF10(c);
+ assert.equal(JSON.stringify(c),antes,'leitura não altera o save');
+ const pend=m.find(x=>x.id==='pendurado:1');
+ assert.equal(pend.remetente,'juridico');assert.equal(pend.cargo,'Departamento jurídico');assert.match(pend.titulo,/Rui está pendurado \(2 amarelos\)/);
+ assert.ok(!m.some(x=>x.id==='suspensao:2'),'a suspensão do vermelho já foi cumprida no jogo seguinte');
+ const mand=m.find(x=>x.categoria==='comissao');
+ assert.equal(mand.remetente,'olheiro');assert.match(mand.titulo,/Zé Olheiro assumiu observação de reforços \(limite 2\)/);
+ assert.ok(m.every(x=>x.obrigatoria===false),'nada aqui trava o avanço');
+ assert.deepEqual(mensagensEscritorioF10(c).map(x=>x.id),m.map(x=>x.id),'ids estáveis');
+ assert.equal(new Set(m.map(x=>x.id)).size,m.length);
+ assert.deepEqual(filtrarEscritorioF10(m,{categoria:'disciplina'}).map(x=>x.id),['pendurado:1']);
+});
+test('F10.1a: suspensão pendente aparece; fora do História V2 não há mensagens',()=>{
+ const c=carreira();
+ c.tecnico.temporadaPausada.confrontos.pop();
+ const m=mensagensEscritorioF10(c);
+ assert.match(m.find(x=>x.id==='suspensao:2').titulo,/Davi cumpre suspensão de 1 jogo na liga/);
+ assert.deepEqual(mensagensEscritorioF10({tecnico:{...c.tecnico,motorTecnicoVersao:1}}),[]);
+ assert.deepEqual(mensagensEscritorioF10({}),[]);
+});

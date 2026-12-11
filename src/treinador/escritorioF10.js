@@ -1,0 +1,60 @@
+// F10.1a — Escritório: caixa de mensagens derivada de estados já registrados.
+// Somente leitura. Não cria fila própria nem ações: cada mensagem aponta para
+// a área (ou pendência do portal) que já executa a decisão.
+import {pendenciasPortalF10} from './portalCarreiraF10.js';
+import {historicoMandatosF7,AREAS_MANDATO_F7} from './historicoMandatosF7.js';
+import {disponibilidadeDisciplinaHistoria,regraDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
+import {delegacaoRenovacaoBaseHistoria} from './delegacaoHistoria.js';
+
+export const REMETENTES_ESCRITORIO_F10={
+ diretoria:'Diretoria',financeiro:'Departamento financeiro',juridico:'Departamento jurídico',auxiliar:'Auxiliar técnico',
+ preparador:'Preparador físico',olheiro:'Olheiro',mercado:'Mercado de transferências',vestiario:'Vestiário',imprensa:'Assessoria de imprensa',agenda:'Secretaria do clube',
+};
+// Pendências do portal que exigem decisão antes de avançar (as mesmas que o fluxo atual já interrompe).
+const OBRIGATORIAS=new Set(['projeto','retomar']);
+const REMETENTE_PENDENCIA={projeto:'diretoria',retomar:'agenda',pretemporada:'diretoria',jogo:'agenda',copas:'agenda',ofertas:'mercado',contratos:'juridico',
+ vestiario:'vestiario',aposentadorias:'vestiario',financas:'financeiro',diretoria:'diretoria'};
+const historia=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2;
+const nomeAtleta=(t,id)=>(t.gestao?.elenco||[]).find(j=>String(j.mundoId??j.id)===String(id)||String(j.id)===String(id))?.nome||null;
+
+export function mensagensEscritorioF10(c={}){
+ const t=c?.tecnico;
+ if(!historia(t)||t.aposentado)return [];
+ const msgs=[];
+ for(const p of pendenciasPortalF10(t,c)){
+  const r=REMETENTE_PENDENCIA[p.id]||'agenda';
+  msgs.push({id:'pendencia:'+p.id,remetente:r,cargo:REMETENTES_ESCRITORIO_F10[r],categoria:'pendencia',titulo:p.titulo,area:p.area,obrigatoria:OBRIGATORIAS.has(p.id),prioridade:p.prioridade,ano:t.ano});
+ }
+ // Jurídico: suspensões já cumpridas a cumprir no próximo jogo da liga.
+ if(t.tipoEquipe!=='selecao'){
+  const regra=regraDisciplinaHistoria(t.liga,'liga'),saldo=disponibilidadeDisciplinaHistoria(t);
+  for(const [id,s] of saldo){
+   if(s.suspensao>0)msgs.push({id:'suspensao:'+id,remetente:'juridico',cargo:REMETENTES_ESCRITORIO_F10.juridico,categoria:'disciplina',
+    titulo:`${nomeAtleta(t,id)||'Atleta'} cumpre suspensão de ${s.suspensao} jogo${s.suspensao>1?'s':''} na liga`,area:'elenco',obrigatoria:false,prioridade:2,ano:t.ano});
+   else if(s.amarelos===regra.limiar-1)msgs.push({id:'pendurado:'+id,remetente:'juridico',cargo:REMETENTES_ESCRITORIO_F10.juridico,categoria:'disciplina',
+    titulo:`${nomeAtleta(t,id)||'Atleta'} está pendurado (${s.amarelos} amarelos)`,area:'elenco',obrigatoria:false,prioridade:4,ano:t.ano});
+  }
+ }
+ // Comissão: mudanças de mandato e o que o profissional delegado fez.
+ const totalMandatos=Array.isArray(t.historicoMandatosF7)?t.historicoMandatosF7.length:0;
+ for(const [i,h] of historicoMandatosF7(t,{limite:8}).entries()){
+  if(h.ano!==t.ano)continue;
+  const r=h.cargo==='Preparador'?'preparador':h.cargo==='Olheiro'?'olheiro':'auxiliar';
+  const acao=h.acao==='delegado'?'assumiu':h.acao==='revogado'?'devolveu a você':'teve ajustado o mandato de';
+  msgs.push({id:`mandato:${totalMandatos-1-i}`,remetente:r,cargo:REMETENTES_ESCRITORIO_F10[r],categoria:'comissao',
+   titulo:`${h.responsavel} ${acao} ${AREAS_MANDATO_F7[h.area]?.titulo?.toLowerCase()||h.area}${Number.isInteger(h.limite)?` (limite ${h.limite})`:''}`,area:'comissao',obrigatoria:false,prioridade:5,ano:h.ano});
+ }
+ const base=delegacaoRenovacaoBaseHistoria(t);
+ if(base?.renovados?.length)msgs.push({id:`renovacoes-base:${t.ano}`,remetente:'auxiliar',cargo:REMETENTES_ESCRITORIO_F10.auxiliar,categoria:'comissao',
+  titulo:`Renovei ${base.renovados.length} contrato${base.renovados.length>1?'s':''} da base: ${base.renovados.map(r=>r.nome).join(', ')}`,area:'elenco',obrigatoria:false,prioridade:4,ano:t.ano});
+ const imp=t.imprensaHistoria;
+ if(imp?.clube===t.clube&&imp.ano===t.ano)for(const r of (imp.respostas||[]).filter(r=>r.por==='auxiliar').slice(-3))
+  msgs.push({id:`imprensa:${r.partidaId??r.chave??r.tema}:${r.opcao}`,remetente:'imprensa',cargo:REMETENTES_ESCRITORIO_F10.imprensa,categoria:'imprensa',
+   titulo:`${r.responsavel||'Auxiliar'} respondeu à coletiva (${r.tema||'pós-jogo'}): ${r.opcao}`,area:'imprensa',obrigatoria:false,prioridade:5,ano:t.ano});
+ const vistos=new Set();
+ return msgs.filter(m=>!vistos.has(m.id)&&vistos.add(m.id))
+  .sort((a,b)=>Number(b.obrigatoria)-Number(a.obrigatoria)||a.prioridade-b.prioridade||a.id.localeCompare(b.id));
+}
+export function filtrarEscritorioF10(msgs,{categoria=null,remetente=null}={}){
+ return msgs.filter(m=>(!categoria||m.categoria===categoria)&&(!remetente||m.remetente===remetente));
+}

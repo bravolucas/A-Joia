@@ -37,8 +37,10 @@ export function auditarMercadoElencosHistoria(c,clubes){
  }
  const livres=todos.filter(p=>!p.clubeNome),livresContrataveis=livres.filter(p=>apto(p)&&p.contrato===0&&!p.emprestimo&&!p.voce);
  const emprestimos=todos.filter(p=>p.clubeNome&&p.emprestimo);
- const resumo={clubes:linhas.length,profissionais:linhas.reduce((s,x)=>s+x.profissionais,0),abaixo22:linhas.filter(x=>x.profissionais<TOTAL_MINIMO_ELENCO).length,abaixo11:linhas.filter(x=>x.profissionais<11).length,abaixo7:linhas.filter(x=>x.profissionais<7).length,aptosAbaixo11:linhas.filter(x=>x.aptos<11).length,aptosMaisBaseAbaixo7:linhas.filter(x=>x.aptos+x.baseApta<7).length,carenciaPosicional:linhas.filter(x=>x.carenciaPosicional>0).length,vagasNumericas:linhas.reduce((s,x)=>s+x.deficitNumerico,0),vagasPosicionais:linhas.reduce((s,x)=>s+x.carenciaPosicional,0),semMargem:linhas.filter(x=>x.margem!==null&&x.margem<=0).length};
- return {resumo,clubes:linhas.sort((a,b)=>a.profissionais-b.profissionais||b.carenciaPosicional-a.carenciaPosicional||a.clube.localeCompare(b.clube)),mercado:{livres:livres.length,livresAptosContratoZero:livresContrataveis.length,livresPorIdade:grupos(livres,faixaIdade),livresPorOvr:grupos(livres,faixaOvr),livresPorPosicao:grupos(livres,p=>normalizarPosicao(p.posicao)||'desconhecida'),emprestimosAtivos:emprestimos.length,emprestimosJovens:emprestimos.filter(p=>p.idade<=23).length,emprestimosFormadosNaBase:emprestimos.filter(p=>p.daBase||p.origem==='base').length,profissionaisPotencialCessao:profEmprestaveis,candidatosAcademia,potenciaisBase},duplicados:{profissionais:duplicados,academia:academiaDuplicados}};
+ const resumir=linhas=>({clubes:linhas.length,profissionais:linhas.reduce((s,x)=>s+x.profissionais,0),abaixo22:linhas.filter(x=>x.profissionais<TOTAL_MINIMO_ELENCO).length,abaixo11:linhas.filter(x=>x.profissionais<11).length,abaixo7:linhas.filter(x=>x.profissionais<7).length,aptosAbaixo11:linhas.filter(x=>x.aptos<11).length,aptosMaisBaseAbaixo7:linhas.filter(x=>x.aptos+x.baseApta<7).length,carenciaPosicional:linhas.filter(x=>x.carenciaPosicional>0).length,vagasNumericas:linhas.reduce((s,x)=>s+x.deficitNumerico,0),vagasPosicionais:linhas.reduce((s,x)=>s+x.carenciaPosicional,0),semMargem:linhas.filter(x=>x.margem!==null&&x.margem<=0).length});
+ const resumo=resumir(linhas);
+ const porControle={ia:resumir(linhas.filter(x=>!x.controlado)),humano:resumir(linhas.filter(x=>x.controlado))};
+ return {resumo,porControle,clubes:linhas.sort((a,b)=>a.profissionais-b.profissionais||b.carenciaPosicional-a.carenciaPosicional||a.clube.localeCompare(b.clube)),mercado:{livres:livres.length,livresAptosContratoZero:livresContrataveis.length,livresPorIdade:grupos(livres,faixaIdade),livresPorOvr:grupos(livres,faixaOvr),livresPorPosicao:grupos(livres,p=>normalizarPosicao(p.posicao)||'desconhecida'),emprestimosAtivos:emprestimos.length,emprestimosJovens:emprestimos.filter(p=>p.idade<=23).length,emprestimosFormadosNaBase:emprestimos.filter(p=>p.daBase||p.origem==='base').length,profissionaisPotencialCessao:profEmprestaveis,candidatosAcademia,potenciaisBase},duplicados:{profissionais:duplicados,academia:academiaDuplicados}};
 }
 // Estado reduzido, por ID. Comparar fotografias revela fluxos líquidos sem
 // inventar motivos ou contar o mesmo jogador como reposição em dois clubes.
@@ -74,7 +76,7 @@ export function detalharSaidasMercadoF8(antes,c,clubes){
   const novoClube=p?.clubeNome||null;
   const anteriores=new Set(a.assinaturasMovimentos??(a.movimentoFinal?[assinarMovimentoF8(a.movimentoFinal)]:[]));
   const movimento=(p?.movimentos||[]).findLast(m=>m.de===a.clube&&(m.para||null)===novoClube&&!anteriores.has(assinarMovimentoF8(m)));
-  const recente=movimento&&(movimento.temporada===c.mundo?.temporada||movimento.ano===c.tecnico?.ano-1||movimento.ano===c.tecnico?.ano);
+  const recente=!!movimento&&((Number.isInteger(movimento.temporada)&&movimento.temporada===c.mundo?.temporada)||(Number.isInteger(movimento.ano)&&Number.isInteger(c.tecnico?.ano)&&(movimento.ano===c.tecnico.ano-1||movimento.ano===c.tecnico.ano)));
   const causa=!p?'registro-ausente':p.aposentado?'aposentadoria':recente?movimento.tipo:'sem-movimento-confirmado';
   r.push({id:k,nome:a.nome,posicao:a.posicao,de:a.clube,para:novoClube,contratoAntes:a.contrato,contratoDepois:p?.contrato??null,causa,movimento:recente?movimento:null});
  }

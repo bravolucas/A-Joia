@@ -498,5 +498,5 @@ html[data-diamond-preview="1"][data-visual="diamante"] .dx-scouting-cenario{disp
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-scouting-cenario img{display:block;width:100%;height:clamp(100px,18vw,200px);object-fit:cover;object-position:center 65%;}
 
 /* R09/R10: ilustração da competição, não foto do estádio do mandante. */
-html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo[data-cenario-estadio="ilustrativo"]{background-image:linear-gradient(90deg,#071321e6,#071321c9),var(--dx-estadio-desktop);background-position:center 60%;}
-@media(max-width:650px){html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo[data-cenario-estadio="ilustrativo"]{background-image:linear-gradient(90deg,#071321e6,#071321c9),var(--dx-estadio-mobile);}}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo[data-cenario-estadio="ilustrativo"]{background-image:linear-gradient(90deg,#071321e6,#071321c9),var(--dx-estadio-desktop,none);background-position:center 60%;}
+@media(max-width:650px){html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo[data-cenario-estadio="ilustrativo"]{background-image:linear-gradient(90deg,#071321e6,#071321c9),var(--dx-estadio-mobile,none);}}

@@ -16,7 +16,7 @@ function fixture(){
 }
 test('agente livre entra por scouting, sem duplicação e com ajuste de salários',()=>{
  const c=fixture(),id='livre-fixture',q=consultarCompraScoutingHistoria(c,id);assert.equal(q.status,'negociavel',q.motivo);assert.equal(q.agenteLivre,true);assert.equal(q.pedido,0);assert.equal(q.piso,0);assert.ok(q.salario>0);
- const termos={cotacao:q,valor:q.pedido,salario:q.salario,anos:3,luvas:0};
+ const termos={cotacao:q,valor:q.pedido,salario:q.salarioExigido??q.salario,anos:3,luvas:0};
  assert.equal(negociarElencoTecnico(c,'compra',id).tecnico.avisoGestao.erro,true);
  const r=negociarElencoTecnico(c,'compra-scouting',id,termos);assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
  assert.equal(r.mundo.jogadores.filter(p=>p.id===id).length,1);
@@ -47,7 +47,7 @@ test('vinculado da mesma liga pode ser comprado sem memória a migrar; vendedor 
  const origem=modelo.clubeNome,p={...modelo,id:'vinculado-fixture',nome:'Excedente',ovr:45,potencial:65,idade:23,contrato:2,emprestimo:undefined,movimentos:[],aposentado:false,voce:false};
  c={...c,mundo:{...c.mundo,jogadores:[...c.mundo.jogadores,p],caixaClubes:{...c.mundo.caixaClubes,[origem]:5000}}};
  const q=consultarCompraScoutingHistoria(c,p.id);assert.equal(q.status,'negociavel',q.motivo);
- const termos={cotacao:q,valor:q.pedido,salario:q.salario,anos:3,luvas:0};
+ const termos={cotacao:q,valor:q.pedido,salario:q.salarioExigido??q.salario,anos:3,luvas:0};
  const bloqueado={...c,tecnico:{...c.tecnico,temporadaPausada:{...c.tecnico.temporadaPausada,mundo:{...c.tecnico.temporadaPausada.mundo,memoria:{[p.id]:{carga:30,rodada:5}}}}}};
  assert.equal(consultarCompraScoutingHistoria(bloqueado,p.id).status,'janela');
  const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'compra-scouting',p.id,termos);assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
@@ -93,7 +93,7 @@ test('compra intermediária transfronteiriça sem memória, em edição externa 
  const m={...t.temporadaPausada.mundo,equipes:[{nome:origem,liga:'argentina',elenco:60}],elencos:{[origem]:elencos[origem]},periodos:{argentina:{inicio:1.5,fim:12.05}},ligas};
  c={...c,mundo:{...c.mundo,jogadores,caixaClubes:{...c.mundo.caixaClubes,[origem]:5000}},tecnico:{...t,temporadaPausada:{...t.temporadaPausada,mundo:m}}};
  const q=consultarCompraScoutingHistoria(c,p.id);assert.equal(q.status,'negociavel',q.motivo);
- const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'compra-scouting',p.id,{cotacao:q,valor:q.pedido,salario:q.salario,anos:3,luvas:0});
+ const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'compra-scouting',p.id,{cotacao:q,valor:q.pedido,salario:q.salarioExigido??q.salario,anos:3,luvas:0});
  assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);assert.equal(JSON.stringify(c),antes);
  assert.equal(r.mundo.jogadores.find(x=>x.id===p.id).liga,t.liga);
  assert.equal(r.mundo.caixaClubes[origem],5000+q.pedido);
@@ -143,7 +143,7 @@ test('compra externa após recuperação comprovada preserva memória histórica
  const m={...t.temporadaPausada.mundo,equipes:[{nome:origem,liga:'argentina',elenco:60}],elencos:{[origem]:elencos[origem]},periodos:{argentina:{inicio:1.5,fim:12.05}},ligas,memoria:{[p.id]:mem}};
  c={...c,mundo:{...c.mundo,jogadores,caixaClubes:{...c.mundo.caixaClubes,[origem]:5000}},tecnico:{...t,temporadaPausada:{...t.temporadaPausada,mundo:m}}};
  const q=consultarCompraScoutingHistoria(c,p.id);assert.equal(q.status,'negociavel',q.motivo);
- const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'compra-scouting',p.id,{cotacao:q,valor:q.pedido,salario:q.salario,anos:3,luvas:0});assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
+ const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'compra-scouting',p.id,{cotacao:q,valor:q.pedido,salario:q.salarioExigido??q.salario,anos:3,luvas:0});assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
  assert.equal(JSON.stringify(c),antes);assert.equal(r.tecnico.temporadaPausada.mundo.memoria,m.memoria);assert.equal(r.tecnico.temporadaPausada.mundo.ligas,ligas);
  assert.equal(r.mundo.jogadores.find(x=>x.id===p.id).clubeNome,t.clube);assert.equal(r.mundo.caixaClubes[origem],5000+q.pedido);
  assert.deepEqual(verificarEntradaMemoriaHistoria(JSON.parse(JSON.stringify(c.tecnico)),p),{ok:true,ultimaRodada:7});

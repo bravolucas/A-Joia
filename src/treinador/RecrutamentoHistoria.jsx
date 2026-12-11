@@ -10,6 +10,7 @@ import ScoutingHistoria from './ScoutingHistoria.jsx';
 import MercadoAcademiasHistoria from './MercadoAcademiasHistoria.jsx';
 import GestaoElenco from './GestaoElenco.jsx';
 import CentralTransferencias from './CentralTransferencias.jsx';
+import {alertaVencimentosF8} from './alertaVencimentosF8.js';
 import './RecrutamentoHistoria.css';
 
 function Dispensas({c,onNegociar}){
@@ -26,11 +27,13 @@ export default function RecrutamentoHistoria({c,data,onAcao,onNegociar}){
  const t=c.tecnico,[aba,A]=useState('scouting'),j=janelaRecrutamentoHistoria(t);
  const plano=useMemo(()=>planejarElencoHistoria(t,elencoPainelTecnico(c),{data}),[c,data,t]);
  const g=j?.gestaoPronta?t.gestao:null,resumo=g?resumoGestaoTecnico(g):null;
+ const cobertura=useMemo(()=>alertaVencimentosF8(g?.elenco),[g]);
  const pedidos=pedidosSaidaHistoria(t),ofertas=g?ofertasPendentesTecnico(g).length:0,emprestimos=painelEmprestimosHistoria(c)?.length??0;
  if(!j)return <CentralTransferencias c={c}/>;
  const abas=[['scouting','Pesquisar jogadores','Livres, vinculados e observados'],['academias','Empréstimos da base','Academias de outros clubes'],['planejamento','Planejamento','Necessidades e sucessão'],['gestao','Elenco e ofertas','Contratos e propostas recebidas'],['mundo','Transferências realizadas','Histórico mundial']];
  return <div className="rh"><section className="ctm-panel rh-cabecalho" aria-label="Central de recrutamento"><div className="ctm-panel-heading"><div><span className="ctm-eyebrow">DEPARTAMENTO DE FUTEBOL · {t.ano}</span><h2>Mercado de transferências</h2><p>{t.clube} · {j.motivo}</p></div><span className={'rh-janela'+(j.aberta?' rh-aberta':'')}>{j.rotulo}</span></div>
  <div className="rh-metricas">{[['Saldo de transferências',g?formatarEuro(g.saldo):'—'],['Folha mensal',resumo?formatarEuro(resumo.folha):'—'],['Margem salarial',resumo?formatarEuro(resumo.espacoSalarial):'—'],['Carências por posição',plano?.atual.totalFaltante??'—'],['Ofertas pendentes',g?ofertas:'—'],['Empréstimos ativos',emprestimos],['Pedidos de saída',pedidos.length]].map(([k,v])=><article key={k}><small>{k}</small><strong>{v}</strong></article>)}</div>
+ {cobertura?.atencao&&<section className="rh-alerta-vencimentos" data-critico={cobertura.critico} aria-label="Projeção de contratos"><div><strong>Planejamento da próxima temporada</strong><p>{cobertura.garantidos} de {cobertura.total} profissionais com vínculo confirmado além desta temporada. {cobertura.vencem} contrato(s) a vencer · {cobertura.retornos} empréstimo(s) recebidos · {cobertura.incertos} vínculo(s) sem prazo confirmado.</p><small>Projeção conservadora, sem contar renovações, novas contratações ou promoções. Não altera o elenco.</small></div><button type="button" onClick={()=>A('gestao')}>Consultar contratos</button></section>}
  <nav aria-label="Áreas de recrutamento" className="rh-abas">{abas.map(([id,nome,descricao])=><button type="button" key={id} aria-pressed={aba===id} onClick={()=>A(id)}><strong>{nome}</strong><small>{descricao}</small></button>)}</nav>
  {!g&&<p className="ctm-note">A gestão financeira e contratual ainda não foi inicializada para este clube/ano.</p>}</section>
  {aba==='academias'&&<MercadoAcademiasHistoria c={c} onNegociar={onNegociar}/>}

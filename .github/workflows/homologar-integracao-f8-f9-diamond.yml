@@ -37,12 +37,14 @@ jobs:
       - run: npm install --no-package-lock --no-audit --no-fund
       - run: npm install --no-save @playwright/test wait-on
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - name: Capturar e verificar menus em duas resoluções
+      - run: GITHUB_PAGES=true npm run build
+      - name: Capturar e verificar menus e central do treinador
+        env:
+          AJOIA_PREVIEW_URL: http://127.0.0.1:4173/A-Joia
         run: |
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/ajoia-preview.log 2>&1 &
-          npx wait-on http://127.0.0.1:4173
-          npx playwright test tests/diamond-menu-homologacao.spec.mjs --workers=1
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/diamond-menu-homologacao.spec.mjs tests/centro-treinador.spec.mjs --workers=2
       - uses: actions/upload-artifact@v4
         if: always()
         with:

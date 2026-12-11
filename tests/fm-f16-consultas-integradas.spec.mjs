@@ -22,6 +22,32 @@ for(const width of [390,1366])test('F16: consultas F11/F14/F15 preservam carreir
  // A abertura migra saves antigos. Só medir imutabilidade depois da gravação dessa migração.
  await expect.poll(async()=>{const s=await lerSave(page,SAVE_TREINADOR);return !!s?.c?.ajustesCadastro?.fortalezaElenco2026V2&&!!s?.c?.jornada&&Array.isArray(s?.c?.transferencias);},{timeout:30000}).toBe(true);
  const antes=await lerSave(page,SAVE_TREINADOR);expect(antes).toBeTruthy();
+ await nav.getByRole('button',{name:'Calendário',exact:true}).click();
+ const foto=page.locator('.ctm-hero-image');
+ await expect(foto).toBeVisible();
+ await expect.poll(()=>foto.evaluate(img=>img.complete&&img.naturalWidth>0?img.currentSrc:'')).toMatch(new RegExp('r02-area-tecnica-'+(width===390?'768':'1280')+'-.*\\.webp
+ await nav.getByRole('button',{name:'Estatísticas',exact:true}).click();
+ const tabela=page.getByRole('table',{name:/Estatísticas registradas dos jogadores/});
+ await expect(tabela).toContainText('Arquivo Alfa');
+ await page.getByLabel('Ordenar estatísticas').selectOption('golsPorJogo');
+ await expect(tabela.locator('tbody tr').first()).toContainText('Arquivo Beta');
+ await expect(tabela.locator('tbody tr').first()).toContainText('1,00');
+ await expect(tabela.getByRole('columnheader',{name:'G+A',exact:true})).toBeVisible();
+ await page.getByLabel('Mínimo de partidas').selectOption('10');await expect(tabela.locator('tbody tr')).toHaveCount(1);await expect(tabela).toContainText('Arquivo Alfa');await page.getByLabel('Mínimo de partidas').selectOption('0');await expect(tabela.locator('tbody tr')).toHaveCount(2);
+ await page.screenshot({path:info.outputPath('f14-'+width+'.png'),fullPage:true});
+ await nav.getByRole('button',{name:'Carreira',exact:true}).click();
+ const marcos=page.getByRole('region',{name:'Marcos pessoais da carreira'});
+ await expect(marcos).toContainText('12');await expect(marcos).toContainText('60%');
+ await page.getByText('Histórico de candidaturas · 1',{exact:true}).click();
+ await page.getByText('Motivos registrados de recusa',{exact:true}).click();
+ await expect(page.getByText('Experiência insuficiente · 1',{exact:true})).toBeVisible();
+ await page.screenshot({path:info.outputPath('f15-'+width+'.png'),fullPage:true});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ expect(await lerSave(page,SAVE_TREINADOR)).toEqual(antes);expect(erros).toEqual([]);
+});
+));
+ await page.screenshot({path:info.outputPath('r02-calendario-'+width+'.png'),fullPage:true});
+
  await nav.getByRole('button',{name:'Estatísticas',exact:true}).click();
  const tabela=page.getByRole('table',{name:/Estatísticas registradas dos jogadores/});
  await expect(tabela).toContainText('Arquivo Alfa');

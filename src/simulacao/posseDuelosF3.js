@@ -17,13 +17,18 @@ function atributos(estado,lista,minuto,plano,comBola,cache){
  const meio=ps.filter(p=>['MC','VOL','MEI'].includes(p.papel));
  const construcao=meio.length?meio:ps;
  const base={passe:media(construcao,'passe'),visao:media(construcao,'visao'),decisao:media(ps,'decisao'),desarme:media(ps,'desarme'),forca:media(ps,'forca'),drible:media(ps,'drible'),n:ps.length};
- if(estado.versaoCalibracaoF3!==2)return base;
+ if(!(estado.versaoCalibracaoF3>=2))return base;
  return {...base,
   passe:.68*base.passe+.17*media(construcao,'controleBola')+.15*media(construcao,'passeLongo'),
   drible:.70*base.drible+.18*media(ps,'equilibrio')+.12*media(ps,'aceleracao'),
   desarme:.65*base.desarme+.23*media(ps,'marcacao')+.12*media(ps,'antecipacao')};
 }
 const instr=(p,k)=>p?.instrucoes?.[k]??50;
+function ritmoPassesPartidaF3(semente){
+ // Média e dispersão por jogo observadas na fase de grupos da Euro 2024.
+ const rng=geradorTecnico(semente+'|ritmo-passes-f3-v3');
+ return 2.68+1.33*(rng()+rng()-1);
+}
 const estilo=p=>({posse:.04,pressao:.025,'bloco-baixo':-.04,'contra-ataque':-.025}[p?.estilo]??0);
 // Uma linha compacta por minuto: [minuto, posseProEmSegundos,
 // passesPro, certosPro, passesContra, certosContra, duelosPro, duelosContra].
@@ -41,6 +46,9 @@ export function simularPosseMinutoF3(estado,minuto,cache=new Map()){
  const controle=x=>.6*x.passe+.25*x.visao+.15*x.decisao;
  const prob=clamp(.5+(controle(a.pro)-controle(a.contra))/180+(a.pro.n-a.contra.n)*.035+estilo(pa)-estilo(pb)+(instr(pa,'pressao')-instr(pb,'pressao'))/1000,.22,.78);
  const rng=geradorTecnico(estado.semente+'|posse-f3-v1|'+minuto),linha=[minuto,0,0,0,0,0,0,0];
+ // A série adicional tem semente própria para preservar posse e duelos da versão 2.
+ const rngPasses=estado.versaoCalibracaoF3>=3?geradorTecnico(estado.semente+'|passes-f3-v3|'+minuto):null;
+ const ritmoPasses=rngPasses?ritmoPassesPartidaF3(estado.semente):0;
  for(let i=0;i<2;i++){
   const lado=rng()<prob?'pro':'contra',rival=lado==='pro'?'contra':'pro',p=planos[lado],op=planos[rival],x=a[lado],y=d[rival];
   if(lado==='pro')linha[1]+=30;
@@ -49,6 +57,12 @@ export function simularPosseMinutoF3(estado,minuto,cache=new Map()){
   const acerto=clamp(.78+(x.passe-70)/180+(x.decisao-70)/400-(instr(op,'pressao')-50)/500-Math.abs(instr(p,'largura')-instr(op,'largura'))/1000,.42,.96);
   linha[base]+=tentativas;
   for(let k=0;k<tentativas;k++)linha[base+1]+=Number(rng()<acerto);
+  if(rngPasses){
+   const inteiros=Math.floor(ritmoPasses);
+   const adicionais=inteiros+Number(rngPasses()<ritmoPasses-inteiros);
+   linha[base]+=adicionais;
+   for(let k=0;k<adicionais;k++)linha[base+1]+=Number(rngPasses()<acerto);
+  }
   const duelo=clamp(.5+(x.drible+x.forca-y.desarme-y.forca)/240,.20,.80);
   linha[rng()<duelo?(lado==='pro'?6:7):(lado==='pro'?7:6)]++;
  }

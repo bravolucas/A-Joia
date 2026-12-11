@@ -1,4 +1,4 @@
-import {analiseFinalizacoesF14,analisePilotoF14} from './analiseFinalizacoesF14.js';
+import {analiseFinalizacoesF14,analisePilotoF14,analiseIndividualPilotoF14} from './analiseFinalizacoesF14.js';
 import {dinastiasF13} from './dinastiasF13.js';
 import {recordesTitulosF15} from './recordesTitulosF15.js';
 import {recordesAtletasCompeticaoF15} from './recordesAtletasF15.js';
@@ -75,6 +75,27 @@ export function AnalisePilotoTemporadaF14({r}){
   </table></div><small>Os índices usam os minutos e passes registrados. Jogos sem dados ficam fora dos cálculos.</small></>
   :<p>Sem métricas válidas do piloto nesta edição para o clube selecionado.</p>}
  </section>;
+}
+export function ParticipacaoIndividualPilotoF14({jogos,clube}){
+ const [aberto,A]=useState(false),[ordem,O]=useState('certos');
+ const r=useMemo(()=>aberto?analiseIndividualPilotoF14(jogos,clube):null,[aberto,jogos,clube]);
+ const porPasses=ordem==='certos';
+ const atletas=r?.atletas.slice().sort((a,b)=>b[ordem]-a[ordem]||
+  (porPasses?b.passes-a.passes:b.duelos-a.duelos)||a.nome.localeCompare(b.nome,'pt-BR')||a.id.localeCompare(b.id));
+ return <details className="mv-painel" onToggle={e=>A(e.currentTarget.open)}>
+  <summary>Participação individual no piloto</summary>
+  {r&&<><p>{r.comDados}/{r.partidas-r.administrativas} partidas elegíveis com atribuição individual · {r.minutos} min registrados{r.conflitos?` · ${r.conflitos} conflitos excluídos`:''}</p>
+   {atletas.length>0?<><div className="hf-filtros"><label>Ordenar por <select value={ordem} onChange={e=>O(e.target.value)}><option value="certos">Passes certos</option><option value="duelosGanhos">Duelos ganhos</option></select></label></div>
+    <div className="hf-tabela-scroll"><table className="hf-tabela"><thead><tr>
+     <th scope="col">Atleta</th><th scope="col">Jogos com ações</th><th scope="col">Passes certos/tentados</th><th scope="col">Duelos ganhos/disputados</th>
+    </tr></thead><tbody>{atletas.map(p=><tr key={p.id}>
+     <th scope="row"><LinkEntidade tipo="jogador" id={p.id} nome={p.nome}/></th>
+     <td>{p.jogosComAcoes}</td><td>{p.certos}/{p.passes}</td><td>{p.duelosGanhos}/{p.duelos}</td>
+    </tr>)}</tbody></table></div>
+    <small>Os totais do piloto são atribuídos aos atletas em campo no minuto registrado.</small></>
+   :<p>Sem ações individuais atribuíveis no recorte.</p>}
+  </>}
+ </details>;
 }
 function DinastiasF13({d}){
  if(!d||(!d.dinastias.length&&!d.eras.length))return null;
@@ -154,6 +175,7 @@ export function EdicoesCompeticao({c,nome}){
      </label></div>
      {analise&&<AnaliseF14 r={analise}/>}
      {analisePiloto&&<AnalisePilotoTemporadaF14 r={analisePiloto}/>}
+     {analisePiloto?.comDados>0&&<ParticipacaoIndividualPilotoF14 key={JSON.stringify([edicao.ano,equipe])} jogos={partidasFiltradas} clube={equipe}/>}
      {grupoPartidas?<><nav className="mv-partidas-navegacao" aria-label={edicao.tipo==='liga'?'Navegar por rodada':'Navegar por fase'}>
        <button type="button" onClick={()=>mudarGrupo(gruposPartidas[Math.max(0,indicePartidas-1)].chave)} disabled={indicePartidas<=0} aria-label="Rodada ou fase anterior">‹ Anterior</button>
        <label>{edicao.tipo==='liga'?'Rodada':'Fase'}

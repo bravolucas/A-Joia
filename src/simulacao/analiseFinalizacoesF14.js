@@ -1,11 +1,12 @@
 import {cronologiaDasFinalizacoes} from './finalizacoesHistoria.js';
+import {autoriaPosseF3} from './autoriaPosseF3.js';
 import {estatisticasPilotoDaPartidaF3} from './posseDuelosF3.js';
 import {placarCampoHistoria} from './regrasPartidaHistoria.js';
 const valido=n=>Number.isInteger(n)&&n>=0;
 const arred=n=>Math.round(n*100)/100;
 const administrativa=j=>j.dinamicaHistoria?.encerramento?.tipo==='insuficiencia'||j.wo||j.placarAdministrativoHistoria;
 
-function partidasDeAnalise(jogos,clube,extrairDados){
+function partidasDeAnalise(jogos,clube,extrairDados,assinatura=JSON.stringify){
  const unicos=new Map(),conflitos=new Set();
  for(const jogo of jogos){
   if(!jogo||jogo.agregado||jogo.finalPendente||jogo.casa===jogo.fora||![jogo.casa,jogo.fora].includes(clube)
@@ -20,7 +21,7 @@ function partidasDeAnalise(jogos,clube,extrairDados){
   }
   const a=anterior.jogo;
   const equipesOuPlacarDivergem=a.casa!==jogo.casa||a.fora!==jogo.fora||a.golsCasa!==jogo.golsCasa||a.golsFora!==jogo.golsFora;
-  const dadosDivergem=anterior.dados&&dados&&JSON.stringify(anterior.dados)!==JSON.stringify(dados);
+  const dadosDivergem=anterior.dados&&dados&&assinatura(anterior.dados)!==assinatura(dados);
   if(equipesOuPlacarDivergem||dadosDivergem){
    unicos.delete(id);
    conflitos.add(id);
@@ -77,4 +78,42 @@ export function analisePilotoF14(jogos,clube){
   ...total,posse:total.segundos/(60*r.minutos),precisao:total.passes?total.certos/total.passes:null
  }:null;
  return {...r,pro:resumo(totais[0]),contra:resumo(totais[1])};
+}
+
+
+function autoriaDoClube(jogo,clube){
+ // A validação de lados e cobertura também vale para leitura da súmula individual.
+ const resumo=estatisticasPilotoDaPartidaF3(jogo);
+ if(!resumo)return null;
+ const autoria=autoriaPosseF3(jogo.dinamicaHistoria);
+ const equipe=resumo.equipes.find(e=>e.nome===clube);
+ if(!autoria||!equipe)return null;
+ const atletas=autoria[equipe.lado].slice().sort((a,b)=>a.id.localeCompare(b.id));
+ return {minutos:resumo.minutos,atletas};
+}
+
+export function analiseIndividualPilotoF14(jogos,clube){
+ if(!Array.isArray(jogos)||!clube)return null;
+ const {partidas,conflitos}=partidasDeAnalise(jogos,clube,
+  jogo=>administrativa(jogo)?null:autoriaDoClube(jogo,clube),
+  ({minutos,atletas})=>JSON.stringify([minutos,atletas.map(({nome,...acoes})=>acoes)]));
+ const r={partidas:0,comDados:0,administrativas:0,conflitos,minutos:0};
+ const atletas=new Map();
+ for(const {dados,administrativa:excluida} of partidas){
+  r.partidas++;
+  if(excluida){r.administrativas++;continue;}
+  if(!dados)continue;
+  r.comDados++;
+  r.minutos+=dados.minutos;
+  for(const {id,nome,passes,certos,duelos,duelosGanhos} of dados.atletas){
+   if(!atletas.has(id))atletas.set(id,{id,nome,jogosComAcoes:0,passes:0,certos:0,duelos:0,duelosGanhos:0});
+   const atleta=atletas.get(id);
+   atleta.jogosComAcoes++;
+   atleta.passes+=passes;
+   atleta.certos+=certos;
+   atleta.duelos+=duelos;
+   atleta.duelosGanhos+=duelosGanhos;
+  }
+ }
+ return {...r,atletas:[...atletas.values()]};
 }

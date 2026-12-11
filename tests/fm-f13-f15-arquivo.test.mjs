@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {feedHistoria,selecionarFeedHistoria} from '../src/simulacao/feedHistoria.js';
-import {analiseFinalizacoesF14,analisePilotoF14} from '../src/simulacao/analiseFinalizacoesF14.js';
+import {analiseFinalizacoesF14,analisePilotoF14,analiseIndividualPilotoF14} from '../src/simulacao/analiseFinalizacoesF14.js';
 import {recordesTitulosF15} from '../src/simulacao/recordesTitulosF15.js';
 test('F13: notícias de movimentação profissional exigem evento e identidade, não rumores',()=>{
  const e={ano:2030,tipo:'contratacao',clube:'A',tecnicoId:'1'};
@@ -47,6 +47,35 @@ test('F14: total por clube pondera minutos, distingue lacunas e deduplica súmul
  assert.equal(analisePilotoF14([sem],'A').pro,null);
  assert.equal(analisePilotoF14([fora],'A').pro.precisao,null);
  assert.equal(JSON.stringify(dados),antes);
+});
+test('F14: autoria por edição usa identidades, clube na súmula e só jogos sem conflito',()=>{
+ const atleta=id=>({id,nome:'Mesmo nome',posicao:'MC',ovr:75,inicio:1,fim:1});
+ const criar=(id,casa,fora,jogadorCasa,jogadorFora)=>({
+  partidaId:id,casa,fora,golsCasa:0,golsFora:0,dinamicaHistoria:{
+   pro:casa,contra:fora,pilotoPosseF3:true,ate:1,semente:id,posseF3:[[1,30,7,5,6,4,1,1]],
+   participantes:[atleta(jogadorCasa)],oponentes:[atleta(jogadorFora)]
+  }
+ });
+ const casa=criar('casa','A','B',1,3),fora=criar('fora','C','A',4,2);
+ const transferido=criar('transferido','A','B',2,1);
+ const semAutoria=criar('sem','A','B',1,3);
+ delete semAutoria.dinamicaHistoria.oponentes;
+ const conflitoA=criar('conflito','A','B',1,3),conflitoB=criar('conflito','A','B',5,3);
+ const admin=criar('administrativa','A','B',9,3);
+ const copia=structuredClone(casa);
+ copia.dinamicaHistoria.participantes[0].nome='Apelido registrado';
+ const jogos=[casa,copia,fora,transferido,semAutoria,conflitoA,conflitoB,admin,{...admin,wo:true}];
+ const antes=JSON.stringify(jogos),r=analiseIndividualPilotoF14(jogos,'A');
+ assert.equal(r.partidas,5);
+ assert.equal(r.comDados,3);
+ assert.equal(r.administrativas,1);
+ assert.equal(r.conflitos,1);
+ assert.equal(r.minutos,3);
+ assert.deepEqual(r.atletas,[
+  {id:'1',nome:'Mesmo nome',jogosComAcoes:1,passes:7,certos:5,duelos:2,duelosGanhos:1},
+  {id:'2',nome:'Mesmo nome',jogosComAcoes:2,passes:13,certos:9,duelos:4,duelosGanhos:2}
+ ]);
+ assert.equal(JSON.stringify(jogos),antes);
 });
 test('F15: ranking e sequências excluem conflitos, lacunas, pendências e Série C sem prova',()=>{
  const e=(ano,campeao,extra={})=>({nome:'Liga',tipo:'liga',ano,campeao,...extra});

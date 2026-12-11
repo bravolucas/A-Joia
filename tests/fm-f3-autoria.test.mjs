@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {analiseIndividualPilotoF14} from '../src/simulacao/analiseFinalizacoesF14.js';
 import {registrarLigaHistoria} from '../src/treinador/registroPartidaHistoria.js';
 import {compactarJogos,jogosDaEdicao} from '../src/simulacao/mundoVivo.js';
 import {resumoPosseF3,estatisticasPilotoDaPartidaF3} from '../src/simulacao/posseDuelosF3.js';
@@ -52,6 +53,12 @@ test('F3: estatísticas sobrevivem ao arquivo compacto com o clube do usuário c
  assert.equal(resumo.cobertura,1);
  assert.deepEqual(resumo.equipes.map(e=>[e.nome,e.lado,e.passes]),[['B','contra',real.contra.passes],['A','pro',real.pro.passes]]);
  assert.deepEqual(autoriaPosseF3(reaberto.dinamicaHistoria),autoriaPosseF3(sessao.estado));
+ const individual=analiseIndividualPilotoF14([reaberto],'A');
+ assert.equal(individual.comDados,1);
+ assert.equal(soma(individual.atletas,'certos'),real.pro.certos);
+ assert.equal(soma(individual.atletas,'duelosGanhos'),real.pro.duelos);
+ assert.ok(individual.atletas.every(p=>p.id.startsWith('A')));
+
  assert.equal(estatisticasPilotoDaPartidaF3(jogosDaEdicao({jogos:arquivo},{incluirSumulas:false})[0]),null);
  assert.equal(estatisticasPilotoDaPartidaF3({...reaberto,fora:'Outra equipe'}),null);
  assert.equal(estatisticasPilotoDaPartidaF3({...reaberto,dinamicaHistoria:{...reaberto.dinamicaHistoria,ate:89}}),null);

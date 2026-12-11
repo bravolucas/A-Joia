@@ -16,3 +16,18 @@ test('rastreio diferencia evento confirmado de alteração de vínculo sem regis
  const r=detalharSaidasMercadoF8(fotografiaVinculosHistoria(a),b,new Set(['CSA']));
  assert.deepEqual(r.map(x=>x.causa),['transferencia','fim-contrato','sem-movimento-confirmado','aposentadoria','registro-ausente']);assert.equal(r[1].contratoAntes,1);assert.equal(r[1].contratoDepois,0);
 });
+
+test('rastreio não confunde saída antiga com novo movimento, mesmo se o registro não era o último',()=>{
+ const antiga={ano:2035,tipo:'transferencia',de:'CSA',para:'B'};
+ const volta={ano:2035,tipo:'transferencia',de:'B',para:'CSA'};
+ const jogador={id:'p',nome:'P',clubeNome:'CSA',contrato:2,movimentos:[antiga,volta]};
+ const antes=fotografiaVinculosHistoria({mundo:{jogadores:[jogador]}});
+ const depois={tecnico:{ano:2036},mundo:{temporada:10,jogadores:[{...jogador,clubeNome:'B',movimentos:[{para:'B',de:'CSA',tipo:'transferencia',ano:2035},volta]}]}};
+ const [saida]=detalharSaidasMercadoF8(antes,depois,new Set(['CSA']));
+ assert.equal(saida.causa,'sem-movimento-confirmado');
+ assert.equal(saida.movimento,null);
+ depois.mundo.jogadores[0].movimentos.push({ano:2036,temporada:10,tipo:'transferencia',de:'CSA',para:'B'});
+ const [confirmada]=detalharSaidasMercadoF8(antes,depois,new Set(['CSA']));
+ assert.equal(confirmada.causa,'transferencia');
+ assert.equal(confirmada.movimento.ano,2036);
+});

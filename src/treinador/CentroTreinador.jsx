@@ -1,5 +1,5 @@
-import React,{useDeferredValue,useMemo,useState} from 'react';
-import {mensagensEscritorioF10,filtrarEscritorioF10} from './escritorioF10.js';
+import React,{useDeferredValue,useEffect,useMemo,useState} from 'react';
+import {mensagensEscritorioF10,filtrarEscritorioF10,lerLidasEscritorioF10,marcarLidasEscritorioF10} from './escritorioF10.js';
 import {buscaGlobalF10,MINIMO_BUSCA_F10} from '../historia/buscaGlobalF10.js';
 import {lerFavoritosF10,alternarFavoritoF10,idFavoritoF10} from '../historia/favoritosF10.js';
 import {diagnosticoSelecaoF12} from './diagnosticoSelecaoF12.js';
@@ -56,15 +56,17 @@ function BuscaGlobalF10({c}){
  </section>;
 }
 const ABA_ESCRITORIO_F10={comissao:'clube',imprensa:'clube'};
-const CATEGORIAS_ESCRITORIO_F10=[['','Todas'],['pendencia','Pendências'],['disciplina','Jurídico'],['comissao','Comissão'],['imprensa','Imprensa']];
+const CATEGORIAS_ESCRITORIO_F10=[['','Todas'],['pendencia','Pendências'],['oferta','Ofertas'],['disciplina','Jurídico'],['comissao','Comissão'],['imprensa','Imprensa']];
 function EscritorioF10({c,onDecisao,onMudar,encerrada}){
- const [categoria,setCategoria]=useState('');
+ const t=c.tecnico,[categoria,setCategoria]=useState(''),[naoLidas,setNaoLidas]=useState(false);
+ const [lidas,setLidas]=useState(()=>lerLidasEscritorioF10(t));
+ useEffect(()=>{setLidas(lerLidasEscritorioF10(t));},[t?.clube,t?.ano]);
  const todas=useMemo(()=>mensagensEscritorioF10(c),[c]);
  if(encerrada||!todas.length)return null;
- const msgs=filtrarEscritorioF10(todas,{categoria}),obrig=todas.filter(m=>m.obrigatoria).length;
- const ir=m=>m.area==='decisoes'?onDecisao?.():onMudar?.(ABA_ESCRITORIO_F10[m.area]||m.area);
- return <section className="ctm-panel ctm-escritorio-f10" aria-label="Escritório"><div className="ctm-panel-heading"><div><h3>Escritório</h3><p>{todas.length} mensage{todas.length>1?'ns':'m'}{obrig?` · ${obrig} exige${obrig>1?'m':''} resposta antes de continuar`:''}</p></div><label>Filtrar <select value={categoria} onChange={e=>setCategoria(e.target.value)}>{CATEGORIAS_ESCRITORIO_F10.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label></div>
-  <div className="ctm-club-information">{msgs.length?msgs.map(m=><article key={m.id} data-obrigatoria={m.obrigatoria?'sim':undefined}><small>{m.remetente}{m.cargo?` · ${m.cargo}`:''}{m.obrigatoria?' · obrigatória':''}</small><button type="button" className="ctm-text-button" onClick={()=>ir(m)}>{m.titulo} <IconeCentro tipo="seta"/></button></article>):<article><small>Nenhuma mensagem nesta categoria.</small></article>}</div></section>;
+ const msgs=filtrarEscritorioF10(todas,{categoria,naoLidas,lidas}),obrig=todas.filter(m=>m.obrigatoria).length,novas=todas.filter(m=>!lidas.has(m.id)).length;
+ const ir=m=>{setLidas(marcarLidasEscritorioF10(t,[m.id]));m.area==='decisoes'?onDecisao?.():onMudar?.(ABA_ESCRITORIO_F10[m.area]||m.area);};
+ return <section className="ctm-panel ctm-escritorio-f10" aria-label="Escritório"><div className="ctm-panel-heading"><div><h3>Escritório</h3><p>{todas.length} mensage{todas.length>1?'ns':'m'} · {novas} não lida{novas===1?'':'s'}{obrig?` · ${obrig} exige${obrig>1?'m':''} resposta antes de continuar`:''}</p></div><div><label>Filtrar <select value={categoria} onChange={e=>setCategoria(e.target.value)}>{CATEGORIAS_ESCRITORIO_F10.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label> <label><input type="checkbox" checked={naoLidas} onChange={e=>setNaoLidas(e.target.checked)}/> Só não lidas</label>{novas>0&&<button type="button" className="ctm-text-button" onClick={()=>setLidas(marcarLidasEscritorioF10(t,todas.map(m=>m.id)))}>Marcar todas como lidas</button>}</div></div>
+  <div className="ctm-club-information">{msgs.length?msgs.map(m=><article key={m.id} data-obrigatoria={m.obrigatoria?'sim':undefined} data-lida={lidas.has(m.id)?'sim':undefined}><small>{lidas.has(m.id)?'':'● '}{m.cargo||m.remetente}{m.obrigatoria?' · obrigatória':''}</small><button type="button" className="ctm-text-button" onClick={()=>ir(m)}>{m.titulo} <IconeCentro tipo="seta"/></button></article>):<article><small>Nenhuma mensagem nesta categoria.</small></article>}</div></section>;
 }
 function ConvocacaoF12({c}){
  const d=diagnosticoSelecaoF12(c);if(!d)return null;

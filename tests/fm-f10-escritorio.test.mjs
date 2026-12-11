@@ -33,3 +33,32 @@ test('F10.1a: suspensão pendente aparece; fora do História V2 não há mensage
  assert.deepEqual(mensagensEscritorioF10({tecnico:{...c.tecnico,motorTecnicoVersao:1}}),[]);
  assert.deepEqual(mensagensEscritorioF10({}),[]);
 });
+
+test('F10.1a: lidas por carreira, clube e ano, limitadas e filtráveis', async () => {
+ const {lerLidasEscritorioF10,marcarLidasEscritorioF10,filtrarEscritorioF10,chaveLidasEscritorioF10,LIMITE_LIDAS_ESCRITORIO_F10}=await import('../src/treinador/escritorioF10.js');
+ const mem=new Map(),armazem={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};
+ const t={id:'tec1',clube:'Clube A',ano:2026};
+ assert.equal(lerLidasEscritorioF10(t,armazem).size,0);
+ marcarLidasEscritorioF10(t,['a','b'],armazem);
+ const lidas=lerLidasEscritorioF10(t,armazem);
+ assert.deepEqual([...lidas],['a','b']);
+ assert.equal(lerLidasEscritorioF10({...t,ano:2027},armazem).size,0,'novo ano começa sem lidas');
+ const msgs=[{id:'a',categoria:'x'},{id:'c',categoria:'x'}];
+ assert.deepEqual(filtrarEscritorioF10(msgs,{naoLidas:true,lidas}).map(m=>m.id),['c']);
+ marcarLidasEscritorioF10(t,Array.from({length:LIMITE_LIDAS_ESCRITORIO_F10+20},(_,i)=>'m'+i),armazem);
+ assert.equal(JSON.parse(mem.get(chaveLidasEscritorioF10(t))).length,LIMITE_LIDAS_ESCRITORIO_F10);
+ armazem.setItem(chaveLidasEscritorioF10(t),'{quebrado');
+ assert.equal(lerLidasEscritorioF10(t,armazem).size,0,'dado corrompido não quebra');
+});
+
+test('F10.1a: cada oferta pendente vira mensagem do clube interessado', () => {
+ const of=(id,extra={})=>({id:`2030|${id}|Rival FC`,mundoId:id,nome:'Atleta '+id,clube:'Rival FC',tipo:'definitiva',valor:12500,status:'pendente',...extra});
+ const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Meu FC',tipoEquipe:'clube',liga:'brasileirao',
+  gestao:{ano:2030,elenco:[],ofertas:{ano:2030,itens:[of('a'),of('b',{tipo:'emprestimo',valor:0,salarioPago:50}),of('c',{status:'recusada'})]}}}};
+ const msgs=mensagensEscritorioF10(c).filter(m=>m.categoria==='oferta');
+ assert.equal(msgs.length,2);
+ assert.match(msgs.find(m=>m.atletaId==='a').titulo,/Rival FC oferece € 12,5 mi por Atleta a/);
+ assert.match(msgs.find(m=>m.atletaId==='b').titulo,/emprestado \(paga 50% do salário\)/);
+ assert.ok(msgs.every(m=>m.area==='transferencias'&&m.cargo==='Rival FC'));
+ assert.ok(!mensagensEscritorioF10(c).some(m=>m.id==='pendencia:ofertas'),'sem duplicar o resumo do portal');
+});

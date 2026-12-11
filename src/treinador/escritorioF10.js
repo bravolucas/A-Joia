@@ -5,6 +5,7 @@ import {pendenciasPortalF10} from './portalCarreiraF10.js';
 import {historicoMandatosF7,AREAS_MANDATO_F7} from './historicoMandatosF7.js';
 import {disponibilidadeDisciplinaHistoria,regraDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
 import {delegacaoRenovacaoBaseHistoria} from './delegacaoHistoria.js';
+import {formatarVerbaRapida} from './pretemporadaRapida.js';
 
 export const REMETENTES_ESCRITORIO_F10={
  diretoria:'Diretoria',financeiro:'Departamento financeiro',juridico:'Departamento jurídico',auxiliar:'Auxiliar técnico',
@@ -21,10 +22,16 @@ export function mensagensEscritorioF10(c={}){
  const t=c?.tecnico;
  if(!historia(t)||t.aposentado)return [];
  const msgs=[];
+ const g=t.gestao||{},ofertas=(g.ofertas?.ano===g.ano?g.ofertas.itens||[]:[]).filter(o=>o.status==='pendente');
  for(const p of pendenciasPortalF10(t,c)){
+  if(p.id==='ofertas'&&ofertas.length)continue; // detalhadas abaixo, uma por proposta
   const r=REMETENTE_PENDENCIA[p.id]||'agenda';
   msgs.push({id:'pendencia:'+p.id,remetente:r,cargo:REMETENTES_ESCRITORIO_F10[r],categoria:'pendencia',titulo:p.titulo,area:p.area,obrigatoria:OBRIGATORIAS.has(p.id),prioridade:p.prioridade,ano:t.ano});
  }
+ // Outros clubes: cada proposta pendente vira uma mensagem do clube interessado.
+ for(const o of ofertas)msgs.push({id:'oferta:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
+  titulo:o.tipo==='emprestimo'?`${o.clube} pede ${o.nome} emprestado (paga ${o.salarioPago??100}% do salário)`:`${o.clube} oferece ${Number.isFinite(o.valor)?formatarVerbaRapida(o.valor):'—'} por ${o.nome}${o.motivo==='pedido-saida'?' (atleta pediu para sair)':''}`,
+  area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano,atletaId:o.mundoId});
  // Jurídico: suspensões já cumpridas a cumprir no próximo jogo da liga.
  if(t.tipoEquipe!=='selecao'){
   const regra=regraDisciplinaHistoria(t.liga,'liga'),saldo=disponibilidadeDisciplinaHistoria(t);
@@ -55,6 +62,18 @@ export function mensagensEscritorioF10(c={}){
  return msgs.filter(m=>!vistos.has(m.id)&&vistos.add(m.id))
   .sort((a,b)=>Number(b.obrigatoria)-Number(a.obrigatoria)||a.prioridade-b.prioridade||a.id.localeCompare(b.id));
 }
-export function filtrarEscritorioF10(msgs,{categoria=null,remetente=null}={}){
- return msgs.filter(m=>(!categoria||m.categoria===categoria)&&(!remetente||m.remetente===remetente));
+export function filtrarEscritorioF10(msgs,{categoria=null,remetente=null,naoLidas=false,lidas=null}={}){
+ return msgs.filter(m=>(!categoria||m.categoria===categoria)&&(!remetente||m.remetente===remetente)&&(!naoLidas||!lidas?.has(m.id)));
+}
+// Lidas/não lidas: só a lista de ids lidos, por carreira, clube e ano, limitada.
+export const LIMITE_LIDAS_ESCRITORIO_F10=200;
+export function chaveLidasEscritorioF10(t={}){return `ajoia:escritorio:${t.id??t.nome??'tecnico'}:${t.clube??'-'}:${t.ano??'-'}`;}
+export function lerLidasEscritorioF10(t,armazem=globalThis.localStorage){
+ try{const v=JSON.parse(armazem?.getItem(chaveLidasEscritorioF10(t))||'[]');return new Set(Array.isArray(v)?v.map(String):[]);}catch{return new Set();}
+}
+export function marcarLidasEscritorioF10(t,ids,armazem=globalThis.localStorage){
+ const lidas=lerLidasEscritorioF10(t,armazem);for(const id of ids)lidas.add(String(id));
+ const lista=[...lidas].slice(-LIMITE_LIDAS_ESCRITORIO_F10);
+ try{armazem?.setItem(chaveLidasEscritorioF10(t),JSON.stringify(lista));}catch{}
+ return new Set(lista);
 }

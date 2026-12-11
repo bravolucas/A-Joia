@@ -41,3 +41,17 @@ test('F10.6: pedido só com ação disponível, consumido uma vez e no mesmo clu
  assert.equal(consumirNegociacaoF10(t.clube,t.ano,{agora:2000}).id,String(ok.id));
  assert.equal(consumirNegociacaoF10(t.clube,t.ano,{agora:2001}),null);
 });
+test('Elenco real acima de 30 não bloqueia contratações; a trava técnica fica em 45',async()=>{
+ const {LIMITE_ELENCO_HISTORIA}=await import('../src/treinador/mercadoTecnico.js');
+ const base=criarJogador({nome:'Elenco Cheio',nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'FICHA-MERCADO'});
+ let c=T.iniciarCarreiraTecnicoDireta({...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null},'equilibrado');
+ // Atlético-MG começa com 38 atletas no catálogo real: antes da correção, toda compra caía em 'inscricao'.
+ c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2,clube:'Atlético-MG',clubeInicialEscolhido:true}};c=T.prepararElencoTecnico(c);
+ c={...c,tecnico:{...c.tecnico,gestao:{...c.tecnico.gestao,saldo:1e9}}};
+ const g=c.tecnico.gestao;assert.ok(g.elenco.length>30,'o clube de teste começa com elenco real acima de 30');
+ const fora=c.mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome&&p.clubeNome!==c.tecnico.clube).slice(0,300);
+ assert.ok(fora.some(p=>consultarCompraScoutingHistoria(c,p.id).status==='negociavel'));
+ const cheio={...c,tecnico:{...c.tecnico,gestao:{...g,elenco:Array.from({length:LIMITE_ELENCO_HISTORIA},(_,i)=>g.elenco[i%g.elenco.length])}}};
+ const q=fora.map(p=>consultarCompraScoutingHistoria(cheio,p.id)).find(x=>x.status==='inscricao');
+ assert.equal(LIMITE_ELENCO_HISTORIA,45);assert.match(q.motivo,/Limite técnico de 45 atletas/);
+});

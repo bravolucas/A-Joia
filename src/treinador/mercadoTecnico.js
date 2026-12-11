@@ -43,6 +43,11 @@ function jogador(rng,id,setor,forca,liga){
   contrato:1+Math.floor(rng()*4),origem:'elenco'},liga);
 }
 /** Aplica cada virada uma única vez. O ano processado acompanha o save. */
+// Elenco do treinador humano: trava técnica, não regra esportiva. Elencos reais
+// do catálogo começam com até 38 atletas; o que limita contratações são caixa e
+// teto salarial. A IA mantém as próprias regras de ocupação (simulacao/mercadoIA).
+export const LIMITE_ELENCO_HISTORIA=45;
+const MOTIVO_LIMITE_ELENCO=`Limite técnico de ${LIMITE_ELENCO_HISTORIA} atletas no elenco atingido.`;
 export function atualizarGestaoAnual(gestao, anoAlvo,{historiaV2=false}={}){
  const g=structuredClone(gestao);
  if(!Number.isInteger(anoAlvo)||!Number.isInteger(g.ano)||anoAlvo<=g.ano)return g;
@@ -190,7 +195,7 @@ export function consultarCompraScoutingHistoria(c,id){
  const reputacao=Number.isFinite(t.reputacao)?t.reputacao:50;
  const interesse=queda>=18&&alvo.titular&&reputacao<80?'baixo':queda>=10?'moderado':'favoravel';
  if(interesse==='baixo')return bloquear('jogador','O jogador não está interessado em uma mudança deste porte.');
- if(g.elenco.length>=30)return bloquear('inscricao','Limite de 30 jogadores atingido.');
+ if(g.elenco.length>=LIMITE_ELENCO_HISTORIA)return bloquear('inscricao',MOTIVO_LIMITE_ELENCO);
  if(base.espacoSalarial<base.salario)return bloquear('salario','O salário ultrapassa o teto mensal.');
  const desconto=origem?(alvo.titular?.04:alvo.contrato<=1?.18:.10):0;
  const piso=Math.max(1,Math.ceil(base.pedido*(1-desconto)));
@@ -216,7 +221,7 @@ export function contratarJogadorTecnico(c,id,opcoesScouting=null){
  if(g.elenco.some(j=>j.id===id))throw new Error('Esse jogador já está no elenco.');
  const alvo=alvoContratacao(c,g,id);if(!alvo)throw new Error('Jogador indisponível no mercado.');
  if(alvo.negociavel===false)throw new Error(`O ${alvo.clubeVendedor} não negocia um titular com um clube de menor porte.`);
- if(g.elenco.length>=30)throw new Error('O elenco já tem 30 jogadores.');
+ if(g.elenco.length>=LIMITE_ELENCO_HISTORIA)throw new Error(MOTIVO_LIMITE_ELENCO);
  const termos=opcoesScouting?validarOfertaScoutingHistoria(c,id,opcoesScouting):{valor:alvo.valor,salario:alvo.salario,anos:3,luvas:0,custoInicial:alvo.valor};
  const {valor,salario,anos,luvas,custoInicial}=termos;
  if(g.saldo<custoInicial)throw new Error('Orçamento insuficiente para esta contratação.');
@@ -560,7 +565,7 @@ export function consultarEmprestimoScoutingHistoria(c,id){
  const elenco=c.mundo.jogadores.filter(j=>!j.aposentado&&j.clubeNome===base.origem);
  const antes=diagnosticarElenco(elenco,{contarSecundarias:true}),depois=diagnosticarElenco(elenco.filter(j=>String(j.id)!==String(id)),{contarSecundarias:true});
  if(!liberdadePosicionalMercadoHistoria(c)&&depois.totalFaltante>antes.totalFaltante)return bloquear('vendedor','O clube precisa manter cobertura suficiente nesta posição.');
- if(g.elenco.length>=30)return bloquear('inscricao','Limite de 30 jogadores atingido.');
+ if(g.elenco.length>=LIMITE_ELENCO_HISTORIA)return bloquear('inscricao',MOTIVO_LIMITE_ELENCO);
  if(!Number.isSafeInteger(base.salario)||base.salario<1||!Number.isFinite(base.espacoSalarial)||base.espacoSalarial<Math.ceil(base.salario/2))return bloquear('salario','Mesmo 50% do salário ultrapassa o teto salarial.');
  return {...base,status:'negociavel',motivo:'Cessão até o fim da temporada, sem taxa. Escolha 50% ou 100% do salário.'};
 }
@@ -581,7 +586,7 @@ export function pedirEmprestimoTecnico(c,id,opcoesScouting=null){
  const opcao=opcoesScouting?.opcaoCompra===true;
  if(opcao&&(!Number.isSafeInteger(atual?.valorOpcao)||atual.valorOpcao<1||atual.valorOpcao!==opcoesScouting.cotacao?.valorOpcao))throw new Error('O valor da opção mudou. Consulte novamente.');
  if(termos&&!termos.aceita)throw new Error(termos.motivo);
- if(g.elenco.length>=30)throw new Error('O elenco já tem 30 jogadores.');
+ if(g.elenco.length>=LIMITE_ELENCO_HISTORIA)throw new Error(MOTIVO_LIMITE_ELENCO);
  if(resumoGestaoTecnico(g).folha+(termos?.cessionario??alvo.salario)>g.tetoSalarial)throw new Error('O empréstimo ultrapassa o teto salarial.');
  const gestao={...g,elenco:[...g.elenco,{...alvo,emprestimo:{dono:alvo.clubeVendedor}}],
   movimentos:[...g.movimentos,{tipo:'emprestimo-entrada',jogador:id,mundoId:alvo.mundoId,nome:alvo.nome,valor:0,moeda:'EUR',ano:g.ano,origem:alvo.clubeVendedor}]};
@@ -603,7 +608,7 @@ export function consultarOpcaoCompraHistoria(c,id){
  const alvo=jogadorDaGestao(p);
  const base={id:String(id),clube:t.clube,ano:t.ano,origem:o.vendedor,temporada:o.temporada,pedido:o.valor,piso:o.valor,salario:alvo.salario,saldo:g.saldo,espacoSalarial:resumoGestaoTecnico(g).espacoSalarial};
  const bloquear=(status,motivo)=>({...base,status,motivo});
- if(g.elenco.length>=30)return bloquear('inscricao','Limite de 30 jogadores atingido.');
+ if(g.elenco.length>=LIMITE_ELENCO_HISTORIA)return bloquear('inscricao',MOTIVO_LIMITE_ELENCO);
  if(!Number.isFinite(base.saldo)||base.saldo<o.valor)return bloquear('orcamento','Orçamento insuficiente para exercer a opção.');
  if(!Number.isSafeInteger(base.salario)||base.salario<1||base.espacoSalarial<base.salario)return bloquear('salario','O contrato ultrapassa o teto salarial.');
  return {...base,status:'negociavel',motivo:'Valor fixo acordado na cessão. Contrato definitivo de três anos, salário de referência, sem luvas.'};
@@ -632,7 +637,7 @@ export function consultarPromocaoBaseHistoria(c,id){
  const atleta=promoverJovemBaseV2(p,t.ano,{nome:t.clube,liga:t.liga});
  const salario=atleta.salario;
  const q={id:String(id),clube:t.clube,ano:t.ano,ovr:p.ovr,salario,contrato:3};
- if(g.elenco.length>=30)return {...q,status:'elenco',motivo:'Limite de 30 profissionais atingido.'};
+ if(g.elenco.length>=LIMITE_ELENCO_HISTORIA)return {...q,status:'elenco',motivo:MOTIVO_LIMITE_ELENCO};
  if(!Number.isFinite(salario)||salario<1||resumoGestaoTecnico(g).espacoSalarial<salario)return {...q,status:'salario',motivo:'Margem salarial insuficiente.'};
  return {...q,status:'negociavel',motivo:'Promoção definitiva, sem taxa, contrato de 3 anos.'};
 }

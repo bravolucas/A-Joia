@@ -34,12 +34,13 @@ export function mensagensEscritorioF10(c={}){
   if(p.id==='ofertas'&&ofertas.length)continue; // detalhadas abaixo, uma por proposta
   if(p.id==='vestiario'&&vest.length)continue; // detalhado por atleta abaixo
   const r=REMETENTE_PENDENCIA[p.id]||'agenda';
-  let titulo=p.titulo;
+  let titulo=p.titulo,renovaveis=null;
   if(p.id==='contratos'){ // o jurídico nomeia quem está no último ano
-   const nomes=(g.elenco||[]).filter(j=>!j.aposentado&&!j.emprestimo&&Number.isInteger(j.contrato)&&j.contrato<=1).sort((a,b)=>(b.qualidade??0)-(a.qualidade??0)).map(j=>j.nome).filter(Boolean);
-   if(nomes.length)titulo=`Contrato no último ano: ${nomes.slice(0,3).join(', ')}${nomes.length>3?` e mais ${nomes.length-3}`:''}`;
+   const lista=(g.elenco||[]).filter(j=>!j.aposentado&&!j.emprestimo&&Number.isInteger(j.contrato)&&j.contrato<=1&&j.nome).sort((a,b)=>(b.qualidade??0)-(a.qualidade??0));
+   const nomes=lista.map(j=>j.nome);
+   if(nomes.length){titulo=`Contrato no último ano: ${nomes.slice(0,3).join(', ')}${nomes.length>3?` e mais ${nomes.length-3}`:''}`;renovaveis=lista.slice(0,3).map(j=>({id:String(j.mundoId??j.id),nome:j.nome}));}
   }
-  msgs.push({id:'pendencia:'+p.id,remetente:r,cargo:REMETENTES_ESCRITORIO_F10[r],categoria:'pendencia',titulo,area:p.area,obrigatoria:OBRIGATORIAS.has(p.id),prioridade:p.prioridade,ano:t.ano});
+  msgs.push({id:'pendencia:'+p.id,remetente:r,cargo:REMETENTES_ESCRITORIO_F10[r],categoria:'pendencia',titulo,...(renovaveis?{renovaveis}:{}),area:p.area,obrigatoria:OBRIGATORIAS.has(p.id),prioridade:p.prioridade,ano:t.ano});
  }
  for(const {a,v} of vest){
   const nome=nomeAtleta(t,a.id)||'Atleta',pct=Number.isFinite(v.proporcao)?Math.round(v.proporcao*100):null,papel=PAPEIS_CONVIVENCIA[a.papel]?.nome?.toLowerCase()||a.papel;

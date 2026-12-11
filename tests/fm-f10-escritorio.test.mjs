@@ -72,6 +72,7 @@ test('F10.1a: jurídico nomeia os contratos no último ano', () => {
  assert.ok(m,'pendência de contratos presente');
  assert.equal(m.titulo,'Contrato no último ano: Atleta b, Atleta c, Atleta a e mais 1');
  assert.equal(m.cargo,'Departamento jurídico');
+ assert.deepEqual(m.renovaveis,[{id:'b',nome:'Atleta b'},{id:'c',nome:'Atleta c'},{id:'a',nome:'Atleta a'}]);
 });
 
 test('F10.1a: departamento médico lista afastamentos vigentes e retornos recentes do clube atual', () => {

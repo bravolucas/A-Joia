@@ -1,9 +1,7 @@
 import React,{useState} from 'react';
-import manifestoDiamond from '../../arte/diamond/manifesto.json';
-import {resolverCenarioDiamond} from '../comum/diamond/cenariosDiamond.js';
+import {cenarioLocalDiamond} from '../comum/diamond/registroCenariosDiamond.js';
 import {diamondPreviewAtivo} from '../comum/diamond/visualDiamond.js';
-const imagensAcademiaDiamond=Object.fromEntries(Object.entries(import.meta.glob('../../arte/diamond/*.webp',{eager:true,query:'?url',import:'default'})).map(([path,url])=>[path.split('/').pop(),url]));
-const cenarioAcademiaDiamond=resolverCenarioDiamond(manifestoDiamond,imagensAcademiaDiamond,'r03-centro-treinamento',null);
+const cenarioAcademiaDiamond=cenarioLocalDiamond('r03-centro-treinamento',null);
 import {filtrarAcademiaHistoria} from './filtrosAcademiaHistoria.js';
 import {consultarPromocaoBaseHistoria,consultarInvestimentoBaseHistoria} from './mercadoTecnico.js';
 import {formatarEuro} from '../simulacao/economia.js';

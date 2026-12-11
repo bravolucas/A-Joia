@@ -278,6 +278,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 - F10.3 — Busca global, favoritos, nomes de atletas, clubes e competições clicáveis, histórico de navegação e retorno ao ponto anterior. Consultar dados de múltiplas temporadas sem perder a tela atual.
 - F10.4 — Tabelas configuráveis com filtros, ordenação, paginação, busca e colunas úteis; reutilizar componentes de mercado, elenco, calendário e arquivo. Não exigir pesquisa clube por clube.
 - F10.5 — Identidade visual própria azul-diamante, hierarquia clara, componentes consistentes e responsivos; acessibilidade, foco, contraste, movimento reduzido, estados de carregamento, erro e vazio. Evitar modais escondidos e ações bloqueadas sem motivo.
+  - Pendência registrada em 11/12/2026, a cargo do Diamond (#306/#309/#310): o piloto ainda não cobre o Escritório (`.ctm-escritorio-f10`), a comissão técnica nominal (mandatos) nem a pauta de conversas do vestiário. Nessas telas há seletores nativos sem estilo, títulos sem hierarquia e botões colados aos títulos. Decisão: aguardar o Diamond, sem correção pontual antes.
 - F10.6 — Integrar dados dos demais sistemas com carregamento sob demanda; central de decisões permanece fonte canônica, sem criar segundo fluxo de ações. Manter o Express simples e independente.
 
 ### Situação e critérios de aceite

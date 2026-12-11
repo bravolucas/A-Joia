@@ -483,3 +483,7 @@ html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia :is(button,s
 /* V10/R03: fotografia contextual da academia, somente no piloto. */
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-cenario{display:block;overflow:hidden;border-radius:10px;margin:0 0 14px;}
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-cenario img{display:block;width:100%;height:clamp(120px,19vw,230px);object-fit:cover;object-position:center 62%;}
+
+/* R06: imagem contextual, sem sobrepor controles ou informações. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-negociacao-cenario{display:block;overflow:hidden;border-radius:10px;margin-bottom:12px;}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-negociacao-cenario img{display:block;width:100%;height:clamp(96px,16vw,180px);object-fit:cover;object-position:center 68%;}

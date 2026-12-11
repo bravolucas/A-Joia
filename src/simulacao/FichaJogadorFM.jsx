@@ -6,6 +6,7 @@ import {tipoTransferencia,valorTransferencia} from './historicoTransferencias.js
 import {montarFichaJogador,posicoesVisiveisFicha} from './fichaJogadorFM.js';
 import {POSICOES} from '../dados/data.js';
 import {nomeNacionalidadeAtleta} from '../dados/nomeNacionalidadeAtleta.js';
+import {metricasPor90Atleta} from './metricasPor90F14.js';
 import './FichaJogadorFM.css';
 
 /* Ficha de jogador no padrão da tela de perfil do Football Manager:
@@ -172,7 +173,19 @@ function GraficoOvr({linhas}){
    <text x={px(i)} y={py(l.ovr)-8} className="fj-rotulo-ovr">{l.ovr}</text><text x={px(i)} y={H-10} className="fj-eixo">{Number.isFinite(l.idade)?l.idade:String(l.ano).slice(-2)}</text></g>)}
  </svg></div>;
 }
-function Estatisticas({f,p}){
+function Por90({c,p,goleiro}){
+ const m=useMemo(()=>p.voce||p.id==null?null:metricasPor90Atleta(c,p.id),[c,p.id,p.voce]);
+ if(!m||!m.jogos)return null;
+ return <section className="fj-painel" aria-label="Métricas por 90 minutos"><header><h4>Por 90 minutos</h4><small>{m.minutos.toLocaleString('pt-BR')} min registrados · {m.jogosComMinutos} de {m.jogos} jogos com minutos ({Math.round(m.cobertura*100)}%)</small></header>
+  {m.minutos>0?<div className="fj-kpis">{goleiro?<>
+   <Kpi valor={dec(m.defesasPor90)} rotulo="Defesas / 90"/><Kpi valor={dec(m.sofridosPor90)} rotulo="Gols sofridos / 90"/></>:<>
+   <Kpi valor={dec(m.golsPor90)} rotulo="Gols / 90"/><Kpi valor={dec(m.assistenciasPor90)} rotulo="Assistências / 90"/>
+   <Kpi valor={dec(m.participacoesPor90)} rotulo="Participações / 90"/><Kpi valor={m.minutosPorGol?m.minutosPorGol.toLocaleString('pt-BR'):'—'} rotulo="Minutos por gol"/></>}
+   <Kpi valor={dec(m.cartoesPor90)} rotulo="Cartões / 90"/></div>:<p className="fj-vazio">Os jogos arquivados não têm minutos registrados para este atleta.</p>}
+  {m.minutos>0&&!m.amostraSuficiente&&<p className="fj-vazio">Amostra curta (menos de 270 minutos): use com cautela.</p>}
+ </section>;
+}
+function Estatisticas({f,p,c}){
  const t=f.totais,goleiro=p.posicao==='GOL';
  return <>
   <div className="fj-kpis">
@@ -183,6 +196,7 @@ function Estatisticas({f,p}){
    {goleiro&&<Kpi valor={dec(t.jogos&&Number.isFinite(t.cleanSheets)?t.cleanSheets/t.jogos*100:null,0)+'%'} rotulo="Jogos sem sofrer gol"/>}
   </div>
   <section className="fj-painel"><header><h4>{goleiro?'Jogos e jogos sem sofrer gol':'Jogos e gols'} por temporada</h4><small className="fj-legenda"><i className="fj-leg-jogos"/>Jogos <i className="fj-leg-gols"/>{goleiro?'Sem sofrer gol':'Gols'}</small></header><GraficoTemporadas linhas={f.linhas} goleiro={goleiro}/></section>
+  <Por90 c={c} p={p} goleiro={goleiro}/>
   <section className="fj-painel"><header><h4>Evolução do OVR</h4><small>eixo: idade (ou ano)</small></header><GraficoOvr linhas={f.linhas}/></section>
  </>;
 }
@@ -238,7 +252,7 @@ export default function FichaJogadorFM({c,p,bruto=null,conquistas,adversarios=nu
   <div className="fj-corpo">
    {aba==='geral'&&<VisaoGeral f={f} p={p} ir={ir}/>}
    {aba==='historico'&&<Historico f={f} p={p} modo={modo} setModo={setModo}/>}
-   {aba==='estatisticas'&&<Estatisticas f={f} p={p}/>}
+   {aba==='estatisticas'&&<Estatisticas f={f} p={p} c={c}/>}
    {aba==='transferencias'&&<Transferencias f={f}/>}
    {aba==='trofeus'&&<Trofeus f={f}/>}
    {aba==='selecao'&&<Selecao f={f}/>}

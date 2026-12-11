@@ -85,3 +85,11 @@ test('F10.1a: departamento médico lista só afastamentos vigentes do clube atua
  assert.deepEqual(m.map(x=>x.titulo),['Lesionado Um: lesão moderada · cerca de 12 dias fora']);
  assert.equal(m[0].cargo,'Departamento médico');
 });
+
+test('F10.1a: busca por atleta ou clube ignora acentos e caixa', () => {
+ const msgs=[{id:'1',titulo:'Grêmio oferece € 9 mi por João',cargo:'Grêmio'},{id:'2',titulo:'Pedro está pendurado',cargo:'Departamento jurídico'}];
+ assert.deepEqual(filtrarEscritorioF10(msgs,{busca:'joao'}).map(m=>m.id),['1']);
+ assert.deepEqual(filtrarEscritorioF10(msgs,{busca:'GREMIO'}).map(m=>m.id),['1']);
+ assert.deepEqual(filtrarEscritorioF10(msgs,{busca:'juridico'}).map(m=>m.id),['2']);
+ assert.equal(filtrarEscritorioF10(msgs,{busca:'  '}).length,2);
+});

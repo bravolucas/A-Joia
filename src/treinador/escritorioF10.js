@@ -75,8 +75,11 @@ export function mensagensEscritorioF10(c={}){
  return msgs.filter(m=>!vistos.has(m.id)&&vistos.add(m.id))
   .sort((a,b)=>Number(b.obrigatoria)-Number(a.obrigatoria)||a.prioridade-b.prioridade||a.id.localeCompare(b.id));
 }
-export function filtrarEscritorioF10(msgs,{categoria=null,remetente=null,naoLidas=false,lidas=null}={}){
- return msgs.filter(m=>(!categoria||m.categoria===categoria)&&(!remetente||m.remetente===remetente)&&(!naoLidas||!lidas?.has(m.id)));
+const normalizar=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+export function filtrarEscritorioF10(msgs,{categoria=null,remetente=null,naoLidas=false,lidas=null,busca=''}={}){
+ const termo=normalizar(busca).trim();
+ return msgs.filter(m=>(!categoria||m.categoria===categoria)&&(!remetente||m.remetente===remetente)&&(!naoLidas||!lidas?.has(m.id))
+  &&(!termo||normalizar(`${m.titulo} ${m.cargo||''}`).includes(termo)));
 }
 // Lidas/não lidas: só a lista de ids lidos, por carreira, clube e ano, limitada.
 export const LIMITE_LIDAS_ESCRITORIO_F10=200;

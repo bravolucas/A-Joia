@@ -1,11 +1,9 @@
 import { NOMES_ATRIBUTOS_HISTORIA as nomesAtributosF7 } from '../simulacao/perfilAtletaHistoria.js';
 import React,{useMemo,useState} from 'react';
-import manifestoDiamond from '../../arte/diamond/manifesto.json';
-import {resolverCenarioDiamond} from '../comum/diamond/cenariosDiamond.js';
+import {cenarioLocalDiamond} from '../comum/diamond/registroCenariosDiamond.js';
 import {diamondPreviewAtivo} from '../comum/diamond/visualDiamond.js';
-const imagensNegociacaoDiamond=Object.fromEntries(Object.entries(import.meta.glob('../../arte/diamond/*.webp',{eager:true,query:'?url',import:'default'})).map(([path,url])=>[path.split('/').pop(),url]));
-const cenarioNegociacaoDiamond=resolverCenarioDiamond(manifestoDiamond,imagensNegociacaoDiamond,'r06-negociacao-contratual',null);
-const cenarioScoutingDiamond=resolverCenarioDiamond(manifestoDiamond,imagensNegociacaoDiamond,'r08-scouting',null);
+const cenarioNegociacaoDiamond=cenarioLocalDiamond('r06-negociacao-contratual',null);
+const cenarioScoutingDiamond=cenarioLocalDiamond('r08-scouting',null);
 import {MINIMOS_ELENCO} from '../simulacao/profundidadeElenco.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
 import {planejarElencoHistoria} from './planejamentoElencoHistoria.js';

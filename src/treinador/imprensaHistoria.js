@@ -1,3 +1,4 @@
+import {delegacaoImprensaHistoria,auxiliarDelegacaoHistoria} from './delegacaoHistoria.js';
 // Notícias locais derivadas de partidas oficiais; não inventa eventos,
 // jornalistas ou declarações reais. Entrevistas são escolhas da simulação.
 const habilitado=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado&&!t.aposentado;
@@ -32,10 +33,20 @@ export const RESPOSTAS_IMPRENSA_HISTORIA=Object.freeze([
  {id:'cautela',nome:'Manter os pés no chão',texto:'Não podemos tirar conclusões de poucos jogos. Seguiremos trabalhando.'}
 ]);
 export function responderImprensaHistoria(c,opcao,ctx={}){
- const t=c?.tecnico,p=painelImprensaHistoria(t),e=p?.entrevista;
+ return {...c,tecnico:aplicarRespostaImprensaHistoria(c?.tecnico,opcao,ctx)};
+}
+function aplicarRespostaImprensaHistoria(t,opcao,ctx={},extra={}){
+ const p=painelImprensaHistoria(t),e=p?.entrevista;
  if(!e||ctx.clube!==t.clube||ctx.ano!==t.ano||ctx.id!==e.id||!RESPOSTAS_IMPRENSA_HISTORIA.some(r=>r.id===opcao))throw Error('Entrevista indisponível ou desatualizada.');
  const crise=['crise','derrota-ampla'].includes(e.tema);
  const delta=opcao==='responsabilidade'?(crise?{torcida:2,moral:0}:{torcida:0,moral:0}):opcao==='grupo'?{torcida:crise?-1:1,moral:1}:{torcida:crise?0:1,moral:0};
- const resposta={id:e.id,tema:e.tema,opcao,delta};
- return {...c,tecnico:{...t,torcida:clamp(p.torcida+delta.torcida),moral:clamp((Number.isFinite(t.moral)?t.moral:50)+delta.moral),imprensaHistoria:{versao:1,clube:t.clube,ano:t.ano,respostas:[...p.respostas,resposta]}}};
+ const resposta={id:e.id,tema:e.tema,opcao,delta,...extra};
+ return {...t,torcida:clamp(p.torcida+delta.torcida),moral:clamp((Number.isFinite(t.moral)?t.moral:50)+delta.moral),imprensaHistoria:{versao:1,clube:t.clube,ano:t.ano,respostas:[...p.respostas,resposta]}};
+}
+// Coletiva delegada: responde a entrevista pendente logo após o jogo registrado.
+export function responderImprensaDelegadaHistoria(t){
+ const d=delegacaoImprensaHistoria(t),e=d&&painelImprensaHistoria(t)?.entrevista;
+ if(!e)return t;
+ const opcao=['crise','derrota-ampla'].includes(e.tema)?'responsabilidade':'cautela';
+ return aplicarRespostaImprensaHistoria(t,opcao,{clube:t.clube,ano:t.ano,id:e.id},{por:'auxiliar',responsavel:auxiliarDelegacaoHistoria(t)?.nome||'Auxiliar contratado'});
 }

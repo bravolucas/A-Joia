@@ -1,3 +1,4 @@
+import {responderImprensaDelegadaHistoria} from './imprensaHistoria.js';
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
@@ -1813,7 +1814,9 @@ function registrarRecenteTecnico(c,jogo){
  const treino=registro.escalacao?.treinoHistoria;
  const confirmado=treino&&medico.ultimoTreinoHistoria?.chave===treino.chave?registro:{...registro,escalacao:{...registro.escalacao,treinoHistoria:null}};
  const acompanhamento=historia?registrarConfrontoTecnicoF15(registrarAcompanhamentoMensalF2(convivencia,confirmado),registro):convivencia;
- return {...c,tecnico:{...acompanhamento,calendarioRecentes:[registro,...recentes].slice(0,8)}};
+ const atualizado={...acompanhamento,calendarioRecentes:[registro,...recentes].slice(0,8)};
+ // F7.3: com a coletiva delegada, o auxiliar responde à entrevista deste jogo.
+ return {...c,tecnico:historia?responderImprensaDelegadaHistoria(atualizado):atualizado};
 }
 /** Um passo do calendário. Devolve {c, jogou, data, tipo} ou null. */
 function passoCalendarioTecnico(c,estrategia,rng,manualLigaHistoria=null){

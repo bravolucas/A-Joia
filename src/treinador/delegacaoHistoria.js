@@ -96,3 +96,18 @@ export function aplicarMandatoTrocasSessaoHistoria(t,sessao){
  const d=delegacaoTrocasHistoria(t);
  return d&&sessao?{...sessao,estado:{...sessao.estado,auxiliarTrocasHistoria:{responsavel:d.responsavel,politica:d.politica,ativo:true}}}:sessao;
 }
+
+// F7.3 — coletivas pós-jogo delegadas ao auxiliar. Ele responde com prudência
+// (assume a responsabilidade em crise; mantém os pés no chão nos demais temas).
+export function delegacaoImprensaHistoria(t){
+ const p=auxiliarDelegacaoHistoria(t),d=t?.delegacaoImprensaHistoria;
+ return p&&d?.versao===1&&d.clube===t.clube&&d.ano===t.ano&&d.responsavel===vinculo(p)&&d.politica==='prudente'?d:null;
+}
+export function configurarDelegacaoImprensaHistoria(c,modo,ctx={}){
+ const t=c?.tecnico;
+ if(!podeOperarComissaoHistoria(t)||ctx.clube!==t.clube||ctx.ano!==t.ano)throw Error('Mandato indisponível nesta etapa.');
+ if(!['manual','auxiliar'].includes(modo))throw Error('Responsabilidade inválida.');
+ const p=auxiliarDelegacaoHistoria(t);
+ if(modo==='auxiliar'&&!p)throw Error('Contrate um auxiliar vigente.');
+ return {...c,tecnico:{...t,delegacaoImprensaHistoria:modo==='manual'?null:{versao:1,clube:t.clube,ano:t.ano,responsavel:vinculo(p),politica:'prudente'}}};
+}

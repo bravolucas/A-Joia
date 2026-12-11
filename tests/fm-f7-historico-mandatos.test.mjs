@@ -26,3 +26,21 @@ test('F7.3: falha de configuração não registra nada e o histórico tem teto',
  for(let i=0;i<LIMITE_HISTORICO_MANDATOS_F7+5;i++){const on={...t,delegacaoTrocasHistoria:{versao:1,clube:'A',ano:2030,responsavel:'p3',politica:'desgaste-prudente'}};t=registrarMandatoF7(t,on,'trocas');const off={...t,delegacaoTrocasHistoria:null};t=registrarMandatoF7(t,off,'trocas');}
  assert.equal(t.historicoMandatosF7.length,LIMITE_HISTORICO_MANDATOS_F7);
 });
+test('F7.3: coletiva delegada é respondida pelo auxiliar com prudência e marcada',async()=>{
+ const {responderImprensaDelegadaHistoria,painelImprensaHistoria}=await import('../src/treinador/imprensaHistoria.js');
+ const derrota=i=>({partidaId:'p'+i,ano:2030,casa:'A',fora:'B'+i,golsCasa:0,golsFora:2,competicao:'Liga',data:i,escalacao:{clube:'A'}});
+ let c=carreira();
+ c={...c,tecnico:{...c.tecnico,torcida:50,moral:50,calendarioRecentes:[derrota(3),derrota(2),derrota(1)]}};
+ assert.equal(painelImprensaHistoria(c.tecnico).entrevista.tema,'crise');
+ // Sem mandato, nada muda.
+ assert.strictEqual(responderImprensaDelegadaHistoria(c.tecnico),c.tecnico);
+ c=negociarElencoTecnico(c,'delegacao-imprensa-historia','auxiliar',ctx);
+ const t=responderImprensaDelegadaHistoria(c.tecnico),r=t.imprensaHistoria.respostas[0];
+ assert.deepEqual([r.opcao,r.por,r.responsavel,r.id],['responsabilidade','auxiliar','Tita','p3']);
+ assert.equal(t.torcida,52);
+ // A mesma entrevista não é respondida duas vezes.
+ assert.strictEqual(responderImprensaDelegadaHistoria(t),t);
+ assert.equal(historicoMandatosF7(c.tecnico)[0].area,'imprensa');
+ const revogado=negociarElencoTecnico(c,'delegacao-imprensa-historia','manual',ctx);
+ assert.strictEqual(responderImprensaDelegadaHistoria(revogado.tecnico),revogado.tecnico);
+});

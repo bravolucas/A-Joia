@@ -1,7 +1,7 @@
 import {podeAlterarFolhaHistoria} from './tetoSalarialHistoria.js';
 import {mercadoFinanceiroHistoria,inicializarOrcamentoMercadoHistoria,contextoFinanceiroOfertasHistoria,conciliarOfertasFinanceirasHistoria} from './financasOfertasHistoria.js';
 import {responderImprensaHistoria} from './imprensaHistoria.js';
-import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configurarDelegacaoScoutingHistoria,configurarDelegacaoTrocasHistoria} from './delegacaoHistoria.js';
+import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configurarDelegacaoScoutingHistoria,configurarDelegacaoTrocasHistoria,configurarDelegacaoImprensaHistoria} from './delegacaoHistoria.js';
 import {rotaIntermediariaHistoria,dataOperacaoMercadoHistoria} from './rotasMercadoIntermediarioHistoria.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {verificarEntradaMemoriaHistoria,verificarSaidaDisponibilidadeHistoria,inscricaoCopaAposTransferenciaHistoria} from './inscricoesMercadoHistoria.js';
@@ -697,6 +697,10 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
   if(tipo==='entrevista-historia'){
    const novo=responderImprensaHistoria(c,id,anos);
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Resposta registrada na imprensa.',erro:false}}};
+  }
+  if(tipo==='delegacao-imprensa-historia'){
+   const configurado=configurarDelegacaoImprensaHistoria(c,id,anos),novo={...configurado,tecnico:registrarMandatoF7(c.tecnico,configurado.tecnico,'imprensa')};
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Coletivas sob seu comando.':'Coletivas pós-jogo delegadas ao auxiliar.',erro:false}}};
   }
   if(tipo==='delegacao-trocas-historia'){
    const configurado=configurarDelegacaoTrocasHistoria(c,id,anos),novo={...configurado,tecnico:registrarMandatoF7(c.tecnico,configurado.tecnico,'trocas')};

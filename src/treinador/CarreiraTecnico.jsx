@@ -11,6 +11,7 @@ import {dadosVaga} from '../competicoes/vagasInternacionais.js';
 import {contextoAgenda} from '../competicoes/calendarioCopas.js';
 import CopaEscolha,{MarcoLiga} from './CopaEscolha.jsx';
 import {janelaIntermediariaAtivaHistoria} from './janelaRecrutamentoHistoria.js';
+import AlertaVencimentosF8 from './AlertaVencimentosF8.jsx';
 import CalendarioTemporada,{dadosCalendarioTecnico} from './CalendarioTemporada.jsx';
 import PartidaLiga from './PartidaLiga.jsx';
 import {PainelMedicoHistoria} from './PainelMedicoHistoria.jsx';
@@ -473,6 +474,7 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
           : faseTemporada ? <>
             <h2>Temporada {t.ano}</h2>
             <div className="ct-season-preview"><Escudo nome={t.clube} size={52}/><div><strong>{t.clube}</strong><span>{competicaoTemporadaTecnico({clube:t.clube,liga:t.liga})}</span><span>Diretoria {t.diretoria??60}% · Torcida {t.torcida??55}%</span></div></div>
+            {historiaCompleta&&!retomando&&<AlertaVencimentosF8 c={c} onAbrir={podeNegociarElenco?abrirElenco:null}/>}
             {anualDisponivel&&historiaCompleta&&<button type="button" className="ct-primary" disabled={simulando} onClick={()=>simular()}>Acompanhar temporada partida a partida<span aria-hidden="true">→</span></button>}
             {anualDisponivel ? <section className="ct-v6-anual" aria-label="Simulação anual do treinador">
               {mostrarDecisao&&!decisaoAberta&&<><h3>{cartaRapida.titulo}</h3><p>{cartaRapida.texto}</p><div className="ct-decisions">{cartaRapida.opcoes.map(op=><button type="button" key={op.id} disabled={simulando||op.custo>cartaRapida.verba} onClick={()=>executar(()=>onSimularAno({chave:cartaRapida.chave,opcao:op.id}))}><strong>{op.nome}</strong><span>{op.descricao}</span>{op.custo>0&&<small>{formatarVerbaRapida(op.custo)}</small>}<b>Escolher e simular →</b></button>)}</div></>}

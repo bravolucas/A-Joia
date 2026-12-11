@@ -1,3 +1,4 @@
+import AlertaVencimentosF8 from './AlertaVencimentosF8.jsx';
 import React,{useState,useMemo} from 'react';
 import {agruparOfertasPorAtletaF8} from './ofertasAgrupadasF8.js';
 import {gerarMercadoTecnico,resumoGestaoTecnico,elencoClubeTecnico,propostaRenovacaoTecnico,ofertasPendentesTecnico,consultarVendaIntermediariaHistoria,consultarCompraScoutingHistoria,SETORES_ELENCO} from './mercadoTecnico.js';
@@ -43,6 +44,7 @@ export default function GestaoElenco({c,onNegociar,integrada=false}){
  return <section className={`ge ${integrada?'ge-integrada':''}`} aria-label="Elenco e contratos">
  {!integrada&&<div className="ge-cabecalho"><div className="ge-clube"><Escudo nome={g.clube} size={42}/><div><span className="ge-sobretitulo">CENTRAL DO ELENCO</span><h3><LinkEntidade tipo="clube" nome={g.clube}/></h3><p>{g.ano} · {g.elenco.length} jogadores</p></div></div><span className={`ge-janela ${aberta?'ge-aberta':''}`}>{aberta?'Janela aberta':'Janela fechada'}</span></div>}
  <div className="ge-financas"><article><span>Orçamento de transferências</span><strong>{dinheiro(g.saldo)}</strong></article><article><span>Folha mensal</span><strong>{dinheiro(resumo.folha)}</strong></article><article><span>Limite salarial mensal</span><strong>{dinheiro(g.tetoSalarial)}</strong></article></div>
+ {historia&&aba==='elenco'&&<AlertaVencimentosF8 c={c}/>}
  <nav className="ge-abas" aria-label="Gestão do elenco">{[['elenco',`Elenco · ${g.elenco.length}`],['ofertas',`Ofertas · ${ofertas.length}`],['mercado','Mercado de jogadores'],['clubes','Outros clubes']].map(([id,label])=><button key={id} onClick={()=>mudarAba(id)} aria-pressed={aba===id}>{label}</button>)}</nav>
  {!aberta&&<p className="ge-nota">{renovacaoIntermediaria?'Janela intermediária: renovações e consulta de venda definitiva elegível; compras pelo scouting.':'Você pode consultar os elencos. Negociações disponíveis na próxima pré-temporada.'}</p>}
  {c.tecnico.avisoGestao&&!confirmar&&<p className={`ge-aviso ${c.tecnico.avisoGestao.erro?'ge-erro':''}`} role={c.tecnico.avisoGestao.erro?'alert':'status'}>{c.tecnico.avisoGestao.texto}</p>}

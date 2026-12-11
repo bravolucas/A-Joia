@@ -1,0 +1,5 @@
+# F8 — Alertas de vencimento e rastreamento de cadeias
+
+A auditoria original mostra 14 saídas líquidas no CSA em 2035: 9 mudanças de clube e 5 livres. A análise do motor demonstra que contrato vencido no clube controlado é liberado antes do mercado e pode ser contratado por outro clube na mesma janela. Assim, mudança líquida não implica venda; a causa individual permanece não comprovada no artefato anterior. Esta revisão preserva a cadeia de desligamento e contratação, registra a temporada no evento de vencimento e zera salário do livre no História V2, corrigindo a folha e o setor durante o processamento.
+
+Aviso informativo na pré-temporada e gestão do elenco: quantidade atual, contratos a vencer, empréstimos retornando, projeção sem novas entradas/renovações/aposentadorias, vínculos incertos. CTA para revisão. Não renova automaticamente, nem impede início de temporada. Limiares 11/22 são parâmetros iniciais. Dois testes focados. Branch de trabalho baseada no #305, sem novo PR nesta rodada para não aumentar a fila de CI. Não publicado. Integração e validação pendentes.

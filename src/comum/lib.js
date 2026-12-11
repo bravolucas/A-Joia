@@ -2126,7 +2126,12 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
       }
       p.contrato=Math.max(0,p.contrato-1);
       if(!p.contrato){
-        if(p.clubeNome===clubeControlado){ajustarPosicao(p.clubeNome,p,-1);if(mercadoTreinadorV2)ocupacao.set(p.clubeNome,Math.max(0,(ocupacao.get(p.clubeNome)||0)-1));p.movimentos=[...(p.movimentos||[]),{ano,tipo:'fim-contrato',de:p.clubeNome,para:null,valor:0}];p.clubeNome=null;return p;}
+        if(p.clubeNome===clubeControlado){
+          const origem=p.clubeNome;
+          ajustarPosicao(origem,p,-1);if(mercadoTreinadorV2)ocupacao.set(origem,Math.max(0,(ocupacao.get(origem)||0)-1));
+          if(desenvolvimentoHistoria&&mercadoTreinadorV2){const projeto=projetos?.[origem];if(projeto){projeto.folha=Math.max(0,projeto.folha-(p.salario??salarioMensalEuro(p)));projeto.setores[setorJogador(p)]--;}p.salario=0;}
+          p.movimentos=[...(p.movimentos||[]),{ano,...(desenvolvimentoHistoria&&mercadoTreinadorV2?{temporada:temporadaNova}:{}),tipo:'fim-contrato',de:origem,para:null,valor:0}].slice(-30);p.clubeNome=null;return p;
+        }
         const projeto=projetos?.[p.clubeNome];
         if(projeto){
           const atual=p.salario??salarioMensalEuro(p);

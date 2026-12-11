@@ -70,10 +70,17 @@ export function detalharSaidasMercadoF8(antes,c,clubes){
   if(a.aposentado||!a.clube||!clubes.has(a.clube))continue;
   const p=atuais.get(k);if(p&&!p.aposentado&&p.clubeNome===a.clube)continue;
   const novoClube=p?.clubeNome||null;
-  const movimento=(p?.movimentos||[]).findLast(m=>m.de===a.clube&&(m.para||null)===novoClube&&JSON.stringify(m)!==JSON.stringify(a.movimentoFinal));
-  const recente=movimento&&(movimento.temporada===c.mundo?.temporada||movimento.ano===c.tecnico?.ano-1||movimento.ano===c.tecnico?.ano);
-  const causa=!p?'registro-ausente':p.aposentado?'aposentadoria':recente?movimento.tipo:'sem-movimento-confirmado';
-  r.push({id:k,nome:a.nome,posicao:a.posicao,de:a.clube,para:novoClube,contratoAntes:a.contrato,contratoDepois:p?.contrato??null,causa,movimento:recente?movimento:null});
+  const movimentos=p?.movimentos||[];
+  const marcador=a.movimentoFinal?movimentos.findLastIndex(m=>JSON.stringify(m)===JSON.stringify(a.movimentoFinal)):-1;
+  const novos=movimentos.slice(marcador+1).filter(m=>m.temporada===c.mundo?.temporada||m.ano===c.tecnico?.ano-1||m.ano===c.tecnico?.ano);
+  // Segue o primeiro desligamento da origem, inclusive fim de contrato
+  // seguido de assinatura livre na mesma virada. O destino final não é causa.
+  const i=novos.findIndex(m=>m.de===a.clube&&(m.para||null)!==a.clube);
+  const cadeia=[];let vinculo=a.clube;
+  if(i>=0)for(const m of novos.slice(i)){if((m.de||null)===vinculo&&(m.para||null)!==vinculo){cadeia.push(m);vinculo=m.para||null;}}
+  const confirmada=cadeia.length>0&&vinculo===novoClube;
+  const causa=!p?'registro-ausente':p.aposentado?'aposentadoria':confirmada?cadeia[0].tipo:'sem-movimento-confirmado';
+  r.push({id:k,nome:a.nome,posicao:a.posicao,de:a.clube,para:novoClube,contratoAntes:a.contrato,contratoDepois:p?.contrato??null,causa,movimento:confirmada?cadeia[0]:null,cadeia:confirmada?cadeia:[]});
  }
  return r;
 }

@@ -182,3 +182,13 @@
 .ctm-busca-f10 li small{color:#9fb0c3}
 .ctm-busca-f10 li .ctm-text-button{margin-left:auto;min-width:32px;min-height:32px;font-size:16px}
 .ctm-busca-f10 article{margin-top:10px}
+
+.ctm-escritorio-f10 .ctm-panel-heading{flex-wrap:wrap;align-items:flex-start}
+.ctm-escritorio-filtros{margin:0}.ctm-escritorio-filtros label{display:inline-flex;align-items:center;gap:8px}.ctm-escritorio-filtros input[type=checkbox]{width:auto;min-height:0}
+.ctm-escritorio-f10 .ctm-club-information{grid-template-columns:1fr}
+.ctm-escritorio-f10 article{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px}
+.ctm-escritorio-f10 article>small{font-size:10px;letter-spacing:.3px;text-transform:uppercase;color:#9ab3c6}
+.ctm-escritorio-f10 article[data-lida]{opacity:.72}
+.ctm-escritorio-f10 article[data-obrigatoria]{border-color:#a1e0c5}
+.ctm-escritorio-f10 article>.ctm-text-button{padding:6px 0;min-height:36px;text-align:left;justify-content:flex-start;font-size:13px!important;color:#dbeaf4}
+.ctm-escritorio-acoes{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.ctm-escritorio-acoes .ctm-text-button{padding:4px 0;min-height:36px}.ctm-escritorio-acoes .ctm-text-button:disabled{opacity:.45}

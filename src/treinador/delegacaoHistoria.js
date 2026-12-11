@@ -111,3 +111,27 @@ export function configurarDelegacaoImprensaHistoria(c,modo,ctx={}){
  if(modo==='auxiliar'&&!p)throw Error('Contrate um auxiliar vigente.');
  return {...c,tecnico:{...t,delegacaoImprensaHistoria:modo==='manual'?null:{versao:1,clube:t.clube,ano:t.ano,responsavel:vinculo(p),politica:'prudente'}}};
 }
+
+// F7.3 — renovações da base delegadas ao auxiliar. Mandato por clube e
+// temporada, com limite de renovações; só renova jovens formados no clube
+// em último ano de contrato. Não autoriza compra, venda ou dispensa.
+export const LIMITE_RENOVACOES_BASE_F7=5;
+export function delegacaoRenovacaoBaseHistoria(t){
+ const p=auxiliarDelegacaoHistoria(t),d=t?.delegacaoRenovacaoBaseHistoria;
+ return p&&d?.versao===1&&d.clube===t.clube&&d.ano===t.ano&&d.responsavel===vinculo(p)&&Number.isInteger(d.limite)&&d.limite>=1&&d.limite<=LIMITE_RENOVACOES_BASE_F7?d:null;
+}
+export function elegivelRenovacaoBaseHistoria(j){
+ return !!j&&(j.daBase===true||j.origem==='base')&&!j.emprestimo&&Number(j.idade)<=23&&Number(j.contrato)<=1;
+}
+export function configurarDelegacaoRenovacaoBaseHistoria(c,modo,ctx={}){
+ const t=c?.tecnico;
+ if(!podeOperarComissaoHistoria(t)||ctx.clube!==t.clube||ctx.ano!==t.ano)throw Error('Mandato indisponível nesta etapa.');
+ if(!['manual','auxiliar'].includes(modo))throw Error('Responsabilidade inválida.');
+ const p=auxiliarDelegacaoHistoria(t);
+ if(modo==='auxiliar'&&(!p||!Number.isInteger(ctx.limite)||ctx.limite<1||ctx.limite>LIMITE_RENOVACOES_BASE_F7))
+  throw Error(`Exige auxiliar vigente e limite de 1 a ${LIMITE_RENOVACOES_BASE_F7} renovações por temporada.`);
+ const anterior=delegacaoRenovacaoBaseHistoria(t);
+ const mandato=modo==='manual'?null:{versao:1,clube:t.clube,ano:t.ano,responsavel:vinculo(p),limite:ctx.limite,
+  renovados:anterior?.responsavel===vinculo(p)?(anterior.renovados||[]):[]};
+ return {...c,tecnico:{...t,delegacaoRenovacaoBaseHistoria:mandato}};
+}

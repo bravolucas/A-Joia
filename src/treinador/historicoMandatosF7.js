@@ -1,6 +1,6 @@
 // F7.3 — Histórico de mandatos da comissão. Registra somente mudanças efetivas
 // de responsável (delegado, revogado, ajustado); não autoriza nada por si.
-import {delegacaoTreinoHistoria,delegacaoEscalacaoHistoria,delegacaoTrocasHistoria,delegacaoScoutingHistoria,delegacaoImprensaHistoria,
+import {delegacaoTreinoHistoria,delegacaoEscalacaoHistoria,delegacaoTrocasHistoria,delegacaoScoutingHistoria,delegacaoImprensaHistoria,delegacaoRenovacaoBaseHistoria,
  preparadorDelegacaoHistoria,auxiliarDelegacaoHistoria,olheiroDelegacaoHistoria} from './delegacaoHistoria.js';
 
 export const LIMITE_HISTORICO_MANDATOS_F7=40;
@@ -9,9 +9,10 @@ export const AREAS_MANDATO_F7={
  escalacao:{titulo:'Escalação e rotação',ler:delegacaoEscalacaoHistoria,pessoa:auxiliarDelegacaoHistoria,cargo:'Auxiliar'},
  trocas:{titulo:'Substituições',ler:delegacaoTrocasHistoria,pessoa:auxiliarDelegacaoHistoria,cargo:'Auxiliar'},
  imprensa:{titulo:'Coletivas pós-jogo',ler:delegacaoImprensaHistoria,pessoa:auxiliarDelegacaoHistoria,cargo:'Auxiliar'},
+ renovacaoBase:{titulo:'Renovações da base',ler:delegacaoRenovacaoBaseHistoria,pessoa:auxiliarDelegacaoHistoria,cargo:'Auxiliar'},
  scouting:{titulo:'Observação de reforços',ler:delegacaoScoutingHistoria,pessoa:olheiroDelegacaoHistoria,cargo:'Olheiro'},
 };
-const TIPO_AREA={'delegacao-treino-historia':'treino','delegacao-escalacao-historia':'escalacao','delegacao-trocas-historia':'trocas','delegacao-scouting-historia':'scouting','delegacao-imprensa-historia':'imprensa'};
+const TIPO_AREA={'delegacao-treino-historia':'treino','delegacao-escalacao-historia':'escalacao','delegacao-trocas-historia':'trocas','delegacao-scouting-historia':'scouting','delegacao-imprensa-historia':'imprensa','delegacao-renovacao-base-historia':'renovacaoBase'};
 export const areaMandatoF7=tipo=>TIPO_AREA[tipo]||null;
 
 export function registrarMandatoF7(tAntes,tDepois,area){

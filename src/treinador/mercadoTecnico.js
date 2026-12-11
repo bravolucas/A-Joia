@@ -1,7 +1,8 @@
 import {podeAlterarFolhaHistoria} from './tetoSalarialHistoria.js';
 import {mercadoFinanceiroHistoria,inicializarOrcamentoMercadoHistoria,contextoFinanceiroOfertasHistoria,conciliarOfertasFinanceirasHistoria} from './financasOfertasHistoria.js';
 import {responderImprensaHistoria} from './imprensaHistoria.js';
-import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configurarDelegacaoScoutingHistoria,configurarDelegacaoTrocasHistoria,configurarDelegacaoImprensaHistoria} from './delegacaoHistoria.js';
+import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configurarDelegacaoScoutingHistoria,configurarDelegacaoTrocasHistoria,configurarDelegacaoImprensaHistoria,
+ configurarDelegacaoRenovacaoBaseHistoria,delegacaoRenovacaoBaseHistoria,elegivelRenovacaoBaseHistoria} from './delegacaoHistoria.js';
 import {rotaIntermediariaHistoria,dataOperacaoMercadoHistoria} from './rotasMercadoIntermediarioHistoria.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {verificarEntradaMemoriaHistoria,verificarSaidaDisponibilidadeHistoria,inscricaoCopaAposTransferenciaHistoria} from './inscricoesMercadoHistoria.js';
@@ -358,6 +359,30 @@ export function renovarJogadorTecnico(c,id,anos=3,{intermediaria=false}={}){
  const r=sincronizarProjecoesMercadoHistoria(anterior,novo,{diaFiscal:j.diaFiscal});if(!r.ok)throw new Error(r.motivo);return r.estado;
 }
 
+/** F7.3 — o auxiliar renova, dentro do limite do mandato, os jovens da base
+ * em último ano de contrato. Só age com a janela aberta (pré-temporada ou
+ * intermediária) e pelas mesmas regras da renovação manual (luvas, teto). */
+export function executarRenovacoesBaseDelegadasHistoria(c){
+ const t=c?.tecnico,d=delegacaoRenovacaoBaseHistoria(t);
+ if(!d)return c;
+ const intermediaria=!!janelaIntermediariaAtivaHistoria(t);
+ if(!intermediaria&&!(t.fase==='pretemporada'&&!t.andamento?.jogos&&!t.andamento?.rodadas&&!t.temporadaPausada&&!t.copasEmJogo&&janelaRecrutamentoHistoria(t)?.aberta))return c;
+ const renovados=[...(d.renovados||[])];
+ if(renovados.length>=d.limite)return c;
+ let atual=c;
+ const candidatos=criarGestaoTecnico(prepararGestaoTecnico(c).tecnico).elenco.filter(elegivelRenovacaoBaseHistoria)
+  .filter(j=>!renovados.some(r=>r.id===String(j.id)))
+  .sort((a,b)=>(b.potencial??0)-(a.potencial??0)||(b.qualidade??0)-(a.qualidade??0)||String(a.id).localeCompare(String(b.id)));
+ for(const j of candidatos){
+  if(renovados.length>=d.limite)break;
+  try{atual=renovarJogadorTecnico(atual,j.id,3,{intermediaria});renovados.push({id:String(j.id),nome:j.nome,ano:t.ano});}
+  catch{/* luvas ou teto insuficientes: o auxiliar não força a renovação */}
+ }
+ if(atual===c)return c;
+ const mandato={...atual.tecnico.delegacaoRenovacaoBaseHistoria,renovados};
+ return {...atual,tecnico:{...atual.tecnico,delegacaoRenovacaoBaseHistoria:mandato}};
+}
+
 export function contratarComissaoTecnico(c,id){
  c=prepararGestaoTecnico(c);
  const t=c?.tecnico;validarJanela(t);const g=criarGestaoTecnico(t);
@@ -701,6 +726,13 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
   if(tipo==='delegacao-imprensa-historia'){
    const configurado=configurarDelegacaoImprensaHistoria(c,id,anos),novo={...configurado,tecnico:registrarMandatoF7(c.tecnico,configurado.tecnico,'imprensa')};
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Coletivas sob seu comando.':'Coletivas pós-jogo delegadas ao auxiliar.',erro:false}}};
+  }
+  if(tipo==='delegacao-renovacao-base-historia'){
+   const configurado=configurarDelegacaoRenovacaoBaseHistoria(c,id,anos),registrado={...configurado,tecnico:registrarMandatoF7(c.tecnico,configurado.tecnico,'renovacaoBase')};
+   const antes=registrado.tecnico.delegacaoRenovacaoBaseHistoria?.renovados?.length||0;
+   const novo=executarRenovacoesBaseDelegadasHistoria(registrado),feitas=(novo.tecnico.delegacaoRenovacaoBaseHistoria?.renovados?.length||0)-antes;
+   const texto=id==='manual'?'Renovações da base sob seu comando.':feitas>0?`Renovações da base delegadas ao auxiliar: ${feitas} contrato${feitas>1?'s':''} renovado${feitas>1?'s':''}.`:'Renovações da base delegadas ao auxiliar.';
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto,erro:false}}};
   }
   if(tipo==='delegacao-trocas-historia'){
    const configurado=configurarDelegacaoTrocasHistoria(c,id,anos),novo={...configurado,tecnico:registrarMandatoF7(c.tecnico,configurado.tecnico,'trocas')};

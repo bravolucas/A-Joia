@@ -6,8 +6,8 @@ import {gerarMundoJogadores} from '../src/comum/lib.js';
 import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
 import {VERSAO_ECONOMIA} from '../src/simulacao/economia.js';
 function pronto(){return prepararGestaoTecnico({nome:'Treinador',idade:45,ano:2030,mundo:gerarMundoJogadores(geradorTecnico('unificado')),tecnico:{modalidade:'historia',motorTecnicoVersao:2,clube:'Avaí',liga:'brasileirao',elenco:65,ano:2030,fase:'pretemporada',temporadas:[],personagens:[],reputacao:50,moral:50,diretoria:60,torcida:50}});}
-function candidato(c){for(const p of c.mundo.jogadores){if(!p.clubeNome||p.clubeNome===c.tecnico.clube||p.aposentado||p.emprestimo)continue;const q=consultarCompraScoutingHistoria(c,p.id);if(q.status==='negociavel'&&q.piso<q.pedido&&q.piso<=q.saldo&&q.salarioExigido<=q.espacoSalarial&&q.salarioExigido===q.salario)return q;}throw Error('Fixture sem candidato negociável');}
-const ofertar=(c,q,valor)=>negociarElencoTecnico(c,'compra-scouting',q.id,{cotacao:q,valor});
+function candidato(c){for(const p of c.mundo.jogadores){if(!p.clubeNome||p.clubeNome===c.tecnico.clube||p.aposentado||p.emprestimo)continue;const q=consultarCompraScoutingHistoria(c,p.id);if(q.status==='negociavel'&&q.piso<q.pedido&&q.piso<=q.saldo&&q.salarioExigido<=q.espacoSalarial)return q;}throw Error('Fixture sem candidato negociável');}
+const ofertar=(c,q,valor)=>negociarElencoTecnico(c,'compra-scouting',q.id,{cotacao:q,valor,salario:q.salarioExigido});
 test('filtros não presumem informações financeiras e usam somente a faixa observada',()=>{
  let c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,clube:'A',ano:2030},mundo:{jogadores:[{id:1,nome:'Um',clubeNome:'B',posicao:'ATA',ovr:78,idade:22,nac:'BRA',liga:'brasileirao',contrato:1,valor:900,economia:VERSAO_ECONOMIA},{id:2,nome:'Dois',clubeNome:'B',posicao:'ATA',ovr:99,valor:100,contrato:1,liga:'brasileirao',nac:'BRA'}]}};
  assert.deepEqual(pesquisarScoutingHistoria(c,{liga:'brasileirao',nacionalidade:'BRA',contratoMax:1,valorMax:1000}).map(j=>j.id),['1']);
@@ -39,7 +39,7 @@ test('cotação é pura e limita proposta por janela, vendedor e finanças',()=>
 });
 
 test('contrato individual e luvas persistem no mesmo atleta e debitam somente o custo inicial',()=>{
- const c=pronto(),q=candidato(c),valor=q.piso,salario=q.salario,anos=5;
+ const c=pronto(),q=candidato(c),valor=q.piso,salario=q.salarioExigido,anos=5;
  const luvas=Math.min(10,q.saldo-valor);
  assert.ok(luvas>=0);
  const r=negociarElencoTecnico(c,'compra-scouting',q.id,{cotacao:q,valor,salario,anos,luvas});
@@ -68,4 +68,10 @@ test('proposta superior ao preço de referência é processada e registrada pelo
  const valor=Math.max(q.pedido+1,q.piso),salario=q.salarioExigido,antes=structuredClone(c);
  const r=negociarElencoTecnico(c,'compra-scouting',q.id,{cotacao:q,valor,salario,anos:3,luvas:0});
  assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);assert.equal(r.tecnico.gestao.saldo,c.tecnico.gestao.saldo-valor);assert.equal(r.mundo.transferencias.at(-1).valor,valor);assert.equal(r.mundo.jogadores.find(p=>String(p.id)===q.id).clubeNome,c.tecnico.clube);assert.deepEqual(c,antes);
+});
+
+
+test('oferta salarial inferior à exigência do agente não altera jogador ou caixa',()=>{
+ const c=pronto(),q=candidato(c),r=negociarElencoTecnico(c,'compra-scouting',q.id,{cotacao:q,valor:q.piso,salario:Math.max(1,q.salarioExigido-1),anos:3,luvas:0});
+ assert.ok(q.salarioExigido>1,'Fixture deve ter salário superior a um');assert.equal(r.tecnico.avisoGestao.erro,true);assert.match(r.tecnico.avisoGestao.texto,/agente/i);assert.deepEqual(r.mundo,c.mundo);assert.equal(r.tecnico.gestao.saldo,c.tecnico.gestao.saldo);
 });

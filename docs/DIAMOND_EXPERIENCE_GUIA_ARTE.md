@@ -28,3 +28,23 @@ Mercado: banner e janela, métricas em destaque, filtros com controles 44px, tab
 
 ## Direitos e procedência
 Aplicar docs/DIAMOND_DIREITOS_E_PROCEDENCIA.md e manifesto arte/diamond/manifesto.json para novas artes. Não liberar acervo legado apenas porque existe crédito ou licença de código no repositório de origem.
+
+## R01–R12 — triagem de reutilização (11/12/2026)
+Nesta rodada, apenas R05 e R12 receberam novas aplicações CSS de arquivos existentes. R03 e R11 já utilizavam cenários provisórios. Não foram produzidas, licenciadas ou adicionadas novas imagens. A origem abaixo é a declaração do acervo, não certificação de direitos; inspeção visual e homologação pendentes.
+
+| ID | Candidato / estado | Decisão |
+|---|---|---|
+| R01 | cenarios/diretoria-premium.webp | Produzir escritório mais cotidiano; não promover candidato sem inspeção |
+| R02 | Nenhum candidato dedicado confirmado | Produzir banco de reservas |
+| R03 | cenarios/treino-premium.webp e variante mobile | Provisório na academia; avaliar realismo e recorte |
+| R04 | jornada/vestiario.webp | Candidato original declarado em arte/jornada/CREDITOS.md; não substituir cena de túnel ou placar |
+| R05 | cenarios/imprensa-premium.webp e variante mobile | Aplicado no cabeçalho de imprensa do piloto; origem declarada em arte/CREDITOS.md |
+| R06 | criacao/primeiro-contrato.webp | Não reutilizar cena narrativa de primeiro contrato como negociação genérica; produzir mesa neutra |
+| R07 | cenarios/imprensa-premium.webp | Provisório; produzir espaço próprio de apresentação |
+| R08 | Nenhum candidato dedicado confirmado | Produzir observação de campo |
+| R09 | Nenhum candidato dedicado confirmado | Produzir estádio modesto |
+| R10 | Nenhum candidato dedicado confirmado | Produzir estádio grande diurno |
+| R11 | cenarios/estadio-premium.webp e variante mobile | Provisório; avaliar iluminação |
+| R12 | cenarios/recuperacao-premium.webp | Aplicado no departamento médico do piloto; origem declarada em arte/CREDITOS.md |
+
+As imagens R05/R12 foram localizadas no GitHub antes da aplicação. Escudos e troféus permanecem intactos conforme orientação do responsável pelo projeto; isso não constitui validação de licenças. Não usar fotos obtidas em pesquisa como arquivos do jogo. Não adicionar um arquivo novo ao manifesto sem documentação de origem e revisão de distribuição. A composição final, contraste sobre imagens, cortes e desempenho devem ser aferidos em navegador. O piloto continua opt-in, sem publicação.

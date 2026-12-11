@@ -7,11 +7,9 @@ import {uniformeDe,tintaUniforme} from '../dados/uniformes.js';
 import {bloquearRolagem} from './bloqueioRolagem.js';
 import PersonagemCinematico,{imagemPoseAtleta} from './PersonagemCinematico.jsx';
 import './ApresentacaoOficial.css';
-import manifestoDiamond from '../../arte/diamond/manifesto.json';
-import {resolverCenarioDiamond} from './diamond/cenariosDiamond.js';
+import {cenarioLocalDiamond} from './diamond/registroCenariosDiamond.js';
 import {diamondPreviewAtivo} from './diamond/visualDiamond.js';
-const imagensApresentacaoDiamond=Object.fromEntries(Object.entries(import.meta.glob('../../arte/diamond/*.webp',{eager:true,query:'?url',import:'default'})).map(([path,url])=>[path.split('/').pop(),url]));
-const cenariosApresentacaoDiamond=Object.fromEntries([['imprensa','r07-apresentacao-contratacao'],['estadio','r10-estadio-grande'],['noite','r11-estadio-noite'],['ct','r03-centro-treinamento']].map(([tema,id])=>[tema,resolverCenarioDiamond(manifestoDiamond,imagensApresentacaoDiamond,id,null)]));
+const cenariosApresentacaoDiamond=Object.fromEntries([['imprensa','r07-apresentacao-contratacao'],['estadio','r10-estadio-grande'],['noite','r11-estadio-noite'],['ct','r03-centro-treinamento']].map(([tema,id])=>[tema,cenarioLocalDiamond(id,null)]));
 const TEMAS=[{id:'imprensa',nome:'A primeira foto oficial',texto:'Os flashes registram o começo deste capítulo.'},{id:'estadio',nome:'O estádio recebe você',texto:'Uma nova camisa diante de milhares de sonhos.'},{id:'noite',nome:'Uma noite para guardar',texto:'A torcida faz da chegada uma celebração.'},{id:'ct',nome:'O primeiro dia em casa',texto:'Da porta do CT ao seu novo vestiário.'}];
 const hash=s=>[...String(s)].reduce((n,l)=>(Math.imul(n,31)+l.charCodeAt(0))>>>0,7);
 export function temaApresentacao({clube,nome,idade,fama=0,cena}){if(cena)return Math.max(0,TEMAS.findIndex(t=>t.id===cena));const n=hash(clube?.nome+nome);if((clube?.forca||0)>=85||fama>=75)return n%2?1:2;if(idade<=19&&fama<40)return 3;return n%3===0?3:0;}

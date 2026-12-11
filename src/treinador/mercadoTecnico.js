@@ -195,7 +195,9 @@ export function consultarCompraScoutingHistoria(c,id){
  const condicoes=condicoesVendaF8({pedido:base.pedido,salario:base.salario,livre:base.agenteLivre,titular:alvo.titular,contrato:alvo.contrato,queda,interesse,carencia:carenciaVenda,resistencia:alvo.resistenciaVenda});
  if(!condicoes)return bloquear('indisponivel','Condições de negociação inválidas.');
  if(g.elenco.length>=30)return bloquear('inscricao','Limite de 30 jogadores atingido.');
- if(base.espacoSalarial<base.salario)return bloquear('salario','O salário ultrapassa o teto mensal.');
+ // A referência não é o salário final: o agente pode aceitar uma parcela
+ // menor compensada por luvas. O teto incide sobre a proposta efetiva.
+ if(base.espacoSalarial<1)return bloquear('salario','O clube não possui margem salarial para uma proposta.');
  const {piso}=condicoes;
  // Mesmo abaixo do piso, o usuário pode apresentar oferta se tiver algum orçamento.
  if(!base.agenteLivre&&base.saldo<1)return bloquear('orcamento','O orçamento não comporta uma proposta de transferência.');

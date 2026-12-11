@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compararAuditorias} from '../scripts/comparar-auditorias-mercado-f8.mjs';
+const clube=(nome,n,controlado=false,margem=5)=>({clube:nome,profissionais:n,controlado,margem,carenciaPosicional:Math.max(0,22-n),divida:0});
+const r=(cs,extra={})=>({origem:'direta',seed:'A',anos:1,concluido:true,fotografias:[{ano:2035,etapa:'fechamento',clubes:cs,mercado:{livres:10,emprestimosAtivos:2,candidatosAcademia:50},duplicados:{profissionais:[],academia:[]}}],...extra});
+test('IA pareada não mistura clube humano de nenhum cenário',()=>{const a=r([clube('A',0,true),clube('B',12),clube('C',20)]),b=r([clube('A',22),clube('B',5,true),clube('C',22)]);const x=compararAuditorias(a,b).ultimo;assert.equal(x.iaPareada.antes.clubes,1);assert.equal(x.iaPareada.delta.abaixo22,-1);assert.equal(x.excluidosDaComparacaoIA,2);assert.equal(x.humanos.antes[0].clube,'A');assert.equal(x.humanos.depois[0].clube,'B');});
+test('distingue margem positiva, ausente e insuficiente',()=>{const a=r([clube('A',12,false,0),clube('B',15,false,null),clube('C',20,false,20)]);const x=compararAuditorias(a,a).ultimo.iaPareada;assert.equal(x.antes.deficitSemMargem,1);assert.equal(x.antes.deficitMargemDesconhecida,1);assert.equal(x.antes.deficitComMargem,1);assert.equal(x.delta.abaixo22,0);});
+test('recusa dados incompletos, sementes ou catálogos divergentes',()=>{const a=r([clube('A',12)]);assert.throws(()=>compararAuditorias(a,{...a,seed:'B'}));assert.throws(()=>compararAuditorias(a,{...a,concluido:false}));assert.throws(()=>compararAuditorias(a,r([clube('B',12)])));});

@@ -1,4 +1,5 @@
 import {writeFileSync,mkdirSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {criarJogador} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarCarreiraTecnico,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico,proximaTemporadaTecnico,aceitarPropostaTecnico,passarAnoDesempregado} from '../src/treinador/tecnico.js';
@@ -12,7 +13,7 @@ const jogador=origem==='legado'?{...perfil,aposentado:true,temporadas:[{ano:perf
 let c=origem==='legado'?iniciarCarreiraTecnico(jogador):iniciarCarreiraTecnicoDireta(jogador,'equilibrado');
 c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2}};
 const o=c.tecnico.opcoesInicio?.[0];if(o)c=iniciarNoClubeIdolo(c,o.clube);c=prepararElencoTecnico(c);
-mkdirSync(new URL('.',new URL('file://'+process.cwd()+'/'+saida)).pathname,{recursive:true});
+mkdirSync(dirname(resolve(saida)),{recursive:true});
 const relatorio={origem,seed,anos,concluido:false,fotografias:[]};
 let anterior=null;
 const observar=new Set(['CSA','Confiança']);

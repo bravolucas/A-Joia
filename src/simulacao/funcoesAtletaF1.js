@@ -8,13 +8,13 @@ const papel = (id, nome, posicoes, pesos) => Object.freeze({
 
 // Pesos do A JOIA para adequação à função. Cada conjunto soma 100.
 export const FUNCOES_F1 = Object.freeze([
-  papel('goleiro', 'Goleiro', ['GOL'], { reflexos: 36, posicionamento: 28, agilidade: 15, concentracao: 12, decisao: 9 }),
-  papel('zagueiro', 'Zagueiro de cobertura', ['ZAG'], { posicionamento: 30, desarme: 26, velocidade: 18, concentracao: 16, forca: 10 }),
+  papel('goleiro', 'Goleiro', ['GOL'], { reflexos: 32, posicionamento: 24, segurancaMaos: 18, umContraUm: 12, concentracao: 8, agilidade: 6 }),
+  papel('zagueiro', 'Zagueiro de cobertura', ['ZAG'], { posicionamento: 26, desarme: 22, antecipacao: 17, velocidade: 15, marcacao: 12, concentracao: 8 }),
   papel('lateral', 'Lateral de apoio', ['LD', 'LE'], { resistencia: 26, cruzamento: 24, velocidade: 18, desarme: 16, passe: 10, posicionamento: 6 }),
   papel('volante', 'Volante de proteção', ['VOL', 'MC'], { posicionamento: 27, desarme: 25, decisao: 20, passe: 15, resistencia: 8, forca: 5 }),
-  papel('organizador', 'Organizador', ['MC', 'MEI', 'VOL'], { passe: 31, visao: 29, decisao: 20, compostura: 13, drible: 7 }),
-  papel('ponta', 'Ponta de profundidade', ['PD', 'PE'], { velocidade: 30, drible: 29, agilidade: 19, cruzamento: 14, finalizacao: 8 }),
-  papel('finalizador', 'Finalizador', ['ATA'], { finalizacao: 40, posicionamento: 26, compostura: 20, decisao: 9, forca: 5 })
+  papel('organizador', 'Organizador', ['MC', 'MEI', 'VOL'], { passe: 27, visao: 25, decisao: 18, passeLongo: 12, compostura: 10, controleBola: 8 }),
+  papel('ponta', 'Ponta de profundidade', ['PD', 'PE'], { velocidade: 24, drible: 24, aceleracao: 19, agilidade: 12, cruzamento: 11, controleBola: 6, finalizacao: 4 }),
+  papel('finalizador', 'Finalizador', ['ATA'], { finalizacao: 38, movimentacao: 24, compostura: 19, posicionamento: 10, decisao: 6, forca: 3 })
 ]);
 
 function avaliarFuncao(p, perfil, funcao) {

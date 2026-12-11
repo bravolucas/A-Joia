@@ -31,3 +31,17 @@ test('rastreio não confunde saída antiga com novo movimento, mesmo se o regist
  assert.equal(confirmada.causa,'transferencia');
  assert.equal(confirmada.movimento.ano,2036);
 });
+
+test('fim de contrato seguido de assinatura livre comprova a cadeia sem inventar venda',()=>{
+ const p={id:'p',nome:'P',clubeNome:'A',contrato:1,movimentos:[]};
+ const antes=fotografiaVinculosHistoria({mundo:{jogadores:[p]}});
+ const fim={ano:2035,tipo:'fim-contrato',de:'A',para:null};
+ const livre={ano:2035,temporada:10,tipo:'livre',de:null,para:'B'};
+ const c={tecnico:{ano:2036},mundo:{temporada:10,jogadores:[{...p,clubeNome:'B',contrato:3,movimentos:[fim,livre]}]}};
+ const [s]=detalharSaidasMercadoF8(antes,c,new Set(['A']));
+ assert.equal(s.causa,'fim-contrato-recontratacao-livre');assert.deepEqual(s.cadeia,[fim,livre]);
+ c.mundo.jogadores[0].movimentos=[livre];
+ assert.equal(detalharSaidasMercadoF8(antes,c,new Set(['A']))[0].causa,'sem-movimento-confirmado');
+ c.mundo.jogadores[0].movimentos=[livre,fim];
+ assert.equal(detalharSaidasMercadoF8(antes,c,new Set(['A']))[0].causa,'sem-movimento-confirmado');
+});

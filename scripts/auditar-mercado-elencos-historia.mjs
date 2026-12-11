@@ -4,6 +4,7 @@ import {criarJogador} from '../src/jogador/rapido.js';
 import {iniciarCarreiraTecnicoDireta,iniciarCarreiraTecnico,iniciarNoClubeIdolo,prepararElencoTecnico,simularAnoCompletoTecnico,proximaTemporadaTecnico,aceitarPropostaTecnico,passarAnoDesempregado} from '../src/treinador/tecnico.js';
 import {CLUBES} from '../src/dados/data.js';
 import {auditarMercadoElencosHistoria,fotografiaVinculosHistoria,fluxosElencosHistoria,detalharSaidasMercadoF8} from '../src/simulacao/auditoriaMercadoElencosHistoria.js';
+import {diagnosticarElenco,normalizarPosicao} from '../src/simulacao/profundidadeElenco.js';
 import {renovarJogadorTecnico,consultarPromocaoBaseHistoria,promoverBaseHistoria} from '../src/treinador/mercadoTecnico.js';
 import {janelaRecrutamentoHistoria} from '../src/treinador/janelaRecrutamentoHistoria.js';
 const anos=Number(process.argv[2]||10),origem=process.argv[3]||'direta',seed=process.argv[4]||'A',saida=process.argv[5]||'auditoria/mercado-elencos.json';
@@ -54,10 +55,13 @@ function promoverCarencias(ano){
  const g=c.tecnico.gestao,a=c.mundo?.academiasV2?.[c.tecnico.clube];
  if(!g?.cadastroUnificado||!a)return;
  const candidatos=(a.candidatos||[]).filter(p=>p.idade>=18&&p.idade<=20&&Number.isFinite(p.ovr)).sort((a,b)=>b.ovr-a.ovr||String(a.id).localeCompare(String(b.id)));
- for(const p of candidatos){
+ while(candidatos.length){
   const atual=c.tecnico.gestao;
   const mantidos=atual.elenco.filter(j=>!j.emprestimo&&Number.isInteger(j.contrato)&&j.contrato>1);
   if(mantidos.length>=22||atual.elenco.length>=30)break;
+  const d=diagnosticarElenco(mantidos,{contarSecundarias:true});
+  candidatos.sort((a,b)=>(d.faltantes[normalizarPosicao(b.posicao)]||0)-(d.faltantes[normalizarPosicao(a.posicao)]||0)||b.ovr-a.ovr||String(a.id).localeCompare(String(b.id)));
+  const p=candidatos.shift();
   const q=consultarPromocaoBaseHistoria(c,p.id);
   if(q.status!=='negociavel'){relatorio.acoesGestao.push({ano,clube:g.clube,id:p.id,tipo:'promocao-base',aceita:false,motivo:q.motivo});continue;}
   try{

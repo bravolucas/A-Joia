@@ -31,7 +31,7 @@ export function mensagensEscritorioF10(c={}){
  // Outros clubes: cada proposta pendente vira uma mensagem do clube interessado.
  for(const o of ofertas)msgs.push({id:'oferta:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
   titulo:o.tipo==='emprestimo'?`${o.clube} pede ${o.nome} emprestado (paga ${o.salarioPago??100}% do salário)`:`${o.clube} oferece ${Number.isFinite(o.valor)?formatarVerbaRapida(o.valor):'—'} por ${o.nome}${o.motivo==='pedido-saida'?' (atleta pediu para sair)':''}`,
-  area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano,atletaId:o.mundoId});
+  area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano,atletaId:o.mundoId,ofertaId:o.id});
  // Jurídico: suspensões já cumpridas a cumprir no próximo jogo da liga.
  if(t.tipoEquipe!=='selecao'){
   const regra=regraDisciplinaHistoria(t.liga,'liga'),saldo=disponibilidadeDisciplinaHistoria(t);

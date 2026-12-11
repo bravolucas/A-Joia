@@ -60,5 +60,6 @@ test('F10.1a: cada oferta pendente vira mensagem do clube interessado', () => {
  assert.match(msgs.find(m=>m.atletaId==='a').titulo,/Rival FC oferece € 12,5 mi por Atleta a/);
  assert.match(msgs.find(m=>m.atletaId==='b').titulo,/emprestado \(paga 50% do salário\)/);
  assert.ok(msgs.every(m=>m.area==='transferencias'&&m.cargo==='Rival FC'));
+ assert.deepEqual(msgs.map(m=>m.ofertaId).sort(),['2030|a|Rival FC','2030|b|Rival FC'],'mesmo id que responderOfertaTecnico usa');
  assert.ok(!mensagensEscritorioF10(c).some(m=>m.id==='pendencia:ofertas'),'sem duplicar o resumo do portal');
 });

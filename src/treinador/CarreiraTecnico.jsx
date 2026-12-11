@@ -464,7 +464,7 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
     <div className="ct-manager-layout">
       <MenuCentroTreinador mercadoTecnicos={t.motorTecnicoVersao===2} aba={abaCentro} onMudar={mudarAbaCentro} selecao={t.tipoEquipe==='selecao'} clube={clubeAtual} ano={anoPainelTecnico(t)} onLoja={onComprarMelhoria?()=>setLojaAberta(true):null}/>
       <div className={`ct-manager-main ctm-view-${abaCentro}`} id="centro-treinador">
-        <CabecalhoCentro c={c} clube={clubeAtual} aba={abaCentro} encerrada={encerrada} primeira={primeira} semClube={semClube} onDecisao={irParaDecisao} onMudar={mudarAbaCentro} compacto={percursoAnual}/>
+        <CabecalhoCentro c={c} clube={clubeAtual} aba={abaCentro} encerrada={encerrada} primeira={primeira} semClube={semClube} onDecisao={irParaDecisao} onMudar={mudarAbaCentro} onNegociar={onNegociarElenco} compacto={percursoAnual}/>
     {abaCentro==='geral'&&<div className="ct-board" aria-busy={simulando}>
       <section className="ct-profile" aria-label="Ficha do treinador">
         <header className="ct-identity">

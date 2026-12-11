@@ -525,6 +525,14 @@ O pacote dos 29 atributos usa 36 caracteres ASCII, quatro a mais que o formato a
 
 O ensaio pareado com a semente `f1-atributos-pareado` comparou a geração inicial e quatro viradas anuais. Em 48.250 perfis ativos, o OVR e os 15 atributos originais coincidiram com a versão anterior. Na quarta virada, os 9.763 pacotes de atletas ativos somaram 351.468 caracteres ASCII, contra 312.416 no formato anterior. A medida cobre o campo de atributos antes da compressão do save.
 
+### Calibração inicial do piloto de partidas F3 (11/12/2026)
+
+O piloto manual F3/F4 segue opcional. Uma nova ativação usa a versão 2 da calibração. Ela consulta os atributos simulados dos atletas da ficha e do banco ao aceitar o piloto, usa a projeção por identidade onde falta um pacote válido e mantém essa informação fixa até o fim da sessão. O registro final guarda as métricas coletivas e a versão, sem duplicar os pacotes de atributos. Sessões já iniciadas com a versão 1 continuam com as fórmulas da versão 1.
+
+O domínio de bola e o passe longo entram na construção. Equilíbrio e aceleração entram nos duelos ofensivos, e marcação e antecipação nos defensivos. A conversão de chances passa a considerar movimentação ofensiva, um contra um e segurança do goleiro com as mãos. Seu multiplicador fica entre 0,90 e 1,10, ante 0,82 a 1,18 na versão anterior, porque a força já pesa nas taxas coletivas.
+
+Em 2.700 partidas sintéticas pareadas, com 300 por combinação de cenário e motor, as equipes com o mesmo OVR e perfis equilibrados tiveram 51,0% de posse média de A e 2,42 gols por jogo no piloto novo, ante 51,3% e 2,40 no piloto anterior. No cenário com vantagem apenas em habilidades expandidas, a posse de A passou de 51,5% a 53,4% e seu acerto de passe de 85,2% a 87,8%. Com forças de 85 contra 65, a diferença média de xG caiu de 1,74 a 1,66, frente a 1,36 no motor convencional. O ensaio usou partidas sem disciplina, lesões ou substituições. A aderência do piloto a partidas reais e a homologação ampliada continuam pendentes.
+
 Fontes primárias do planejamento, consultadas no repositório nesta elaboração:
 
 - `docs/PLANO_TREINADOR_FM.md` — plano-base de 08/12/2026: arquitetura, F1–F10, limites, migração e testes.

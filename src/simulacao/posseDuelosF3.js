@@ -1,23 +1,27 @@
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
-import {perfilAtletaHistoria} from './perfilAtletaHistoria.js';
+import {atributosAtletaPilotoF3} from './momentosAtributosF3.js';
 import {vagaEmMinutoHistoria} from './papeisPartidaHistoria.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const ativos=(l,m)=>l.filter(p=>p.id!=null&&p.inicio<=m&&p.fim>=m&&!p.expulso&&!p.lesionado);
 const media=(l,k)=>l.reduce((s,p)=>s+p[k],0)/l.length;
-function atributos(lista,minuto,plano,comBola,cache){
+function atributos(estado,lista,minuto,plano,comBola,cache){
  const vagas=new Map((comBola?plano?.comBola:plano?.semBola||[])?.map(x=>[x.id,x.posicao])||[]);
  const campo=ativos(lista,minuto).filter(p=>vagaEmMinutoHistoria(p,minuto)!=='GOL');
  if(campo.length<6)return null;
  const ps=[];
  for(const p of campo){
   const pos=vagaEmMinutoHistoria(p,minuto),papel=vagas.get(String(p.id))||pos;
-  const key=JSON.stringify([p.id,p.ovr??p.qualidade,p.posicao??pos,p.atributosHistoria]);
-  if(!cache.has(key))cache.set(key,perfilAtletaHistoria({...p,ovr:p.ovr??p.qualidade,posicao:p.posicao??pos})?.atributos??null);
-  const a=cache.get(key);if(!a)return null;
+  const a=atributosAtletaPilotoF3(estado,p,pos,cache);if(!a)return null;
   ps.push({...a,papel});
  }
  const meio=ps.filter(p=>['MC','VOL','MEI'].includes(p.papel));
- return {passe:media(meio.length?meio:ps,'passe'),visao:media(meio.length?meio:ps,'visao'),decisao:media(ps,'decisao'),desarme:media(ps,'desarme'),forca:media(ps,'forca'),drible:media(ps,'drible'),n:ps.length};
+ const construcao=meio.length?meio:ps;
+ const base={passe:media(construcao,'passe'),visao:media(construcao,'visao'),decisao:media(ps,'decisao'),desarme:media(ps,'desarme'),forca:media(ps,'forca'),drible:media(ps,'drible'),n:ps.length};
+ if(estado.versaoCalibracaoF3!==2)return base;
+ return {...base,
+  passe:.68*base.passe+.17*media(construcao,'controleBola')+.15*media(construcao,'passeLongo'),
+  drible:.70*base.drible+.18*media(ps,'equilibrio')+.12*media(ps,'aceleracao'),
+  desarme:.65*base.desarme+.23*media(ps,'marcacao')+.12*media(ps,'antecipacao')};
 }
 const instr=(p,k)=>p?.instrucoes?.[k]??50;
 const estilo=p=>({posse:.04,pressao:.025,'bloco-baixo':-.04,'contra-ataque':-.025}[p?.estilo]??0);
@@ -29,8 +33,8 @@ export function simularPosseMinutoF3(estado,minuto,cache=new Map()){
  const planos=estado.planosTaticosF4??{},lados={pro:estado.participantes,contra:estado.oponentes};
  const a={},d={};
  for(const lado of ['pro','contra']){
-  a[lado]=atributos(lados[lado],minuto,planos[lado],true,cache);
-  d[lado]=atributos(lados[lado],minuto,planos[lado],false,cache);
+  a[lado]=atributos(estado,lados[lado],minuto,planos[lado],true,cache);
+  d[lado]=atributos(estado,lados[lado],minuto,planos[lado],false,cache);
   if(!a[lado]||!d[lado])return null;
  }
  const pa=planos.pro,pb=planos.contra;

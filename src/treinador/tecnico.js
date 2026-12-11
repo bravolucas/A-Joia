@@ -1869,7 +1869,7 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
   if(t.modalidade!=='historia'||(copa?prox?.tipo!=='copa'||manual.chave!==prox.chave:prox?.tipo!=='liga'||manual.chave!==chaveLigaManualHistoria(t,prox))||acao.chave!==manual.chave)return c;
   if(acao.modo==='decidirManualHistoria'){
    if(acao.minuto!==manual.sessao.estado.ate)return c;
-   return {...c,tecnico:{...t,partidaManualHistoria:{...manual,sessao:decidirSessaoPartidaHistoria(manual.sessao,acao.decisao)}}};
+   return {...c,tecnico:{...t,partidaManualHistoria:{...manual,sessao:decidirSessaoPartidaHistoria(manual.sessao,acao.decisao,c.mundo)}}};
   }
   if(acao.modo!=='avancarManualHistoria'||acao.minuto!==manual.sessao.estado.ate)return c;
   const limite=manual.sessao.estado.limiteManual??90;

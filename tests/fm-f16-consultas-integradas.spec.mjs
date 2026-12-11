@@ -30,7 +30,8 @@ for(const width of [390,1366])test('F16: consultas F11/F14/F15 preservam carreir
  const marcos=page.getByRole('region',{name:'Marcos pessoais da carreira'});
  await expect(marcos).toContainText('12');await expect(marcos).toContainText('60%');
  await page.getByText('Histórico de candidaturas · 1',{exact:true}).click();
- await expect(page.getByText('Experiência insuficiente',{exact:false}).first()).toBeVisible();
+ await page.getByText('Motivos registrados de recusa',{exact:true}).click();
+ await expect(page.getByText('Experiência insuficiente · 1',{exact:true})).toBeVisible();
  await page.screenshot({path:info.outputPath('f15-'+width+'.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  expect(await lerSave(page,SAVE_TREINADOR)).toEqual(antes);expect(erros).toEqual([]);

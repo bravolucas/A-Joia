@@ -6,6 +6,7 @@ import {avaliarClubeNoMundo,setorJogador} from './forcaEquipe.js';
 import {diagnosticarElenco,normalizarPosicao} from './profundidadeElenco.js';
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEuro} from './economia.js';
 import {registroCentral,podarCentral} from './transferenciasMundo.js';
+export const opcoesLivresHistoria=(t,g)=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2?{ligaLivreHistoria:t.liga||g?.liga||CLUBES.find(c=>c.nome===t.clube)?.liga}:{};
 const chave=id=>String(id);
 const idMundo=j=>j.mundoId??j.id;
 export const metadadosGestao=g=>{const {elenco,mercado,folhaJogadoresHistoria,...meta}=g;return meta;};
@@ -52,20 +53,24 @@ export function jogadorDaGestao(p,anterior){return {...p,id:anterior?.id??p.idLe
  * promessas custam mais; um titular de clube bem mais forte não é negociável.
  * Jovens fora do time titular podem ser cedidos por empréstimo.
  */
-export function precoPedidoMundo(mundo,p,compradorForca){
+export function precoPedidoMundo(mundo,p,compradorForca,{ligaLivreHistoria=null}={}){
  const fin=financeiro(p);
- if(!p.clubeNome)return {valor:fin.salario*2,valorMercado:fin.valor,negociavel:true,titular:false,emprestavel:false};
+ if(!p.clubeNome){
+  if(ligaLivreHistoria)return {valor:0,valorMercado:fin.valor,salario:salarioMensalEuro({...p,liga:ligaLivreHistoria}),negociavel:p.contrato===0,titular:false,emprestavel:false,agenteLivre:true};
+  return {valor:fin.salario*2,valorMercado:fin.valor,negociavel:true,titular:false,emprestavel:false};
+ }
  const notas=mundo.jogadores.filter(x=>!x.aposentado&&x.clubeNome===p.clubeNome).map(x=>x.ovr??0).sort((a,b)=>b-a);
  const titular=notas.length<=11||(p.ovr??0)>=notas[10];
  let fator=1;if(titular)fator*=1.25;if(fin.contrato>=3)fator*=1.1;if(p.idade<=23&&(p.potencial??p.ovr)-p.ovr>=6)fator*=1.15;
  const forcaVendedor=CLUBES.find(cl=>cl.nome===p.clubeNome)?.forca??60;
  return {valor:Math.round(fin.valor*fator),valorMercado:fin.valor,titular,
-  negociavel:!(titular&&forcaVendedor>=(compradorForca??0)+8),
+  negociavel:!!ligaLivreHistoria||!(titular&&forcaVendedor>=(compradorForca??0)+8),
+  ...(ligaLivreHistoria?{resistenciaVenda:titular&&forcaVendedor>=(compradorForca??0)+8?'alta':titular?'moderada':'normal'}:{}),
   emprestavel:!titular&&p.idade<=23&&!p.emprestimo};
 }
-export function mercadoDoMundo(mundo,g){
+export function mercadoDoMundo(mundo,g,opcoes={}){
  const usados=new Set(g.movimentos.filter(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada','dispensa'].includes(m.tipo)).map(m=>chave(m.mundoId??m.jogador)));
- return ['GOL','DEF','MEI','ATA'].flatMap(setor=>mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome!==g.clube&&setorJogador(p)===setor&&!usados.has(chave(p.id))&&!p.emprestimo).sort((a,b)=>Math.abs(a.ovr-g.forcaMercado)-Math.abs(b.ovr-g.forcaMercado)||chave(a.id).localeCompare(chave(b.id))).slice(0,3).map(p=>({...jogadorDaGestao(p),id:p.id,clubeVendedor:p.clubeNome||null,...precoPedidoMundo(mundo,p,g.forcaMercado),origem:'mercado'})));
+ return ['GOL','DEF','MEI','ATA'].flatMap(setor=>mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome!==g.clube&&setorJogador(p)===setor&&!usados.has(chave(p.id))&&!p.emprestimo).sort((a,b)=>Math.abs(a.ovr-g.forcaMercado)-Math.abs(b.ovr-g.forcaMercado)||chave(a.id).localeCompare(chave(b.id))).slice(0,3).map(p=>({...jogadorDaGestao(p),id:p.id,clubeVendedor:p.clubeNome||null,...precoPedidoMundo(mundo,p,g.forcaMercado,opcoes),origem:'mercado'})));
 }
 /** Migração explícita: o elenco administrado prevalece; atletas do cadastro antigo
  * permanecem disponíveis, com suas identidades e histórias, sem inventar vendas. */
@@ -85,7 +90,7 @@ export function conectarElencoMundo(c,g,{legado=false}={}){
  const anteriores=new Map(g.elenco.filter(j=>j.mundoId!==undefined).map(j=>[chave(j.mundoId),j]));
  g={...g,cadastroUnificado:1,elenco:ativos(mundo,g.clube).map(p=>jogadorDaGestao(p,anteriores.get(chave(p.id))))};
  if(c.tecnico?.modalidade==='historia'&&c.tecnico.motorTecnicoVersao===2)g.folhaJogadoresHistoria=folhasSalariaisHistoria(mundo.jogadores,p=>financeiro(p).salario).get(g.clube)||0;
- g.mercado=mercadoDoMundo(mundo,g);
+ g.mercado=mercadoDoMundo(mundo,g,opcoesLivresHistoria(c.tecnico,g));
  mundo.gestoesClubes={...mundo.gestoesClubes,[g.clube]:metadadosGestao(g)};
  const forcasMundo={...c.tecnico.forcasMundo};
  if(!Object.keys(forcasMundo).length)for(const cl of CLUBES)forcasMundo[cl.nome]=avaliarClubeNoMundo({...c,mundo},cl).forca;
@@ -166,7 +171,7 @@ export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor,termosCompra
   }
   if(alvo&&chave(p.id)===chave(id)){
    encontrado=true;const para=saida?destino.nome:clube;
-   const movimento={ano,tipo:emprestimo?'emprestimo':tipo,de:p.clubeNome||null,para,valor:emprestimo?0:valorNegocio,moeda:'EUR',...(tipo==='compra'&&termosCompra?{contrato:termosCompra.anos,salario:termosCompra.salario,luvas:termosCompra.luvas}:{})};
+   const movimento={ano,tipo:emprestimo?'emprestimo':tipo==='compra'&&!p.clubeNome&&termosCompra&&valorNegocio===0?'livre':tipo,de:p.clubeNome||null,para,valor:emprestimo?0:valorNegocio,moeda:'EUR',...(tipo==='compra'&&termosCompra?{contrato:termosCompra.anos,salario:termosCompra.salario,luvas:termosCompra.luvas}:{})};
    const dono=tipo==='emprestimo-saida'?clube:tipo==='emprestimo-entrada'?p.clubeNome:null;
    novo={...novo,clubeNome:para,liga:saida?destino.liga:(c.tecnico.liga||CLUBES.find(cl=>cl.nome===clube)?.liga),contrato:emprestimo||tipo==='renovacao'?novo.contrato:tipo==='compra'?(termosCompra?.anos??3):venda?3:novo.contrato,movimentos:[...(p.movimentos||[]),movimento]};
    if(dono)novo.emprestimo={dono,ateTemporada:temporadaEmprestimo,...(emprestimoHistoria?{historiaV1:true,percentual:percentualEmprestimo,...(opcaoCompra?{opcaoCompra}:{})}:{})};else if(tipo==='compra'||venda){delete novo.emprestimo;delete novo.opcaoCompraHistoria;}
@@ -191,7 +196,7 @@ export function aplicarNegociacaoMundo(c,g,{tipo,alvo,destino,valor,termosCompra
  if(tipo==='dispensa'&&alvo){const atleta=jogadores.find(p=>chave(p.id)===chave(id));const temporada=(c.mundo.temporada||0)+1;
   mundo.transferencias=podarCentral([...(c.mundo.transferencias||[]),{...registroCentral({ano,temporada,p:atleta,de:clube,para:null,valor:0,tipo:'dispensa'}),indenizacao:valorNegocio}],temporada);
  }
- g={...g,mercado:mercadoDoMundo(mundo,g)};
+ g={...g,mercado:mercadoDoMundo(mundo,g,opcoesLivresHistoria(c.tecnico,g))};
  mundo.gestoesClubes[g.clube]=metadadosGestao(g);
  if(c.tecnico.motorTecnicoVersao===2&&mundo.caixaClubes)mundo.caixaClubes[g.clube]=g.saldo;
  const forcasMundo={...c.tecnico.forcasMundo};
@@ -219,6 +224,6 @@ export function atualizarProjecaoGestao(c){
    mundo={...mundo,financasClubesV2:financas};
   }
  }
- gestao.mercado=mercadoDoMundo(mundo,gestao);
+ gestao.mercado=mercadoDoMundo(mundo,gestao,opcoesLivresHistoria(t,gestao));
  return {...c,mundo,tecnico:{...t,gestao}};
 }

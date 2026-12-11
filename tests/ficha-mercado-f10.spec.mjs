@@ -36,3 +36,20 @@ for(const width of [390,1366])test(`F10.6: proposta a partir da ficha abre a neg
  // Abrir a negociação não envia proposta nem mexe no save.
  expect(await mercado()).toEqual(antes);expect(erros).toEqual([]);
 });
+test('F8.7: observar pela ficha grava na lista do scouting sem gastar crédito',async({page})=>{
+ await page.setViewportSize({width:1366,height:900});const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ const c=carreira();
+ const nomes=new Map();for(const p of c.mundo.jogadores)nomes.set(p.nome,(nomes.get(p.nome)||0)+1);
+ const alvo=c.mundo.jogadores.find(p=>nomes.get(p.nome)===1&&p.nome.length>8&&acoesFichaJogadorF10(c,p.id)?.acoes.length);
+ await page.goto('http://127.0.0.1:4173/A-Joia/');await instalarSave(page,{v:1,etapa:'tecnico',c});await page.reload();
+ await page.getByRole('button',{name:/Continuar · Ficha Mercado/}).click();
+ const busca=page.getByRole('region',{name:'Busca global'});
+ await busca.getByRole('searchbox').fill(alvo.nome);
+ await busca.getByRole('button',{name:alvo.nome,exact:true}).click();
+ const grupo=page.getByRole('article',{name:'Ficha de '+alvo.nome}).getByRole('group',{name:'Ações de mercado'});
+ await grupo.getByRole('button',{name:'Observar'}).click();
+ await expect(grupo.getByRole('button',{name:'Na lista de observação ✓'})).toHaveAttribute('aria-pressed','true');
+ await expect.poll(async()=>(await lerSave(page)).c.tecnico.scoutingHistoria?.observados).toEqual([String(alvo.id)]);
+ expect((await lerSave(page)).c.tecnico.scoutingHistoria.gastos||0).toBe(0);
+ expect(erros).toEqual([]);
+});

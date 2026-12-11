@@ -1,4 +1,5 @@
 import {consultarCompraScoutingHistoria,consultarEmprestimoScoutingHistoria} from './mercadoTecnico.js';
+import {estadoScoutingHistoria,observavelScoutingHistoria,LIMITE_OBSERVACAO_HISTORIA} from './scoutingHistoria.js';
 // F10.6 — ações do mercado a partir da ficha de qualquer atleta. A ficha só
 // consulta e encaminha: a negociação continua sendo feita na tela canônica
 // de scouting, com a mesma cotação, os mesmos limites e a mesma confirmação.
@@ -28,4 +29,23 @@ export function solicitarNegociacaoF10(c,id,tipo,{agora=Date.now(),alvo=globalTh
 export function consumirNegociacaoF10(clube,ano,{agora=Date.now()}={}){
  const p=pendente;pendente=null;
  return p&&p.clube===clube&&p.ano===ano&&agora-p.em<=VALIDADE_MS?p:null;
+}
+
+// F8.7 — observar pela ficha usa a lista de observação do scouting (gratuita,
+// sem crédito). A ficha só encaminha; quem altera o save é a carreira ativa.
+export const EVENTO_OBSERVAR_F10='ajoia:observar-jogador';
+export function observacaoFichaF10(c,id){
+ const s=estadoScoutingHistoria(c);
+ if(!s||id==null||!ativo(c.tecnico))return null;
+ const observado=s.observados.includes(String(id));
+ if(!observado&&!observavelScoutingHistoria(c,id))return null;
+ const cheia=!observado&&s.observados.length>=LIMITE_OBSERVACAO_HISTORIA;
+ return {observado,disponivel:!cheia,motivo:cheia?`A lista de observação já tem ${LIMITE_OBSERVACAO_HISTORIA} atletas.`:null,total:s.observados.length};
+}
+export function alternarObservacaoF10(c,id,{alvo=globalThis}={}){
+ const q=observacaoFichaF10(c,id);
+ if(!q||!q.disponivel)return null;
+ const t=c.tecnico,acao={tipo:q.observado?'remover':'observar',id:String(id),clube:t.clube,ano:t.ano};
+ alvo?.dispatchEvent?.(new CustomEvent(EVENTO_OBSERVAR_F10,{detail:acao}));
+ return acao;
 }

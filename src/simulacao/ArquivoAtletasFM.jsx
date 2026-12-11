@@ -1,4 +1,4 @@
-import React,{useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
 import {historicoAtleta} from './mundoVivo.js';
 import {resumoConquistas} from './historicoConquistas.js';
 import {resumoConfrontosAtleta,partidasDoAtleta} from './historicoConfrontos.js';
@@ -7,7 +7,7 @@ import LinkEntidade from '../historia/LinkEntidade.jsx';
 import {setorJogador} from './forcaEquipe.js';
 import {NACIONALIDADES} from '../dados/data.js';
 import FichaJogadorFM from './FichaJogadorFM.jsx';
-import {acoesFichaJogadorF10,solicitarNegociacaoF10} from '../treinador/negociacaoFichaF10.js';
+import {acoesFichaJogadorF10,solicitarNegociacaoF10,observacaoFichaF10,alternarObservacaoF10} from '../treinador/negociacaoFichaF10.js';
 import './PesquisaJogadores.css';
 
 const n=x=>Number.isFinite(x)?x.toLocaleString('pt-BR'):'—';
@@ -63,10 +63,18 @@ const iniciais=nome=>String(nome||'?').split(/\s+/).filter(Boolean).slice(0,2).m
 /** Pesquisa de jogadores do save, no estilo da busca do FM: filtros, ordenação e ficha ao lado. */
 function AcoesMercadoF10({c,id}){
  const q=useMemo(()=>acoesFichaJogadorF10(c,id),[c,id]);
+ const obs=useMemo(()=>observacaoFichaF10(c,id),[c,id]);
+ // O save pode chegar aqui como cópia anterior; o estado local reflete o clique.
+ const [observado,OB]=useState(null);
+ useEffect(()=>OB(null),[c,id]);
  if(!q||q.proprio||!q.acoes.length)return null;
+ const marcado=observado??obs?.observado;
+ const alternar=()=>{const a=alternarObservacaoF10(c,id);if(a)OB(a.tipo==='observar');};
  return <div className="pj-acoes-ficha pj-acoes-mercado" role="group" aria-label="Ações de mercado">{q.acoes.map(a=><span key={a.tipo} className="pj-acao-mercado">
   <button type="button" className="pj-comparar" disabled={!a.disponivel} aria-describedby={'pj-motivo-'+a.tipo} onClick={()=>solicitarNegociacaoF10(c,id,a.tipo)}>{a.rotulo}</button>
-  {!a.disponivel&&<small id={'pj-motivo-'+a.tipo}>{a.motivo}</small>}</span>)}</div>;
+  {!a.disponivel&&<small id={'pj-motivo-'+a.tipo}>{a.motivo}</small>}</span>)}
+  {obs&&<span className="pj-acao-mercado"><button type="button" className="pj-comparar" aria-pressed={!!marcado} disabled={!marcado&&!obs.disponivel} aria-describedby="pj-motivo-observar" onClick={alternar}>{marcado?'Na lista de observação ✓':'Observar'}</button>
+  {!marcado&&!obs.disponivel?<small id="pj-motivo-observar">{obs.motivo}</small>:marcado?<small id="pj-motivo-observar">Clique para remover. Sem custo de crédito.</small>:null}</span>}</div>;
 }
 export default function ArquivoAtletasFM({c,onConfrontos,jogadorInicial=null}){
  const u=c.tecnico?.universo||c.universo||{};

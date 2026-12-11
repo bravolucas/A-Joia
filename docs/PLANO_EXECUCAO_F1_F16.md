@@ -220,6 +220,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
   - Feito (elenco do usuário): a trava de 30 atletas bloqueava 100% das compras, empréstimos e promoções em 19 clubes reais que começam com 31–38 atletas (Atlético-MG e Novorizontino 38, São Paulo 36). Agora é uma trava técnica de 45 (`LIMITE_ELENCO_HISTORIA`); caixa e teto salarial são o limite real. As regras de ocupação da IA (30) não mudaram.
 - F8.6 — Empréstimo para desenvolvimento com objetivo de minutos e nível, salário compartilhado, retorno e opção; preservar identidade e vínculo. Negociações atômicas com histórico e obrigações no clube, mesmo após troca de técnico.
 - F8.7 — Central de mercado e Dia D, lista de observação, propostas agrupadas por atleta, comparação, alertas e decisão explícita; pesquisa eficiente sem entrar clube por clube.
+  - Feito (ficha → lista de observação): o botão Observar na ficha de qualquer atleta usa a lista de observação do scouting (gratuita, limite 40), com a mesma elegibilidade da pesquisa; a carreira ativa aplica a ação validada por clube e temporada.
 
 ### Situação e critérios de aceite
 

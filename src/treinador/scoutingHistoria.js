@@ -29,6 +29,11 @@ function candidatos(c){
  return res;
 }
 function base(t){return {versao:1,clube:t.clube,ano:t.ano,gastos:0,observados:[],relatorios:[]};}
+// F8.7 — a ficha do atleta consulta a mesma elegibilidade da pesquisa.
+export function observavelScoutingHistoria(c,alvo){
+ if(alvo==null)return false;const chave=String(alvo);
+ return candidatos(c).some(j=>id(j)===chave);
+}
 export function estadoScoutingHistoria(c){
  if(!elegivel(c))return null;
  const t=c.tecnico,s=t.scoutingHistoria;

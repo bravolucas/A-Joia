@@ -55,3 +55,25 @@ test('Elenco real acima de 30 não bloqueia contratações; a trava técnica fic
  const q=fora.map(p=>consultarCompraScoutingHistoria(cheio,p.id)).find(x=>x.status==='inscricao');
  assert.equal(LIMITE_ELENCO_HISTORIA,45);assert.match(q.motivo,/Limite técnico de 45 atletas/);
 });
+test('F8.7: observar pela ficha usa a lista do scouting, sem crédito, e respeita o limite',async()=>{
+ const {observacaoFichaF10,alternarObservacaoF10,EVENTO_OBSERVAR_F10}=await import('../src/treinador/negociacaoFichaF10.js');
+ const {agirScoutingHistoria,estadoScoutingHistoria,LIMITE_OBSERVACAO_HISTORIA}=await import('../src/treinador/scoutingHistoria.js');
+ const c=carreira(),t=c.tecnico;
+ const alvo=c.mundo.jogadores.find(p=>!p.aposentado&&p.clubeNome&&p.clubeNome!==t.clube&&p.posicao);
+ const proprio=c.mundo.jogadores.find(p=>p.clubeNome===t.clube);
+ assert.equal(observacaoFichaF10(c,proprio.id),null);
+ assert.deepEqual(observacaoFichaF10(c,alvo.id),{observado:false,disponivel:true,motivo:null,total:0});
+ const eventos=[];const alvoEventos={dispatchEvent:e=>eventos.push(e)};
+ const acao=alternarObservacaoF10(c,alvo.id,{alvo:alvoEventos});
+ assert.equal(eventos[0].type,EVENTO_OBSERVAR_F10);assert.deepEqual(eventos[0].detail,acao);
+ const n=agirScoutingHistoria(c,acao);
+ assert.deepEqual(estadoScoutingHistoria(n).observados,[String(alvo.id)]);
+ assert.equal(estadoScoutingHistoria(n).gastos,0);
+ assert.equal(observacaoFichaF10(n,alvo.id).observado,true);
+ assert.equal(alternarObservacaoF10(n,alvo.id,{alvo:alvoEventos}).tipo,'remover');
+ const s=estadoScoutingHistoria(n);
+ const cheia={...n,tecnico:{...n.tecnico,scoutingHistoria:{...s,observados:Array.from({length:LIMITE_OBSERVACAO_HISTORIA},(_,i)=>'x'+i)}}};
+ const q=observacaoFichaF10(cheia,alvo.id);
+ assert.equal(q.disponivel,false);assert.match(q.motivo,/já tem 40/);
+ assert.equal(alternarObservacaoF10(cheia,alvo.id,{alvo:alvoEventos}),null);
+});

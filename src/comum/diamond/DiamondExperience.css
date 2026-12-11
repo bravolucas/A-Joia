@@ -479,3 +479,7 @@ html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros :is(
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros p{font-size:12px;color:var(--dx-secundario);margin:0 0 12px}
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia :is(button,select,input,summary):focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
 @media(max-width:480px){html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros{padding:10px;gap:8px}html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros p{flex-basis:100%;margin:0}}
+
+/* V10/R03: fotografia contextual da academia, somente no piloto. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-cenario{display:block;overflow:hidden;border-radius:10px;margin:0 0 14px;}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-cenario img{display:block;width:100%;height:clamp(120px,19vw,230px);object-fit:cover;object-position:center 62%;}

@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resumoPosseF3} from '../src/simulacao/posseDuelosF3.js';
+import {registrarLigaHistoria} from '../src/treinador/registroPartidaHistoria.js';
+import {compactarJogos,jogosDaEdicao} from '../src/simulacao/mundoVivo.js';
+import {resumoPosseF3,estatisticasPilotoDaPartidaF3} from '../src/simulacao/posseDuelosF3.js';
 import {autoriaPosseF3} from '../src/simulacao/autoriaPosseF3.js';
-import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
+import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
 const pos=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','PD','PE','ATA'];
 const folha=(clube,ovr=75)=>({clube,cadastroConfirmadoHistoria:true,banco:[],titulares:pos.map((vaga,i)=>({vaga,jogador:{id:clube+i,nome:clube+i,posicao:vaga,ovr}}))});
 const plano=clube=>({estilo:'equilibrado',comBola:pos.map((posicao,i)=>({id:clube+i,posicao})),semBola:pos.map((posicao,i)=>({id:clube+i,posicao})),instrucoes:{}});
@@ -35,4 +37,34 @@ test('F3.2: substituto só recebe ações após entrar; piloto desligado não ge
  const a=autoriaPosseF3(e);assert.equal(a.pro.some(x=>x.id==='S1'),false);
  const desligado=avancarSessaoPartidaHistoria(iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false}),90,semDisciplina);
  assert.equal(autoriaPosseF3(desligado.estado),null);
+});
+
+
+test('F3: estatísticas sobrevivem ao arquivo compacto com o clube do usuário como visitante',()=>{
+ const sessao=avancarSessaoPartidaHistoria(iniciarSessaoPartidaHistoria(taxas,ctx),90,semDisciplina);
+ const placar=resultadoSessaoPartidaHistoria(sessao);
+ const jogo=registrarLigaHistoria({modalidade:'historia',motorTecnicoVersao:2,clube:'A',ano:2030,liga:'brasileirao'},
+  {nome:'B',casa:false},1,placar,sessao.estado.escalacao);
+ const arquivo=JSON.parse(JSON.stringify(compactarJogos([jogo],{arquivarSumulas:true})));
+ const [reaberto]=jogosDaEdicao({jogos:arquivo});
+ const resumo=estatisticasPilotoDaPartidaF3(reaberto);
+ const real=resumoPosseF3(sessao.estado);
+ assert.equal(resumo.cobertura,1);
+ assert.deepEqual(resumo.equipes.map(e=>[e.nome,e.lado,e.passes]),[['B','contra',real.contra.passes],['A','pro',real.pro.passes]]);
+ assert.deepEqual(autoriaPosseF3(reaberto.dinamicaHistoria),autoriaPosseF3(sessao.estado));
+ assert.equal(estatisticasPilotoDaPartidaF3(jogosDaEdicao({jogos:arquivo},{incluirSumulas:false})[0]),null);
+ assert.equal(estatisticasPilotoDaPartidaF3({...reaberto,fora:'Outra equipe'}),null);
+ assert.equal(estatisticasPilotoDaPartidaF3({...reaberto,dinamicaHistoria:{...reaberto.dinamicaHistoria,ate:89}}),null);
+});
+
+test('F3: lesão ou expulsão preserva autoria no intervalo já disputado',()=>{
+ const sessao=avancarSessaoPartidaHistoria(iniciarSessaoPartidaHistoria(taxas,ctx),45,semDisciplina);
+ const alvo=sessao.estado.participantes.find(p=>p.id==='A10');
+ const antes=autoriaPosseF3(sessao.estado);
+ assert.ok(antes.pro.find(p=>p.id===alvo.id));
+ for(const status of ['expulso','lesionado']){
+  const estado={...sessao.estado,participantes:sessao.estado.participantes.map(p=>
+   p===alvo?{...p,[status]:true,fim:45}:p)};
+  assert.deepEqual(autoriaPosseF3(estado),antes);
+ }
 });

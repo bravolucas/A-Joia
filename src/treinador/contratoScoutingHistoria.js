@@ -2,10 +2,11 @@
 export function avaliarContratoScoutingHistoria(q,termos={}){
  const falha=(status,motivo,extra={})=>({status,motivo,...extra});
  if(q?.status!=='negociavel')return falha('indisponivel',q?.motivo||'Negociação indisponível.');
- const {valor,salario=q.salario,anos=3,luvas=0}=termos;
+ const livre=q.agenteLivre===true&&q.origem===null&&q.pedido===0&&q.piso===0;
+ const {valor=livre?0:undefined,salario=q.salario,anos=3,luvas=0}=termos;
  if(!Number.isSafeInteger(anos)||anos<1||anos>5)return falha('invalido','Escolha de 1 a 5 anos de contrato.');
  if(!Number.isSafeInteger(salario)||salario<1||!Number.isSafeInteger(luvas)||luvas<0||
-    !Number.isSafeInteger(valor)||valor<1||valor>q.pedido)
+    !Number.isSafeInteger(valor)||(livre?valor!==0:valor<1||valor>q.pedido))
   return falha('invalido','Informe valores inteiros válidos em milhares de euros.');
  if(!Number.isFinite(q.salario)||q.salario<1||!Number.isFinite(q.saldo)||!Number.isFinite(q.espacoSalarial))
   return falha('indisponivel','Dados financeiros incompletos.');

@@ -42,8 +42,8 @@ function resumoSave(chave,seletivo=false) {
   }
 }
 
-function AcessoModo({titulo, descricao, icone, salvo, onAbrir}) {
-  return <article className="menu-modo">
+function AcessoModo({titulo, descricao, icone, salvo, onAbrir, modo}) {
+  return <article className="menu-modo" data-modo={modo}>
     <button className="menu-modo-entrada" onClick={() => onAbrir(!salvo)}>
       <span className="menu-modo-icone" aria-hidden="true"><Icone e={icone} size={24} cor="#b9deff" /></span>
       <span className="menu-modo-texto">
@@ -160,9 +160,9 @@ export default function App({aberturaSeletiva=false}={}) {
       <section className="menu-outros" aria-labelledby="menu-outros-titulo">
         <h2 id="menu-outros-titulo">Outras carreiras</h2>
         <div className="menu-grade">
-          <AcessoModo titulo="Modo Express" descricao="Uma decisão por temporada." icone="⚡" salvo={salvos.express} onAbrir={nova => abrir('express', nova)} />
+          <AcessoModo modo="express" titulo="Modo Express" descricao="Uma decisão por temporada." icone="⚡" salvo={salvos.express} onAbrir={nova => abrir('express', nova)} />
 
-          <AcessoModo titulo="Modo Treinador" descricao="Treinador História · gestão e carreira independente." icone="📋" salvo={salvos.treinador} onAbrir={nova => abrir('treinador', nova)} />
+          <AcessoModo modo="treinador" titulo="Modo Treinador" descricao="Treinador História · gestão e carreira independente." icone="📋" salvo={salvos.treinador} onAbrir={nova => abrir('treinador', nova)} />
         </div>
       </section>
     </main>

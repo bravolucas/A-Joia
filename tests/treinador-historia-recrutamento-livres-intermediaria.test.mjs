@@ -15,13 +15,13 @@ function fixture(){
  return {...c,mundo:{...c.mundo,jogadores:[...c.mundo.jogadores,p]},tecnico:{...t,janelaIntermediariaHistoria:pausaJanelaIntermediariaHistoria(t,{data:7.2})}};
 }
 test('agente livre entra por scouting, sem duplicação e com ajuste de salários',()=>{
- const c=fixture(),id='livre-fixture',q=consultarCompraScoutingHistoria(c,id);assert.equal(q.status,'negociavel',q.motivo);
+ const c=fixture(),id='livre-fixture',q=consultarCompraScoutingHistoria(c,id);assert.equal(q.status,'negociavel',q.motivo);assert.equal(q.agenteLivre,true);assert.equal(q.pedido,0);assert.equal(q.piso,0);assert.ok(q.salario>0);
  const termos={cotacao:q,valor:q.pedido,salario:q.salario,anos:3,luvas:0};
  assert.equal(negociarElencoTecnico(c,'compra',id).tecnico.avisoGestao.erro,true);
  const r=negociarElencoTecnico(c,'compra-scouting',id,termos);assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
  assert.equal(r.mundo.jogadores.filter(p=>p.id===id).length,1);
  const p=r.mundo.jogadores.find(p=>p.id===id);assert.equal(p.clubeNome,c.tecnico.clube);assert.equal(p.salario,q.salario);assert.equal(p.chegadaIntermediariaHistoria.diaFiscal,168);
- assert.equal(r.tecnico.gestao.saldo,c.tecnico.gestao.saldo-q.pedido);
+ assert.equal(r.tecnico.gestao.saldo,c.tecnico.gestao.saldo);assert.equal(r.mundo.transferencias.at(-1).valor,0);assert.equal(r.mundo.transferencias.at(-1).tipo,'livre');
  assert.equal(r.mundo.ajustesSalariaisHistoria.ajustes.find(x=>x[0]===c.tecnico.clube)[1],-q.salario*168);
  assert.equal(negociarElencoTecnico(r,'compra-scouting',id,termos).tecnico.avisoGestao.erro,true);
  assert.equal(negociarElencoTecnico({...c,tecnico:fecharJanelaIntermediariaHistoria(c.tecnico)},'compra-scouting',id,termos).tecnico.avisoGestao.erro,true);
@@ -178,4 +178,14 @@ test('venda do último centroavante nas duas janelas não exige reposição posi
  assert.equal(vendido.tecnico.gestao.elenco.filter(j=>j.posicao==='ATA').length,0);
  assert.notEqual(vendido.mundo.jogadores.find(j=>j.id===p.id).clubeNome,t.clube);
  assert.equal(vendido.mundo.jogadores.length,preparado.mundo.jogadores.length);
+});
+
+
+test('livre na janela intermediária: luvas são o único desembolso imediato e taxa positiva é recusada',()=>{
+ const c=fixture(),q=consultarCompraScoutingHistoria(c,'livre-fixture');assert.equal(q.status,'negociavel',q.motivo);
+ const luvas=Math.min(10,q.saldo);const termos={cotacao:q,valor:0,salario:q.salario,anos:3,luvas};
+ const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'compra-scouting',q.id,termos);assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);
+ assert.equal(r.tecnico.gestao.saldo,c.tecnico.gestao.saldo-luvas);assert.equal(r.mundo.transferencias.at(-1).valor,0);
+ assert.equal(r.mundo.jogadores.find(p=>p.id===q.id).movimentos.at(-1).luvas,luvas);assert.equal(JSON.stringify(c),antes);
+ const invalido=negociarElencoTecnico(c,'compra-scouting',q.id,{...termos,valor:1});assert.equal(invalido.tecnico.avisoGestao.erro,true);assert.deepEqual(invalido.mundo,c.mundo);
 });

@@ -11,7 +11,7 @@ import {avaliarEmprestimoHistoria,dividirSalarioEmprestimo,folhasSalariaisHistor
 import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
 import {cotarObraAcademiaHistoria} from './investimentoAcademiaHistoria.js';
 import {atualizarAcademiasV2,promoverJovemBaseV2} from './baseFormacaoV2.js';
-import {conectarElencoMundo,aplicarNegociacaoMundo,destinoDaVenda,jogadorDaGestao,converterGestaoEconomia,migrarEconomiaMundo,precoPedidoMundo,metadadosGestao} from '../simulacao/elencoUnificado.js';
+import {conectarElencoMundo,aplicarNegociacaoMundo,destinoDaVenda,jogadorDaGestao,converterGestaoEconomia,migrarEconomiaMundo,precoPedidoMundo,opcoesLivresHistoria,metadadosGestao} from '../simulacao/elencoUnificado.js';
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEuro} from '../simulacao/economia.js';
 import {carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
 import {cotarComissaoNominalHistoria} from './comissaoNominalHistoria.js';
@@ -124,13 +124,13 @@ export function gerarMercadoTecnico(t){
 export function elencoClubeTecnico(c,clube){
  const g=c.tecnico?.gestao;
  if(clube===g?.clube)return g.elenco;
- return (c.mundo?.jogadores||[]).filter(p=>!p.aposentado&&(p.clubeNome||'')===clube).map(p=>({...jogadorDaGestao(p),id:p.id,clubeVendedor:p.clubeNome||null,...precoPedidoMundo(c.mundo,p,g?.forcaMercado),origem:'mercado'}));
+ return (c.mundo?.jogadores||[]).filter(p=>!p.aposentado&&(p.clubeNome||'')===clube).map(p=>({...jogadorDaGestao(p),id:p.id,clubeVendedor:p.clubeNome||null,...precoPedidoMundo(c.mundo,p,g?.forcaMercado,opcoesLivresHistoria(c.tecnico,g)),origem:'mercado'}));
 }
 function alvoContratacao(c,g,id){
  if(!g.cadastroUnificado)return gerarMercadoTecnico(c.tecnico).find(j=>j.id===id);
  const p=c.mundo?.jogadores.find(p=>!p.aposentado&&p.clubeNome!==g.clube&&String(p.id)===String(id));
  if(!p||(c.tecnico.modalidade==='historia'&&c.tecnico.motorTecnicoVersao===2&&p.voce)||p.emprestimo||g.movimentos.some(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada','dispensa'].includes(m.tipo)&&String(m.mundoId??m.jogador)===String(p.id)))return null;
- return {...jogadorDaGestao(p),id:p.id,clubeVendedor:p.clubeNome||null,...precoPedidoMundo(c.mundo,p,g.forcaMercado),origem:'mercado'};
+ return {...jogadorDaGestao(p),id:p.id,clubeVendedor:p.clubeNome||null,...precoPedidoMundo(c.mundo,p,g.forcaMercado,opcoesLivresHistoria(c.tecnico,g)),origem:'mercado'};
 }
 function validarJanela(t){
  if(!t?.clube||t.demitido||t.desempregado)throw new Error('Você precisa estar empregado para administrar o elenco.');
@@ -169,15 +169,14 @@ export function consultarCompraScoutingHistoria(c,id){
  const livre=janela?livreIntermediarioHistoria(c,id):null;
  const vinculado=janela&&!livre?vinculadoIntermediarioHistoria(c,id):null;
  if(janela&&!livre&&!vinculado)return {status:'janela',motivo:'Nesta janela são elegíveis atletas livres desde o início da edição ou vinculados de ligas com calendário fiscal compatível, projeção verificável, sem pendências físicas ou disciplinares não conciliadas e sem transferência anterior.'};
- let alvo=alvoContratacao(c,g,id);
- if(alvo&&livre){const salario=Math.max(1,salarioMensalEuro({...livre,liga:t.liga}));alvo={...alvo,salario,valor:salario*2};}
+ const alvo=alvoContratacao(c,g,id);
  if(!alvo||g.elenco.some(j=>String(j.mundoId??j.id)===String(id)))return {status:'indisponivel',motivo:'Atleta indisponível nesta janela.'};
  const origem=alvo.clubeVendedor||null;
- const base={id:String(id),clube:t.clube,ano:t.ano,origem,pedido:alvo.valor,salario:alvo.salario,anos:3,
+ const base={id:String(id),clube:t.clube,ano:t.ano,origem,agenteLivre:alvo.agenteLivre===true,pedido:alvo.valor,salario:alvo.salario,anos:3,
   saldo:g.saldo,espacoSalarial:resumoGestaoTecnico(g).espacoSalarial,...(janela?{janelaIntermediaria:janela.diaFiscal}:{})};
  const bloquear=(status,motivo)=>({...base,status,motivo});
  if(!Number.isFinite(base.pedido)||!Number.isFinite(base.salario)||!Number.isFinite(base.saldo)||!Number.isFinite(base.espacoSalarial))return bloquear('indisponivel','Dados financeiros incompletos.');
- if(alvo.negociavel===false)return bloquear('vendedor','O clube vendedor não aceita negociar este titular.');
+ if(alvo.negociavel===false)return bloquear(base.agenteLivre?'contrato':'vendedor',base.agenteLivre?'O atleta sem clube não possui contrato zero confirmado.':'O clube vendedor não aceita negociar este titular.');
  if(origem&&!liberdadePosicionalMercadoHistoria(c)){
   const elenco=c.mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome===origem);
   const antes=diagnosticarElenco(elenco,{contarSecundarias:true}),depois=diagnosticarElenco(elenco.filter(p=>String(p.id)!==String(id)),{contarSecundarias:true});
@@ -193,16 +192,16 @@ export function consultarCompraScoutingHistoria(c,id){
  if(g.elenco.length>=30)return bloquear('inscricao','Limite de 30 jogadores atingido.');
  if(base.espacoSalarial<base.salario)return bloquear('salario','O salário ultrapassa o teto mensal.');
  const desconto=origem?(alvo.titular?.04:alvo.contrato<=1?.18:.10):0;
- const piso=Math.max(1,Math.ceil(base.pedido*(1-desconto)));
+ const piso=base.agenteLivre?0:Math.max(1,Math.ceil(base.pedido*(1-desconto)));
  if(base.saldo<piso)return bloquear('orcamento','O orçamento não comporta a negociação.');
  if(janela&&vinculado){const projetado={...c,mundo:{...c.mundo,jogadores:c.mundo.jogadores.map(p=>String(p.id)===String(id)?{...p,clubeNome:t.clube,liga:t.liga,salario:base.salario}:p)}};const r=sincronizarProjecoesMercadoHistoria(c,projetado,{diaFiscal:janela.diaFiscal});if(!r.ok)return bloquear('janela',r.motivo);}
- return {...base,status:'negociavel',interesse,piso,motivo:'Negociação disponível; defina o prazo, salário e luvas.'};
+ return {...base,status:'negociavel',interesse,piso,motivo:base.agenteLivre?'Agente livre: taxa de transferência zero. Negocie prazo, salário e eventuais luvas.':'Negociação disponível; defina o prazo, salário e luvas.'};
 }
 function validarOfertaScoutingHistoria(c,id,opcoes){
  const q=consultarCompraScoutingHistoria(c,id);
  if(q.status!=='negociavel')throw new Error(q.motivo);
  const anterior=opcoes?.cotacao;
- if(!anterior||['id','clube','ano','origem','pedido','salario','piso','interesse','janelaIntermediaria'].some(k=>anterior[k]!==q[k]))
+ if(!anterior||['id','clube','ano','origem','agenteLivre','pedido','salario','piso','interesse','janelaIntermediaria'].some(k=>anterior[k]!==q[k]))
   throw new Error('A cotação mudou. Consulte novamente antes de enviar a proposta.');
  const resultado=avaliarContratoScoutingHistoria(q,opcoes);
  if(resultado.status!=='aceita')throw new Error(resultado.motivo);
@@ -215,14 +214,15 @@ export function contratarJogadorTecnico(c,id,opcoesScouting=null){
  if(!janela)validarJanela(t);const g=criarGestaoTecnico(t);
  if(g.elenco.some(j=>j.id===id))throw new Error('Esse jogador já está no elenco.');
  const alvo=alvoContratacao(c,g,id);if(!alvo)throw new Error('Jogador indisponível no mercado.');
- if(alvo.negociavel===false)throw new Error(`O ${alvo.clubeVendedor} não negocia um titular com um clube de menor porte.`);
+ if(alvo.negociavel===false)throw new Error(alvo.agenteLivre?'O atleta sem clube não possui contrato zero confirmado.':`O ${alvo.clubeVendedor} não negocia um titular com um clube de menor porte.`);
  if(g.elenco.length>=30)throw new Error('O elenco já tem 30 jogadores.');
- const termos=opcoesScouting?validarOfertaScoutingHistoria(c,id,opcoesScouting):{valor:alvo.valor,salario:alvo.salario,anos:3,luvas:0,custoInicial:alvo.valor};
+ // A rota rápida também respeita as condições de agentes livres do História.
+ const termos=opcoesScouting?validarOfertaScoutingHistoria(c,id,opcoesScouting):alvo.agenteLivre?validarOfertaScoutingHistoria(c,id,{cotacao:consultarCompraScoutingHistoria(c,id),valor:0,salario:alvo.salario,anos:3,luvas:0}):{valor:alvo.valor,salario:alvo.salario,anos:3,luvas:0,custoInicial:alvo.valor};
  const {valor,salario,anos,luvas,custoInicial}=termos;
  if(g.saldo<custoInicial)throw new Error('Orçamento insuficiente para esta contratação.');
  if(resumoGestaoTecnico(g).folha+salario>g.tetoSalarial)throw new Error('A contratação ultrapassa o teto salarial.');
- const gestao={...g,saldo:g.saldo-custoInicial,elenco:[...g.elenco,{...alvo,contrato:anos,salario}],movimentos:[...g.movimentos,{tipo:'compra',jogador:id,mundoId:alvo.mundoId,nome:alvo.nome,valor,moeda:'EUR',ano:g.ano,...(opcoesScouting?{salario,contrato:anos,luvas,custoInicial,custoTotal:termos.custoTotal}:{})}]};
- const novo=aplicarNegociacaoMundo(c,gestao,{tipo:'compra',alvo,valor,...(opcoesScouting?{termosCompra:{anos,salario,luvas}}:{})});
+ const gestao={...g,saldo:g.saldo-custoInicial,elenco:[...g.elenco,{...alvo,contrato:anos,salario}],movimentos:[...g.movimentos,{tipo:'compra',jogador:id,mundoId:alvo.mundoId,nome:alvo.nome,valor,moeda:'EUR',ano:g.ano,...(opcoesScouting||alvo.agenteLivre?{salario,contrato:anos,luvas,custoInicial,custoTotal:termos.custoTotal,...(alvo.agenteLivre?{agenteLivre:true}:{})}:{})}]};
+ const novo=aplicarNegociacaoMundo(c,gestao,{tipo:'compra',alvo,valor,...(opcoesScouting||alvo.agenteLivre?{termosCompra:{anos,salario,luvas}}:{})});
  if(!janela)return novo;
  const r=sincronizarProjecoesMercadoHistoria(anterior,novo,{diaFiscal:janela.diaFiscal});if(!r.ok)throw new Error(r.motivo);
  return {...r.estado,mundo:{...r.estado.mundo,jogadores:r.estado.mundo.jogadores.map(p=>String(p.id)===String(id)?{...p,chegadaIntermediariaHistoria:{ano:t.ano,clube:t.clube,diaFiscal:janela.diaFiscal,...(alvo.clubeVendedor?{origem:alvo.clubeVendedor}:{})}}:p)}};

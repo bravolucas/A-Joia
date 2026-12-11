@@ -7,6 +7,8 @@ on:
       - 'scripts/auditar-mercado-elencos-historia.mjs'
       - 'src/simulacao/auditoriaMercadoElencosHistoria.js'
       - 'src/treinador/planejamentoElencosIA.js'
+      - 'src/treinador/reposicaoLivresHistoria.js'
+      - 'tests/fm-f8-reposicao-livres.test.mjs'
       - 'src/treinador/baseFormacaoV2.js'
       - 'src/treinador/mercadoTecnico.js'
       - 'tests/fm-f8-auditoria-elencos.test.mjs'
@@ -23,8 +25,16 @@ jobs:
         include:
           - origem: direta
             seed: A
+            politica: sem-acoes
           - origem: legado
             seed: B
+            politica: sem-acoes
+          - origem: direta
+            seed: A
+            politica: renovar-vencimentos
+          - origem: legado
+            seed: B
+            politica: renovar-vencimentos
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -33,12 +43,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-package-lock --no-audit --no-fund
-      - run: node --test tests/fm-f8-auditoria-elencos.test.mjs
+      - run: node --test tests/fm-f8-auditoria-elencos.test.mjs tests/fm-f8-protecoes-mercado.test.mjs tests/fm-f8-reposicao-livres.test.mjs tests/fm-f8-alerta-vencimentos.test.mjs
       - name: Simular 10 temporadas e medir fluxos reais
-        run: node scripts/auditar-mercado-elencos-historia.mjs 10 ${{ matrix.origem }} ${{ matrix.seed }} auditoria/mercado-elencos.json
+        run: node scripts/auditar-mercado-elencos-historia.mjs 10 ${{ matrix.origem }} ${{ matrix.seed }} auditoria/mercado-elencos.json ${{ matrix.politica }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mercado-elencos-${{ matrix.origem }}
+          name: mercado-elencos-${{ matrix.origem }}-${{ matrix.politica }}
           path: auditoria/
           if-no-files-found: warn

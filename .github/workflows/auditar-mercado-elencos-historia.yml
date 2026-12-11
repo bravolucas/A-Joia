@@ -1,0 +1,44 @@
+name: Auditar elencos, livres e empréstimos História
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/auditar-mercado-elencos-historia.yml'
+      - 'scripts/auditar-mercado-elencos-historia.mjs'
+      - 'src/simulacao/auditoriaMercadoElencosHistoria.js'
+      - 'src/treinador/planejamentoElencosIA.js'
+      - 'src/treinador/baseFormacaoV2.js'
+      - 'src/treinador/mercadoTecnico.js'
+      - 'tests/fm-f8-auditoria-elencos.test.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - origem: direta
+            seed: A
+          - origem: legado
+            seed: B
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f8-auditoria-elencos.test.mjs
+      - name: Simular 10 temporadas e medir fluxos reais
+        run: node scripts/auditar-mercado-elencos-historia.mjs 10 ${{ matrix.origem }} ${{ matrix.seed }} auditoria/mercado-elencos.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mercado-elencos-${{ matrix.origem }}
+          path: auditoria/
+          if-no-files-found: warn

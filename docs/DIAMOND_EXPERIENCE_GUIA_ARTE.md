@@ -48,3 +48,6 @@ Nesta rodada, apenas R05 e R12 receberam novas aplicações CSS de arquivos exis
 | R12 | cenarios/recuperacao-premium.webp | Aplicado no departamento médico do piloto; origem declarada em arte/CREDITOS.md |
 
 As imagens R05/R12 foram localizadas no GitHub antes da aplicação. Escudos e troféus permanecem intactos conforme orientação do responsável pelo projeto; isso não constitui validação de licenças. Não usar fotos obtidas em pesquisa como arquivos do jogo. Não adicionar um arquivo novo ao manifesto sem documentação de origem e revisão de distribuição. A composição final, contraste sobre imagens, cortes e desempenho devem ser aferidos em navegador. O piloto continua opt-in, sem publicação.
+
+### R04 — pré-jogo
+Aplicado `arte/jornada/vestiario.webp` somente no confronto de liga antes do resultado, via CSS opt-in. Origem declarada em arte/jornada/CREDITOS.md. Não altera fundo da transmissão, escudos ou placar final. Sem nova imagem; recorte, contraste e revisão de uso pendentes.

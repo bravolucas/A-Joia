@@ -1,7 +1,7 @@
 import React, {Suspense, lazy, useEffect, useMemo, useRef, useState} from 'react';
 import {BotaoSom} from './comum/EstiloRapido.jsx';
 import {Gema} from './comum/Gema.jsx';
-import Icone from './comum/Icone.jsx';
+import Icone from './comum/IconeMenu.jsx';
 import {consultarPersistente,resumoPersistente,prepararSlotPersistente,descarregarCarreiraPersistente,diagnosticarRecuperacao,snapshotRecuperacaoSobDemanda} from './simulacao/armazenamentoMundo.js';
 import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR, SAVES_DE_CARREIRA} from './simulacao/chavesCarreira.js';
 import {carreiraTecnicoEncerrada} from './treinador/longevidadeTecnico.js';

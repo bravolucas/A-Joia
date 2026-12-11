@@ -471,3 +471,11 @@ html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos bu
 html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos button[aria-pressed=true]{background:var(--dx-elevada);color:var(--dx-texto);border-color:var(--dx-acento);box-shadow:inset 0 -2px var(--dx-acento)}
 html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos span{color:var(--dx-secundario)}
 html[data-diamond-preview="1"][data-visual="diamante"] .ge-filtro-vencimentos button:focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+
+/* F9/V10: seleção de jovens, sem alterar promoção, orçamento ou estatísticas. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:12px 16px;border-bottom:1px solid var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros label{display:grid;gap:6px;flex:1 1 140px;font-size:12px;color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros select{min-height:44px;max-width:100%;background:var(--dx-fundo);color:var(--dx-texto);border:1px solid var(--dx-borda);border-radius:8px;padding:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros p{font-size:12px;color:var(--dx-secundario);margin:0 0 12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia :is(button,select,summary):focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+@media(max-width:480px){html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros{padding:10px;gap:8px}html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-filtros p{flex-basis:100%;margin:0}}

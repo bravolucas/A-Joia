@@ -5,22 +5,37 @@ import {taxasPartidaTecnico} from './motorPartidaTecnico.js';
 // O número de chances é Poisson(lambda / E[xG]); a conversão de cada chance
 // usa seu próprio xG. Por thinning, os gols mantêm a distribuição Poisson(lambda)
 // usada pelas probabilidades pré-jogo. Não se parte de um placar já sorteado.
+// Distribuição provisória do piloto F3, com quatro faixas de qualidade da Euro 2024.
+const PERFIL_PILOTO_F3=[[.50,.03],[.84,.09],[.95,.23],[1,.575]];
+function mediaXg(perfil){
+ let anterior=0,soma=0;
+ for(const [limite,xg] of perfil){
+  soma+=(limite-anterior)*xg;
+  anterior=limite;
+ }
+ return soma;
+}
 const XG_MEDIO=.5*.06+.35*.16+.15*.32;
+const XG_MEDIO_PILOTO_F3=mediaXg(PERFIL_PILOTO_F3);
 const sorteio=rng=>Math.max(0,Math.min(1-Number.EPSILON,Number(rng())||0));
 function poisson(media,rng){
  let n=0,p=1;const limite=Math.exp(-Math.max(0,media));
  do{n++;p*=sorteio(rng);}while(p>limite&&n<256);
  return n-1;
 }
-export function simularFinalizacoesHistoria(taxas,rng,{duracao=90,inicio=0,fator=1,calibracao=null,conversaoF3=null}={}) {
+export function simularFinalizacoesHistoria(taxas,rng,{duracao=90,inicio=0,fator=1,calibracao=null,conversaoF3=null,versaoCalibracaoF3=0}={}) {
  const finalizacoes=[];const gols={pro:0,contra:0};
  const escala=calibracao?.escalaXg??1,defesaSemGol=calibracao?.defesaSemGol??.38;
+ const usarPerfilF3=versaoCalibracaoF3>=4&&!!conversaoF3;
+ const xgMedio=usarPerfilF3?XG_MEDIO_PILOTO_F3:XG_MEDIO;
  for(const lado of ['pro','contra']){
   const taxa=Number.isFinite(taxas[lado])?Math.max(0,Math.min(5.5,taxas[lado])):0;
-  const n=poisson(taxa*(duracao/90)*fator/(XG_MEDIO*escala),rng);
+  const n=poisson(taxa*(duracao/90)*fator/(xgMedio*escala),rng);
   for(let i=0;i<n;i++){
    const minuto=inicio+1+Math.floor(sorteio(rng)*duracao);
-   const qualidade=sorteio(rng),baseXg=(qualidade<.5?.06:qualidade<.85?.16:.32)*escala;
+   const qualidade=sorteio(rng);
+   const nivel=usarPerfilF3?PERFIL_PILOTO_F3.find(([limite])=>qualidade<limite)[1]:(qualidade<.5?.06:qualidade<.85?.16:.32);
+   const baseXg=nivel*escala;
    const multiplicador=Number.isFinite(conversaoF3?.[lado])?Math.max(.82,Math.min(1.18,conversaoF3[lado])):1;
    const xg=conversaoF3?Math.min(.99,baseXg*multiplicador):baseXg;
    const gol=sorteio(rng)<xg;

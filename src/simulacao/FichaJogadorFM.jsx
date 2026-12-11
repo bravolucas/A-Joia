@@ -183,6 +183,8 @@ function Por90({c,p,goleiro}){
    <Kpi valor={dec(m.participacoesPor90)} rotulo="Participações / 90"/><Kpi valor={m.minutosPorGol?m.minutosPorGol.toLocaleString('pt-BR'):'—'} rotulo="Minutos por gol"/></>}
    <Kpi valor={dec(m.cartoesPor90)} rotulo="Cartões / 90"/></div>:<p className="fj-vazio">Os jogos arquivados não têm minutos registrados para este atleta.</p>}
   {m.minutos>0&&!m.amostraSuficiente&&<p className="fj-vazio">Amostra curta (menos de 270 minutos): use com cautela.</p>}
+  {m.temporadas.length>1&&<div className="fj-tabela-rolagem"><table className="fj-tabela"><thead><tr><th>Ano</th><th>Min</th>{goleiro?<><th>Def/90</th><th>Sof/90</th></>:<><th>G/90</th><th>A/90</th></>}<th>Cobertura</th></tr></thead>
+   <tbody>{[...m.temporadas].reverse().map(x=><tr key={x.ano}><td>{x.ano}</td><td>{x.minutos.toLocaleString('pt-BR')}</td>{goleiro?<><td>{dec(x.defesasPor90)}</td><td>{dec(x.sofridosPor90)}</td></>:<><td>{dec(x.golsPor90)}</td><td>{dec(x.assistenciasPor90)}</td></>}<td>{Math.round(x.cobertura*100)}%</td></tr>)}</tbody></table></div>}
  </section>;
 }
 function Estatisticas({f,p,c}){

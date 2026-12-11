@@ -1,4 +1,4 @@
-import {perfilAtletaHistoria,GRUPOS_ATRIBUTOS_HISTORIA} from '../simulacao/perfilAtletaHistoria.js';
+import {perfilAtletaHistoria,gruposVisiveisAtributosHistoria} from '../simulacao/perfilAtletaHistoria.js';
 import {VERSAO_ECONOMIA} from '../simulacao/economia.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {elegivelPlanejamentoHistoria,planejarElencoHistoria} from './planejamentoElencoHistoria.js';
@@ -103,8 +103,8 @@ function faixa(ovr,nivel){
 // Nunca expõe o valor pontual, CA/PA interno ou medidas reais desconhecidas.
 function bandasAtributosF7(j){
  const perfil=perfilAtletaHistoria(j);if(!perfil)return null;
- return Object.fromEntries(Object.entries(GRUPOS_ATRIBUTOS_HISTORIA).map(([grupo,campos])=>[grupo,Object.fromEntries(campos.map(k=>{
-  const v=1+Math.round((perfil.atributos[k]-1)*19/98),min=1+Math.floor((v-1)/5)*5;
+ return Object.fromEntries(gruposVisiveisAtributosHistoria(perfil.posicao).map(([grupo,campos])=>[grupo,Object.fromEntries(campos.map(k=>{
+  const v=perfil.atributosEscala20[k],min=1+Math.floor((v-1)/5)*5;
   return [k,[min,Math.min(20,min+4)]];
  }))]));
 }

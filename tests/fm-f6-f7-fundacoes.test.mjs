@@ -16,7 +16,14 @@ test('F7: atributos em bandas apenas após aprofundamento, sem dados exatos',()=
  const a=acao(c,'relatorio'),b=acao(a,'aprofundar');
  assert.equal(pesquisarScoutingHistoria(a)[0].relatorio.atributosObservadosF7,undefined);
  const r=pesquisarScoutingHistoria(b)[0].relatorio.atributosObservadosF7;
- assert.equal(Object.values(r).flatMap(Object.values).length,15);
+ assert.equal(Object.values(r).flatMap(Object.values).length,24);
+ assert.equal(r.goleiro,undefined);
+ assert.ok(r.mental.movimentacao);
+ const goleiro={...c,mundo:{jogadores:[{...c.mundo.jogadores[0],posicao:'GOL'}]}};
+ const avaliado=acao(acao(goleiro,'relatorio'),'aprofundar');
+ const bandasGoleiro=pesquisarScoutingHistoria(avaliado)[0].relatorio.atributosObservadosF7;
+ assert.equal(Object.keys(bandasGoleiro.goleiro).length,5);
+ assert.ok(bandasGoleiro.goleiro.segurancaMaos.every(v=>v>=1&&v<=20));
  for(const faixa of Object.values(r).flatMap(Object.values))assert.ok(faixa[0]>=1&&faixa[1]<=20&&faixa[1]-faixa[0]===4);
  assert.equal(pesquisarScoutingHistoria({...b,tecnico:{...b.tecnico,ano:2031}})[0].relatorio,null);
  assert.strictEqual(b.mundo,c.mundo);

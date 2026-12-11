@@ -13,7 +13,7 @@ test('lote 4: 39 identidades exatas, códigos válidos e nacionalidade invariáv
   assert.ok(NACIONALIDADES.some(n=>n.id===nac),nac);
   for(const m of mundos){const p=m.jogadores.find(j=>j.nome===nome&&j.clubeOrigem===clube);assert.equal(p?.nac,nac,nome);assert.equal(p?.nacOrigem,'verificada');}
  }
- for(const m of mundos){assert.equal(m.jogadores.find(j=>j.nome==='Alan Franco'&&j.clubeOrigem==='São Paulo')?.nac,'ARG');assert.equal(m.jogadores.find(j=>j.nome==='Mycael'&&j.clubeOrigem==='Athletico-PR')?.nacOrigem,'verificada');} // Auditoria de 1.775 atletas (docs/NACIONALIDADES_ATLETAS_REAIS.csv) confirmou o antigo caso provisório.
+ for(const m of mundos){assert.equal(m.jogadores.find(j=>j.nome==='Alan Franco'&&j.clubeOrigem==='São Paulo')?.nac,'ARG');assert.equal(m.jogadores.find(j=>j.nome==='Mycael'&&j.clubeOrigem==='Athletico-PR')?.nacOrigem,'verificada');}
  assert.equal(nacionalidadeVerificadaLote4('Alan Franco','São Paulo'),null);
 });
 test('migração preserva histórico, transferência, nomes iguais e universos compartilhados',()=>{

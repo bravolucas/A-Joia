@@ -1,3 +1,4 @@
+import { NOMES_ATRIBUTOS_HISTORIA as nomesAtributosF7 } from '../simulacao/perfilAtletaHistoria.js';
 import React,{useEffect,useMemo,useState} from 'react';
 import {EVENTO_NEGOCIAR_F10,consumirNegociacaoF10} from './negociacaoFichaF10.js';
 import {MINIMOS_ELENCO} from '../simulacao/profundidadeElenco.js';
@@ -12,7 +13,6 @@ import {dividirSalarioEmprestimo} from './emprestimoHistoria.js';
 import {formatarEuro} from '../simulacao/economia.js';
 import {LIGAS,NACIONALIDADES} from '../dados/data.js';
 const faixa=j=>j.relatorio?j.relatorio.faixa.join('–'):j.relatorioAnterior?'Desatualizado':'Não avaliado';
-const nomesAtributosF7={tecnico:'Técnicos',fisico:'Físicos',mental:'Mentais',finalizacao:'Finalização',passe:'Passe',drible:'Drible',desarme:'Desarme',cruzamento:'Cruzamento',reflexos:'Reflexos',velocidade:'Velocidade',resistencia:'Resistência',forca:'Força',agilidade:'Agilidade',decisao:'Decisão',posicionamento:'Posicionamento',concentracao:'Concentração',visao:'Visão',compostura:'Compostura'};
 function BandasF7({relatorio}){
  const bandas=relatorio?.atributosObservadosF7;if(!bandas)return null;
  return <details><summary>Atributos observados · escala 1–20</summary>{Object.entries(bandas).map(([grupo,campos])=><div key={grupo}><b>{nomesAtributosF7[grupo]||grupo}</b><ul>{Object.entries(campos).map(([k,v])=><li key={k}>{nomesAtributosF7[k]||k}: {v.join('–')}</li>)}</ul></div>)}<small>Faixas simuladas, não valores exatos.</small></details>;

@@ -11,3 +11,9 @@ export function ordenarArquivoF14(atletas,criterio='gols'){
  const valor=p=>Number.isFinite(p[k])&&p[k]>=0?p[k]:-Infinity;
  return [...atletas].sort((a,b)=>valor(b)-valor(a)||(a.nome||'').localeCompare(b.nome||'','pt-BR')||String(a.id).localeCompare(String(b.id)));
 }
+
+// O filtro é optativo: zero preserva todos os registros, inclusive partidas ausentes.
+export function filtrarAmostraArquivoF14(atletas,minimo=0){
+ const n=[0,5,10,20].includes(minimo)?minimo:0;
+ return n===0?[...atletas]:atletas.filter(p=>Number.isInteger(p.jogos)&&p.jogos>=n);
+}

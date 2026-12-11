@@ -5,6 +5,7 @@ import {resolverCenarioDiamond} from '../comum/diamond/cenariosDiamond.js';
 import {diamondPreviewAtivo} from '../comum/diamond/visualDiamond.js';
 const imagensNegociacaoDiamond=Object.fromEntries(Object.entries(import.meta.glob('../../arte/diamond/*.webp',{eager:true,query:'?url',import:'default'})).map(([path,url])=>[path.split('/').pop(),url]));
 const cenarioNegociacaoDiamond=resolverCenarioDiamond(manifestoDiamond,imagensNegociacaoDiamond,'r06-negociacao-contratual',null);
+const cenarioScoutingDiamond=resolverCenarioDiamond(manifestoDiamond,imagensNegociacaoDiamond,'r08-scouting',null);
 import {MINIMOS_ELENCO} from '../simulacao/profundidadeElenco.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
 import {planejarElencoHistoria} from './planejamentoElencoHistoria.js';
@@ -108,7 +109,7 @@ function ScoutingClube({c,onAcao,onNegociar}){
   </tr>)}</tbody></table></div>
   {!resultados.length&&<p>Nenhum atleta corresponde aos filtros atuais.</p>}
   {resultados.length>limite&&<button type="button" className="ctm-text-button" onClick={()=>L(v=>v+30)}>Mostrar mais atletas</button>}
-  <details className="sch-servicos"><summary>Olheiros, missões e empréstimos do clube</summary><div className="sch-servicos-corpo">
+  <details className="sch-servicos"><summary>Olheiros, missões e empréstimos do clube</summary><div className="sch-servicos-corpo">{diamondPreviewAtivo()&&cenarioScoutingDiamond&&<picture className="dx-scouting-cenario"><source media="(max-width:650px)" srcSet={cenarioScoutingDiamond.mobile}/><img src={cenarioScoutingDiamond.desktop} alt="" loading="lazy" decoding="async"/></picture>}
   <MissoesF7 c={c} s={s} onAcao={onAcao} olheiro={olheiro}/>
   {olheiro&&<section className="sch-negociacao" aria-label="Recomendações do olheiro"><h3>Rodada de observação delegada</h3><p>{olheiro.restantes} créditos ainda autorizados. Confirme até três relatórios iniciais, sem compromisso financeiro.</p>{olheiro.sugestoes.map(j=><p key={j.id}>{j.nome} · {j.posicao} · {j.clube||'Livre'} · {formatarEuro(j.valor)} · {j.prioridade}</p>)}{!olheiro.sugestoes.length&&<p>Nenhuma sugestão dentro dos limites atuais.</p>}<button type="button" disabled={!olheiro.sugestoes.length} onClick={()=>onAcao({tipo:'rodada-olheiro',clube:s.clube,ano:s.ano,chaveRodada:olheiro.chaveRodada})}>Autorizar rodada de relatórios</button></section>}
   <details className="sch-avancados"><summary>Empréstimos do clube · {emprestimos.length}</summary>{emprestimos.length?<div className="sch-lista">{emprestimos.map(j=><article key={j.id}><div><strong>{j.nome}</strong><small>{j.posicao} · {j.direcao==='entrada'?'Recebido de':'Cedido a'} {j.clube}</small></div><div><b>{j.temporadasRestantes==null?'Retorno não informado':j.temporadasRestantes===0?'Retorno pendente':j.temporadasRestantes+' temporada(s) até retorno'}</b><small>Vínculo: {j.contrato??'—'} ano(s) · Cessionário paga {j.percentual}%{j.valorOpcao!=null?' · Opção: '+formatarEuro(j.valorOpcao):''}</small></div></article>)}</div>:<p>Nenhum empréstimo ativo.</p>}</details>

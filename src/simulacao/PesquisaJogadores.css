@@ -77,3 +77,10 @@ button.pj-linha:hover{background:#16273a}
 .pj-barra b{display:block;background:#5fd3b0}.pj-barra em{display:block;background:#7aa7ff}
 .pj-comparacao footer{display:flex;gap:14px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 @media (max-width:600px){.pj-pesquisa .fm27-player-hero{flex-wrap:wrap}.pj-comparar{margin:8px 0 0;width:100%}}
+/* F10.6 — ações de mercado na ficha */
+.pj-acoes-mercado{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.pj-acao-mercado{display:flex;flex-direction:column;gap:4px;max-width:280px}
+.pj-acao-mercado .pj-comparar{margin-left:0}
+.pj-comparar:disabled{border-color:#3a4a5e;color:#7f8fa3;cursor:not-allowed}
+.pj-acao-mercado small{color:#9fb0c3;font-size:11px;line-height:1.35}
+@media (max-width:600px){.pj-acao-mercado{max-width:none;width:100%}}

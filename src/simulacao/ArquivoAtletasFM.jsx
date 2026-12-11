@@ -7,6 +7,7 @@ import LinkEntidade from '../historia/LinkEntidade.jsx';
 import {setorJogador} from './forcaEquipe.js';
 import {NACIONALIDADES} from '../dados/data.js';
 import FichaJogadorFM from './FichaJogadorFM.jsx';
+import {acoesFichaJogadorF10,solicitarNegociacaoF10} from '../treinador/negociacaoFichaF10.js';
 import './PesquisaJogadores.css';
 
 const n=x=>Number.isFinite(x)?x.toLocaleString('pt-BR'):'—';
@@ -60,6 +61,13 @@ const POR_PAGINA=40;
 const iniciais=nome=>String(nome||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 
 /** Pesquisa de jogadores do save, no estilo da busca do FM: filtros, ordenação e ficha ao lado. */
+function AcoesMercadoF10({c,id}){
+ const q=useMemo(()=>acoesFichaJogadorF10(c,id),[c,id]);
+ if(!q||q.proprio||!q.acoes.length)return null;
+ return <div className="pj-acoes-ficha pj-acoes-mercado" role="group" aria-label="Ações de mercado">{q.acoes.map(a=><span key={a.tipo} className="pj-acao-mercado">
+  <button type="button" className="pj-comparar" disabled={!a.disponivel} aria-describedby={'pj-motivo-'+a.tipo} onClick={()=>solicitarNegociacaoF10(c,id,a.tipo)}>{a.rotulo}</button>
+  {!a.disponivel&&<small id={'pj-motivo-'+a.tipo}>{a.motivo}</small>}</span>)}</div>;
+}
 export default function ArquivoAtletasFM({c,onConfrontos,jogadorInicial=null}){
  const u=c.tecnico?.universo||c.universo||{};
  const [busca,B]=useState(''),[clube,C]=useState(''),[id,I]=useState(jogadorInicial),[aba,A]=useState(jogadorInicial?'carreira':'resumo');
@@ -139,7 +147,7 @@ export default function ArquivoAtletasFM({c,onConfrontos,jogadorInicial=null}){
     {fichaAberta&&<button type="button" className="pj-voltar" onClick={()=>F(false)}>← Voltar aos resultados</button>}
     {!selecionado?<div className="fm27-empty">Selecione um jogador para abrir a ficha.</div>:<FichaJogadorFM key={selecionado.id} c={c} p={selecionado} bruto={brutos.get(String(selecionado.id))||null} conquistas={conquistas} abaInicial={aba==='carreira'?'historico':'geral'}
      acoes={<>
-      <div className="pj-acoes-ficha"><button type="button" className="pj-comparar" onClick={()=>CP(selecionado.id)} aria-pressed={comparar===selecionado.id}>{comparar===selecionado.id?'Base da comparação':'Comparar com outro jogador'}</button></div>
+      <AcoesMercadoF10 c={c} id={selecionado.id}/><div className="pj-acoes-ficha"><button type="button" className="pj-comparar" onClick={()=>CP(selecionado.id)} aria-pressed={comparar===selecionado.id}>{comparar===selecionado.id?'Base da comparação':'Comparar com outro jogador'}</button></div>
       {comparar&&comparar===selecionado.id&&<p className="pj-dica">Escolha outro jogador na lista para comparar com {selecionado.nome}.</p>}
       {comparar&&comparar!==selecionado.id&&todos.find(p=>p.id===comparar)&&<Comparacao c={c} a={todos.find(p=>p.id===comparar)} b={selecionado} onTrocar={()=>CP(selecionado.id)} onFechar={()=>CP(null)}/>}
      </>}

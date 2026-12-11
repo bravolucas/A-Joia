@@ -6,6 +6,7 @@ import HistoricoConfrontos from '../simulacao/HistoricoConfrontos.jsx';
 import {competicoesDisponiveis,galeriaCompeticao} from './competicoesHistoricas.js';
 import {BotaoMuseuPessoal} from '../museu/MuseuPessoal.jsx';
 import {rankingConfrontosTecnicosF15} from '../treinador/confrontosTecnicosF15.js';
+import {EVENTO_NEGOCIAR_F10} from '../treinador/negociacaoFichaF10.js';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {CLUBES,NACIONALIDADES} from '../dados/data.js';
@@ -176,6 +177,8 @@ export function HistoriaDialog({c,nome,temporadas,onFechar,competicaoInicial,ent
    return()=>window.removeEventListener(EVENTO_ENTIDADE,ouvir);
  },[clube,competicao,selecao]);
  useEffect(()=>{ref.current?.querySelector('.hf-corpo')?.scrollTo({top:0});},[pagina]);
+ // F10.6: ao iniciar uma negociação pela ficha, o arquivo fecha e o mercado assume.
+ useEffect(()=>{const fechar=()=>onFechar?.();window.addEventListener(EVENTO_NEGOCIAR_F10,fechar);return()=>window.removeEventListener(EVENTO_NEGOCIAR_F10,fechar);},[onFechar]);
  const clubes=[...new Map([...CLUBES,...CLUBES_REGIONAIS_EXTRAS,
    ...clubesComHistoricoEstadual().map(nome=>({nome}))].map(c=>[c.nome,c])).values()]
    .filter(x=>!busca||x.nome.toLocaleLowerCase('pt-BR').includes(busca.toLocaleLowerCase('pt-BR')));

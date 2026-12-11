@@ -19,3 +19,6 @@
 .sch-acoes-menu .sch-acoes button{margin:0;text-align:left}
 .sch-tabela-scroll:focus-visible{outline:2px solid #9ec7ff;outline-offset:2px}
 @media(max-width:600px){.sch-tabela-scroll{max-height:60vh}.sch-tabela th,.sch-tabela td{padding:7px 8px}.sch-tabela td:first-child,.sch-tabela th:first-child{max-width:135px}.sch-pesquisa{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* F10.6 — ao chegar pela ficha do atleta, o título não fica sob a barra fixa */
+.sch .sch-negociacao{scroll-margin-top:88px}

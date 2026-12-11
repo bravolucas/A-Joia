@@ -1,6 +1,7 @@
 import ResumoPartida from '../comum/ResumoPartida.jsx';
 import { preparoVigenteHistoria } from './preparacaoHistoria.js';
 import {MenuCentroTreinador,CabecalhoCentro,ConteudoCentro} from './CentroTreinador.jsx';
+import {EVENTO_NEGOCIAR_F10} from './negociacaoFichaF10.js';
 import CentralTecnicosIA from './CentralTecnicosIA.jsx';
 import {anoPainelTecnico} from './painelTecnico.js';
 import {exigenciaClubeTecnico} from './exigenciasTecnico.js';
@@ -397,6 +398,8 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
   const podeNegociarElenco=!!(onAbrirElenco&&!primeira&&!semClube&&!encerrada&&t.tipoEquipe!=='selecao'&&((t.gestao?.cadastroUnificado&&t.gestao.clube===t.clube)||(t.fase==='pretemporada'&&!t.copasEmJogo&&!t.andamento?.jogos&&!t.andamento?.rodadas&&!t.temporadaPausada)));
   const abrirElenco=()=>{if(!podeNegociarElenco)return;onAbrirElenco();const jaNoElenco=abaCentro==='elenco';setAbaCentro('elenco');requestAnimationFrame(()=>{const alvo=(jaNoElenco&&document.querySelector('.ct-manager .ge-integrada'))||document.querySelector('.ct-manager .ctm-page-heading');alvo?.scrollIntoView({behavior:'instant',block:'start'});});};
   const mudarAbaCentro=aba=>{setAbaCentro(aba);requestAnimationFrame(()=>document.querySelector('.ct-manager .ctm-page-heading')?.scrollIntoView({behavior:'instant',block:'start'}));};
+  // F10.6: a ficha do atleta encaminha a negociação para o mercado do clube.
+  useEffect(()=>{const ir=()=>setAbaCentro('transferencias');window.addEventListener(EVENTO_NEGOCIAR_F10,ir);return ()=>window.removeEventListener(EVENTO_NEGOCIAR_F10,ir);},[]);
   const irParaDecisao=()=>{
     const rota=rotaDecisaoHistoria(t,dadosLiga.proximo);
     setAbaCentro('geral');

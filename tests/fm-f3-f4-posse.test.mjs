@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {criarEstadoDinamicoHistoria,simularDinamicaHistoria} from '../src/simulacao/dinamicaPartidaHistoria.js';
 import {codificarAtributosHistoria,GRUPOS_ATRIBUTOS_HISTORIA} from '../src/simulacao/perfilAtletaHistoria.js';
+import {simularFinalizacoesHistoria} from '../src/simulacao/finalizacoesHistoria.js';
+import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
 import {fatoresConversaoF3} from '../src/simulacao/momentosAtributosF3.js';
 import {resumoPosseF3,simularPosseMinutoF3} from '../src/simulacao/posseDuelosF3.js';
 import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,resultadoSessaoPartidaHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
@@ -77,7 +79,7 @@ test('O piloto F3 congela a ficha da carreira no aceite e preserva o piloto ante
  const mundo={jogadores:[...escalar('A',{controleBola:99,passeLongo:99,movimentacao:99}),
   ...escalar('B',{controleBola:35,passeLongo:35,movimentacao:35}),{id:'fora',atributosHistoria:arquivo({})}]};
  const piloto=decidirSessaoPartidaHistoria(base,{tipo:'piloto-f3-f4',ativo:true},mundo);
- assert.equal(piloto.estado.versaoCalibracaoF3,3);
+ assert.equal(piloto.estado.versaoCalibracaoF3,4);
  assert.equal(Object.keys(piloto.estado.atributosCalibracaoF3).length,22);
  assert.ok(fatoresConversaoF3(piloto.estado,1).pro>fatoresConversaoF3(piloto.estado,1).contra);
  const simular=s=>avancarSessaoPartidaHistoria(s,90,semDisciplina);
@@ -99,7 +101,8 @@ test('O piloto F3 congela a ficha da carreira no aceite e preserva o piloto ante
 
 test('F3 v3 aumenta os passes com as mesmas posses, duelos e finalizações da versão 2',()=>{
  const convencional=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false});
- const piloto=decidirSessaoPartidaHistoria(convencional,{tipo:'piloto-f3-f4',ativo:true});
+ const atualizado=decidirSessaoPartidaHistoria(convencional,{tipo:'piloto-f3-f4',ativo:true});
+ const piloto={...atualizado,estado:{...atualizado.estado,versaoCalibracaoF3:3}};
  const v2={...piloto,estado:{...piloto.estado,versaoCalibracaoF3:2}};
  const anterior=avancarSessaoPartidaHistoria(v2,90,semDisciplina);
  const novo=avancarSessaoPartidaHistoria(piloto,90,semDisciplina);
@@ -112,4 +115,23 @@ test('F3 v3 aumenta os passes com as mesmas posses, duelos e finalizações da v
  assert.deepEqual(novo.finalizacoes,anterior.finalizacoes);
  const recarga=JSON.parse(JSON.stringify(avancarSessaoPartidaHistoria(v2,45,semDisciplina)));
  assert.deepEqual(avancarSessaoPartidaHistoria(recarga,90,semDisciplina),anterior);
+});
+
+
+test('F3 v4 liga o perfil de chutes apenas em partidas com conversão do piloto',()=>{
+ const gerar=(versao,conversaoF3,i)=>simularFinalizacoesHistoria(taxas,geradorTecnico('chutes-f3|'+i),{
+  conversaoF3,versaoCalibracaoF3:versao
+ });
+ assert.deepEqual(gerar(4,null,0),gerar(0,null,0));
+ const neutra={pro:1,contra:1},soma={antigo:{chutes:0,xg:0},novo:{chutes:0,xg:0}};
+ for(let i=0;i<800;i++){
+  for(const [nome,versao] of [['antigo',3],['novo',4]]){
+   const r=gerar(versao,neutra,i);
+   assert.equal(r.finalizacoes.filter(f=>f.desfecho==='gol').length,r.pro+r.contra);
+   soma[nome].chutes+=r.finalizacoes.length;
+   soma[nome].xg+=r.finalizacoes.reduce((n,f)=>n+f.xg,0);
+  }
+ }
+ assert.ok(soma.novo.chutes>soma.antigo.chutes*1.2);
+ assert.ok(Math.abs(soma.novo.xg-soma.antigo.xg)/soma.antigo.xg<.04);
 });

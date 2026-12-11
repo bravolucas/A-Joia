@@ -245,7 +245,7 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
   if(anterior&&anterior.fim===minuto-1&&anterior.taxas.pro===taxasEfetivas.pro&&anterior.taxas.contra===taxasEfetivas.contra&&anterior.jogadores.pro===jogadores.pro&&anterior.jogadores.contra===jogadores.contra)anterior.fim=minuto;
   else estado.periodos.push({inicio:minuto,fim:minuto,taxas:taxasEfetivas,jogadores});
   const sorteioMinuto=estado.manual?geradorTecnico(`${estado.semente}|finalizacoes-manual-v1|${minuto}`):rng;
-  const resultado=simularFinalizacoesHistoria(atuais,sorteioMinuto,{inicio:minuto-1,duracao:1,fator,calibracao:estado.calibracaoHistoria,...(estado.pilotoAtributosF3?{conversaoF3:fatoresConversaoF3(estado,minuto,cachePosseF3)}:{})});
+  const resultado=simularFinalizacoesHistoria(atuais,sorteioMinuto,{inicio:minuto-1,duracao:1,fator,calibracao:estado.calibracaoHistoria,...(estado.pilotoAtributosF3?{conversaoF3:fatoresConversaoF3(estado,minuto,cachePosseF3),versaoCalibracaoF3:estado.versaoCalibracaoF3}:{})});
   pro+=resultado.pro;contra+=resultado.contra;finalizacoes.push(...resultado.finalizacoes);
  }
  estado.ate=estado.encerramento?.minuto??fim;

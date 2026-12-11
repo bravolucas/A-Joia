@@ -548,6 +548,23 @@ A cadência adicional varia por partida e usa sorteio próprio. Nas 300 simulaç
 
 Para reproduzir, use `node scripts/benchmark-piloto-f3.mjs <pasta data do StatsBomb> 300` com o repositório StatsBomb na revisão indicada.
 
+### Perfil de finalizações e diagnóstico de posse do piloto F3
+
+A versão 4 usa quatro faixas de xG por chute, inspiradas nas 902 finalizações da fase de grupos da Euro 2024. As faixas dividem os eventos nos cortes de 0,05, 0,15 e 0,35 de xG. As probabilidades usadas são 50%, 34%, 11% e 5%, com valores representativos de 0,03, 0,09, 0,23 e 0,575. São valores arredondados e suavizados para moderar o aumento do volume de chutes. O volume esperado parte da taxa de gols dividida pelo xG médio do perfil vigente. Com isso, a mudança aumenta as oportunidades e reduz a qualidade média por chute, preservando o xG esperado antes dos ajustes de conversão e dos limites. As novas partidas que optam pelo piloto usam o perfil novo. Sessões existentes preservam a versão.
+
+| Amostra | Chutes por jogo | xG por chute | xG por jogo | Gols por jogo |
+|---|---:|---:|---:|---:|
+| Euro 2024 · referência | 25,06 | 0,094 | 2,36 | 2,25 |
+| Copa 2022 · comparação independente | 22,21 | 0,107 | 2,37 | 2,50 |
+| Piloto v3 · 300 jogos pareados | 19,13 | 0,131 | 2,50 | 2,50 |
+| Piloto v4 · 300 jogos pareados | 25,62 | 0,096 | 2,45 | 2,43 |
+
+A média de chutes fica cerca de 3,4 acima da Copa de 2022. As quatro faixas representam qualidade agregada, sem atribuir origem ou tipo de lance a partir do xG. Os jogos pareados usam OVR 75, sem disciplina, lesões ou banco.
+
+O diagnóstico de posse usou os mesmos confrontos reais e um Elo aproximado obtido de resultados internacionais de 2002 até a véspera de cada torneio. A inicialização foi 1.500, com fator K de 20 e 60 pontos de mando fora de campo neutro. A conversão centra as seleções em OVR 75, usa 25 pontos de Elo por ponto de OVR e limita o resultado a 55–95. Na versão 4, o lado de maior posse ficou com 53,8% na amostra da Euro e 53,7% na da Copa, frente a 60,4% e 61,6% estimados dos eventos. A aproximação de força é genérica e as simulações usam planos equilibrados. Os números mostram a diferença residual com essa configuração. A calibração de posse permanece aberta. [Resultados internacionais usados no Elo](https://github.com/martj42/international_results/tree/ca84241bb3eed854a1956a2fab442fe4daad40dd).
+
+O mesmo benchmark reproduz as versões 2 a 4. Para incluir as forças aproximadas, execute `node scripts/benchmark-piloto-f3.mjs <pasta data do StatsBomb> 300 <results.csv>`.
+
 Fontes primárias do planejamento, consultadas no repositório nesta elaboração:
 
 - `docs/PLANO_TREINADOR_FM.md` — plano-base de 08/12/2026: arquitetura, F1–F10, limites, migração e testes.

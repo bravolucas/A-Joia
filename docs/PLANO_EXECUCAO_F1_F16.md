@@ -507,6 +507,16 @@ Frentes de trabalho: issues #265 (F1/F2), #266 (F3–F5), #267 (F6–F9), #268 (
 
 ## 6. Documentos de referência e governança
 
+### Calibração inicial das funções F1.2 (11/12/2026)
+
+As sete funções usam pesos próprios do A JOIA, totalizando 100 por função. As referências do Football Manager orientam a diferença entre aptidão posicional e capacidade de executar uma função, além da distinção entre circulação, proteção de espaços e amplitude. [Execução tática no Football Manager](https://www.footballmanager.com/the-dugout/tactical-effectiveness-understanding-fm27s-key-new-feature) · [Análise tática de Carrick no FM26](https://www.footballmanager.com/the-dugout/recreating-michael-carricks-tactics-fm26).
+
+A conferência complementar usou os 100 atletas presentes na primeira página pública de ratings do EA Sports FC, consultada em 11/12/2026. Na amostra, os 14 centroavantes tinham medianas de 90 em finalização, 90,5 em posicionamento ofensivo e 78,5 em força. Os 26 meias centrais ou ofensivos tinham medianas de 89 em passe curto e 87 em visão. A amostra é de atletas de elite e os rótulos de posição do EA não identificam as funções específicas do A JOIA. As medianas servem como comparação qualitativa e os pesos são escolhas de design. O posicionamento ofensivo e a leitura defensiva são distintos no EA, enquanto o perfil atual do A JOIA usa um atributo de posicionamento compartilhado. [Ratings do EA Sports FC](https://www.ea.com/games/ea-sports-fc/ratings).
+
+A ficha mostra os três atributos de maior peso por função. A tabela usa a média ponderada antes do arredondamento para ordenar notas visualmente iguais. OVR canônico, CA/PA, aptidão de posição e formato do save permanecem sob os contratos existentes. A expansão do catálogo de atributos e a calibração do motor de partidas seguem pendentes.
+
+Na geração inicial e em quatro viradas anuais do mundo História V2 com a semente `f1-calibracao-20261211`, foram verificados 48.138 perfis ativos e 57.450 notas de função. Todos os perfis mantiveram o OVR canônico e todas as notas ficaram no intervalo de 1–20. Os totais incluem o mesmo atleta em anos diferentes. O ensaio cobre o catálogo e as viradas anuais do motor mundial.
+
 Fontes primárias do planejamento, consultadas no repositório nesta elaboração:
 
 - `docs/PLANO_TREINADOR_FM.md` — plano-base de 08/12/2026: arquitetura, F1–F10, limites, migração e testes.

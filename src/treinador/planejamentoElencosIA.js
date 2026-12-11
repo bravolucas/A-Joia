@@ -4,6 +4,7 @@ import {MINIMOS_ELENCO,normalizarPosicao} from '../simulacao/profundidadeElenco.
 import {salarioMensalEuro,fatorLiga} from '../simulacao/economia.js';
 import {valorTransferenciaMundo,sorteioTransferencia} from '../simulacao/transferenciasMundo.js';
 import {perfilInstitucionalClube} from './perfilInstitucional.js';
+import {livreAptoReposicaoHistoria,reporLivresPosMercadoHistoria} from './reposicaoLivresHistoria.js';
 const ativos=p=>p&&!p.aposentado;
 const idade=p=>Number.isFinite(p.idade)?p.idade:26;
 const qualidade=p=>Number.isFinite(p.ovr)?p.ovr:50;
@@ -53,7 +54,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
  // História: antes de reforços por posição, evitar insuficiência numérica real.
  // Apenas agentes livres existentes; não consome taxa fictícia nem dispensa terceiros.
  if(historia&&maxCompras>0){
-  const livres=jogadores.filter(p=>ativos(p)&&!p.clubeNome&&!p.emprestimo&&p.id!=null&&p.contrato===0&&idade(p)<=40);
+  const livres=jogadores.filter(livreAptoReposicaoHistoria);
   const urgentes=[...ordem].sort((a,b)=>(totais.get(a.c.nome)||0)-(totais.get(b.c.nome)||0));
   for(const {c} of urgentes){
    const projeto=projetos[c.nome];if(!Number.isFinite(projeto.teto)||!Number.isFinite(caixa[c.nome])||caixa[c.nome]<0)continue;
@@ -99,6 +100,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
     for(const p of porPos.get(pos)||[]){
      const origem=p.clubeNome,origemClube=clubesMapa.get(origem);
      if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
+     if(historia&&!origem&&!livreAptoReposicaoHistoria(p))continue;
      if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
      if(qualidade(p)<c.forca-9||qualidade(p)>c.forca+10||idade(p)>37&&pos!=='GOL')continue;
      if(origemClube&&idade(p)<29&&fatorLiga(c.liga)<fatorLiga(origemClube.liga)*.8)continue;
@@ -136,6 +138,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
    for(const p of porPos.get(pos)||[]){
     const origem=p.clubeNome,origemClube=clubesMapa.get(origem),q=qualidade(p),a=idade(p);
     if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
+     if(historia&&!origem&&!livreAptoReposicaoHistoria(p))continue;
     if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
     if(!Number.isFinite(p.ovr)||q<c.forca-5||q>c.forca+10)continue;
     if(motivo==='sucessao'?(a>26||q<referencia-5):(a>(pos==='GOL'?36:32)||q<referencia+3))continue;
@@ -158,5 +161,8 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
    break;
   }
  }
+ // Após todas as vendas e compras, uma última passagem sem taxa reavalia as
+ // carências reais. O limite ordinário de compras não bloqueia agentes livres.
+ if(historia&&maxCompras>0)negocios.push(...reporLivresPosMercadoHistoria({jogadores,clubes,caixa,projetos,clubeControlado,temporada,folhas,movidos,mover}));
  return negocios;
 }

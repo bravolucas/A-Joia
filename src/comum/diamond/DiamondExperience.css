@@ -429,3 +429,8 @@ html[data-diamond-preview="1"][data-visual="diamante"] .sch :is(.sch-servicos,.s
  html[data-diamond-preview="1"][data-visual="diamante"] .sch-resultados-titulo h3{font-size:21px}
  html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"] label{max-width:100%}
 }
+
+/* V07/F8: hierarquia de valores da proposta, sem bloquear a edição. */
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-condicoes-proposta>div{background:var(--dx-elevada);border-color:var(--dx-borda);padding:14px;border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-condicoes-proposta small{color:var(--dx-secundario);font-size:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-condicoes-proposta strong{font:650 23px/1.2 var(--dx-heading);color:var(--dx-texto);font-variant-numeric:tabular-nums}

@@ -1,5 +1,7 @@
 name: Auditar elencos, livres e empréstimos História
 on:
+  push:
+    branches: [feat/f8-comparador-auditoria]
   pull_request:
     branches: [main]
     paths:
@@ -35,6 +37,18 @@ jobs:
           - origem: legado
             seed: B
             politica: renovar-vencimentos
+          - origem: direta
+            seed: A
+            politica: renovar-e-formar
+          - origem: legado
+            seed: B
+            politica: renovar-e-formar
+          - origem: direta
+            seed: A
+            politica: gestao-completa
+          - origem: legado
+            seed: B
+            politica: gestao-completa
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -43,7 +57,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-package-lock --no-audit --no-fund
-      - run: node --test tests/fm-f8-auditoria-elencos.test.mjs tests/fm-f8-protecoes-mercado.test.mjs tests/fm-f8-reposicao-livres.test.mjs tests/fm-f8-alerta-vencimentos.test.mjs
+      - run: node --test tests/fm-f8-auditoria-elencos.test.mjs tests/fm-f8-protecoes-mercado.test.mjs tests/fm-f8-reposicao-livres.test.mjs tests/fm-f8-alerta-vencimentos.test.mjs tests/fm-f8-comparador-auditoria.test.mjs
       - name: Simular 10 temporadas e medir fluxos reais
         run: node scripts/auditar-mercado-elencos-historia.mjs 10 ${{ matrix.origem }} ${{ matrix.seed }} auditoria/mercado-elencos.json ${{ matrix.politica }}
       - uses: actions/upload-artifact@v4

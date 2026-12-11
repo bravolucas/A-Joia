@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../src/treinador/tecnico.js';
+import {analiseIndividualPilotoF14,analisePilotoF14} from '../src/simulacao/analiseFinalizacoesF14.js';
+import {compactarJogos,jogosDaEdicao} from '../src/simulacao/mundoVivo.js';
+import {codificarAtributosHistoria,GRUPOS_ATRIBUTOS_HISTORIA} from '../src/simulacao/perfilAtletaHistoria.js';
 
 function carreira(clube='Flamengo',pais='Brasil',liga='brasileirao'){
  const c=T.iniciarCarreiraTecnico({nome:'Calendário contínuo',ano:2030,idade:40,aposentado:true,legado:{pontos:500},temporadas:[]});
@@ -233,4 +236,50 @@ test('História manual: partida parcial persiste e fecha uma única rodada e sú
  assert.deepEqual(j.finalizacoes.filter(f=>f.minuto<=15).map(({time,...f})=>({...f,lado:time==='Real Madrid'?'pro':'contra'})),primeiros);
  assert.equal(j.cronologia.filter(e=>e.tipo==='gol').length,j.finalizacoes.filter(e=>e.desfecho==='gol').length);
  assert.strictEqual(T.avancarCalendarioTecnico(c,{modo:'avancarManualHistoria',chave,minuto:75}),c);
+});
+
+
+test('História V2: calendário, recarga e Arquivo Vivo preservam a mesma rodada do piloto F3',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');
+ const posicoes=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA','ATA','MC','ZAG','GOL'];
+ const clubes=['Real Madrid',...new Set(c.tecnico.temporadaPausada.calendario.map(p=>p.nome).filter(Boolean))];
+ const atributos=Object.fromEntries(Object.values(GRUPOS_ATRIBUTOS_HISTORIA).flat().map(k=>[k,75]));
+ const pacote=codificarAtributosHistoria(atributos);
+ c={...c,mundo:{temporada:1,elencosCompletos:true,jogadores:clubes.flatMap((clube,indice)=>posicoes.map((posicao,i)=>({
+  id:indice*100+i+1,nome:`Atleta ${indice}-${i}`,clubeNome:clube,liga:'espanha',posicao,ovr:75,idade:25,potencial:80,carreira:{},atributosHistoria:pacote
+ })))},tecnico:{...c.tecnico,motorTecnicoVersao:2,modalidade:'historia'}};
+ for(let i=0;i<80;i++){
+  const p=T.proximoCompromissoTecnico(c.tecnico);
+  if(p?.tipo==='liga'&&!p.adversario.folga&&T.prepararSessaoLigaHistoria(c,p)?.sessao.estado.adversarioConfirmadoHistoria)break;
+  c=T.avancarCalendarioTecnico(c,{modo:'pular'},()=>.4);
+ }
+ const inicial=T.prepararSessaoLigaHistoria(c);
+ assert.ok(inicial?.sessao.estado.adversarioConfirmadoHistoria);
+ const chave=inicial.chave,indice=c.tecnico.temporadaPausada.indice;
+ c=T.avancarCalendarioTecnico(c,{modo:'iniciarManualHistoria',chave});
+ assert.equal(c.tecnico.partidaManualHistoria.sessao.estado.pilotoPosseF3,undefined);
+ c=T.avancarCalendarioTecnico(c,{modo:'decidirManualHistoria',chave,minuto:0,decisao:{tipo:'piloto-f3-f4',ativo:true}});
+ assert.equal(c.tecnico.partidaManualHistoria.sessao.estado.atributosCalibracaoF3['1'],pacote);
+ c=T.avancarCalendarioTecnico(c,{modo:'avancarManualHistoria',chave,minuto:0},()=>.4);
+ const primeiros=c.tecnico.partidaManualHistoria.sessao.estado.posseF3;
+ assert.ok(primeiros.length>0);
+ c=JSON.parse(JSON.stringify(c));
+ while(c.tecnico.partidaManualHistoria){
+  const {ate}=c.tecnico.partidaManualHistoria.sessao.estado;
+  c=T.avancarCalendarioTecnico(c,{modo:'avancarManualHistoria',chave,minuto:ate},()=>.4);
+ }
+ assert.equal(c.tecnico.temporadaPausada.indice,indice+1);
+ const jogo=c.tecnico.resultadoLigaPendente.resultado;
+ assert.ok(jogo.partidaId);
+ assert.deepEqual(jogo.dinamicaHistoria.posseF3.slice(0,primeiros.length),primeiros);
+ assert.equal(jogo.dinamicaHistoria.atributosCalibracaoF3,undefined);
+ assert.equal(c.tecnico.calendarioRecentes.filter(j=>j.partidaId===jogo.partidaId).length,1);
+ const arquivo=JSON.parse(JSON.stringify(compactarJogos([jogo],{arquivarSumulas:true})));
+ const detalhada=jogosDaEdicao({jogos:arquivo});
+ const equipe=analisePilotoF14(detalhada,'Real Madrid'),individual=analiseIndividualPilotoF14(detalhada,'Real Madrid');
+ assert.equal(equipe.comDados,1);
+ assert.equal(individual.comDados,1);
+ assert.equal(individual.minutos,equipe.minutos);
+ assert.equal(individual.atletas.reduce((total,p)=>total+p.certos,0),equipe.pro.certos);
+ assert.equal(jogosDaEdicao({jogos:arquivo},{incluirSumulas:false})[0].dinamicaHistoria,undefined);
 });

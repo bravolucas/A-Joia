@@ -362,7 +362,14 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
     setErroProposta(null);
     executar(() => { if (onAvancar) { return onAvancar(); } return onAvancarESimular?.(); });
   };
+  const exigeSaidaDoClube = nome => t.modalidade === 'historia' && t.motorTecnicoVersao === 2
+    && t.clube && t.tipoEquipe !== 'selecao' && !semClube
+    && t.propostas?.some(p => p.nome === nome && p.tipo === 'selecao');
   const iniciarProposta = (nome, confirmado=false, negociar=false) => {
+    if (!confirmado && !negociar && exigeSaidaDoClube(nome)) {
+      setPropostaPendente({nome, deixarClube:true});
+      return;
+    }
     if(!confirmado && riscosIdolatriaTecnico(t,nome).length){setPropostaPendente({nome,negociar});return;}
     setPropostaPendente(null);
     setErroProposta(null);
@@ -420,9 +427,17 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
           <strong>{op.nome}</strong><span>{formatarEuro(salarioNegociadoTecnico(proposta,op.id,negociacao.clausula&&!selecao))}/mês</span><small>{risco>0?`Risco de recusa: ${Math.round(risco*100)}%`:'Sem risco de recusa'}{op.id==='ambicioso'?' · promete terminar no top 4':''}</small></button>;})}</div>
         {!selecao&&<label className="ct-negociacao-clausula"><input type="checkbox" checked={negociacao.clausula} onChange={e=>setNegociacao(n=>({...n,clausula:e.target.checked}))}/><span><strong>Cláusula de saída por rebaixamento</strong><small>Salário 10% menor. Se o time cair, você pode sair sem desgaste e recebe {MESES_INDENIZACAO_REBAIXAMENTO} salários de indenização.</small></span></label>}
         {!selecao&&<p className="ct-negociacao-bonus">Bônus por temporada: título da liga 3 salários · título continental 3 · Mundial 2 · copas 1 · top 4 da liga 1 · objetivo cumprido meio salário. Títulos rendem reajuste de até 25% ao seguir no clube.</p>}
-        <button className="ct-primary" disabled={simulando} onClick={fecharContrato}>Fechar contrato</button><button className="ct-primary" onClick={()=>setNegociacao(null)}>Voltar às propostas</button>
+        <button className="ct-primary" disabled={simulando} onClick={fecharContrato}>{exigeSaidaDoClube(negociacao.nome) ? 'Confirmar saída do clube e aceitar' : 'Fechar contrato'}</button><button className="ct-primary" onClick={()=>setNegociacao(null)}>Voltar às propostas</button>
       </div></JanelaTreinador>;})()}
-    {propostaPendente && <JanelaTreinador titulo="Decisão de legado" onFechar={() => setPropostaPendente(null)}><div className="ct-event-content"><h3>Assinar com {propostaPendente.nome}?</h3><p>Você é ídolo em {riscosIdolatriaTecnico(t,propostaPendente.nome).map(v=>v.clube).join(', ')}. Assinar com este rival rompe esse vínculo: você perde os benefícios de ídolo nas futuras propostas e retornos desses clubes. O novo projeto também começa com menos apoio da diretoria e da torcida. Seu histórico e suas conquistas permanecem.</p><button className="ct-primary" disabled={simulando} onClick={()=>iniciarProposta(propostaPendente.nome,true,propostaPendente.negociar)}>Confirmar transferência</button><button className="ct-primary" onClick={()=>setPropostaPendente(null)}>Manter meu legado</button></div></JanelaTreinador>}
+    {propostaPendente?.deixarClube && <JanelaTreinador titulo="Proposta da seleção" onFechar={() => setPropostaPendente(null)}>
+      <div className="ct-event-content">
+        <h3>Assumir {propostaPendente.nome}?</h3>
+        <p>Ao aceitar, você pede demissão do {t.clube} e assume a seleção.</p>
+        <button className="ct-primary" disabled={simulando} onClick={() => iniciarProposta(propostaPendente.nome, true)}>Confirmar saída do clube e aceitar</button>
+        <button className="ct-primary" onClick={() => setPropostaPendente(null)}>Voltar às propostas</button>
+      </div>
+    </JanelaTreinador>}
+    {propostaPendente && !propostaPendente.deixarClube && <JanelaTreinador titulo="Decisão de legado" onFechar={() => setPropostaPendente(null)}><div className="ct-event-content"><h3>Assinar com {propostaPendente.nome}?</h3><p>Você é ídolo em {riscosIdolatriaTecnico(t,propostaPendente.nome).map(v=>v.clube).join(', ')}. Assinar com este rival rompe esse vínculo: você perde os benefícios de ídolo nas futuras propostas e retornos desses clubes. O novo projeto também começa com menos apoio da diretoria e da torcida. Seu histórico e suas conquistas permanecem.</p><button className="ct-primary" disabled={simulando} onClick={()=>iniciarProposta(propostaPendente.nome,true,propostaPendente.negociar)}>Confirmar transferência</button><button className="ct-primary" onClick={()=>setPropostaPendente(null)}>Manter meu legado</button></div></JanelaTreinador>}
 
     {(resultadoLiga||(ligaPedida&&emCalendario&&['liga','playoff'].includes(dadosLiga.proximo?.tipo)))&&<PartidaLiga modoJogador={false} key={resultadoLiga?`tecnico-${resultadoLiga.resultado.ano}-${resultadoLiga.resultado.rodada}`:'tecnico-pre-jogo'} dados={resultadoLiga?{...dadosLiga,...resultadoLiga.dados,tabela:resultadoLiga.dados?.tabela?.length?resultadoLiga.dados.tabela:dadosLiga.tabela}:dadosLiga} resultado={resultadoLiga?.resultado} preparoRodada={preparoRodadaMemo} manual={t.partidaManualHistoria} manualDisponivel={sessaoLigaDisponivel} chaveManual={chaveLiga} onManual={acaoCalendario} ocupado={simulando} onEscolher={async estrategia=>{setSimulando(true);try{await onCalendario?.({modo:'jogar',estrategia,apresentarResultado:true,pausarMercadoHistoria:true});}finally{setSimulando(false);}}} onFechar={()=>{if(resultadoLiga){setLigaMinimizada(null);acaoCalendario({modo:'confirmarResultadoLiga'});}else setLigaMinimizada(chaveLiga);}}/>}
     {!resultadoLiga&&!ligaPedida&&t.copasEmJogo?.pausa&&copasAbertas&&!simulando&&!emCalendario&&<MarcoLiga agenda={t.copasEmJogo} temporada={ultima} onMinimizar={()=>setCopasAbertas(false)} onContinuar={()=>onCopaEscolha?.(chaveCopaTecnico(t),'continuar')}/>}

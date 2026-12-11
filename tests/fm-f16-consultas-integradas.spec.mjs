@@ -18,7 +18,10 @@ for(const width of [390,1366])test('F16: consultas F11/F14/F15 preservam carreir
  await page.setViewportSize({width,height:900});await page.goto(URL+'?visualDiamond=1');
  await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
  await page.getByRole('button',{name:/Continuar.*Auditoria F16|Modo Treinador.*Auditoria F16/}).click();
- const nav=page.getByRole('navigation',{name:'Áreas do treinador'}),antes=await lerSave(page,SAVE_TREINADOR);expect(antes).toBeTruthy();
+ const nav=page.getByRole('navigation',{name:'Áreas do treinador'});await expect(nav).toBeVisible();
+ // A abertura migra saves antigos. Só medir imutabilidade depois da gravação dessa migração.
+ await expect.poll(async()=>{const s=await lerSave(page,SAVE_TREINADOR);return !!s?.c?.ajustesCadastro?.fortalezaElenco2026V2&&!!s?.c?.jornada&&Array.isArray(s?.c?.transferencias);},{timeout:30000}).toBe(true);
+ const antes=await lerSave(page,SAVE_TREINADOR);expect(antes).toBeTruthy();
  await nav.getByRole('button',{name:'Estatísticas',exact:true}).click();
  const tabela=page.getByRole('table',{name:/Estatísticas registradas dos jogadores/});
  await expect(tabela).toContainText('Arquivo Alfa');

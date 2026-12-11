@@ -28,6 +28,8 @@ for(const width of [390,1366])test('F16: consultas F11/F14/F15 preservam carreir
  await page.getByLabel('Ordenar estatísticas').selectOption('golsPorJogo');
  await expect(tabela.locator('tbody tr').first()).toContainText('Arquivo Beta');
  await expect(tabela.locator('tbody tr').first()).toContainText('1,00');
+ await expect(tabela.getByRole('columnheader',{name:'G+A',exact:true})).toBeVisible();
+ await page.getByLabel('Mínimo de partidas').selectOption('10');await expect(tabela.locator('tbody tr')).toHaveCount(1);await expect(tabela).toContainText('Arquivo Alfa');await page.getByLabel('Mínimo de partidas').selectOption('0');await expect(tabela.locator('tbody tr')).toHaveCount(2);
  await page.screenshot({path:info.outputPath('f14-'+width+'.png'),fullPage:true});
  await nav.getByRole('button',{name:'Carreira',exact:true}).click();
  const marcos=page.getByRole('region',{name:'Marcos pessoais da carreira'});

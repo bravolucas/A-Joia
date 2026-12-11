@@ -1,4 +1,4 @@
-import {analiseFinalizacoesF14} from './analiseFinalizacoesF14.js';
+import {analiseFinalizacoesF14,analisePilotoF14} from './analiseFinalizacoesF14.js';
 import {dinastiasF13} from './dinastiasF13.js';
 import {recordesTitulosF15} from './recordesTitulosF15.js';
 import {recordesAtletasCompeticaoF15} from './recordesAtletasF15.js';
@@ -54,7 +54,27 @@ export function ArquivoAtletas({c}){
 function AnaliseF14({r}){
  if(!r)return null;
  const fmt=n=>Number.isFinite(n)?n.toLocaleString('pt-BR',{maximumFractionDigits:2}):'—';
- return <section className="mv-painel" aria-label="Análise das finalizações"><h4>Desempenho com dados registrados</h4><p>{r.comDados}/{r.partidas-r.administrativas} partidas com finalizações verificáveis · {r.administrativas} administrativas excluídas{r.conflitos?' · '+r.conflitos+' conflitos excluídos':''}</p>{r.comDados>0?<div className="hf-tabela-scroll"><table className="hf-tabela"><thead><tr><th>Métrica</th><th>A favor</th><th>Contra</th></tr></thead><tbody>{[['gols','Gols'],['chutes','Finalizações'],['noAlvo','No alvo'],['xg','xG'],['xgPorJogo','xG por partida'],['golsMenosXg','Gols − xG']].map(([k,n])=><tr key={k}><th>{n}</th><td>{fmt(r.pro[k])}</td><td>{fmt(r.contra[k])}</td></tr>)}</tbody></table></div>:<p>Sem dados suficientes para calcular xG.</p>}<small>Somente partidas com súmulas compatíveis com o placar. Passes, posse e xA não são estimados.</small></section>;
+ return <section className="mv-painel" aria-label="Análise das finalizações"><h4>Desempenho com dados registrados</h4><p>{r.comDados}/{r.partidas-r.administrativas} partidas com finalizações verificáveis · {r.administrativas} administrativas excluídas{r.conflitos?' · '+r.conflitos+' conflitos excluídos':''}</p>{r.comDados>0?<div className="hf-tabela-scroll"><table className="hf-tabela"><thead><tr><th>Métrica</th><th>A favor</th><th>Contra</th></tr></thead><tbody>{[['gols','Gols'],['chutes','Finalizações'],['noAlvo','No alvo'],['xg','xG'],['xgPorJogo','xG por partida'],['golsMenosXg','Gols − xG']].map(([k,n])=><tr key={k}><th>{n}</th><td>{fmt(r.pro[k])}</td><td>{fmt(r.contra[k])}</td></tr>)}</tbody></table></div>:<p>Sem dados suficientes para calcular xG.</p>}<small>Somente partidas com súmulas compatíveis com o placar.</small></section>;
+}
+export function AnalisePilotoTemporadaF14({r}){
+ if(!r)return null;
+ const pct=n=>n==null?'—':n.toLocaleString('pt-BR',{style:'percent',maximumFractionDigits:1});
+ const linhas=[
+  ['Posse',lado=>pct(lado.posse)],
+  ['Passes certos/tentados',lado=>`${lado.certos}/${lado.passes}`],
+  ['Precisão dos passes',lado=>pct(lado.precisao)],
+  ['Duelos ganhos',lado=>lado.duelos]
+ ];
+ return <section className="mv-painel" aria-label="Análise do piloto">
+  <h4>Posse, passes e duelos na edição</h4>
+  <p>{r.comDados}/{r.partidas-r.administrativas} partidas elegíveis com dados · {r.parciais} com cobertura parcial{r.administrativas?` · ${r.administrativas} administrativas excluídas`:''}{r.conflitos?` · ${r.conflitos} conflitos excluídos`:''}</p>
+  {r.comDados?<><div className="hf-tabela-scroll"><table className="hf-tabela">
+   <caption>{r.minutos} min registrados no piloto F3</caption>
+   <thead><tr><th scope="col">Métrica</th><th scope="col">Clube selecionado</th><th scope="col">Adversários</th></tr></thead>
+   <tbody>{linhas.map(([nome,ler])=><tr key={nome}><th scope="row">{nome}</th><td>{ler(r.pro)}</td><td>{ler(r.contra)}</td></tr>)}</tbody>
+  </table></div><small>Os índices usam os minutos e passes registrados. Jogos sem dados ficam fora dos cálculos.</small></>
+  :<p>Sem métricas válidas do piloto nesta edição para o clube selecionado.</p>}
+ </section>;
 }
 function DinastiasF13({d}){
  if(!d||(!d.dinastias.length&&!d.eras.length))return null;
@@ -91,6 +111,7 @@ export function EdicoesCompeticao({c,nome}){
  const atletas=useMemo(()=>new Map(Object.values(u?.atletas||{}).map(p=>[String(p.id),p.nome])),[u]);
  const partidasFiltradas=useMemo(()=>jogos.filter(j=>!equipe||[j.casa,j.fora].includes(equipe)),[jogos,equipe]);
  const analise=useMemo(()=>historia&&jogosAbertos&&nivel==='detalhada'&&equipe?analiseFinalizacoesF14(partidasFiltradas,equipe):null,[historia,jogosAbertos,nivel,equipe,partidasFiltradas]);
+ const analisePiloto=useMemo(()=>historia&&jogosAbertos&&nivel==='detalhada'&&equipe?analisePilotoF14(partidasFiltradas,equipe):null,[historia,jogosAbertos,nivel,equipe,partidasFiltradas]);
  const recordes=useMemo(()=>historia?recordesTitulosF15(edicoes,nome):null,[historia,edicoes,nome]);
  const dinastias=useMemo(()=>historia?dinastiasF13(edicoes,nome):null,[historia,edicoes,nome]);
  const gruposPartidas=useMemo(()=>agruparPartidasCompeticao(edicao,partidasFiltradas),[edicao,partidasFiltradas]);
@@ -132,6 +153,7 @@ export function EdicoesCompeticao({c,nome}){
        </select>
      </label></div>
      {analise&&<AnaliseF14 r={analise}/>}
+     {analisePiloto&&<AnalisePilotoTemporadaF14 r={analisePiloto}/>}
      {grupoPartidas?<><nav className="mv-partidas-navegacao" aria-label={edicao.tipo==='liga'?'Navegar por rodada':'Navegar por fase'}>
        <button type="button" onClick={()=>mudarGrupo(gruposPartidas[Math.max(0,indicePartidas-1)].chave)} disabled={indicePartidas<=0} aria-label="Rodada ou fase anterior">‹ Anterior</button>
        <label>{edicao.tipo==='liga'?'Rodada':'Fase'}

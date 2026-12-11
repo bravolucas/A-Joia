@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {feedHistoria,selecionarFeedHistoria} from '../src/simulacao/feedHistoria.js';
-import {analiseFinalizacoesF14} from '../src/simulacao/analiseFinalizacoesF14.js';
+import {analiseFinalizacoesF14,analisePilotoF14} from '../src/simulacao/analiseFinalizacoesF14.js';
 import {recordesTitulosF15} from '../src/simulacao/recordesTitulosF15.js';
 test('F13: notícias de movimentação profissional exigem evento e identidade, não rumores',()=>{
  const e={ano:2030,tipo:'contratacao',clube:'A',tecnicoId:'1'};
@@ -21,6 +21,32 @@ test('F14: xG somente sobre placar compatível, sem preencher ausência com zero
  assert.equal(r.pro.chutes,2);assert.equal(r.contra.noAlvo,1);
  assert.equal(analiseFinalizacoesF14([sem],'A').pro,null);
  assert.equal(analiseFinalizacoesF14([j,{...j,golsCasa:2}],'A').conflitos,1);
+});
+test('F14: total por clube pondera minutos, distingue lacunas e deduplica súmulas',()=>{
+ const criar=(id,casa,fora,ate,linhas)=>({
+  partidaId:id,casa,fora,golsCasa:0,golsFora:0,
+  dinamicaHistoria:{pro:casa,contra:fora,ate,pilotoPosseF3:true,posseF3:linhas}
+ });
+ const casa=criar('casa','A','B',2,[[1,30,8,4,7,6,1,1],[2,60,5,4,0,0,2,0]]);
+ const fora=criar('fora','C','A',3,[[2,60,10,9,0,0,1,1]]);
+ const sem={...fora,partidaId:'sem',dinamicaHistoria:undefined};
+ const admin=criar('admin','A','C',1,[[1,60,10,10,0,0,2,0]]);
+ const divergente=criar('conflito','A','C',1,[[1,60,1,1,0,0,2,0]]);
+ const outraCopia=criar('conflito','A','C',1,[[1,60,2,2,0,0,2,0]]);
+ const dados=[{...casa,dinamicaHistoria:undefined},casa,structuredClone(casa),fora,sem,admin,{...admin,wo:true},divergente,outraCopia];
+ const antes=JSON.stringify(dados),r=analisePilotoF14(dados,'A');
+ assert.equal(r.partidas,4);
+ assert.equal(r.comDados,2);
+ assert.equal(r.parciais,1);
+ assert.equal(r.semDados,1);
+ assert.equal(r.conflitos,1);
+ assert.equal(r.administrativas,1);
+ assert.equal(r.minutos,3);
+ assert.deepEqual(r.pro,{segundos:90,passes:13,certos:8,duelos:4,posse:.5,precisao:8/13});
+ assert.deepEqual(r.contra,{segundos:90,passes:17,certos:15,duelos:2,posse:.5,precisao:15/17});
+ assert.equal(analisePilotoF14([sem],'A').pro,null);
+ assert.equal(analisePilotoF14([fora],'A').pro.precisao,null);
+ assert.equal(JSON.stringify(dados),antes);
 });
 test('F15: ranking e sequências excluem conflitos, lacunas, pendências e Série C sem prova',()=>{
  const e=(ano,campeao,extra={})=>({nome:'Liga',tipo:'liga',ano,campeao,...extra});

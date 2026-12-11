@@ -584,6 +584,12 @@ O resumo da partida e a súmula em consulta detalhada mostram posse, passes cert
 
 A consulta usa o registro de partida já preservado no arquivo compacto. Os totais são calculados a partir das linhas arquivadas, com os campos já existentes no save. A consulta compacta continua lendo os placares sem descomprimir as súmulas.
 
+### Análise do piloto por clube e edição F14
+
+No Arquivo Vivo, a consulta detalhada de uma edição com filtro de clube reúne posse, passes certos e tentados, precisão e duelos ganhos. A tabela compara o clube selecionado aos seus adversários. A posse é ponderada pelo tempo registrado e a precisão usa todos os passes tentados no recorte. A tela informa a quantidade de partidas elegíveis com dados, as coberturas parciais, os minutos registrados e as exclusões administrativas ou por conflito.
+
+O painel usa as linhas do piloto já disponíveis nas súmulas da edição. Cópias da mesma partida são consolidadas por ID. Se os totais das cópias divergem, a partida fica fora da análise. Jogos sem dados contam para a cobertura e ficam fora das taxas. A abertura do painel ocorre na consulta detalhada por clube.
+
 Fontes primárias do planejamento, consultadas no repositório nesta elaboração:
 
 - `docs/PLANO_TREINADOR_FM.md` — plano-base de 08/12/2026: arquitetura, F1–F10, limites, migração e testes.

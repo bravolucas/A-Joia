@@ -487,3 +487,8 @@ html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia-cenario img{
 /* R06: imagem contextual, sem sobrepor controles ou informações. */
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-negociacao-cenario{display:block;overflow:hidden;border-radius:10px;margin-bottom:12px;}
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-negociacao-cenario img{display:block;width:100%;height:clamp(96px,16vw,180px);object-fit:cover;object-position:center 68%;}
+
+/* V11: R07 somente em apresentação modular de imprensa, sem trocar camisa ou retrato. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-apresentacao-cenario{position:absolute;inset:0;display:block;pointer-events:none;}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-apresentacao-cenario img{display:block;width:100%;height:100%;object-fit:cover;opacity:1;}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-apresentacao-cenario::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#071321b8,#07132140);}

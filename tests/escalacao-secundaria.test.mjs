@@ -72,8 +72,11 @@ test('elenco persistente com 22 vagas qualificadas não cria titulares fantasmas
  // Esse único complemento é legítimo; os demais são de 2 a 4 jovens da base.
  const novos=elenco.filter(j=>!j.doMundo);
  assert.ok(novos.length>=3&&novos.length<=5,'Somente o MEI faltante e 2–4 jovens da base podem ser criados');
- assert.equal(novos.filter(j=>j.posicao==='MEI'&&!j.daBase).length,1,'Completa o segundo MEI da formação');
- assert.equal(novos.filter(j=>j.posicao==='LE'&&!j.daBase).length,0,'Não duplica lateral apto da base mundial');
+ // Complementos da formação vêm antes dos jovens da base; o preenchimento final
+ // até 24–26 atletas sorteia posições e pode, legitimamente, repetir MEI ou LE.
+ const complementos=novos.slice(0,novos.findIndex(j=>j.daBase)).filter(j=>!j.daBase);
+ assert.equal(complementos.filter(j=>j.posicao==='MEI').length,1,'Completa o segundo MEI da formação');
+ assert.equal(complementos.filter(j=>j.posicao==='LE').length,0,'Não duplica lateral apto da base mundial');
  const titulares=escalacaoProvavel(elenco);
  assert.equal(titulares.titulares.length,11);
  assert.equal(new Set(titulares.titulares.map(j=>j.id)).size,11);

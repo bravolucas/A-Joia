@@ -4,7 +4,8 @@ import LinkEntidade from '../historia/LinkEntidade.jsx';
 import MiniaturaConquista from '../comum/MiniaturaConquista.jsx';
 import {tipoTransferencia,valorTransferencia} from './historicoTransferencias.js';
 import {montarFichaJogador,posicoesVisiveisFicha} from './fichaJogadorFM.js';
-import {NACIONALIDADES,POSICOES} from '../dados/data.js';
+import {POSICOES} from '../dados/data.js';
+import {nomeNacionalidadeAtleta} from '../dados/nomeNacionalidadeAtleta.js';
 import './FichaJogadorFM.css';
 
 /* Ficha de jogador no padrão da tela de perfil do Football Manager:
@@ -14,7 +15,6 @@ import './FichaJogadorFM.css';
 const n=x=>Number.isFinite(x)?x.toLocaleString('pt-BR'):'—';
 const dec=(x,c=2)=>Number.isFinite(x)?x.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c}):'—';
 const iniciais=nome=>String(nome||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-const nomePais=nac=>NACIONALIDADES.find(x=>x.id===nac)?.label||nac||'—';
 const nomePosicao=pos=>POSICOES.find(x=>x.id===pos)?.label||pos||'—';
 const faixaNota=x=>!Number.isFinite(x)?'':x>=7.5?'is-top':x>=7?'is-good':x>=6.4?'is-ok':'is-low';
 const faixaOvr=x=>!Number.isFinite(x)?'':x>=85?'is-top':x>=78?'is-good':x>=68?'is-ok':'is-low';
@@ -46,7 +46,7 @@ function Cabecalho({p,bruto,ultima,totais,contrato:k}){
    <h3>{p.nome||'Jogador'}</h3>
    <div className="fj-linha-info">
     {posicoes.map((pos,i)=><span key={pos} className={'fj-pos'+(i?' is-secundaria':'')} title={nomePosicao(pos)}>{pos}</span>)}
-    <span className="fj-pais"><Bandeira nac={p.nac}/>{nomePais(p.nac)}</span>
+    <span className="fj-pais"><Bandeira nac={p.nac}/>{nomeNacionalidadeAtleta(p.nac)}</span>
     {!p.aposentado&&Number.isFinite(p.idade)&&<span>{p.idade} anos</span>}
    </div>
    <div className="fj-linha-info"><Clube nome={p.clube}/><span className={'fj-status'+(p.aposentado?' is-aposentado':'')}>{situacao}</span></div>

@@ -90,3 +90,14 @@ test('candidatos a empréstimo excluem titular, vínculo curto e atleta já empr
  const c=carreira();c.mundo.jogadores=Array.from({length:15},(_,i)=>({...jogador(String(i),90-i*3),contrato:i===13?1:3,emprestimo:i===14?{}:null}));
  assert.deepEqual(pesquisarScoutingHistoria(c,{somenteEmprestaveis:true}).map(p=>p.id),['11','12']);
 });
+
+
+test('F8 agente livre com alto valor de mercado cabe em caixa zero se salário de destino couber',()=>{
+ const c=carreira();c.tecnico.liga='brasileirao';c.tecnico.gestao={clube:'A',ano:2030,saldo:0,tetoSalarial:10000,elenco:[],comissao:[]};
+ c.mundo.jogadores=[{...jogador('livre'),clubeNome:null,contrato:0,valor:50000,salario:0,economia:VERSAO_ECONOMIA},{...jogador('invalido'),clubeNome:null,contrato:1,valor:0,salario:0,economia:VERSAO_ECONOMIA}];
+ const antes=JSON.stringify(c),r=pesquisarScoutingHistoria(c,{somenteLivres:true,dentroOrcamento:true});assert.deepEqual(r.map(p=>p.id),['livre']);assert.equal(r[0].valor,50000);assert.equal(r[0].taxaReferencia,0);assert.ok(r[0].salario>0);assert.equal(pesquisarScoutingHistoria(c,{somenteLivres:true,valorMax:49999}).length,0);assert.equal(pesquisarScoutingHistoria({...c,tecnico:{...c.tecnico,gestao:{...c.tecnico.gestao,tetoSalarial:0}}},{somenteLivres:true,dentroOrcamento:true}).length,0);assert.equal(JSON.stringify(c),antes);
+});
+test('F8 orçamento de empréstimos não exige preço de compra e usa metade do salário',()=>{
+ const c=carreira();c.tecnico.gestao={clube:'A',ano:2030,saldo:0,tetoSalarial:6,elenco:[],comissao:[]};c.mundo.jogadores=Array.from({length:13},(_,i)=>({...jogador(String(i),90-i*3),contrato:3,economia:VERSAO_ECONOMIA,valor:1000,salario:i===12?13:11}));
+ assert.deepEqual(pesquisarScoutingHistoria(c,{somenteEmprestaveis:true,dentroOrcamento:true}).map(p=>p.id),['11']);
+});

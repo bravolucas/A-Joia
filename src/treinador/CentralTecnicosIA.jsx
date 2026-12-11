@@ -3,6 +3,7 @@ import SituacaoProfissionalHistoria from './SituacaoProfissionalHistoria.jsx';
 import {vinculosComissaoHistoria} from './comissaoNominalHistoria.js';
 import {consultarVagasTecnico} from './tecnico.js';
 import {perfilMercadoTecnico} from './mercadoProfissionalV2.js';
+import {perfilProfissionalF11} from './perfilProfissionalF11.js';
 import {identidadeTaticaIAHistoria} from './identidadeTaticaIAHistoria.js';
 import {perfilInstitucionalClube} from './perfilInstitucional.js';
 import {Escudo} from './uiTreinador.jsx';
@@ -10,7 +11,7 @@ import {nomeLigaPainel} from './painelTecnico.js';
 import './CentralTecnicosIA.css';
 const motivos={'demissao-desempenho':'Demissão por desempenho','fim-contrato':'Fim de contrato','aposentadoria':'Aposentadoria','contratado-outro-clube':'Transferência profissional','saida-usuario':'Saída do usuário','demissao-usuario':'Demissão do usuário','novo-clube':'Novo clube','contratacao':'Contratação','contratacao-externa':'Contratação externa','contratacao-usuario':'Contratação do usuário','transicao-atleta':'Início da carreira técnica'};
 export default function CentralTecnicosIA({c,onCandidatar,onProposta,ocupado,encerrada}){
- const t=c.tecnico,m=t.mercadoTecnicosIA,p=perfilMercadoTecnico(t),[busca,B]=useState(''),[liga,L]=useState(''),[filtro,F]=useState('vagas'),[pagina,P]=useState(0),[selecionado,S]=useState(null);
+ const t=c.tecnico,m=t.mercadoTecnicosIA,p=perfilMercadoTecnico(t),pf=useMemo(()=>perfilProfissionalF11(c),[c.nac,t.temporadas,t.modalidade,t.motorTecnicoVersao]),[busca,B]=useState(''),[liga,L]=useState(''),[filtro,F]=useState('vagas'),[pagina,P]=useState(0),[selecionado,S]=useState(null);
  const vagas=useMemo(()=>consultarVagasTecnico(t),[t]),lista=useMemo(()=>Object.values(m?.tecnicos||{}),[m]);
  const normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const query=normal(busca),propostas=new Set((t.propostas||[]).map(x=>x.nome)),tentativas=(t.candidaturasTecnico||[]).filter(x=>x.ano===t.ano).length;
@@ -23,6 +24,7 @@ export default function CentralTecnicosIA({c,onCandidatar,onProposta,ocupado,enc
  return <section className="ctm-panel cti-central" aria-label="Mercado de treinadores">
  <div className="ctm-panel-heading"><div><span className="ctm-eyebrow">MERCADO PROFISSIONAL</span><h2>Central de treinadores</h2><p>Consulte cargos, profissionais e oportunidades do universo simulado.</p></div></div>
  <div className="ctm-metrics">{[['Prestígio',p.prestigio],['Nacional',p.nacional],['Continental',p.continental],['Mundial',p.mundial]].map(([n,v])=><article key={n}><span>{n}</span><strong>{Math.round(v)}</strong></article>)}</div>
+ <p className="ctm-note" aria-label="Perfil profissional">Currículo: {pf.temporadas} temporada{pf.temporadas===1?'':'s'} concluída{pf.temporadas===1?'':'s'} em {pf.clubes} clube{pf.clubes===1?'':'s'}{pf.regioes.length?` · Regiões: ${pf.regioes.map(r=>`${r.regiao} (${r.temporadas})`).join(', ')}`:''}{pf.idiomas.length?` · Idiomas: ${pf.idiomas.map(i=>`${i.idioma} ${i.nivel}`).join(', ')}`:''}</p>
  {p.contexto&&<details><summary>Experiência por liga · {p.contexto.temporadas} campanhas concluídas</summary><p>Identidade histórica: {p.contexto.formacao||'Não consolidada'} · {p.contexto.estilo||'Sem dados suficientes'}</p><div className="ctm-table-scroll"><table className="ctm-table"><thead><tr><th>Liga</th><th>Temporadas</th><th>Títulos</th><th>Acessos</th><th>Mérito recente</th></tr></thead><tbody>{p.contexto.ligas.map(x=><tr key={x.liga}><td>{nomeLigaPainel({liga:x.liga})}</td><td>{x.temporadas}</td><td>{x.titulos}</td><td>{x.acessos}</td><td>{x.merito}</td></tr>)}</tbody></table></div></details>}
  <SituacaoProfissionalHistoria t={t}/>
  {!m?<p className="ctm-note">O cadastro mundial de treinadores será iniciado no primeiro fechamento anual da nova carreira.</p>:<>

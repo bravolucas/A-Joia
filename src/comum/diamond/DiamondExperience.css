@@ -227,3 +227,65 @@ html[data-diamond-preview="1"][data-visual="diamante"] .cce-opcoes button:hover{
  html[data-diamond-preview="1"][data-visual="diamante"] .dx-liga-marca img{width:30px;height:30px}
  html[data-diamond-preview="1"][data-visual="diamante"] .cce-topo{padding:10px 8px}
 }
+
+/* V09: placar esportivo, cronologia e decisões; sem efeitos artificiais. */
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo>.cce-foto{opacity:.28}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo>.liga-luz-cena{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo .liga-placar-topo{background:#11283ee8;border:1px solid var(--dx-borda);border-radius:12px;padding:18px 12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-placar-topo .cce-placar>strong{font:650 clamp(38px,7vw,58px)/1 var(--dx-heading);font-variant-numeric:tabular-nums}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo .liga-mini-tabela,html[data-diamond-preview="1"][data-visual="diamante"] .liga-participacao{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual{background:var(--dx-fundo);border-color:var(--dx-borda);border-radius:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual>header{padding:16px 12px;border:1px solid var(--dx-borda);border-radius:10px;background:linear-gradient(90deg,#071321ed,#071321d9),url("../../../arte/cenarios/estadio-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual header small{color:var(--dx-secundario);font-weight:650;letter-spacing:.045em}
+html[data-diamond-preview="1"][data-visual="diamante"] .hpm-placar span{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-placar-escudo{width:42px;height:42px;object-fit:contain}
+html[data-diamond-preview="1"][data-visual="diamante"] .hpm-placar strong{font:650 clamp(32px,6vw,48px)/1 var(--dx-heading);font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual progress{accent-color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.hpm-duas section,.hpm-tatica,.hpm-eventos){background:var(--dx-superficie);border:1px solid var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.hpm-duas select,.hpm-duas button,.hpm-tatica button){min-height:44px;border-color:var(--dx-borda);background:var(--dx-elevada)}
+html[data-diamond-preview="1"][data-visual="diamante"] .hpm-tatica button[aria-pressed=true]{border-color:var(--dx-acento);box-shadow:inset 0 -2px var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual details{max-width:100%;overflow-x:auto}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual details table{min-width:100%;border-collapse:collapse}
+html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual details :is(th,td){padding:7px;border-bottom:1px solid var(--dx-borda);text-align:left}
+html[data-diamond-preview="1"][data-visual="diamante"] .resumo-partida{max-width:720px;background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .resumo-partida-topo{background:var(--dx-elevada);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .resumo-partida-lista li{border-color:#35536d66}
+html[data-diamond-preview="1"][data-visual="diamante"] .resumo-partida-individual{background:var(--dx-elevada)}
+html[data-diamond-preview="1"][data-visual="diamante"] .resumo-partida-individual b{font:650 24px/1.2 var(--dx-heading)}
+/* V10: departamentos reais, imagens somente nos cabeçalhos ou cartões de treino. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia{padding:0;overflow:hidden}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia>.ctm-panel-heading{min-height:112px;padding:18px;background:linear-gradient(90deg,#071321f5,#071321a6),url("../../../arte/cenarios/treino-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia>.ctm-panel-heading h3{font:650 clamp(22px,3vw,30px)/1.2 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia>.ctm-table-scroll{margin:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia>:is(details,.ctm-panel,.ctm-note){margin:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia button{min-height:44px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia{background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia header{padding:14px;border:1px solid var(--dx-borda);border-radius:8px;background:#18334d}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia h3{font:650 22px/1.2 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia li{background:#07132180}
+html[data-diamond-preview="1"][data-visual="diamante"] .pfh{background:var(--dx-superficie);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .pfh select{min-height:44px;max-width:100%}
+html[data-diamond-preview="1"][data-visual="diamante"] .pfh-resumo{border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp{background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:12px;padding:16px;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp h2{font-family:var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp header>div>span{color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp header p,html[data-diamond-preview="1"][data-visual="diamante"] .tp-conteudo>p{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-selo{color:var(--dx-texto);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-carta{background:var(--dx-fundo);border-radius:10px;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-carta:hover:not(:disabled){transform:none;box-shadow:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-imagem{height:130px;background:#11283e}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-imagem:after{background:linear-gradient(transparent,#071321bd)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-imagem>span,html[data-diamond-preview="1"][data-visual="diamante"] .tp-jogar{color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-ganhos>strong{color:var(--dx-positivo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-ganhos .tp-negativo{color:var(--dx-negativo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .tp-efeitos>span{background:#18334d;color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.historia-partida-manual,.dx-academia,.pfh,.tp) :is(button,select,summary):focus-visible{outline:2px solid var(--dx-acento);outline-offset:3px}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .historia-partida-manual>header{padding:12px 8px;background-image:linear-gradient(90deg,#071321ed,#071321d9),url("../../../arte/cenarios/estadio-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-placar-escudo{width:34px;height:34px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-academia>.ctm-panel-heading{padding:14px;background-image:linear-gradient(90deg,#071321f5,#071321a6),url("../../../arte/cenarios/treino-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .tp{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-diamond-preview="1"][data-visual="diamante"] .tp-carta{transition:none;transform:none}
+}

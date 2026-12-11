@@ -51,3 +51,9 @@ As imagens R05/R12 foram localizadas no GitHub antes da aplicação. Escudos e t
 
 ### R04 — pré-jogo
 Aplicado `arte/jornada/vestiario.webp` somente no confronto de liga antes do resultado, via CSS opt-in. Origem declarada em arte/jornada/CREDITOS.md. Não altera fundo da transmissão, escudos ou placar final. Sem nova imagem; recorte, contraste e revisão de uso pendentes.
+
+### R01 — nova arte de escritório (11/12/2026)
+Arte inédita criada por OpenAI Image Generation nesta conversa, geração 4e4c610f-6492-469c-92ed-1e0841035688. Cenário fictício, sem foto de clube real como fonte e sem logotipo aparente; inspeção de detalhes e revisão de distribuição ainda pendentes. Arquivos preparados localmente, WebP qualidade 80:
+- r01-escritorio-treinador-1280.webp — 1280 × 721, 49052 bytes, SHA-256 6446d65d6b2c5235be26130a5de4ae7352f38c92c90e5e6e1350bc6778a307ba.
+- r01-escritorio-treinador-768.webp — 768 × 432, 24090 bytes, SHA-256 a7fa60439275f1632c566a64f07a47c5f8c8ba7c0cef5fc5663608ca22b61bad.
+Os bytes ainda não estão no GitHub; o manifesto não foi alterado e não há referência de runtime a arquivos ausentes. Após upload real e revisão, incorporar ao manifesto e ao picture responsivo da central, medir contraste, enquadramento e carregamento. Preservar a abertura, os escudos e as taças.

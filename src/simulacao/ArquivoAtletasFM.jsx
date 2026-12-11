@@ -67,7 +67,7 @@ function AcoesMercadoF10({c,id}){
  // O save pode chegar aqui como cópia anterior; o estado local reflete o clique.
  const [observado,OB]=useState(null);
  useEffect(()=>OB(null),[c,id]);
- if(!q||q.proprio||!q.acoes.length)return null;
+ if(!q||!q.acoes.length)return null;
  const marcado=observado??obs?.observado;
  const alternar=()=>{const a=alternarObservacaoF10(c,id);if(a)OB(a.tipo==='observar');};
  return <div className="pj-acoes-ficha pj-acoes-mercado" role="group" aria-label="Ações de mercado">{q.acoes.map(a=><span key={a.tipo} className="pj-acao-mercado">

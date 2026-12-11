@@ -1,4 +1,5 @@
-import React,{useState,useMemo} from 'react';
+import React,{useEffect,useState,useMemo} from 'react';
+import {EVENTO_NEGOCIAR_F10,consumirNegociacaoF10,TIPOS_ELENCO_F10} from './negociacaoFichaF10.js';
 import {agruparOfertasPorAtletaF8} from './ofertasAgrupadasF8.js';
 import {gerarMercadoTecnico,resumoGestaoTecnico,elencoClubeTecnico,propostaRenovacaoTecnico,ofertasPendentesTecnico,consultarVendaIntermediariaHistoria,SETORES_ELENCO} from './mercadoTecnico.js';
 import {janelaRecrutamentoHistoria} from './janelaRecrutamentoHistoria.js';
@@ -24,6 +25,16 @@ export default function GestaoElenco({c,onNegociar,integrada=false}){
   const comparacao=ordem==='nome'?a.nome.localeCompare(b.nome,'pt-BR'):ordem==='setor'?SETORES_ELENCO.findIndex(s=>s.id===a.setor)-SETORES_ELENCO.findIndex(s=>s.id===b.setor):ordem==='idade'||ordem==='contrato'?a[ordem]-b[ordem]:b[ordem]-a[ordem];
   return comparacao||b.qualidade-a.qualidade||a.nome.localeCompare(b.nome,'pt-BR');
  }),[fonte,setor,busca,ordem]);
+ // F10.6: pedido vindo da ficha do atleta (renovar ou pôr à venda) abre o mesmo fluxo desta tela.
+ const [rolar,RL]=useState(null);
+ useEffect(()=>{
+  const usar=()=>{const p=consumirNegociacaoF10(c.tecnico.clube,c.tecnico.ano,{tipos:TIPOS_ELENCO_F10});if(!p)return;
+   const j=(c.tecnico.gestao?.elenco||[]).find(x=>String(x.mundoId??x.id)===p.id);if(!j)return;
+   A('elenco');S('');P(null);B(j.nome);if(p.tipo==='renovacao'){C({tipo:'renovacao',j});Y(3);E('');}else RL(j.nome);};
+  usar();window.addEventListener(EVENTO_NEGOCIAR_F10,usar);return ()=>window.removeEventListener(EVENTO_NEGOCIAR_F10,usar);
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[c.tecnico.clube,c.tecnico.ano]);
+ useEffect(()=>{if(rolar)document.querySelector('.ge-tabela tbody tr')?.scrollIntoView({block:'center'});},[rolar]);
  if(!g?.cadastroUnificado||g.clube!==c.tecnico.clube)return <p>Preparando elenco…</p>;
  const resumo=resumoGestaoTecnico(g),historia=c.tecnico.modalidade==='historia'&&c.tecnico.motorTecnicoVersao===2,aberta=historia?!!janelaRecrutamentoHistoria(c.tecnico)?.aberta:c.tecnico.fase==='pretemporada'&&!c.tecnico.andamento?.jogos&&!c.tecnico.andamento?.rodadas&&!c.tecnico.copasEmJogo&&!c.tecnico.temporadaPausada;
  const renovacaoIntermediaria=!!janelaRecrutamentoHistoria(c.tecnico)?.janelaIntermediariaHabilitada;

@@ -221,6 +221,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 - F8.6 — Empréstimo para desenvolvimento com objetivo de minutos e nível, salário compartilhado, retorno e opção; preservar identidade e vínculo. Negociações atômicas com histórico e obrigações no clube, mesmo após troca de técnico.
 - F8.7 — Central de mercado e Dia D, lista de observação, propostas agrupadas por atleta, comparação, alertas e decisão explícita; pesquisa eficiente sem entrar clube por clube.
   - Feito (ficha → lista de observação): o botão Observar na ficha de qualquer atleta usa a lista de observação do scouting (gratuita, limite 40), com a mesma elegibilidade da pesquisa; a carreira ativa aplica a ação validada por clube e temporada.
+  - Feito (atletas do próprio elenco): a ficha oferece Renovar contrato (contrato ≤ 2 anos, janela aberta ou intermediária, uma vez por temporada) e Pôr/Tirar da venda; renovar abre a mesma confirmação da aba Elenco e pôr à venda leva à linha do atleta. Cada tela consome só os pedidos que trata.
 
 ### Situação e critérios de aceite
 

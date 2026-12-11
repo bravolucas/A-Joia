@@ -20,8 +20,10 @@ test('F10.6: a ficha mostra as mesmas condições da cotação do mercado, sem a
   if(compra.disponivel)livres++;
  }
  assert.ok(livres>0);
- const proprio=c.mundo.jogadores.find(p=>p.clubeNome===t.clube);
- assert.deepEqual(acoesFichaJogadorF10(c,proprio.id).acoes,[]);
+ // Jogador do clube fora do elenco gerido (cadastro do mundo) não recebe ações.
+ const ids=new Set(t.gestao.elenco.map(j=>String(j.mundoId??j.id)));
+ const fora25=c.mundo.jogadores.find(p=>p.clubeNome===t.clube&&!ids.has(String(p.id)));
+ if(fora25)assert.deepEqual(acoesFichaJogadorF10(c,fora25.id).acoes,[]);
  assert.equal(acoesFichaJogadorF10({...c,tecnico:{...t,modalidade:'express'}},fora[0].id),null);
  assert.equal(acoesFichaJogadorF10({...c,tecnico:{...t,tipoEquipe:'selecao'}},fora[0].id),null);
  assert.equal(JSON.stringify(c),antes);
@@ -76,4 +78,25 @@ test('F8.7: observar pela ficha usa a lista do scouting, sem crédito, e respeit
  const q=observacaoFichaF10(cheia,alvo.id);
  assert.equal(q.disponivel,false);assert.match(q.motivo,/já tem 40/);
  assert.equal(alternarObservacaoF10(cheia,alvo.id,{alvo:alvoEventos}),null);
+});
+test('F10.6: atleta do próprio elenco recebe renovar e pôr à venda com as regras da aba Elenco',async()=>{
+ const {TIPOS_ELENCO_F10}=await import('../src/treinador/negociacaoFichaF10.js');
+ const c=carreira(),t=c.tecnico,g=t.gestao;
+ const j=g.elenco.find(x=>!x.emprestimo&&x.mundoId!=null);
+ const curto={...c,tecnico:{...t,gestao:{...g,elenco:g.elenco.map(x=>x===j?{...x,contrato:1}:x)}}};
+ const q=acoesFichaJogadorF10(curto,j.mundoId);
+ assert.equal(q.proprio,true);
+ assert.deepEqual(q.acoes.map(a=>a.tipo),['renovacao','lista']);
+ const longo={...c,tecnico:{...t,gestao:{...g,elenco:g.elenco.map(x=>x===j?{...x,contrato:4}:x)}}};
+ assert.deepEqual(acoesFichaJogadorF10(longo,j.mundoId).acoes.map(a=>a.tipo),['lista']);
+ const listado={...longo,tecnico:{...longo.tecnico,gestao:{...longo.tecnico.gestao,listaTransferencia:[j.mundoId]}}};
+ assert.equal(acoesFichaJogadorF10(listado,j.mundoId).acoes[0].rotulo,'Tirar da venda');
+ // Um pedido de elenco não é consumido pela tela de mercado e espera a tela certa.
+ const a=q.acoes.find(x=>x.tipo==='renovacao');
+ if(a.disponivel){
+  assert.equal(solicitarNegociacaoF10(curto,j.mundoId,'renovacao',{agora:5000,alvo:null}),true);
+  assert.equal(consumirNegociacaoF10(t.clube,t.ano,{agora:5001}),null);
+  assert.equal(consumirNegociacaoF10(t.clube,t.ano,{agora:5002,tipos:TIPOS_ELENCO_F10}).tipo,'renovacao');
+ }
+ console.log('janela aberta no fixture:',a.disponivel);
 });

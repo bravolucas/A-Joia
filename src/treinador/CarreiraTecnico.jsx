@@ -1,7 +1,7 @@
 import ResumoPartida from '../comum/ResumoPartida.jsx';
 import { preparoVigenteHistoria } from './preparacaoHistoria.js';
 import {MenuCentroTreinador,CabecalhoCentro,ConteudoCentro} from './CentroTreinador.jsx';
-import {EVENTO_NEGOCIAR_F10,EVENTO_OBSERVAR_F10} from './negociacaoFichaF10.js';
+import {EVENTO_NEGOCIAR_F10,EVENTO_OBSERVAR_F10,TIPOS_ELENCO_F10} from './negociacaoFichaF10.js';
 import CentralTecnicosIA from './CentralTecnicosIA.jsx';
 import {anoPainelTecnico} from './painelTecnico.js';
 import {exigenciaClubeTecnico} from './exigenciasTecnico.js';
@@ -399,7 +399,7 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
   const abrirElenco=()=>{if(!podeNegociarElenco)return;onAbrirElenco();const jaNoElenco=abaCentro==='elenco';setAbaCentro('elenco');requestAnimationFrame(()=>{const alvo=(jaNoElenco&&document.querySelector('.ct-manager .ge-integrada'))||document.querySelector('.ct-manager .ctm-page-heading');alvo?.scrollIntoView({behavior:'instant',block:'start'});});};
   const mudarAbaCentro=aba=>{setAbaCentro(aba);requestAnimationFrame(()=>document.querySelector('.ct-manager .ctm-page-heading')?.scrollIntoView({behavior:'instant',block:'start'}));};
   // F10.6: a ficha do atleta encaminha a negociação para o mercado do clube.
-  useEffect(()=>{const ir=()=>setAbaCentro('transferencias');window.addEventListener(EVENTO_NEGOCIAR_F10,ir);return ()=>window.removeEventListener(EVENTO_NEGOCIAR_F10,ir);},[]);
+  useEffect(()=>{const ir=e=>setAbaCentro(TIPOS_ELENCO_F10.includes(e?.detail?.tipo)?'elenco':'transferencias');window.addEventListener(EVENTO_NEGOCIAR_F10,ir);return ()=>window.removeEventListener(EVENTO_NEGOCIAR_F10,ir);},[]);
   // F8.7: observar pela ficha aplica a mesma ação da pesquisa (validada por clube e ano).
   const observarRef=useRef(onScoutingHistoria);observarRef.current=onScoutingHistoria;
   useEffect(()=>{const aplicar=e=>observarRef.current?.(e.detail);window.addEventListener(EVENTO_OBSERVAR_F10,aplicar);return ()=>window.removeEventListener(EVENTO_OBSERVAR_F10,aplicar);},[]);

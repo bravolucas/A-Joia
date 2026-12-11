@@ -53,3 +53,28 @@ test('F8.7: observar pela ficha grava na lista do scouting sem gastar crédito',
  expect((await lerSave(page)).c.tecnico.scoutingHistoria.gastos||0).toBe(0);
  expect(erros).toEqual([]);
 });
+test('F10.6: renovar pela ficha abre a confirmação do Elenco; pôr à venda leva à linha do atleta',async({page})=>{
+ await page.setViewportSize({width:390,height:900});const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ let c=carreira();const g=c.tecnico.gestao;
+ const nomes=new Map();for(const p of c.mundo.jogadores)nomes.set(p.nome,(nomes.get(p.nome)||0)+1);
+ const j=g.elenco.find(x=>!x.emprestimo&&x.mundoId!=null&&nomes.get(x.nome)===1&&x.nome.length>6);
+ c={...c,tecnico:{...c.tecnico,gestao:{...g,elenco:g.elenco.map(x=>x===j?{...x,contrato:1}:x)}}};
+ await page.goto('http://127.0.0.1:4173/A-Joia/');await instalarSave(page,{v:1,etapa:'tecnico',c});await page.reload();
+ await page.getByRole('button',{name:/Continuar · Ficha Mercado/}).click();
+ const antes=JSON.stringify((await lerSave(page)).c.tecnico.gestao);
+ const abrirFicha=async()=>{const busca=page.getByRole('region',{name:'Busca global'});await busca.getByRole('searchbox').fill(j.nome);await busca.getByRole('button',{name:j.nome,exact:true}).click();
+  return page.getByRole('article',{name:'Ficha de '+j.nome}).getByRole('group',{name:'Ações de mercado'});};
+ let grupo=await abrirFicha();
+ await grupo.getByRole('button',{name:'Renovar contrato'}).click();
+ await expect(page.locator('dialog.hf-dialog[open]')).toHaveCount(0);
+ const janela=page.locator('.ge-negociacao');await expect(janela).toBeVisible();await expect(janela).toContainText(j.nome);
+ await page.waitForTimeout(700);await page.screenshot({path:'/tmp/ficha-renovar-390.png'});
+ await janela.getByRole('button',{name:/Cancelar|Fechar|Voltar/}).first().click();
+ // A busca global fica na central: recarrega para voltar a ela.
+ await page.reload();await page.getByRole('button',{name:/Continuar · Ficha Mercado/}).click();
+ grupo=await abrirFicha();
+ await grupo.getByRole('button',{name:'Pôr à venda'}).click();
+ await expect(page.getByRole('button',{name:'Pôr à venda '+j.nome})).toBeInViewport();
+ // Só abrir os fluxos não grava nada.
+ expect(JSON.stringify((await lerSave(page)).c.tecnico.gestao)).toBe(antes);expect(erros).toEqual([]);
+});

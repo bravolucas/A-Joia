@@ -47,10 +47,16 @@ function agregar(partidas) {
   const total = estatisticas();
   const passes = [];
   let maiorPosse = 0;
-  for (const [casa, fora] of partidas) {
+  let posseFavorito = 0, partidasComFavorito = 0;
+  for (const [casa, fora, favorito] of partidas) {
     for (const k of Object.keys(total)) total[k] += casa[k] + fora[k];
     passes.push(casa.passes + fora.passes);
-    maiorPosse += Math.max(casa.segundos, fora.segundos) / (casa.segundos + fora.segundos);
+    const segundos = casa.segundos + fora.segundos;
+    maiorPosse += Math.max(casa.segundos, fora.segundos) / segundos;
+    if (favorito === 0 || favorito === 1) {
+      posseFavorito += (favorito === 0 ? casa : fora).segundos / segundos;
+      partidasComFavorito++;
+    }
   }
   const n = partidas.length;
   const mediaPasses = total.passes / n;
@@ -58,7 +64,9 @@ function agregar(partidas) {
   return {
     partidas: n, passes: mediaPasses, desvioPasses, acerto: total.certos / total.passes,
     intervaloPasses: [Math.min(...passes), Math.max(...passes)],
-    maiorPosse: maiorPosse / n, chutes: total.chutes / n, xg: total.xg / n, xgPorChute: total.xg / total.chutes, gols: total.gols / n
+    maiorPosse: maiorPosse / n,
+    ...(partidasComFavorito ? { posseFavorito: posseFavorito / partidasComFavorito, partidasComFavorito } : {}),
+    chutes: total.chutes / n, xg: total.xg / n, xgPorChute: total.xg / total.chutes, gols: total.gols / n
   };
 }
 
@@ -77,7 +85,7 @@ const semDisciplina = { amareloPorMinuto: 0, vermelhoPorMinuto: 0, lesaoPorMinut
 
 function amostrar(confrontos, versoes) {
   const simuladas = Object.fromEntries(versoes.map(v => [v, []]));
-  for (const { chave, casa, fora } of confrontos) {
+  for (const { chave, casa, fora, favorito } of confrontos) {
     const taxas = taxasPartidaTecnico({ forca: casa }, { forca: fora }, 0);
     const inicial = iniciarSessaoPartidaHistoria(taxas, {
       semente: chave, escalacao: folha('A', casa), escalacaoAdversariaHistoria: folha('B', fora)
@@ -91,11 +99,12 @@ function amostrar(confrontos, versoes) {
       if (versao === 3 && finalizacoesV2) assert.deepEqual(jogo.finalizacoes, finalizacoesV2);
       const resumo = resumoPosseF3(jogo.estado);
       assert.ok(resumo);
-      simuladas[versao].push(['pro', 'contra'].map(lado => {
+      const duplas = ['pro', 'contra'].map(lado => {
         const chutes = jogo.finalizacoes.filter(f => f.lado === lado);
         assert.equal(chutes.filter(f => f.desfecho === 'gol').length, jogo[lado]);
         return { ...resumo[lado], gols: jogo[lado], chutes: chutes.length, xg: chutes.reduce((soma, f) => soma + f.xg, 0) };
-      }));
+      });
+      simuladas[versao].push([...duplas, favorito]);
     }
   }
   return Object.fromEntries(versoes.map(v => [`pilotoV${v}`, agregar(simuladas[v])]));
@@ -106,7 +115,7 @@ const copa = grupos(43, 106, 48);
 const iguais = Array.from({ length: amostra }, (_, i) => ({ chave: `benchmark-passes-f3|${i}`, casa: 75, fora: 75 }));
 const resultado = {
   referencia: agregar(euro.map(partidaReal)), validacao: agregar(copa.map(partidaReal)),
-  ...amostrar(iguais, [2, 3, 4])
+  ...amostrar(iguais, [2, 3, 4, 5])
 };
 
 // Diagnóstico separado. As forças são aproximações a partir de placares
@@ -136,9 +145,18 @@ function confrontosComElo(partidas, elos) {
   };
   const media = [...elenco].reduce((soma, time) => soma + rating(time), 0) / elenco.size;
   const ovr = time => Math.round(Math.min(95, Math.max(55, 75 + (rating(time) - media) / 25)));
-  return partidas.flatMap(p => Array.from({ length: Math.ceil(amostra / partidas.length) }, (_, i) => ({
-    chave: `benchmark-elo-f3|${p.match_id}|${i}`, casa: ovr(p.home_team.home_team_name), fora: ovr(p.away_team.away_team_name)
-  })));
+  const comForca = partidas.map(partida => {
+    const casa = ovr(partida.home_team.home_team_name), fora = ovr(partida.away_team.away_team_name);
+    const favorito = casa > fora ? 0 : fora > casa ? 1 : null;
+    return { partida, casa, fora, favorito };
+  });
+  return {
+    reais: agregar(comForca.map(({ partida, favorito }) => [...partidaReal(partida), favorito])),
+    simulacoes: comForca.flatMap(({ partida, casa, fora, favorito }) =>
+      Array.from({ length: Math.ceil(amostra / partidas.length) }, (_, i) => ({
+        chave: `benchmark-elo-f3|${partida.match_id}|${i}`, casa, fora, favorito
+      })))
+  };
 }
 
 if (resultadosInternacionais) {
@@ -146,8 +164,10 @@ if (resultadosInternacionais) {
     .map(linha => [...linha.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)]
       .map(m => m[1]?.replace(/""/g, '"') ?? m[2]))
     .sort((a, b) => a[0].localeCompare(b[0]));
-  resultado.eloEuro = amostrar(confrontosComElo(euro, calcularElos(partidas, '2024-06-14')), [3, 4]);
-  resultado.eloCopa = amostrar(confrontosComElo(copa, calcularElos(partidas, '2022-11-20')), [3, 4]);
+  for (const [chave, jogos, corte] of [['eloEuro', euro, '2024-06-14'], ['eloCopa', copa, '2022-11-20']]) {
+    const { reais, simulacoes } = confrontosComElo(jogos, calcularElos(partidas, corte));
+    resultado[chave] = { reais, ...amostrar(simulacoes, [4, 5]) };
+  }
 }
 
 console.log(JSON.stringify(resultado, null, 2));

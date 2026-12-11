@@ -565,6 +565,19 @@ O diagnóstico de posse usou os mesmos confrontos reais e um Elo aproximado obti
 
 O mesmo benchmark reproduz as versões 2 a 4. Para incluir as forças aproximadas, execute `node scripts/benchmark-piloto-f3.mjs <pasta data do StatsBomb> 300 <results.csv>`.
 
+### Variação de posse no piloto F3
+
+A versão 5 aumenta o peso da diferença técnica no controle da bola e aplica duas variações simétricas, uma por partida e outra por fase de cinco minutos. As duas são determinísticas pela semente da sessão. A escalação, as instruções em vigor e as expulsões continuam afetando cada intervalo. A probabilidade de posse de uma equipe fica limitada a 22%–78% por bloco. A mudança vale para novas ativações manuais do piloto. Sessões iniciadas mantêm a versão registrada.
+
+| Confrontos com força estimada por Elo | Maior posse real | Piloto v4 | Piloto v5 | Posse real do favorito | Favorito no v4 | Favorito no v5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Euro 2024 · referência | 60,4% | 53,8% | 60,1% | 59,4% | 53,2% | 55,9% |
+| Copa 2022 · comparação | 61,6% | 53,7% | 59,1% | 57,8% | 52,6% | 54,5% |
+
+Foram testadas 324 simulações por versão na Euro e 336 na Copa, distribuídas igualmente entre os confrontos de cada torneio. A coluna do favorito usa apenas partidas com OVR diferente após converter o Elo pré-torneio. O piloto continua subestimando quanto a posse tende a favorecer a seleção mais forte. As fases de controle representam variação simulada e as equipes usam planos equilibrados no benchmark. A posse real é aproximada pelos intervalos dos eventos do StatsBomb, conforme a seção de cadência de passes.
+
+O volume médio de passes ficou em 1.019,5 na Euro e 1.029,4 na Copa em ambas as versões. Os chutes passaram de 26,07 para 26,10 e de 25,89 para 25,94. O xG médio passou de 2,619 para 2,624 e de 2,510 para 2,523. A rotina de benchmark da seção anterior reproduz os números e inclui a posse do favorito.
+
 Fontes primárias do planejamento, consultadas no repositório nesta elaboração:
 
 - `docs/PLANO_TREINADOR_FM.md` — plano-base de 08/12/2026: arquitetura, F1–F10, limites, migração e testes.

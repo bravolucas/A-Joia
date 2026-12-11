@@ -30,6 +30,15 @@ function ritmoPassesPartidaF3(semente){
  return 2.68+1.33*(rng()+rng()-1);
 }
 const estilo=p=>({posse:.04,pressao:.025,'bloco-baixo':-.04,'contra-ataque':-.025}[p?.estilo]??0);
+function ajusteControleF3(estado,minuto){
+ if(!(estado.versaoCalibracaoF3>=5))return 0;
+ // A tendência do confronto e a fase de cinco minutos têm sementes próprias.
+ // A fase dá continuidade ao controle sem depender da ordem de simulação.
+ const fase=Math.floor((minuto-1)/5);
+ const confronto=geradorTecnico(estado.semente+'|controle-f3-v5')();
+ const momento=geradorTecnico(estado.semente+'|fase-controle-f3-v5|'+fase)();
+ return .16*(2*confronto-1)+.06*(2*momento-1);
+}
 // Uma linha compacta por minuto: [minuto, posseProEmSegundos,
 // passesPro, certosPro, passesContra, certosContra, duelosPro, duelosContra].
 // Os dois intervalos de 30s são eventos simulados do motor, não inferência do placar.
@@ -44,7 +53,10 @@ export function simularPosseMinutoF3(estado,minuto,cache=new Map()){
  }
  const pa=planos.pro,pb=planos.contra;
  const controle=x=>.6*x.passe+.25*x.visao+.15*x.decisao;
- const prob=clamp(.5+(controle(a.pro)-controle(a.contra))/180+(a.pro.n-a.contra.n)*.035+estilo(pa)-estilo(pb)+(instr(pa,'pressao')-instr(pb,'pressao'))/1000,.22,.78);
+ const divisorControle=estado.versaoCalibracaoF3>=5?100:180;
+ const prob=clamp(.5+(controle(a.pro)-controle(a.contra))/divisorControle
+  +(a.pro.n-a.contra.n)*.035+estilo(pa)-estilo(pb)
+  +(instr(pa,'pressao')-instr(pb,'pressao'))/1000+ajusteControleF3(estado,minuto),.22,.78);
  const rng=geradorTecnico(estado.semente+'|posse-f3-v1|'+minuto),linha=[minuto,0,0,0,0,0,0,0];
  // A série adicional tem semente própria para preservar posse e duelos da versão 2.
  const rngPasses=estado.versaoCalibracaoF3>=3?geradorTecnico(estado.semente+'|passes-f3-v3|'+minuto):null;

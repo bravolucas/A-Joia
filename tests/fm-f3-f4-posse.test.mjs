@@ -79,7 +79,7 @@ test('O piloto F3 congela a ficha da carreira no aceite e preserva o piloto ante
  const mundo={jogadores:[...escalar('A',{controleBola:99,passeLongo:99,movimentacao:99}),
   ...escalar('B',{controleBola:35,passeLongo:35,movimentacao:35}),{id:'fora',atributosHistoria:arquivo({})}]};
  const piloto=decidirSessaoPartidaHistoria(base,{tipo:'piloto-f3-f4',ativo:true},mundo);
- assert.equal(piloto.estado.versaoCalibracaoF3,4);
+ assert.equal(piloto.estado.versaoCalibracaoF3,5);
  assert.equal(Object.keys(piloto.estado.atributosCalibracaoF3).length,22);
  assert.ok(fatoresConversaoF3(piloto.estado,1).pro>fatoresConversaoF3(piloto.estado,1).contra);
  const simular=s=>avancarSessaoPartidaHistoria(s,90,semDisciplina);
@@ -134,4 +134,35 @@ test('F3 v4 liga o perfil de chutes apenas em partidas com conversão do piloto'
  }
  assert.ok(soma.novo.chutes>soma.antigo.chutes*1.2);
  assert.ok(Math.abs(soma.novo.xg-soma.antigo.xg)/soma.antigo.xg<.04);
+});
+
+test('F3 v5 permite fases de domínio sem dar vantagem fixa a uma equipe',()=>{
+ const simetrica=(clube,ovr)=>{
+  const f=folha(clube,ovr);
+  f.titulares.forEach(({jogador},i)=>{jogador.mundoId='perfil-'+i;});
+  return f;
+ };
+ const equilibradas={...ctx,semente:'controle-f3',escalacao:simetrica('A',75),escalacaoAdversariaHistoria:simetrica('B',75),
+  pilotoPosseF3:false,planosTaticosF4:null};
+ const parcela=(estado,cache)=>{
+  let segundos=0;
+  for(let minuto=1;minuto<=90;minuto++)segundos+=simularPosseMinutoF3(estado,minuto,cache).linha[1];
+  return segundos/5400;
+ };
+ const anterior=[],atual=[],favorecido=[];
+ for(let i=0;i<96;i++){
+  const contexto={...equilibradas,semente:equilibradas.semente+'|'+i};
+  const novo=decidirSessaoPartidaHistoria(iniciarSessaoPartidaHistoria(taxas,contexto),{tipo:'piloto-f3-f4',ativo:true});
+  const forte=decidirSessaoPartidaHistoria(iniciarSessaoPartidaHistoria(taxas,{
+   ...contexto,escalacao:simetrica('A',84),escalacaoAdversariaHistoria:simetrica('B',66)
+  }),{tipo:'piloto-f3-f4',ativo:true});
+  anterior.push(parcela({...novo.estado,versaoCalibracaoF3:4},new Map()));
+  atual.push(parcela(novo.estado,new Map()));
+  favorecido.push(parcela(forte.estado,new Map()));
+ }
+ const media=valores=>valores.reduce((total,valor)=>total+valor,0)/valores.length;
+ const desigualdade=valores=>media(valores.map(posse=>Math.abs(posse-.5)));
+ assert.ok(desigualdade(atual)>desigualdade(anterior)+.04);
+ assert.ok(Math.abs(media(atual)-.5)<.03, String(media(atual)));
+ assert.ok(media(favorecido)>media(atual)+.08);
 });

@@ -398,3 +398,11 @@ html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>heade
  html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{min-height:96px;background-image:linear-gradient(90deg,#071321f5,#071321d9 65%,#07132185),url("../../../arte/cenarios/imprensa-premium-mobile.webp")}
  html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header{min-height:88px;flex-wrap:wrap;background-position:65% center}
 }
+
+/* R04: vestiário original da jornada apenas no confronto pré-jogo, não na transmissão ou no placar final. */
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo{background:linear-gradient(90deg,#071321ef,#071321dc),url("../../../arte/jornada/vestiario.webp") center 55%/cover;border:1px solid var(--dx-borda);border-radius:var(--dx-radius);padding:clamp(12px,2vw,22px);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo>div{min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo strong{overflow-wrap:anywhere}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo{padding:12px 8px;background-position:60% center}
+}

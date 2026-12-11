@@ -64,7 +64,8 @@ export function precoPedidoMundo(mundo,p,compradorForca,{ligaLivreHistoria=null}
  let fator=1;if(titular)fator*=1.25;if(fin.contrato>=3)fator*=1.1;if(p.idade<=23&&(p.potencial??p.ovr)-p.ovr>=6)fator*=1.15;
  const forcaVendedor=CLUBES.find(cl=>cl.nome===p.clubeNome)?.forca??60;
  return {valor:Math.round(fin.valor*fator),valorMercado:fin.valor,titular,
-  negociavel:!(titular&&forcaVendedor>=(compradorForca??0)+8),
+  negociavel:!!ligaLivreHistoria||!(titular&&forcaVendedor>=(compradorForca??0)+8),
+  ...(ligaLivreHistoria?{resistenciaVenda:titular&&forcaVendedor>=(compradorForca??0)+8?'alta':titular?'moderada':'normal'}:{}),
   emprestavel:!titular&&p.idade<=23&&!p.emprestimo};
 }
 export function mercadoDoMundo(mundo,g,opcoes={}){

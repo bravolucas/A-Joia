@@ -28,10 +28,10 @@ export default function RecrutamentoHistoria({c,data,onAcao,onNegociar}){
  const g=j?.gestaoPronta?t.gestao:null,resumo=g?resumoGestaoTecnico(g):null;
  const pedidos=pedidosSaidaHistoria(t),ofertas=g?ofertasPendentesTecnico(g).length:0,emprestimos=painelEmprestimosHistoria(c)?.length??0;
  if(!j)return <CentralTransferencias c={c}/>;
- const abas=[['scouting','Pesquisar jogadores'],['academias','Empréstimos da base'],['planejamento','Planejamento'],['gestao','Elenco e ofertas'],['mundo','Transferências realizadas']];
+ const abas=[['scouting','Pesquisar jogadores','Livres, vinculados e observados'],['academias','Empréstimos da base','Academias de outros clubes'],['planejamento','Planejamento','Necessidades e sucessão'],['gestao','Elenco e ofertas','Contratos e propostas recebidas'],['mundo','Transferências realizadas','Histórico mundial']];
  return <div className="rh"><section className="ctm-panel rh-cabecalho" aria-label="Central de recrutamento"><div className="ctm-panel-heading"><div><span className="ctm-eyebrow">DEPARTAMENTO DE FUTEBOL · {t.ano}</span><h2>Mercado de transferências</h2><p>{t.clube} · {j.motivo}</p></div><span className={'rh-janela'+(j.aberta?' rh-aberta':'')}>{j.rotulo}</span></div>
  <div className="rh-metricas">{[['Saldo de transferências',g?formatarEuro(g.saldo):'—'],['Folha mensal',resumo?formatarEuro(resumo.folha):'—'],['Margem salarial',resumo?formatarEuro(resumo.espacoSalarial):'—'],['Carências por posição',plano?.atual.totalFaltante??'—'],['Ofertas pendentes',g?ofertas:'—'],['Empréstimos ativos',emprestimos],['Pedidos de saída',pedidos.length]].map(([k,v])=><article key={k}><small>{k}</small><strong>{v}</strong></article>)}</div>
- <nav aria-label="Áreas de recrutamento" className="rh-abas">{abas.map(([id,nome])=><button type="button" key={id} aria-pressed={aba===id} onClick={()=>A(id)}>{nome}</button>)}</nav>
+ <nav aria-label="Áreas de recrutamento" className="rh-abas">{abas.map(([id,nome,descricao])=><button type="button" key={id} aria-pressed={aba===id} onClick={()=>A(id)}><strong>{nome}</strong><small>{descricao}</small></button>)}</nav>
  {!g&&<p className="ctm-note">A gestão financeira e contratual ainda não foi inicializada para este clube/ano.</p>}</section>
  {aba==='academias'&&<MercadoAcademiasHistoria c={c} onNegociar={onNegociar}/>}
  {aba==='planejamento'&&<PlanejamentoElencoHistoria c={c} data={data}/>}

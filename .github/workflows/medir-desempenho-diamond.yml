@@ -2,6 +2,13 @@ name: Medir desempenho do build Diamond
 on:
   push:
     branches: [feat/v12-auditoria-desempenho]
+    paths:
+      - '.github/workflows/medir-desempenho-diamond.yml'
+      - 'src/App.jsx'
+      - 'src/comum/IconeMenu.jsx'
+      - 'src/comum/iconesMenu.js'
+      - 'scripts/auditar-tamanho-build.mjs'
+      - 'tests/diamond-icones-menu.test.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +22,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/diamond-icones-menu.test.mjs tests/diamond-experience.test.mjs
       - run: npm run build -- --manifest
       - run: node scripts/auditar-tamanho-build.mjs dist auditoria-build.json
       - uses: actions/upload-artifact@v4

@@ -1,5 +1,5 @@
 // Diagnóstico de orçamento, sem alterar teto, folha, contratos ou saves.
-import {TOTAL_MINIMO_ELENCO,diagnosticarElenco} from '../simulacao/profundidadeElenco.js';
+import {TOTAL_MINIMO_ELENCO,diagnosticarElenco,normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {alertaVencimentosF8} from './alertaVencimentosF8.js';
 export function planejamentoSalarialF13(elenco,resumo){
  const cobertura=alertaVencimentosF8(elenco);
@@ -8,7 +8,7 @@ export function planejamentoSalarialF13(elenco,resumo){
  const vistos=new Set(),ativos=elenco.filter(p=>{const id=p?.mundoId??p?.id;if(id==null||p.aposentado||vistos.has(String(id)))return false;vistos.add(String(id));return true;});
  const atual=diagnosticarElenco(ativos,{contarSecundarias:true});
  const futuro=diagnosticarElenco(ativos.filter(p=>!p.emprestimo&&Number.isInteger(p.contrato)&&p.contrato>1),{contarSecundarias:true});
- const posicoesConhecidas=ativos.every(p=>typeof p.posicao==='string'&&p.posicao.trim());
+ const posicoesConhecidas=ativos.every(p=>!!normalizarPosicao(p.posicao));
  const carenciasAtuais=posicoesConhecidas?atual.totalFaltante:null,carenciasProjetadas=posicoesConhecidas?futuro.totalFaltante:null;
  const margem=resumo.espacoSalarial;
  return {vagasAtuais,vagasProjetadas,margem,excesso:Math.max(0,-margem),

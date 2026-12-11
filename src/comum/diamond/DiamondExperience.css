@@ -457,3 +457,11 @@ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-metrics strong{font:
  html[data-diamond-preview="1"][data-visual="diamante"] .ctm-metrics{margin-inline:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr))}
  html[data-diamond-preview="1"][data-visual="diamante"] .ctm-metrics article{padding:12px}
 }
+
+/* V07/F8: aviso de risco contratual. Cor reservada ao significado, sem alterar mecânica. */
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos{background:var(--dx-superficie);border-color:#927c4f;color:var(--dx-texto);border-left-width:3px;border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos[data-critico=true]{border-color:#b57864}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos strong{font:650 17px/1.3 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos small{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos button{background:var(--dx-elevada);color:var(--dx-texto);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-alerta-vencimentos button:focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}

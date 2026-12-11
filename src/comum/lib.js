@@ -1,6 +1,7 @@
 import {contratoAposEmprestimoHistoria,parcelasSalariaisHistoria,folhasSalariaisHistoria,opcaoAposRetornoHistoria,dividirSalarioEmprestimo} from '../treinador/emprestimoHistoria.js';
 import {contratoInicialTecnicoV2,propostaRenovacaoIAV2} from '../treinador/contratosIA_V2.js';
 import {planejarRenovacoesHistoria,renovacaoAntecipadaHistoria} from '../treinador/renovacoesPreventivasHistoria.js';
+import {podeVenderAutomaticamenteF8} from '../treinador/protecoesMercadoF8.js';
 import {aposentarAtletaHistoria} from '../treinador/transicaoAtletaHistoria.js';
 import {evoluirAtributosHistoria} from '../simulacao/perfilAtletaHistoria.js';
 import {evolucaoProgressivaHistoria,usoDesenvolvimentoHistoria} from '../simulacao/desenvolvimentoAtletaHistoria.js';
@@ -2159,6 +2160,9 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
       }
     }
     if(p.clubeNome===clubeControlado||(!desenvolvimentoHistoria&&!podeSair(p)))return p;
+    // História: não provocar nova insuficiência numérica por venda ou cessão voluntária.
+    // Aposentadoria, fim de contrato e retorno obrigatório já foram tratados acima.
+    if(desenvolvimentoHistoria&&mercadoTreinadorV2&&!podeVenderAutomaticamenteF8(p.clubeNome,ocupacao,clubeControlado))return p;
     // transferência: quem cresceu muito acima do clube tende a sair — traço de personalidade ajusta a chance e o destino
     const traco = TRACOS_MUNDO.find((t) => t.id === p.traco);
     const multTransf = (traco?.chanceTransferenciaMult ?? 1) * fatorMobilidadeVeteranoIA(p.idade,p.posicao)*(desenvolvimentoHistoria&&!podeSair(p)?.25:1);

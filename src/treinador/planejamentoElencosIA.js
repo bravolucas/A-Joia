@@ -5,6 +5,7 @@ import {salarioMensalEuro,fatorLiga} from '../simulacao/economia.js';
 import {valorTransferenciaMundo,sorteioTransferencia} from '../simulacao/transferenciasMundo.js';
 import {perfilInstitucionalClube} from './perfilInstitucional.js';
 import {livreAptoReposicaoHistoria,reporLivresPosMercadoHistoria} from './reposicaoLivresHistoria.js';
+import {podeVenderAutomaticamenteF8} from './protecoesMercadoF8.js';
 const ativos=p=>p&&!p.aposentado;
 const idade=p=>Number.isFinite(p.idade)?p.idade:26;
 const qualidade=p=>Number.isFinite(p.ovr)?p.ovr:50;
@@ -102,6 +103,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
     for(const p of porPos.get(pos)||[]){
      const origem=p.clubeNome,origemClube=clubesMapa.get(origem);
      if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
+     if(historia&&origem&&!podeVenderAutomaticamenteF8(origem,totais,clubeControlado))continue;
      if(historia&&!origem&&!livreAptoReposicaoHistoria(p))continue;
      if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
      if(qualidade(p)<c.forca-9||qualidade(p)>c.forca+10||idade(p)>37&&pos!=='GOL')continue;
@@ -140,6 +142,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
    for(const p of porPos.get(pos)||[]){
     const origem=p.clubeNome,origemClube=clubesMapa.get(origem),q=qualidade(p),a=idade(p);
     if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
+     if(historia&&origem&&!podeVenderAutomaticamenteF8(origem,totais,clubeControlado))continue;
      if(historia&&!origem&&!livreAptoReposicaoHistoria(p))continue;
     if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
     if(!Number.isFinite(p.ovr)||q<c.forca-5||q>c.forca+10)continue;

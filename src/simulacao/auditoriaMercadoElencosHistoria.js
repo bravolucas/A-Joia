@@ -43,7 +43,7 @@ export function auditarMercadoElencosHistoria(c,clubes){
 // Estado reduzido, por ID. Comparar fotografias revela fluxos líquidos sem
 // inventar motivos ou contar o mesmo jogador como reposição em dois clubes.
 export function fotografiaVinculosHistoria(c){
- return new Map((c?.mundo?.jogadores||[]).filter(p=>id(p)!==null).map(p=>[id(p),{clube:p.clubeNome||null,aposentado:!!p.aposentado,emprestimo:!!p.emprestimo}]));
+ return new Map((c?.mundo?.jogadores||[]).filter(p=>id(p)!==null).map(p=>[id(p),{clube:p.clubeNome||null,aposentado:!!p.aposentado,emprestimo:!!p.emprestimo,contrato:p.contrato??null,nome:p.nome??null,posicao:p.posicao??null,movimentoFinal:p.movimentos?.at(-1)?{...p.movimentos.at(-1)}:null}]));
 }
 export function fluxosElencosHistoria(antes,c){
  const atual=fotografiaVinculosHistoria(c),clubes={},mercado={saidasParaLivre:0,livresContratados:0,aposentadoriasLivres:0,novosProfissionais:0};
@@ -60,4 +60,20 @@ export function fluxosElencosHistoria(antes,c){
  }
  for(const [k,p] of atual)if(!antes.has(k)&&!p.aposentado&&p.clube){inc(p.clube,'novoProfissional');mercado.novosProfissionais++;}
  return {clubes,mercado};
+}
+
+// Identifica o registro real da saída. Se não houver evento novo compatível,
+ // classifica como não explicado, sem deduzir causa de mudança líquida.
+export function detalharSaidasMercadoF8(antes,c,clubes){
+ const atuais=new Map((c?.mundo?.jogadores||[]).map(p=>[id(p),p])),r=[];
+ for(const [k,a] of antes){
+  if(a.aposentado||!a.clube||!clubes.has(a.clube))continue;
+  const p=atuais.get(k);if(p&&!p.aposentado&&p.clubeNome===a.clube)continue;
+  const novoClube=p?.clubeNome||null;
+  const movimento=(p?.movimentos||[]).findLast(m=>m.de===a.clube&&(m.para||null)===novoClube&&JSON.stringify(m)!==JSON.stringify(a.movimentoFinal));
+  const recente=movimento&&(movimento.temporada===c.mundo?.temporada||movimento.ano===c.tecnico?.ano-1||movimento.ano===c.tecnico?.ano);
+  const causa=!p?'registro-ausente':p.aposentado?'aposentadoria':recente?movimento.tipo:'sem-movimento-confirmado';
+  r.push({id:k,nome:a.nome,posicao:a.posicao,de:a.clube,para:novoClube,contratoAntes:a.contrato,contratoDepois:p?.contrato??null,causa,movimento:recente?movimento:null});
+ }
+ return r;
 }

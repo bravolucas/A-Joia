@@ -69,7 +69,7 @@ test('F4: adesão explícita, edição válida; após o apito só ajustes reais 
 });
 
 
-test('F3 v2 congela a ficha da carreira no aceite e preserva o piloto anterior ao recarregar',()=>{
+test('O piloto F3 congela a ficha da carreira no aceite e preserva o piloto anterior ao recarregar',()=>{
  const base=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false});
  const atributos=Object.fromEntries(Object.values(GRUPOS_ATRIBUTOS_HISTORIA).flat().map(k=>[k,75]));
  const arquivo=alteracoes=>codificarAtributosHistoria({...atributos,...alteracoes});
@@ -77,7 +77,7 @@ test('F3 v2 congela a ficha da carreira no aceite e preserva o piloto anterior a
  const mundo={jogadores:[...escalar('A',{controleBola:99,passeLongo:99,movimentacao:99}),
   ...escalar('B',{controleBola:35,passeLongo:35,movimentacao:35}),{id:'fora',atributosHistoria:arquivo({})}]};
  const piloto=decidirSessaoPartidaHistoria(base,{tipo:'piloto-f3-f4',ativo:true},mundo);
- assert.equal(piloto.estado.versaoCalibracaoF3,2);
+ assert.equal(piloto.estado.versaoCalibracaoF3,3);
  assert.equal(Object.keys(piloto.estado.atributosCalibracaoF3).length,22);
  assert.ok(fatoresConversaoF3(piloto.estado,1).pro>fatoresConversaoF3(piloto.estado,1).contra);
  const simular=s=>avancarSessaoPartidaHistoria(s,90,semDisciplina);
@@ -94,4 +94,22 @@ test('F3 v2 congela a ficha da carreira no aceite e preserva o piloto anterior a
  assert.deepEqual(simular(JSON.parse(JSON.stringify(antiga))),simular(antiga));
  assert.equal(simular(antiga).estado.versaoCalibracaoF3,undefined);
  assert.deepEqual(decidirSessaoPartidaHistoria(piloto,{tipo:'piloto-f3-f4',ativo:false}),base);
+});
+
+
+test('F3 v3 aumenta os passes com as mesmas posses, duelos e finalizações da versão 2',()=>{
+ const convencional=iniciarSessaoPartidaHistoria(taxas,{...ctx,pilotoPosseF3:false});
+ const piloto=decidirSessaoPartidaHistoria(convencional,{tipo:'piloto-f3-f4',ativo:true});
+ const v2={...piloto,estado:{...piloto.estado,versaoCalibracaoF3:2}};
+ const anterior=avancarSessaoPartidaHistoria(v2,90,semDisciplina);
+ const novo=avancarSessaoPartidaHistoria(piloto,90,semDisciplina);
+ const r2=resumoPosseF3(anterior.estado),r3=resumoPosseF3(novo.estado);
+ for(const lado of ['pro','contra']){
+  assert.ok(r3[lado].passes>r2[lado].passes);
+  assert.equal(r3[lado].segundos,r2[lado].segundos);
+  assert.equal(r3[lado].duelos,r2[lado].duelos);
+ }
+ assert.deepEqual(novo.finalizacoes,anterior.finalizacoes);
+ const recarga=JSON.parse(JSON.stringify(avancarSessaoPartidaHistoria(v2,45,semDisciplina)));
+ assert.deepEqual(avancarSessaoPartidaHistoria(recarga,90,semDisciplina),anterior);
 });

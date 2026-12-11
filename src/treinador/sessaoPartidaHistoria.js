@@ -36,7 +36,7 @@ export function decidirSessaoPartidaHistoria(sessao,decisao,mundo){
   }
   const pro=planoInicialF4(e.participantes.filter(p=>p.titular)),contra=planoInicialF4(e.oponentes);
   if(!pro||!contra)throw Error('O piloto exige duas escalações completas.');
-  return {...sessao,estado:{...e,pilotoPosseF3:true,pilotoAtributosF3:true,versaoCalibracaoF3:2,atributosCalibracaoF3:congelarAtributosPilotoF3(e,mundo),posseF3:[],planosTaticosF4:{pro,contra}}};
+  return {...sessao,estado:{...e,pilotoPosseF3:true,pilotoAtributosF3:true,versaoCalibracaoF3:3,atributosCalibracaoF3:congelarAtributosPilotoF3(e,mundo),posseF3:[],planosTaticosF4:{pro,contra}}};
  }
  if(decisao?.tipo==='plano-f4'){
   const e=sessao.estado,plano=validarAjusteTaticoF4(decisao.plano,e);

@@ -5,6 +5,7 @@ import {evoluirAtributosHistoria} from '../simulacao/perfilAtletaHistoria.js';
 import {evolucaoProgressivaHistoria,usoDesenvolvimentoHistoria} from '../simulacao/desenvolvimentoAtletaHistoria.js';
 import {investirAcademiasIAHistoria} from '../treinador/investimentoAcademiaHistoria.js';
 import {atualizarAcademiasV2,evoluirAtletaV2,estruturaBaseV2} from '../treinador/baseFormacaoV2.js';
+import {planejarCessoesAcademiaIAHistoria} from '../treinador/emprestimosAcademiaHistoria.js';
 import {prepararFinancasClubesV2,registrarMovimentoFinanceiroV2,finalizarFinancasClubesV2} from '../treinador/financasClubesV2.js';
 import {planejarReforcosTreinadorIA,podeLiberarPosicaoIA} from '../treinador/planejamentoElencosIA.js';
 import {perfilInstitucionalClube} from '../treinador/perfilInstitucional.js';
@@ -2232,6 +2233,12 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
   }
   const ativosArquivados=jogadores.filter(j=>!j.aposentado||j.idade<=45);
   const baseV2=mercadoTreinadorV2?atualizarAcademiasV2({jogadores:ativosArquivados,clubes:clubes.map(c=>({...c,forcaInstitucional:forcasInstitucionais.get(c.nome)??c.forcaInstitucional??c.forca})),academias:mundo.academiasV2,ano:ano+1,historia:!!desenvolvimentoHistoria,promocaoAutomatica:!desenvolvimentoHistoria,promocaoMeritoIA:desenvolvimentoHistoria&&preparoFinanceiro?{clubeControlado,caixa,tetos:Object.fromEntries(Object.entries(preparoFinanceiro.balancos).map(([nome,b])=>[nome,b.tetoSalarial])),comissoes:Object.fromEntries(Object.entries(mundo.gestoesClubes||{}).map(([nome,g])=>[nome,(g.comissao||[]).filter(p=>p.ano===ano+1).reduce((n,p)=>n+(p.salario||0),0)]))}:null}):null;
+  // Piloto F8: jovens da academia entram no profissional por cessão real,
+  // após as promoções por mérito, sem duplicar IDs nem gerar novos atletas.
+  if(desenvolvimentoHistoria&&baseV2&&preparoFinanceiro){
+    const cessao=planejarCessoesAcademiaIAHistoria({jogadores:baseV2.jogadores,academias:baseV2.academias,clubes,ano,temporada:temporadaNova,clubeControlado,caixa,tetos:Object.fromEntries(Object.entries(preparoFinanceiro.balancos).map(([nome,b])=>[nome,b.tetoSalarial])),comissoes:Object.fromEntries(Object.entries(mundo.gestoesClubes||{}).map(([nome,g])=>[nome,(g.comissao||[]).filter(p=>p.ano===ano+1).reduce((n,p)=>n+(p.salario||0),0)]))});
+    baseV2.jogadores=cessao.jogadores;baseV2.academias=cessao.academias;central.push(...cessao.negocios);
+  }
   const jogadoresLimpos=baseV2?.jogadores||completarCarenciasMundo(ativosArquivados,clubes,rng);
   if(desenvolvimentoHistoria&&baseV2&&preparoFinanceiro){
     const obras=investirAcademiasIAHistoria({clubes,academias:baseV2.academias,caixa,balancos:preparoFinanceiro.balancos,folhas:folhasSalariaisHistoria(jogadoresLimpos,p=>p.salario??salarioMensalEuro(p)),ano:ano+1,clubeControlado,seed:desenvolvimentoHistoria.seed});

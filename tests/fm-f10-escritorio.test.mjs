@@ -113,3 +113,12 @@ test('F10.1a: missões de observação viram mensagens do olheiro', () => {
  const m=mensagensEscritorioF10(c).filter(x=>x.id.startsWith('missao:'));
  assert.deepEqual(m.map(x=>[x.cargo,x.titulo]).sort(),[['Olheiro','1 relatório de observação pronto (todas as posições, até 21 anos, brasileirao)'],['Zé Olheiro · Olheiro','2 relatórios de observação prontos (MC, até 23 anos)']]);
 });
+
+test('F10.1a: secretaria avisa a janela aberta só na pré-temporada', () => {
+ const base={modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Meu FC',tipoEquipe:'clube',liga:'brasileirao',gestao:{ano:2030,clube:'Meu FC',elenco:[]}};
+ const pre=mensagensEscritorioF10({tecnico:{...base,fase:'pretemporada'}}).filter(m=>m.categoria==='prazo');
+ assert.deepEqual(pre.map(m=>m.id),['janela:pretemporada:2030']);
+ assert.equal(pre[0].cargo,'Secretaria do clube');
+ const durante=mensagensEscritorioF10({tecnico:{...base,fase:'calendario',andamento:{jogos:3}}}).filter(m=>m.categoria==='prazo');
+ assert.deepEqual(durante,[]);
+});

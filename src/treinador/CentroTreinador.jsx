@@ -59,7 +59,7 @@ function BuscaGlobalF10({c}){
 const ABA_ESCRITORIO_F10={comissao:'clube',imprensa:'clube'};
 // Seção de destino dentro da aba, para não obrigar a rolar a página procurando.
 const ALVO_ESCRITORIO_F10={comissao:['[aria-label="Histórico de mandatos da comissão"]','[aria-label="Comissão técnica nominal"]'],imprensa:['[aria-label="Imprensa e torcida"]']};
-const CATEGORIAS_ESCRITORIO_F10=[['','Todas'],['pendencia','Pendências'],['oferta','Ofertas'],['disciplina','Jurídico'],['medico','Médico'],['vestiario','Vestiário'],['comissao','Comissão'],['imprensa','Imprensa']];
+const CATEGORIAS_ESCRITORIO_F10=[['','Todas'],['pendencia','Pendências'],['prazo','Prazos'],['oferta','Ofertas'],['disciplina','Jurídico'],['medico','Médico'],['vestiario','Vestiário'],['comissao','Comissão'],['imprensa','Imprensa']];
 function EscritorioF10({c,onDecisao,onMudar,onNegociar,encerrada}){
  const t=c.tecnico,[categoria,setCategoria]=useState(''),[naoLidas,setNaoLidas]=useState(false),[busca,setBusca]=useState('');
  const [lidas,setLidas]=useState(()=>lerLidasEscritorioF10(t)),[ocupado,setOcupado]=useState(false),[erro,setErro]=useState('');

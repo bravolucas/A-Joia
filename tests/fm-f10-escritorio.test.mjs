@@ -104,3 +104,12 @@ test('F10.1a: vestiário detalha pedido de saída e insatisfação por atleta', 
  assert.deepEqual(m.map(x=>x.titulo),['Ana pede para sair: jogou 0% dos minutos prometidos como titular','Beto está insatisfeito com a minutagem (50% como titular)']);
  assert.ok(!mensagensEscritorioF10(c).some(x=>x.id==='pendencia:vestiario'));
 });
+
+test('F10.1a: missões de observação viram mensagens do olheiro', () => {
+ const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Meu FC',tipoEquipe:'clube',liga:'brasileirao',fase:'temporada',gestao:{ano:2030,clube:'Meu FC',elenco:[]},
+  scoutingHistoria:{versao:1,clube:'Meu FC',ano:2030,observados:[],relatorios:[],gastos:3,gastosDelegados:3,missoesF7:[
+   {chave:'k1',ano:2030,clube:'Meu FC',criterios:{posicao:'MC',idadeMax:23,limite:3,liga:'',delegada:true},responsavel:'Zé Olheiro',ids:['a','b'],custo:2},
+   {chave:'k2',ano:2030,clube:'Meu FC',criterios:{posicao:'',idadeMax:21,limite:1,liga:'brasileirao',delegada:false},responsavel:'treinador',ids:['c'],custo:1}]}}};
+ const m=mensagensEscritorioF10(c).filter(x=>x.id.startsWith('missao:'));
+ assert.deepEqual(m.map(x=>[x.cargo,x.titulo]).sort(),[['Olheiro','1 relatório de observação pronto (todas as posições, até 21 anos, brasileirao)'],['Zé Olheiro · Olheiro','2 relatórios de observação prontos (MC, até 23 anos)']]);
+});

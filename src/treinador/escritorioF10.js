@@ -6,6 +6,7 @@ import {historicoMandatosF7,AREAS_MANDATO_F7} from './historicoMandatosF7.js';
 import {disponibilidadeDisciplinaHistoria,regraDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
 import {delegacaoRenovacaoBaseHistoria} from './delegacaoHistoria.js';
 import {formatarVerbaRapida} from './pretemporadaRapida.js';
+import {estadoScoutingHistoria} from './scoutingHistoria.js';
 import {estadoConvivenciaHistoria,avaliarExpectativaHistoria,PAPEIS_CONVIVENCIA} from './convivenciaHistoria.js';
 
 export const REMETENTES_ESCRITORIO_F10={
@@ -81,6 +82,13 @@ export function mensagensEscritorioF10(c={}){
   const acao=h.acao==='delegado'?'assumiu':h.acao==='revogado'?'devolveu a você':'teve ajustado o mandato de';
   msgs.push({id:`mandato:${totalMandatos-1-i}`,remetente:r,cargo:REMETENTES_ESCRITORIO_F10[r],categoria:'comissao',
    titulo:`${h.responsavel} ${acao} ${AREAS_MANDATO_F7[h.area]?.titulo?.toLowerCase()||h.area}${Number.isInteger(h.limite)?` (limite ${h.limite})`:''}`,area:'comissao',obrigatoria:false,prioridade:5,ano:h.ano});
+ }
+ // Olheiro: missões de observação concluídas nesta temporada (relatórios prontos no scouting).
+ for(const m of (t.tipoEquipe!=='selecao'?estadoScoutingHistoria(c)?.missoesF7:null)||[]){
+  const cr=m.criterios||{},delegada=m.responsavel&&m.responsavel!=='treinador';
+  const alvo=[cr.posicao||'todas as posições',Number.isInteger(cr.idadeMax)?`até ${cr.idadeMax} anos`:null,cr.liga||null].filter(Boolean).join(', ');
+  msgs.push({id:'missao:'+m.chave,remetente:'olheiro',cargo:delegada?`${m.responsavel} · ${REMETENTES_ESCRITORIO_F10.olheiro}`:REMETENTES_ESCRITORIO_F10.olheiro,categoria:'comissao',
+   titulo:`${m.ids.length} relatório${m.ids.length>1?'s':''} de observação pronto${m.ids.length>1?'s':''} (${alvo})`,area:'transferencias',obrigatoria:false,prioridade:4,ano:m.ano});
  }
  const base=delegacaoRenovacaoBaseHistoria(t);
  if(base?.renovados?.length)msgs.push({id:`renovacoes-base:${t.ano}`,remetente:'auxiliar',cargo:REMETENTES_ESCRITORIO_F10.auxiliar,categoria:'comissao',

@@ -9,3 +9,6 @@ Este candidato, baseado no #304, adiciona:
 - dois testes de regressão.
 
 O limite é regra prudencial inicial, não garantia de 11 atletas aptos. Não comprova correção das nove mudanças no CSA, cuja origem precisa de evidência individual. Comparar #304 sem esta proteção e este candidato, separar clubes controlados e IA. Não publicar até a homologação.
+
+### Reforço de rastreabilidade
+A fotografia de auditoria passa a registrar assinaturas dos movimentos existentes, em vez de comparar apenas o último. Saída sem evento novo compatível continua não confirmada. O teste adicional cobre transferência antiga não final, inclusive com campos reordenados, e novo movimento efetivamente registrado. A comparação é conservadora para eventos indistinguíveis. Sem alteração de mercado ou save. CI e custo da auditoria longitudinal ainda devem ser medidos.

@@ -75,10 +75,16 @@ export function detalharSaidasMercadoF8(antes,c,clubes){
   const p=atuais.get(k);if(p&&!p.aposentado&&p.clubeNome===a.clube)continue;
   const novoClube=p?.clubeNome||null;
   const anteriores=new Set(a.assinaturasMovimentos??(a.movimentoFinal?[assinarMovimentoF8(a.movimentoFinal)]:[]));
-  const movimento=(p?.movimentos||[]).findLast(m=>m.de===a.clube&&(m.para||null)===novoClube&&!anteriores.has(assinarMovimentoF8(m)));
-  const recente=!!movimento&&((Number.isInteger(movimento.temporada)&&movimento.temporada===c.mundo?.temporada)||(Number.isInteger(movimento.ano)&&Number.isInteger(c.tecnico?.ano)&&(movimento.ano===c.tecnico.ano-1||movimento.ano===c.tecnico.ano)));
-  const causa=!p?'registro-ausente':p.aposentado?'aposentadoria':recente?movimento.tipo:'sem-movimento-confirmado';
-  r.push({id:k,nome:a.nome,posicao:a.posicao,de:a.clube,para:novoClube,contratoAntes:a.contrato,contratoDepois:p?.contrato??null,causa,movimento:recente?movimento:null});
+  const recente=m=>!!m&&((Number.isInteger(m.temporada)&&m.temporada===c.mundo?.temporada)||(Number.isInteger(m.ano)&&Number.isInteger(c.tecnico?.ano)&&(m.ano===c.tecnico.ano-1||m.ano===c.tecnico.ano)));
+  const novos=(p?.movimentos||[]).filter(m=>!anteriores.has(assinarMovimentoF8(m))&&recente(m));
+  const movimento=novos.findLast(m=>m.de===a.clube&&(m.para||null)===novoClube&&m.de!==m.para);
+  // Uma mesma janela pode conter liberação e contratação livre. Exigir
+  // os dois registros, em ordem, para não confundir com venda do antigo clube.
+  const fim=novos.findIndex(m=>m.tipo==='fim-contrato'&&m.de===a.clube&&!m.para);
+  const chegada=fim>=0&&novoClube?novos.slice(fim+1).find(m=>m.tipo==='livre'&&!m.de&&m.para===novoClube):null;
+  const cadeia=chegada?[novos[fim],chegada]:null;
+  const causa=!p?'registro-ausente':p.aposentado?'aposentadoria':cadeia?'fim-contrato-recontratacao-livre':movimento?.tipo||'sem-movimento-confirmado';
+  r.push({id:k,nome:a.nome,posicao:a.posicao,de:a.clube,para:novoClube,contratoAntes:a.contrato,contratoDepois:p?.contrato??null,causa,movimento:cadeia?cadeia[0]:movimento||null,...(cadeia?{cadeia}: {})});
  }
  return r;
 }

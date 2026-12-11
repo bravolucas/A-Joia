@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pesquisarAcademiasHistoria,consultarCessaoAcademiaUsuarioHistoria,confirmarCessaoAcademiaUsuarioHistoria} from '../src/treinador/mercadoAcademiasHistoria.js';
 import {prepararGestaoTecnico} from '../src/treinador/mercadoTecnico.js';
-import {gerarMundoJogadores} from '../src/comum/lib.js';
+import {gerarMundoJogadores,simularTemporadaMundo} from '../src/comum/lib.js';
+import {folhasSalariaisHistoria} from '../src/treinador/emprestimoHistoria.js';
+import {salarioMensalEuro} from '../src/simulacao/economia.js';
 import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
 const origem='Flamengo',destino='Avaí';
 const jovem=(i,extra={})=>({id:'fixture-academia-'+i,nome:'Jovem '+i,clubeNome:origem,clubeOrigem:origem,liga:'brasileirao',posicao:'ZAG',idade:18,ovr:55,potencial:72,contrato:3,daBase:true,carreira:{jogos:2},...extra});
@@ -25,4 +27,25 @@ test('cessão manual conserva identidade, não debita caixa, atualiza projeção
  assert.throws(()=>confirmarCessaoAcademiaUsuarioHistoria(n,id,{cotacao:q,percentual:50}));
  assert.throws(()=>confirmarCessaoAcademiaUsuarioHistoria(c,id,{cotacao:q,percentual:100}));
  assert.equal(consultarCessaoAcademiaUsuarioHistoria({...c,tecnico:{...c.tecnico,fase:'resultado'}},id).status,'janela');
+});
+
+
+test('margem vigente do treinador prevalece sobre teto salvo de edição anterior',()=>{
+ const c=fixture(),id='fixture-academia-1';
+ const folhas=folhasSalariaisHistoria(c.mundo.jogadores,p=>p.salario??salarioMensalEuro(p));
+ const g={...c.tecnico.gestao,tetoSalarial:folhas.get(destino)||0,comissao:[]};
+ const bloqueado={...c,tecnico:{...c.tecnico,gestao:g}};
+ assert.notEqual(consultarCessaoAcademiaUsuarioHistoria(bloqueado,id,50).status,'negociavel');
+ assert.equal(consultarCessaoAcademiaUsuarioHistoria(c,id,50).status,'negociavel');
+});
+test('jovem emprestado retorna ao profissional do proprietário na virada real do motor',()=>{
+ const c=fixture(),id='fixture-academia-1',q=consultarCessaoAcademiaUsuarioHistoria(c,id,50);
+ assert.equal(q.status,'negociavel',q.motivo);
+ const n=confirmarCessaoAcademiaUsuarioHistoria(c,id,{cotacao:q,percentual:50});
+ const antes=JSON.stringify(n.mundo);
+ const mundo=simularTemporadaMundo(n.mundo,geradorTecnico('retorno-academia-f8'),{ano:2030,clubeControlado:destino,mercadoTreinadorV2:true});
+ const ps=mundo.jogadores.filter(p=>String(p.id)===id);assert.equal(ps.length,1);
+ const p=ps[0];assert.equal(p.clubeNome,origem);assert.equal(p.contrato,q.contrato-1);assert.equal(p.emprestimo,undefined);assert.equal(p.salario,q.salario);assert.equal(p.daBase,true);assert.ok(p.carreira.jogos>=2);
+ assert.equal(Object.values(mundo.academiasV2||{}).flatMap(a=>a.candidatos||[]).filter(p=>String(p.id)===id).length,0);
+ assert.ok(p.movimentos.some(m=>m.tipo==='retornoEmprestimo'&&m.de===destino&&m.para===origem&&m.valor===0));assert.equal(JSON.stringify(n.mundo),antes);
 });

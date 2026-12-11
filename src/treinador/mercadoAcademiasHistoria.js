@@ -6,7 +6,8 @@ import {cotarCessaoAcademiaHistoria,profissionalCedidoAcademiaHistoria} from './
 import {atualizarProjecaoGestao,metadadosGestao} from '../simulacao/elencoUnificado.js';
 import {registroCentral,podarCentral} from '../simulacao/transferenciasMundo.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
-import {dividirSalarioEmprestimo} from './emprestimoHistoria.js';
+import {dividirSalarioEmprestimo,folhasSalariaisHistoria} from './emprestimoHistoria.js';
+import {salarioMensalEuro} from '../simulacao/economia.js';
 const chave=p=>String(p.id);
 const normalizar=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const clubes=new Map(CLUBES.map(c=>[c.nome,c]));
@@ -38,11 +39,16 @@ export function consultarCessaoAcademiaUsuarioHistoria(c,id,percentual=100){
  if(!alvo||!origem||!destino||origem.nome===destino.nome||alvo.a.ultimoAno!==t.ano||m.jogadores.some(p=>chave(p)===String(id)))return negar('indisponivel','Jovem indisponível ou identidade já cadastrada.');
  if(g.elenco.length>=30)return negar('elenco','Limite de 30 profissionais atingido.');
  if(alvo.a.candidatos.length<=3)return negar('vendedor','O proprietário prefere preservar os últimos três jovens da academia.');
- const ctx=contextoFinanceiroOfertasHistoria(c),d=ctx.disponivel(destino.nome),o=ctx.disponivel(origem.nome);
- if(!d||!o)return negar('financas','Orçamento de um dos clubes ainda não verificável.');
+ const ctx=contextoFinanceiroOfertasHistoria(c),o=ctx.disponivel(origem.nome);
+ // O receptor é o treinador humano: usar a gestão vigente e a folha real
+ // de todos os vínculos, incluindo a parcela de atletas cedidos a terceiros.
+ const folha=folhasSalariaisHistoria(m.jogadores,p=>p.salario??salarioMensalEuro(p));
+ const comissao=(g.comissao||[]).filter(p=>p.ano===t.ano).reduce((n,p)=>n+(Number.isFinite(p.salario)?p.salario:0),0);
+ const margemDestino=Number.isFinite(g.tetoSalarial)?g.tetoSalarial-(folha.get(destino.nome)||0)-comissao:NaN;
+ if(!o||!Number.isFinite(margemDestino)||!Number.isFinite(g.saldo)||g.saldo<0)return negar('financas','Orçamento de um dos clubes ainda não verificável.');
  // Reservar também a parcela ainda paga pelos receptores de cessões anteriores.
  const reserva=m.jogadores.filter(p=>!p.aposentado&&p.emprestimo?.origemAcademia&&p.emprestimo.dono===origem.nome).reduce((s,p)=>s+dividirSalarioEmprestimo(p.salario,p.emprestimo.percentual).cessionario,0);
- const q=cotarCessaoAcademiaHistoria(alvo.p,origem,destino,{ano:t.ano,temporada:m.temporada||0,margemDono:o.folha-reserva,margemDestino:d.folha,percentual});
+ const q=cotarCessaoAcademiaHistoria(alvo.p,origem,destino,{ano:t.ano,temporada:m.temporada||0,margemDono:o.folha-reserva,margemDestino,percentual});
  return {...q,motivo:q.status==='negociavel'?'Cessão sem taxa; retorno ao profissional do proprietário no fim da temporada.':q.motivo};
 }
 export function confirmarCessaoAcademiaUsuarioHistoria(c,id,{cotacao,percentual=100}={}){

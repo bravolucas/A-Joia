@@ -1,0 +1,7 @@
+# F8 — Validação de retorno de empréstimo da academia
+
+Revisão de mercadoAcademiasHistoria.js: a cotação do receptor humano agora utiliza teto da gestão vigente, folha canônica com salários repartidos e comissão ativa. O orçamento do proprietário continua vindo do contexto financeiro dos clubes IA e reserva prudencial de retorno. Não cria caixa, não cobra taxa, não altera a janela. A consulta exige saldo válido não negativo e margem verificável.
+
+Acrescentados dois testes: teto atual prevalece sobre teto salvo; contratação manual e retorno via simularTemporadaMundo, verificando identidade única, contrato reduzido, salário, formação, carreira e registro sem taxa. O segundo usa a mesma configuração anual do teste de empréstimo profissional existente (mercadoTreinadorV2=true, sem desenvolvimentoHistoria); não substitui a homologação de 30 temporadas História. Os testes ainda não foram executados. Branch de trabalho, sem publicação.
+
+Estado consultado: #304 6/12 aprovados, formação 30 temporadas em execução, auditoria 10 temporadas na fila; #305 2/12 aprovados e 1 workflow reprovado (quatro cenários de salário, corrigidos na branch de trabalho em a498528); #295 validação final em execução.

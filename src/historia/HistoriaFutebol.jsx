@@ -5,6 +5,7 @@ import ArquivoAtletasFM from '../simulacao/ArquivoAtletasFM.jsx';
 import HistoricoConfrontos from '../simulacao/HistoricoConfrontos.jsx';
 import {competicoesDisponiveis,galeriaCompeticao} from './competicoesHistoricas.js';
 import {BotaoMuseuPessoal} from '../museu/MuseuPessoal.jsx';
+import {rankingConfrontosTecnicosF15} from '../treinador/confrontosTecnicosF15.js';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {CLUBES,NACIONALIDADES} from '../dados/data.js';
@@ -92,6 +93,17 @@ export function GaleriaCompeticoes({c,temporadas,nome,onCompeticao,onClube,onSel
  {dados.ranking.length?<ol className="hf-ranking hf-ranking-campeoes">{dados.ranking.map((t,i)=><li key={t.clube}><b>{i+1}</b><EmblemaCampeao nome={t.clube} selecao={dados.selecao}/><span>{dados.selecao?<LinkEntidade tipo="selecao" nome={t.clube}/>:<button onClick={()=>onClube(t.clube)}>{t.clube}</button>}<small>{t.inicial} na base · {t.simulacao} nesta carreira{t.legado?` · ${t.legado} sem ano no save`:''}</small></span><em>{t.total}×</em></li>)}</ol>:<p className="hf-vazio">As primeiras conquistas registradas formarão este ranking.</p>}
  </section>;
 }
+function ConfrontosTecnicosF15({t}){
+ const r=useMemo(()=>rankingConfrontosTecnicosF15(t),[t]);
+ if(!r?.total)return null;
+ const linha=x=>`${x.v}V ${x.e}E ${x.d}D · ${x.gp}–${x.gc} · ${x.aproveitamento}%`;
+ return <details className="mv-painel"><summary>Confrontos com outros técnicos · {r.total}</summary>
+  <p className="hf-nota">Registrados a partir desta versão, com o técnico confirmado no dia do jogo. Partidas anteriores não são reconstruídas.</p>
+  {r.melhor&&<p>Melhor retrospecto: <b>{r.melhor.nome}</b> ({linha(r.melhor)})</p>}
+  {r.pior&&<p>Adversário mais difícil: <b>{r.pior.nome}</b> ({linha(r.pior)})</p>}
+  <ol>{r.maisEnfrentados.map(x=><li key={x.id}><b>{x.nome}</b> · {x.jogos} jogo(s) · {linha(x)}</li>)}</ol>
+ </details>;
+}
 function PerfilTreinador({c,nome}){
  const tecnico=c.tecnico||{},temporadas=Array.isArray(tecnico.temporadas)?tecnico.temporadas:[];
  const resumo=historicoProfissionalTecnico(tecnico);
@@ -108,6 +120,7 @@ function PerfilTreinador({c,nome}){
       [resumo.aproveitamento+'%','Aproveitamento'],[titulos.length,'Títulos']].map(([valor,rotulo])=>
       <div className="fm27-kpi" key={rotulo}><strong>{valor}</strong><span>{rotulo}</span></div>)}
    </div>
+   <ConfrontosTecnicosF15 t={tecnico}/>
    <h3 className="hf-subtitulo">Passagens pelos clubes</h3>
    {resumo.clubes.length?<div className="fm27-data-scroll"><table className="fm27-data">
      <thead><tr><th>Clube</th><th>Temporadas</th><th>Jogos</th><th>Vitórias</th><th>Títulos</th><th>Melhor posição</th></tr></thead>

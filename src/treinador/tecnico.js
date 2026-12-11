@@ -1,6 +1,8 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
+import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
+import {registrarConfrontoTecnicoF15} from './confrontosTecnicosF15.js';
 import {definirPlanoTreinoHistoria,aplicarTreinoProjetadoHistoria} from './treinamentoHistoria.js';
 import {registrarConvivenciaHistoria,ajusteVestiarioHistoria} from './convivenciaHistoria.js';
 import {registrarLesoesHistoria} from './departamentoMedicoHistoria.js';
@@ -601,9 +603,9 @@ export function candidatarTecnico(c,nome){
  const vaga=consultarVagasTecnico(t).find(x=>x.nome===nome);
  if(!vaga||vaga.candidatura||vaga.avaliacao.status!=='elegivel'||(t.propostas||[]).some(p=>p.nome===nome))return c;
  const tentativas=(t.candidaturasTecnico||[]).filter(x=>x.ano===t.ano);
- if(tentativas.length>=5)return c;
+ if(t.modalidade!=='historia'&&tentativas.length>=5)return c;
  const aceito=geradorTecnico(String(c.codigo||c.nome)+'|candidatura|'+t.ano+'|'+nome)()<vaga.avaliacao.chance;
- const registro={ano:t.ano,clube:nome,aceito,motivo:aceito?'Diretoria interessada. Proposta disponível para negociação.':'A diretoria preferiu avaliar outros candidatos.'};
+ const registro={ano:t.ano,clube:nome,aceito,motivo:aceito?'Diretoria interessada. Proposta disponível para negociação.':vaga.avaliacao.compatibilidade==='fora-da-faixa'?'A diretoria considerou o perfil pouco adequado ao projeto e preferiu outros candidatos.':'A diretoria preferiu avaliar outros candidatos.'};
  const proposta={...vaga.avaliacao.projeto,tipo:'clube',motivo:'Candidatura aceita',motivoVaga:vaga.posto.motivoVaga,rival:CLASSICOS.some(d=>Array.isArray(d)&&d.includes(t.clube)&&d.includes(nome)),objetivo:objetivoTecnico({...t,clube:nome,liga:vaga.liga,elenco:vaga.elenco}).nome};
  return {...c,tecnico:{...t,candidaturasTecnico:[...(t.candidaturasTecnico||[]),registro],propostas:aceito?[...(t.propostas||[]),proposta]:t.propostas}};
 }
@@ -1807,7 +1809,11 @@ function registrarRecenteTecnico(c,jogo){
  const recentes=(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano&&(!historia||!registro.partidaId||x.partidaId!==registro.partidaId));
  const medico=historia?registrarLesoesHistoria(aplicarTreinoProjetadoHistoria(t,registro.escalacao?.treinoHistoria),registro):t;
  const convivencia=historia?registrarConvivenciaHistoria(medico,registro):medico;
- return {...c,tecnico:{...convivencia,calendarioRecentes:[registro,...recentes].slice(0,8)}};
+ // Registrar somente treino já aceito pelo motor médico, não a prévia rejeitada.
+ const treino=registro.escalacao?.treinoHistoria;
+ const confirmado=treino&&medico.ultimoTreinoHistoria?.chave===treino.chave?registro:{...registro,escalacao:{...registro.escalacao,treinoHistoria:null}};
+ const acompanhamento=historia?registrarConfrontoTecnicoF15(registrarAcompanhamentoMensalF2(convivencia,confirmado),registro):convivencia;
+ return {...c,tecnico:{...acompanhamento,calendarioRecentes:[registro,...recentes].slice(0,8)}};
 }
 /** Um passo do calendário. Devolve {c, jogou, data, tipo} ou null. */
 function passoCalendarioTecnico(c,estrategia,rng,manualLigaHistoria=null){

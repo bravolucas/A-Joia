@@ -82,3 +82,11 @@ test('ficha FM: montagem não altera o save', () => {
  montarFichaJogador(c,p,{bruto,conquistas});
  assert.equal(JSON.stringify(c),antes);
 });
+
+import {posicoesVisiveisFicha} from '../src/simulacao/fichaJogadorFM.js';
+test('ficha normaliza posições secundárias estruturadas e antigas sem modificar o save',()=>{
+ const p={posicao:'LD',posicoesSecundarias:['LE']},bruto={posicao:'LD',posicoesSecundarias:[{posicao:'LE',apto:true},'PD',{id:'ZAG',apta:true},{posicao:'LD',apto:true},null,{},42,' ','LE']};
+ const antes=JSON.stringify({p,bruto});assert.deepEqual(posicoesVisiveisFicha(p,bruto),['LD','LE','PD','ZAG']);assert.equal(JSON.stringify({p,bruto}),antes);
+ assert.deepEqual(posicoesVisiveisFicha(p),['LD','LE']);assert.deepEqual(posicoesVisiveisFicha({posicao:'ALE',posicoesSecundarias:['ALD']}),['ALE','ALD']);
+ assert.deepEqual(posicoesVisiveisFicha({}, {posicoesSecundarias:{posicao:'LE',apto:true}}),[]);
+});

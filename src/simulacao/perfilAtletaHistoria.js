@@ -28,6 +28,23 @@ export function capacidadeHistoria(p){
  const teto=nivel(p.potencial);
  return {atual,potencial:teto===null?null:Math.max(atual,teto),lacuna:teto===null?null:Math.max(0,teto-atual)};
 }
+// F1: conversões de apresentação e capacidade interna, sem trocar a fonte
+// canônica OVR nem a codificação 1: existente. A base pode ter OVR 35–39.
+// A escala de capacidade cobre integralmente 35–99; valores antigos abaixo
+// de 35 saturam em 1. Não representa a fórmula interna do Football Manager.
+export function capacidadeEscala200Historia(ovr){
+ if(!Number.isFinite(ovr))return null;
+ return 1+Math.round((clamp(ovr,35,99)-35)*199/64);
+}
+export function atributoEscala20Historia(valor){
+ if(!Number.isFinite(valor))return null;
+ return 1+Math.round((clamp(valor,1,99)-1)*19/98);
+}
+export function capacidadeInternaF1(p){
+ const cap=capacidadeHistoria(p);if(!cap)return null;
+ return {ca:capacidadeEscala200Historia(cap.atual),pa:capacidadeEscala200Historia(cap.potencial)};
+}
+
 export function calcularOvrPerfilHistoria(atributos,posicao){
  const w=pesos[normalizarPosicao(posicao)];if(!w||!atributos)return null;
  let soma=0,total=0;for(let i=0;i<chaves.length;i++){if(!w[i])continue;const v=atributos[chaves[i]];if(!Number.isFinite(v)||v<1||v>99)return null;soma+=w[i]*v;total+=w[i];}
@@ -64,7 +81,7 @@ export function perfilAtletaHistoria(p){
  const base=salvo?chaves.map(k=>salvo[k]):chaves.map((k,i)=>cap.atual+(w[i]-3)*4+(hash(chave+'|atributo|'+k)%17-8));
  const atributos=salvo&&calcularOvrPerfilHistoria(salvo,posicao)===cap.atual?salvo:ajustarAtributosAoOvr(base,posicao,cap.atual);
  const personalidade=personalidadeAtletaHistoria(p);
- return {versao:1,posicao,capacidade:cap,atributos,personalidade,origem:salvo?'evolucao-simulada':'projecao-simulada'};
+ return {versao:1,posicao,capacidade:cap,capacidadeInterna:capacidadeInternaF1(p),atributos,atributosEscala20:Object.fromEntries(chaves.map(k=>[k,atributoEscala20Historia(atributos[k])])),personalidade,origem:salvo?'evolucao-simulada':'projecao-simulada'};
 }
 // O teto exato e os traços internos não são entregues à interface pública.
 export function potencialObservadoHistoria(p){

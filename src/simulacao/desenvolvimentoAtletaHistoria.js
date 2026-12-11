@@ -68,3 +68,49 @@ export function evolucaoIndividualHistoria(p,{ano,seed='mundo',utilizacao=.5,est
  const ganho=Math.floor(bruto)+(r<bruto%1?1:0);
  return Math.min(cap.potencial,atual+ganho);
 }
+
+
+// F2.1: perfis simulados e estáveis por identidade, sem dado biográfico
+// inventado. Não consome o gerador de partidas ou de mercado.
+export function perfilDesenvolvimentoF2(p){
+ const r=sorteio(String(p?.mundoId??p?.id??'')+'|perfil-desenvolvimento-f2');
+ return r<.20?'precoce':r<.80?'regular':'tardio';
+}
+function fatorPerfilF2(perfil,idade){
+ if(perfil==='precoce')return idade<=20?1.22:idade<=23?1.05:.78;
+ if(perfil==='tardio')return idade<=20?.78:idade<=23?1.10:1.25;
+ return 1;
+}
+// Motor fracionário puro. Os 12 passos são uma projeção anual com contexto
+// constante; não representam doze meses de estatísticas realmente observadas.
+// Limite anual de crescimento e potencial continuam canônicos.
+export function progressoDesenvolvimentoF2(p,{utilizacao=.5,estrutura=55,treino=0,meses=12}={}){
+ const cap=capacidadeHistoria(p);
+ if(!cap)return null;
+ const idade=numero(p.idade,25),pos=normalizarPosicao(p.posicao),basePico=picoPos[pos]??28;
+ const pico=clamp(Math.round((numero(p.picoIdade,basePico)+basePico)/2),basePico-2,basePico+2);
+ const perfil=perfilDesenvolvimentoF2(p),n=clamp(Math.trunc(numero(meses,12)),0,12);
+ const limite=idade<=20?6:idade<=23?4:idade<=26?3:2;
+ let valor=cap.atual;
+ if(idade>pico||!cap.lacuna)return {perfil,atual:valor,ganho:0,meses:n};
+ const uso=clamp(numero(utilizacao,.5),0,1),q=clamp(numero(estrutura,55),0,100),t=clamp(numero(treino,0),0,1);
+ const {profissionalismo,determinacao}=personalidadeAtletaHistoria(p);
+ const mental=.7+.4*(profissionalismo*.65+determinacao*.35)/100;
+ const taxa=clamp((idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*(.25+.75*uso)*mental*(.7+q/200)*(1+.18*t)*fatorPerfilF2(perfil,idade),0,.95);
+ const mensal=1-Math.pow(1-taxa,1/12);
+ const teto=Math.min(cap.potencial,cap.atual+limite);
+ for(let i=0;i<n;i++)valor=Math.min(teto,valor+(cap.potencial-valor)*mensal);
+ return {perfil,atual:valor,ganho:valor-cap.atual,meses:n};
+}
+// Adaptador anual História V2: conserva a regra de declínio até o bloco F2.6.
+// Um único arredondamento por ano, com a mesma semente de evolução existente.
+export function evolucaoProgressivaHistoria(p,ctx={}){
+ const cap=capacidadeHistoria(p);if(!cap)return p.ovr;
+ const idade=numero(p.idade,25),basePico=picoPos[normalizarPosicao(p.posicao)]??28;
+ const pico=clamp(Math.round((numero(p.picoIdade,basePico)+basePico)/2),basePico-2,basePico+2);
+ if(idade>pico)return evolucaoIndividualHistoria(p,ctx);
+ if(!cap.lacuna)return cap.atual;
+ const {ganho}=progressoDesenvolvimentoF2(p,{...ctx,meses:12});
+ const r=sorteio((ctx.seed??'mundo')+'|'+ctx.ano+'|'+String(p.id)+'|evolucao-historia');
+ return Math.min(cap.potencial,cap.atual+Math.floor(ganho)+(r<ganho%1?1:0));
+}

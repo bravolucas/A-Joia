@@ -3,7 +3,7 @@ import {escudoDe,bandeiraDe} from '../comum/arte.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import MiniaturaConquista from '../comum/MiniaturaConquista.jsx';
 import {tipoTransferencia,valorTransferencia} from './historicoTransferencias.js';
-import {montarFichaJogador} from './fichaJogadorFM.js';
+import {montarFichaJogador,posicoesVisiveisFicha} from './fichaJogadorFM.js';
 import {POSICOES} from '../dados/data.js';
 import {nomeNacionalidadeAtleta} from '../dados/nomeNacionalidadeAtleta.js';
 import './FichaJogadorFM.css';
@@ -35,7 +35,7 @@ function Kpi({valor,rotulo,destaque}){
 
 function Cabecalho({p,bruto,ultima,totais,contrato:k}){
  const ovr=Number.isFinite(bruto?.ovr)?bruto.ovr:Number.isFinite(p.ovr)?p.ovr:ultima?.ovr;
- const posicoes=[p.posicao,...(bruto?.posicoesSecundarias||[])].filter(Boolean);
+ const posicoes=posicoesVisiveisFicha(p,bruto);
  const situacao=p.aposentado?'Aposentado':p.clube?'Em atividade':'Sem clube';
  const contrato=p.clube&&Number.isFinite(k?.anos)?(k.anos<=0?'Último ano':`${k.anos} temporada${k.anos===1?'':'s'}`):(!p.clube&&!p.aposentado?'Livre':'—');
  const pct=Number.isFinite(ovr)?Math.max(0,Math.min(1,(ovr-40)/59)):0;

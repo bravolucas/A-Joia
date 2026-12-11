@@ -1,0 +1,33 @@
+name: Hotfix ficha de jogador React 31
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/simulacao/FichaJogadorFM.jsx'
+      - 'src/simulacao/fichaJogadorFM.js'
+      - 'tests/ficha-jogador-fm.test.mjs'
+      - 'tests/historico-individual-jogadores.spec.mjs'
+      - '.github/workflows/validar-ficha-react31.yml'
+permissions:
+  contents: read
+jobs:
+  regressao:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/ficha-jogador-fm.test.mjs
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Reproduzir abertura da ficha em 390 e 1366 px
+        shell: bash
+        run: |
+          set -euo pipefail
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/historico-individual-jogadores.spec.mjs --workers=2 --reporter=list

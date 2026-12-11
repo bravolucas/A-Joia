@@ -12,7 +12,7 @@ function poisson(media,rng){
  do{n++;p*=sorteio(rng);}while(p>limite&&n<256);
  return n-1;
 }
-export function simularFinalizacoesHistoria(taxas,rng,{duracao=90,inicio=0,fator=1,calibracao=null}={}) {
+export function simularFinalizacoesHistoria(taxas,rng,{duracao=90,inicio=0,fator=1,calibracao=null,conversaoF3=null}={}) {
  const finalizacoes=[];const gols={pro:0,contra:0};
  const escala=calibracao?.escalaXg??1,defesaSemGol=calibracao?.defesaSemGol??.38;
  for(const lado of ['pro','contra']){
@@ -20,7 +20,9 @@ export function simularFinalizacoesHistoria(taxas,rng,{duracao=90,inicio=0,fator
   const n=poisson(taxa*(duracao/90)*fator/(XG_MEDIO*escala),rng);
   for(let i=0;i<n;i++){
    const minuto=inicio+1+Math.floor(sorteio(rng)*duracao);
-   const qualidade=sorteio(rng),xg=(qualidade<.5?.06:qualidade<.85?.16:.32)*escala;
+   const qualidade=sorteio(rng),baseXg=(qualidade<.5?.06:qualidade<.85?.16:.32)*escala;
+   const multiplicador=Number.isFinite(conversaoF3?.[lado])?Math.max(.82,Math.min(1.18,conversaoF3[lado])):1;
+   const xg=conversaoF3?Math.min(.99,baseXg*multiplicador):baseXg;
    const gol=sorteio(rng)<xg;
    const desfecho=gol?'gol':sorteio(rng)<defesaSemGol?'defesa':'fora';
    if(gol)gols[lado]++;

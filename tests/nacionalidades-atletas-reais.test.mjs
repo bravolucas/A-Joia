@@ -20,6 +20,7 @@ test('o cadastro auditado cobre cada identidade e usa o mesmo país em duas gera
   assert.equal(nacionalidadeAtletaReal('Alan Franco', 'Atlético-MG'), 'EQU');
   assert.equal(nacionalidadeAtletaReal('Alan Franco', 'São Paulo'), 'ARG');
   assert.equal(nacionalidadeAtletaReal('Alan Franco', 'Santos'), undefined);
+  assert.equal(nacionalidadeAtletaReal('Maurício', 'Palmeiras'), 'PAR');
   assert.equal(nomeNacionalidadeAtleta('UKR'), 'Ucrânia');
   assert.equal(nomeNacionalidadeAtleta(null), 'Nacionalidade não confirmada');
 
@@ -41,10 +42,10 @@ test('saves corrigem o atleta transferido e seus espelhos e preservam a históri
     tecnico:{gestao:{elenco:[{mundoId:8,nac:'ARG'}],mercado:[{mundoId:8,nac:'ARG'}]}}};
 
   const atual = corrigirNacionalidadesAtletasReais(c);
-  assert.deepEqual(atual.mundo.jogadores[0], {...jogador,nac:'EQU'});
-  assert.equal(atual.mundo.jogadores[1],homonimo);
+  assert.deepEqual(atual.mundo.jogadores[0], {...jogador,nac:'EQU',nacOrigem:'verificada'});
+  assert.deepEqual(atual.mundo.jogadores[1], {...homonimo,nacOrigem:'verificada'});
   assert.equal(atual.mundo.jogadores[2],revelacao);
-  assert.deepEqual(atual.mundo.jogadores[3],{...guzman,nac:'COL'});
+  assert.deepEqual(atual.mundo.jogadores[3],{...guzman,nac:'COL',nacOrigem:'verificada'});
   assert.equal(atual.elenco[0].nac,'EQU');
   assert.equal(atual.tecnico.gestao.elenco[0].nac,'EQU');
   assert.equal(atual.tecnico.gestao.mercado[0].nac,'EQU');
@@ -66,4 +67,24 @@ test('nacionalidades corrigidas abastecem as seleções e dados inconclusivos n�
   const selecoes = registrarSelecoesDoAno({}, {ano:2026,torneios:[copa]}, jogadores);
   assert.deepEqual(Object.keys(selecoes.Equador.atletas), ['1']);
   assert.deepEqual(Object.keys(selecoes.Argentina.atletas), ['2']);
+});
+
+test('a migração atualiza apenas o cadastro vivo e espelhos identificados do Arquivo Vivo', () => {
+  const real = {id:8,nome:'Alan Franco',clubeOrigem:'Atlético-MG',nac:'ARG'};
+  const proprio = {...real,id:9,voce:true};
+  const jovem = {...real,id:10,daBase:true};
+  const outro = {id:8,nome:'Outro jogador',nac:'BRA'};
+  const u = {atletas:{8:{nome:real.nome,nac:'ARG',historico:[{ano:2026}]}},edicoes:[{ano:2026}],selecoes:{Argentina:{atletas:{8:{jogos:2}}}}};
+  const c = {mundo:{jogadores:[real,proprio,jovem]},universo:u,tecnico:{universo:u,gestao:{mercado:[{mundoId:8,nac:'ARG'},outro]}}};
+  const r = corrigirNacionalidadesAtletasReais(c);
+  assert.equal(r.mundo.jogadores[1],proprio);
+  assert.equal(r.mundo.jogadores[2],jovem);
+  assert.equal(r.tecnico.gestao.mercado[0].nac,'EQU');
+  assert.equal(r.tecnico.gestao.mercado[1],outro);
+  assert.equal(r.universo.atletas[8].nac,'EQU');
+  assert.equal(r.universo.atletas[8].historico,u.atletas[8].historico);
+  assert.equal(r.universo.edicoes,u.edicoes);
+  assert.equal(r.universo.selecoes,u.selecoes);
+  assert.equal(r.universo,r.tecnico.universo);
+  assert.equal(corrigirNacionalidadesAtletasReais(r),r);
 });

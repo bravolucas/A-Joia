@@ -1,3 +1,6 @@
+import {simularPosseMinutoF3} from './posseDuelosF3.js';
+import {validarPlanoTaticoF4} from '../treinador/planoTaticoF4.js';
+import {fatoresConversaoF3} from './momentosAtributosF3.js';
 import {perfilCalibracaoHistoria} from './calibracaoHistoria.js';
 import {overEmCampoHistoria,desgasteAdicionalHistoria,condicaoDurantePartidaHistoria} from '../treinador/condicaoFisicaHistoria.js';
 import {simularFinalizacoesHistoria} from './finalizacoesHistoria.js';
@@ -19,15 +22,17 @@ const pesos={GOL:[0,1.2],DEF:[.25,1],MEI:[.65,.6],ATA:[1,.2]};
 const peso=(p,minuto)=>pesos[setorJogador({posicao:vagaEmMinutoHistoria(p,minuto)})];
 const anonimos=()=>['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA'].map((vaga,slot)=>({slot,vaga,inicio:1,fim:90,amarelos:0}));
 
-export function criarEstadoDinamicoHistoria({escalacao,escalacaoAdversariaHistoria,semente,pro,contra,manual=false,regraTrocasHistoria,calibracaoHistoria}){
+export function criarEstadoDinamicoHistoria({escalacao,escalacaoAdversariaHistoria,semente,pro,contra,manual=false,regraTrocasHistoria,calibracaoHistoria,pilotoAtributosF3=false,pilotoPosseF3=false,planosTaticosF4=null}){
  escalacao=structuredClone(escalacao??null);
  const titulares=[...new Map((escalacao?.titulares||[]).filter(t=>t.jogador?.id!=null).map(t=>[
   String(t.jogador.id),{...t.jogador,id:String(t.jogador.id),vaga:t.vaga},
  ])).values()];
  const adversarioConfirmado=escalacaoAdversariaHistoria?.cadastroConfirmadoHistoria===true;
  const rivais=adversarioConfirmado?[...new Map(escalacaoAdversariaHistoria.titulares.filter(t=>t.jogador?.id!=null).map(t=>[String(t.jogador.id),{...t.jogador,id:String(t.jogador.id),vaga:t.vaga,inicio:1,fim:90,amarelos:0}])).values()]:anonimos();
+ const planos={};
+ if(pilotoPosseF3===true){for(const [lado,lista] of [['pro',titulares],['contra',rivais]]){const p=validarPlanoTaticoF4(planosTaticosF4?.[lado],lista.map(x=>x.id));if(p)planos[lado]=p;}}
  const plano=participacaoPartidaHistoria({escalacao,partidaId:semente,finalizacoes:[]},titulares);
- return {versao:1,semente:String(semente??'partida'),pro:pro||escalacao?.clube||'Equipe',contra:contra||'Adversário',escalacao,
+ return {versao:1,...(pilotoPosseF3===true?{pilotoPosseF3:true,posseF3:[],planosTaticosF4:planos}:{}),...(pilotoAtributosF3===true?{pilotoAtributosF3:true}:{}),semente:String(semente??'partida'),pro:pro||escalacao?.clube||'Equipe',contra:contra||'Adversário',escalacao,
   participantes:titulares.map(p=>({...p,inicio:1,fim:90,titular:true,amarelos:0})),
   genericosPro:titulares.length||escalacao?.cadastroConfirmadoHistoria?[]:anonimos(),oponentes:rivais,...(adversarioConfirmado?{adversarioConfirmadoHistoria:true,numeroInicialAdversarioHistoria:rivais.length}:{}),
   ...(regraTrocasHistoria?{regraTrocasHistoria}:{}),...(perfilCalibracaoHistoria(calibracaoHistoria)?{calibracaoHistoria:perfilCalibracaoHistoria(calibracaoHistoria)}:{}),plano:manual?[]:plano.substituicoes,substituicoes:[],disciplina:[],periodos:[],ate:0,...(manual?{manual:true,intervencoes:[]}: {})};
@@ -207,7 +212,7 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
  const fim=inicio+duracao;
  for(const lista of [estado.participantes,estado.genericosPro,estado.oponentes])for(const p of lista)
   if(!contexto.estado||!p.expulso&&!p.lesionado&&p.fim===inicio)p.fim=fim;
- const finalizacoes=[];let pro=0,contra=0;
+ const finalizacoes=[];let pro=0,contra=0;const cachePosseF3=new Map();
  // Dados parciais de elenco não provam irregularidade inicial. Só aplica o
  // mínimo à equipe que iniciou com pelo menos sete jogadores identificados
  // (ou ao adversário abstrato com onze vagas simuladas).
@@ -234,11 +239,13 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
    (estado.emergencias??=[]).push({tipo:'encerramento',minuto,time:estado[lados[0]],descricao:'Partida interrompida: número insuficiente de jogadores'});
    break;
   }
+  const posse=estado.pilotoPosseF3?simularPosseMinutoF3(estado,minuto,cachePosseF3):null;
+  if(posse){estado.posseF3.push(posse.linha);atuais.pro=limitar(atuais.pro*posse.fatores.pro,0,5.5);atuais.contra=limitar(atuais.contra*posse.fatores.contra,0,5.5);}
   const anterior=estado.periodos.at(-1),taxasEfetivas={pro:atuais.pro*fator,contra:atuais.contra*fator};
   if(anterior&&anterior.fim===minuto-1&&anterior.taxas.pro===taxasEfetivas.pro&&anterior.taxas.contra===taxasEfetivas.contra&&anterior.jogadores.pro===jogadores.pro&&anterior.jogadores.contra===jogadores.contra)anterior.fim=minuto;
   else estado.periodos.push({inicio:minuto,fim:minuto,taxas:taxasEfetivas,jogadores});
   const sorteioMinuto=estado.manual?geradorTecnico(`${estado.semente}|finalizacoes-manual-v1|${minuto}`):rng;
-  const resultado=simularFinalizacoesHistoria(atuais,sorteioMinuto,{inicio:minuto-1,duracao:1,fator,calibracao:estado.calibracaoHistoria});
+  const resultado=simularFinalizacoesHistoria(atuais,sorteioMinuto,{inicio:minuto-1,duracao:1,fator,calibracao:estado.calibracaoHistoria,...(estado.pilotoAtributosF3?{conversaoF3:fatoresConversaoF3(estado,minuto)}:{})});
   pro+=resultado.pro;contra+=resultado.contra;finalizacoes.push(...resultado.finalizacoes);
  }
  estado.ate=estado.encerramento?.minuto??fim;

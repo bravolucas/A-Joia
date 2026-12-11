@@ -53,6 +53,11 @@ test('Elenco real acima de 30 não bloqueia contratações; a trava técnica fic
  const g=c.tecnico.gestao;assert.ok(g.elenco.length>30,'o clube de teste começa com elenco real acima de 30');
  const fora=c.mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome&&p.clubeNome!==c.tecnico.clube).slice(0,300);
  assert.ok(fora.some(p=>consultarCompraScoutingHistoria(c,p.id).status==='negociavel'));
+ // A contratação direta usa a mesma trava: acima de 30 o erro nunca é de limite de elenco.
+ const {contratarJogadorTecnico}=await import('../src/treinador/mercadoTecnico.js');
+ for(const p of fora.filter(p=>consultarCompraScoutingHistoria(c,p.id).status==='negociavel').slice(0,3)){
+  try{contratarJogadorTecnico(c,p.id);}catch(e){assert.doesNotMatch(e.message,/30 jogadores|limite técnico|Limite de 30/i);}
+ }
  const cheio={...c,tecnico:{...c.tecnico,gestao:{...g,elenco:Array.from({length:LIMITE_ELENCO_HISTORIA},(_,i)=>g.elenco[i%g.elenco.length])}}};
  const q=fora.map(p=>consultarCompraScoutingHistoria(cheio,p.id)).find(x=>x.status==='inscricao');
  assert.equal(LIMITE_ELENCO_HISTORIA,45);assert.match(q.motivo,/Limite técnico de 45 atletas/);

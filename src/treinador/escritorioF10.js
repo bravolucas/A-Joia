@@ -1,6 +1,6 @@
 // F10.1a — Escritório: caixa de mensagens derivada de estados já registrados.
-// Somente leitura. Não cria fila própria nem ações: cada mensagem aponta para
-// a área (ou pendência do portal) que já executa a decisão.
+// Somente leitura. Não cria fila própria nem ações novas: cada mensagem aponta
+// para a área que já executa a decisão; as ofertas reutilizam as ações do mercado.
 import {pendenciasPortalF10} from './portalCarreiraF10.js';
 import {historicoMandatosF7,AREAS_MANDATO_F7} from './historicoMandatosF7.js';
 import {disponibilidadeDisciplinaHistoria,regraDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
@@ -15,7 +15,8 @@ export const REMETENTES_ESCRITORIO_F10={
 // Pendências do portal que exigem decisão antes de avançar (as mesmas que o fluxo atual já interrompe).
 const OBRIGATORIAS=new Set(['projeto','retomar']);
 const REMETENTE_PENDENCIA={projeto:'diretoria',retomar:'agenda',pretemporada:'diretoria',jogo:'agenda',copas:'agenda',ofertas:'mercado',contratos:'juridico',
- vestiario:'vestiario',aposentadorias:'vestiario',financas:'financeiro',diretoria:'diretoria'};
+ vestiario:'vestiario',aposentadorias:'vestiario',financas:'financeiro',diretoria:'diretoria',
+ 'elenco-projetado':'juridico'}; // 'elenco-projetado' vem do alerta de vencimentos F8 (PR #310)
 const historia=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2;
 const nomeAtleta=(t,id)=>(t.gestao?.elenco||[]).find(j=>String(j.mundoId??j.id)===String(id)||String(j.id)===String(id))?.nome||null;
 
@@ -48,7 +49,7 @@ export function mensagensEscritorioF10(c={}){
  for(const o of ofertas)msgs.push({id:'oferta:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
   titulo:o.tipo==='emprestimo'?`${o.clube} pede ${o.nome} emprestado (paga ${o.salarioPago??100}% do salário)`:`${o.clube} oferece ${Number.isFinite(o.valor)?formatarVerbaRapida(o.valor):'—'} por ${o.nome}${o.motivo==='pedido-saida'?' (atleta pediu para sair)':''}`,
   area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano,atletaId:o.mundoId,ofertaId:o.id,contraproposta:o.tipo==='definitiva'&&!o.contraproposta});
- // Jurídico: suspensões já cumpridas a cumprir no próximo jogo da liga.
+ // Jurídico: suspensões a cumprir nos próximos jogos da liga e atletas a um cartão da suspensão.
  if(t.tipoEquipe!=='selecao'){
   const regra=regraDisciplinaHistoria(t.liga,'liga'),saldo=disponibilidadeDisciplinaHistoria(t);
   for(const [id,s] of saldo){

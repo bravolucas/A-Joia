@@ -42,8 +42,10 @@ export function auditarMercadoElencosHistoria(c,clubes){
 }
 // Estado reduzido, por ID. Comparar fotografias revela fluxos líquidos sem
 // inventar motivos ou contar o mesmo jogador como reposição em dois clubes.
+// Assinatura estável: registros antigos, inclusive não finais, não comprovam uma nova saída.
+const assinarMovimentoF8=m=>JSON.stringify(m,Object.keys(m||{}).sort());
 export function fotografiaVinculosHistoria(c){
- return new Map((c?.mundo?.jogadores||[]).filter(p=>id(p)!==null).map(p=>[id(p),{clube:p.clubeNome||null,aposentado:!!p.aposentado,emprestimo:!!p.emprestimo,contrato:p.contrato??null,nome:p.nome??null,posicao:p.posicao??null,movimentoFinal:p.movimentos?.at(-1)?{...p.movimentos.at(-1)}:null}]));
+ return new Map((c?.mundo?.jogadores||[]).filter(p=>id(p)!==null).map(p=>[id(p),{clube:p.clubeNome||null,aposentado:!!p.aposentado,emprestimo:!!p.emprestimo,contrato:p.contrato??null,nome:p.nome??null,posicao:p.posicao??null,movimentoFinal:p.movimentos?.at(-1)?{...p.movimentos.at(-1)}:null,assinaturasMovimentos:[...new Set((p.movimentos||[]).map(assinarMovimentoF8))]}]));
 }
 export function fluxosElencosHistoria(antes,c){
  const atual=fotografiaVinculosHistoria(c),clubes={},mercado={saidasParaLivre:0,livresContratados:0,aposentadoriasLivres:0,novosProfissionais:0};
@@ -70,7 +72,8 @@ export function detalharSaidasMercadoF8(antes,c,clubes){
   if(a.aposentado||!a.clube||!clubes.has(a.clube))continue;
   const p=atuais.get(k);if(p&&!p.aposentado&&p.clubeNome===a.clube)continue;
   const novoClube=p?.clubeNome||null;
-  const movimento=(p?.movimentos||[]).findLast(m=>m.de===a.clube&&(m.para||null)===novoClube&&JSON.stringify(m)!==JSON.stringify(a.movimentoFinal));
+  const anteriores=new Set(a.assinaturasMovimentos??(a.movimentoFinal?[assinarMovimentoF8(a.movimentoFinal)]:[]));
+  const movimento=(p?.movimentos||[]).findLast(m=>m.de===a.clube&&(m.para||null)===novoClube&&!anteriores.has(assinarMovimentoF8(m)));
   const recente=movimento&&(movimento.temporada===c.mundo?.temporada||movimento.ano===c.tecnico?.ano-1||movimento.ano===c.tecnico?.ano);
   const causa=!p?'registro-ausente':p.aposentado?'aposentadoria':recente?movimento.tipo:'sem-movimento-confirmado';
   r.push({id:k,nome:a.nome,posicao:a.posicao,de:a.clube,para:novoClube,contratoAntes:a.contrato,contratoDepois:p?.contrato??null,causa,movimento:recente?movimento:null});

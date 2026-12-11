@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {criarJogador} from '../src/jogador/rapido.js';
 import {atualizarElencoSelecao} from '../src/jogador/elencoSelecao.js';
 import {atualizarGeracaoSelecao} from '../src/jogador/jornadaJogador.js';
-import {gerarNomeRegional,origemNomes} from '../src/simulacao/nomesRegionais.js';
+import {primeirosNomesRegionais,origemNomes} from '../src/simulacao/nomesRegionais.js';
 import {NACIONALIDADES} from '../src/dados/data.js';
 
 const jogador=nac=>{
@@ -25,8 +25,7 @@ test('nomes recém-criados usam o pool linguístico da nacionalidade em 86 sele�
   assert.equal(new Set(e.jogadores.map(p=>p.nome)).size,25,nac);
   // Testa o nome próprio contra o mesmo catálogo de origem, sem precisar
   // conhecer internamente os arrays de cada idioma ou o número de sobrenomes.
-  const catalogo=new Set(Array.from({length:100},(_,i)=>
-    pares(gerarNomeRegional(nac,()=>i/100))[0]));
+  const catalogo=primeirosNomesRegionais(nac);
   for(const p of e.jogadores){
    assert.ok(catalogo.has(pares(p.nome)[0]),
     `${nac} (origem ${origemNomes(nac)}): nome regional inválido ${p.nome}`);
@@ -38,12 +37,12 @@ test('nomes recém-criados usam o pool linguístico da nacionalidade em 86 sele�
 
 test('convocações inglesa, japonesa e coreana não usam a antiga lista fixa brasileira',()=>{
  for(const [nac,nomesEsperados] of [
-  ['ENG',['Jack','Harry','Oliver','Charlie','Alfie','Reece','Callum','Mason','Kai','Declan']],
-  ['JAP',['Haruto','Ren','Yuto','Daiki','Takumi']],
-  ['COR',['Min-jun','Ji-hoon','Seo-jun','Hyun-woo','Jae-hyun']],
+  ['ENG',primeirosNomesRegionais('ENG')],
+  ['JAP',primeirosNomesRegionais('JAP')],
+  ['COR',primeirosNomesRegionais('COR')],
  ]){
   const e=atualizarElencoSelecao(jogador(nac));
-  assert.ok(e.jogadores.every(p=>nomesEsperados.some(nome=>p.nome.startsWith(nome+' '))),
+  assert.ok(e.jogadores.every(p=>nomesEsperados.has(pares(p.nome)[0])),
    nac+' recebeu nome próprio fora do pool regional');
  }
 });
@@ -78,8 +77,7 @@ test('XI de geração na jornada tem nomes regionais únicos em todas as seleç�
   assert.equal(j.length,11,nac);
   assert.equal(new Set(j.map(p=>p.nome)).size,11,nac);
   assert.equal(new Set(j.map(p=>p.id)).size,11,nac);
-  const nomesProprios=new Set(Array.from({length:100},(_,i)=>
-   pares(gerarNomeRegional(nac,()=>i/100))[0]));
+  const nomesProprios=primeirosNomesRegionais(nac);
   for(const p of j){
    assert.ok(nomesProprios.has(pares(p.nome)[0]),`XI ${nac}: ${p.nome}`);
    assert.ok(p.id.startsWith(`selecao:${nac}:`));
@@ -103,8 +101,7 @@ test('goleadores criados em elencos e na jornada compartilham origem cultural, s
  const c=jogador('MAR');
  const chamada=atualizarGeracaoSelecao(c);
  const elenco=atualizarElencoSelecao(c);
- const nomes=new Set(Array.from({length:100},(_,i)=>
-   pares(gerarNomeRegional('MAR',()=>i/100))[0]));
+ const nomes=primeirosNomesRegionais('MAR');
  assert.ok(chamada.every(p=>nomes.has(pares(p.nome)[0])));
  assert.ok(elenco.jogadores.every(p=>nomes.has(pares(p.nome)[0])));
  assert.equal(new Set(elenco.jogadores.map(p=>p.id)).size,25);

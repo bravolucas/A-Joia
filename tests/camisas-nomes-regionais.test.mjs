@@ -2,14 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CLUBES} from '../src/dados/data.js';
 import {prepararCamisaClube} from '../src/jogador/camisasCarreira.js';
-import {gerarNomeRegional} from '../src/simulacao/nomesRegionais.js';
+import {primeirosNomesRegionais} from '../src/simulacao/nomesRegionais.js';
 
 const hash=s=>[...String(s)].reduce((a,v)=>Math.imul(a^v.charCodeAt(0),16777619)>>>0,2166136261);
 const carreira=clubeNome=>({codigo:'CAMISA-CULTURAL',clubeNome,ano:2030,
  numero:10,numeroFavorito:10,temporadas:[{ano:2029,numero:9}]});
 const primeiroNome=nome=>String(nome).split(/\s+/)[0];
-const amostra=nac=>new Set(Array.from({length:200},(_,i)=>
- primeiroNome(gerarNomeRegional(nac,()=>i/200))));
+const amostra=nac=>primeirosNomesRegionais(nac);
 
 const LIGAS_NAC={
  brasileirao:'BRA',serieB:'BRA',argentina:'ARG',

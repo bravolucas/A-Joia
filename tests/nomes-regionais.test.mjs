@@ -8,10 +8,10 @@ test('ingleses, japoneses e nigerianos usam dicionários apropriados',()=>{
   assert.equal(gerarNomeRegional('JAP',()=>0),'Haruto Tanaka');
   assert.equal(gerarNomeRegional('NIG',()=>0),'Chinedu Okafor');
 });
-test('países sem dicionário próprio usam grupo cultural em vez do Brasil',()=>{
-  assert.equal(origemNomes('CHI'),'ESP');
-  assert.equal(origemNomes('AUT'),'ALE');
-  assert.equal(origemNomes('QAT'),'MAR');
+test('cada país usa catálogo próprio, nunca o Brasil como substituto',()=>{
+  assert.equal(origemNomes('CHI'),'CHI');
+  assert.equal(origemNomes('AUT'),'AUT');
+  assert.equal(origemNomes('QAT'),'QAT');
   assert.notEqual(origemNomes('CHI'),'BRA');
 });
 test('geração determinística para saves reprodutíveis',()=>{

@@ -136,7 +136,7 @@ export default function App({aberturaSeletiva=false}={}) {
       <div className="menu-marca"><Gema size={34} /><span>A JOIA</span></div>
       <nav aria-label="Acervo do jogo">
         <button onClick={() => abrir('desafios')}>Desafios históricos</button>
-        <button onClick={() => abrir('museu')}>Meu museu</button>
+        <button onClick={() => abrir('museu')} data-dx-area="museu">Meu museu</button>
         <button onClick={() => abrir('hallExpress')}>Hall da Fama</button>
         <BotaoSom compacto />
       </nav>
@@ -167,7 +167,7 @@ export default function App({aberturaSeletiva=false}={}) {
       </section>
     </main>
     <footer className="menu-rodape">
-      <button onClick={() => abrir('carreira')}>Modo Carreira completo</button>
+      <button onClick={() => abrir('carreira')} data-dx-area="completo">Modo Carreira completo</button>
       <button onClick={() => window.atualizarAJoia?.()}>Atualizar jogo · manter saves</button>
       {orfaos.length>0&&<details className="menu-recuperacao"><summary>Exportar carreiras sem marcador</summary><p>As cópias continuam no banco. Exportar não ativa nem substitui uma carreira.</p>{orfaos.map(r=><button key={r.chave} disabled={abrindo} onClick={()=>exportarOrfao(r.chave)}>Exportar · {r.chave}</button>)}</details>}
       <details onToggle={e=>{if(e.currentTarget.open)setBackupSolicitado(true);}}><summary>Importar backup de treinador História</summary>{backupSolicitado&&<Suspense fallback={<p role="status">Carregando…</p>}><ImportarBackupHistoria/></Suspense>}</details>

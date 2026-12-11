@@ -103,3 +103,50 @@ html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .me
 @media(prefers-reduced-motion:reduce){
   html[data-diamond-preview="1"][data-visual="diamante"] :is(.ctm-sidebar,.rp-proximo-passo,.menu-modo,.ex-v6-nav) {transition:none;animation:none;scroll-behavior:auto;}
 }
+
+/* V03–V06: cenários editoriais e retratos. Sem alteração no fluxo ou no motor. */
+.dx-coluna-trajetoria{display:contents}
+.dx-retrato,.dx-carreira-hero,.dx-tecnico-compacto{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-coluna-trajetoria{display:flex;flex-direction:column;gap:var(--dx-gap);min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-retrato{display:block;position:absolute;inset:auto 0 0 auto;width:43%;height:100%;pointer-events:none;overflow:hidden}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-personagem{width:100%;height:100%}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.dx-tecnico-compacto){display:block;position:relative;isolation:isolate;overflow:hidden;min-width:0;border:1px solid var(--dx-borda);border-radius:var(--dx-radius);background:linear-gradient(90deg,#071321f7,#102b4499),url("../../../arte/cenarios/estadio-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-hero{padding:18px 14px 12px;min-height:238px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-texto{position:relative;z-index:1;min-width:0;width:64%}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-kicker{display:block;font:650 10px/1.4 var(--dx-body);letter-spacing:.13em;color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.dx-tecnico-compacto) h2{font:650 clamp(22px,2.4vw,32px)/1.1 var(--dx-heading);margin:7px 0;color:var(--dx-texto);overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.dx-tecnico-compacto) p{color:var(--dx-secundario);font-size:12px;margin:6px 0;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-hero .dx-retrato{bottom:55px;height:calc(100% - 55px);width:49%}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-rating{display:inline-grid;margin:8px 0 12px;padding:7px 12px;border:1px solid #72c7ff70;border-radius:10px;background:#122c46e8;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-rating span{font-size:10px;color:var(--dx-acento);letter-spacing:.1em}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-rating b{font:650 32px/1.05 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:8px;background:#071321ec;border:1px solid #35536d;border-radius:10px;text-align:center}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-stats dt{font-size:10px;color:var(--dx-secundario);overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-stats dd{font:650 19px/1.3 var(--dx-heading);margin:2px 0 0;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho{position:relative;isolation:isolate;overflow:hidden;min-height:150px;padding:18px;background:linear-gradient(100deg,#071321fa,#11283eb0),url("../../../arte/cenarios/estadio-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho>div:first-child{position:relative;z-index:1;max-width:57%}
+html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho .dx-retrato{width:36%;right:10%}
+html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho .ex-v6-ovr{position:relative;z-index:2;background:#11283eee}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-content{position:relative;z-index:1;max-width:70%}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero .dx-retrato{width:42%;right:1%}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto{padding:16px;min-height:116px;margin:0 0 12px;background:linear-gradient(90deg,#071321fa,#11283ea0),url("../../../arte/cenarios/diretoria-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto>div:first-child{position:relative;z-index:1;max-width:65%}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="express"]{--dx-modo-foto:url("../../../arte/cenarios/estadio-premium.webp")}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="treinador"]{--dx-modo-foto:url("../../../arte/cenarios/diretoria-premium.webp")}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-modo-entrada{min-height:112px}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-rodape button[data-dx-area="completo"],html[data-diamond-preview="1"][data-visual="diamante"] .menu-cabecalho button[data-dx-area="museu"]{border-bottom:1px solid #72c7ff66}
+@media(max-width:1023px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-coluna-trajetoria{display:contents}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-hero{max-width:680px;margin:12px auto;padding-inline:14px}
+}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-hero{margin:12px 12px 0;min-height:206px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-stats dt{font-size:9px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho{padding:12px;min-height:134px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho .dx-retrato{opacity:.68;right:12%;width:38%}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-content{max-width:80%}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero .dx-retrato{opacity:.65;width:40%}
+ html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-modo-entrada{min-height:84px}
+ html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.ex-v6-cabecalho){background-image:linear-gradient(90deg,#071321f7,#102b4499),url("../../../arte/cenarios/estadio-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto{background-image:linear-gradient(90deg,#071321fa,#11283ea0),url("../../../arte/cenarios/diretoria-premium-mobile.webp")}
+}

@@ -13,6 +13,8 @@ try {
 } catch { /* builds sem checkout Git continuam possíveis */ }
 export default defineConfig({
   base,
+  // Os cenários Diamond permanecem recursos externos locais, mesmo abaixo de 4 KiB.
+  build: { assetsInlineLimit: (arquivo) => /(?:^|[\\/])arte[\\/]diamond[\\/].+\.webp$/i.test(arquivo) ? false : undefined },
   define: { "import.meta.env.VITE_AJOIA_REVISAO": JSON.stringify(revisao) },
   plugins: [
     react(),

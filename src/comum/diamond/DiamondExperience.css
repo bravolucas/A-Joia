@@ -406,3 +406,26 @@ html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultad
 @media(max-width:480px){
  html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo{padding:12px 8px;background-position:60% center}
 }
+
+/* V07: compatibilidade antecipada com atalhos e serviços do candidato F8 (#305). */
+html[data-diamond-preview="1"][data-visual="diamante"] .sch .sch-visoes{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch .sch-visoes button{min-width:0;min-height:82px;background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:10px;color:var(--dx-texto);padding:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch .sch-visoes button[aria-pressed=true]{background:var(--dx-elevada)!important;border-color:var(--dx-acento)!important;box-shadow:inset 0 -3px var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-visoes strong{font-size:13px;line-height:1.25}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-visoes small{font-size:11px;color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch :is(.sch-servicos,.sch-avancados){border:1px solid var(--dx-borda);border-radius:10px;background:var(--dx-superficie);padding:12px;min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch :is(.sch-servicos,.sch-avancados)>summary{color:var(--dx-texto);min-height:44px;align-content:center}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-resultados-titulo h3{font:650 24px/1.2 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-resultados-titulo p{color:var(--dx-secundario);font-size:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-resultados-titulo>button{min-height:44px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"]{border-color:var(--dx-acento);padding:clamp(12px,2vw,20px)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"] :is(input,select){min-height:44px;max-width:100%;border-color:var(--dx-borda);background:var(--dx-fundo);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"] label{max-width:min(100%,360px)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"] button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch :is(.sch-servicos,.sch-avancados,.sch-visoes,.sch-negociacao) :is(summary,button,input,select):focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+@media(max-width:520px){
+ html[data-diamond-preview="1"][data-visual="diamante"] .sch .sch-visoes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-diamond-preview="1"][data-visual="diamante"] .sch .sch-visoes button{min-height:74px;padding:9px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .sch-resultados-titulo h3{font-size:21px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao[aria-label="Negociação de contratação"] label{max-width:100%}
+}

@@ -85,13 +85,34 @@ export function simularPosseMinutoF3(estado,minuto,cache=new Map()){
 }
 export function resumoPosseF3(estado){
  if(!estado?.pilotoPosseF3||!Array.isArray(estado.posseF3))return null;
+ const duracao=estado.encerramento?estado.encerramento.minuto-1:estado.ate;
+ if(!Number.isInteger(duracao)||duracao<1||duracao>120)return null;
  const r={minutos:0,pro:{segundos:0,passes:0,certos:0,duelos:0},contra:{segundos:0,passes:0,certos:0,duelos:0}};
  const vistos=new Set();
  for(const l of estado.posseF3){
-  if(!Array.isArray(l)||l.length!==8||!l.every(Number.isInteger)||l[0]<1||l[0]>120||vistos.has(l[0])||![0,30,60].includes(l[1])||l.slice(2).some(n=>n<0)||l[3]>l[2]||l[5]>l[4]||l[6]+l[7]!==2)return null;
+  if(!Array.isArray(l)||l.length!==8||!l.every(Number.isInteger)||l[0]<1||l[0]>duracao||vistos.has(l[0])||![0,30,60].includes(l[1])||l.slice(2).some(n=>n<0)||l[3]>l[2]||l[5]>l[4]||l[6]+l[7]!==2)return null;
   vistos.add(l[0]);r.minutos++;r.pro.segundos+=l[1];r.contra.segundos+=60-l[1];
   for(const [lado,i,j] of [['pro',2,6],['contra',4,7]]){r[lado].passes+=l[i];r[lado].certos+=l[i+1];r[lado].duelos+=l[j];}
  }
  if(!r.minutos)return null;
- return {...r,cobertura:r.minutos/(estado.encerramento?Math.max(1,estado.encerramento.minuto-1):Math.max(1,estado.ate)),pro:{...r.pro,posse:r.pro.segundos/(60*r.minutos)},contra:{...r.contra,posse:r.contra.segundos/(60*r.minutos)}};
+ return {...r,cobertura:r.minutos/duracao,pro:{...r.pro,posse:r.pro.segundos/(60*r.minutos)},contra:{...r.contra,posse:r.contra.segundos/(60*r.minutos)}};
+}
+
+
+export function estatisticasPilotoDaPartidaF3(jogo){
+ const estado=jogo?.dinamicaHistoria;
+ if(!estado||!jogo.casa||!jogo.fora||jogo.casa===jogo.fora)return null;
+ const proEmCasa=estado.pro===jogo.casa&&estado.contra===jogo.fora;
+ const proFora=estado.pro===jogo.fora&&estado.contra===jogo.casa;
+ if(!proEmCasa&&!proFora)return null;
+ const resumo=resumoPosseF3(estado);
+ if(!resumo)return null;
+ const ladoCasa=proEmCasa?'pro':'contra',ladoFora=proEmCasa?'contra':'pro';
+ return {
+  minutos:resumo.minutos,cobertura:resumo.cobertura,
+  equipes:[
+   {nome:jogo.casa,lado:ladoCasa,...resumo[ladoCasa]},
+   {nome:jogo.fora,lado:ladoFora,...resumo[ladoFora]}
+  ]
+ };
 }

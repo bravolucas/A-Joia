@@ -578,6 +578,12 @@ Foram testadas 324 simulações por versão na Euro e 336 na Copa, distribuídas
 
 O volume médio de passes ficou em 1.019,5 na Euro e 1.029,4 na Copa em ambas as versões. Os chutes passaram de 26,07 para 26,10 e de 25,89 para 25,94. O xG médio passou de 2,619 para 2,624 e de 2,510 para 2,523. A rotina de benchmark da seção anterior reproduz os números e inclui a posse do favorito.
 
+### Métricas do piloto nas súmulas F3/F14
+
+O resumo da partida e a súmula em consulta detalhada mostram posse, passes certos e tentados, duelos ganhos e cobertura quando a ficha contém dados válidos do piloto. A apresentação segue a ordem mandante e visitante, mesmo quando o clube do treinador joga fora. A participação individual é calculada ao abrir o painel, com as linhas por minuto e os intervalos dos atletas em campo. As ações até a saída de um atleta são preservadas após lesão ou expulsão. Partidas antigas ou convencionais sem dados do piloto seguem sem esse painel.
+
+A consulta usa o registro de partida já preservado no arquivo compacto. Os totais são calculados a partir das linhas arquivadas, com os campos já existentes no save. A consulta compacta continua lendo os placares sem descomprimir as súmulas.
+
 Fontes primárias do planejamento, consultadas no repositório nesta elaboração:
 
 - `docs/PLANO_TREINADOR_FM.md` — plano-base de 08/12/2026: arquitetura, F1–F10, limites, migração e testes.

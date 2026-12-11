@@ -2,6 +2,7 @@ import React from 'react';
 import {coresDaPartida} from './coresPartida.js';
 import {resumoPartida} from './cronologiaPartida.js';
 import './ResumoPartida.css';
+import EstatisticasPilotoHistoria from './EstatisticasPilotoHistoria.jsx';
 import {placarCampoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {estatisticasFinalizacoes} from '../simulacao/finalizacoesHistoria.js';
 import {atuacaoDoAtleta,goleirosDaFicha} from '../simulacao/lancesMundo.js';
@@ -39,6 +40,7 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
   {mostrarParticipacao&&<ParticipacaoJogador lances={lances}/>}
   {jogo.dinamicaHistoria?.encerramento&&<p className="resumo-partida-legado" role="status"><strong>{jogo.dinamicaHistoria.encerramento.antesDoInicio?'W.O. — partida não iniciada':`Partida interrompida aos ${jogo.dinamicaHistoria.encerramento.minuto}′`}</strong> · Placar de campo {placarCampoHistoria(jogo).golsCasa} × {placarCampoHistoria(jogo).golsFora}. Resultado administrativo {jogo.golsCasa} × {jogo.golsFora}. A diferença não gera gols individuais.</p>}
   <FichaEquipeHistoria jogo={jogo}/>
+  <EstatisticasPilotoHistoria jogo={jogo}/>
   {jogo.dinamicaHistoria&&<p className="resumo-partida-legado">Cartões: {jogo.casa} · 🟨 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.casa&&e.tipo==='amarelo').length} 🟥 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.casa&&e.tipo==='vermelho').length} | {jogo.fora} · 🟨 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.fora&&e.tipo==='amarelo').length} 🟥 {jogo.dinamicaHistoria.disciplina.filter(e=>e.time===jogo.fora&&e.tipo==='vermelho').length}</p>}
   {jogo.escalacao?.titulares?.length>0&&<details>
     <summary>Escalação · {jogo.escalacao.clube}</summary>

@@ -1,3 +1,4 @@
+import EstatisticasPilotoHistoria from '../comum/EstatisticasPilotoHistoria.jsx';
 import {coresDaPartida} from '../comum/coresPartida.js';
 import {melhorEmCampo} from './lancesMundo.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
@@ -15,7 +16,7 @@ export function GolsDaPartida({jogo,atletas}){
  </div>;
 }
 export default function SumulaLiga({jogo, atletas}) {
-  if (!jogo.sumula && !jogo.lancesAtletas) return null;
+  if (!jogo.sumula && !jogo.lancesAtletas && !jogo.dinamicaHistoria?.posseF3?.length) return null;
   const nome = id => atletas.get(String(id)) || (id==='voce'?'Seu jogador':String(id));
   const melhor=melhorEmCampo(jogo);
   return <details className="col-span-full">
@@ -50,5 +51,6 @@ export default function SumulaLiga({jogo, atletas}) {
         </div>;
       })}
     </div>
+    <EstatisticasPilotoHistoria jogo={jogo}/>
   </details>;
 }

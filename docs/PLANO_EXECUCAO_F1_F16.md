@@ -590,6 +590,8 @@ No Arquivo Vivo, a consulta detalhada de uma edição com filtro de clube reúne
 
 O painel usa as linhas do piloto já disponíveis nas súmulas da edição. Cópias da mesma partida são consolidadas por ID. Se os totais das cópias divergem, a partida fica fora da análise. Jogos sem dados contam para a cobertura e ficam fora das taxas. A abertura do painel ocorre na consulta detalhada por clube.
 
+A participação individual da edição é calculada ao abrir o painel do clube. A tabela reúne passes certos e tentados, duelos ganhos e disputados e jogos com pelo menos uma ação atribuída. Pode ser ordenada por passes certos ou duelos ganhos. O agrupamento usa o ID do atleta e o clube que consta na súmula de cada partida, inclusive em caso de transferência. O painel informa a cobertura própria da atribuição individual. Uma súmula pode ter totais coletivos e carecer dos intervalos individuais necessários para esta consulta.
+
 Fontes primárias do planejamento, consultadas no repositório nesta elaboração:
 
 - `docs/PLANO_TREINADOR_FM.md` — plano-base de 08/12/2026: arquitetura, F1–F10, limites, migração e testes.

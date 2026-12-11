@@ -35,6 +35,7 @@ export function corrigirNacionalidadeHistoricaJhonArias(c){
 import {JOGADORES_REAIS_BASE} from './data.js';
 import {metadadosAtletaReal} from './metadadosAtletasReais.js';
 import {nacionalidadeVerificadaLote4} from './nacionalidadesVerificadasLote4.js';
+import {nacionalidadeAtletaReal} from './nacionalidadesAtletasReais.js';
 const identidade=(nome,clube)=>clube+'\u0000'+nome;
 const catalogo=new Map();
 for(const j of JOGADORES_REAIS_BASE){const k=identidade(j.nome,j.time);catalogo.set(k,catalogo.has(k)?null:j);}
@@ -48,13 +49,15 @@ export function corrigirNacionalidadesReais(c){
   if(!j||j.daBase||j.voce||j.id==null||!j.clubeOrigem)return j;
   const registro=catalogo.get(identidade(j.nome,j.clubeOrigem));
   if(!registro)return j;
-  const confirmada=nacionalidadeVerificadaLote4(j.nome,j.clubeOrigem)||metadadosAtletaReal(j.nome,j.clubeOrigem)?.nac;
-  const nac=confirmada||registro.nac||j.nac,origem=confirmada?'verificada':registro.nac?'catalogo':'provisoria';
+  const auditada=nacionalidadeAtletaReal(j.nome,j.clubeOrigem);
+  const confirmada=auditada??(nacionalidadeVerificadaLote4(j.nome,j.clubeOrigem)||metadadosAtletaReal(j.nome,j.clubeOrigem)?.nac);
+  const nac=auditada!==undefined?auditada:confirmada||registro.nac||j.nac;
+  const origem=nac==null?'provisoria':confirmada?'verificada':registro.nac?'catalogo':'provisoria';
   alterados.set(String(j.id),{nome:j.nome,dados:{nac,nacOrigem:origem}});
   return j.nac===nac&&j.nacOrigem===origem?j:{...j,nac,nacOrigem:origem};
  });
  const atualizar=j=>{
-  if(!j||j.voce)return j;
+  if(!j||j.voce||j.daBase)return j;
   const ref=alterados.get(idMundo(j)),dados=ref?.dados;
   return dados&&(j.mundoId!=null||j.doMundo||String(j.id).startsWith('m')||j.nome===ref.nome)&&(j.nac!==dados.nac||j.nacOrigem!==dados.nacOrigem)?{...j,...dados}:j;
  };
@@ -68,8 +71,11 @@ export function corrigirNacionalidadesReais(c){
  };
  const elenco=lista(c.elenco),u=universo(c.universo),t=c.tecnico;
  let tecnico=t;
- if(t){const g=t.gestao,ge=lista(g?.elenco),tu=universo(t.universo);if(ge!==g?.elenco||tu!==t.universo)tecnico={...t,...(ge!==g?.elenco?{gestao:{...g,elenco:ge}}:{}),...(tu!==t.universo?{universo:tu}:{})};}
+ if(t){const g=t.gestao,ge=lista(g?.elenco),gm=lista(g?.mercado),tu=universo(t.universo);if(ge!==g?.elenco||gm!==g?.mercado||tu!==t.universo)tecnico={...t,...(g&&(ge!==g.elenco||gm!==g.mercado)?{gestao:{...g,elenco:ge,mercado:gm}}:{}),...(tu!==t.universo?{universo:tu}:{})};}
  const mudou=jogadores.some((j,i)=>j!==c.mundo.jogadores[i]);
  if(!mudou&&elenco===c.elenco&&u===c.universo&&tecnico===t)return c;
  return {...c,mundo:mudou?{...c.mundo,jogadores}:c.mundo,...(elenco!==c.elenco?{elenco}:{}),...(u!==c.universo?{universo:u}:{}),...(tecnico!==t?{tecnico}:{})};
 }
+
+// Nome público do catálogo ampliado; preserva o contrato anterior de migração.
+export const corrigirNacionalidadesAtletasReais = corrigirNacionalidadesReais;

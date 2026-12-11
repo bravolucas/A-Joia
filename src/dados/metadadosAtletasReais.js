@@ -6,7 +6,7 @@
  * Referência da idade: início da temporada do jogo, 01/07/2026.
  * Os metadados corrigem novos elencos. Uma migração separada e restrita
  * corrige erros conhecidos de nacionalidade em saves antigos, sem mexer em partidas.
- * Para atletas ainda não verificados, mantém-se o comportamento legado.
+ * As nacionalidades de todos os elencos são auditadas separadamente.
  *
  * Referências primárias consultadas:
  * UEFA - https://www.uefa.com/uefachampionsleague/clubs/players/
@@ -14,8 +14,8 @@
  * FC Barcelona - https://www.fcbarcelona.com/en/football/first-team/players
  * Manchester United - https://www.manutd.com/en/teams/mens-team
  *
- * TODO(issue #84): estender a cobertura aos demais atletas do catálogo
- * somente mediante validação documental, sem inferir nacionalidade do clube.
+ * O catálogo ampliado está em nacionalidadesAtletasReais.js. As datas de
+ * nascimento deste arquivo continuam restritas aos lotes documentados.
  */
 
 const REGISTROS = [

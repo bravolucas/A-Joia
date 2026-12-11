@@ -5,7 +5,7 @@ import {resumoConfrontosAtleta,partidasDoAtleta} from './historicoConfrontos.js'
 import {escudoDe} from '../comum/arte.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import {setorJogador} from './forcaEquipe.js';
-import {NACIONALIDADES} from '../dados/data.js';
+import {nomeNacionalidadeAtleta} from '../dados/nomeNacionalidadeAtleta.js';
 import FichaJogadorFM from './FichaJogadorFM.jsx';
 import './PesquisaJogadores.css';
 
@@ -89,7 +89,7 @@ export default function ArquivoAtletasFM({c,onConfrontos,jogadorInicial=null}){
   return [...mapa.values()].map(p=>{const h=historicoAtleta(p);return {...p,setor:setorJogador(p),totJogos:total(h,'jogos'),totGols:total(h,'gols'),totTitulos:h.reduce((s,l)=>s+(l.titulos?.length||0),0)};});
  },[u,c.mundo,c.temporadas,c.nome,c.posicao,c.nac,c.clubeNome,c.aposentado,c.idade]);
  const clubes=useMemo(()=>[...new Set(todos.flatMap(p=>[p.clube,...historicoAtleta(p).map(x=>x.clube)]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')),[todos]);
- const nacs=useMemo(()=>[...new Set(todos.map(p=>p.nac).filter(Boolean))].map(id=>({id,label:NACIONALIDADES.find(x=>x.id===id)?.label||id})).sort((a,b)=>a.label.localeCompare(b.label,'pt-BR')),[todos]);
+ const nacs=useMemo(()=>[...new Set(todos.map(p=>p.nac).filter(Boolean))].map(id=>({id,label:nomeNacionalidadeAtleta(id)})).sort((a,b)=>a.label.localeCompare(b.label,'pt-BR')),[todos]);
  const filtrados=useMemo(()=>{
   const q=texto(busca).trim(),porClube=clube&&clubes.includes(clube)?clube:'';
   const lista=todos.filter(p=>(!q||texto(p.nome).includes(q))&&(!setor||p.setor===setor)&&(!nac||p.nac===nac)
@@ -128,7 +128,7 @@ export default function ArquivoAtletasFM({c,onConfrontos,jogadorInicial=null}){
    <div className="pj-resultados" aria-label="Resultados da pesquisa">
     <div className="pj-linha pj-titulos" aria-hidden="true"><span>Jogador</span><span>Clube</span><span>Idade</span><span>J</span><span>G</span><span>Tít.</span></div>
     <div className="mv-atletas">{filtrados.slice(0,limite).map(p=><button key={p.id} type="button" data-atleta={String(p.id)} className={'pj-linha'+(selecionado?.id===p.id?' is-selected':'')+(p.voce?' pj-voce':'')} onClick={()=>selecionar(p.id)}>
-     <span className="pj-jogador"><i aria-hidden="true">{iniciais(p.nome)}</i><span><strong>{p.nome||'Sem nome'}{p.voce?' · Você':''}</strong><small>{p.posicao||'—'} · {NACIONALIDADES.find(x=>x.id===p.nac)?.label||p.nac||'—'}{p.aposentado?' · Aposentado':Number.isFinite(p.ovr)?` · OVR ${p.ovr}`:''}</small></span></span>
+     <span className="pj-jogador"><i aria-hidden="true">{iniciais(p.nome)}</i><span><strong>{p.nome||'Sem nome'}{p.voce?' · Você':''}</strong><small>{p.posicao||'—'} · {nomeNacionalidadeAtleta(p.nac)}{p.aposentado?' · Aposentado':Number.isFinite(p.ovr)?` · OVR ${p.ovr}`:''}</small></span></span>
      <span className="pj-clube">{p.clube?<><img src={escudoDe(p.clube)} alt=""/>{p.clube}</>:'Livre'}</span>
      <span data-rotulo="Idade">{p.aposentado?'—':p.idade??'—'}</span><span data-rotulo="Jogos">{n(p.totJogos)}</span><span data-rotulo="Gols">{n(p.totGols)}</span><span data-rotulo="Títulos">{n(p.totTitulos)}</span>
     </button>)}</div>

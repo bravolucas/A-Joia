@@ -94,7 +94,7 @@ html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo]::be
   background-size:cover;background-position:center;
 }
 html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="express"] {--dx-modo-foto:url("../../../arte/estadio-noite.webp");}
-html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="treinador"] {--dx-modo-foto:url("../../../arte/cenarios/diretoria-premium.webp");}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="treinador"] {--dx-modo-foto:url("../../../arte/cenarios/treino-premium.webp");}
 html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-modo-entrada {min-height:96px;}
 html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-nova {margin-bottom:8px;}
 @media(max-width:760px){
@@ -129,10 +129,10 @@ html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho .dx-retr
 html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho .ex-v6-ovr{position:relative;z-index:2;background:#11283eee}
 html[data-diamond-preview="1"][data-visual="diamante"] .ctm-view-geral .ctm-hero-content{position:relative;z-index:1;max-width:70%}
 html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero .dx-retrato{width:42%;right:1%}
-html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto{padding:16px;min-height:116px;margin:0 0 12px;background:linear-gradient(90deg,#071321fa,#11283ea0),url("../../../arte/cenarios/diretoria-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto{padding:16px;min-height:116px;margin:0 0 12px;background:linear-gradient(90deg,#071321fa,#11283ea0),url("../../../arte/cenarios/treino-premium.webp") center/cover}
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto>div:first-child{position:relative;z-index:1;max-width:65%}
 html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="express"]{--dx-modo-foto:url("../../../arte/cenarios/estadio-premium.webp")}
-html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="treinador"]{--dx-modo-foto:url("../../../arte/cenarios/diretoria-premium.webp")}
+html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo="treinador"]{--dx-modo-foto:url("../../../arte/cenarios/treino-premium.webp")}
 html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-modo-entrada{min-height:112px}
 html[data-diamond-preview="1"][data-visual="diamante"] .menu-rodape button[data-dx-area="completo"],html[data-diamond-preview="1"][data-visual="diamante"] .menu-cabecalho button[data-dx-area="museu"]{border-bottom:1px solid #72c7ff66}
 @media(max-width:1023px){
@@ -148,5 +148,82 @@ html[data-diamond-preview="1"][data-visual="diamante"] .menu-rodape button[data-
  html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero .dx-retrato{opacity:.65;width:40%}
  html[data-diamond-preview="1"][data-visual="diamante"] .menu-modo[data-modo] .menu-modo-entrada{min-height:84px}
  html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.ex-v6-cabecalho){background-image:linear-gradient(90deg,#071321f7,#102b4499),url("../../../arte/cenarios/estadio-premium-mobile.webp")}
- html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto{background-image:linear-gradient(90deg,#071321fa,#11283ea0),url("../../../arte/cenarios/diretoria-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto{background-image:linear-gradient(90deg,#071321fa,#11283ea0),url("../../../arte/cenarios/treino-premium-mobile.webp")}
+}
+
+/* V03–V08 — realismo editorial esportivo: fotografia localizada, sem efeitos de ficção. */
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-carreira-hero,html[data-diamond-preview="1"][data-visual="diamante"] .ex-v6-cabecalho{background-image:linear-gradient(90deg,#071321f5 0%,#071321b5 60%,#07132144),url("../../../arte/cenarios/treino-premium.webp")}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-tecnico-compacto{background-image:linear-gradient(90deg,#071321f5,#07132166),url("../../../arte/cenarios/treino-premium.webp")}
+html[data-diamond-preview="1"][data-visual="diamante"] .ctm-hero:after{background:linear-gradient(90deg,#071321f2,#071321b0 55%,#07132135),linear-gradient(0deg,#071321c0,transparent 70%)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-retrato .dx-personagem{filter:drop-shadow(0 4px 6px #0005)!important}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-cabecalho{padding:0;overflow:hidden}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-cabecalho .ctm-panel-heading{min-height:124px;padding:20px 24px;background:linear-gradient(90deg,#071321f5,#071321a6 67%,#07132155),url("../../../arte/cenarios/treino-premium.webp") center 55%/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-cabecalho .ctm-panel-heading h2{font:650 clamp(24px,3vw,34px)/1.15 var(--dx-heading);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-janela{background:#071321e8;color:var(--dx-texto);border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-janela.rh-aberta{color:var(--dx-acento);border-color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-metricas{margin:0;padding:14px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-metricas article{background:var(--dx-elevada);border-color:var(--dx-borda);border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-metricas small{color:var(--dx-secundario);font-size:11px}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-metricas strong{font:650 20px/1.3 var(--dx-heading);font-variant-numeric:tabular-nums}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-abas{padding:0 20px 14px;gap:6px}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-abas button{min-height:44px;border-color:var(--dx-borda);background:var(--dx-superficie);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-abas button[aria-pressed=true]{border-color:var(--dx-acento);background:var(--dx-elevada);box-shadow:inset 0 -2px var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .rh-cabecalho>.ctm-note{margin:0;padding:0 20px 14px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch{gap:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.sch-filtros,.sch-negociacao){min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-filtros :is(input:not([type=checkbox]),select){min-height:44px;border-color:var(--dx-borda);background:var(--dx-fundo);color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao{background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:12px;padding:16px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-negociacao h3{font:650 22px/1.2 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela-scroll{border-color:var(--dx-borda);border-radius:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela{font-variant-numeric:tabular-nums}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela :is(th,td){padding:10px;border-bottom-color:#35536d66}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela thead th,html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela thead th:first-child{background:#18334d;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela td:first-child{background:#11283e}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela tbody tr:nth-child(even) td:not(:first-child){background:#142b40}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela tbody tr:focus-within td{box-shadow:inset 0 -1px var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-acoes-menu summary{min-height:44px;align-content:center}
+html[data-diamond-preview="1"][data-visual="diamante"] .sch-tabela :is(button,summary):focus-visible,html[data-diamond-preview="1"][data-visual="diamante"] .rh :is(button,input,select):focus-visible{outline:2px solid var(--dx-acento);outline-offset:2px}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-ficha{--fj-bg:var(--dx-fundo);--fj-surface:var(--dx-superficie);--fj-raised:var(--dx-elevada);--fj-border:var(--dx-borda);--fj-text:var(--dx-texto);--fj-muted:var(--dx-secundario);--fj-accent:var(--dx-acento);--fj-gold:var(--dx-ouro)}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-hero{background:linear-gradient(115deg,#18334d,#11283e 75%);border-color:var(--dx-borda);padding:18px}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-hero::after{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-avatar{border-radius:10px;background:#18334d;border-color:var(--dx-borda)}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-identidade h3{font:650 clamp(22px,3vw,30px)/1.15 var(--dx-heading);letter-spacing:.01em}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-cartoes div{background:#07132180;border-color:#35536d99}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-kpi strong{font:650 24px/1.2 var(--dx-heading);font-variant-numeric:tabular-nums}
+html[data-diamond-preview="1"][data-visual="diamante"] .fj-abas button[aria-current=page]{background:#18334d}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-topo{padding:18px;border-radius:12px;min-height:118px;border:1px solid var(--dx-borda);border-left:4px solid var(--dx-liga-cor,var(--dx-acento));background:linear-gradient(90deg,#071321f5,#07132199),url("../../../arte/cenarios/estadio-premium.webp") center/cover}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-topo h2{font-family:var(--dx-heading);font-size:clamp(22px,3vw,30px)!important;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-topo small,html[data-diamond-preview="1"][data-visual="diamante"] .cal-situacao span{color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-situacao strong{color:var(--dx-texto);font:650 28px/1.1 var(--dx-heading)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-liga-marca{display:flex;align-items:center;gap:10px;min-width:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-liga-marca>div{min-width:0;overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-liga-marca img{width:42px;height:42px;object-fit:contain;flex:none}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.cal-proximo,.cal-lista,.cal-ritmo){background:var(--dx-superficie);border-color:var(--dx-borda);border-radius:12px}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-proximo .ct-season-preview{background:var(--dx-elevada)}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.cal-item,.cal-recente,.cal-tabela td){border-color:#35536d66}
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.cal-recente small,.cal-tabela th,.cal-topo small,.cal-proximo>small,.cal-nota){color:var(--dx-secundario)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-mes h3,html[data-diamond-preview="1"][data-visual="diamante"] .cal-eu{color:var(--dx-acento)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-tabela tr.cal-eu td{background:#72c7ff12}
+html[data-diamond-preview="1"][data-visual="diamante"] .cal-hoje{background:var(--dx-acento);color:var(--dx-fundo)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-ligas-exteriores{border-color:var(--dx-borda);border-radius:12px;background:var(--dx-superficie)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-ligas-exteriores .dx-liga-marca{padding:14px 12px;margin:12px 0;border-left:4px solid var(--dx-liga-cor,var(--dx-acento));background:#18334d;border-radius:8px}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-ligas-exteriores :is(select,summary){min-height:44px;max-width:100%;align-content:center}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-ligas-exteriores table :is(th,td){padding:5px 4px;border-bottom:1px solid #35536d66}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-corpo{background:linear-gradient(160deg,color-mix(in srgb,var(--cce-fundo) 45%,#071321),#071321 70%)}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-ambiente{display:none}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-topo{padding:14px 12px;border-bottom:2px solid var(--cce-cor);background:#071321a8;border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-topo h2{font-family:var(--dx-heading);letter-spacing:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-confronto:not(.cce-confronto-penaltis){padding:18px 10px;border:1px solid var(--dx-borda);border-radius:12px;background:#11283ee6}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-confronto strong{overflow-wrap:anywhere}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-opcoes button{background:#11283e;border-color:var(--dx-borda);border-radius:10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-opcoes button:hover{transform:none;border-color:var(--cce-cor)}
+@media(max-width:480px){
+ html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-carreira-hero,.ex-v6-cabecalho,.dx-tecnico-compacto){background-image:linear-gradient(90deg,#071321f5,#07132180),url("../../../arte/cenarios/treino-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .rh-cabecalho .ctm-panel-heading{padding:16px;min-height:104px;background-image:linear-gradient(90deg,#071321f5,#071321a6),url("../../../arte/cenarios/treino-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .rh-metricas{padding:10px 12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-diamond-preview="1"][data-visual="diamante"] .rh-abas{padding:0 12px 12px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .fj-hero{padding:12px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .cal-topo{padding:12px;min-height:100px;background-image:linear-gradient(90deg,#071321f5,#07132199),url("../../../arte/cenarios/estadio-premium-mobile.webp")}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-liga-marca img{width:30px;height:30px}
+ html[data-diamond-preview="1"][data-visual="diamante"] .cce-topo{padding:10px 8px}
 }

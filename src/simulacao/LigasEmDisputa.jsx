@@ -1,3 +1,4 @@
+import MarcaLigaDiamond from '../comum/diamond/MarcaLigaDiamond.jsx';
 import SumulaLiga,{GolsDaPartida} from './SumulaLiga.jsx';
 import {Fragment,useState} from 'react';
 import {LIGAS} from '../dados/data.js';
@@ -25,7 +26,7 @@ export default function LigasEmDisputa({estado}) {
       <h3 className="font-bold">Resumo do avanço</h3>
       <ul>{estado.noticias.map(({liga: id, texto}) => <li key={texto}><strong>{LIGAS[id]?.nome || id}</strong> · {texto}</li>)}</ul>
     </section>}
-    <details className="glass rounded-md border border-white/10 p-3 text-xs">
+    <details className="glass rounded-md border border-white/10 p-3 text-xs dx-ligas-exteriores">
       <summary className="cursor-pointer font-bold">Outras ligas em andamento</summary>
       <label className="mt-3 flex items-center gap-2">
         Campeonato
@@ -33,6 +34,7 @@ export default function LigasEmDisputa({estado}) {
           {ligas.map(id => <option key={id} value={id}>{LIGAS[id]?.nome || id}</option>)}
         </select>
       </label>
+      <MarcaLigaDiamond nome={LIGAS[liga]?.nome||liga} ligaId={liga}/>
       {edicao.decisoes?.some(e=>e.historia) && <details className="mt-3">
         <summary className="cursor-pointer font-bold">Histórias da temporada</summary>
         <ul>{edicao.decisoes.filter(e=>e.historia&&(!clube||e.clube===clube)).map(e=>

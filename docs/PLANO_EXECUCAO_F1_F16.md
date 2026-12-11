@@ -513,9 +513,17 @@ As sete funções usam pesos próprios do A JOIA, totalizando 100 por função. 
 
 A conferência complementar usou os 100 atletas presentes na primeira página pública de ratings do EA Sports FC, consultada em 11/12/2026. Na amostra, os 14 centroavantes tinham medianas de 90 em finalização, 90,5 em posicionamento ofensivo e 78,5 em força. Os 26 meias centrais ou ofensivos tinham medianas de 89 em passe curto e 87 em visão. A amostra é de atletas de elite e os rótulos de posição do EA não identificam as funções específicas do A JOIA. As medianas servem como comparação qualitativa e os pesos são escolhas de design. O posicionamento ofensivo e a leitura defensiva são distintos no EA, enquanto o perfil atual do A JOIA usa um atributo de posicionamento compartilhado. [Ratings do EA Sports FC](https://www.ea.com/games/ea-sports-fc/ratings).
 
-A ficha mostra os três atributos de maior peso por função. A tabela usa a média ponderada antes do arredondamento para ordenar notas visualmente iguais. OVR canônico, CA/PA, aptidão de posição e formato do save permanecem sob os contratos existentes. A expansão do catálogo de atributos e a calibração do motor de partidas seguem pendentes.
+A ficha mostra os três atributos de maior peso por função. A tabela usa a média ponderada antes do arredondamento para ordenar notas visualmente iguais. OVR canônico, CA/PA, aptidão de posição e formato do save permanecem sob os contratos existentes. A calibração do motor de partidas segue pendente.
 
 Na geração inicial e em quatro viradas anuais do mundo História V2 com a semente `f1-calibracao-20261211`, foram verificados 48.138 perfis ativos e 57.450 notas de função. Todos os perfis mantiveram o OVR canônico e todas as notas ficaram no intervalo de 1–20. Os totais incluem o mesmo atleta em anos diferentes. O ensaio cobre o catálogo e as viradas anuais do motor mundial.
+
+### Expansão dos atributos simulados F1.2
+
+A ficha passa de 15 para 29 atributos, distribuídos entre técnicos, físicos, mentais e de goleiro. Os 14 novos usam atributos relacionados como ponto de partida e variam deterministicamente por identidade. A evolução anual registra seus valores separadamente. A ficha e o scouting aprofundado mostram os cinco atributos de goleiro quando essa é a posição principal. O scouting continua usando faixas na escala de 1 a 20.
+
+O pacote dos 29 atributos usa 36 caracteres ASCII, quatro a mais que o formato anterior. A leitura de um pacote antigo preserva os 15 valores originais e projeta os demais sob demanda. A gravação do pacote novo ocorre na evolução anual normal. O cálculo de OVR segue com os 15 atributos originais. Algumas funções já ponderam os novos atributos. O motor de partidas segue usando os atributos existentes até sua própria calibração.
+
+O ensaio pareado com a semente `f1-atributos-pareado` comparou a geração inicial e quatro viradas anuais. Em 48.250 perfis ativos, o OVR e os 15 atributos originais coincidiram com a versão anterior. Na quarta virada, os 9.763 pacotes de atletas ativos somaram 351.468 caracteres ASCII, contra 312.416 no formato anterior. A medida cobre o campo de atributos antes da compressão do save.
 
 Fontes primárias do planejamento, consultadas no repositório nesta elaboração:
 

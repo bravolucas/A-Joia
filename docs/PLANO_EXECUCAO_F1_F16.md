@@ -440,6 +440,16 @@ Anos desempregado custam ~5 s cada, pois o mundo segue sendo simulado. O tempo d
 
 **Feito:** as temporadas encerradas do treinador também só mudam por cópia na escrita. A cópia do save passou a reaproveitar a cópia já normalizada de cada temporada antiga enquanto o objeto original for o mesmo; as duas últimas são sempre copiadas. O resultado é o mesmo JSON. Isso vale só para o snapshot de gravação (`clonarEstado(...,{gravacao:true})`), que ninguém altera; funções que copiam o estado para alterá-lo no lugar, como a virada de temporada, continuam recebendo uma cópia completa e isolada. O mesmo vale para o histórico sazonal dos atletas. Cópia por gravação: 30ª temporada ~650 → ~280 ms; 9ª ~295 → ~160 ms. **Pendente de decisão (formato do save):** levar temporadas encerradas e atletas aposentados para o arquivo histórico comprimido. Isso reduziria também o clone do IndexedDB e o heap, que este ajuste não alcança.
 
+**Benchmark de 45 temporadas (F16.4, 12/12/2026):** mesmo roteiro, código BENCH-45, técnico começando aos 25 anos para a carreira durar até 2083. Sem travas nem erros. A cópia do save abaixo é a completa (sem `gravacao`).
+
+| Temporada | Ano | Simulação | Virada | Cópia completa | Estado sem arquivo | Arquivo (JSON) | Heap |
+|---|---|---|---|---|---|---|---|
+| 15ª | 2041 | 12,1 s | 1,0 s | 0,68 s | 59 MB | 47 MB | 400 MB |
+| 30ª | 2063 | 13,6 s | 1,6 s | 0,94 s | 90,5 MB | 117 MB | 710 MB |
+| 45ª | 2083 | 13,4 s | 2,4 s | 1,39 s | 116 MB | 181 MB | 975 MB |
+
+A simulação segue estável em ~13,5 s por temporada; estado, arquivo e heap crescem de forma quase linear (~1,7 MB de estado e ~4 MB de arquivo por temporada). No estado da 45ª temporada, a cópia de gravação com reaproveitamento leva ~260 ms (a primeira, sem cache, 0,9 s) e gera o mesmo JSON. O clone do IndexedDB do registro sem `universo` leva ~1,25 s (115,6 MB). Sem as temporadas encerradas (exceto as duas últimas) e sem os aposentados, cairia para ~0,31 s (32,4 MB), cerca de 4× menos. Esse é o ganho medido da proposta pendente de levar essas partes ao arquivo histórico; sem ela, cada ação na 45ª temporada passa de ~1,5 s de gravação.
+
 **Aceite:** zero falhas bloqueantes, regressões conhecidas tratadas, métricas dentro do orçamento ou exceção formalmente justificada, integridade e interface confirmadas, release verificável no site. Uma branch aberta, build aprovado ou merge isolado não comprova publicação.
 
 ## 3. Orçamento técnico e critérios de homologação

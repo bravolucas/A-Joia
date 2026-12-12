@@ -241,7 +241,8 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
   if(c.tecnico){delete c.universo;c.tecnico={...c.tecnico,universo:u,forcasMundo:forcasDoMundo({...c,universo:u})};}else c.universo=u;
 }
 
-export function compactarJogos(jogos=[], {arquivarSumulas=false,anterior=null,semLances=false}={}) {
+export const LIMITE_BLOCOS_JOGOS=64;
+export function compactarJogos(jogos=[], {arquivarSumulas=false,anterior=null,semLances=false,limiteBlocos=LIMITE_BLOCOS_JOGOS}={}) {
   // Incremental: `anterior` é a forma compacta dos primeiros jogos desta mesma
   // lista (avanço de rodadas da temporada). Só os jogos novos são comprimidos,
   // num bloco anexado; índices de nomes anteriores permanecem estáveis.
@@ -261,8 +262,10 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false,anterior=null,se
   if(!base)return {nomes,partidas,...(listaHistoria?{registrosHistoria:lz(listaHistoria)}:{}),...(listaSumulas?{sumulas:lz(listaSumulas)}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
   if(!validos.length)return {...base,nomes};
   // Blocos: um por avanço, cada campo com uma entrada por bloco (string LZ ou
-  // null). Junção em cascata (dois blocos de tamanho parecido viram um): cada
-  // jogo é recomprimido O(log n) vezes e o número de blocos fica pequeno.
+  // null). Cada jogo é comprimido uma vez; os blocos só se juntam acima do
+  // limite (o par vizinho menor), pois juntar a cada avanço custava ~1/3 do
+  // tempo da temporada para economizar ~2% do save. No fim da temporada o
+  // arquivo do ano é recomprimido inteiro numa string só.
   const blocos=Array.isArray(base.blocos)?[...base.blocos]:[base.partidas.length];
   const campos={registrosHistoria:true,sumulas:true,lancesAtletas:false}; // true = alinhado aos jogos
   const fatias={};
@@ -272,8 +275,8 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false,anterior=null,se
   fatias.sumulas.push(listaSumulas?lz(listaSumulas):null);
   fatias.lancesAtletas.push(registros.length?compactarLances(registros):null);
   const ler=(campo,i)=>{const d=fatias[campo][i];return typeof d==='string'?JSON.parse(LZString.decompressFromUTF16(d)||'[]'):campos[campo]?Array(blocos[i]).fill(null):[];};
-  while(blocos.length>1&&blocos.at(-2)<=2*blocos.at(-1)){
-   const i=blocos.length-2;
+  while(blocos.length>Math.max(1,limiteBlocos)){
+   let i=0;for(let k=1;k<blocos.length-1;k++)if(blocos[k]+blocos[k+1]<blocos[i]+blocos[i+1])i=k;
    for(const campo of Object.keys(campos)){
     if(fatias[campo][i]==null&&fatias[campo][i+1]==null){fatias[campo].splice(i,2,null);continue;}
     const l=[...ler(campo,i),...ler(campo,i+1)];

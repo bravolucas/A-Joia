@@ -23,7 +23,7 @@ for(const arquivarSumulas of [false,true])test(`compactação em blocos lê o me
  let c=compactarJogos(todos.slice(0,2),{arquivarSumulas});
  c=compactarJogos([...jogosDaEdicao({jogos:c},{incluirSumulas:false}),...todos.slice(2,4)],{arquivarSumulas,anterior:c});
  c=compactarJogos([...jogosDaEdicao({jogos:c},{incluirSumulas:false}),...todos.slice(4)],{arquivarSumulas,anterior:c});
- assert.ok(!c.blocos||c.blocos.length<=2);
+ assert.equal(c.blocos.length,3,'um bloco por avanço');
  assert.deepEqual(jogosDaEdicao({jogos:c}),jogosDaEdicao({jogos:inteira}));
  assert.deepEqual([...indexarLances({jogos:c})],[...indexarLances({jogos:inteira})]);
  // Recompactar a leitura em blocos volta ao formato original de uma string só.
@@ -37,14 +37,15 @@ test('avanço sem jogo novo preserva os blocos; save antigo (string) continua le
  const mais=compactarJogos([...jogosDaEdicao({jogos:antiga},{incluirSumulas:false}),...todos.slice(4)],{anterior:antiga});
  assert.deepEqual(jogosDaEdicao({jogos:mais}),jogosDaEdicao({jogos:compactarJogos(todos)}));
 });
-test('muitos avanços: os blocos voltam a uma string só e a leitura não muda',()=>{
+for(const limiteBlocos of [64,3,1])test(`muitos avanços com limite de ${limiteBlocos} blocos: a leitura não muda`,()=>{
  const todos=[...lista(),...lista().map(j=>({...j,rodada:j.rodada+3}))];
  let c=null;
  for(let i=1;i<=todos.length;i++){
   const ant=c?jogosDaEdicao({jogos:c},{incluirSumulas:false}):[];
-  c=compactarJogos([...ant,...todos.slice(i-1,i)],{arquivarSumulas:true,...(c?{anterior:c}:{})});
+  c=compactarJogos([...ant,...todos.slice(i-1,i)],{arquivarSumulas:true,limiteBlocos,...(c?{anterior:c}:{})});
   assert.deepEqual(jogosDaEdicao({jogos:c}),jogosDaEdicao({jogos:compactarJogos(todos.slice(0,i),{arquivarSumulas:true})}),'avanço '+i);
-  assert.ok(!c.blocos||c.blocos.length<=Math.ceil(Math.log2(i))+1,'poucos blocos');
+  assert.ok((c.blocos?.length||1)<=Math.min(i,limiteBlocos),'blocos dentro do limite');
+  if(limiteBlocos===1)assert.ok(!c.blocos&&typeof c.sumulas==='string','um bloco só volta ao formato original');
  }
  assert.ok(todos.length>6);
 });

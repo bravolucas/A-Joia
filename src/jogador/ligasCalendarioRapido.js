@@ -6,9 +6,11 @@ import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {melhorEmCampo} from '../simulacao/lancesMundo.js';
 import {compactarJogos, jogosDaEdicao} from '../simulacao/mundoVivo.js';
 
-function placaresRegistrados(edicao) {
+function placaresRegistrados(edicao, {leve = false} = {}) {
   if (Array.isArray(edicao?.jogos)) return edicao.jogos;
-  return jogosDaEdicao(edicao).map(({vencedor, penaltis, ...jogo}) => jogo);
+  // Leve: só placares (a tabela e a forma não leem súmulas); usado quando a
+  // compactação seguinte é incremental e reaproveita os blocos já gravados.
+  return jogosDaEdicao(edicao, {incluirSumulas: !leve}).map(({vencedor, penaltis, ...jogo}) => jogo);
 }
 
 export function criarCalendarioLigasRapido(equipes, codigo, ano, elencos = {}, tecnicos = {}) {
@@ -80,7 +82,7 @@ export function avancarCalendarioLigasRapido(estado, data) {
     if (!clubes.length) continue;
     const ligasEmCurso = new Set(clubes.map(clube => clube.liga));
     const jogosAnteriores = Object.fromEntries([...ligasEmCurso].map(liga =>
-      [liga, placaresRegistrados(ligas[liga])]));
+      [liga, placaresRegistrados(ligas[liga], {leve: ligas[liga]?.origem === 'simulacao-global'})]));
     const simuladas = simularLigas(estado, clubes, progresso, jogosAnteriores, disputar, iniciarRodada);
     for (const [liga, edicao] of Object.entries(simuladas)) {
       const anterior = ligas[liga];
@@ -109,7 +111,8 @@ export function avancarCalendarioLigasRapido(estado, data) {
             prioridade:1 + Math.abs(destaque.golsCasa - destaque.golsFora) / 20});
         }
       }
-      const jogos = edicao.origem === 'simulacao-global' ? compactarJogos(edicao.jogos,{arquivarSumulas:estado.compactacaoSumulasHistoria===true}) : edicao.jogos;
+      const prev = anterior?.origem === 'simulacao-global' && anterior.jogos && !Array.isArray(anterior.jogos) ? anterior.jogos : null;
+      const jogos = edicao.origem === 'simulacao-global' ? compactarJogos(edicao.jogos,{arquivarSumulas:estado.compactacaoSumulasHistoria===true,anterior:prev}) : edicao.jogos;
       ligas[liga] = {...edicao, progresso, jogos, ...(decisoes[liga]?.length?{decisoes:decisoes[liga]}:{})};
     }
   }

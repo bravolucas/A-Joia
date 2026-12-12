@@ -3,11 +3,20 @@ import {multiplicadorAutoriaHistoria} from './atributosAutoriaHistoria.js';
 // One compressed archive per competition. IDs rather than names survive transfers.
 export const chaveLances=j=>JSON.stringify([j.casa,j.fora,j.golsCasa,j.golsFora,j.rodada||j.fase||'']);
 export function compactarLances(registros){return LZString.compressToUTF16(JSON.stringify(registros));}
+// Arquivos LZ: uma string (formato original) ou blocos anexados durante a
+// temporada ([string|null,...], com `blocos` = jogos por bloco quando a
+// lista é alinhada aos jogos). Blocos evitam recomprimir a edição inteira a
+// cada rodada; a leitura devolve a mesma lista do formato original.
+export function lerListaLZ(valor,blocos=null){
+ if(typeof valor==='string')return JSON.parse(LZString.decompressFromUTF16(valor)||'[]');
+ if(!Array.isArray(valor))return null;
+ return valor.flatMap((d,i)=>typeof d==='string'?JSON.parse(LZString.decompressFromUTF16(d)||'[]'):Array.isArray(blocos)?Array(blocos[i]||0).fill(null):[]);
+}
 export function indexarLances(edicao){
  const arquivo=edicao?.lancesAtletas||edicao?.jogos?.lancesAtletas;
  if(!arquivo)return null;
  const mapa=new Map();
- const registros=JSON.parse(LZString.decompressFromUTF16(arquivo)||'[]');
+ const registros=lerListaLZ(arquivo)||[];
  for(const [chave,lados] of registros){if(!mapa.has(chave))mapa.set(chave,[]);mapa.get(chave).push(lados);}
  return mapa;
 }

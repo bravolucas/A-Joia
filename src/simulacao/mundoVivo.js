@@ -2,7 +2,7 @@ import {historiaV2Titulo,campeaoLigaArquivoHistoria,provaTituloSerieCHistoria} f
 import {jogosLigaComRegistrosHistoria} from '../treinador/autoriaPartidaHistoria.js';
 import LZString from 'lz-string';
 import {compactarRegistroHistoria,expandirRegistroHistoria} from './codecRegistroHistoria.js';
-import {indexarLances,retirarLances,chaveLances,compactarLances} from './lancesMundo.js';
+import {indexarLances,retirarLances,chaveLances,compactarLances,lerListaLZ} from './lancesMundo.js';
 import {CLUBES_REGIONAIS_EXTRAS} from '../competicoes/estaduaisRapidos.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {registrarPartidasDetalhadasUsuario} from './historicoConfrontos.js';
@@ -238,27 +238,56 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
   if(c.tecnico){delete c.universo;c.tecnico={...c.tecnico,universo:u,forcasMundo:forcasDoMundo({...c,universo:u})};}else c.universo=u;
 }
 
-export function compactarJogos(jogos=[], {arquivarSumulas=false}={}) {
-  const nomes=[...new Set(jogos.flatMap(j=>[j.casa,j.fora]).filter(Boolean))];
+export function compactarJogos(jogos=[], {arquivarSumulas=false,anterior=null}={}) {
+  // Incremental: `anterior` é a forma compacta dos primeiros jogos desta mesma
+  // lista (avanço de rodadas da temporada). Só os jogos novos são comprimidos,
+  // num bloco anexado; índices de nomes anteriores permanecem estáveis.
+  const base=anterior&&!Array.isArray(anterior)&&Array.isArray(anterior.partidas)&&Array.isArray(anterior.nomes)&&anterior.partidas.length<=jogos.length?anterior:null;
+  const nomes=base?[...base.nomes]:[...new Set(jogos.flatMap(j=>[j.casa,j.fora]).filter(Boolean))];
+  if(base)for(const j of jogos.slice(base.partidas.length))for(const n of [j.casa,j.fora])if(n&&!nomes.includes(n))nomes.push(n);
   const indices=new Map(nomes.map((n,i)=>[n,i]));
-  const validos=jogos.filter(j=>j.casa&&j.fora&&Number.isFinite(j.golsCasa)&&Number.isFinite(j.golsFora));
+  const validos=(base?jogos.slice(base.partidas.length):jogos).filter(j=>j.casa&&j.fora&&Number.isFinite(j.golsCasa)&&Number.isFinite(j.golsFora));
   const partidas=validos.map(j=>[indices.get(j.casa),indices.get(j.fora),j.golsCasa,j.golsFora,
     j.rodada||j.fase||'',j.vencedor?indices.get(j.vencedor):null,j.penaltis?1:0,
     ...(!arquivarSumulas&&j.sumula?[j.fase||null,j.sumula]:j.fase?[j.fase]:[])]);
-  const sumulas=arquivarSumulas&&validos.some(j=>j.sumula)
-    ? LZString.compressToUTF16(JSON.stringify(validos.map(j=>j.sumula??null)))
-    : null;
-  const historia=validos.some(j=>j.partidaId&&j.finalizacoes)
-    ? LZString.compressToUTF16(JSON.stringify(validos.map(compactarRegistroHistoria)))
-    : null;
+  const listaSumulas=arquivarSumulas&&validos.some(j=>j.sumula)?validos.map(j=>j.sumula??null):null;
+  const listaHistoria=validos.some(j=>j.partidaId&&j.finalizacoes)?validos.map(compactarRegistroHistoria):null;
   const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
-  return {nomes,partidas,...(historia?{registrosHistoria:historia}:{}),...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
+  const lz=v=>LZString.compressToUTF16(JSON.stringify(v));
+  if(!base)return {nomes,partidas,...(listaHistoria?{registrosHistoria:lz(listaHistoria)}:{}),...(listaSumulas?{sumulas:lz(listaSumulas)}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
+  if(!validos.length)return {...base,nomes};
+  // Blocos: um por avanço, cada campo com uma entrada por bloco (string LZ ou
+  // null). Junção em cascata (dois blocos de tamanho parecido viram um): cada
+  // jogo é recomprimido O(log n) vezes e o número de blocos fica pequeno.
+  const blocos=Array.isArray(base.blocos)?[...base.blocos]:[base.partidas.length];
+  const campos={registrosHistoria:true,sumulas:true,lancesAtletas:false}; // true = alinhado aos jogos
+  const fatias={};
+  for(const campo of Object.keys(campos)){const v=base[campo];fatias[campo]=Array.isArray(v)?[...v]:blocos.map((_,i)=>i===0&&typeof v==='string'?v:null);}
+  blocos.push(validos.length);
+  fatias.registrosHistoria.push(listaHistoria?lz(listaHistoria):null);
+  fatias.sumulas.push(listaSumulas?lz(listaSumulas):null);
+  fatias.lancesAtletas.push(registros.length?compactarLances(registros):null);
+  const ler=(campo,i)=>{const d=fatias[campo][i];return typeof d==='string'?JSON.parse(LZString.decompressFromUTF16(d)||'[]'):campos[campo]?Array(blocos[i]).fill(null):[];};
+  while(blocos.length>1&&blocos.at(-2)<=2*blocos.at(-1)){
+   const i=blocos.length-2;
+   for(const campo of Object.keys(campos)){
+    if(fatias[campo][i]==null&&fatias[campo][i+1]==null){fatias[campo].splice(i,2,null);continue;}
+    const l=[...ler(campo,i),...ler(campo,i+1)];
+    fatias[campo].splice(i,2,(campos[campo]?l.some(x=>x!=null):l.length)?lz(l):null);
+   }
+   blocos.splice(i,2,blocos[i]+blocos[i+1]);
+  }
+  const r={nomes,partidas:[...base.partidas,...partidas]};
+  if(blocos.length===1){for(const campo of Object.keys(campos))if(fatias[campo][0])r[campo]=fatias[campo][0];return r;}
+  r.blocos=blocos;
+  for(const campo of Object.keys(campos))if(fatias[campo].some(Boolean))r[campo]=fatias[campo];
+  return r;
 }
 export function jogosDaEdicao(edicao, {incluirSumulas=true}={}) {
   if(Array.isArray(edicao?.jogos))return edicao.jogos;
-  const {nomes=[],partidas=[],sumulas,registrosHistoria}=edicao?.jogos||{};
-  const historia=incluirSumulas&&registrosHistoria?JSON.parse(LZString.decompressFromUTF16(registrosHistoria)):null;
-  const arquivadas=incluirSumulas&&sumulas ? JSON.parse(LZString.decompressFromUTF16(sumulas)) : null;
+  const {nomes=[],partidas=[],sumulas,registrosHistoria,blocos}=edicao?.jogos||{};
+  const historia=incluirSumulas&&registrosHistoria?lerListaLZ(registrosHistoria,blocos):null;
+  const arquivadas=incluirSumulas&&sumulas ? lerListaLZ(sumulas,blocos) : null;
   const lances=incluirSumulas?indexarLances(edicao):null;
   return partidas.map(([a,b,golsCasa,golsFora,rodada,v,penaltis,fase,sumula],i)=>{
     const ficha=incluirSumulas&&(sumula??arquivadas?.[i]);

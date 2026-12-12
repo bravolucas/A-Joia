@@ -70,3 +70,11 @@
 .ge-oferta .ge-acoes{flex-wrap:wrap;justify-content:flex-end}
 .ge-oferta .ge-acoes .ge-confirmar{background:#73d4ae;color:#071321;border-color:#73d4ae;font-weight:700}
 @media(max-width:650px){.ge-oferta .ge-acoes button{flex:1 1 45%}}
+/* F16 · tabela do elenco densa (mesa do treinador) */
+@media(min-width:651px){
+ .ctm-panel .ge-integrada .ge-tabela td,.ctm-panel .ge-integrada .ge-tabela tbody th{padding-top:6px;padding-bottom:6px;font-variant-numeric:tabular-nums}
+ .ctm-panel .ge-integrada .ge-acoes button{min-height:28px;padding:3px 9px;font-size:11px}
+ .ctm-panel .ge-integrada .ge-tabela tbody tr:hover{background:#1b2d44}
+ .ctm-panel .ge-integrada .ge-tabela tbody tr:has(.ge-vencendo)>th:first-child{box-shadow:inset 3px 0 0 #f2b766}
+ .ctm-panel .ge-integrada .ge-tabela thead th{position:sticky;top:0;z-index:2}
+}

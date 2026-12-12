@@ -25,11 +25,19 @@ export function janelaIntermediariaAtivaHistoria(t){
  const j=t?.janelaIntermediariaHistoria;
  return habilitado(t)&&j?.versao===1&&j.clube===t.clube&&j.ano===t.ano&&j.status==='aberta'&&Number.isInteger(j.diaFiscal)&&j.diaFiscal>=168&&j.diaFiscal<196?j:null;
 }
+// Marco que trava o mercado intermediário. Exceção: com todas as copas encerradas, a agenda
+// fica parada no marco "Fim do campeonato" (data do fim da liga) até dezembro; esse marco
+// futuro não envolve partida pendente e não deve fechar a janela do meio do ano.
+export function marcoBloqueiaMercadoHistoria(agenda){
+ const m=agenda?.pausa;if(!m)return false;
+ return !(m.id==='fim'&&m.tipo==='liga'&&(agenda.campeonatos||[]).every(cp=>cp.fase==='fim'||cp.etapa==='fim'));
+}
+export function marcoCopaPendenteHistoria(t){return marcoBloqueiaMercadoHistoria(t?.copasEmJogo);}
 export function pausaJanelaIntermediariaHistoria(t,prox){
  if(!habilitado(t)||t.partidaManualHistoria||t.resultadoLigaPendente||t.temporadaPausada.playoffSerieBPendente||!Number.isFinite(prox?.data))return null;
  const anterior=t.janelaIntermediariaHistoria;
  if(anterior?.clube===t.clube&&anterior?.ano===t.ano)return null;
- if(t.copasEmJogo?.pausa||t.copasEmJogo?.campeonatos?.some(c=>c.fase!=='fim'&&c.etapa!=='fim'&&(c.resultado||c.pernaIda)))return null;
+ if(marcoCopaPendenteHistoria(t)||t.copasEmJogo?.campeonatos?.some(c=>c.fase!=='fim'&&c.etapa!=='fim'&&(c.resultado||c.pernaIda)))return null;
  const inicio=regiaoDaLiga(t.liga)==='europa'?1:7;
  if(prox.data<inicio||prox.data>=inicio+1)return null;
  const ultima=Math.max(inicio,...(t.calendarioRecentes||[]).filter(j=>j.ano===t.ano&&Number.isFinite(j.data)).map(j=>j.data),...(t.temporadaPausada.datas||[]).slice(0,t.temporadaPausada.indice).filter(Number.isFinite));

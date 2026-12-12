@@ -7,7 +7,7 @@
    da venda intermediária (destino, valor, caixa, vaga e projeções daquele dia), e vale
    por 7 dias. Só pode ser respondida com o calendário parado na janela. */
 import {consultarVendaIntermediariaHistoria,venderIntermediariaHistoria} from './mercadoTecnico.js';
-import {janelaIntermediariaAtivaHistoria,diaFiscalHistoria} from './janelaRecrutamentoHistoria.js';
+import {janelaIntermediariaAtivaHistoria,diaFiscalHistoria,marcoCopaPendenteHistoria} from './janelaRecrutamentoHistoria.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
 import {sorteioTransferencia} from '../simulacao/transferenciasMundo.js';
 import {regiaoDaLiga} from '../competicoes/regrasCopasRapidas.js';
@@ -80,7 +80,7 @@ export function pausaEventoOfertasF8(t,prox){
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.fase!=='calendario'||!t.temporadaPausada?.mundo?.mercadoCanonicoHistoria)return null;
  if(!anterior||anterior.clube!==t.clube||anterior.ano!==t.ano||anterior.status==='aberta'||!Number.isFinite(prox?.data))return null;
  if(t.partidaManualHistoria||t.resultadoLigaPendente||t.temporadaPausada.playoffSerieBPendente)return null;
- if(t.copasEmJogo?.pausa||t.copasEmJogo?.campeonatos?.some(cp=>cp.fase!=='fim'&&cp.etapa!=='fim'&&(cp.resultado||cp.pernaIda)))return null;
+ if(marcoCopaPendenteHistoria(t)||t.copasEmJogo?.campeonatos?.some(cp=>cp.fase!=='fim'&&cp.etapa!=='fim'&&(cp.resultado||cp.pernaIda)))return null;
  const evento=proximoDiaEventoIntermediarioF8(t);if(evento===null)return null;
  const inicio=regiaoDaLiga(t.liga)==='europa'?-5:1,dataEvento=inicio+evento/28;
  const ultima=Math.max(-Infinity,...(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano&&Number.isFinite(x.data)).map(x=>x.data),...(t.temporadaPausada.datas||[]).slice(0,t.temporadaPausada.indice).filter(Number.isFinite));

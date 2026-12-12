@@ -5,6 +5,7 @@ import {jogosDaCampanha} from '../competicoes/jogosCampanha.js';
 import {disponibilidadeFisicaHistoria} from './condicaoFisicaHistoria.js';
 import {indisponibilidadeMedicaHistoria,reabilitacaoHistoria} from './departamentoMedicoHistoria.js';
 import {disponibilidadeDisciplinaHistoria,registrosCopaDisciplinaHistoria} from './disciplinaEntrePartidasHistoria.js';
+import {marcoBloqueiaMercadoHistoria} from './janelaRecrutamentoHistoria.js';
 const id=p=>String(p.id);
 const envolve=(j,clube)=>j?.casa===clube||j?.fora===clube;
 function participacao(j,clube,chave){
@@ -25,7 +26,7 @@ export function inscricaoCopaAposTransferenciaHistoria(campanha,atleta,origem){
 }
 export function sincronizarCopasMercadoHistoria(agenda,mudancas,forcas,clube){
  if(!agenda)return {ok:true,agenda};
- if(agenda.pausa)return {ok:false,motivo:'Conclua o marco da competição antes da operação.'};
+ if(marcoBloqueiaMercadoHistoria(agenda))return {ok:false,motivo:'Conclua o marco da competição antes da operação.'};
  const afetados=new Set(mudancas.flatMap(m=>[m.de,m.para]).filter(Boolean));
  const campanhas=[];
  for(const cp of agenda.campeonatos||[]){

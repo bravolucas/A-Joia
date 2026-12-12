@@ -267,14 +267,13 @@ export function consultarVendaIntermediariaHistoria(c,id,{destino:destinoFixo=nu
   if((t.copasEmJogo?.campeonatos||[]).some(cp=>cp.fase!=='fim'&&cp.etapa!=='fim'&&Object.hasOwn(cp.forcas||{},cl.nome)&&!inscricaoCopaAposTransferenciaHistoria(cp,p,t.clube).liberado))continue;
   const forca=t.forcasMundo?.[cl.nome]??cl.forca;
   if(Number.isFinite(forca)&&Math.abs(forca-p.ovr)>22)continue;
-  const projetado={...c,mundo:{...c.mundo,jogadores:c.mundo.jogadores.map(x=>String(x.id)===String(id)?{...x,clubeNome:cl.nome,liga:ligaDestino}:x)}};
-  const sincronizado=sincronizarProjecoesMercadoHistoria(c,projetado,{diaFiscal:janela.diaFiscal});
-  if(!sincronizado.ok)continue;
   const necessidade=diagnosticarElenco(elenco,{contarSecundarias:true}).faltantes[p.posicao]||0;
   candidatos.push({nome:cl.nome,liga:ligaDestino,prioridade:necessidade*100+Math.max(0,26-elenco.length)*2-Math.abs((forca??60)-p.ovr)*3});
  }
  candidatos.sort((a,b)=>b.prioridade-a.prioridade||a.nome.localeCompare(b.nome));
- const escolhido=candidatos[0],destino=escolhido?.nome;
+ // A projeção do mundo é a validação cara: testar na ordem de prioridade e parar no primeiro
+ // clube viável dá o mesmo escolhido que validar todos e ordenar depois.
+ const escolhido=candidatos.find(cl=>sincronizarProjecoesMercadoHistoria(c,{...c,mundo:{...c.mundo,jogadores:c.mundo.jogadores.map(x=>String(x.id)===String(id)?{...x,clubeNome:cl.nome,liga:cl.liga}:x)}},{diaFiscal:janela.diaFiscal}).ok),destino=escolhido?.nome;
  if(!destino)return falha('destino','Nenhum clube elegível apresentou proposta viável.');
  return {status:'negociavel',motivo:'Venda definitiva, sem dispensas de terceiros.'+(resto.totalFaltante>d.totalFaltante?' Atenção: a saída pode exigir improvisação ou base.':''),id:String(id),clube:t.clube,ano:t.ano,diaFiscal:janela.diaFiscal,destino,liga:escolhido.liga,valor,salario,contrato:3};
 }

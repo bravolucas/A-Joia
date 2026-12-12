@@ -1919,8 +1919,9 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
   if(acao.pausarMercadoHistoria===true&&!(jogou&&['liga','playoff'].includes(antes?.tipo))){const janela=pausaJanelaIntermediariaHistoria(atual.tecnico,prox)||pausaEventoOfertasF8(atual.tecnico,prox);if(janela&&(modo!=='ate'||janela.data<acao.data)){
    const aberto=gerarOfertasIntermediariasF8(executarRenovacoesBaseDelegadasHistoria({...atual,tecnico:{...atual.tecnico,janelaIntermediariaHistoria:janela}}));
    // F8: parada de evento sem proposta a decidir (comprador desistiu) não interrompe o calendário.
-   if(janela.evento&&!paradaTemNovidadeF8(aberto.tecnico))atual={...aberto,tecnico:{...aberto.tecnico,janelaIntermediariaHistoria:{...janela,status:'encerrada'}}};
-   else{atual=aberto;ultimaData=Math.max(ultimaData??janela.data,janela.data);break;}}}
+   // Depois dela, confere de novo se há outro evento antes do mesmo compromisso.
+   if(janela.evento&&!paradaTemNovidadeF8(aberto.tecnico)){atual={...aberto,tecnico:{...aberto.tecnico,janelaIntermediariaHistoria:{...janela,status:'encerrada'}}};continue;}
+   atual=aberto;ultimaData=Math.max(ultimaData??janela.data,janela.data);break;}}
   if(modo==='verificarJanelaHistoria')break;
   if(modo==='principais'&&!(prox.tipo==='liga'&&prox.automatica)&&!(prox.tipo==='copa'&&prox.campanha.gruposSincronizadosHistoria&&rodadaAutomaticaCopa(prox.campanha)))break;
   if(modo==='ate'&&prox.data>=acao.data)break;
@@ -1967,6 +1968,12 @@ export function resolverCopaEscolhaTecnico(c,chave,opcao,manual=null){
  if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&temCalendarioTecnico(t)){
   const prox=proximoCompromissoTecnico(t);
   if(!prox||!['copa','marco'].includes(prox.tipo)||prox.chave!==chave||t.resultadoLigaPendente)return c;
+  // F8: proposta chegando ou no último dia antes do jogo de copa também para o calendário.
+  for(let n=0,evento;prox.tipo==='copa'&&n<8&&(evento=pausaEventoOfertasF8(c.tecnico,prox));n++){
+   const aberto=gerarOfertasIntermediariasF8({...c,tecnico:{...c.tecnico,janelaIntermediariaHistoria:evento}});
+   if(paradaTemNovidadeF8(aberto.tecnico))return aberto;
+   c={...aberto,tecnico:{...aberto.tecnico,janelaIntermediariaHistoria:{...evento,status:'encerrada'}}};
+  }
  }
  let novo=aplicarCopaTecnico(c,chave,opcao,manual);if(novo===c)return c;
  // A escolha direta pela tela e a simulação pelo calendário compartilham a carga.

@@ -179,16 +179,19 @@ test('F5.3: relatório semanal do preparador só em semana congestionada e apont
  assert.equal(sobrecargaSemanalF5({...base,tipoEquipe:'selecao',calendarioRecentes:t.calendarioRecentes}),null);
 });
 
-test('F5.3: ritmo de jogo aponta titular natural parado há 4 jogos, sem lesionado nem reserva',async()=>{
+test('F5.3: ritmo de jogo aponta quem jogava e ficou 4 jogos parado, sem lesionado nem reserva',async()=>{
  const {ritmoJogoF5,mensagensEscritorioF10:msgs}=await import('../src/treinador/escritorioF10.js');
- const elenco=Array.from({length:14},(_,i)=>({id:'j'+i,nome:'Atleta '+i,ovr:80-i}));
+ const elenco=Array.from({length:14},(_,i)=>({id:'j'+i,nome:'Atleta '+String(i).padStart(2,'0'),ovr:80-i}));
  const base={modalidade:'historia',motorTecnicoVersao:2,clube:'X',ano:2030,fase:'calendario',gestao:{ano:2030,elenco,ofertas:{ano:2030,itens:[]}}};
- const jogaram=['j0','j1','j2','j3','j4','j5','j6','j7','j8','j10','j12'].map(id=>[id,90]); // j9 e j11 de fora; j13 é reserva
- const jogo=n=>({partidaId:'r'+n,ano:2030,data:2+n*4/28,escalacao:{clube:'X'},cargaFisicaHistoria:jogaram});
- assert.equal(ritmoJogoF5({...base,calendarioRecentes:[1,2,3].map(jogo)}),null,'menos de 4 jogos não conclui nada');
- const t={...base,calendarioRecentes:[1,2,3,4].map(jogo)};
- assert.deepEqual(ritmoJogoF5(t).atletas.map(a=>a.id),['j9'],'só titular natural; j11 e j13 fora dos 11 maiores OVR');
- const lesao={...t,medicoHistoria:{versao:1,ativos:[{id:'j9',nome:'Atleta 9',clube:'X',partidaId:'r1',inicio:0,retorno:10**9}]}};
- assert.equal(ritmoJogoF5(lesao),null,'lesionado não perde "ritmo" por escolha');
- assert.ok(msgs({tecnico:t}).some(m=>m.id==='ritmo:2030:r4'&&/Atleta 9 está há 4 jogos sem atuar/.test(m.titulo)));
+ const todos=['j0','j1','j2','j3','j4','j5','j6','j7','j8','j9','j10','j11'],depois=todos.filter(id=>id!=='j9'&&id!=='j11').concat('j12');
+ const jogo=n=>({partidaId:'r'+n,ano:2030,data:2+n*4/28,escalacao:{clube:'X'},cargaFisicaHistoria:(n<=4?todos:depois).map(id=>[id,90])});
+ assert.equal(ritmoJogoF5({...base,calendarioRecentes:[1,2,3,4,5,6,7].map(jogo)}),null,'menos de 8 jogos não conclui nada');
+ const t={...base,calendarioRecentes:[1,2,3,4,5,6,7,8].map(jogo)};
+ assert.deepEqual(ritmoJogoF5(t).atletas.map(a=>a.id),['j9','j11'],'reserva que nunca jogou (j13) fica fora');
+ const lesao={...t,medicoHistoria:{versao:1,ativos:[{id:'j11',nome:'Atleta 11',clube:'X',partidaId:'r5',inicio:0,retorno:10**9}]}};
+ assert.deepEqual(ritmoJogoF5(lesao).atletas.map(a=>a.id),['j9'],'lesionado não perde "ritmo" por escolha');
+ const m=msgs({tecnico:lesao}).find(x=>x.id.startsWith('ritmo:'));
+ assert.ok(m&&m.id==='ritmo:2030:j9'&&/Atleta 09 está há 4 jogos sem atuar/.test(m.titulo));
+ const mais={...lesao,calendarioRecentes:[...lesao.calendarioRecentes,jogo(9)]};
+ assert.equal(msgs({tecnico:mais}).find(x=>x.id.startsWith('ritmo:'))?.id,'ritmo:2030:j9','mesmo grupo parado: a mensagem não se repete a cada jogo');
 });

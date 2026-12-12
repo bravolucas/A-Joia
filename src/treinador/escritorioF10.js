@@ -107,10 +107,10 @@ export function mensagensEscritorioF10(c={}){
   area:'elenco',obrigatoria:false,prioridade:3,ano:t.ano});
  // F5.3 · Relatório semanal do preparador: só em semana congestionada (2+ jogos em 7 dias).
  const semana=sobrecargaSemanalF5(t);
- if(semana)msgs.push({id:`sobrecarga:${t.ano}:${semana.chave}`,remetente:'preparador',cargo:REMETENTES_ESCRITORIO_F10.preparador,categoria:'medico',
+ if(semana?.atletas.length)msgs.push({id:`sobrecarga:${t.ano}:${semana.chave}`,remetente:'preparador',cargo:REMETENTES_ESCRITORIO_F10.preparador,categoria:'medico',
   titulo:`Semana com ${semana.jogos} jogos: ${semana.atletas.length?`${semana.atletas.slice(0,3).map(a=>`${a.nome} (${a.minutos} min)`).join(', ')}${semana.atletas.length>3?` e mais ${semana.atletas.length-3}`:''} acumula${semana.atletas.length>1?'m':''} ${LIMITE_SOBRECARGA_F5}+ minutos`:'nenhum atleta passou do limite de minutos'}`,
-  area:'elenco',obrigatoria:false,prioridade:semana.atletas.length?3:5,ano:t.ano});
- // F5.3 · Ritmo de jogo: titulares naturais (11 maiores OVR) sem minutos nos últimos 4 jogos, sem lesão nem suspensão.
+  area:'elenco',obrigatoria:false,prioridade:3,ano:t.ano});
+ // F5.3 · Ritmo de jogo: quem jogava com regularidade e ficou 4 jogos sem minutos, sem lesão nem suspensão.
  const ritmo=ritmoJogoF5(t);
  if(ritmo)msgs.push({id:`ritmo:${t.ano}:${ritmo.chave}`,remetente:'preparador',cargo:REMETENTES_ESCRITORIO_F10.preparador,categoria:'medico',
   titulo:`${ritmo.atletas.slice(0,3).map(a=>a.nome).join(', ')}${ritmo.atletas.length>3?` e mais ${ritmo.atletas.length-3}`:''} ${ritmo.atletas.length>1?'estão':'está'} há ${JOGOS_RITMO_F5} jogos sem atuar e ${ritmo.atletas.length>1?'perdem':'perde'} ritmo de jogo`,
@@ -221,23 +221,27 @@ export function sobrecargaSemanalF5(t){
  return {chave:Math.round(ultima*28),jogos:semana.length,atletas};
 }
 
-// F5.3 · Ritmo de jogo (só leitura): entre os 11 maiores OVR do elenco próprio,
-// quem não atuou nos últimos 4 jogos do clube estando disponível (sem lesão em
-// nenhuma dessas datas e sem suspensão a cumprir). Não altera desempenho.
+// F5.3 · Ritmo de jogo (só leitura): quem atuou em ao menos 2 dos 4 jogos
+// anteriores e ficou os últimos 4 jogos do clube sem minutos estando disponível
+// (sem lesão nessas datas e sem suspensão a cumprir). A chave é o próprio grupo:
+// a mensagem só muda quando muda quem está parado. Não altera desempenho.
 export const JOGOS_RITMO_F5=4;
 export function ritmoJogoF5(t){
  if(!historia(t)||t.tipoEquipe==='selecao')return null;
  const jogos=[],vistos=new Set();
  for(const j of t.calendarioRecentes||[])if(j?.partidaId&&!vistos.has(j.partidaId)&&j.ano===t.ano&&Number.isFinite(j.data)&&j.escalacao?.clube===t.clube){vistos.add(j.partidaId);jogos.push(j);}
- if(jogos.length<JOGOS_RITMO_F5)return null;
- const ultimos=jogos.sort((a,b)=>a.data-b.data).slice(-JOGOS_RITMO_F5),atuaram=new Set();
+ if(jogos.length<JOGOS_RITMO_F5*2)return null;
+ jogos.sort((a,b)=>a.data-b.data);
+ const ultimos=jogos.slice(-JOGOS_RITMO_F5),antes=jogos.slice(-JOGOS_RITMO_F5*2,-JOGOS_RITMO_F5);
+ const atuaram=new Set(),frequencia=new Map();
  for(const j of ultimos)for(const [id,m] of cargaDaPartidaHistoria(j,t.clube))if(m>0)atuaram.add(String(id));
  if(!atuaram.size)return null; // jogos sem registro de minutos: não há como afirmar.
+ for(const j of antes)for(const [id,m] of cargaDaPartidaHistoria(j,t.clube))if(m>0)frequencia.set(String(id),(frequencia.get(String(id))||0)+1);
  const lesionados=new Set();
  for(const j of ultimos)for(const id of indisponibilidadeMedicaHistoria(t,{data:j.data}).keys())lesionados.add(String(id));
  for(const id of indisponibilidadeMedicaHistoria(t,{data:ultimos.at(-1).data+1e-6}).keys())lesionados.add(String(id));
  const disciplina=disponibilidadeDisciplinaHistoria(t);
- const titulares=(t.gestao?.elenco||[]).filter(j=>!j.emprestimo&&Number.isFinite(j.ovr)).sort((a,b)=>b.ovr-a.ovr||String(a.nome).localeCompare(String(b.nome))).slice(0,11);
- const atletas=titulares.filter(j=>{const id=String(j.mundoId??j.id);return j.nome&&!atuaram.has(id)&&!lesionados.has(id)&&!(disciplina.get(id)?.suspensao>0);}).map(j=>({id:String(j.mundoId??j.id),nome:j.nome,ovr:j.ovr}));
- return atletas.length?{chave:ultimos.at(-1).partidaId,atletas}:null;
+ const atletas=(t.gestao?.elenco||[]).filter(j=>{const id=String(j.mundoId??j.id);return j.nome&&!j.emprestimo&&(frequencia.get(id)||0)>=2&&!atuaram.has(id)&&!lesionados.has(id)&&!(disciplina.get(id)?.suspensao>0);})
+  .map(j=>({id:String(j.mundoId??j.id),nome:j.nome})).sort((a,b)=>a.nome.localeCompare(b.nome));
+ return atletas.length?{chave:atletas.map(a=>a.id).join('+'),atletas}:null;
 }

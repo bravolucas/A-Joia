@@ -36,6 +36,7 @@ for (const width of [390, 1366]) {
       await expect.poll(()=>img.evaluate(i=>i.complete && i.naturalWidth>0 ? i.currentSrc : '')).toContain(id+'-'+variante+'-');
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBeTruthy();
       await page.evaluate(()=>document.fonts.ready);
+      await img.evaluate(async el=>{await el.decode();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
       await page.screenshot({path:info.outputPath(id+'-'+width+'-contexto.png'),animations:'disabled'});
       await img.screenshot({path:info.outputPath(id+'-'+width+'-imagem.png'),animations:'disabled'});
     }

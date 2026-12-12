@@ -261,3 +261,12 @@
 .imh .ctm-club-information button{display:block;width:100%;margin:6px 0;padding:10px 12px;border:1px solid #33475a;border-radius:8px;background:#162636;color:#e7efff;text-align:left;font:inherit;font-size:.84rem;cursor:pointer}
 .imh .ctm-club-information button:hover:not(:disabled){border-color:#9bdeff}
 @media(max-width:650px){.imh>h4,.imh>ul,.imh>details,.imh>p[role=status]{margin-left:16px;margin-right:16px}}
+/* F16 · calendário: placar centralizado entre os clubes */
+.ctm-table:has(.ctm-score) th:nth-child(3),.ctm-table td:has(>.ctm-score){text-align:center}
+.ctm-table td:has(>.ctm-score) .ctm-match-lineup{margin:5px auto 0;text-align:center}
+.ctm-table td:has(>.ctm-score) .ctm-match-lineup[open]{text-align:left}
+.ctm-table:has(.ctm-score) td{padding-top:9px;padding-bottom:9px}
+.ctm-score{font-variant-numeric:tabular-nums}
+.ctm-table:has(.ctm-score) th:nth-child(2){text-align:right}
+.ctm-table:has(.ctm-score) td:nth-child(2) .ctm-table-club{justify-content:flex-end;flex-direction:row-reverse}
+.ctm-table:has(.ctm-score) th:nth-child(4){text-align:left}

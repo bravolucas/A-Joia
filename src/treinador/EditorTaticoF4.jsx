@@ -1,3 +1,4 @@
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import React,{useState} from 'react';
 import {planoAtualF4,validarAjusteTaticoF4,cargaTaticaF4,emCampoF4,LIMITE_AJUSTES_F4} from './planoTaticoF4.js';
 import './EditorTaticoF4.css';
@@ -17,7 +18,7 @@ export default function EditorTaticoF4({estado,ocupado,onDecisao}){
  const mudar=(id,posicao)=>R(a=>({...a,[fase]:a[fase].map(p=>p.id===id?{...p,posicao}:p)}));
  const nome=p=>mapa.get(p.id)?.nome||'Atleta';
  const aplicado=JSON.stringify(valido)===JSON.stringify(estado.planosTaticosF4?.pro);
- return <section className="f4-editor" aria-label="Editor tático experimental">
+ return <section className="f4-editor" aria-label="Editor tático experimental"><CenarioDiamond id="r20-reuniao-tatica"/>
  <h4>Organização com e sem bola</h4><p>{emJogo?`Ajuste durante o jogo: vale a partir do ${estado.ate+1}′, para quem está em campo. ${usados}/${LIMITE_AJUSTES_F4} ajustes usados.`:'Edite os papéis posicionais do onze escolhido. Não altera a escalação nem concede aptidão permanente.'}</p>
  <div className="f4-tabs">{[['comBola','Com bola'],['semBola','Sem bola']].map(([id,n])=><button key={id} type="button" aria-pressed={fase===id} onClick={()=>F(id)}>{n}</button>)}</div>
  <div className="f4-campo" aria-label={fase==='comBola'?'Campo com bola':'Campo sem bola'}>{linhas.map((linha,i)=><div className="f4-linha" key={i}>{linha.map(pos=><div className="f4-zona" key={pos}><small>{pos}</small>{folha.filter(p=>p.posicao===pos).map(p=><span key={p.id} title={nome(p)}>{nome(p)}</span>)}</div>)}</div>)}</div>

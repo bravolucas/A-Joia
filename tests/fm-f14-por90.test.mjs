@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compactarLances,chaveLances} from '../src/simulacao/lancesMundo.js';
-import {metricasPor90Atleta,MINUTOS_MINIMOS_POR90} from '../src/simulacao/metricasPor90F14.js';
+import {metricasPor90Atleta,comparacaoPosicaoPor90,MINUTOS_MINIMOS_POR90,MINUTOS_MINIMOS_COMPARACAO} from '../src/simulacao/metricasPor90F14.js';
 const jogo=(r)=>({casa:'A',fora:'B',golsCasa:2,golsFora:1,rodada:r});
 function edicao(ano,fichas){
  const jogos=fichas.map((_,i)=>jogo(i+1));
@@ -40,4 +40,35 @@ test('F14.3: goleiro tem defesas e gols sofridos por 90 com minutos reais',()=>{
  const c={universo:{edicoes:[edicao(2030,[{ids:['1'],gols:[],minutos:[90],goleiros:[['1',4,0,1]]},{ids:['1'],gols:[],minutos:[90],goleiros:[['1',2,1,0]]}])]}};
  const m=metricasPor90Atleta(c,1);
  assert.equal(m.defesasPor90,3);assert.equal(m.sofridosPor90,.5);
+});
+test('F14.3: comparação por posição usa colegas do mesmo setor nas mesmas edições',()=>{
+ const f=(gols,ids,minutos)=>({ids,gols,minutos});
+ const u={edicoes:[
+  edicao(2030,[
+   f([['9',null,10],['9','10',20]],['9','10','11','12','13'],[90,90,90,90,90]),
+   ...Array.from({length:10},()=>f([['11',null,5]],['9','10','11','12','13'],[90,90,90,90,90])),
+  ]),
+  // Edição em que o atleta não atuou: fica fora da comparação.
+  edicao(2031,[f([['50',null,1],['50',null,2]],['50'],[1000])]),
+ ]};
+ const c={tecnico:{universo:u},mundo:{jogadores:[{id:9,posicao:'ATA'},{id:10,posicao:'MEI'},{id:11,posicao:'PD'},{id:12,posicao:'CA'},{id:50,posicao:'ATA'}]}};
+ const antes=JSON.stringify(c);
+ const r=comparacaoPosicaoPor90(c,9);
+ assert.equal(r.setor,'ATA');assert.equal(r.pares,2,'11 e 12 são atacantes; 50 é de outra edição; 13 sem posição');
+ assert.equal(r.semPosicao,1);
+ const g=r.metricas.find(m=>m.chave==='golsPor90');
+ assert.equal(g.valor,.18);assert.equal(g.mediana,.46);assert.equal(g.percentil,50,'acima do 12 (0) e abaixo do 11');
+ assert.equal(comparacaoPosicaoPor90(c,10).pares,0);
+ assert.equal(comparacaoPosicaoPor90(c,404),null,'sem posição conhecida não compara');
+ assert.equal(JSON.stringify(c),antes);
+ assert.ok(MINUTOS_MINIMOS_COMPARACAO>=MINUTOS_MINIMOS_POR90);
+});
+test('F14.3: no gol, menos gols sofridos é melhor',()=>{
+ const u={edicoes:[edicao(2030,[
+  ...Array.from({length:10},()=>({ids:['1'],gols:[],minutos:[90],goleiros:[['1',3,1,0]]})),
+  ...Array.from({length:10},()=>({ids:['2'],gols:[],minutos:[90],goleiros:[['2',1,0,2]]})),
+ ])]};
+ const c={universo:u,mundo:{jogadores:[{id:1,posicao:'GOL'},{id:2,posicao:'GOL'}]}};
+ const s=comparacaoPosicaoPor90(c,1).metricas.find(m=>m.chave==='sofridosPor90');
+ assert.equal(s.menorMelhor,true);assert.equal(s.percentil,100);
 });

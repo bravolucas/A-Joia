@@ -6,7 +6,7 @@ import {tipoTransferencia,valorTransferencia} from './historicoTransferencias.js
 import {montarFichaJogador,posicoesVisiveisFicha} from './fichaJogadorFM.js';
 import {POSICOES} from '../dados/data.js';
 import {nomeNacionalidadeAtleta} from '../dados/nomeNacionalidadeAtleta.js';
-import {metricasPor90Atleta} from './metricasPor90F14.js';
+import {metricasPor90Atleta,comparacaoPosicaoPor90} from './metricasPor90F14.js';
 import './FichaJogadorFM.css';
 
 /* Ficha de jogador no padrão da tela de perfil do Football Manager:
@@ -183,9 +183,16 @@ function Por90({c,p,goleiro}){
    <Kpi valor={dec(m.participacoesPor90)} rotulo="Participações / 90"/><Kpi valor={m.minutosPorGol?m.minutosPorGol.toLocaleString('pt-BR'):'—'} rotulo="Minutos por gol"/></>}
    <Kpi valor={dec(m.cartoesPor90)} rotulo="Cartões / 90"/></div>:<p className="fj-vazio">Os jogos arquivados não têm minutos registrados para este atleta.</p>}
   {m.minutos>0&&!m.amostraSuficiente&&<p className="fj-vazio">Amostra curta (menos de 270 minutos): use com cautela.</p>}
+  <ComparacaoPosicao c={c} p={p} ativo={m.minutos>0}/>
   {m.temporadas.length>1&&<div className="fj-tabela-rolagem"><table className="fj-tabela"><thead><tr><th>Ano</th><th>Min</th>{goleiro?<><th>Def/90</th><th>Sof/90</th></>:<><th>G/90</th><th>A/90</th></>}<th>Cobertura</th></tr></thead>
    <tbody>{[...m.temporadas].reverse().map(x=><tr key={x.ano}><td>{x.ano}</td><td>{x.minutos.toLocaleString('pt-BR')}</td>{goleiro?<><td>{dec(x.defesasPor90)}</td><td>{dec(x.sofridosPor90)}</td></>:<><td>{dec(x.golsPor90)}</td><td>{dec(x.assistenciasPor90)}</td></>}<td>{Math.round(x.cobertura*100)}%</td></tr>)}</tbody></table></div>}
  </section>;
+}
+function ComparacaoPosicao({c,p,ativo}){
+ const r=useMemo(()=>ativo?comparacaoPosicaoPor90(c,p.id,{posicao:p.posicao}):null,[c,p.id,p.posicao,ativo]);
+ if(!r)return null;
+ if(!r.metricas.length)return <p className="fj-vazio">Sem {r.rotulo} com {r.minimoMinutos}+ minutos registrados nas mesmas competições para comparar.</p>;
+ return <p className="fj-sub" data-testid="comparacao-posicao">Entre {r.pares} {r.rotulo} com {r.minimoMinutos}+ min nas mesmas competições: {r.metricas.map(x=>`${x.rotulo} ${dec(x.valor)} (mediana ${dec(x.mediana)}; ${x.menorMelhor?'melhor que':'acima de'} ${x.percentil}%)`).join(' · ')}.{r.amostraSuficiente?'':' Amostra própria curta.'}{r.semPosicao?` ${r.semPosicao} atleta(s) sem posição no cadastro ficaram fora.`:''}</p>;
 }
 function Estatisticas({f,p,c}){
  const t=f.totais,goleiro=p.posicao==='GOL';

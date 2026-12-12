@@ -66,6 +66,10 @@ for(const width of [390,1366])test(`ficha FM do jogador: abas, histórico e esta
  await outra.getByRole('navigation',{name:'Seções do jogador'}).getByRole('button',{name:'Histórico',exact:true}).click();
  await expect(outra.locator('.fj-tabela tbody tr').first()).toBeVisible();
  if(CAPTURAS)await outra.screenshot({path:`${CAPTURAS}/mundo-historico-${width}.png`});
+ // F14.3: estatísticas do atleta do mundo abrem com a comparação por posição quando há minutos.
+ await outra.getByRole('navigation',{name:'Seções do jogador'}).getByRole('button',{name:'Estatísticas',exact:true}).click();
+ const por90=outra.getByRole('region',{name:'Métricas por 90 minutos'});
+ expect(await por90.count()).toBe(1);await expect(por90.getByTestId('comparacao-posicao').or(por90.getByText(/para comparar|não têm minutos/))).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(erros).toEqual([]);
 });

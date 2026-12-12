@@ -25,10 +25,13 @@ export function escalarVagasAptas(jogadores=[],vagas=[],{improvisar=false,ajuste
    indice:i,
    candidatos:[],
  }));
+ // Posição principal normalizada uma vez por atleta (não uma por vaga).
+ const principais=atletas.map(j=>normalizarPosicao(j.posicao));
  for(const vaga of porVaga)for(let i=0;i<atletas.length;i++){
    const jogador=atletas[i];
-   if(!podeAtuarNaVaga(jogador,vaga.posicao))continue;
-   const principal=normalizarPosicao(jogador.posicao)===vaga.posicao;
+   if(!vaga.posicao)continue;
+   const principal=principais[i]===vaga.posicao;
+   if(!principal&&!podeAtuarNaVaga(jogador,vaga.posicao))continue;
    const pontuacao=(Number.isFinite(jogador.ovrEfetivoHistoria)?jogador.ovrEfetivoHistoria:Number(jogador.ovr)||0)+(jogador.voce?((jogador.titularidade??100)-70)*0.25:0);
    const ajuste=typeof ajustePontuacao==='function'?ajustePontuacao(jogador):0;
    vaga.candidatos.push({i,principal,pontuacao:pontuacao+(Number.isFinite(ajuste)?ajuste:0)});

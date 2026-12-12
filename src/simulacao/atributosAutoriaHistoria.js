@@ -2,7 +2,18 @@
 // Dois inteiros por atleta na folha de jogo, sem copiar os 15 atributos.
 import {perfilAtletaHistoria} from './perfilAtletaHistoria.js';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+// O resultado depende só de identidade, OVR, posição e atributos gravados;
+// o cache evita recalcular o perfil de milhares de atletas a cada rodada.
+const cache=new Map();
 export function pesosAutoriaHistoria(p){
+ const id=p?.mundoId??p?.id;
+ const chave=id==null?null:`${id}|${p.ovr??p.qualidade}|${p.posicao}|${typeof p.atributosHistoria==='string'?p.atributosHistoria:''}`;
+ if(chave!==null&&cache.has(chave)){const v=cache.get(chave);return v&&[...v];}
+ const r=calcularPesos(p);
+ if(chave!==null){if(cache.size>=60000)cache.clear();cache.set(chave,r&&[...r]);}
+ return r;
+}
+function calcularPesos(p){
  const perfil=perfilAtletaHistoria(p);if(!perfil)return null;
  const a=perfil.atributos,ovr=perfil.capacidade.atual;
  const gol=a.finalizacao*.55+a.compostura*.25+a.posicionamento*.20;

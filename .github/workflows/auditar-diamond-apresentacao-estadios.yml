@@ -1,0 +1,31 @@
+name: Auditar apresentação e estádios Diamond
+on:
+  push:
+    branches: [audit/diamond-apresentacao-estadios]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  componentes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - name: Capturas de componentes isolados (não fluxo completo)
+        run: |
+          GITHUB_PAGES=true npx vite --host 127.0.0.1 --port 4174 --strictPort > /tmp/ajoia-fixture.log 2>&1 &
+          npx wait-on http://127.0.0.1:4174/A-Joia/tests/fixtures/diamond-auditoria.html
+          npx playwright test tests/diamond-apresentacao-estadios-auditoria.spec.mjs --workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diamond-apresentacao-estadios
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 7

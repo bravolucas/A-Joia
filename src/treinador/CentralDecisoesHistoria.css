@@ -1,6 +1,10 @@
-.ctm-decisao-historia .ctm-decisao-principal,.ctm-decisao-historia li{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.8rem 0}
+.ctm-decisao-historia .ctm-decisao-principal,.ctm-decisao-historia li{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.8rem 24px}
 .ctm-decisao-historia .ctm-decisao-principal>div,.ctm-decisao-historia li>div{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
 .ctm-decisao-historia p{margin:.25rem 0 0;font-size:.875rem;line-height:1.5;opacity:.85}
 .ctm-decisao-historia ul{list-style:none;padding:0;margin:0}
 .ctm-decisao-historia li{border-top:1px solid rgba(127,127,127,.24)}
 @media(max-width:480px){.ctm-decisao-historia .ctm-decision-button{width:100%;justify-content:center}}
+.ctm-decisao-historia .ctm-panel-heading{padding-bottom:4px}
+.ctm-decisao-historia .ctm-decisao-principal strong{font-size:1rem}
+.ctm-decisao-historia ul{padding-bottom:6px}
+@media(max-width:650px){.ctm-decisao-historia .ctm-decisao-principal,.ctm-decisao-historia li{padding:.8rem 16px}}

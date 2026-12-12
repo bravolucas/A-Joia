@@ -218,3 +218,13 @@
 .ctm-escritorio-f10 article[data-categoria=oferta]>small{color:#f2b766}
 .ctm-escritorio-f10 article[data-categoria=prazo]>small,.ctm-escritorio-f10 article[data-categoria=disciplina]>small,.ctm-escritorio-f10 article[data-categoria=medico]>small{color:#f08a7e}
 .ctm-escritorio-f10 article[data-categoria=pendencia]>small{color:#9bdeff}
+/* O título da aba e "Central de decisões" acompanham a rolagem no computador
+   (como o "Continuar" de um gerenciador), sem esconder conteúdo. */
+@media(min-width:901px){
+ .ctm-page-heading{position:sticky;top:64px;z-index:11;margin:0 0 14px;padding:10px 0;background:#0a0b0dee;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+}
+/* Atalhos da Visão geral: a navegação já está no menu; viram atalhos compactos. */
+.ctm-shortcuts button{min-height:72px;padding:14px 16px;align-items:center;background:#132232}
+.ctm-shortcuts img{display:none}
+.ctm-shortcuts button:after{display:none}
+.ctm-shortcuts button:hover{border-color:#9bdeff}

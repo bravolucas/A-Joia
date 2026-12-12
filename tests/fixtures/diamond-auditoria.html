@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR" data-visual="diamante" data-diamond-preview="1">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Auditoria isolada Diamond</title></head>
+<body><div id="root"></div>
+<script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import ApresentacaoOficial from '../../src/comum/ApresentacaoOficial.jsx';
+import PartidaLiga from '../../src/treinador/PartidaLiga.jsx';
+import {MovimentoProvider} from '../../src/comum/efeitos/Movimento.jsx';
+import '../../src/index.css';
+import '../../src/comum/VisualFutebol.css';
+import '../../src/comum/FluxoResultados.css';
+import '../../src/comum/ArenaMini.css';
+import '../../src/comum/efeitos/Diamante.css';
+import '../../src/comum/diamond/DiamondExperience.css';
+const modo=new URLSearchParams(location.search).get('cena');
+const h=React.createElement;
+const root=createRoot(document.getElementById('root'));
+const fechar=()=>root.render(null);
+const ligas={serieC:'Série C',brasileirao:'Brasileirão'};
+const componente=modo in ligas
+ ? h(PartidaLiga,{dados:{clube:'Santos',nomeLiga:ligas[modo],ligaId:modo,ano:2026,forca:75,proximo:{rodada:1,adversario:{nome:'Fortaleza',casa:true,forca:75}},tabela:[],totalJogos:38},ocupado:false,onEscolher:()=>{},onFechar:fechar,modoJogador:false})
+ : h(ApresentacaoOficial,{clube:{nome:'Santos',forca:80,cor:'#ffffff'},nome:'Atleta de Auditoria',numero:10,idade:24,posicao:'MC',contrato:{anos:3,salario:200},valor:1000,cena:modo,onConcluir:fechar});
+root.render(h(MovimentoProvider,null,componente));
+</script></body></html>

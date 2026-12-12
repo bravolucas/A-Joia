@@ -1,3 +1,4 @@
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {PainelPartidaHistoria} from './PainelPartidaHistoria.jsx';
 import {CartasEstrategia,Revelacao} from './CartasEstrategia.jsx';
 import ResumoPartida,{ParticipacaoJogador} from '../comum/ResumoPartida.jsx';
@@ -110,7 +111,8 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
 
 
    {resultado&&<div className={`cce-resultado ${resultado.resultado==='V'?'cce-venceu':resultado.resultado==='D'?'cce-perdeu':'cce-empatou'}`} role="status">{modoJogador&&!playoff?<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances} mostrarParticipacao={false} separarTimes/>:<div className="cce-lances" aria-label="Desempenho da equipe"><small>DESEMPENHO DA EQUIPE</small><p><strong>{playoff?'Resultado do confronto de acesso':`${resultado.resultado==='V'?3:resultado.resultado==='E'?1:0} ponto(s) conquistado(s)`}</strong></p><p>{resultado.casa===clube?resultado.golsCasa:resultado.golsFora} gols marcados · {resultado.casa===clube?resultado.golsFora:resultado.golsCasa} sofridos</p><small>Estratégia: {INTERVENCOES_TECNICO.find(op=>op.id===resultado.estrategia)?.nome||'Manter o plano'}</small>{(resultado.lances?.cronologia||resultado.cronologia)&&<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances||{cronologia:resultado.cronologia}} mostrarParticipacao={false} separarTimes/>}</div>}<small className="liga-registro">Resultado registrado · a temporada continua</small></div>}
-   {resultado&&<Revelacao dados={revelacao}/>}
+   {resultado&&!animar&&resultado.resultado==='D'&&<CenarioDiamond id="r26-derrota-eliminacao"/>}
+    {resultado&&<Revelacao dados={revelacao}/>}
    {resultado&&!animar&&<MiniClassificacao dados={dados} resultado={resultado}/>}
    </div>
    {animar&&resultado&&<div className="cce-cinematica cce-partida-inteira" aria-live="polite"><SimulacaoCopa reduzirMovimento={reduzir} plano={resultado.estrategia==='atacar'?'vertical':resultado.estrategia==='proteger'?'apoio':'entrelinhas'} resultado={{jogo:resultado}} usuario={clube}/><Revelacao dados={revelacao}/></div>}

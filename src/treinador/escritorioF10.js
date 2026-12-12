@@ -26,12 +26,14 @@ export function mensagensEscritorioF10(c={}){
  const t=c?.tecnico;
  if(!historia(t)||t.aposentado)return [];
  const msgs=[];
- const g=t.gestao||{},ofertas=(g.ofertas?.ano===g.ano?g.ofertas.itens||[]:[]).filter(o=>o.status==='pendente');
+ const g=t.gestao||{},pendentes=(g.ofertas?.ano===g.ano?g.ofertas.itens||[]:[]).filter(o=>o.status==='pendente');
+ // Só a pré-temporada aceita resposta (validarJanela); fora dela as ofertas não têm mais ação e caducam na virada do ano.
+ const janelaAberta=!!janelaRecrutamentoHistoria(t)?.aberta,ofertas=janelaAberta?pendentes:[];
  // Vestiário: cada atleta insatisfeito ou que pediu saída fala por si.
  const conv=t.tipoEquipe!=='selecao'?estadoConvivenciaHistoria(t):null;
  const vest=(conv?.acordos||[]).map(a=>({a,v:avaliarExpectativaHistoria(a)})).filter(x=>x.v.status==='pedido_transferencia'||x.v.status==='insatisfeito');
  for(const p of pendenciasPortalF10(t,c)){
-  if(p.id==='ofertas'&&ofertas.length)continue; // detalhadas abaixo, uma por proposta
+  if(p.id==='ofertas'&&pendentes.length)continue; // detalhadas abaixo, uma por proposta, ou resumidas como expiradas
   if(p.id==='vestiario'&&vest.length)continue; // detalhado por atleta abaixo
   const r=REMETENTE_PENDENCIA[p.id]||'agenda';
   let titulo=p.titulo,renovaveis=null;
@@ -50,10 +52,12 @@ export function mensagensEscritorioF10(c={}){
  }
  // Secretaria: prazos da janela de transferências (regra do jogo, não regulamento real).
  const janela=janelaRecrutamentoHistoria(t);
- if(janela?.aberta)msgs.push({id:`janela:pretemporada:${t.ano}`,remetente:'agenda',cargo:REMETENTES_ESCRITORIO_F10.agenda,categoria:'prazo',
+ if(janelaAberta)msgs.push({id:`janela:pretemporada:${t.ano}`,remetente:'agenda',cargo:REMETENTES_ESCRITORIO_F10.agenda,categoria:'prazo',
   titulo:'Janela de transferências aberta: compras, vendas e renovações fecham quando a temporada começar',area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano});
  else if(janela&&janelaIntermediariaAtivaHistoria(t))msgs.push({id:`janela:intermediaria:${t.ano}`,remetente:'agenda',cargo:REMETENTES_ESCRITORIO_F10.agenda,categoria:'prazo',
   titulo:'Janela intermediária aberta: operações limitadas até o calendário ser retomado',area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano});
+ if(!janelaAberta&&pendentes.length&&t.tipoEquipe!=='selecao')msgs.push({id:`ofertas-expiradas:${g.ano}`,remetente:'mercado',cargo:REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
+  titulo:pendentes.length>1?`${pendentes.length} ofertas ficaram sem resposta e não podem mais ser aceitas: a janela fechou`:'1 oferta ficou sem resposta e não pode mais ser aceita: a janela fechou',area:'transferencias',obrigatoria:false,prioridade:5,ano:t.ano});
  // Outros clubes: cada proposta pendente vira uma mensagem do clube interessado.
  for(const o of ofertas)msgs.push({id:'oferta:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
   titulo:o.tipo==='emprestimo'?`${o.clube} pede ${o.nome} emprestado (paga ${o.salarioPago??100}% do salário)`:`${o.clube} oferece ${Number.isFinite(o.valor)?formatarVerbaRapida(o.valor):'—'} por ${o.nome}${o.motivo==='pedido-saida'?' (atleta pediu para sair)':''}`,

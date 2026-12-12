@@ -53,7 +53,7 @@ test('F10.1a: lidas por carreira, clube e ano, limitadas e filtráveis', async (
 
 test('F10.1a: cada oferta pendente vira mensagem do clube interessado', () => {
  const of=(id,extra={})=>({id:`2030|${id}|Rival FC`,mundoId:id,nome:'Atleta '+id,clube:'Rival FC',tipo:'definitiva',valor:12500,status:'pendente',...extra});
- const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Meu FC',tipoEquipe:'clube',liga:'brasileirao',
+ const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Meu FC',tipoEquipe:'clube',liga:'brasileirao',fase:'pretemporada',
   gestao:{ano:2030,elenco:[],ofertas:{ano:2030,itens:[of('a'),of('b',{tipo:'emprestimo',valor:0,salarioPago:50}),of('c',{status:'recusada'})]}}}};
  const msgs=mensagensEscritorioF10(c).filter(m=>m.categoria==='oferta');
  assert.equal(msgs.length,2);
@@ -122,4 +122,14 @@ test('F10.1a: secretaria avisa a janela aberta só na pré-temporada', () => {
  assert.equal(pre[0].cargo,'Secretaria do clube');
  const durante=mensagensEscritorioF10({tecnico:{...base,fase:'calendario',andamento:{jogos:3}}}).filter(m=>m.categoria==='prazo');
  assert.deepEqual(durante,[]);
+});
+
+test('F10.1a: com a janela fechada as ofertas viram um aviso de expiração, sem ações', () => {
+ const of=id=>({id:`2030|${id}|Rival FC`,mundoId:id,nome:'Atleta '+id,clube:'Rival FC',tipo:'definitiva',valor:1000,status:'pendente'});
+ const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Meu FC',tipoEquipe:'clube',liga:'brasileirao',fase:'calendario',andamento:{jogos:4},
+  gestao:{ano:2030,clube:'Meu FC',elenco:[],ofertas:{ano:2030,itens:[of('a'),of('b')]}}}};
+ const m=mensagensEscritorioF10(c).filter(x=>x.categoria==='oferta');
+ assert.deepEqual(m.map(x=>x.titulo),['2 ofertas ficaram sem resposta e não podem mais ser aceitas: a janela fechou']);
+ assert.ok(!m[0].ofertaId,'sem botões de resposta');
+ assert.ok(!mensagensEscritorioF10(c).some(x=>x.id==='pendencia:ofertas'));
 });

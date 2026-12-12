@@ -35,3 +35,39 @@ test('modo completo (carreira) e saves sem arquivo',()=>{
  assert.ok(ehMarcador(registro.carreira.universo));assert.equal([...arquivos.keys()][0],'ajoia_save_auto::carreira.universo');
  const semArquivo={v:1,c:{nome:'Y'}};assert.equal(separarArquivos('k',semArquivo).registro,semArquivo);
 });
+
+// Temporadas encerradas do treinador também vão para registros próprios.
+const {ehMarcadorTemporada}=_arquivoSeparado;
+const comTemporadas=n=>({v:1,c:{nome:'T',universo,tecnico:{universo,ano:2030,temporadas:Array.from({length:n},(_,i)=>({ano:2026+i,confrontos:[{a:i}]}))}}});
+
+test('temporadas encerradas viram referências; as duas últimas ficam no principal',()=>{
+ const s=comTemporadas(5);
+ const {registro,temporadas}=separarArquivos('ajoia_rapido_v1',s);
+ const lista=registro.c.tecnico.temporadas;
+ assert.equal(lista.length,5);
+ assert.deepEqual(lista.slice(0,3).map(ehMarcadorTemporada),[true,true,true]);
+ assert.deepEqual(lista.slice(3),s.c.tecnico.temporadas.slice(3));
+ assert.equal(temporadas.size,3);
+ assert.equal(temporadas.get('ajoia_rapido_v1::c.tecnico.temporadas.0'),s.c.tecnico.temporadas[0],'o registro é o próprio objeto do snapshot');
+ assert.equal(s.c.tecnico.temporadas[0].ano,2026,'o snapshot do jogo não muda');
+ assert.ok(ehMarcador(registro.c.tecnico.universo),'o universo continua separado');
+});
+
+test('ler junta as temporadas; faltando uma, o save é ilegível; outro save é recusado',()=>{
+ const s=comTemporadas(4);
+ const {registro,arquivos,temporadas}=separarArquivos('ajoia_rapido_v1',s);
+ const todos=new Map([...arquivos,...temporadas].map(([k,v])=>[k,structuredClone(v)]));
+ const lido=structuredClone(registro);
+ assert.equal(hidratar(lido,todos,'ajoia_rapido_v1'),true);
+ assert.deepEqual(lido.c.tecnico.temporadas,s.c.tecnico.temporadas);
+ const falta=new Map(todos);falta.delete('ajoia_rapido_v1::c.tecnico.temporadas.1');
+ assert.equal(hidratar(structuredClone(registro),falta,'ajoia_rapido_v1'),false);
+ assert.equal(hidratar(structuredClone(registro),todos,'ajoia_save_auto'),false);
+});
+
+test('carreira curta e saves antigos com temporadas embutidas',()=>{
+ const curta=comTemporadas(2);
+ const {registro,temporadas}=separarArquivos('k',curta);
+ assert.equal(temporadas.size,0);assert.equal(registro.c.tecnico.temporadas,curta.c.tecnico.temporadas);
+ const antigo=comTemporadas(6);assert.equal(hidratar(antigo,new Map()),true);assert.equal(antigo.c.tecnico.temporadas.length,6);
+});

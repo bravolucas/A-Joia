@@ -1,7 +1,7 @@
 import {SAVES_DE_CARREIRA,SAVE_EXPRESS_ANUAL} from './chavesCarreira.js';
 import {candidatoPontoHistoria,atualizarPontoHistoria} from './pontoRecuperacaoHistoria.js';
 import {validarBackupHistoria} from './validarBackupHistoria.js';
-import {clonarEstado} from './clonarEstado.js';
+import {clonarEstado,associarCopiaGravacao} from './clonarEstado.js';
 import {serializarCarreira,lerCarreira} from './arquivoSave.js';
 import {codificarArquivoHistorico,decodificarArquivoHistorico} from './arquivoHistoricoGzip.js';
 const BANCO='ajoia-carreiras',LOJA='saves';
@@ -46,6 +46,28 @@ function portadores(raiz){
 }
 const ehMarcador=v=>v&&typeof v==='object'&&typeof v.arquivoSeparado==='string'&&Object.keys(v).length===1;
 const chaveArquivo=(chave,caminho)=>chave+SEPARADOR+[...caminho,'universo'].join('.');
+/* Temporadas encerradas do treinador em registros próprios, uma por registro.
+   Numa carreira longa elas são ~2/3 do registro principal, e o IndexedDB clona
+   o registro inteiro a cada gravação. Elas só mudam por cópia na escrita, e a
+   cópia de gravação reaproveita o mesmo objeto enquanto a original não muda
+   (clonarEstado, gravacao): cada uma é regravada só quando muda. As duas
+   últimas ficam sempre no principal. O estado em memória não muda; o registro
+   guarda {temporadaSeparada: chave} na posição. Saves antigos continuam válidos. */
+const TEMPORADAS_NO_PRINCIPAL=2;
+const ehMarcadorTemporada=v=>v&&typeof v==='object'&&typeof v.temporadaSeparada==='string'&&Object.keys(v).length===1;
+const temporadaSeparavel=v=>v&&typeof v==='object'&&!Array.isArray(v)&&!ehMarcadorTemporada(v);
+function listasTemporadas(raiz){
+ const out=[];
+ for(const caminho of CAMINHOS){let alvo=raiz;for(const k of caminho)alvo=alvo?.[k];const lista=alvo?.tecnico?.temporadas;if(Array.isArray(lista))out.push({caminho,lista});}
+ return out;
+}
+/** Toda referência a registro separado no principal: universo e temporadas. */
+function referencias(raiz){
+ const out=[];
+ for(const {dono,campo} of portadores(raiz)){const v=dono[campo];if(ehMarcador(v))out.push({k:v.arquivoSeparado,temporada:false,trocar:x=>{dono[campo]=x;},marcar:k=>{dono[campo]={arquivoSeparado:k};}});}
+ for(const {lista} of listasTemporadas(raiz))lista.forEach((v,i)=>{if(ehMarcadorTemporada(v))out.push({k:v.temporadaSeparada,temporada:true,trocar:x=>{lista[i]=x;},marcar:k=>{lista[i]={temporadaSeparada:k};}});});
+ return out;
+}
 /** Junta os registros separados de volta no save (no lugar). Devolve false se faltar algum. */
 function hidratar(valor,arquivos,chave=null){
  for(const {dono,campo} of portadores(valor)){
@@ -53,6 +75,12 @@ function hidratar(valor,arquivos,chave=null){
   if(chave!==null&&!v.arquivoSeparado.startsWith(chave+SEPARADOR))return false;
   const universo=arquivos.get(v.arquivoSeparado);if(!universo||typeof universo!=='object'||!universo.versao||ehMarcador(universo))return false;
   dono[campo]=universo;
+ }
+ for(const {lista} of listasTemporadas(valor))for(let i=0;i<lista.length;i++){
+  const v=lista[i];if(!ehMarcadorTemporada(v))continue;
+  if(chave!==null&&!v.temporadaSeparada.startsWith(chave+SEPARADOR))return false;
+  const temporada=arquivos.get(v.temporadaSeparada);if(!temporadaSeparavel(temporada))return false;
+  lista[i]=temporada;
  }
  return true;
 }
@@ -75,7 +103,21 @@ function separarArquivos(chave,snapshot){
    pai.universo={arquivoSeparado:k};
   }
  }
- return {registro:arquivos.size?copia:snapshot,arquivos};
+ const temporadas=new Map();
+ for(const {caminho,lista} of listasTemporadas(snapshot)){
+  const limite=lista.length-TEMPORADAS_NO_PRINCIPAL;
+  if(limite<=0||!lista.slice(0,limite).some(temporadaSeparavel))continue;
+  let pai=copia;
+  for(const passo of [...caminho,'tecnico']){pai[passo]=Array.isArray(pai[passo])?[...pai[passo]]:{...pai[passo]};pai=pai[passo];}
+  const nova=[...lista];
+  for(let i=0;i<limite;i++){
+   if(!temporadaSeparavel(lista[i]))continue;
+   const k=chave+SEPARADOR+[...caminho,'tecnico','temporadas',i].join('.');
+   temporadas.set(k,lista[i]);nova[i]={temporadaSeparada:k};
+  }
+  pai.temporadas=nova;
+ }
+ return {registro:arquivos.size||temporadas.size?copia:snapshot,arquivos,temporadas};
 }
 export async function prepararArmazenamento({seletivo=false}={}){
  // Nova leitura não pode reutilizar referências confirmadas antigas.
@@ -103,9 +145,7 @@ export async function prepararArmazenamento({seletivo=false}={}){
       if(meta){if(v?.versao===1&&k===chaveMetaPonto(v.chave))pontosHistoria.set(v.chave,v);return;}
       if(seletivo){if(v&&typeof v==='object')adiados.set(k,resumirPrincipal(v));return;}
       principais.set(k,v);
-      for(const {dono,campo} of portadores(v)){
-       const ref=dono[campo];if(!ehMarcador(ref))continue;
-       const arq=ref.arquivoSeparado;
+      for(const {k:arq} of referencias(v)){
        if(!arq.startsWith(k+SEPARADOR)||ehPonto(arq)||requisitados.has(arq))continue;
        requisitados.add(arq);
        const leitura=loja.get(arq);leitura.onsuccess=()=>{if(leitura.result!==undefined)separados.set(arq,leitura.result);};
@@ -123,7 +163,7 @@ export async function prepararArmazenamento({seletivo=false}={}){
    cache.set(chave,valor);confirmados.set(chave,valor);
   }
   // Só mantém referência em cache para universos dos principais hidratados.
-  const referenciasConfirmadas=new Set();for(const valor of confirmados.values())for(const {dono,campo} of portadores(valor))if(dono[campo]?.versao)referenciasConfirmadas.add(dono[campo]);
+  const referenciasConfirmadas=new Set();for(const valor of confirmados.values()){for(const {dono,campo} of portadores(valor))if(dono[campo]?.versao)referenciasConfirmadas.add(dono[campo]);for(const {lista} of listasTemporadas(valor))for(const t of lista)referenciasConfirmadas.add(t);}
   for(const [k,universo] of separados)if(referenciasConfirmadas.has(universo))arquivosGravados.set(k,universo);
  }catch{banco?.close();banco=null;adiados.clear();}
  if(typeof localStorage!=='undefined'){
@@ -164,9 +204,7 @@ export function carregarCarreiraPersistente(chave){
     const tx=banco.transaction(LOJA,'readonly'),loja=tx.objectStore(LOJA),req=loja.get(chave);
     req.onsuccess=()=>{
      principal=req.result;
-     for(const {dono,campo} of portadores(principal)){
-      const ref=dono[campo];if(!ehMarcador(ref))continue;
-      const k=ref.arquivoSeparado;
+     for(const {k} of referencias(principal)){
       if(!k.startsWith(chave+SEPARADOR)||ehPonto(k)||requisitados.has(k))continue;
       requisitados.add(k);const leitura=loja.get(k);
       leitura.onsuccess=()=>{if(leitura.result!==undefined)separados.set(k,leitura.result);};
@@ -217,7 +255,13 @@ export function lerPersistente(chave,storage=globalThis.localStorage){
  // O arquivo histórico (universo) é imutável — cada fechamento cria objetos novos —
  // e fica compartilhado; o resto é copiado. Numa carreira longa ele passa de 50 MB:
  // duplicá-lo a cada leitura derrubava a aba no celular (recarga em loop).
- return arquivo?clonarEstado(valor):valor;
+ if(!arquivo)return valor;
+ const copia=clonarEstado(valor),destino=listasTemporadas(copia);
+ listasTemporadas(valor).forEach(({lista},j)=>{
+  const nova=destino[j]?.lista;if(!nova||nova.length!==lista.length)return;
+  for(let i=0;i<lista.length-TEMPORADAS_NO_PRINCIPAL;i++)if(temporadaSeparavel(lista[i]))associarCopiaGravacao(nova[i],lista[i]);
+ });
+ return copia;
 }
 /** Consulta SOMENTE LEITURA do snapshot do IndexedDB.
  * Evita clonar milhares de atletas para extrair as conquistas do museu.
@@ -253,8 +297,9 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{c
  const vigente=()=>geracao(chave)===versao;
  cache.set(chave,snapshot);
  const tarefa=async()=>{
-  const {registro,arquivos}=separarArquivos(chave,snapshot);
+  const {registro,arquivos,temporadas}=separarArquivos(chave,snapshot);
   const novos=[...arquivos].filter(([k,u])=>arquivosGravados.get(k)!==u);
+  const temporadasNovas=[...temporadas].filter(([k,t])=>arquivosGravados.get(k)!==t);
   const historiaV2=[snapshot?.c,snapshot?.carreira,snapshot?.ativo?.c,snapshot].some(c=>c?.tecnico?.motorTecnicoVersao===2);
   // Fora da transação: aguardar streams dentro de IDB poderia encerrá-la.
   const gravaveis=[];for(const [k,u] of novos)gravaveis.push([k,historiaV2?await codificarArquivoHistorico(u,{compressaoDireta}):u]);
@@ -277,7 +322,7 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{c
    tx.oncomplete=()=>{
     if(encerrada)return;
     if(erroGravacao){falhar(erroGravacao);return;}
-    for(const [k,u] of novos)arquivosGravados.set(k,u);
+    for(const [k,u] of [...novos,...temporadasNovas])arquivosGravados.set(k,u);
     if(!vigente()){encerrada=true;resolve(false);return;}
     try{if(localStorage.getItem(chave)!=='{"arquivoMundo":1}')localStorage.setItem(chave,JSON.stringify({arquivoMundo:1}));confirmados.set(chave,snapshot);comunicar(chave);encerrada=true;resolve(true);}
     catch(e){falhar(e);}
@@ -286,7 +331,7 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{c
    // onabort é o ponto de confirmação de que nenhuma gravação foi aplicada.
    tx.onerror=e=>{erroGravacao??=e.target?.error||tx.error||new Error('Não foi possível salvar a carreira.');};
    tx.onabort=()=>falhar(erroGravacao||tx.error||new Error('Gravação interrompida.'));
-   const itens=[...gravaveis,[chave,registro]];
+   const itens=[...gravaveis,...temporadasNovas,[chave,registro]];
    let i=0;
    const gravarProximo=()=>{
     if(i>=itens.length||encerrada||erroGravacao)return;
@@ -336,7 +381,7 @@ export function apagarPersistente(chave){
 export async function aguardarSalvamentos(){await Promise.all([...pendentes.values()]);}
 
 /* Exposto só para testes: a transformação gravada/lida, sem IndexedDB. */
-export const _arquivoSeparado={separarArquivos,hidratar,ehMarcador};
+export const _arquivoSeparado={separarArquivos,hidratar,ehMarcador,ehMarcadorTemporada};
 
 
 /** Diagnóstico somente leitura. Nunca troca marcador nem restaura por inferência. */
@@ -383,8 +428,9 @@ export async function importarBackupHistoria(valor){
  const resumo=validarBackupHistoria(valor),chave=resumo.chave;
  if(!banco)throw Error('IndexedDB indisponível. Nenhuma carreira foi alterada.');
  if(localStorage.getItem(chave)!==null||cache.has(chave)||confirmados.has(chave)||adiados.has(chave)||pendentes.has(chave)||falhasArquivos.has(chave))throw Error('O destino já contém uma carreira ou registro. Use outro perfil de navegador com o slot vazio.');
- const snapshot=clonarEstado(valor),versao=geracao(chave),{registro,arquivos}=separarArquivos(chave,snapshot),gravaveis=[];
+ const snapshot=clonarEstado(valor),versao=geracao(chave),{registro,arquivos,temporadas}=separarArquivos(chave,snapshot),gravaveis=[];
  for(const [k,u] of arquivos)gravaveis.push([k,await codificarArquivoHistorico(u)]);
+ gravaveis.push(...temporadas);
  return enfileirar(chave,async()=>{
   if(geracao(chave)!==versao||localStorage.getItem(chave)!==null||cache.has(chave)||confirmados.has(chave)||adiados.has(chave)||falhasArquivos.has(chave))throw Error('O destino não está mais vazio.');
   await new Promise((resolve,reject)=>{
@@ -411,7 +457,7 @@ export async function importarBackupHistoria(valor){
    }catch(e){try{tx?.abort();}catch{}reject(e);return;}
    tx.oncomplete=resolve;tx.onabort=()=>reject(erro||tx.error||Error('Importação interrompida.'));tx.onerror=e=>{erro??=e.target?.error||tx.error||Error('Falha de gravação.');};
   });
-  confirmados.set(chave,snapshot);cache.set(chave,snapshot);for(const [k,u] of arquivos)arquivosGravados.set(k,u);
+  confirmados.set(chave,snapshot);cache.set(chave,snapshot);for(const [k,u] of [...arquivos,...temporadas])arquivosGravados.set(k,u);
   // Marcador vem depois do commit: se falhar, fica cópia órfã exportável,
   // não se apaga o banco nem se sobrescreve um marcador recém-criado.
   try{if(geracao(chave)!==versao||localStorage.getItem(chave)!==null)throw Error('Destino alterado.');localStorage.setItem(chave,'{"arquivoMundo":1}');}
@@ -438,15 +484,14 @@ async function gravarPontoHistoria(chave,candidato){
      // O registro pode ter sido trocado por outra aba depois do commit.
      if(principal?.c?.codigo!==candidato.codigo||t?.ano!==candidato.anoCarreira||t?.temporadas?.at(-1)?.ano!==candidato.ano||!['resultado','aposentado'].includes(t?.fase))return;
      const refs=new Map();
-     for(const {dono,campo} of portadores(principal)){
-      const v=dono[campo];if(!ehMarcador(v))continue;
-      if(!v.arquivoSeparado.startsWith(chave+SEPARADOR)||ehPonto(v.arquivoSeparado))throw Error('Referência de histórico inválida.');
-      const k=refs.get(v.arquivoSeparado)||prefixo+'arquivo-'+refs.size;
-      refs.set(v.arquivoSeparado,k);dono[campo]={arquivoSeparado:k};
+     for(const ref of referencias(principal)){
+      if(!ref.k.startsWith(chave+SEPARADOR)||ehPonto(ref.k))throw Error('Referência de histórico inválida.');
+      const k=refs.get(ref.k)||prefixo+(ref.temporada?'temporada-':'arquivo-')+refs.size;
+      refs.set(ref.k,k);ref.marcar(k);
      }
      loja.delete(IDBKeyRange.bound(prefixo,prefixo+'\uffff'));
      for(const [origem,destino] of refs){
-      const arq=loja.get(origem);arq.onsuccess=()=>{try{if(!arq.result)throw Error('Arquivo histórico não localizado.');loja.put(arq.result,destino);}catch(e){erro=e;try{tx.abort();}catch{}}};
+      const arq=loja.get(origem);arq.onsuccess=()=>{try{if(!arq.result)throw Error('Registro histórico não localizado.');loja.put(arq.result,destino);}catch(e){erro=e;try{tx.abort();}catch{}}};
      }
      loja.put(principal,prefixo+'principal');loja.put(candidato,meta);salvo=candidato;
     }catch(e){erro=e;try{tx.abort();}catch{}}
@@ -473,7 +518,7 @@ export async function exportarPontoRecuperacaoHistoria(chave){
   };tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Leitura interrompida.'));
  });
  if(!principal||meta?.versao!==1||meta.chave!==chave)throw Error('Ponto de recuperação incompleto.');
- for(const {dono,campo} of portadores(principal)){const v=dono[campo];if(ehMarcador(v)&&!v.arquivoSeparado.startsWith(prefixo))throw Error('Ponto contém referência externa.');}
+ for(const {k} of referencias(principal))if(!k.startsWith(prefixo))throw Error('Ponto contém referência externa.');
  for(const [k,v] of arquivos)arquivos.set(k,await decodificarArquivoHistorico(v));
  if(!hidratar(principal,arquivos,chave))throw Error('Histórico do ponto de recuperação indisponível.');
  const prova=candidatoPontoHistoria(chave,principal);

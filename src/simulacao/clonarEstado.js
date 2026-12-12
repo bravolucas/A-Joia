@@ -15,6 +15,13 @@
  * proximaTemporadaTecnico) recebe uma cópia completa e isolada. */
 const copiasTemporadas=new WeakMap();
 const TEMPORADAS_SEMPRE_COPIADAS=2;
+/** Registra `gravada` como a cópia de gravação de `viva`. Uso: a leitura do
+ * save devolve uma cópia; as temporadas antigas dela continuam iguais às já
+ * gravadas, que são imutáveis e normalizadas. Assim a 1ª gravação da sessão
+ * não regrava todas. */
+export function associarCopiaGravacao(viva,gravada){
+ if(viva&&typeof viva==='object'&&gravada&&typeof gravada==='object')copiasTemporadas.set(viva,gravada);
+}
 export function clonarEstado(valor,{compartilharUniverso=true,gravacao=false}={}){
  const ativos=new WeakSet();
  function copiar(v,chave='',emArray=false,pai=''){

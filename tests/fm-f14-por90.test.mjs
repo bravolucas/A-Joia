@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compactarLances,chaveLances} from '../src/simulacao/lancesMundo.js';
-import {metricasPor90Atleta,comparacaoPosicaoPor90,MINUTOS_MINIMOS_POR90,MINUTOS_MINIMOS_COMPARACAO} from '../src/simulacao/metricasPor90F14.js';
+import {metricasPor90Atleta,metricasElencoTemporadaF14,comparacaoPosicaoPor90,MINUTOS_MINIMOS_POR90,MINUTOS_MINIMOS_COMPARACAO} from '../src/simulacao/metricasPor90F14.js';
 const jogo=(r)=>({casa:'A',fora:'B',golsCasa:2,golsFora:1,rodada:r});
 function edicao(ano,fichas){
  const jogos=fichas.map((_,i)=>jogo(i+1));
@@ -90,4 +90,22 @@ test('F14.3: índice por atleta acompanha edições novas no mesmo arquivo',()=>
  assert.equal(metricasPor90Atleta(c,6).jogos,1);
  u.edicoes[1]=edicao(2031,[{ids:['6'],gols:[],minutos:[45]}]);
  assert.equal(metricasPor90Atleta(c,5).jogos,1,'edição trocada é relida');
+});
+test('F14.3: visão do elenco conta só o lado do clube e só a temporada pedida',()=>{
+ const jogos=[{casa:'A',fora:'B',golsCasa:1,golsFora:1,rodada:1},{casa:'B',fora:'A',golsCasa:0,golsFora:2,rodada:2}];
+ const fichas=[[{ids:['7','8'],gols:[['7','8',10]],minutos:[90,90],notas:[7,6]},{ids:['7'],gols:[['7',null,80]],minutos:[90],notas:[8]}],
+  [{ids:['3'],gols:[],minutos:[90]},{ids:['7','8'],gols:[['8',null,30],['7','8',60]],minutos:[90,60],notas:[6,8]}]];
+ const ed=(ano,nomes)=>({ano,nome:'Liga',tipo:'liga',jogos:{nomes,partidas:[]},lancesAtletas:compactarLances(fichas.map((f,i)=>[chaveLances(jogos[i]),f]))});
+ const c={tecnico:{universo:{edicoes:[ed(2030,['A','B']),ed(2031,['A','B']),ed(2030,['C','D'])]}}},antes=JSON.stringify(c);
+ const m=metricasElencoTemporadaF14(c,{clube:'A',ano:2030,ids:['7','8','3']});
+ // '7' também aparece no lado do B no jogo 1 (transferido): não conta para o A.
+ assert.deepEqual([m.get('7').jogos,m.get('7').minutos,m.get('7').notaMedia],[2,180,6.5]);
+ assert.equal(m.get('7').participacoesPor90,1,'dois gols em 180 minutos');
+ assert.equal(m.get('7').amostraSuficiente,false);
+ assert.deepEqual([m.get('8').jogos,m.get('8').minutos],[2,150]);
+ assert.equal(m.has('3'),false,'atleta só do adversário não entra');
+ assert.equal(metricasElencoTemporadaF14(c,{clube:'A',ano:2031,ids:['7']}).get('7').minutos,180);
+ assert.equal(metricasElencoTemporadaF14(c,{clube:'Z',ano:2030,ids:['7']}).size,0);
+ assert.equal(metricasElencoTemporadaF14({},{clube:'A',ano:2030}).size,0);
+ assert.equal(JSON.stringify(c),antes,'consulta não altera o save');
 });

@@ -133,3 +133,44 @@ export function comparacaoPosicaoPor90(c={},id,{posicao=null}={}){
   return {chave,rotulo,valor:v,mediana:Math.round(mediana(lista)*100)/100,amostra:lista.length,percentil:Math.round((piores+iguais/2)/lista.length*100),menorMelhor:sentido<0};
  }).filter(Boolean)};
 }
+
+// F14.3 — visão do elenco numa temporada: minutos, nota média e participações
+// em gol por 90 de cada atleta, só nas edições em que o clube jogou e só no
+// lado do clube em cada súmula (um atleta transferido no meio do ano não leva
+// minutos do outro clube). Lê sob demanda; não grava nada no save.
+const cacheElenco=new WeakMap();
+export function metricasElencoTemporadaF14(c={},{clube,ano,ids=[]}={}){
+ const u=c?.tecnico?.universo||c?.universo||{},edicoes=Array.isArray(u.edicoes)?u.edicoes:null;
+ if(!clube||!Number.isFinite(+ano)||!edicoes)return new Map();
+ const chaveCache=clube+'|'+ano,porEdicoes=cacheElenco.get(edicoes)||new Map();
+ const salvo=porEdicoes.get(chaveCache);if(salvo&&salvo.tamanho===edicoes.length)return salvo.mapa;
+ const alvos=new Set(ids.map(String)),acum=new Map();
+ for(const edicao of edicoes){
+  if(edicao?.ano!==+ano)continue;
+  const nomes=edicao.jogos?.nomes;
+  if(Array.isArray(nomes)&&!nomes.includes(clube))continue;
+  let mapa=null;try{mapa=indexarLances(edicao);}catch{mapa=null;}
+  if(!mapa)continue;
+  for(const [chave,lista] of mapa){
+   let casa,fora;try{[casa,fora]=JSON.parse(chave);}catch{continue;}
+   const lado=casa===clube?0:fora===clube?1:-1;if(lado<0)continue;
+   for(const lados of lista){
+    const ficha=lados?.[lado];if(!Array.isArray(ficha?.ids))continue;
+    for(const id of ficha.ids){
+     if(!alvos.has(id))continue;
+     const a=atuacaoDoAtleta(ficha,id),r=acum.get(id)||vazio();
+     r.jogos++;
+     if(Number.isFinite(a?.minutos)&&a.minutos>0){r.jogosComMinutos++;r.minutos+=a.minutos;r.gols+=a.gols||0;r.assistencias+=a.assistencias||0;}
+     if(Number.isFinite(a?.nota)){r.notas++;r.somaNotas+=a.nota;}
+     acum.set(id,r);
+    }
+   }
+  }
+ }
+ const resultado=new Map();
+ for(const [id,r] of acum)resultado.set(id,{jogos:r.jogos,minutos:r.minutos,cobertura:r.jogos?r.jogosComMinutos/r.jogos:0,
+  amostraSuficiente:r.minutos>=MINUTOS_MINIMOS_POR90,participacoesPor90:por90(r.gols+r.assistencias,r.minutos),
+  notaMedia:r.notas?Math.round(r.somaNotas/r.notas*100)/100:null});
+ porEdicoes.set(chaveCache,{tamanho:edicoes.length,mapa:resultado});cacheElenco.set(edicoes,porEdicoes);
+ return resultado;
+}

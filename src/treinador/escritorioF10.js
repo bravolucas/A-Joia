@@ -108,7 +108,7 @@ export function mensagensEscritorioF10(c={}){
  // F5.3 · Relatório semanal do preparador: só em semana congestionada (2+ jogos em 7 dias).
  const semana=sobrecargaSemanalF5(t);
  if(semana?.atletas.length)msgs.push({id:`sobrecarga:${t.ano}:${semana.chave}`,remetente:'preparador',cargo:REMETENTES_ESCRITORIO_F10.preparador,categoria:'medico',
-  titulo:`Semana com ${semana.jogos} jogos: ${semana.atletas.length?`${semana.atletas.slice(0,3).map(a=>`${a.nome} (${a.minutos} min)`).join(', ')}${semana.atletas.length>3?` e mais ${semana.atletas.length-3}`:''} acumula${semana.atletas.length>1?'m':''} ${LIMITE_SOBRECARGA_F5}+ minutos`:'nenhum atleta passou do limite de minutos'}`,
+  titulo:`Semana com ${semana.jogos} jogos: ${semana.atletas.slice(0,3).map(a=>`${a.nome} (${a.minutos} min)`).join(', ')}${semana.atletas.length>3?` e mais ${semana.atletas.length-3}`:''} acumula${semana.atletas.length>1?'m':''} ${LIMITE_SOBRECARGA_F5}+ minutos`,
   area:'elenco',obrigatoria:false,prioridade:3,ano:t.ano});
  // F5.3 · Ritmo de jogo: quem jogava com regularidade e ficou 4 jogos sem minutos, sem lesão nem suspensão.
  const ritmo=ritmoJogoF5(t);

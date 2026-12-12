@@ -159,6 +159,25 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
       historico:[...(anteriorAtleta?.historico||[]),compactarLinhaAtleta(linha)],
       conquistas:combinarConquistas(anteriorAtleta?.conquistas,conquistasDoCadastroMundo(p))};
   }
+  // Decisão de 12/12/2026: quem jogou como profissional fica registrado, mesmo
+  // convocado temporariamente da academia ou de volta à base depois. As
+  // estatísticas já vêm calculadas nos candidatos (e no arquivo dos dispensados);
+  // aqui só ganham a linha anual do arquivo, sem entrar no cadastro profissional.
+  const profissionaisAno=new Set((c.mundo?.jogadores||[]).map(p=>String(p.id)));
+  const jovensAno=[...Object.values(c.mundo?.academiasV2||{}).flatMap(x=>x?.candidatos||[]),...Object.values(c.mundo?.historicoBaseTemporariaHistoria||{})];
+  for(const p of jovensAno){
+    const id=String(p?.id);
+    if(p?.id==null||profissionaisAno.has(id))continue;
+    const registro=(p.historicoTemporadas||[]).find(r=>Array.isArray(r)&&r[1]===a.ano);
+    if(!registro||!(registro[7]>0))continue;
+    const anteriorAtleta=u.atletas[id];
+    if((anteriorAtleta?.historico||[]).some(r=>(Array.isArray(r)?r[0]:r?.ano)===a.ano))continue;
+    const clube=registro[2]||p.clubeNome;
+    const linha={ano:a.ano,clube,jogos:p.jogos||0,gols:p.gols||0,assist:p.assist||0,...(p.posicao==='GOL'?{defesas:p.defesas||0,cleanSheets:p.cleanSheets||0}:{}),...(p.porCompeticao?{porCompeticao:p.porCompeticao}:{}),titulos:(p.titulosConquistados||[]).filter(r=>Array.isArray(r)&&r[1]===a.ano&&r[4]===clube).map(r=>r[3])};
+    u.atletas[id]={id,nome:p.nome,posicao:p.posicao,nac:p.nac,clube:p.clubeNome||clube,aposentado:false,base:true,
+      historico:[...(anteriorAtleta?.historico||[]),compactarLinhaAtleta(linha)],
+      conquistas:combinarConquistas(anteriorAtleta?.conquistas,conquistasDoCadastroMundo(p))};
+  }
   const eu={ano:a.ano,clube:typeof a.clube==='string'?a.clube:a.clube?.nome,jogos:a.jogos||0,gols:a.gols||0,assist:a.assist||0,...(Number.isFinite(a.defesas)?{defesas:a.defesas}:{}),...(Number.isFinite(a.cleanSheets)?{cleanSheets:a.cleanSheets}:{}),porCompeticao:a.porCompeticao||[],titulos:(a.titulos||[]).filter(t=>typeof t==='object').map(t=>t.nome)};
   if(!c.tecnico||c.tecnico.fase!=='resultado')u.atletas.voce={
     id:'voce',nome:c.nome,posicao:c.posicao,nac:c.nac||c.nacionalidade,voce:true,clube:eu.clube,

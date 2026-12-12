@@ -112,6 +112,24 @@ test('cópia rápida compartilha o histórico sazonal (cópia na escrita) e o re
  const total=clonarEstado(c,{compartilharUniverso:false});assert.notEqual(total.mundo.jogadores[0].historicoTemporadas,p.historicoTemporadas);
 });
 
+test('cópia rápida reaproveita a cópia normalizada das temporadas encerradas do treinador',async()=>{
+ const {clonarEstado}=await import('../src/simulacao/clonarEstado.js');
+ const temporada=ano=>({ano,clube:'X',nota:NaN,vazio:undefined,torneios:[{nome:'Copa',jogos:[1,2]}]});
+ const c={temporadas:[temporada(1),temporada(2)],tecnico:{temporadas:[temporada(2030),temporada(2031),temporada(2032),temporada(2033)]}};
+ const a=clonarEstado(c),b=clonarEstado(c);
+ assert.deepEqual(a,JSON.parse(JSON.stringify(c)));
+ const ta=a.tecnico.temporadas,tb=b.tecnico.temporadas;
+ assert.notEqual(ta[0],c.tecnico.temporadas[0],'nunca devolve o objeto vivo');assert.equal(ta[0].nota,null);
+ assert.equal(ta[0],tb[0]);assert.equal(ta[1],tb[1]);
+ assert.notEqual(ta[2],tb[2],'as duas últimas são sempre copiadas');assert.notEqual(ta[3],tb[3]);
+ assert.notEqual(a.temporadas[0],b.temporadas[0],'fora do treinador tudo é copiado');
+ // Cópia na escrita: trocar a entrada gera cópia nova; a anterior fica intacta.
+ const antes=JSON.stringify(a);c.tecnico.temporadas=[{...c.tecnico.temporadas[0],ano:1999},...c.tecnico.temporadas.slice(1)];
+ const d=clonarEstado(c);assert.equal(d.tecnico.temporadas[0].ano,1999);assert.equal(JSON.stringify(a),antes);
+ // A leitura do save copia de novo (o reaproveitamento é só entre gravações do mesmo original).
+ const leitura=clonarEstado(a);assert.notEqual(leitura.tecnico.temporadas[0],a.tecnico.temporadas[0]);
+});
+
 test('snapshot de salvamento isola também o arquivo e preserva o contrato JSON',async()=>{
  const {clonarEstado}=await import('../src/simulacao/clonarEstado.js');
  const arquivo={versao:1,anos:[2030],atletas:{a:{nome:'Atleta',temporadas:[[2030,10,3]]}}};

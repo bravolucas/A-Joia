@@ -4,10 +4,17 @@
  * cópia na escrita: registrarHistoricoTemporada devolve sempre uma lista nova
  * com tuplas novas, e nada altera uma tupla gravada. Numa carreira longa ele é
  * metade dos nós do mundo (~1 milhão na 9ª temporada); copiá-lo a cada clique
- * dobrava o tempo do save. */
+ * dobrava o tempo do save.
+ * As temporadas encerradas do treinador (`tecnico.temporadas`) seguem a mesma
+ * regra: quem as altera copia a temporada e troca a entrada da lista. Cada uma
+ * é copiada uma vez e a cópia (já normalizada) é reaproveitada enquanto o
+ * objeto original for o mesmo; as duas últimas são sempre copiadas. Numa
+ * carreira de 30 temporadas elas somam ~3,5 milhões de nós. */
+const copiasTemporadas=new WeakMap();
+const TEMPORADAS_SEMPRE_COPIADAS=2;
 export function clonarEstado(valor,{compartilharUniverso=true}={}){
  const ativos=new WeakSet();
- function copiar(v,chave='',emArray=false){
+ function copiar(v,chave='',emArray=false,pai=''){
   if(compartilharUniverso&&chave==='universo'&&v?.versao)return v;
   if(compartilharUniverso&&chave==='historicoTemporadas'&&Array.isArray(v))return v;
   if(v===null)return null;
@@ -20,11 +27,18 @@ export function clonarEstado(valor,{compartilharUniverso=true}={}){
   if(ativos.has(v))throw new TypeError('A carreira não pode conter referências circulares.');
   ativos.add(v);
   let resultado;
-  if(Array.isArray(v))resultado=Array.from(v,x=>copiar(x,'',true));
+  if(Array.isArray(v)){
+   const limite=compartilharUniverso&&chave==='temporadas'&&pai==='tecnico'?v.length-TEMPORADAS_SEMPRE_COPIADAS:0;
+   resultado=Array.from(v,(x,i)=>{
+    if(i>=limite||!x||typeof x!=='object'||Array.isArray(x)||typeof x.toJSON==='function')return copiar(x,'',true);
+    let copia=copiasTemporadas.get(x);if(!copia){copia=copiar(x,'',true);copiasTemporadas.set(x,copia);}
+    return copia;
+   });
+  }
   else{
    resultado={};
    for(const key of Object.keys(v)){
-    const item=copiar(v[key],key);if(item===undefined)continue;
+    const item=copiar(v[key],key,false,chave);if(item===undefined)continue;
     if(key==='__proto__')Object.defineProperty(resultado,key,{value:item,enumerable:true,writable:true,configurable:true});
     else resultado[key]=item;
    }

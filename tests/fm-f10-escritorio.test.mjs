@@ -64,7 +64,7 @@ test('F10.1a: lidas e arquivo por carreira (c.codigo), clube e ano, limitados', 
 test('F10.1a: cada oferta pendente vira mensagem do clube interessado', () => {
  const of=(id,extra={})=>({id:`2030|${id}|Rival FC`,mundoId:id,nome:'Atleta '+id,clube:'Rival FC',tipo:'definitiva',valor:12500,status:'pendente',...extra});
  const c={tecnico:{modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Meu FC',tipoEquipe:'clube',liga:'brasileirao',fase:'pretemporada',
-  gestao:{ano:2030,elenco:[],ofertas:{ano:2030,itens:[of('a'),of('b',{tipo:'emprestimo',valor:0,salarioPago:50}),of('c',{status:'recusada'})]}}}};
+  gestao:{ano:2030,elenco:[{id:'a'},{id:'b'},{id:'c'}],ofertas:{ano:2030,itens:[of('a'),of('b',{tipo:'emprestimo',valor:0,salarioPago:50}),of('c',{status:'recusada'})]}}}};
  const msgs=mensagensEscritorioF10(c).filter(m=>m.categoria==='oferta');
  assert.equal(msgs.length,2);
  assert.match(msgs.find(m=>m.atletaId==='a').titulo,/Rival FC oferece € 12,5 mi por Atleta a/);

@@ -9,7 +9,7 @@ import {formatarVerbaRapida} from './pretemporadaRapida.js';
 import {janelaRecrutamentoHistoria,janelaIntermediariaAtivaHistoria} from './janelaRecrutamentoHistoria.js';
 import {estadoScoutingHistoria} from './scoutingHistoria.js';
 import {estadoConvivenciaHistoria,avaliarExpectativaHistoria,PAPEIS_CONVIVENCIA} from './convivenciaHistoria.js';
-import {relogioOfertasF8,rotuloPrazoOfertaF8,PRAZO_OFERTA_F8} from './janelaOfertasF8.js';
+import {relogioOfertasF8,rotuloPrazoOfertaF8,PRAZO_OFERTA_F8,ofertasRespondiveisF8} from './janelaOfertasF8.js';
 
 export const REMETENTES_ESCRITORIO_F10={
  diretoria:'Diretoria',medico:'Departamento médico',financeiro:'Departamento financeiro',juridico:'Departamento jurídico',auxiliar:'Auxiliar técnico',
@@ -29,7 +29,9 @@ export function mensagensEscritorioF10(c={}){
  const msgs=[];
  const g=t.gestao||{},pendentes=(g.ofertas?.ano===g.ano?g.ofertas.itens||[]:[]).filter(o=>o.status==='pendente');
  // Só a pré-temporada aceita resposta (validarJanela); fora dela as ofertas não têm mais ação e caducam na virada do ano.
- const janelaAberta=!!janelaRecrutamentoHistoria(t)?.aberta,ofertas=janelaAberta?pendentes:[];
+ const janelaAberta=!!janelaRecrutamentoHistoria(t)?.aberta,ofertas=ofertasRespondiveisF8(t);
+ // F8: propostas da janela intermediária em aberto são respondíveis; as demais pendentes já perderam a janela.
+ const semJanela=pendentes.filter(o=>!ofertas.includes(o));
  // Vestiário: cada atleta insatisfeito ou que pediu saída fala por si.
  const conv=t.tipoEquipe!=='selecao'?estadoConvivenciaHistoria(t):null;
  const vest=(conv?.acordos||[]).map(a=>({a,v:avaliarExpectativaHistoria(a)})).filter(x=>x.v.status==='pedido_transferencia'||x.v.status==='insatisfeito');
@@ -57,9 +59,9 @@ export function mensagensEscritorioF10(c={}){
  if(janelaAberta)msgs.push({id:`janela:pretemporada:${t.ano}`,remetente:'agenda',cargo:REMETENTES_ESCRITORIO_F10.agenda,categoria:'prazo',
   titulo:relogio?`Janela de transferências · dia ${relogio.dia} de ${relogio.fim}: propostas chegam ao longo da janela e valem por até ${PRAZO_OFERTA_F8} dias`:'Janela de transferências aberta: compras, vendas e renovações fecham quando a temporada começar',area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano});
  else if(janela&&janelaIntermediariaAtivaHistoria(t))msgs.push({id:`janela:intermediaria:${t.ano}`,remetente:'agenda',cargo:REMETENTES_ESCRITORIO_F10.agenda,categoria:'prazo',
-  titulo:'Janela intermediária aberta: operações limitadas até o calendário ser retomado',area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano});
- if(!janelaAberta&&pendentes.length&&t.tipoEquipe!=='selecao')msgs.push({id:`ofertas-expiradas:${g.ano}`,remetente:'mercado',cargo:REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
-  titulo:pendentes.length>1?`${pendentes.length} ofertas ficaram sem resposta e não podem mais ser aceitas: a janela fechou`:'1 oferta ficou sem resposta e não pode mais ser aceita: a janela fechou',area:'transferencias',obrigatoria:false,prioridade:5,ano:t.ano});
+  titulo:ofertas.length?`Janela intermediária aberta: ${ofertas.length} proposta${ofertas.length>1?'s valem':' vale'} até o calendário ser retomado`:'Janela intermediária aberta: operações limitadas até o calendário ser retomado',area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano});
+ if(!janelaAberta&&semJanela.length&&t.tipoEquipe!=='selecao')msgs.push({id:`ofertas-expiradas:${g.ano}`,remetente:'mercado',cargo:REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
+  titulo:semJanela.length>1?`${semJanela.length} ofertas ficaram sem resposta e não podem mais ser aceitas: a janela fechou`:'1 oferta ficou sem resposta e não pode mais ser aceita: a janela fechou',area:'transferencias',obrigatoria:false,prioridade:5,ano:t.ano});
  // Outros clubes: cada proposta pendente vira uma mensagem do clube interessado.
  for(const o of ofertas)msgs.push({id:'oferta:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
   titulo:(o.tipo==='emprestimo'?`${o.clube} pede ${o.nome} emprestado (paga ${o.salarioPago??100}% do salário)`:`${o.clube} oferece ${Number.isFinite(o.valor)?formatarVerbaRapida(o.valor):'—'} por ${o.nome}${o.motivo==='pedido-saida'?' (atleta pediu para sair)':''}`)+(relogio&&rotuloPrazoOfertaF8(o,relogio.dia)?` · ${rotuloPrazoOfertaF8(o,relogio.dia)}`:''),

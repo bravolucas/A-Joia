@@ -1,6 +1,7 @@
 import React,{useEffect,useState,useMemo} from 'react';
 import {EVENTO_NEGOCIAR_F10,consumirNegociacaoF10,TIPOS_ELENCO_F10} from './negociacaoFichaF10.js';
 import {agruparOfertasPorAtletaF8} from './ofertasAgrupadasF8.js';
+import {ofertasRespondiveisF8} from './janelaOfertasF8.js';
 import {gerarMercadoTecnico,resumoGestaoTecnico,elencoClubeTecnico,propostaRenovacaoTecnico,ofertasPendentesTecnico,consultarVendaIntermediariaHistoria,SETORES_ELENCO} from './mercadoTecnico.js';
 import {janelaRecrutamentoHistoria} from './janelaRecrutamentoHistoria.js';
 import {LIGAS} from '../dados/data.js';
@@ -48,7 +49,7 @@ export default function GestaoElenco({c,onNegociar,integrada=false}){
  const titulosPerfil=conquistasPerfil.filter(t=>t.categoria==='titulo'),premiosPerfil=conquistasPerfil.filter(t=>t.categoria==='premio');
  const negociado=j=>g.movimentos.some(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada','dispensa'].includes(m.tipo)&&String(m.mundoId??m.jogador)===String(j.mundoId??j.id));
  const listados=new Set((g.listaTransferencia||[]).map(String)),listado=j=>listados.has(String(j.mundoId??j.id));
- const ofertas=ofertasPendentesTecnico(g),respondidas=g.ofertas?.ano===g.ano?g.ofertas.itens.filter(o=>o.status!=='pendente'&&o.status!=='agendada'):[];
+ const ofertas=historia?ofertasRespondiveisF8(c.tecnico):ofertasPendentesTecnico(g),respondidas=g.ofertas?.ano===g.ano?g.ofertas.itens.filter(o=>o.status!=='pendente'&&o.status!=='agendada'):[];
  const agir=async(tipo,id,extra)=>{if(ocupado)return;O(true);E('');try{await onNegociar(tipo,id,extra);}catch(e){E(e.message);}finally{O(false);}};
  const STATUS={aceita:'Negócio fechado',recusada:'Recusada',retirada:'Retirada pelo clube',encerrada:'Encerrada',expirada:'Expirou sem resposta'};
  return <section className={`ge ${integrada?'ge-integrada':''}`} aria-label="Elenco e contratos">
@@ -64,7 +65,7 @@ export default function GestaoElenco({c,onNegociar,integrada=false}){
   {(()=>{const cartao=o=><article key={o.id} className="ge-oferta" aria-label={`Oferta do ${o.clube} por ${o.nome}`}><div className="ge-oferta-topo"><Escudo nome={o.clube} size={34}/><div><strong><LinkEntidade tipo="clube" nome={o.clube}/></strong><small>{LIGAS[o.liga]?.nome||''}</small></div><span className={`ge-oferta-tipo ge-${o.tipo}`}>{o.tipo==='emprestimo'?'Empréstimo':'Compra definitiva'}</span></div>
    <p className="ge-oferta-atleta"><LinkEntidade tipo="jogador" id={o.mundoId} nome={o.nome}/> · {o.setor} · {o.idade} anos · OVR {o.qualidade}</p>
    <dl><div><dt>{o.tipo==='emprestimo'?'Salário pago pelo clube':'Proposta'}</dt><dd>{o.tipo==='emprestimo'?`${o.salarioPago}%`:dinheiro(o.valor)}</dd></div><div><dt>Valor de mercado</dt><dd>{dinheiro(o.valorMercado)}</dd></div>{o.contraproposta==='aceita'&&<div><dt>Contraproposta</dt><dd>Aceita</dd></div>}</dl>
-   <div className="ge-acoes"><button disabled={!aberta||ocupado} onClick={()=>agir('oferta-recusar',o.id)}>Recusar</button>{o.tipo==='definitiva'&&!o.contraproposta&&<><button disabled={!aberta||ocupado} onClick={()=>agir('oferta-contra',o.id,1.15)} aria-label={`Pedir 15% a mais ao ${o.clube}`}>Pedir +15%</button><button disabled={!aberta||ocupado} onClick={()=>agir('oferta-contra',o.id,1.3)} aria-label={`Pedir 30% a mais ao ${o.clube}`}>Pedir +30%</button></>}<button className="ge-confirmar" disabled={!aberta||ocupado} onClick={()=>agir('oferta-aceitar',o.id)} aria-label={`Aceitar oferta do ${o.clube} por ${o.nome}`}>Aceitar</button></div></article>;
+   <div className="ge-acoes"><button disabled={!(aberta||o.janela==='intermediaria')||ocupado} onClick={()=>agir('oferta-recusar',o.id)}>Recusar</button>{o.tipo==='definitiva'&&!o.contraproposta&&<><button disabled={!(aberta||o.janela==='intermediaria')||ocupado} onClick={()=>agir('oferta-contra',o.id,1.15)} aria-label={`Pedir 15% a mais ao ${o.clube}`}>Pedir +15%</button><button disabled={!(aberta||o.janela==='intermediaria')||ocupado} onClick={()=>agir('oferta-contra',o.id,1.3)} aria-label={`Pedir 30% a mais ao ${o.clube}`}>Pedir +30%</button></>}<button className="ge-confirmar" disabled={!(aberta||o.janela==='intermediaria')||ocupado} onClick={()=>agir('oferta-aceitar',o.id)} aria-label={`Aceitar oferta do ${o.clube} por ${o.nome}`}>Aceitar</button></div></article>;
    // F8.7: no História V2, propostas pelo mesmo atleta aparecem juntas.
    if(!(c.tecnico?.modalidade==='historia'&&c.tecnico.motorTecnicoVersao===2))return ofertas.map(cartao);
    return agruparOfertasPorAtletaF8(ofertas).map(gr=><section key={gr.mundoId} className="ge-oferta-grupo" aria-label={`Propostas por ${gr.nome}`}><h4><LinkEntidade tipo="jogador" id={gr.mundoId} nome={gr.nome}/> · {gr.quantidade} proposta{gr.quantidade>1?'s':''}{gr.melhorValor!==null?` · melhor ${dinheiro(gr.melhorValor)}`:''}{gr.pedidoSaida?' · pediu para sair':''}</h4>{gr.ofertas.map(cartao)}</section>);

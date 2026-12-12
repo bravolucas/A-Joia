@@ -5,6 +5,7 @@
    proposta ou o fim da janela. Saves sem relógio (g.ofertas.dia ausente)
    continuam com o comportamento antigo: tudo chega de uma vez. */
 import {sorteioTransferencia} from '../simulacao/transferenciasMundo.js';
+import {janelaIntermediariaAtivaHistoria,janelaRecrutamentoHistoria} from './janelaRecrutamentoHistoria.js';
 
 export const DIAS_JANELA_OFERTAS_F8=28;
 export const PRAZO_OFERTA_F8=7;
@@ -69,12 +70,24 @@ export function avancarGestaoJanelaF8(g){
  return prox?{gestao:aplicarDiaOfertasF8(g,prox.dia),evento:prox}:{gestao:g,evento:null};
 }
 
+const vigenteIntermediaria=(t,x)=>{const j=janelaIntermediariaAtivaHistoria(t);return !!j&&x.janela==='intermediaria'&&x.diaFiscal===j.diaFiscal&&x.ano===t.ano;};
+/** Propostas que ainda podem ser respondidas agora: as da pré-temporada com a janela
+    aberta, ou as da janela intermediária aberta. Fora disso, nenhuma. */
+export function ofertasRespondiveisF8(t){
+ const g=t?.gestao,o=g?.ofertas;
+ if(!o||o.ano!==g.ano||!Array.isArray(o.itens))return [];
+ const ids=new Set((g.elenco||[]).map(idAtleta)),pendentes=o.itens.filter(x=>x.status==='pendente'&&ids.has(String(x.mundoId)));
+ if(janelaIntermediariaAtivaHistoria(t))return pendentes.filter(x=>vigenteIntermediaria(t,x));
+ return janelaRecrutamentoHistoria(t)?.aberta?pendentes.filter(x=>x.janela!=='intermediaria'):[];
+}
 /** Propostas que vencem ou se perdem sem resposta. As de pedido de saída frustram o atleta. */
 export function ofertasExpiradasF8(t){
  const g=t?.gestao,o=g?.ofertas;
- if(!o||o.ano!==g.ano||!Number.isInteger(o.dia))return [];
- const janelaFechada=t.fase!=='pretemporada';
- return o.itens.filter(x=>x.status==='expirada'||janelaFechada&&x.status==='pendente');
+ if(!o||o.ano!==g.ano||!Array.isArray(o.itens))return [];
+ const relogio=Number.isInteger(o.dia),janelaFechada=t.fase!=='pretemporada';
+ return o.itens.filter(x=>x.janela==='intermediaria'
+  ?x.status==='expirada'||x.status==='pendente'&&!vigenteIntermediaria(t,x)
+  :relogio&&(x.status==='expirada'||janelaFechada&&x.status==='pendente'));
 }
 /** Atletas que pediram para sair e viram a proposta vencer sem resposta. */
 export function frustradosJanelaF8(t){

@@ -5,6 +5,7 @@ import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configu
  configurarDelegacaoRenovacaoBaseHistoria,delegacaoRenovacaoBaseHistoria,elegivelRenovacaoBaseHistoria} from './delegacaoHistoria.js';
 import {rotaIntermediariaHistoria,dataOperacaoMercadoHistoria} from './rotasMercadoIntermediarioHistoria.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
+import {responderOfertaIntermediariaF8} from './ofertasIntermediariasF8.js';
 import {relogioOfertasHabilitadoF8,relogioOfertasF8,novoRelogioOfertasF8,agendarOfertasF8,avancarGestaoJanelaF8} from './janelaOfertasF8.js';
 import {verificarEntradaMemoriaHistoria,verificarSaidaDisponibilidadeHistoria,inscricaoCopaAposTransferenciaHistoria} from './inscricoesMercadoHistoria.js';
 import {sincronizarProjecoesMercadoHistoria} from './sincronizarMercadoHistoria.js';
@@ -516,6 +517,7 @@ export function sincronizarOfertasTecnico(c,{apenas=null}={}){
  if(Number.isInteger(base.dia))novas=agendarOfertasF8(novas,base,{apenas});
  return comGestao(c,{...g,ofertas:{...base,itens:[...atuais,...novas]}});
 }
+const ofertaIntermediaria=(c,id)=>c?.tecnico?.gestao?.ofertas?.itens?.some(o=>o.id===id&&o.janela==='intermediaria');
 /** F8: avança a janela da pré-temporada até o próximo evento (chegada, último dia de proposta ou fim). */
 export function avancarJanelaOfertasTecnico(c){
  c=prepararGestaoTecnico(c);const t=c.tecnico;validarJanela(t);
@@ -763,7 +765,7 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Treino sob seu comando.':'Treino delegado ao preparador.',erro:false}}};
   }
   const extras={'comissao-nominal-historia':()=>contratarComissaoNominalHistoria(c,id,anos),'promocao-base-historia':()=>promoverBaseHistoria(c,id,anos),'investimento-base-historia':()=>investirBaseHistoria(c,anos),'venda-intermediaria':()=>venderIntermediariaHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'renovacao-intermediaria':()=>renovarJogadorTecnico(c,id,anos,{intermediaria:true}),'opcao-compra-historia':()=>exercerOpcaoCompraHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'dispensa-historia':()=>dispensarJogadorHistoria(c,id,anos&&typeof anos==='object'?anos:{}),lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),'emprestimo-scouting':()=>pedirEmprestimoTecnico(c,id,anos&&typeof anos==='object'?anos:{}),
-   'oferta-aceitar':()=>responderOfertaTecnico(c,id,'aceitar'),'oferta-recusar':()=>responderOfertaTecnico(c,id,'recusar'),
+   'oferta-aceitar':()=>ofertaIntermediaria(c,id)?responderOfertaIntermediariaF8(c,id,'aceitar'):responderOfertaTecnico(c,id,'aceitar'),'oferta-recusar':()=>ofertaIntermediaria(c,id)?responderOfertaIntermediariaF8(c,id,'recusar'):responderOfertaTecnico(c,id,'recusar'),
    'oferta-contra':()=>responderOfertaTecnico(c,id,'contraproposta',anos),'janela-avancar':()=>avancarJanelaOfertasTecnico(c)};
   if(!['compra','compra-scouting','venda','renovacao','comissao',...Object.keys(extras)].includes(tipo))throw new Error('Operação inválida.');
   const {respostaOferta,eventoJanela,...novo}=extras[tipo]?extras[tipo]():tipo==='compra'?contratarJogadorTecnico(c,id):tipo==='compra-scouting'?contratarJogadorTecnico(c,id,anos&&typeof anos==='object'?anos:{}):tipo==='venda'?venderJogadorTecnico(c,id):tipo==='comissao'?contratarComissaoTecnico(c,id):renovarJogadorTecnico(c,id,anos);

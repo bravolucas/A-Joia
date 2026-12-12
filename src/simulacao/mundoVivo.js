@@ -49,6 +49,9 @@ const jogosTorneio=jogosDaCampanha;
 /** Grava somente o ano que acaba de ocorrer. Retomar ou consultar não sorteia outra temporada. */
 export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={}){
   if(!Number.isFinite(a?.ano))return;
+  // Competições com arquivo de lances da temporada: compactarJogos não precisa
+  // comprimir os lances que serão substituídos por esse arquivo logo abaixo.
+  const lancesArquivados=c.mundo?.lancesTemporada?.ano===a.ano?c.mundo.lancesTemporada.competicoes:null;
   const anterior=c.universo||c.tecnico?.universo||{versao:1,desde:a.ano,clubes:{},atletas:{},edicoes:[],anos:[]};
   if(anterior.anos?.includes(a.ano))return;
   let u={...anterior,versao:1,clubes:{...anterior.clubes},atletas:{...anterior.atletas},edicoes:[...(anterior.edicoes||[])],anos:[...(anterior.anos||[]),a.ano]};
@@ -196,7 +199,7 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
       if(!jogosUnicos.has(chave))jogosUnicos.set(chave,jogo);
     }
     u.edicoes.push({ano:a.ano,nome:LIGAS[liga]?.nome||liga,tipo:'liga',
-      classificacao:t.classificacao,jogos:compactarJogos(jogosLigaComRegistrosHistoria([...jogosUnicos.values()],a.liga===liga?a.confrontos:[]), {arquivarSumulas:true}),
+      classificacao:t.classificacao,jogos:compactarJogos(jogosLigaComRegistrosHistoria([...jogosUnicos.values()],a.liga===liga?a.confrontos:[]), {arquivarSumulas:true,semLances:!!lancesArquivados?.[LIGAS[liga]?.nome||liga]}),
       // Uma edição pendente (ex.: Série C ainda sem tabela) não tem campeão:
       // omitir a propriedade evita gerar `campeao: undefined` no save, que é
       // descartado na serialização JSON e quebra a idempotência da carreira.
@@ -211,7 +214,7 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
       }} : {})});
   }
   if(!(historiaV2Titulo(c.tecnico)&&(a.ligaId||a.liga)==='serieC')&&!a.classificacoesMundo?.[a.ligaId||a.liga]&&(a.classificacao?.length||a.tabelaLiga?.length))u.edicoes.push({ano:a.ano,nome:a.ligaNome||LIGAS[a.ligaId||a.liga]?.nome||a.liga,tipo:'liga',classificacao:a.classificacao||a.tabelaLiga.map((nome,i)=>({nome,posicao:i+1})),jogos:compactarJogos(a.jogosLiga||[]),campeao:a.vencedorLiga||a.classificacao?.[0]?.nome||a.tabelaLiga?.[0]});
-  for(const t of torneiosDaEdicao(a))if(t.campeao&&!t.finalPendente)u.edicoes.push({ano:a.ano,nome:t.nome,tipo:t.tipo,campeao:t.campeao,vice:t.vice,classificacao:t.classificacao||[],grupos:(t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),jogos:compactarJogos(jogosTorneio(t),{arquivarSumulas:true})});
+  for(const t of torneiosDaEdicao(a))if(t.campeao&&!t.finalPendente)u.edicoes.push({ano:a.ano,nome:t.nome,tipo:t.tipo,campeao:t.campeao,vice:t.vice,classificacao:t.classificacao||[],grupos:(t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),jogos:compactarJogos(jogosTorneio(t),{arquivarSumulas:true,semLances:!!lancesArquivados?.[t.nome]})});
   u.edicoes=[...new Map(u.edicoes.map(e=>[`${e.ano}|${e.nome}`,e])).values()];
   // As mesmas atribuições que alimentaram as estatísticas são arquivadas uma vez.
   if(c.mundo?.lancesTemporada?.ano===a.ano){
@@ -238,7 +241,7 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
   if(c.tecnico){delete c.universo;c.tecnico={...c.tecnico,universo:u,forcasMundo:forcasDoMundo({...c,universo:u})};}else c.universo=u;
 }
 
-export function compactarJogos(jogos=[], {arquivarSumulas=false,anterior=null}={}) {
+export function compactarJogos(jogos=[], {arquivarSumulas=false,anterior=null,semLances=false}={}) {
   // Incremental: `anterior` é a forma compacta dos primeiros jogos desta mesma
   // lista (avanço de rodadas da temporada). Só os jogos novos são comprimidos,
   // num bloco anexado; índices de nomes anteriores permanecem estáveis.
@@ -252,7 +255,8 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false,anterior=null}={
     ...(!arquivarSumulas&&j.sumula?[j.fase||null,j.sumula]:j.fase?[j.fase]:[])]);
   const listaSumulas=arquivarSumulas&&validos.some(j=>j.sumula)?validos.map(j=>j.sumula??null):null;
   const listaHistoria=validos.some(j=>j.partidaId&&j.finalizacoes)?validos.map(compactarRegistroHistoria):null;
-  const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
+  // semLances: a competição já tem arquivo próprio de lances (lancesTemporada).
+  const registros=semLances?[]:validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
   const lz=v=>LZString.compressToUTF16(JSON.stringify(v));
   if(!base)return {nomes,partidas,...(listaHistoria?{registrosHistoria:lz(listaHistoria)}:{}),...(listaSumulas?{sumulas:lz(listaSumulas)}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
   if(!validos.length)return {...base,nomes};

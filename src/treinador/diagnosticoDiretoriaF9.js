@@ -2,6 +2,7 @@ import {pactoDiretoriaHistoria,meritoEsportivoHistoria} from './exigenciasTecnic
 import {elegivelPlanejamentoHistoria} from './planejamentoElencoHistoria.js';
 import {projecaoCaixaF9} from './projecaoCaixaF9.js';
 import {compromissosSalariaisF9} from './compromissosSalariaisF9.js';
+import {desenvolvimentoF9} from './desenvolvimentoF9.js';
 const valido=n=>Number.isFinite(n)&&n>=0;
 const nivel=n=>Number.isFinite(n)&&n>=0&&n<=100?Math.round(n):null;
 // Consulta somente leitura. Não altera confiança nem decide demissão.
@@ -18,7 +19,9 @@ export function diagnosticoDiretoriaF9(c){
  const balanco=Array.isArray(fin?.historico)?fin.historico.at(-1):null;
  const projecao12m=projecaoCaixaF9({saldo,folhaMensal:folha,divida:fin?.divida,balanco});
  const ultima=(t.temporadas||[]).filter(a=>a?.clube===t.clube&&a.ano<t.ano&&!a.avaliacaoDiretoria?.pendente&&meritoEsportivoHistoria(a)).slice().sort((a,b)=>b.ano-a.ano)[0];
- return {versao:1,clube:t.clube,ano:t.ano,
+ const idades=new Map();
+ for(const p of [...(Array.isArray(c.mundo?.jogadores)?c.mundo.jogadores:[]),...(Array.isArray(g?.elenco)?g.elenco:[])])if(p&&(p.mundoId??p.id)!=null&&Number.isFinite(p.idade))idades.set(String(p.mundoId??p.id),p.idade);
+ return {versao:1,clube:t.clube,ano:t.ano,desenvolvimento:desenvolvimentoF9(t,idades),
   confianca:{diretoria:nivel(t.diretoria),torcida:nivel(t.torcida)},meta:pacto?.objetivo??null,
   campanhaAnterior:ultima?{ano:ultima.ano,...meritoEsportivoHistoria(ultima)}:null,
   projecao12m,compromissos:Array.isArray(c.mundo?.jogadores)?compromissosSalariaisF9(c.mundo.jogadores,t.clube):null,financas:{saldo,folha,teto,margem,divida:valido(fin?.divida)?fin.divida:null,anoBalanco:Number.isInteger(fin?.ultimoAno)?fin.ultimoAno:null},

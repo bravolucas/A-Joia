@@ -25,9 +25,15 @@ function financeira(d){
  if(margem===null||!d.projecao12m)return {area:'financeira',status:'parcial',motivo:'Sem alertas, mas a folha ou o último balanço não estão completos.'};
  return {area:'financeira',status:'estavel',motivo:'Folha dentro do teto e caixa positivo nos próximos 12 meses.'};
 }
+function desenvolvimento(d){
+ const x=d.desenvolvimento;
+ if(!x||x.status==='indisponivel')return {area:'desenvolvimento',status:'indisponivel',motivo:'Sem minutos registrados nesta temporada.'};
+ if(x.status==='amostra-curta')return {area:'desenvolvimento',status:'amostra-curta',motivo:`Menos de 3 jogos com minutos registrados (${x.partidas}).`};
+ return {area:'desenvolvimento',status:'informativo',participacaoJovens:x.participacaoJovens,motivo:`Atletas de até 21 anos jogaram ${x.participacaoJovens.toLocaleString('pt-BR')}% dos minutos registrados (${x.atletasJovens} atleta(s), ${x.partidas} jogos). Sem meta de base firmada: não pesa na avaliação.`};
+}
 export function confiancaAreasF9(d,tabela=[]){
  if(!d)return null;
- const areas=[esportiva(d,tabela),financeira(d)];
+ const areas=[esportiva(d,tabela),financeira(d),desenvolvimento(d)];
  const dir=d.confianca?.diretoria;
  const base=!Number.isFinite(dir)?null:dir>=70?'estavel':dir>=45?'observacao':'pressao';
  // Área esportiva abaixo da meta com amostra suficiente agrava um nível; as
@@ -35,6 +41,6 @@ export function confiancaAreasF9(d,tabela=[]){
  const ordem=['estavel','observacao','pressao'];
  let seguranca=base;
  if(base&&areas[0].status==='abaixo')seguranca=ordem[Math.min(2,ordem.indexOf(base)+1)];
- const motivos=[...(Number.isFinite(dir)?[`Confiança da diretoria ${dir}/100.`]:[]),...areas.filter(a=>!['indisponivel','amostra-curta','estavel','parcial'].includes(a.status)).map(a=>a.motivo)];
+ const motivos=[...(Number.isFinite(dir)?[`Confiança da diretoria ${dir}/100.`]:[]),...areas.filter(a=>!['indisponivel','amostra-curta','estavel','parcial','informativo'].includes(a.status)).map(a=>a.motivo)];
  return {versao:1,areas,seguranca,motivos,decisao:false};
 }

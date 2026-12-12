@@ -58,7 +58,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
   for(const {c} of urgentes){
    const projeto=projetos[c.nome];if(!Number.isFinite(projeto.teto)||!Number.isFinite(caixa[c.nome])||caixa[c.nome]<0)continue;
    while((totais.get(c.nome)||0)<11){
-    const candidatos=livres.filter(p=>!p.clubeNome&&!movidos.has(String(p.id))&&!atletaJaMovidoIA(p,temporada)&&!p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0)).map(p=>({p,novoSalario:salarioMensalEuro({...p,liga:c.liga}),pos:normalizarPosicao(p.posicao)})).filter(x=>x.pos&&Number.isFinite(x.novoSalario)&&x.novoSalario>0&&(folhas.get(c.nome)||0)+x.novoSalario<=projeto.teto).sort((a,b)=>{
+    const candidatos=livres.filter(p=>!p.clubeNome&&!movidos.has(String(p.id))&&!atletaJaMovidoIA(p,temporada)&&!p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0)).map(p=>({p,novoSalario:salarioMensalEuro({ovr:p.ovr,qualidade:p.qualidade,liga:c.liga}),pos:normalizarPosicao(p.posicao)})).filter(x=>x.pos&&Number.isFinite(x.novoSalario)&&x.novoSalario>0&&(folhas.get(c.nome)||0)+x.novoSalario<=projeto.teto).sort((a,b)=>{
      const falta=x=>Math.max(0,MINIMOS_ELENCO[x.pos]-(contagens.get(c.nome)?.[x.pos]||0));
      return ((totais.get(c.nome)||0)<7?a.novoSalario-b.novoSalario:0)||falta(b)-falta(a)||qualidade(b.p)-qualidade(a.p)||a.novoSalario-b.novoSalario||String(a.p.id).localeCompare(String(b.p.id));
     });
@@ -97,12 +97,14 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
    while((contagens.get(c.nome)?.[pos]||0)<MINIMOS_ELENCO[pos]&&compras<maxCompras&&(totais.get(c.nome)||0)<30){
     let melhor=null,nota=-Infinity;
     for(const p of porPos.get(pos)||[]){
+     // Faixa de qualidade primeiro: filtros puros, a ordem não muda o resultado,
+     // e ela descarta a maioria antes de varrer os movimentos de cada atleta.
+     if(qualidade(p)<c.forca-9||qualidade(p)>c.forca+10||idade(p)>37&&pos!=='GOL')continue;
      const origem=p.clubeNome,origemClube=clubesMapa.get(origem);
      if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
      if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
-     if(qualidade(p)<c.forca-9||qualidade(p)>c.forca+10||idade(p)>37&&pos!=='GOL')continue;
      if(origemClube&&idade(p)<29&&fatorLiga(c.liga)<fatorLiga(origemClube.liga)*.8)continue;
-     const valor=origem?valorTransferenciaMundo(p,c,ano):0,novoSalario=salarioMensalEuro({...p,liga:c.liga});
+     const valor=origem?valorTransferenciaMundo(p,c,ano):0,novoSalario=salarioMensalEuro({ovr:p.ovr,qualidade:p.qualidade,liga:c.liga});
      const disponivel=Math.max(0,caixa[c.nome]||0),limite=perfil.id==='economico'?.35:.6;
      if(valor>disponivel*limite||(folhas.get(c.nome)||0)+novoSalario>projeto.teto)continue;
      const n=notaReforcoInstitucional(p,c,valor)-(historia?custoEsportivo(p,origem):0)+sorteioTransferencia(ano,p.id,c.nome,'reforco')*3;
@@ -135,12 +137,12 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
    let melhor=null,nota=-Infinity;
    for(const p of porPos.get(pos)||[]){
     const origem=p.clubeNome,origemClube=clubesMapa.get(origem),q=qualidade(p),a=idade(p);
-    if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
-    if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
     if(!Number.isFinite(p.ovr)||q<c.forca-5||q>c.forca+10)continue;
     if(motivo==='sucessao'?(a>26||q<referencia-5):(a>(pos==='GOL'?36:32)||q<referencia+3))continue;
+    if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
+    if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
     if(origemClube&&a<29&&fatorLiga(c.liga)<fatorLiga(origemClube.liga)*.8)continue;
-    const valor=origem?valorTransferenciaMundo(p,c,ano):0,novoSalario=salarioMensalEuro({...p,liga:c.liga});
+    const valor=origem?valorTransferenciaMundo(p,c,ano):0,novoSalario=salarioMensalEuro({ovr:p.ovr,qualidade:p.qualidade,liga:c.liga});
     if(valor>disponivel*limite||(folhas.get(c.nome)||0)+novoSalario>projeto.teto)continue;
     // Não compromete a última margem de folha com contratação preventiva.
     if((folhas.get(c.nome)||0)+novoSalario>projeto.teto*.95)continue;

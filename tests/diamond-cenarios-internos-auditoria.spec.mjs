@@ -61,3 +61,21 @@ for (const width of [390, 1366]) {
     expect(erros).toEqual([]);
   });
 }
+
+for(const width of [390,1366]) test('Diamond: abertura sem download antecipado dos cenários '+width,async({browser})=>{
+  test.setTimeout(60000);
+  for(const sufixo of ['', '?visualDiamond=1']){
+    const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+    try{
+      const page=await context.newPage();
+      const pedidos=[];
+      page.on('request',req=>{if(/\/r(?:0[1-9]|1[01])-[^/]+\.webp(?:\?|$)/.test(new URL(req.url()).pathname))pedidos.push(req.url());});
+      await page.goto(URL+sufixo);
+      await expect(page.locator('.menu-grade')).toBeVisible({timeout:30000});
+      await page.waitForLoadState('networkidle');
+      expect(pedidos).toEqual([]);
+      if(sufixo)await expect(page.locator('html')).toHaveAttribute('data-diamond-preview','1');
+      else await expect(page.locator('html')).not.toHaveAttribute('data-diamond-preview','1');
+    }finally{await context.close();}
+  }
+});

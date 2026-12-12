@@ -193,3 +193,17 @@
 .ctm-escritorio-f10 article>.ctm-text-button{padding:6px 0;min-height:36px;text-align:left;justify-content:flex-start;font-size:13px!important;color:#dbeaf4}
 .ctm-escritorio-acoes{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.ctm-escritorio-acoes .ctm-text-button{padding:4px 0;min-height:36px}.ctm-escritorio-acoes .ctm-text-button:disabled{opacity:.45}
 .ctm-escritorio-filtros .ctm-text-button{justify-content:flex-start;padding:4px 0;min-height:36px}.ctm-escritorio-f10 article>.ctm-text-button svg{flex:none}
+/* Direção "mesa do treinador" (referência FM): a situação do clube vira uma faixa
+   compacta, para a tela começar pelos dados e decisões, não por uma foto. */
+.ctm-hero{min-height:0;border-radius:12px}
+.ctm-hero-content{min-height:0;padding:14px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:20px;row-gap:6px}
+.ctm-hero-club{grid-column:1;grid-row:1/span 2;margin:0;gap:14px}
+.ctm-hero-club>img{width:46px!important;height:46px!important}
+.ctm-hero-club h2{font-size:clamp(20px,2.2vw,26px)}
+.ctm-season-tag{grid-column:2;grid-row:1;justify-self:end;text-align:right}
+.ctm-hero-bottom{grid-column:2;grid-row:2;margin:0;justify-content:flex-end;text-align:right}
+@media(max-width:650px){
+ .ctm-hero-content{grid-template-columns:minmax(0,1fr);padding:12px 14px}
+ .ctm-hero-club{grid-row:auto}
+ .ctm-season-tag,.ctm-hero-bottom{grid-column:1;grid-row:auto;justify-self:start;text-align:left;justify-content:space-between}
+}

@@ -1,0 +1,33 @@
+<!doctype html><html lang="pt-BR" data-visual="diamante" data-diamond-preview="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Homologação Diamond II</title></head><body><div id="root"></div><script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {MovimentoProvider} from '../../src/comum/efeitos/Movimento.jsx';
+import PartidaLiga from '../../src/treinador/PartidaLiga.jsx';
+import EditorTaticoF4 from '../../src/treinador/EditorTaticoF4.jsx';
+import {PainelMedicoHistoria} from '../../src/treinador/PainelMedicoHistoria.jsx';
+import GestaoElenco from '../../src/treinador/GestaoElenco.jsx';
+import FechamentoTemporada from '../../src/jogador/FechamentoTemporada.jsx';
+import {criarJogador} from '../../src/jogador/rapido.js';
+import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico} from '../../src/treinador/tecnico.js';
+import '../../src/index.css';
+import '../../src/comum/VisualFutebol.css';
+import '../../src/comum/FluxoResultados.css';
+import '../../src/comum/ArenaMini.css';
+import '../../src/comum/efeitos/Diamante.css';
+import '../../src/comum/diamond/DiamondExperience.css';
+const q=new URLSearchParams(location.search),cena=q.get('cena'),h=React.createElement,root=createRoot(document.getElementById('root'));
+if(q.get('piloto')==='0')delete document.documentElement.dataset.diamondPreview;
+const fechar=()=>root.render(null),noop=()=>{};
+const base=criarJogador({nome:'Auditoria Diamond II',nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'DIAMOND-II-FIXTURE'});
+let c=iniciarCarreiraTecnicoDireta({...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null},'equilibrado');
+c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2}};
+if(c.tecnico.opcoesInicio?.[0])c=iniciarNoClubeIdolo(c,c.tecnico.opcoesInicio[0].clube);
+c=prepararElencoTecnico(c);
+const dados={clube:'Ajax',nomeLiga:'Eredivisie',ligaId:'holanda',ano:2026,forca:75,proximo:{rodada:1,adversario:{nome:'PSV',casa:true,forca:75}},tabela:[],totalJogos:34};
+const props={dados,ocupado:false,onEscolher:noop,onFechar:fechar,modoJogador:false};
+const participantes=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MEI','PD','PE','ATA'].map((posicao,i)=>({id:String(i+1),nome:'Atleta '+(i+1),posicao,vaga:posicao,titular:true,inicio:0,fim:90}));
+const estado={manual:true,pilotoPosseF3:true,ate:0,participantes};
+const card={ano:2026,clube:'Santos',titulos:[{tipo:'liga',nome:'Brasileirão',ano:2026}],ovr:75,jogos:38,gols:12,assist:10};
+const mapa={vestiario:h(PartidaLiga,props),derrota:h(PartidaLiga,{...props,resultado:{resultado:'D',casa:'Ajax',fora:'PSV',golsCasa:0,golsFora:2,forcaCasa:75,forcaFora:75,rodada:1}}),medico:h(PainelMedicoHistoria,{c,data:30,onPlano:noop}),tatica:h(EditorTaticoF4,{estado,ocupado:false,onDecisao:noop}),renovacao:h(GestaoElenco,{c,onNegociar:noop,integrada:true}),titulo:h(FechamentoTemporada,{c:base,card,onContinuar:fechar,onCelebracao:noop})};
+root.render(h(MovimentoProvider,null,mapa[cena]));
+</script></body></html>

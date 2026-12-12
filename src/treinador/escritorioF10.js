@@ -10,7 +10,7 @@ import {janelaRecrutamentoHistoria,janelaIntermediariaAtivaHistoria} from './jan
 import {estadoScoutingHistoria} from './scoutingHistoria.js';
 import {estadoConvivenciaHistoria,avaliarExpectativaHistoria,PAPEIS_CONVIVENCIA} from './convivenciaHistoria.js';
 import {proximoCompromissoTecnico} from './tecnico.js';
-import {disponibilidadeFisicaHistoria} from './condicaoFisicaHistoria.js';
+import {disponibilidadeFisicaHistoria,cargaDaPartidaHistoria} from './condicaoFisicaHistoria.js';
 import {indisponibilidadeMedicaHistoria} from './departamentoMedicoHistoria.js';
 import {relogioOfertasF8,rotuloPrazoOfertaF8,rotuloPrazoRelativoF8,PRAZO_OFERTA_F8,ofertasRespondiveisF8,intermediariasAguardandoF8,diaFiscalAtualF8} from './janelaOfertasF8.js';
 
@@ -105,6 +105,11 @@ export function mensagensEscritorioF10(c={}){
  if(alerta)msgs.push({id:`condicao:${t.ano}:${alerta.chave}`,remetente:'preparador',cargo:REMETENTES_ESCRITORIO_F10.preparador,categoria:'medico',
   titulo:`${alerta.atletas.length} atleta${alerta.atletas.length>1?'s chegam':' chega'} ao próximo jogo com condição abaixo de ${LIMITE_CONDICAO_F5}%: ${alerta.atletas.slice(0,3).map(a=>`${a.nome} (${a.condicao}%)`).join(', ')}${alerta.atletas.length>3?` e mais ${alerta.atletas.length-3}`:''}. Considere o rodízio`,
   area:'elenco',obrigatoria:false,prioridade:3,ano:t.ano});
+ // F5.3 · Relatório semanal do preparador: só em semana congestionada (2+ jogos em 7 dias).
+ const semana=sobrecargaSemanalF5(t);
+ if(semana)msgs.push({id:`sobrecarga:${t.ano}:${semana.chave}`,remetente:'preparador',cargo:REMETENTES_ESCRITORIO_F10.preparador,categoria:'medico',
+  titulo:`Semana com ${semana.jogos} jogos: ${semana.atletas.length?`${semana.atletas.slice(0,3).map(a=>`${a.nome} (${a.minutos} min)`).join(', ')}${semana.atletas.length>3?` e mais ${semana.atletas.length-3}`:''} acumula${semana.atletas.length>1?'m':''} ${LIMITE_SOBRECARGA_F5}+ minutos`:'nenhum atleta passou do limite de minutos'}`,
+  area:'elenco',obrigatoria:false,prioridade:semana.atletas.length?3:5,ano:t.ano});
  // Comissão: mudanças de mandato e o que o profissional delegado fez.
  const totalMandatos=Array.isArray(t.historicoMandatosF7)?t.historicoMandatosF7.length:0;
  for(const [i,h] of historicoMandatosF7(t,{limite:8}).entries()){
@@ -192,4 +197,21 @@ export function alertaCondicaoF5(t){
  const atletas=(t.gestao?.elenco||[]).filter(j=>!j.emprestimo&&!fora.has(String(j.mundoId??j.id))).map(j=>({nome:j.nome,condicao:Math.round(100-(fadiga.get(String(j.mundoId??j.id))||0))}))
   .filter(a=>a.nome&&a.condicao<LIMITE_CONDICAO_F5).sort((a,b)=>a.condicao-b.condicao||a.nome.localeCompare(b.nome,'pt-BR'));
  return atletas.length?{chave:Math.round(prox.data*28),atletas}:null;
+}
+
+// F5.3 · Minutos acumulados nos 7 dias que terminam no último jogo registrado.
+// Sobrecarga = 3 jogos completos (270 min) na mesma semana. Só leitura.
+export const LIMITE_SOBRECARGA_F5=270;
+export function sobrecargaSemanalF5(t){
+ if(!historia(t)||t.tipoEquipe==='selecao')return null;
+ const jogos=[],vistos=new Set();
+ for(const j of t.calendarioRecentes||[])if(j?.partidaId&&!vistos.has(j.partidaId)&&j.ano===t.ano&&Number.isFinite(j.data)&&j.escalacao?.clube===t.clube){vistos.add(j.partidaId);jogos.push(j);}
+ if(!jogos.length)return null;
+ const ultima=Math.max(...jogos.map(j=>j.data)),semana=jogos.filter(j=>(ultima-j.data)*28<7-1e-9);
+ if(semana.length<2)return null;
+ const minutos=new Map();
+ for(const j of semana)for(const [id,m] of cargaDaPartidaHistoria(j,t.clube))if(Number.isFinite(m)&&m>0)minutos.set(String(id),(minutos.get(String(id))||0)+Math.min(120,m));
+ const fora=new Set((t.gestao?.elenco||[]).filter(j=>j.emprestimo).map(j=>String(j.mundoId??j.id)));
+ const atletas=[...minutos].filter(([id,m])=>m>=LIMITE_SOBRECARGA_F5&&!fora.has(id)).map(([id,m])=>({id,nome:nomeAtleta(t,id),minutos:Math.round(m)})).filter(a=>a.nome).sort((a,b)=>b.minutos-a.minutos||a.nome.localeCompare(b.nome));
+ return {chave:Math.round(ultima*28),jogos:semana.length,atletas};
 }

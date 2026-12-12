@@ -165,3 +165,16 @@ test('F5.3: preparador avisa quem chega cansado ao próximo jogo, sem contar les
  assert.ok(m&&m.remetente==='preparador'&&/Considere o rodízio/.test(m.titulo));
  assert.equal(alertaCondicaoF5({...cansado,fase:'pretemporada'}),null);
 });
+
+test('F5.3: relatório semanal do preparador só em semana congestionada e aponta 270+ minutos',async()=>{
+ const {sobrecargaSemanalF5}=await import('../src/treinador/escritorioF10.js');
+ const elenco=[{id:'a',nome:'Ana'},{id:'b',nome:'Bia'},{id:'c',nome:'Cris',emprestimo:true}];
+ const base={modalidade:'historia',motorTecnicoVersao:2,clube:'X',ano:2030,gestao:{elenco}};
+ const jogo=(n,d,carga,clube='X',ano=2030)=>({partidaId:'p'+n,ano,data:d,escalacao:{clube},cargaFisicaHistoria:carga});
+ assert.equal(sobrecargaSemanalF5({...base,calendarioRecentes:[jogo(1,3,[['a',90]])]}),null,'um jogo só não gera relatório');
+ const t={...base,calendarioRecentes:[jogo(0,3-8/28,[['a',90],['b',90]]),jogo(1,3-6/28,[['a',90],['b',45],['c',90]]),jogo(2,3-3/28,[['a',90],['c',90]]),jogo(3,3,[['a',90],['b',90],['c',90]]),jogo(4,3,[['a',90]],'Y'),jogo(1,3-6/28,[['a',90]])]};
+ const r=sobrecargaSemanalF5(t);
+ assert.equal(r.jogos,3,'janela de 7 dias, sem duplicar partida nem contar outro clube');
+ assert.deepEqual(r.atletas.map(a=>[a.nome,a.minutos]),[['Ana',270]],'emprestado fica de fora; Bia com 135 não entra');
+ assert.equal(sobrecargaSemanalF5({...base,tipoEquipe:'selecao',calendarioRecentes:t.calendarioRecentes}),null);
+});

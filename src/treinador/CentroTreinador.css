@@ -228,3 +228,12 @@
 .ctm-shortcuts img{display:none}
 .ctm-shortcuts button:after{display:none}
 .ctm-shortcuts button:hover{border-color:#9bdeff}
+/* F16 · clube em números (mesa do treinador) */
+.ctm-resumo-clube{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:0 0 18px;border:1px solid #26384a;border-radius:12px;overflow:hidden;background:#26384a}
+.ctm-resumo-clube button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:92px;padding:14px 18px;border:0;background:#111d2a;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.ctm-resumo-clube button:hover,.ctm-resumo-clube button:focus-visible{background:#162636}
+.ctm-resumo-clube small{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#8fa3b6}
+.ctm-resumo-clube strong{font-size:1.35rem;font-variant-numeric:tabular-nums;color:#f3f6f9}
+.ctm-resumo-clube span{font-size:.82rem;color:#a9b8c6}
+.ctm-resumo-clube [data-alerta] strong,.ctm-resumo-clube [data-alerta] span{color:#f2b766}
+@media(max-width:900px){.ctm-resumo-clube{grid-template-columns:repeat(2,minmax(0,1fr))}}

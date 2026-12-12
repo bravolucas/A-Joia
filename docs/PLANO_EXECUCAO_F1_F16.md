@@ -430,7 +430,15 @@ O pacote #281 foi integrado à main em 11/12/2026. O [workflow do candidato](htt
 | 20ª | 12,0 s | — | 0,53 s | 73 MB | 86 MB | 507 MB |
 | 30ª | 13,9 s | 2,2 s | 0,90 s | 93 MB | 148 MB | 757 MB |
 
-Anos desempregado custam ~5 s cada, pois o mundo segue sendo simulado. O tempo de simulação estabiliza perto de 12–14 s. O que cresce sem teto são o estado gravado a cada clique e o heap: a cópia de 0,9 s, somada ao clone do IndexedDB, põe cada ação acima de 1 s na 30ª temporada, e 750 MB de heap é arriscado em celular. A causa está no estado, não no arquivo comprimido (detalhamento por área em medição).
+Anos desempregado custam ~5 s cada, pois o mundo segue sendo simulado. O tempo de simulação estabiliza perto de 12–14 s. O que cresce sem teto são o estado gravado a cada clique e o heap: a cópia de 0,9 s, somada ao clone do IndexedDB, põe cada ação acima de 1 s na 30ª temporada, e 750 MB de heap é arriscado em celular. A causa está no estado, não no arquivo comprimido. Na 30ª temporada (outra rodada, 2026–2069), por número de nós:
+
+| Área | Nós | Tamanho em JSON | O que pesa |
+|---|---|---|---|
+| `tecnico.temporadas` | 3,5 milhões | 50 MB | confrontos 22 MB, torneios 14 MB e classificações do mundo 14 MB das 30 temporadas encerradas |
+| `mundo.jogadores` | 3,2 milhões | 30 MB | 13,4 mil atletas, 4,4 mil aposentados com 1,4 milhão de nós; `historicoTemporadas` 1,8 milhão, `movimentos` 0,4 milhão |
+| `mundo.academiasV2` | 0,3 milhão | 4,7 MB | |
+
+**Feito:** as temporadas encerradas do treinador também só mudam por cópia na escrita. A cópia do save passou a reaproveitar a cópia já normalizada de cada temporada antiga enquanto o objeto original for o mesmo; as duas últimas são sempre copiadas. O resultado é o mesmo JSON. Cópia por gravação: 30ª temporada ~650 → ~280 ms; 9ª ~295 → ~160 ms. **Pendente de decisão (formato do save):** levar temporadas encerradas e atletas aposentados para o arquivo histórico comprimido. Isso reduziria também o clone do IndexedDB e o heap, que este ajuste não alcança.
 
 **Aceite:** zero falhas bloqueantes, regressões conhecidas tratadas, métricas dentro do orçamento ou exceção formalmente justificada, integridade e interface confirmadas, release verificável no site. Uma branch aberta, build aprovado ou merge isolado não comprova publicação.
 

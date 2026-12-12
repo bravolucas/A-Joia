@@ -1,2 +1,26 @@
 .pfh label{display:grid;gap:.4rem;max-width:420px}.pfh select{min-width:0;width:100%;background:var(--ctm-panel,#111e30);color:inherit;border:1px solid #52657d;border-radius:8px;padding:.65rem}.pfh-resumo{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin:1rem 0}.pfh-resumo strong{font-size:1.4rem;color:#60a5fa}.pfh-grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.pfh-grupos article{border:1px solid #52657d55;border-radius:10px;padding:12px;min-width:0}.pfh-atributo{display:grid;grid-template-columns:minmax(85px,1fr) minmax(40px,1fr) 2ch;align-items:center;gap:8px;margin:.5rem 0;font-size:.8rem}.pfh-atributo meter{width:100%;accent-color:#3b82f6}.pfh-atributo b{text-align:right}.pfh-aviso{color:#ffd27a;font-weight:600}
 .pfh-relatorio{font-size:.85rem;opacity:.85;margin:4px 0 8px}
+/* F16 · perfil individual com hierarquia de mesa do treinador */
+.pfh-controles{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin:4px 0 0}
+.pfh-controles label{flex:0 1 320px}
+.pfh label{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#8fa3b6}
+.pfh select{padding:.45rem .6rem;min-height:36px;border-color:#33475a;background:#162636;font-size:.88rem;letter-spacing:0;text-transform:none;color:#e7efff}
+.pfh-resumo{gap:.5rem 1.25rem;margin:14px 0 6px;font-size:.92rem;color:#c4d0db}
+.pfh-resumo strong{padding:2px 10px;border:1px solid #2f5d78;border-radius:8px;background:#122a3a;color:#9bdeff;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.pfh-relatorio{font-size:.8rem;color:#9fb2c4;opacity:1;margin:0 0 12px}
+.pfh-grupos article{border-color:#26384a;background:#0f1924}
+.pfh-grupos h4{margin:0 0 6px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#8fa3b6}
+.pfh-atributo{margin:.35rem 0;color:#c4d0db}
+.pfh-atributo b{font-variant-numeric:tabular-nums;color:#f3f6f9}
+.pfh-atributo meter{height:6px;-webkit-appearance:none;appearance:none;background:#22323f;border:0;border-radius:3px}
+.pfh-atributo meter::-webkit-meter-bar{background:#22323f;border:0;border-radius:3px;height:6px}
+.pfh-atributo meter::-webkit-meter-optimum-value{background:#7fc8a9;border-radius:3px}
+.pfh-atributo meter::-moz-meter-bar{background:#7fc8a9;border-radius:3px}
+.pfh>section{margin-top:18px;padding-top:14px;border-top:1px solid #22323f}
+.pfh>section h4{margin:0 0 4px;font-size:.95rem;color:#f3f6f9}
+.pfh>section p{margin:4px 0 10px;font-size:.82rem;color:#9fb2c4;line-height:1.45}
+.pfh .ctm-table tbody th{font-size:.85rem;font-weight:600;letter-spacing:0;text-transform:none;color:#f3f6f9}
+.pfh>:not(.ctm-panel-heading){margin-left:24px;margin-right:24px}
+.pfh>:last-child{margin-bottom:20px}
+.pfh .ctm-table tbody td,.pfh .ctm-table tbody th{padding-top:9px;padding-bottom:9px}
+@media(max-width:650px){.pfh>:not(.ctm-panel-heading){margin-left:16px;margin-right:16px}}

@@ -1,3 +1,4 @@
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import ResumoPartida from '../comum/ResumoPartida.jsx';
 import { preparoVigenteHistoria } from './preparacaoHistoria.js';
 import {MenuCentroTreinador,CabecalhoCentro,ConteudoCentro} from './CentroTreinador.jsx';
@@ -56,7 +57,7 @@ function PopUpTitulo({ temporada, titulo, indice, total, onFechar }) {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 120, spread: 80, origin: { y: .48 }, colors: ['#D8B44A', '#FFF2BE', '#FFFFFF'], zIndex: 120 });
   }, [temporada.ano, indice]);
   const liga = titulo === competicaoTemporadaTecnico(temporada);
-  return <JanelaTreinador titulo="Título conquistado" onFechar={onFechar} classe="ct-celebration ct-champion">
+  return <JanelaTreinador titulo="Título conquistado" onFechar={onFechar} classe="ct-celebration ct-champion"><CenarioDiamond id="r27-conquista-titulo" classe="dx-cenario-celebracao"/>
     <div className="ct-champion-hero">
       <span className="ct-champion-season">TEMPORADA {temporada.ano}</span>
       <h2>CAMPEÃO!</h2>

@@ -9,14 +9,17 @@
  * regra: quem as altera copia a temporada e troca a entrada da lista. Cada uma
  * é copiada uma vez e a cópia (já normalizada) é reaproveitada enquanto o
  * objeto original for o mesmo; as duas últimas são sempre copiadas. Numa
- * carreira de 30 temporadas elas somam ~3,5 milhões de nós. */
+ * carreira de 30 temporadas elas somam ~3,5 milhões de nós.
+ * Esse reaproveitamento (`gravacao`) vale só para o snapshot da gravação, que
+ * ninguém altera. Quem copia o estado para alterá-lo no lugar (por exemplo
+ * proximaTemporadaTecnico) recebe uma cópia completa e isolada. */
 const copiasTemporadas=new WeakMap();
 const TEMPORADAS_SEMPRE_COPIADAS=2;
-export function clonarEstado(valor,{compartilharUniverso=true}={}){
+export function clonarEstado(valor,{compartilharUniverso=true,gravacao=false}={}){
  const ativos=new WeakSet();
  function copiar(v,chave='',emArray=false,pai=''){
   if(compartilharUniverso&&chave==='universo'&&v?.versao)return v;
-  if(compartilharUniverso&&chave==='historicoTemporadas'&&Array.isArray(v))return v;
+  if(gravacao&&compartilharUniverso&&chave==='historicoTemporadas'&&Array.isArray(v))return v;
   if(v===null)return null;
   const tipo=typeof v;
   if(tipo==='number')return Number.isFinite(v)?(v===0?0:v):null;
@@ -28,7 +31,7 @@ export function clonarEstado(valor,{compartilharUniverso=true}={}){
   ativos.add(v);
   let resultado;
   if(Array.isArray(v)){
-   const limite=compartilharUniverso&&chave==='temporadas'&&pai==='tecnico'?v.length-TEMPORADAS_SEMPRE_COPIADAS:0;
+   const limite=gravacao&&compartilharUniverso&&chave==='temporadas'&&pai==='tecnico'?v.length-TEMPORADAS_SEMPRE_COPIADAS:0;
    resultado=Array.from(v,(x,i)=>{
     if(i>=limite||!x||typeof x!=='object'||Array.isArray(x)||typeof x.toJSON==='function')return copiar(x,'',true);
     let copia=copiasTemporadas.get(x);if(!copia){copia=copiar(x,'',true);copiasTemporadas.set(x,copia);}

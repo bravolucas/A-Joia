@@ -249,7 +249,7 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{c
  // O banco clona ao gravar. A cópia isola o estado mutável; o arquivo histórico
  // (universo) é imutável e fica compartilhado, em vez de mais uma cópia de dezenas
  // de MB a cada clique (ver selecoesAtletas: o arquivo nunca é alterado no lugar).
- const snapshot=clonarEstado(valor),versao=geracao(chave);
+ const snapshot=clonarEstado(valor,{gravacao:true}),versao=geracao(chave);
  const vigente=()=>geracao(chave)===versao;
  cache.set(chave,snapshot);
  const tarefa=async()=>{

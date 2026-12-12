@@ -21,3 +21,8 @@
  .cti-grid>article:has(>.cti-clube)>p:not(.cti-vaga):first-of-type{grid-column:2}
 }
 @media(max-width:650px){.cti-central>:not(.ctm-panel-heading):not(.ctm-note){margin-left:16px;margin-right:16px}}
+/* F16 · resumo recolhível no mesmo corpo dos rótulos do painel */
+.cti-central details>summary{cursor:pointer;font-size:13px;font-weight:600;color:#cfe0f2;padding:6px 0}
+.cti-central details>summary:hover{color:#fff}
+.cti-central section[aria-label="Situação profissional"] p{font-size:13px;line-height:1.5;margin:4px 0}
+.cti-central section[aria-label="Situação profissional"] h3{font-size:11px;letter-spacing:.08em}

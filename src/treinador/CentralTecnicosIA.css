@@ -1,1 +1,23 @@
-.cti-central{min-width:0}.cti-filtros{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:16px 0}.cti-filtros label{display:grid;gap:6px;font-size:12px;color:#b5c5dd}.cti-filtros input,.cti-filtros select{min-width:0;width:100%;padding:10px;border:1px solid #334867;border-radius:8px;background:#101b2e;color:#e8f0ff}.cti-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}.cti-grid article,.cti-perfil{border:1px solid #263b5b;border-radius:12px;background:#101a2b;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}.cti-grid h3,.cti-grid p{margin:0}.cti-grid small{color:#a9bad4}.cti-clube{display:flex;align-items:center;gap:10px}.cti-vaga{color:#75baff;font-weight:700}.cti-grid .ct-primary{margin-top:auto;width:100%;font-size:13px}.cti-grid button:disabled{opacity:.45;cursor:not-allowed}.cti-paginas{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0}.cti-paginas button{background:#172b48;color:#dbeafe;padding:8px 12px;border:1px solid #36537b;border-radius:8px}.cti-perfil{margin:16px 0}.cti-central details{margin-top:18px}.cti-central li{margin:8px 0;font-size:13px}@media(max-width:600px){.cti-filtros{grid-template-columns:1fr 1fr}.cti-filtros label:first-child{grid-column:1/-1}}
+.cti-central{min-width:0}.cti-filtros{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:16px 0}.cti-filtros label{display:grid;gap:6px;font-size:12px;color:#b5c5dd}.cti-filtros input,.cti-filtros select{min-width:0;width:100%;padding:10px;border:1px solid #334867;border-radius:8px;background:#101b2e;color:#e8f0ff}.cti-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}.cti-grid article,.cti-perfil{border:1px solid #263b5b;border-radius:12px;background:#101a2b;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}.cti-grid h3,.cti-grid p{margin:0}.cti-grid small{color:#a9bad4}.cti-clube{display:flex;align-items:center;gap:10px}.cti-vaga{color:#75baff;font-weight:700}.cti-grid .ct-primary{margin-top:auto;width:100%;font-size:13px}.cti-grid button:disabled{opacity:.45;cursor:not-allowed}.cti-paginas{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0}.cti-paginas button{background:#172b48;color:#dbeafe;padding:8px 12px;border:1px solid #36537b;border-radius:8px}.cti-perfil{margin:16px 0}.cti-central details{margin-top:18px}.cti-central li{margin:8px 0;font-size:13px}@media(max-width:600px){.cti-filtros{grid-template-columns:1fr 1fr}.cti-filtros label:first-child{grid-column:1/-1}}/* F16 · central de treinadores como lista de vagas (mesa do treinador) */
+.cti-central>:not(.ctm-panel-heading):not(.ctm-note){margin-left:24px;margin-right:24px}
+.cti-central>:last-child{margin-bottom:22px}
+.cti-central>section.ctm-panel{padding:14px 18px;border-color:#26384a;background:#0f1924;border-radius:10px}
+.cti-central>section.ctm-panel h3{margin:0 0 4px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#8fa3b6}
+.cti-central>section.ctm-panel p{margin:2px 0;font-size:.88rem;color:#c4d0db}
+.cti-central>details summary{cursor:pointer;font-size:.9rem;color:#c4d0db}
+.cti-filtros input,.cti-filtros select{padding:7px 9px;min-height:34px}
+@media(min-width:900px){
+ .cti-grid{display:block;border:1px solid #26384a;border-radius:10px;overflow:hidden}
+ .cti-grid>article{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.6fr) 168px;align-items:center;gap:4px 16px;padding:8px 14px;border:0;border-bottom:1px solid #22323f;border-radius:0;background:#111d2a}
+ .cti-grid>article:nth-child(even){background:#0f1924}
+ .cti-grid>article:last-child{border-bottom:0}
+ .cti-grid>article:hover{background:#152435}
+ .cti-grid h3{font-size:.9rem}
+ .cti-grid p{font-size:.82rem;color:#c4d0db}
+ .cti-grid .cti-vaga{font-size:.82rem;color:#9bdeff;font-weight:600}
+ .cti-grid small{font-size:.76rem;line-height:1.35}
+ .cti-grid>article>button{grid-column:5;justify-self:stretch}
+ .cti-grid .ct-primary{margin:0;min-height:32px;padding:5px 10px;font-size:12px}
+ .cti-grid>article:has(>.cti-clube)>p:not(.cti-vaga):first-of-type{grid-column:2}
+}
+@media(max-width:650px){.cti-central>:not(.ctm-panel-heading):not(.ctm-note){margin-left:16px;margin-right:16px}}

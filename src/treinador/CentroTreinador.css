@@ -83,7 +83,7 @@
 @media(max-width:650px){
  .ct.ct-manager{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
  .ctm-sidebar{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:60;margin:0;min-height:0;border:0;border-top:1px solid #2b3d50;border-radius:16px 16px 0 0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#0c1622f5;box-shadow:0 -10px 30px #0009;backdrop-filter:blur(10px)}
- .ctm-sidebar nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;overflow:visible;padding:0;scroll-snap-type:none}
+ .ctm-sidebar nav{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;overflow:visible;padding:0;scroll-snap-type:none}
  .ctm-sidebar nav button{flex-direction:column;justify-content:center;align-items:center;gap:4px;width:100%;min-width:0;min-height:56px;padding:6px 0;font-size:9.5px;text-align:center;border-radius:10px}
  .ctm-sidebar nav button svg{width:21px;height:21px}
  .ctm-sidebar nav button[aria-current=page]{background:#73d4ae1c}
@@ -237,3 +237,5 @@
 .ctm-resumo-clube span{font-size:.82rem;color:#a9b8c6}
 .ctm-resumo-clube [data-alerta] strong,.ctm-resumo-clube [data-alerta] span{color:#f2b766}
 @media(max-width:900px){.ctm-resumo-clube{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.ctm-sidebar nav{gap:0}.ctm-sidebar nav button{font-size:9px;letter-spacing:-.1px}}
+@media(max-width:360px){.ctm-sidebar nav button{font-size:8px}.ctm-sidebar nav button svg{width:19px;height:19px}}

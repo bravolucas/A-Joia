@@ -43,3 +43,15 @@
 .sch-conv .sch-lista>article>div:not(:first-child) small{display:block}
 @media(max-width:900px){.sch-conv .sch-lista>article{grid-template-columns:minmax(0,1fr) auto}.sch-conv .sch-lista>article>div:first-child{grid-column:1/-1}}
 @media(max-width:600px){.sch-conv .sch-filtros{grid-template-columns:1fr}}
+/* F16 · margens internas dos painéis .sch e coluna de nomes legível */
+.ctm-panel.sch>:not(.ctm-panel-heading){margin-left:24px;margin-right:24px}
+.ctm-panel.sch>:last-child{margin-bottom:22px}
+@media(max-width:650px){.ctm-panel.sch>:not(.ctm-panel-heading){margin-left:16px;margin-right:16px}}
+.sch-tabela td:first-child,.sch-tabela th:first-child{min-width:150px}
+.sch-tabela td:first-child .ajoia-entity-link{overflow-wrap:normal;word-break:normal;white-space:normal;text-align:left}
+@media(max-width:600px){.sch-tabela td:first-child,.sch-tabela th:first-child{min-width:120px}}
+.sch .sch-tabela button.ajoia-entity-link{padding:0;border:0;background:none;color:#e7efff;font-size:.84rem;font-weight:600;border-radius:0}
+.sch .sch-tabela button.ajoia-entity-link:hover{color:#9bdeff;text-decoration:underline}
+.sch .sch-tabela td:nth-child(2) button.ajoia-entity-link{font-weight:400;color:#c4d0db}
+.sch-filtros label{font-size:.78rem;color:#9fb2c4}
+.sch-filtros input:not([type=checkbox]),.sch-filtros select{min-height:34px;font-size:.86rem}

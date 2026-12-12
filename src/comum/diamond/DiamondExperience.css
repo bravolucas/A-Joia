@@ -506,3 +506,7 @@ html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-cenario-inline,.d
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-cenario-inline img{display:block;width:100%;height:clamp(96px,16vw,180px);object-fit:cover;object-position:center 55%}
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-cenario-celebracao img{display:block;width:100%;height:clamp(70px,12vw,130px);object-fit:cover;object-position:center 45%}
 @media(max-width:650px){html[data-diamond-preview="1"][data-visual="diamante"] .dx-cenario-celebracao img{height:72px}}
+
+/* Diamond II — preserve the emotional focal point and the tactical board. */
+html[data-diamond-preview="1"][data-visual="diamante"] [data-cenario-id="r26-derrota-eliminacao"] img{height:clamp(124px,21vw,240px);object-position:center 25%}
+html[data-diamond-preview="1"][data-visual="diamante"] [data-cenario-id="r20-reuniao-tatica"] img{height:clamp(124px,19vw,220px);object-position:center 30%}

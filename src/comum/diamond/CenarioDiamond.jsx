@@ -7,5 +7,5 @@ export default function CenarioDiamond({id,classe='dx-cenario-inline'}){
  if(!diamondPreviewAtivo())return null;
  const cenario=cenarioLocalDiamond(id,null);
  if(!cenario)return null;
- return <picture className={classe} aria-hidden="true"><source media="(max-width:650px)" srcSet={cenario.mobile}/><img src={cenario.desktop} alt="" loading="lazy" decoding="async"/></picture>;
+ return <picture className={classe} data-cenario-id={id} aria-hidden="true"><source media="(max-width:650px)" srcSet={cenario.mobile}/><img src={cenario.desktop} alt="" loading="lazy" decoding="async"/></picture>;
 }

@@ -273,3 +273,5 @@
 .ctm-th-ordem{padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 .ctm-th-ordem:hover{color:#9bdeff}
 .ctm-th-ordem:focus-visible{outline:2px solid #9bdeff;outline-offset:2px}
+/* F14.3 · jovem da academia que jogou pelo profissional */
+.ctm-selo-base{display:inline-block;margin-left:6px;padding:1px 5px;border:1px solid #3d6b4f;border-radius:4px;color:#8fd6a8;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}

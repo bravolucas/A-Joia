@@ -50,7 +50,7 @@ export function atletasEstatisticasPainel(c={},ano){
   const r=p.historico?.findLast(a=>(Array.isArray(a)?a[0]:a.ano)===+ano);if(!r)continue;
   const a=Array.isArray(r)?{ano:r[0],clube:r[1],jogos:r[2],gols:r[3],assist:r[4],defesas:r[5]}:r;
   if(t.tipoEquipe==='selecao'?p.nac!==nac:a.clube!==t.clube)continue;
-  linhas.push({id:p.id,nome:p.nome,posicao:p.posicao,clube:a.clube,...a});
+  linhas.push({id:p.id,nome:p.nome,posicao:p.posicao,clube:a.clube,...a,...(p.base?{base:true}:{})});
  }
  return linhas.sort((a,b)=>(b.gols||0)-(a.gols||0)||(b.assist||0)-(a.assist||0)||(a.nome||'').localeCompare(b.nome||'','pt-BR'));
 }

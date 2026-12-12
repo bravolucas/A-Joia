@@ -1,0 +1,30 @@
+name: Homologar cenários finais Diamond
+on:
+  push:
+    branches: [homologacao/diamond-cenarios-finais]
+permissions:
+  contents: read
+jobs:
+  cenarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/escalacao-secundaria.test.mjs tests/fm-f10-f12-portal.test.mjs tests/fm-f12-disponibilidade-convocacao.test.mjs tests/diamond-direitos-imagens.test.mjs
+      - run: npm install --no-save @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/ajoia-preview.log 2>&1 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/diamond-cenarios-finais.spec.mjs --workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diamond-cenarios-finais
+          path: test-results/
+          if-no-files-found: warn

@@ -48,9 +48,9 @@ export default function GestaoElenco({c,onNegociar,integrada=false}){
  const titulosPerfil=conquistasPerfil.filter(t=>t.categoria==='titulo'),premiosPerfil=conquistasPerfil.filter(t=>t.categoria==='premio');
  const negociado=j=>g.movimentos.some(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada','dispensa'].includes(m.tipo)&&String(m.mundoId??m.jogador)===String(j.mundoId??j.id));
  const listados=new Set((g.listaTransferencia||[]).map(String)),listado=j=>listados.has(String(j.mundoId??j.id));
- const ofertas=ofertasPendentesTecnico(g),respondidas=g.ofertas?.ano===g.ano?g.ofertas.itens.filter(o=>o.status!=='pendente'):[];
+ const ofertas=ofertasPendentesTecnico(g),respondidas=g.ofertas?.ano===g.ano?g.ofertas.itens.filter(o=>o.status!=='pendente'&&o.status!=='agendada'):[];
  const agir=async(tipo,id,extra)=>{if(ocupado)return;O(true);E('');try{await onNegociar(tipo,id,extra);}catch(e){E(e.message);}finally{O(false);}};
- const STATUS={aceita:'Negócio fechado',recusada:'Recusada',retirada:'Retirada pelo clube',encerrada:'Encerrada'};
+ const STATUS={aceita:'Negócio fechado',recusada:'Recusada',retirada:'Retirada pelo clube',encerrada:'Encerrada',expirada:'Expirou sem resposta'};
  return <section className={`ge ${integrada?'ge-integrada':''}`} aria-label="Elenco e contratos">
  {!integrada&&<div className="ge-cabecalho"><div className="ge-clube"><Escudo nome={g.clube} size={42}/><div><span className="ge-sobretitulo">CENTRAL DO ELENCO</span><h3><LinkEntidade tipo="clube" nome={g.clube}/></h3><p>{g.ano} · {g.elenco.length} jogadores</p></div></div><span className={`ge-janela ${aberta?'ge-aberta':''}`}>{aberta?'Janela aberta':'Janela fechada'}</span></div>}
  <div className="ge-financas"><article><span>Orçamento de transferências</span><strong>{dinheiro(g.saldo)}</strong></article><article><span>Folha mensal</span><strong>{dinheiro(resumo.folha)}</strong></article><article><span>Limite salarial mensal</span><strong>{dinheiro(g.tetoSalarial)}</strong></article></div>

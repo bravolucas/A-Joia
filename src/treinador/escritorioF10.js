@@ -30,7 +30,7 @@ export function mensagensEscritorioF10(c={}){
  const t=c?.tecnico;
  if(!historia(t)||t.aposentado)return [];
  const msgs=[];
- const g=t.gestao||{},pendentes=(g.ofertas?.ano===g.ano?g.ofertas.itens||[]:[]).filter(o=>o.status==='pendente');
+ const g=t.gestao||{},pendentes=(g.ofertas&&g.ofertas.ano===g.ano?g.ofertas.itens||[]:[]).filter(o=>o.status==='pendente');
  // Só a pré-temporada aceita resposta (validarJanela); fora dela as ofertas não têm mais ação e caducam na virada do ano.
  const janelaAberta=!!janelaRecrutamentoHistoria(t)?.aberta,ofertas=ofertasRespondiveisF8(t),relogio=relogioOfertasF8(t);
  // F8: propostas da janela intermediária em aberto são respondíveis; as demais pendentes já perderam a janela.
@@ -110,6 +110,11 @@ export function mensagensEscritorioF10(c={}){
  if(semana)msgs.push({id:`sobrecarga:${t.ano}:${semana.chave}`,remetente:'preparador',cargo:REMETENTES_ESCRITORIO_F10.preparador,categoria:'medico',
   titulo:`Semana com ${semana.jogos} jogos: ${semana.atletas.length?`${semana.atletas.slice(0,3).map(a=>`${a.nome} (${a.minutos} min)`).join(', ')}${semana.atletas.length>3?` e mais ${semana.atletas.length-3}`:''} acumula${semana.atletas.length>1?'m':''} ${LIMITE_SOBRECARGA_F5}+ minutos`:'nenhum atleta passou do limite de minutos'}`,
   area:'elenco',obrigatoria:false,prioridade:semana.atletas.length?3:5,ano:t.ano});
+ // F5.3 · Ritmo de jogo: titulares naturais (11 maiores OVR) sem minutos nos últimos 4 jogos, sem lesão nem suspensão.
+ const ritmo=ritmoJogoF5(t);
+ if(ritmo)msgs.push({id:`ritmo:${t.ano}:${ritmo.chave}`,remetente:'preparador',cargo:REMETENTES_ESCRITORIO_F10.preparador,categoria:'medico',
+  titulo:`${ritmo.atletas.slice(0,3).map(a=>a.nome).join(', ')}${ritmo.atletas.length>3?` e mais ${ritmo.atletas.length-3}`:''} ${ritmo.atletas.length>1?'estão':'está'} há ${JOGOS_RITMO_F5} jogos sem atuar e ${ritmo.atletas.length>1?'perdem':'perde'} ritmo de jogo`,
+  area:'elenco',obrigatoria:false,prioridade:4,ano:t.ano});
  // Comissão: mudanças de mandato e o que o profissional delegado fez.
  const totalMandatos=Array.isArray(t.historicoMandatosF7)?t.historicoMandatosF7.length:0;
  for(const [i,h] of historicoMandatosF7(t,{limite:8}).entries()){
@@ -214,4 +219,25 @@ export function sobrecargaSemanalF5(t){
  const fora=new Set((t.gestao?.elenco||[]).filter(j=>j.emprestimo).map(j=>String(j.mundoId??j.id)));
  const atletas=[...minutos].filter(([id,m])=>m>=LIMITE_SOBRECARGA_F5&&!fora.has(id)).map(([id,m])=>({id,nome:nomeAtleta(t,id),minutos:Math.round(m)})).filter(a=>a.nome).sort((a,b)=>b.minutos-a.minutos||a.nome.localeCompare(b.nome));
  return {chave:Math.round(ultima*28),jogos:semana.length,atletas};
+}
+
+// F5.3 · Ritmo de jogo (só leitura): entre os 11 maiores OVR do elenco próprio,
+// quem não atuou nos últimos 4 jogos do clube estando disponível (sem lesão em
+// nenhuma dessas datas e sem suspensão a cumprir). Não altera desempenho.
+export const JOGOS_RITMO_F5=4;
+export function ritmoJogoF5(t){
+ if(!historia(t)||t.tipoEquipe==='selecao')return null;
+ const jogos=[],vistos=new Set();
+ for(const j of t.calendarioRecentes||[])if(j?.partidaId&&!vistos.has(j.partidaId)&&j.ano===t.ano&&Number.isFinite(j.data)&&j.escalacao?.clube===t.clube){vistos.add(j.partidaId);jogos.push(j);}
+ if(jogos.length<JOGOS_RITMO_F5)return null;
+ const ultimos=jogos.sort((a,b)=>a.data-b.data).slice(-JOGOS_RITMO_F5),atuaram=new Set();
+ for(const j of ultimos)for(const [id,m] of cargaDaPartidaHistoria(j,t.clube))if(m>0)atuaram.add(String(id));
+ if(!atuaram.size)return null; // jogos sem registro de minutos: não há como afirmar.
+ const lesionados=new Set();
+ for(const j of ultimos)for(const id of indisponibilidadeMedicaHistoria(t,{data:j.data}).keys())lesionados.add(String(id));
+ for(const id of indisponibilidadeMedicaHistoria(t,{data:ultimos.at(-1).data+1e-6}).keys())lesionados.add(String(id));
+ const disciplina=disponibilidadeDisciplinaHistoria(t);
+ const titulares=(t.gestao?.elenco||[]).filter(j=>!j.emprestimo&&Number.isFinite(j.ovr)).sort((a,b)=>b.ovr-a.ovr||String(a.nome).localeCompare(String(b.nome))).slice(0,11);
+ const atletas=titulares.filter(j=>{const id=String(j.mundoId??j.id);return j.nome&&!atuaram.has(id)&&!lesionados.has(id)&&!(disciplina.get(id)?.suspensao>0);}).map(j=>({id:String(j.mundoId??j.id),nome:j.nome,ovr:j.ovr}));
+ return atletas.length?{chave:ultimos.at(-1).partidaId,atletas}:null;
 }

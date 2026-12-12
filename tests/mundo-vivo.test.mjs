@@ -99,6 +99,19 @@ test('cópia rápida preserva o contrato JSON e isola dados mutáveis, compartil
  novo.attrs.passe=90;assert.equal(novo.picoAttrs.passe,70);assert.equal(c.attrs.passe,70);
 });
 
+test('cópia rápida compartilha o histórico sazonal (cópia na escrita) e o resto do atleta continua isolado',async()=>{
+ const {clonarEstado}=await import('../src/simulacao/clonarEstado.js');
+ const {registrarHistoricoTemporada}=await import('../src/simulacao/historicoJogadorMundo.js');
+ const p={id:'a',ovr:70,jogos:10,gols:3,assist:1,nota:6.8};p.historicoTemporadas=registrarHistoricoTemporada(p,{temporada:1,ano:2030,clube:'X',idadeInicial:20,ovrInicial:68});
+ const c={mundo:{jogadores:[p]}},novo=clonarEstado(c);
+ assert.deepEqual(novo,JSON.parse(JSON.stringify(c)));assert.equal(novo.mundo.jogadores[0].historicoTemporadas,p.historicoTemporadas);
+ novo.mundo.jogadores[0].ovr=80;assert.equal(p.ovr,70);
+ // O registro de uma nova temporada cria lista e tupla novas: a cópia anterior não muda.
+ const antes=JSON.stringify(novo);p.historicoTemporadas=registrarHistoricoTemporada(p,{temporada:2,ano:2031,clube:'Y',idadeInicial:21,ovrInicial:70});
+ assert.equal(JSON.stringify(novo),antes);
+ const total=clonarEstado(c,{compartilharUniverso:false});assert.notEqual(total.mundo.jogadores[0].historicoTemporadas,p.historicoTemporadas);
+});
+
 test('snapshot de salvamento isola também o arquivo e preserva o contrato JSON',async()=>{
  const {clonarEstado}=await import('../src/simulacao/clonarEstado.js');
  const arquivo={versao:1,anos:[2030],atletas:{a:{nome:'Atleta',temporadas:[[2030,10,3]]}}};

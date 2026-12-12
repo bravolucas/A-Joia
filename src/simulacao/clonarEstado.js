@@ -1,9 +1,15 @@
 /** Copia os dados JSON da carreira sem serializar e reler milhares de atletas.
- * O arquivo é imutável: cada fechamento cria novos mapas e novas linhas. */
+ * O arquivo é imutável: cada fechamento cria novos mapas e novas linhas.
+ * O histórico sazonal dos atletas (`historicoTemporadas`) também é só de
+ * cópia na escrita: registrarHistoricoTemporada devolve sempre uma lista nova
+ * com tuplas novas, e nada altera uma tupla gravada. Numa carreira longa ele é
+ * metade dos nós do mundo (~1 milhão na 9ª temporada); copiá-lo a cada clique
+ * dobrava o tempo do save. */
 export function clonarEstado(valor,{compartilharUniverso=true}={}){
  const ativos=new WeakSet();
  function copiar(v,chave='',emArray=false){
   if(compartilharUniverso&&chave==='universo'&&v?.versao)return v;
+  if(compartilharUniverso&&chave==='historicoTemporadas'&&Array.isArray(v))return v;
   if(v===null)return null;
   const tipo=typeof v;
   if(tipo==='number')return Number.isFinite(v)?(v===0?0:v):null;

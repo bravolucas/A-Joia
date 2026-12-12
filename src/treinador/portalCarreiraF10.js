@@ -21,7 +21,7 @@ export function pendenciasPortalF10(t,c=null){
  if(t.fase==='resultado'&&p.avaliacaoPendente)itens.push({id:'copas',titulo:'Concluir competições antes do balanço',area:'competicoes',prioridade:2});
  const g=t.gestao;
  if(t.tipoEquipe!=='selecao'&&g?.clube===t.clube&&g.ano===t.ano){
-  const ofertas=(g.ofertas?.ano===g.ano?g.ofertas.itens||[]:[]).filter(o=>o.status==='pendente').length;
+  const ofertas=(g.ofertas&&g.ofertas.ano===g.ano?g.ofertas.itens||[]:[]).filter(o=>o.status==='pendente').length;
   if(ofertas)itens.push({id:'ofertas',titulo:ofertas+' oferta(s) pendente(s)',area:'transferencias',prioridade:3});
   const contratos=(g.elenco||[]).filter(j=>!j.aposentado&&!j.emprestimo&&Number.isInteger(j.contrato)&&j.contrato<=1).length;
   if(contratos)itens.push({id:'contratos',titulo:contratos+' contrato(s) a revisar',area:'elenco',prioridade:4});

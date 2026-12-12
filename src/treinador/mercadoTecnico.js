@@ -256,7 +256,7 @@ export function consultarVendaIntermediariaHistoria(c,id,{destino:destinoFixo=nu
  const porClube=new Map();
  for(const x of c.mundo.jogadores)if(!x.aposentado&&x.clubeNome){if(!porClube.has(x.clubeNome))porClube.set(x.clubeNome,[]);porClube.get(x.clubeNome).push(x);}
  const candidatos=[],ctx=contextoFinanceiroOfertasHistoria(c);
- const pendentes=(g.ofertas?.ano===g.ano?g.ofertas.itens:[]).filter(o=>String(o.mundoId)!==String(id));
+ const pendentes=(g.ofertas&&g.ofertas.ano===g.ano?g.ofertas.itens:[]).filter(o=>String(o.mundoId)!==String(id));
  for(const cl of CLUBES){
   const ligaDestino=t.ligasMundo?.[cl.nome]||cl.liga;
   if(destinoFixo&&cl.nome!==destinoFixo)continue; // F8: proposta já feita por um clube
@@ -473,7 +473,7 @@ export function gerarOfertasTecnico(c,{apenas=null}={}){
  const forcaClube=Number(t.elenco)||g.forcaMercado||60;
  const caixa=cl=>c.mundo.caixaClubes?.[cl.nome]??Math.round(valorMercadoEuro({ovr:cl.forca,idade:26,liga:cl.liga,contrato:3})*25*.2);
  const ofertas=[],ctx=mercadoFinanceiroHistoria(t)?contextoFinanceiroOfertasHistoria(c):null;
- const existentes=g.ofertas?.ano===g.ano?g.ofertas.itens:[];
+ const existentes=g.ofertas&&g.ofertas.ano===g.ano?g.ofertas.itens:[];
  const pendentes=existentes.filter(o=>o.status==='pendente');
  for(const j of g.elenco){
   if(j.emprestimo||apenas!==null&&idAtleta(j)!==String(apenas))continue;
@@ -509,7 +509,7 @@ export function sincronizarOfertasTecnico(c,{apenas=null}={}){
  if(!g?.cadastroUnificado||t.fase!=='pretemporada')return c;
  // As propostas espontâneas chegam uma vez por janela; depois, só listar um atleta atrai novas.
  if(g.ofertas?.ano===g.ano&&!apenas)return c;
- const atuais=g.ofertas?.ano===g.ano?g.ofertas.itens:[];
+ const atuais=g.ofertas&&g.ofertas.ano===g.ano?g.ofertas.itens:[];
  let novas=gerarOfertasTecnico(c,{apenas}).filter(o=>!atuais.some(a=>a.id===o.id)&&(!apenas||String(o.mundoId)===String(apenas)));
  if(!novas.length&&g.ofertas?.ano===g.ano)return c;
  // F8: na História V2 as propostas chegam ao longo da janela, com prazo de até 7 dias.

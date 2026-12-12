@@ -101,7 +101,7 @@ export function destinoDaVenda(c,j){
  const g=c.tecnico.gestao,porClube=new Map(),preco=Math.round(j.valor*.8);
  const qualidade=Number.isFinite(j.qualidade)?j.qualidade:j.ovr;
  const ctx=mercadoFinanceiroHistoria(c.tecnico)?contextoFinanceiroOfertasHistoria(c):null;
- const pendentes=(g.ofertas?.ano===g.ano?g.ofertas.itens:[]).filter(o=>String(o.mundoId)!==chave(idMundo(j)));
+ const pendentes=(g.ofertas&&g.ofertas.ano===g.ano?g.ofertas.itens:[]).filter(o=>String(o.mundoId)!==chave(idMundo(j)));
  for(const p of c.mundo.jogadores){
   if(p.aposentado||!p.clubeNome)continue;
   if(!porClube.has(p.clubeNome))porClube.set(p.clubeNome,[]);

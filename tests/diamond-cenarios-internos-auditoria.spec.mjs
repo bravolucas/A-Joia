@@ -69,7 +69,7 @@ for(const width of [390,1366]) test('Diamond: abertura sem download antecipado d
     try{
       const page=await context.newPage();
       const pedidos=[];
-      page.on('request',req=>{if(/\/r(?:0[1-9]|1[01])-[^/]+\.webp(?:\?|$)/.test(new URL(req.url()).pathname))pedidos.push(req.url());});
+      page.on('request',req=>{if(/\/r(?:0[1-9]|1[01])-[^/]+\.webp(?:\?|$)/.test(new globalThis.URL(req.url()).pathname))pedidos.push(req.url());});
       await page.goto(URL+sufixo);
       await expect(page.locator('.menu-grade')).toBeVisible({timeout:30000});
       await page.waitForLoadState('networkidle');

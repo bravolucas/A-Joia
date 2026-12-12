@@ -74,7 +74,7 @@ export function mensagensEscritorioF10(c={}){
  for(const o of aguardando)msgs.push({id:'oferta-aguardando:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
   titulo:`${o.clube} aguarda resposta por ${o.nome}${prazoDe(o)?` (${prazoDe(o)})`:''}: o calendário para na janela antes do prazo`,area:'transferencias',obrigatoria:false,prioridade:4,ano:t.ano,atletaId:o.mundoId});
  // F8: propostas que venceram no prazo de 7 dias dentro da janela.
- for(const o of (g.ofertas?.ano===g.ano?g.ofertas.itens||[]:[]).filter(x=>x.status==='expirada'&&(relogio||x.janela==='intermediaria')))msgs.push({id:'oferta-expirada:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
+ for(const o of (g.ofertas&&g.ofertas.ano===g.ano?g.ofertas.itens||[]:[]).filter(x=>x.status==='expirada'&&(relogio||x.janela==='intermediaria')))msgs.push({id:'oferta-expirada:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
   titulo:`A proposta do ${o.clube} por ${o.nome} expirou sem resposta${o.motivo==='pedido-saida'?`: ${o.nome} ficou frustrado`:''}`,area:'transferencias',obrigatoria:false,prioridade:o.motivo==='pedido-saida'?3:5,ano:t.ano,atletaId:o.mundoId});
  // Jurídico: suspensões a cumprir nos próximos jogos da liga e atletas a um cartão da suspensão.
  if(t.tipoEquipe!=='selecao'){

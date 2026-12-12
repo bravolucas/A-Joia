@@ -195,3 +195,8 @@ test('F5.3: ritmo de jogo aponta quem jogava e ficou 4 jogos parado, sem lesiona
  const mais={...lesao,calendarioRecentes:[...lesao.calendarioRecentes,jogo(9)]};
  assert.equal(msgs({tecnico:mais}).find(x=>x.id.startsWith('ritmo:'))?.id,'ritmo:2030:j9','mesmo grupo parado: a mensagem não se repete a cada jogo');
 });
+test('F10.1a: treinador sem gestão de elenco (sem ano nem ofertas) não quebra o Escritório',()=>{
+ const c=carreira();c.tecnico.gestao={};
+ assert.doesNotThrow(()=>mensagensEscritorioF10(c));
+ delete c.tecnico.gestao;assert.doesNotThrow(()=>mensagensEscritorioF10(c));
+});

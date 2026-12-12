@@ -1,3 +1,5 @@
+import MarcaLigaDiamond from '../comum/diamond/MarcaLigaDiamond.jsx';
+import {temaLiga} from '../competicoes/temasLigas.js';
 import ResumoPartida from '../comum/ResumoPartida.jsx';
 import React,{useMemo,useState} from 'react';
 import {Escudo} from './uiTreinador.jsx';
@@ -46,7 +48,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
  const adv=['liga','playoff'].includes(prox?.tipo)?(typeof prox.adversario==='string'?{nome:prox.adversario,casa:prox.casa,forca:prox.forca}:prox.adversario):null,d=prox?.tipo==='copa'?prox.decisao:null;
  const copaIA=prox?.tipo==='copa'&&prox.campanha.gruposSincronizadosHistoria&&rodadaAutomaticaCopa(prox.campanha);
  return <section className="cal-temporada" aria-label="Calendário da temporada">
-  <header className="cal-topo"><div><small>CALENDÁRIO · TEMPORADA {t.ano}{dados.simulacaoLiga==='principais'?' · PRINCIPAIS JOGOS':''}</small><h2>{prox?rotuloDia(prox.data,t.ano):'Temporada encerrada'}</h2></div>
+  <header className="cal-topo" style={{'--dx-liga-cor':temaLiga(nomeLiga,dados.ligaId).cor}}><MarcaLigaDiamond nome={nomeLiga} ligaId={dados.ligaId}><div><small>CALENDÁRIO · TEMPORADA {t.ano}{dados.simulacaoLiga==='principais'?' · PRINCIPAIS JOGOS':''}</small><h2>{prox?rotuloDia(prox.data,t.ano):'Temporada encerrada'}</h2></div></MarcaLigaDiamond>
    {minha&&<div className="cal-situacao"><strong>{minha.posicao}º</strong><span>{minha.pontos} pts · {minha.jogos}{totalJogos?`/${totalJogos}`:''} jogos</span></div>}</header>
 
   <section className="cal-ritmo" aria-label="Ritmo da simulação"><h3>Como simular a temporada?</h3><div role="group" aria-label="Simulação das ligas">{[["jogo-a-jogo","Jogo a jogo","Decida em todas as rodadas"],["principais","Jogos importantes","Clássicos e jogos decisivos; copas interativas"]].map(([id,titulo,desc])=><button type="button" key={id} disabled={ocupado} aria-pressed={(dados.simulacaoLiga||"jogo-a-jogo")===id} onClick={()=>acao({modo:"ritmoLiga",ritmo:id})}><strong>{titulo}</strong><small>{desc}</small></button>)}</div><p>Você pode alterar o ritmo durante a carreira, sem perder os resultados já registrados.</p></section>

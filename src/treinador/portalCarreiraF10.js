@@ -4,6 +4,7 @@ import {diagnosticoDiretoriaF9} from './diagnosticoDiretoriaF9.js';
 import {confiancaAreasF9} from './confiancaAreasF9.js';
 import {tabelaCalendarioTecnico} from './tecnico.js';
 import {estadoConvivenciaHistoria,avaliarExpectativaHistoria} from './convivenciaHistoria.js';
+import {alertaVencimentosF8} from './alertaVencimentosF8.js';
 import {aposentadoriasAnunciadasF2} from './aposentadoriaAnunciadaF2.js';
 // Atalhos de consulta, não uma segunda fila de ações ou notificações.
 // F10.1: com a carreira completa (c), agrupa também alertas de outras fases
@@ -25,6 +26,8 @@ export function pendenciasPortalF10(t,c=null){
   if(ofertas)itens.push({id:'ofertas',titulo:ofertas+' oferta(s) pendente(s)',area:'transferencias',prioridade:3});
   const contratos=(g.elenco||[]).filter(j=>!j.aposentado&&!j.emprestimo&&Number.isInteger(j.contrato)&&j.contrato<=1).length;
   if(contratos)itens.push({id:'contratos',titulo:contratos+' contrato(s) a revisar',area:'elenco',prioridade:4});
+  const cobertura=alertaVencimentosF8(g.elenco);
+  if(cobertura?.critico&&cobertura.total>0)itens.push({id:'elenco-projetado',titulo:'Atenção: '+cobertura.garantidos+' profissionais com vínculo confirmado para a próxima temporada',area:'transferencias',prioridade:2});
   const s=estadoConvivenciaHistoria(t);
   if(s){
    const st=s.acordos.map(a=>avaliarExpectativaHistoria(a).status);

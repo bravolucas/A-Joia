@@ -1,0 +1,19 @@
+name: Validar planejamento salarial F13
+on:
+  push:
+    branches: [feat/f13-planejamento-salarial]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f13-planejamento-salarial.test.mjs tests/fm-f8-alerta-vencimentos.test.mjs
+      - run: npm run build

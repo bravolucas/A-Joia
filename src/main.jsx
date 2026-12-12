@@ -10,12 +10,15 @@ import "./comum/VisualFutebol.css";
 import "./comum/FluxoResultados.css";
 import "./comum/ArenaMini.css";
 import "./comum/efeitos/Diamante.css";
+import "./comum/diamond/DiamondExperience.css";
+import {aplicarDiamondPreview} from "./comum/diamond/visualDiamond.js";
 
 async function iniciar(){
 // Piloto de navegação: só habilitado explicitamente até homologar o fluxo inteiro.
 const aberturaSeletiva=new URLSearchParams(location.search).get('aberturaSeletiva')==='1';
 await prepararArmazenamento({seletivo:aberturaSeletiva});
 aplicarVisualSalvo();
+aplicarDiamondPreview(document.documentElement,location.search);
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <LimiteDeErro>

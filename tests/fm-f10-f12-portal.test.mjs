@@ -17,10 +17,10 @@ test('F11: histórico deduplica e distingue interesse de contratação',()=>{
  assert.equal(relatorioCandidaturasF11(t).taxaInteresse,null);assert.equal(relatorioCandidaturasF11({...t,modalidade:'express'}),null);
 });
 test('F12: identifica divergências, duplicação e dados provisórios sem alterar convocação',()=>{
- const p={id:1,nac:'BRA',posicao:'GOL'},q={id:2,nac:'BRA',posicao:'ATA'},r={id:3,nac:'BRA',posicao:'MC'};
+ const p={id:1,nac:'BRA',posicao:'GOL',clubeNome:'Santos'},q={id:2,nac:'BRA',posicao:'ATA',clubeNome:'Santos'},r={id:3,nac:'BRA',posicao:'MC',clubeNome:'Santos'};
  const c={tecnico:{...t,tipoEquipe:'selecao',selecao:'BRA',selecoesV2:{selecoes:{BRA:{ano:2030,convocados:[p,p,q,r]}}}},mundo:{jogadores:[{...p,nacOrigem:'provisoria'},{...q,nac:'ARG'}]}};
  const antes=JSON.stringify(c),d=diagnosticoSelecaoF12(c);
- assert.equal(d.total,3);assert.equal(d.contagem.GOL,1);assert.equal(d.goleirosInsuficientes,true);
+ assert.equal(d.total,3);assert.equal(d.contagem.GOL,1);assert.equal(d.goleirosInsuficientes,true);assert.equal(d.aptos.GOL,1);assert.equal(d.totalAptos,1);
  assert.deepEqual(d.alertas.map(x=>x.tipo),['nacionalidade-provisoria','duplicado','nacionalidade-divergente','cadastro-ausente']);
  assert.equal(JSON.stringify(c),antes);
 });

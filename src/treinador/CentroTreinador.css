@@ -270,3 +270,6 @@
 .ctm-table:has(.ctm-score) th:nth-child(2){text-align:right}
 .ctm-table:has(.ctm-score) td:nth-child(2) .ctm-table-club{justify-content:flex-end;flex-direction:row-reverse}
 .ctm-table:has(.ctm-score) th:nth-child(4){text-align:left}
+.ctm-th-ordem{padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.ctm-th-ordem:hover{color:#9bdeff}
+.ctm-th-ordem:focus-visible{outline:2px solid #9bdeff;outline-offset:2px}

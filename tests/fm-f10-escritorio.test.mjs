@@ -34,21 +34,31 @@ test('F10.1a: suspensão pendente aparece; fora do História V2 não há mensage
  assert.deepEqual(mensagensEscritorioF10({}),[]);
 });
 
-test('F10.1a: lidas por carreira, clube e ano, limitadas e filtráveis', async () => {
- const {lerLidasEscritorioF10,marcarLidasEscritorioF10,filtrarEscritorioF10,chaveLidasEscritorioF10,LIMITE_LIDAS_ESCRITORIO_F10}=await import('../src/treinador/escritorioF10.js');
+test('F10.1a: lidas e arquivo por carreira (c.codigo), clube e ano, limitados', async () => {
+ const E=await import('../src/treinador/escritorioF10.js');
  const mem=new Map(),armazem={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};
- const t={id:'tec1',clube:'Clube A',ano:2026};
- assert.equal(lerLidasEscritorioF10(t,armazem).size,0);
- marcarLidasEscritorioF10(t,['a','b'],armazem);
- const lidas=lerLidasEscritorioF10(t,armazem);
- assert.deepEqual([...lidas],['a','b']);
- assert.equal(lerLidasEscritorioF10({...t,ano:2027},armazem).size,0,'novo ano começa sem lidas');
- const msgs=[{id:'a',categoria:'x'},{id:'c',categoria:'x'}];
- assert.deepEqual(filtrarEscritorioF10(msgs,{naoLidas:true,lidas}).map(m=>m.id),['c']);
- marcarLidasEscritorioF10(t,Array.from({length:LIMITE_LIDAS_ESCRITORIO_F10+20},(_,i)=>'m'+i),armazem);
- assert.equal(JSON.parse(mem.get(chaveLidasEscritorioF10(t))).length,LIMITE_LIDAS_ESCRITORIO_F10);
- armazem.setItem(chaveLidasEscritorioF10(t),'{quebrado');
- assert.equal(lerLidasEscritorioF10(t,armazem).size,0,'dado corrompido não quebra');
+ const car=(codigo,ano,clube='Clube A')=>({codigo,tecnico:{nome:'Mesmo Nome',clube,ano}});
+ const c=car('C1',2026);
+ assert.equal(E.lerLidasEscritorioF10(c,armazem).size,0);
+ E.marcarLidasEscritorioF10(c,['a','b'],armazem);
+ assert.deepEqual([...E.lerLidasEscritorioF10(c,armazem)],['a','b']);
+ assert.equal(E.lerLidasEscritorioF10(car('C2',2026),armazem).size,0,'outra carreira com o mesmo nome não herda lidas');
+ assert.equal(E.lerLidasEscritorioF10(car('C1',2027),armazem).size,0,'novo ano começa sem lidas');
+ const lidas=E.lerLidasEscritorioF10(c,armazem),msgs=[{id:'a',categoria:'x'},{id:'c',categoria:'x'}];
+ assert.deepEqual(E.filtrarEscritorioF10(msgs,{naoLidas:true,lidas}).map(m=>m.id),['c']);
+ // arquivo: grava só quando muda, guarda temporadas anteriores e limita tamanho
+ assert.equal(E.arquivarEscritorioF10(c,[{id:'m1',cargo:'Diretoria',titulo:'T1',categoria:'pendencia'}],armazem),true);
+ assert.equal(E.arquivarEscritorioF10(c,[{id:'m1',cargo:'Diretoria',titulo:'T1',categoria:'pendencia'}],armazem),false);
+ for(let a=2027;a<=2031;a++)E.arquivarEscritorioF10(car('C1',a),[{id:'m'+a,cargo:'X',titulo:'T'+a,categoria:'x'}],armazem);
+ const arq=E.arquivoEscritorioF10(car('C1',2031),armazem);
+ assert.deepEqual(arq.map(x=>x.ano),[2030,2029,2028],'temporada atual fora; só as 4 mais recentes guardadas');
+ E.arquivarEscritorioF10(c,Array.from({length:E.LIMITE_ARQUIVO_ESCRITORIO_F10+15},(_,i)=>({id:'x'+i,titulo:'t',categoria:'x'})),armazem);
+ E.marcarLidasEscritorioF10(c,Array.from({length:E.LIMITE_LIDAS_ESCRITORIO_F10+20},(_,i)=>'l'+i),armazem);
+ const bruto=JSON.parse(mem.get(E.chaveEscritorioF10(c)));
+ assert.ok(Object.values(bruto.temporadas).every(v=>(v.itens||[]).length<=E.LIMITE_ARQUIVO_ESCRITORIO_F10&&(v.lidas||[]).length<=E.LIMITE_LIDAS_ESCRITORIO_F10));
+ armazem.setItem(E.chaveEscritorioF10(c),'{quebrado');
+ assert.equal(E.lerLidasEscritorioF10(c,armazem).size,0,'dado corrompido não quebra');
+ assert.deepEqual(E.arquivoEscritorioF10(c,armazem),[]);
 });
 
 test('F10.1a: cada oferta pendente vira mensagem do clube interessado', () => {

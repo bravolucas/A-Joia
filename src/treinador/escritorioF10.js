@@ -119,15 +119,45 @@ export function filtrarEscritorioF10(msgs,{categoria=null,remetente=null,naoLida
  return msgs.filter(m=>(!categoria||m.categoria===categoria)&&(!remetente||m.remetente===remetente)&&(!naoLidas||!lidas?.has(m.id))
   &&(!termo||normalizar(`${m.titulo} ${m.cargo||''}`).includes(termo)));
 }
-// Lidas/não lidas: só a lista de ids lidos, por carreira, clube e ano, limitada.
-export const LIMITE_LIDAS_ESCRITORIO_F10=200;
-export function chaveLidasEscritorioF10(t={}){return `ajoia:escritorio:${t.id??t.nome??'tecnico'}:${t.clube??'-'}:${t.ano??'-'}`;}
-export function lerLidasEscritorioF10(t,armazem=globalThis.localStorage){
- try{const v=JSON.parse(armazem?.getItem(chaveLidasEscritorioF10(t))||'[]');return new Set(Array.isArray(v)?v.map(String):[]);}catch{return new Set();}
+// Lidas e arquivo ficam no navegador, como os sorteios vistos: nada novo no save
+// e nenhuma gravação extra do save a cada clique. Um registro por carreira (c.codigo),
+// com as últimas temporadas; limites fixos para não crescer sem fim.
+export const LIMITE_LIDAS_ESCRITORIO_F10=200,LIMITE_ARQUIVO_ESCRITORIO_F10=60,TEMPORADAS_ARQUIVO_ESCRITORIO_F10=4;
+const temporadaF10=t=>`${t?.clube??'-'}|${t?.ano??'-'}`;
+export function chaveEscritorioF10(c={}){return `ajoia:escritorio:v2:${c?.codigo??c?.tecnico?.nome??'carreira'}`;}
+function lerEstado(c,armazem){
+ try{const v=JSON.parse(armazem?.getItem(chaveEscritorioF10(c))||'null');
+  return v&&v.versao===2&&v.temporadas&&typeof v.temporadas==='object'?v:{versao:2,temporadas:{}};}catch{return {versao:2,temporadas:{}};}
 }
-export function marcarLidasEscritorioF10(t,ids,armazem=globalThis.localStorage){
- const lidas=lerLidasEscritorioF10(t,armazem);for(const id of ids)lidas.add(String(id));
- const lista=[...lidas].slice(-LIMITE_LIDAS_ESCRITORIO_F10);
- try{armazem?.setItem(chaveLidasEscritorioF10(t),JSON.stringify(lista));}catch{}
- return new Set(lista);
+function gravarEstado(c,estado,armazem){
+ const ordem=Object.entries(estado.temporadas).sort((a,b)=>(a[1].ano??0)-(b[1].ano??0)).slice(-TEMPORADAS_ARQUIVO_ESCRITORIO_F10);
+ const final={versao:2,temporadas:Object.fromEntries(ordem)};
+ try{armazem?.setItem(chaveEscritorioF10(c),JSON.stringify(final));}catch{}
+ return final;
+}
+export function lerLidasEscritorioF10(c,armazem=globalThis.localStorage){
+ return new Set((lerEstado(c,armazem).temporadas[temporadaF10(c?.tecnico)]?.lidas||[]).map(String));
+}
+export function marcarLidasEscritorioF10(c,ids,armazem=globalThis.localStorage){
+ const t=c?.tecnico,estado=lerEstado(c,armazem),k=temporadaF10(t),atual=estado.temporadas[k]||{clube:t?.clube??null,ano:t?.ano??null,lidas:[],itens:[]};
+ const lidas=[...new Set([...(atual.lidas||[]).map(String),...ids.map(String)])].slice(-LIMITE_LIDAS_ESCRITORIO_F10);
+ gravarEstado(c,{...estado,temporadas:{...estado.temporadas,[k]:{...atual,lidas}}},armazem);
+ return new Set(lidas);
+}
+/** Guarda o texto das mensagens da temporada vigente; só grava se algo mudou. */
+export function arquivarEscritorioF10(c,msgs,armazem=globalThis.localStorage){
+ const t=c?.tecnico;if(!t||!Array.isArray(msgs))return false;
+ const estado=lerEstado(c,armazem),k=temporadaF10(t),atual=estado.temporadas[k]||{clube:t.clube??null,ano:t.ano??null,lidas:[],itens:[]};
+ const mapa=new Map((atual.itens||[]).map(x=>[x.id,x]));
+ for(const m of msgs)mapa.set(m.id,{id:m.id,cargo:m.cargo||m.remetente,titulo:m.titulo,categoria:m.categoria});
+ const itens=[...mapa.values()].slice(-LIMITE_ARQUIVO_ESCRITORIO_F10);
+ if(JSON.stringify(itens)===JSON.stringify(atual.itens||[]))return false;
+ gravarEstado(c,{...estado,temporadas:{...estado.temporadas,[k]:{...atual,itens}}},armazem);
+ return true;
+}
+/** Temporadas anteriores guardadas, da mais recente para a mais antiga (somente leitura). */
+export function arquivoEscritorioF10(c,armazem=globalThis.localStorage){
+ const k=temporadaF10(c?.tecnico);
+ return Object.entries(lerEstado(c,armazem).temporadas).filter(([chave,v])=>chave!==k&&v.itens?.length)
+  .map(([chave,v])=>({chave,clube:v.clube,ano:v.ano,itens:v.itens})).sort((a,b)=>(b.ano??0)-(a.ano??0));
 }

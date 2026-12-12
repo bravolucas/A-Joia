@@ -389,14 +389,14 @@ html[data-diamond-preview="1"][data-visual="diamante"] .cp-convocacao-pop .janel
 
 /* R03/R05/R11/R12: reaproveitamento provisório de cenários originais já creditados.
    Imagens decorativas, sem logotipos adicionais; nenhuma nova fotografia. */
-html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{min-height:112px;background:linear-gradient(90deg,#071321fa 0%,#071321df 65%,#07132185),url("../../../arte/cenarios/imprensa-premium.webp") center 55%/cover;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{min-height:112px;background:linear-gradient(90deg,#071321fa 0%,#071321df 65%,#07132185),var(--dx-cenario-desktop,url("../../../arte/cenarios/imprensa-premium.webp")) center 55%/cover;color:var(--dx-texto)}
 html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading p{color:var(--dx-secundario);max-width:62ch}
-html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header{min-height:100px;align-items:center;gap:10px;background:linear-gradient(90deg,#071321fa,#071321d9 62%,#07132199),url("../../../arte/cenarios/recuperacao-premium.webp") center 45%/cover;color:var(--dx-texto)}
+html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header{min-height:100px;align-items:center;gap:10px;background:linear-gradient(90deg,#071321fa,#071321d9 62%,#07132199),var(--dx-cenario-desktop,url("../../../arte/cenarios/recuperacao-premium.webp")) center 45%/cover;color:var(--dx-texto)}
 html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header small{color:var(--dx-secundario)}
 html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header strong{color:var(--dx-texto);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-width:480px){
- html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{min-height:96px;background-image:linear-gradient(90deg,#071321f5,#071321d9 65%,#07132185),url("../../../arte/cenarios/imprensa-premium-mobile.webp")}
- html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header{min-height:88px;flex-wrap:wrap;background-position:65% center}
+ html[data-diamond-preview="1"][data-visual="diamante"] .dx-imprensa>.ctm-panel-heading{min-height:96px;background-image:linear-gradient(90deg,#071321f5,#071321d9 65%,#07132185),var(--dx-cenario-mobile,url("../../../arte/cenarios/imprensa-premium-mobile.webp"))}
+ html[data-diamond-preview="1"][data-visual="diamante"] .ct-medico-historia>header{min-height:88px;flex-wrap:wrap;background-position:65% center;background-image:linear-gradient(90deg,#071321fa,#071321d9 62%,#07132199),var(--dx-cenario-mobile,url("../../../arte/cenarios/recuperacao-premium.webp"))}
 }
 
 /* R04: vestiário original da jornada apenas no confronto pré-jogo, não na transmissão ou no placar final. */
@@ -500,3 +500,9 @@ html[data-diamond-preview="1"][data-visual="diamante"] .dx-scouting-cenario img{
 /* R09/R10: ilustração da competição, não foto do estádio do mandante. */
 html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo[data-cenario-estadio="ilustrativo"]{background-image:linear-gradient(90deg,#071321e6,#071321c9),var(--dx-estadio-desktop,none);background-position:center 60%;}
 @media(max-width:650px){html[data-diamond-preview="1"][data-visual="diamante"] .liga-corpo[data-resultado="false"] .liga-duelo[data-cenario-estadio="ilustrativo"]{background-image:linear-gradient(90deg,#071321e6,#071321c9),var(--dx-estadio-mobile,none);}}
+
+/* Diamond II: arte decorativa sob demanda, sem cobrir controles ou troféus. */
+html[data-diamond-preview="1"][data-visual="diamante"] :is(.dx-cenario-inline,.dx-cenario-celebracao){display:block;width:100%;overflow:hidden;border-radius:10px;margin:0 0 12px;flex-shrink:0}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-cenario-inline img{display:block;width:100%;height:clamp(96px,16vw,180px);object-fit:cover;object-position:center 55%}
+html[data-diamond-preview="1"][data-visual="diamante"] .dx-cenario-celebracao img{display:block;width:100%;height:clamp(70px,12vw,130px);object-fit:cover;object-position:center 45%}
+@media(max-width:650px){html[data-diamond-preview="1"][data-visual="diamante"] .dx-cenario-celebracao img{height:72px}}

@@ -1,3 +1,4 @@
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {PainelPartidaHistoria} from './PainelPartidaHistoria.jsx';
 import {CartasEstrategia,Revelacao} from './CartasEstrategia.jsx';
 import ResumoPartida,{ParticipacaoJogador} from '../comum/ResumoPartida.jsx';
@@ -76,6 +77,9 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
  const forcas=[forcaCasa,forcaFora];
  const idEstadio=diamondPreviewAtivo()?idEstadioIlustrativoDiamond(tema.id):null;
  const estadioIlustrativo=idEstadio?cenarioLocalDiamond(idEstadio,null):null;
+ // Vestiário só nas ligas sem cenário dedicado e apenas antes da partida.
+ const vestiarioDiamond=diamondPreviewAtivo()&&!idEstadio&&!resultado?cenarioLocalDiamond('r04-vestiario-prejogo',null):null;
+ const cenarioPreJogo=estadioIlustrativo||vestiarioDiamond;
 
 
  const revelacao=resultado?.probabilidades?{nome:INTERVENCOES_TECNICO.find(op=>op.id===(resultado.estrategia||'manter'))?.nome||'Manter o plano',probabilidades:resultado.probabilidades,projecaoInicial:!!resultado.dinamicaHistoria}:null;
@@ -101,13 +105,14 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
    {(resultado?.motivoImportancia||!resultado&&dados.proximo?.motivoImportancia)&&<p className="cce-pressao">JOGO IMPORTANTE · {resultado?.motivoImportancia||dados.proximo?.motivoImportancia}</p>}
    <div className={animar?"cce-conteudo cce-oculto":"cce-conteudo"}>
    {!resultado&&manual&&<PainelPartidaHistoria manual={manual} ocupado={ocupado} onAcao={onManual}/>}
-   {!resultado&&!manual&&<><div className="cce-confronto liga-duelo" data-cenario-estadio={estadioIlustrativo?"ilustrativo":undefined} style={estadioIlustrativo?{"--dx-estadio-desktop":`url(${estadioIlustrativo.desktop})`,"--dx-estadio-mobile":`url(${estadioIlustrativo.mobile})`}:undefined}>{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={76}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'} · <span className="liga-forca" data-lado={i===0?'casa':'fora'} aria-label={`Força de ${n}`}>Força {Number.isFinite(forcas[i])?Math.round(forcas[i]):'—'}</span></span></div></React.Fragment>)}</div>
+   {!resultado&&!manual&&<><div className="cce-confronto liga-duelo" data-cenario-estadio={cenarioPreJogo?"ilustrativo":undefined} data-cenario-prejogo={vestiarioDiamond?"vestiario":undefined} style={cenarioPreJogo?{"--dx-estadio-desktop":`url(${cenarioPreJogo.desktop})`,"--dx-estadio-mobile":`url(${cenarioPreJogo.mobile})`}:undefined}>{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={76}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'} · <span className="liga-forca" data-lado={i===0?'casa':'fora'} aria-label={`Força de ${n}`}>Força {Number.isFinite(forcas[i])?Math.round(forcas[i]):'—'}</span></span></div></React.Fragment>)}</div>
    <div className="cce-pressao cce-contexto-generico">QUAL VAI SER A SUA LEITURA DO JOGO?</div><p className="cce-situacao">Como encarar esta rodada? <span>{preparoRodada?'Compare as projeções para este adversário.':'As chances aparecem depois.'}</span></p>
    <CartasEstrategia opcoes={preparoRodada?cartas.map(carta=>({...carta,risco:`${Math.round(preparoRodada[carta.id].vitoria*100)}% de vitória · projeção inicial` })):cartas} ocupado={ocupado} onEscolher={escolher}/>{manualDisponivel&&onManual&&<button type="button" className="ct-primary" disabled={ocupado} onClick={()=>onManual({modo:'iniciarManualHistoria',chave:chaveManual})}>Comandar partida · etapas de 15 min <span>→</span></button>}<div className="liga-classificacao-previa"><MiniClassificacao dados={dados} resultado={resultado}/></div></>}
 
 
    {resultado&&<div className={`cce-resultado ${resultado.resultado==='V'?'cce-venceu':resultado.resultado==='D'?'cce-perdeu':'cce-empatou'}`} role="status">{modoJogador&&!playoff?<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances} mostrarParticipacao={false} separarTimes/>:<div className="cce-lances" aria-label="Desempenho da equipe"><small>DESEMPENHO DA EQUIPE</small><p><strong>{playoff?'Resultado do confronto de acesso':`${resultado.resultado==='V'?3:resultado.resultado==='E'?1:0} ponto(s) conquistado(s)`}</strong></p><p>{resultado.casa===clube?resultado.golsCasa:resultado.golsFora} gols marcados · {resultado.casa===clube?resultado.golsFora:resultado.golsCasa} sofridos</p><small>Estratégia: {INTERVENCOES_TECNICO.find(op=>op.id===resultado.estrategia)?.nome||'Manter o plano'}</small>{(resultado.lances?.cronologia||resultado.cronologia)&&<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances||{cronologia:resultado.cronologia}} mostrarParticipacao={false} separarTimes/>}</div>}<small className="liga-registro">Resultado registrado · a temporada continua</small></div>}
-   {resultado&&<Revelacao dados={revelacao}/>}
+   {resultado&&!animar&&resultado.resultado==='D'&&<CenarioDiamond id="r26-derrota-eliminacao"/>}
+    {resultado&&<Revelacao dados={revelacao}/>}
    {resultado&&!animar&&<MiniClassificacao dados={dados} resultado={resultado}/>}
    </div>
    {animar&&resultado&&<div className="cce-cinematica cce-partida-inteira" aria-live="polite"><SimulacaoCopa reduzirMovimento={reduzir} plano={resultado.estrategia==='atacar'?'vertical':resultado.estrategia==='proteger'?'apoio':'entrelinhas'} resultado={{jogo:resultado}} usuario={clube}/><Revelacao dados={revelacao}/></div>}

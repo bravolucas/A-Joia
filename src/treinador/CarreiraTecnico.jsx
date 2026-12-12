@@ -1,3 +1,4 @@
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import ResumoPartida from '../comum/ResumoPartida.jsx';
 import { preparoVigenteHistoria } from './preparacaoHistoria.js';
 import {MenuCentroTreinador,CabecalhoCentro,ConteudoCentro} from './CentroTreinador.jsx';
@@ -51,12 +52,12 @@ import { personagemDestaqueTecnico } from './momentosTecnico.js';
 import { PopUpFinal, PopUpResultadoFinal, PainelParada, PopUpConvite, PopUpCopaSelecao, PopUpResumo, PopUpDemissao, AnoSabatico,
   PrevisaoTemporada, RivalTecnico, NoticiasElenco, MetasCarreira, LegadoCompleto } from './MomentosTecnico.jsx';
 
-function PopUpTitulo({ temporada, titulo, indice, total, onFechar }) {
+function PopUpTitulo({ temporada, titulo, indice, total, onFechar, historiaCompleta=false }) {
   useEffect(() => {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 120, spread: 80, origin: { y: .48 }, colors: ['#D8B44A', '#FFF2BE', '#FFFFFF'], zIndex: 120 });
   }, [temporada.ano, indice]);
   const liga = titulo === competicaoTemporadaTecnico(temporada);
-  return <JanelaTreinador titulo="Título conquistado" onFechar={onFechar} classe="ct-celebration ct-champion">
+  return <JanelaTreinador titulo="Título conquistado" onFechar={onFechar} classe="ct-celebration ct-champion">{historiaCompleta&&<CenarioDiamond id="r27-conquista-titulo" classe="dx-cenario-celebracao"/>}
     <div className="ct-champion-hero">
       <span className="ct-champion-season">TEMPORADA {temporada.ano}</span>
       <h2>CAMPEÃO!</h2>
@@ -448,7 +449,7 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
     {conviteAberto && <PopUpConvite conv={t.conviteSelecao} ocupado={simulando} onResponder={aceitar => executar(() => onConviteSelecao?.(aceitar))} />}
     {eventoAtual?.tipo === 'resumo' && <PopUpResumo temporada={ultima} metasNovas={metasNovas} rival={t.rivalTecnico} onFechar={fecharEvento} />}
     {eventoAtual?.tipo === 'copaSelecao' && <PopUpCopaSelecao torneio={copaSelecao} onFechar={fecharEvento} />}
-    {eventoAtual?.tipo === 'titulo' && <PopUpTitulo key={eventoAtual.id} temporada={ultima} titulo={eventoAtual.nome} indice={titulosPendentesDaTemporada.findIndex(e=>e.id===eventoAtual.id)} total={titulosPendentesDaTemporada.length} onFechar={fecharEvento} />}
+    {eventoAtual?.tipo === 'titulo' && <PopUpTitulo historiaCompleta={historiaCompleta} key={eventoAtual.id} temporada={ultima} titulo={eventoAtual.nome} indice={titulosPendentesDaTemporada.findIndex(e=>e.id===eventoAtual.id)} total={titulosPendentesDaTemporada.length} onFechar={fecharEvento} />}
     {(eventoAtual?.tipo === 'rebaixado' || eventoAtual?.tipo === 'acesso') && <PopUpDivisao temporada={ultima} movimento={eventoAtual.movimento} tipo={eventoAtual.tipo} onFechar={fecharEvento} />}
     {eventoAtual?.tipo === 'demissao' && <PopUpDemissao temporada={ultima} t={t} onFechar={fecharEvento} />}
     {vitrineAberta && <JanelaTreinador titulo="Conquistas como treinador" onFechar={() => setVitrineAberta(false)} classe="ct-trophy-modal"><VitrineConquistas grupos={gruposConquistas} total={titulos.length} selecionada={conquistaSelecionada} onSelecionar={setConquistaSelecionada}/></JanelaTreinador>}
@@ -499,7 +500,7 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
               <p>O {t.clube} conta com você. Meta da temporada: {objetivo.nome.toLowerCase()}.</p>{t.herancaJogador&&!temporadas.length&&<p className="ct-quick-promise">Sua herança: {t.herancaJogador.rotulos.map(r=>r.nome).join(' · ')}. Reputação inicial {t.herancaJogador.reputacaoInicial}. {t.herancaJogador.explicacao}</p>}{t.filosofia&&<p className="ct-quick-promise">Filosofia atual: {t.filosofia}.</p>}<PrevisaoTemporada prev={previsaoTemporadaTecnico(t)} />{t.tipoEquipe!=='selecao'&&<p className="ct-quick-promise">Cobrança da diretoria: {exigenciaClubeTecnico(t).descricao}</p>}<RivalTecnico rival={t.rivalTecnico?.clube !== t.clube ? t.rivalTecnico : null} />{!temporadas.length&&(t.memoriaJogador?.auxiliar||t.memoriaJogador?.rival)&&<p className="mt-rival">{t.memoriaJogador.auxiliar&&<span>🤝 Auxiliar: <strong>{t.memoriaJogador.auxiliar.nome}</strong> ({t.memoriaJogador.auxiliar.origem==='dupla'?'ex-parceiro em campo':'seu mentor da base'}) · moral +3. </span>}{t.memoriaJogador.rival&&<span>⚔️ <strong>{t.memoriaJogador.rival.nome}</strong>, seu rival de geração, também virou técnico.</span>}</p>}<NoticiasElenco noticias={t.noticiasElenco} destaque={personagemDestaqueTecnico(t)} />
             </details></>
           : agendaAberta ? <><h2>Temporada em andamento</h2><p>Conclua as campanhas antes de escolher o próximo trabalho. Suas escolhas e resultados estão salvos.</p><button className="ct-primary" onClick={()=>setCopasAbertas(true)}>Retomar copas<span>→</span></button>{onCalendario&&<div className="cal-pulos ct-pulos-copas"><button type="button" disabled={simulando} onClick={()=>acaoCalendario({modo:'pular'})}>Pular próxima partida<small>Estratégia padrão</small></button><button type="button" disabled={simulando} onClick={()=>acaoCalendario({modo:'ate',data:Infinity})}>Simular até o fim da temporada<small>Sem paradas</small></button></div>}</>
-          : faseResultado ? <>{ultima&&<section className="ct-v6-resumo ct-annual-result" aria-label="Resultados da última temporada">
+          : faseResultado ? <>{historiaCompleta&&!semClube&&t.tipoEquipe==='clube'&&t.ultimaNegociacao?.aceita===true&&t.ultimaNegociacao.clube===t.clube&&ultima?.clube!==t.clube&&<CenarioDiamond id="r24-apresentacao-treinador"/>}{ultima&&<section className="ct-v6-resumo ct-annual-result" aria-label="Resultados da última temporada">
   <span className="ct-eyebrow">TEMPORADA {ultima.ano} · ENCERRADA</span>
   <div className="ct-annual-club"><Escudo nome={ultima.clube} size={46}/><h3>{ultima.clube}</h3></div>
   {ultima.tipoEquipe!=='selecao'&&<div className="ct-v6-liga"><TacaCompeticao tipo="liga" nome={competicaoTemporadaTecnico(ultima)} size={36}/><strong>{competicaoTemporadaTecnico(ultima)}</strong><b>{Number.isFinite(ultima.posicao)?ultima.posicao+'º':'—'} · {ultima.pontos??'—'} pts</b></div>}

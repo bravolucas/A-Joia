@@ -207,3 +207,14 @@
  .ctm-hero-club{grid-row:auto}
  .ctm-season-tag,.ctm-hero-bottom{grid-column:1;grid-row:auto;justify-self:start;text-align:left;justify-content:space-between}
 }
+/* Escritório como caixa de entrada: ações da mensagem viram botões separados
+   (antes saíam como texto corrido, "Renovar ARenovar B"), linhas mais densas. */
+.ctm-busca-f10{padding:16px 20px}
+.ctm-escritorio-f10 article{padding:10px 16px}
+.ctm-escritorio-f10 .ctm-escritorio-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ctm-escritorio-f10 .ctm-escritorio-acoes .ctm-text-button{min-height:36px;padding:0 12px;border:1px solid #33475a;border-radius:8px;background:#162636;color:#e6edf3;font-size:12px!important;font-weight:600}
+.ctm-escritorio-f10 .ctm-escritorio-acoes .ctm-text-button:hover:not(:disabled){border-color:#9bdeff;background:#1b3044}
+.ctm-escritorio-f10 .ctm-escritorio-acoes .ctm-text-button:disabled{opacity:.5;cursor:not-allowed}
+.ctm-escritorio-f10 article[data-categoria=oferta]>small{color:#f2b766}
+.ctm-escritorio-f10 article[data-categoria=prazo]>small,.ctm-escritorio-f10 article[data-categoria=disciplina]>small,.ctm-escritorio-f10 article[data-categoria=medico]>small{color:#f08a7e}
+.ctm-escritorio-f10 article[data-categoria=pendencia]>small{color:#9bdeff}

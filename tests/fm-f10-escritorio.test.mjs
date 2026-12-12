@@ -143,3 +143,25 @@ test('F10.1a: com a janela fechada as ofertas viram um aviso de expiração, sem
  assert.ok(!m[0].ofertaId,'sem botões de resposta');
  assert.ok(!mensagensEscritorioF10(c).some(x=>x.id==='pendencia:ofertas'));
 });
+
+test('F5.3: preparador avisa quem chega cansado ao próximo jogo, sem contar lesionados',async()=>{
+ const T=await import('../src/treinador/tecnico.js');
+ const {alertaCondicaoF5}=await import('../src/treinador/escritorioF10.js');
+ const {criarJogador}=await import('../src/jogador/rapido.js');
+ const base=criarJogador({nome:'Cansaço',nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'F5-CANSACO'});
+ let c=T.iniciarCarreiraTecnicoDireta({...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null},'equilibrado');
+ c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2}};const o=c.tecnico.opcoesInicio?.[0];if(o)c=T.iniciarNoClubeIdolo(c,o.clube);c=T.prepararElencoTecnico(c);
+ c=T.iniciarCalendarioTecnico(c,null,()=>.4);
+ const t=c.tecnico,prox=T.proximoCompromissoTecnico(t),[a,b,d]=t.gestao.elenco.map(j=>String(j.mundoId??j.id));
+ assert.equal(alertaCondicaoF5(t),null,'sem jogos recentes, ninguém cansado');
+ // Dois jogos completos nos dois dias anteriores ao próximo compromisso.
+ const jogo=(n,ids)=>({partidaId:'f5-'+n,ano:t.ano,data:prox.data-n/28,escalacao:{clube:t.clube},cargaFisicaHistoria:ids.map(id=>[id,90])});
+ const cansado={...t,calendarioRecentes:[...(t.calendarioRecentes||[]),jogo(1,[a,b,d]),jogo(2,[a,b,d])],medicoHistoria:{versao:1,ativos:[{id:d,nome:'X',gravidade:'leve',clube:t.clube,partidaId:'f5-1',inicio:0,retorno:10**9}]}};
+ const al=alertaCondicaoF5(cansado);
+ assert.ok(al,'alerta gerado');
+ assert.deepEqual(al.atletas.length,2,'lesionado fica fora do alerta do preparador');
+ assert.ok(al.atletas.every(x=>x.condicao<75));
+ const m=mensagensEscritorioF10({...c,tecnico:cansado}).find(x=>x.id.startsWith('condicao:'));
+ assert.ok(m&&m.remetente==='preparador'&&/Considere o rodízio/.test(m.titulo));
+ assert.equal(alertaCondicaoF5({...cansado,fase:'pretemporada'}),null);
+});

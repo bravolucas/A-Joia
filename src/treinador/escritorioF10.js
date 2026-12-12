@@ -9,6 +9,9 @@ import {formatarVerbaRapida} from './pretemporadaRapida.js';
 import {janelaRecrutamentoHistoria,janelaIntermediariaAtivaHistoria} from './janelaRecrutamentoHistoria.js';
 import {estadoScoutingHistoria} from './scoutingHistoria.js';
 import {estadoConvivenciaHistoria,avaliarExpectativaHistoria,PAPEIS_CONVIVENCIA} from './convivenciaHistoria.js';
+import {proximoCompromissoTecnico} from './tecnico.js';
+import {disponibilidadeFisicaHistoria} from './condicaoFisicaHistoria.js';
+import {indisponibilidadeMedicaHistoria} from './departamentoMedicoHistoria.js';
 import {relogioOfertasF8,rotuloPrazoOfertaF8,rotuloPrazoRelativoF8,PRAZO_OFERTA_F8,ofertasRespondiveisF8,intermediariasAguardandoF8,diaFiscalAtualF8} from './janelaOfertasF8.js';
 
 export const REMETENTES_ESCRITORIO_F10={
@@ -97,6 +100,11 @@ export function mensagensEscritorioF10(c={}){
   msgs.push({id:`retorno:${e.id}:${e.partidaId}`,remetente:'medico',cargo:REMETENTES_ESCRITORIO_F10.medico,categoria:'medico',
    titulo:`${nomeAtleta(t,e.id)||e.nome||'Atleta'} foi liberado e ainda recupera o ritmo de jogo`,area:'elenco',obrigatoria:false,prioridade:4,ano:t.ano,atletaId:e.id});
  }
+ // F5.3 · Preparador: quem chega cansado ao próximo jogo (fadiga dos jogos recentes, sem projetar lesão).
+ const alerta=alertaCondicaoF5(t);
+ if(alerta)msgs.push({id:`condicao:${t.ano}:${alerta.chave}`,remetente:'preparador',cargo:REMETENTES_ESCRITORIO_F10.preparador,categoria:'medico',
+  titulo:`${alerta.atletas.length} atleta${alerta.atletas.length>1?'s chegam':' chega'} ao próximo jogo com condição abaixo de ${LIMITE_CONDICAO_F5}%: ${alerta.atletas.slice(0,3).map(a=>`${a.nome} (${a.condicao}%)`).join(', ')}${alerta.atletas.length>3?` e mais ${alerta.atletas.length-3}`:''}. Considere o rodízio`,
+  area:'elenco',obrigatoria:false,prioridade:3,ano:t.ano});
  // Comissão: mudanças de mandato e o que o profissional delegado fez.
  const totalMandatos=Array.isArray(t.historicoMandatosF7)?t.historicoMandatosF7.length:0;
  for(const [i,h] of historicoMandatosF7(t,{limite:8}).entries()){
@@ -171,4 +179,17 @@ export function arquivoEscritorioF10(c,armazem=globalThis.localStorage){
  const k=temporadaF10(c?.tecnico);
  return Object.entries(lerEstado(c,armazem).temporadas).filter(([chave,v])=>chave!==k&&v.itens?.length)
   .map(([chave,v])=>({chave,clube:v.clube,ano:v.ano,itens:v.itens})).sort((a,b)=>(b.ano??0)-(a.ano??0));
+}
+
+// F5.3: condição abaixo deste limite pesa no rendimento em campo (até 10 pontos de OVR).
+export const LIMITE_CONDICAO_F5=75;
+/** Atletas do elenco com condição baixa na data do próximo compromisso do calendário. */
+export function alertaCondicaoF5(t){
+ if(t?.fase!=='calendario'||t.tipoEquipe==='selecao'||t.partidaManualHistoria)return null;
+ const prox=proximoCompromissoTecnico(t);
+ if(!prox||!['liga','copa','playoff'].includes(prox.tipo)||!Number.isFinite(prox.data)||prox.adversario?.folga)return null;
+ const fadiga=disponibilidadeFisicaHistoria(t,{data:prox.data}),fora=indisponibilidadeMedicaHistoria(t,{data:prox.data});
+ const atletas=(t.gestao?.elenco||[]).filter(j=>!j.emprestimo&&!fora.has(String(j.mundoId??j.id))).map(j=>({nome:j.nome,condicao:Math.round(100-(fadiga.get(String(j.mundoId??j.id))||0))}))
+  .filter(a=>a.nome&&a.condicao<LIMITE_CONDICAO_F5).sort((a,b)=>a.condicao-b.condicao||a.nome.localeCompare(b.nome,'pt-BR'));
+ return atletas.length?{chave:Math.round(prox.data*28),atletas}:null;
 }

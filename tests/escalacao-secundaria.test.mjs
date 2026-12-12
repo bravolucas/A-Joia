@@ -55,7 +55,9 @@ test('correspondência global resolve duas vagas concorrentes sem duplicar poliv
  assert.deepEqual(escalarVagasAptas(jogadores,vagas),escalados);
 });
 
-test('elenco persistente com 22 vagas qualificadas não cria titulares fantasmas ao carregar',()=>{
+test('elenco persistente com 22 vagas qualificadas não cria titulares fantasmas ao carregar',(t)=>{
+ // Fixar o sorteio: 3 jovens e alvo de 25. Sem complemento aleatório por tamanho.
+ t.mock.method(Math,'random',()=>0.5);
  const jogadores=Object.entries(MINIMOS_ELENCO).flatMap(([posicao,n])=>
    Array.from({length:n},(_,i)=>({id:posicao+i,nome:'Jogador '+posicao+i,
      posicao,ovr:77,idade:25,clubeNome:'Time Teste',nac:'BRA'})));
@@ -68,11 +70,11 @@ test('elenco persistente com 22 vagas qualificadas não cria titulares fantasmas
  const elenco=gerarElenco({nome:'Time Teste',liga:'brasileirao',forca:75},{jogadores},null);
  assert.equal(elenco.filter(j=>j.doMundo).length,22);
  assert.ok(elenco.every(j=>j.doMundo||j.daBase||j.id?.startsWith('e')));
- // A formação 4-3-3 exige dois MEI, enquanto o mínimo do mundo exige um.
+ // A geração exige um MEI titular e um reserva, enquanto o mínimo do mundo exige um.
  // Esse único complemento é legítimo; os demais são de 2 a 4 jovens da base.
  const novos=elenco.filter(j=>!j.doMundo);
  assert.ok(novos.length>=3&&novos.length<=5,'Somente o MEI faltante e 2–4 jovens da base podem ser criados');
- assert.equal(novos.filter(j=>j.posicao==='MEI'&&!j.daBase).length,1,'Completa o segundo MEI da formação');
+ assert.equal(novos.filter(j=>j.posicao==='MEI'&&!j.daBase).length,1,'Completa a reserva de MEI');
  assert.equal(novos.filter(j=>j.posicao==='LE'&&!j.daBase).length,0,'Não duplica lateral apto da base mundial');
  const titulares=escalacaoProvavel(elenco);
  assert.equal(titulares.titulares.length,11);
@@ -152,4 +154,27 @@ test('lesões não fazem gerar jogadores novos no cadastro persistente ao escala
  assert.ok(todos.every(j=>ids.has(j.id)));
  assert.deepEqual(jogadores,antes);
  assert.ok(todos.every(j=>j.id!==lesionado.id));
+});
+
+// Cobertura de sorteios diferentes sem confundir preenchimento aleatório de tamanho
+// (política 24–26) com o complemento obrigatório das vagas qualificadas.
+test('elenco persistente preserva atletas reais em 64 sorteios reproduzíveis',t=>{
+ let estado=1;
+ t.mock.method(Math,'random',()=>{estado=(Math.imul(1664525,estado)+1013904223)>>>0;return estado/4294967296;});
+ const jogadores=Object.entries(MINIMOS_ELENCO).flatMap(([posicao,n])=>Array.from({length:n},(_,i)=>({id:posicao+i,nome:'Jogador '+posicao+i,posicao,ovr:77,idade:25,clubeNome:'Time Teste',nac:'BRA'})));
+ for(const j of jogadores.filter(p=>p.posicao==='LE')){j.posicao='LD';j.posicoesSecundarias=[{posicao:'LE',apto:true}];}
+ const antes=structuredClone(jogadores);let ocorreuComplemento=false;
+ for(let seed=1;seed<=64;seed++){
+  estado=seed;
+  const elenco=gerarElenco({nome:'Time Teste',liga:'brasileirao',forca:75},{jogadores},null);
+  const reais=elenco.filter(j=>j.doMundo),base=elenco.filter(j=>j.daBase),adultos=elenco.filter(j=>!j.doMundo&&!j.daBase);
+  assert.equal(reais.length,22);assert.equal(new Set(elenco.map(j=>j.id)).size,elenco.length);
+  assert.ok(base.length>=2&&base.length<=4);
+  assert.ok(adultos.length===1||base.length===2&&adultos.length===2);
+  assert.equal(adultos[0].posicao,'MEI','Complemento obrigatório antes dos jovens');
+  if(adultos.length===2){ocorreuComplemento=true;assert.equal(elenco.length,26);}
+  const r=escalacaoProvavel(reais);assert.equal(r.titulares.length,11);assert.ok(r.titulares.every(j=>!j.improvisado));assert.equal(new Set(r.titulares.map(j=>j.id)).size,11);
+ }
+ assert.ok(ocorreuComplemento,'O conjunto de sementes deve exercer a regra de completar o tamanho do plantel');
+ assert.deepEqual(jogadores,antes);
 });

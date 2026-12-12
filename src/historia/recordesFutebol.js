@@ -46,7 +46,10 @@ export const METRICAS_RECORDES = Object.freeze([
 ]);
 const numeros=['jogos','gols','assist','defesas','cleanSheets'];
 const n=x=>Number.isFinite(x)&&x>=0?x:0;
-const canon=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+// Normalização pura de nomes (clubes, competições, países): no fechamento do ano
+// os mesmos poucos milhares de nomes são normalizados centenas de milhares de vezes.
+const canonCache=new Map();
+const canon=x=>{const t=String(x||'');let v=canonCache.get(t);if(v===undefined){v=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');if(canonCache.size>=20000)canonCache.clear();canonCache.set(t,v);}return v;};
 const eIgual=(a,b)=>canon(a)===canon(b);
 const ligaAlias={ligadoscampeoes:'championsleague',uefachampionsleague:'championsleague',
  copadomundofifa:'copadomundo',fifaworldcup:'copadomundo',premierleagueinglesa:'premierleague'};

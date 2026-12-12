@@ -6,8 +6,8 @@ import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
 import {prepararGestaoTecnico,negociarElencoTecnico} from '../src/treinador/mercadoTecnico.js';
 import {pausaJanelaIntermediariaHistoria,fecharJanelaIntermediariaHistoria} from '../src/treinador/janelaRecrutamentoHistoria.js';
 import {jogadorDaGestao} from '../src/simulacao/elencoUnificado.js';
-import {gerarOfertasIntermediariasF8} from '../src/treinador/ofertasIntermediariasF8.js';
-import {ofertasRespondiveisF8,ofertasExpiradasF8} from '../src/treinador/janelaOfertasF8.js';
+import {gerarOfertasIntermediariasF8,pausaEventoOfertasF8,paradaTemNovidadeF8} from '../src/treinador/ofertasIntermediariasF8.js';
+import {ofertasRespondiveisF8,ofertasExpiradasF8,proximoDiaEventoIntermediarioF8,diaFiscalAtualF8} from '../src/treinador/janelaOfertasF8.js';
 import {mensagensEscritorioF10} from '../src/treinador/escritorioF10.js';
 
 // Mesmo cenário da venda intermediária: calendário parado na janela, comprador com caixa e vaga.
@@ -26,21 +26,41 @@ function cenario(){
  return {c,p,destino};
 }
 
-test('janela intermediária: proposta gerada uma vez, pela rota da venda intermediária',()=>{
- const {c,p,destino}=cenario();
- const r=gerarOfertasIntermediariasF8(c),ofs=ofertasRespondiveisF8(r.tecnico);
- const o=ofs.find(x=>x.mundoId===p.id);
- assert.ok(o,'atleta listado recebe proposta');
- assert.equal(o.clube,destino.nome);assert.equal(o.janela,'intermediaria');assert.equal(o.contraproposta,'indisponivel');
- assert.ok(ofs.length<=3);
- assert.deepEqual(gerarOfertasIntermediariasF8(r),r,'a mesma janela não gera de novo');
+// Leva o cenário até a parada em que a proposta do atleta da fixture chega.
+function ateChegada(c,p){
+ let r=gerarOfertasIntermediariasF8(c);
+ for(let i=0;i<30;i++){
+  const o=ofertasRespondiveisF8(r.tecnico).find(x=>x.mundoId===p.id);if(o)return {r,o};
+  const t=fecharJanelaIntermediariaHistoria(r.tecnico),dia=proximoDiaEventoIntermediarioF8(t);if(dia===null)return {r,o:null};
+  const j=pausaEventoOfertasF8(t,{data:99});assert.ok(j,'evento agendado gera parada');assert.equal(j.diaFiscal,dia);
+  r=gerarOfertasIntermediariasF8({...r,tecnico:{...t,janelaIntermediariaHistoria:j}});
+ }
+ return {r,o:null};
+}
+
+test('agenda sorteada uma vez por edição; propostas chegam ao longo da janela',()=>{
+ const {c,p}=cenario();
+ const r=gerarOfertasIntermediariasF8(c),agenda=r.tecnico.gestao.ofertas.agendaIntermediaria;
+ assert.ok(agenda.length>=1&&agenda.length<=4);
+ assert.ok(agenda.some(a=>a.mundoId===p.id),'atleta à venda desperta interesse');
+ assert.ok(agenda.every(a=>a.chegada>=168&&a.chegada<=195));
+ assert.deepEqual(gerarOfertasIntermediariasF8(r),r,'a mesma parada não gera de novo');
  assert.deepEqual(gerarOfertasIntermediariasF8(c),r,'sorteio estável');
+ for(const o of ofertasRespondiveisF8(r.tecnico)){assert.equal(o.chegada,168);assert.equal(o.prazo,174);}
+});
+
+test('proposta chega em parada própria, pela rota da venda intermediária, e o Escritório oferece aceitar e recusar',()=>{
+ const {c,p,destino}=cenario(),{r,o}=ateChegada(c,p);
+ assert.ok(o,'proposta pelo atleta listado chega');
+ assert.equal(o.clube,destino.nome);assert.equal(o.janela,'intermediaria');assert.equal(o.contraproposta,'indisponivel');
+ assert.equal(o.prazo,Math.min(195,o.chegada+6));
+ assert.ok(paradaTemNovidadeF8(r.tecnico));
  const m=mensagensEscritorioF10(r).find(x=>x.ofertaId===o.id);
- assert.ok(m&&m.contraproposta===false,'Escritório oferece aceitar e recusar, sem contraproposta');
+ assert.ok(m&&m.contraproposta===false);
 });
 
 test('aceitar vende ao clube da proposta; recusar só marca',()=>{
- const {c,p,destino}=cenario(),r=gerarOfertasIntermediariasF8(c),o=ofertasRespondiveisF8(r.tecnico).find(x=>x.mundoId===p.id);
+ const {c,p,destino}=cenario(),{r,o}=ateChegada(c,p);
  const antes=JSON.stringify(r),ok=negociarElencoTecnico(r,'oferta-aceitar',o.id);
  assert.equal(ok.tecnico.avisoGestao.erro,false,ok.tecnico.avisoGestao.texto);assert.equal(JSON.stringify(r),antes);
  assert.equal(ok.mundo.jogadores.find(x=>x.id===p.id).clubeNome,destino.nome);
@@ -52,11 +72,33 @@ test('aceitar vende ao clube da proposta; recusar só marca',()=>{
  assert.equal(nao.mundo.jogadores.find(x=>x.id===p.id).clubeNome,r.tecnico.clube);
 });
 
-test('retomar o calendário encerra a janela: a proposta expira e não pode mais ser aceita',()=>{
- const {c,p}=cenario(),r=gerarOfertasIntermediariasF8(c),o=ofertasRespondiveisF8(r.tecnico).find(x=>x.mundoId===p.id);
- const fechado={...r,tecnico:fecharJanelaIntermediariaHistoria(r.tecnico)};
- assert.deepEqual(ofertasRespondiveisF8(fechado.tecnico),[]);
- assert.ok(ofertasExpiradasF8(fechado.tecnico).some(x=>x.id===o.id));
- assert.equal(negociarElencoTecnico(fechado,'oferta-aceitar',o.id).tecnico.avisoGestao.erro,true);
- assert.ok(mensagensEscritorioF10(fechado).some(m=>m.id.startsWith('ofertas-expiradas:')));
+test('entre paradas a proposta segue pendente; o calendário para no último dia e depois ela expira',()=>{
+ const {c,p}=cenario(),{r,o}=ateChegada(c,p);
+ const andando={...r,tecnico:fecharJanelaIntermediariaHistoria(r.tecnico)};
+ assert.deepEqual(ofertasRespondiveisF8(andando.tecnico),[],'só se responde com o calendário parado');
+ assert.ok(!ofertasExpiradasF8(andando.tecnico).some(x=>x.id===o.id),'ainda não venceu');
+ assert.equal(negociarElencoTecnico(andando,'oferta-aceitar',o.id).tecnico.avisoGestao.erro,true);
+ // Paradas seguintes até o último dia da proposta.
+ let t=andando.tecnico,estado=andando;
+ while(proximoDiaEventoIntermediarioF8(t)!==null&&proximoDiaEventoIntermediarioF8(t)<o.prazo){
+  const j=pausaEventoOfertasF8(t,{data:99});estado=gerarOfertasIntermediariasF8({...estado,tecnico:{...t,janelaIntermediariaHistoria:j}});t=fecharJanelaIntermediariaHistoria(estado.tecnico);estado={...estado,tecnico:t};
+ }
+ assert.equal(proximoDiaEventoIntermediarioF8(t),o.prazo,'para no último dia');
+ const ultimo=pausaEventoOfertasF8(t,{data:99});estado=gerarOfertasIntermediariasF8({...estado,tecnico:{...t,janelaIntermediariaHistoria:ultimo}});
+ assert.ok(ofertasRespondiveisF8(estado.tecnico).some(x=>x.id===o.id),'ainda respondível no último dia');
+ assert.ok(mensagensEscritorioF10(estado).find(m=>m.ofertaId===o.id).titulo.includes('vence hoje'));
+ // Jogos passam do prazo: expira e não pode mais ser aceita.
+ const depois={...estado,tecnico:{...fecharJanelaIntermediariaHistoria(estado.tecnico),calendarioRecentes:[...estado.tecnico.calendarioRecentes,{ano:estado.tecnico.ano,data:1+(o.prazo+2)/28}]}};
+ assert.ok(diaFiscalAtualF8(depois.tecnico)>o.prazo);
+ assert.ok(ofertasExpiradasF8(depois.tecnico).some(x=>x.id===o.id));
+ assert.equal(negociarElencoTecnico(depois,'oferta-aceitar',o.id).tecnico.avisoGestao.erro,true);
+ assert.ok(mensagensEscritorioF10(depois).some(m=>m.id==='oferta-expirada:'+o.id||m.id.startsWith('ofertas-expiradas:')));
+});
+
+test('evento depois do próximo jogo não para o calendário antes da hora',()=>{
+ const {c,p}=cenario(),r=gerarOfertasIntermediariasF8(c),t=fecharJanelaIntermediariaHistoria(r.tecnico),dia=proximoDiaEventoIntermediarioF8(t);
+ assert.ok(dia!==null);
+ assert.equal(pausaEventoOfertasF8(t,{data:1+(dia-1)/28}),null,'jogo antes do evento: joga primeiro');
+ assert.ok(pausaEventoOfertasF8(t,{data:1+dia/28}),'evento no dia do jogo: para antes');
+ assert.equal(pausaEventoOfertasF8(r.tecnico,{data:99}),null,'parada aberta não abre outra');
 });

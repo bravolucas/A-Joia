@@ -1,5 +1,5 @@
 import React,{useDeferredValue,useEffect,useMemo,useState} from 'react';
-import {janelaRecrutamentoHistoria} from './janelaRecrutamentoHistoria.js';
+import {janelaRecrutamentoHistoria,janelaIntermediariaAtivaHistoria} from './janelaRecrutamentoHistoria.js';
 import {acoesFichaJogadorF10,solicitarNegociacaoF10} from './negociacaoFichaF10.js';
 import {mensagensEscritorioF10,filtrarEscritorioF10,lerLidasEscritorioF10,marcarLidasEscritorioF10,arquivarEscritorioF10,arquivoEscritorioF10} from './escritorioF10.js';
 import {buscaGlobalF10,MINIMO_BUSCA_F10} from '../historia/buscaGlobalF10.js';
@@ -78,7 +78,7 @@ function EscritorioF10({c,onDecisao,onMudar,onNegociar,encerrada}){
  if(encerrada||(!todas.length&&!arquivo.length))return null;
  const passada=temporada?arquivo.find(a=>a.chave===temporada):null;
  const msgs=filtrarEscritorioF10(todas,{categoria,naoLidas,lidas,busca}),obrig=todas.filter(m=>m.obrigatoria).length,novas=todas.filter(m=>!lidas.has(m.id)).length;
- const janela=!!janelaRecrutamentoHistoria(t)?.aberta;
+ const janela=!!janelaRecrutamentoHistoria(t)?.aberta||!!janelaIntermediariaAtivaHistoria(t);
  // Mesma ação da aba Ofertas do elenco (F10.6): nenhum fluxo paralelo.
  const responder=async(m,tipo,extra)=>{if(ocupado||!onNegociar)return;setOcupado(true);setErro('');try{await onNegociar(tipo,m.ofertaId,extra);setLidas(marcarLidasEscritorioF10(c,[m.id]));}catch(e){setErro(e.message);}finally{setOcupado(false);}};
  const ir=m=>{setLidas(marcarLidasEscritorioF10(c,[m.id]));if(m.area==='decisoes')return onDecisao?.();onMudar?.(ABA_ESCRITORIO_F10[m.area]||m.area);

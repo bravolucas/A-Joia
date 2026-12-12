@@ -238,7 +238,7 @@ export function contratarJogadorTecnico(c,id,opcoesScouting=null){
 }
 // Venda direta intermediária: proposta determinística de clube elegível.
 // Não dispensa terceiros, não traduz relógios nem transfere pendências ativas.
-export function consultarVendaIntermediariaHistoria(c,id){
+export function consultarVendaIntermediariaHistoria(c,id,{destino:destinoFixo=null}={}){
  const t=c?.tecnico,g=t?.gestao,janela=janelaIntermediariaAtivaHistoria(t);
  const falha=(status,motivo)=>({status,motivo});
  if(!janela||!g?.cadastroUnificado)return falha('janela','Venda disponível somente na janela intermediária História.');
@@ -259,6 +259,7 @@ export function consultarVendaIntermediariaHistoria(c,id){
  const pendentes=(g.ofertas?.ano===g.ano?g.ofertas.itens:[]).filter(o=>String(o.mundoId)!==String(id));
  for(const cl of CLUBES){
   const ligaDestino=t.ligasMundo?.[cl.nome]||cl.liga;
+  if(destinoFixo&&cl.nome!==destinoFixo)continue; // F8: proposta já feita por um clube
   if(cl.nome===t.clube||!rotaIntermediariaHistoria(t,p,{clubeNome:cl.nome,liga:ligaDestino}).ok)continue;
   const elenco=porClube.get(cl.nome)||[];
   // Exigir caixa e teto conhecidos; não usar verba fictícia nem dispensas.
@@ -278,7 +279,7 @@ export function consultarVendaIntermediariaHistoria(c,id){
  return {status:'negociavel',motivo:'Venda definitiva, sem dispensas de terceiros.'+(resto.totalFaltante>d.totalFaltante?' Atenção: a saída pode exigir improvisação ou base.':''),id:String(id),clube:t.clube,ano:t.ano,diaFiscal:janela.diaFiscal,destino,liga:escolhido.liga,valor,salario,contrato:3};
 }
 export function venderIntermediariaHistoria(c,id,{cotacao}={}){
- const q=consultarVendaIntermediariaHistoria(c,id);
+ const q=consultarVendaIntermediariaHistoria(c,id,{destino:cotacao?.destino});
  if(q.status!=='negociavel')throw Error(q.motivo);
  if(!cotacao||cotacao.status!=='negociavel'||['id','clube','ano','diaFiscal','destino','liga','valor','salario','contrato'].some(k=>cotacao[k]!==q[k]))throw Error('A proposta mudou. Consulte novamente.');
  const t=c.tecnico,g=t.gestao,alvo=g.elenco.find(x=>String(x.mundoId??x.id)===q.id);

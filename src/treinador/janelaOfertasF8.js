@@ -5,7 +5,8 @@
    proposta ou o fim da janela. Saves sem relógio (g.ofertas.dia ausente)
    continuam com o comportamento antigo: tudo chega de uma vez. */
 import {sorteioTransferencia} from '../simulacao/transferenciasMundo.js';
-import {janelaIntermediariaAtivaHistoria,janelaRecrutamentoHistoria} from './janelaRecrutamentoHistoria.js';
+import {janelaIntermediariaAtivaHistoria,janelaRecrutamentoHistoria,diaFiscalHistoria} from './janelaRecrutamentoHistoria.js';
+import {dataOperacaoMercadoHistoria} from './rotasMercadoIntermediarioHistoria.js';
 
 export const DIAS_JANELA_OFERTAS_F8=28;
 export const PRAZO_OFERTA_F8=7;
@@ -70,7 +71,34 @@ export function avancarGestaoJanelaF8(g){
  return prox?{gestao:aplicarDiaOfertasF8(g,prox.dia),evento:prox}:{gestao:g,evento:null};
 }
 
-const vigenteIntermediaria=(t,x)=>{const j=janelaIntermediariaAtivaHistoria(t);return !!j&&x.janela==='intermediaria'&&x.diaFiscal===j.diaFiscal&&x.ano===t.ano;};
+/* Janela intermediária: dias fiscais 168 a 195. Cada proposta vale 7 dias a partir da
+   chegada; só pode ser respondida com o calendário parado na janela. */
+export const ULTIMO_DIA_INTERMEDIARIA_F8=195;
+const prazoIntermediaria=x=>Number.isInteger(x.prazo)?x.prazo:x.diaFiscal;
+/** Dia fiscal corrente da edição: a parada aberta ou o último jogo disputado. */
+export function diaFiscalAtualF8(t){
+ const j=t?.janelaIntermediariaHistoria,daJanela=j?.ano===t?.ano&&j?.clube===t?.clube&&Number.isInteger(j.diaFiscal)?j.diaFiscal:-1;
+ const data=dataOperacaoMercadoHistoria(t),jogado=Number.isFinite(data)?diaFiscalHistoria(t.liga,data):-1;
+ return Math.max(daJanela,jogado??-1);
+}
+export function vigenteIntermediariaF8(t,x){
+ const j=janelaIntermediariaAtivaHistoria(t);
+ return !!j&&x?.janela==='intermediaria'&&x.ano===t.ano&&j.diaFiscal<=prazoIntermediaria(x);
+}
+const vigenteIntermediaria=vigenteIntermediariaF8;
+/** Intermediária pendente cujo prazo já passou (ou cuja edição acabou). */
+const vencidaIntermediaria=(t,x)=>x.status==='expirada'||x.status==='pendente'&&(x.ano!==t.ano||t.fase!=='calendario'||diaFiscalAtualF8(t)>prazoIntermediaria(x));
+/** Próximo dia em que a janela intermediária volta a parar o calendário:
+    chegada de proposta agendada ou último dia de uma proposta pendente. */
+export function proximoDiaEventoIntermediarioF8(t){
+ const g=t?.gestao,o=g?.ofertas,j=t?.janelaIntermediariaHistoria;
+ if(!o||o.ano!==g.ano||!j||j.ano!==t.ano||j.clube!==t.clube||!Number.isInteger(j.diaFiscal))return null;
+ const ids=new Set((g.elenco||[]).map(idAtleta)),dias=[];
+ for(const a of o.agendaIntermediaria||[])if(a.status==='agendada'&&ids.has(String(a.mundoId)))dias.push(a.chegada);
+ for(const x of o.itens||[])if(x.janela==='intermediaria'&&x.status==='pendente'&&x.ano===t.ano&&ids.has(String(x.mundoId)))dias.push(prazoIntermediaria(x));
+ const futuros=dias.filter(d=>Number.isInteger(d)&&d>j.diaFiscal&&d<=ULTIMO_DIA_INTERMEDIARIA_F8);
+ return futuros.length?Math.min(...futuros):null;
+}
 /** Propostas que ainda podem ser respondidas agora: as da pré-temporada com a janela
     aberta, ou as da janela intermediária aberta. Fora disso, nenhuma. */
 export function ofertasRespondiveisF8(t){
@@ -86,7 +114,7 @@ export function ofertasExpiradasF8(t){
  if(!o||o.ano!==g.ano||!Array.isArray(o.itens))return [];
  const relogio=Number.isInteger(o.dia),janelaFechada=t.fase!=='pretemporada';
  return o.itens.filter(x=>x.janela==='intermediaria'
-  ?x.status==='expirada'||x.status==='pendente'&&!vigenteIntermediaria(t,x)
+  ?vencidaIntermediaria(t,x)
   :relogio&&(x.status==='expirada'||janelaFechada&&x.status==='pendente'));
 }
 /** Atletas que pediram para sair e viram a proposta vencer sem resposta. */
@@ -100,6 +128,19 @@ export function rotuloPrazoOfertaF8(o,dia){
  if(!Number.isInteger(o?.prazo)||!Number.isInteger(dia))return null;
  const resta=o.prazo-dia;
  return resta<=0?'vence hoje':resta===1?'vence amanhã':`responda até o dia ${o.prazo}`;
+}
+/** Prazo relativo (janela intermediária, cujo dia fiscal não é mostrado ao jogador). */
+export function rotuloPrazoRelativoF8(o,dia){
+ if(!Number.isInteger(o?.prazo)||!Number.isInteger(dia))return null;
+ const resta=o.prazo-dia;
+ return resta<=0?'vence hoje':resta===1?'vence amanhã':`vence em ${resta} dias`;
+}
+/** Intermediárias pendentes que ainda não venceram (entre paradas da janela). */
+export function intermediariasAguardandoF8(t){
+ const g=t?.gestao,o=g?.ofertas;
+ if(!o||o.ano!==g.ano||!Array.isArray(o.itens))return [];
+ const ids=new Set((g.elenco||[]).map(idAtleta));
+ return o.itens.filter(x=>x.janela==='intermediaria'&&x.status==='pendente'&&ids.has(String(x.mundoId))&&!vencidaIntermediaria(t,x));
 }
 /** Resumo do próximo evento para a interface. */
 export function rotuloEventoJanelaF8(ev){

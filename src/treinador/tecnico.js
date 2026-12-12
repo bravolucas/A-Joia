@@ -17,7 +17,7 @@ import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {contratarComissoesIAHistoria} from './comissaoIAHistoria.js';
 import {prepararGestaoTecnico,executarRenovacoesBaseDelegadasHistoria} from './mercadoTecnico.js';
-import {gerarOfertasIntermediariasF8} from './ofertasIntermediariasF8.js';
+import {gerarOfertasIntermediariasF8,pausaEventoOfertasF8,paradaTemNovidadeF8} from './ofertasIntermediariasF8.js';
 import {manchetesDoTecnico} from '../jogador/manchetesJogador.js';
 import {atualizarProjecaoGestao,migrarEconomiaMundo} from '../simulacao/elencoUnificado.js';
 import {clonarEstado} from '../simulacao/clonarEstado.js';
@@ -1916,7 +1916,11 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  for(let guarda=0;guarda<4000;guarda++){
   const prox=proximoCompromissoTecnico(atual.tecnico);
   if(!prox)break;
-  if(acao.pausarMercadoHistoria===true&&!(jogou&&['liga','playoff'].includes(antes?.tipo))){const janela=pausaJanelaIntermediariaHistoria(atual.tecnico,prox);if(janela&&(modo!=='ate'||janela.data<acao.data)){atual=gerarOfertasIntermediariasF8(executarRenovacoesBaseDelegadasHistoria({...atual,tecnico:{...atual.tecnico,janelaIntermediariaHistoria:janela}}));ultimaData=Math.max(ultimaData??janela.data,janela.data);break;}}
+  if(acao.pausarMercadoHistoria===true&&!(jogou&&['liga','playoff'].includes(antes?.tipo))){const janela=pausaJanelaIntermediariaHistoria(atual.tecnico,prox)||pausaEventoOfertasF8(atual.tecnico,prox);if(janela&&(modo!=='ate'||janela.data<acao.data)){
+   const aberto=gerarOfertasIntermediariasF8(executarRenovacoesBaseDelegadasHistoria({...atual,tecnico:{...atual.tecnico,janelaIntermediariaHistoria:janela}}));
+   // F8: parada de evento sem proposta a decidir (comprador desistiu) não interrompe o calendário.
+   if(janela.evento&&!paradaTemNovidadeF8(aberto.tecnico))atual={...aberto,tecnico:{...aberto.tecnico,janelaIntermediariaHistoria:{...janela,status:'encerrada'}}};
+   else{atual=aberto;ultimaData=Math.max(ultimaData??janela.data,janela.data);break;}}}
   if(modo==='verificarJanelaHistoria')break;
   if(modo==='principais'&&!(prox.tipo==='liga'&&prox.automatica)&&!(prox.tipo==='copa'&&prox.campanha.gruposSincronizadosHistoria&&rodadaAutomaticaCopa(prox.campanha)))break;
   if(modo==='ate'&&prox.data>=acao.data)break;

@@ -40,6 +40,8 @@ for (const width of [390, 1366]) {
       await page.screenshot({path:info.outputPath(id+'-'+width+'-contexto.png'),animations:'disabled'});
       await img.screenshot({path:info.outputPath(id+'-'+width+'-imagem.png'),animations:'disabled'});
     }
+    await nav.getByRole('button',{name:'Visão geral',exact:true}).click();
+    await registrar('.ctm-hero-image','r01-escritorio-treinador');
     await nav.getByRole('button',{name:'Clube',exact:true}).click();
     await expect(page.getByRole('region',{name:'Categoria de base'})).toBeVisible();
     await registrar('.dx-academia-cenario img','r03-centro-treinamento');

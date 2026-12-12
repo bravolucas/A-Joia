@@ -54,7 +54,7 @@ export function rodadasDoClube(estado, clube, liga) {
     .map(j => ({rodada: j.rodada, data: data(j.rodada), casa: j.casa === clube, adversario: j.casa === clube ? j.fora : j.casa}));
 }
 
-export function avancarCalendarioLigasRapido(estado, data) {
+export function avancarCalendarioLigasRapido(estado, data, {compactar = true} = {}) {
   const ligas = {...estado.ligas};
   const chancesUsuario={...(estado.chancesUsuario||{})};
   const memoria = Object.fromEntries(Object.entries(estado.memoria ?? {}).map(([id, dados]) => [id, {...dados}]));
@@ -82,7 +82,7 @@ export function avancarCalendarioLigasRapido(estado, data) {
     if (!clubes.length) continue;
     const ligasEmCurso = new Set(clubes.map(clube => clube.liga));
     const jogosAnteriores = Object.fromEntries([...ligasEmCurso].map(liga =>
-      [liga, placaresRegistrados(ligas[liga], {leve: ligas[liga]?.origem === 'simulacao-global'})]));
+      [liga, placaresRegistrados(ligas[liga], {leve: compactar && ligas[liga]?.origem === 'simulacao-global'})]));
     const simuladas = simularLigas(estado, clubes, progresso, jogosAnteriores, disputar, iniciarRodada);
     for (const [liga, edicao] of Object.entries(simuladas)) {
       const anterior = ligas[liga];
@@ -112,7 +112,7 @@ export function avancarCalendarioLigasRapido(estado, data) {
         }
       }
       const prev = anterior?.origem === 'simulacao-global' && anterior.jogos && !Array.isArray(anterior.jogos) ? anterior.jogos : null;
-      const jogos = edicao.origem === 'simulacao-global' ? compactarJogos(edicao.jogos,{arquivarSumulas:estado.compactacaoSumulasHistoria===true,anterior:prev}) : edicao.jogos;
+      const jogos = compactar && edicao.origem === 'simulacao-global' ? compactarJogos(edicao.jogos,{arquivarSumulas:estado.compactacaoSumulasHistoria===true,anterior:prev}) : edicao.jogos;
       ligas[liga] = {...edicao, progresso, jogos, ...(decisoes[liga]?.length?{decisoes:decisoes[liga]}:{})};
     }
   }
@@ -121,9 +121,11 @@ export function avancarCalendarioLigasRapido(estado, data) {
 }
 
 export function finalizarCalendarioLigasRapido(estado) {
-  const {ligas} = avancarCalendarioLigasRapido(estado, Infinity);
+  // Sem compactar: a lista sai expandida (como placaresRegistrados devolveria),
+  // sem comprimir e descomprimir em seguida a temporada inteira.
+  const {ligas} = avancarCalendarioLigasRapido(estado, Infinity, {compactar: false});
   return Object.fromEntries(Object.entries(ligas).map(([liga, {progresso, ...edicao}]) =>
-    [liga, {...edicao, jogos: placaresRegistrados(edicao)}]));
+    [liga, {...edicao, jogos: Array.isArray(edicao.jogos) ? edicao.jogos.map(({vencedor, penaltis, ...jogo}) => jogo) : placaresRegistrados(edicao)}]));
 }
 
 

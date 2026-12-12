@@ -1,5 +1,6 @@
 // Política experimental de expectativas, sem alterar OVR ou atributos permanentes.
 import {cargaDaPartidaHistoria} from './condicaoFisicaHistoria.js';
+import {frustradosJanelaF8,IMPACTO_FRUSTRACAO_F8} from './janelaOfertasF8.js';
 export const PAPEIS_CONVIVENCIA=Object.freeze({titular:{nome:'Titular',minimo:.70},rotacao:{nome:'Rotação',minimo:.40},reserva:{nome:'Reserva',minimo:.15}});
 const id=j=>String(j?.mundoId??j?.id);
 const habilitado=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado&&Number.isInteger(t.ano);
@@ -106,10 +107,12 @@ const limitar=(n,a,b)=>Math.min(b,Math.max(a,n));
 const impactoExpectativa={avaliando:0,satisfeito:8,atencao:-4,insatisfeito:-14,pedido_transferencia:-24};
 export function moralIndividualHistoria(t,acordo){
  const avaliacao=acordo?avaliarExpectativaHistoria(acordo):null;
- const impacto=impactoExpectativa[avaliacao?.status]??0;
+ // F8: proposta por quem pediu para sair que vence sem resposta pesa no ânimo do atleta.
+ const frustrado=!!acordo&&frustradosJanelaF8(t).has(String(acordo.id));
+ const impacto=(impactoExpectativa[avaliacao?.status]??0)+(frustrado?IMPACTO_FRUSTRACAO_F8:0);
  const base=limitar(Number.isFinite(t?.moral)?t.moral:50,0,100);
  // A conversa é registrada, mas não apaga a promessa nem compra satisfação.
- return {valor:limitar(Math.round(base+impacto),0,100),impacto,avaliado:!!avaliacao&&avaliacao.status!=='avaliando'};
+ return {valor:limitar(Math.round(base+impacto),0,100),impacto,avaliado:!!avaliacao&&avaliacao.status!=='avaliando',...(frustrado?{frustrado:true}:{})};
 }
 export function painelVestiarioHistoria(t,atletas=elenco(t)){
  const s=estadoConvivenciaHistoria(t);if(!s)return null;

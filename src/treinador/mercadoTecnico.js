@@ -5,6 +5,7 @@ import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configu
  configurarDelegacaoRenovacaoBaseHistoria,delegacaoRenovacaoBaseHistoria,elegivelRenovacaoBaseHistoria} from './delegacaoHistoria.js';
 import {rotaIntermediariaHistoria,dataOperacaoMercadoHistoria} from './rotasMercadoIntermediarioHistoria.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
+import {relogioOfertasHabilitadoF8,relogioOfertasF8,novoRelogioOfertasF8,agendarOfertasF8,avancarGestaoJanelaF8} from './janelaOfertasF8.js';
 import {verificarEntradaMemoriaHistoria,verificarSaidaDisponibilidadeHistoria,inscricaoCopaAposTransferenciaHistoria} from './inscricoesMercadoHistoria.js';
 import {sincronizarProjecoesMercadoHistoria} from './sincronizarMercadoHistoria.js';
 import {janelaRecrutamentoHistoria,custoDispensaHistoria,janelaIntermediariaAtivaHistoria} from './janelaRecrutamentoHistoria.js';
@@ -508,9 +509,20 @@ export function sincronizarOfertasTecnico(c,{apenas=null}={}){
  // As propostas espontâneas chegam uma vez por janela; depois, só listar um atleta atrai novas.
  if(g.ofertas?.ano===g.ano&&!apenas)return c;
  const atuais=g.ofertas?.ano===g.ano?g.ofertas.itens:[];
- const novas=gerarOfertasTecnico(c,{apenas}).filter(o=>!atuais.some(a=>a.id===o.id)&&(!apenas||String(o.mundoId)===String(apenas)));
+ let novas=gerarOfertasTecnico(c,{apenas}).filter(o=>!atuais.some(a=>a.id===o.id)&&(!apenas||String(o.mundoId)===String(apenas)));
  if(!novas.length&&g.ofertas?.ano===g.ano)return c;
- return comGestao(c,{...g,ofertas:{ano:g.ano,itens:[...atuais,...novas]}});
+ // F8: na História V2 as propostas chegam ao longo da janela, com prazo de até 7 dias.
+ const base=g.ofertas?.ano===g.ano?g.ofertas:{ano:g.ano,...(relogioOfertasHabilitadoF8(t)?novoRelogioOfertasF8():{})};
+ if(Number.isInteger(base.dia))novas=agendarOfertasF8(novas,base,{apenas});
+ return comGestao(c,{...g,ofertas:{...base,itens:[...atuais,...novas]}});
+}
+/** F8: avança a janela da pré-temporada até o próximo evento (chegada, último dia de proposta ou fim). */
+export function avancarJanelaOfertasTecnico(c){
+ c=prepararGestaoTecnico(c);const t=c.tecnico;validarJanela(t);
+ if(!relogioOfertasF8(t))throw new Error('Esta janela não tem calendário de propostas.');
+ const {gestao,evento}=avancarGestaoJanelaF8(criarGestaoTecnico(t));
+ if(!evento)throw new Error('A janela já está no último dia.');
+ return {...sincronizarOfertasTecnico(comGestao(c,gestao)),eventoJanela:evento};
 }
 /** Ofertas que ainda podem ser respondidas: atleta no elenco e proposta em aberto. */
 export function ofertasPendentesTecnico(g){
@@ -752,14 +764,14 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
   }
   const extras={'comissao-nominal-historia':()=>contratarComissaoNominalHistoria(c,id,anos),'promocao-base-historia':()=>promoverBaseHistoria(c,id,anos),'investimento-base-historia':()=>investirBaseHistoria(c,anos),'venda-intermediaria':()=>venderIntermediariaHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'renovacao-intermediaria':()=>renovarJogadorTecnico(c,id,anos,{intermediaria:true}),'opcao-compra-historia':()=>exercerOpcaoCompraHistoria(c,id,anos&&typeof anos==='object'?anos:{}),'dispensa-historia':()=>dispensarJogadorHistoria(c,id,anos&&typeof anos==='object'?anos:{}),lista:()=>alternarListaTecnico(c,id),emprestimo:()=>pedirEmprestimoTecnico(c,id),'emprestimo-scouting':()=>pedirEmprestimoTecnico(c,id,anos&&typeof anos==='object'?anos:{}),
    'oferta-aceitar':()=>responderOfertaTecnico(c,id,'aceitar'),'oferta-recusar':()=>responderOfertaTecnico(c,id,'recusar'),
-   'oferta-contra':()=>responderOfertaTecnico(c,id,'contraproposta',anos)};
+   'oferta-contra':()=>responderOfertaTecnico(c,id,'contraproposta',anos),'janela-avancar':()=>avancarJanelaOfertasTecnico(c)};
   if(!['compra','compra-scouting','venda','renovacao','comissao',...Object.keys(extras)].includes(tipo))throw new Error('Operação inválida.');
-  const {respostaOferta,...novo}=extras[tipo]?extras[tipo]():tipo==='compra'?contratarJogadorTecnico(c,id):tipo==='compra-scouting'?contratarJogadorTecnico(c,id,anos&&typeof anos==='object'?anos:{}):tipo==='venda'?venderJogadorTecnico(c,id):tipo==='comissao'?contratarComissaoTecnico(c,id):renovarJogadorTecnico(c,id,anos);
+  const {respostaOferta,eventoJanela,...novo}=extras[tipo]?extras[tipo]():tipo==='compra'?contratarJogadorTecnico(c,id):tipo==='compra-scouting'?contratarJogadorTecnico(c,id,anos&&typeof anos==='object'?anos:{}):tipo==='venda'?venderJogadorTecnico(c,id):tipo==='comissao'?contratarComissaoTecnico(c,id):renovarJogadorTecnico(c,id,anos);
   if(respostaOferta==='retirada')return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'A proposta foi retirada porque a capacidade financeira ou de inscrição mudou. Nenhum atleta ou valor foi movimentado.',erro:true}}};
   const listado=tipo==='lista'&&(novo.tecnico.gestao.listaTransferencia||[]).map(String).includes(String(id));
   const textos={'comissao-nominal-historia':'Profissional contratado para a comissão técnica.','promocao-base-historia':'Jovem promovido ao elenco profissional.','investimento-base-historia':'Investimento contratado; conclusão na próxima edição.','venda-intermediaria':'Venda intermediária concluída.','renovacao-intermediaria':'Contrato renovado na janela intermediária.','opcao-compra-historia':'Opção exercida; contratação definitiva concluída.','dispensa-historia':'Rescisão concluída; atleta liberado no mercado.',compra:'Contratação concluída.','compra-scouting':'Contratação concluída pela central de recrutamento.',venda:'Venda concluída.',comissao:'Comissão contratada.',renovacao:'Contrato renovado.',
    lista:listado?'Jogador colocado na lista de transferências. Veja as ofertas recebidas.':'Jogador retirado da lista de transferências.',
-   emprestimo:'Empréstimo acertado até o fim da temporada.','emprestimo-scouting':'Empréstimo confirmado até o fim da temporada.','oferta-aceitar':'Negócio fechado.','oferta-recusar':'Oferta recusada.',
+   emprestimo:'Empréstimo acertado até o fim da temporada.','emprestimo-scouting':'Empréstimo confirmado até o fim da temporada.','oferta-aceitar':'Negócio fechado.','janela-avancar':eventoJanela?`Janela · dia ${eventoJanela.dia}: ${eventoJanela.tipo==='chegada'?(eventoJanela.quantidade>1?`${eventoJanela.quantidade} novas propostas chegaram.`:'nova proposta chegou.'):eventoJanela.tipo==='prazo'?(eventoJanela.quantidade>1?`último dia para responder a ${eventoJanela.quantidade} propostas.`:`último dia para responder à proposta por ${eventoJanela.oferta?.nome||'um atleta'}.`):'último dia da janela de transferências.'}`:'','oferta-recusar':'Oferta recusada.',
    'oferta-contra':respostaOferta==='aceita'?'O clube aceitou sua contraproposta. Confirme para fechar o negócio.':'O clube recusou a contraproposta e retirou a oferta.'};
   const delta=mediaElenco(novo.tecnico.gestao)-mediaElenco(criarGestaoTecnico(c.tecnico));
   novo.tecnico.gestao.ajusteNumerico=(c.tecnico.gestao?.ajusteNumerico||0)+delta;

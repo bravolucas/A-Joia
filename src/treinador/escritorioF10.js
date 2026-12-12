@@ -9,6 +9,7 @@ import {formatarVerbaRapida} from './pretemporadaRapida.js';
 import {janelaRecrutamentoHistoria,janelaIntermediariaAtivaHistoria} from './janelaRecrutamentoHistoria.js';
 import {estadoScoutingHistoria} from './scoutingHistoria.js';
 import {estadoConvivenciaHistoria,avaliarExpectativaHistoria,PAPEIS_CONVIVENCIA} from './convivenciaHistoria.js';
+import {relogioOfertasF8,rotuloPrazoOfertaF8,PRAZO_OFERTA_F8} from './janelaOfertasF8.js';
 
 export const REMETENTES_ESCRITORIO_F10={
  diretoria:'Diretoria',medico:'Departamento médico',financeiro:'Departamento financeiro',juridico:'Departamento jurídico',auxiliar:'Auxiliar técnico',
@@ -52,16 +53,20 @@ export function mensagensEscritorioF10(c={}){
  }
  // Secretaria: prazos da janela de transferências (regra do jogo, não regulamento real).
  const janela=janelaRecrutamentoHistoria(t);
+ const relogio=relogioOfertasF8(t);
  if(janelaAberta)msgs.push({id:`janela:pretemporada:${t.ano}`,remetente:'agenda',cargo:REMETENTES_ESCRITORIO_F10.agenda,categoria:'prazo',
-  titulo:'Janela de transferências aberta: compras, vendas e renovações fecham quando a temporada começar',area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano});
+  titulo:relogio?`Janela de transferências · dia ${relogio.dia} de ${relogio.fim}: propostas chegam ao longo da janela e valem por até ${PRAZO_OFERTA_F8} dias`:'Janela de transferências aberta: compras, vendas e renovações fecham quando a temporada começar',area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano});
  else if(janela&&janelaIntermediariaAtivaHistoria(t))msgs.push({id:`janela:intermediaria:${t.ano}`,remetente:'agenda',cargo:REMETENTES_ESCRITORIO_F10.agenda,categoria:'prazo',
   titulo:'Janela intermediária aberta: operações limitadas até o calendário ser retomado',area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano});
  if(!janelaAberta&&pendentes.length&&t.tipoEquipe!=='selecao')msgs.push({id:`ofertas-expiradas:${g.ano}`,remetente:'mercado',cargo:REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
   titulo:pendentes.length>1?`${pendentes.length} ofertas ficaram sem resposta e não podem mais ser aceitas: a janela fechou`:'1 oferta ficou sem resposta e não pode mais ser aceita: a janela fechou',area:'transferencias',obrigatoria:false,prioridade:5,ano:t.ano});
  // Outros clubes: cada proposta pendente vira uma mensagem do clube interessado.
  for(const o of ofertas)msgs.push({id:'oferta:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
-  titulo:o.tipo==='emprestimo'?`${o.clube} pede ${o.nome} emprestado (paga ${o.salarioPago??100}% do salário)`:`${o.clube} oferece ${Number.isFinite(o.valor)?formatarVerbaRapida(o.valor):'—'} por ${o.nome}${o.motivo==='pedido-saida'?' (atleta pediu para sair)':''}`,
+  titulo:(o.tipo==='emprestimo'?`${o.clube} pede ${o.nome} emprestado (paga ${o.salarioPago??100}% do salário)`:`${o.clube} oferece ${Number.isFinite(o.valor)?formatarVerbaRapida(o.valor):'—'} por ${o.nome}${o.motivo==='pedido-saida'?' (atleta pediu para sair)':''}`)+(relogio&&rotuloPrazoOfertaF8(o,relogio.dia)?` · ${rotuloPrazoOfertaF8(o,relogio.dia)}`:''),
   area:'transferencias',obrigatoria:false,prioridade:3,ano:t.ano,atletaId:o.mundoId,ofertaId:o.id,contraproposta:o.tipo==='definitiva'&&!o.contraproposta});
+ // F8: propostas que venceram no prazo de 7 dias dentro da janela.
+ if(relogio)for(const o of (g.ofertas?.itens||[]).filter(x=>x.status==='expirada'))msgs.push({id:'oferta-expirada:'+o.id,remetente:'mercado',cargo:o.clube||REMETENTES_ESCRITORIO_F10.mercado,categoria:'oferta',
+  titulo:`A proposta do ${o.clube} por ${o.nome} expirou sem resposta${o.motivo==='pedido-saida'?`: ${o.nome} ficou frustrado`:''}`,area:'transferencias',obrigatoria:false,prioridade:o.motivo==='pedido-saida'?3:5,ano:t.ano,atletaId:o.mundoId});
  // Jurídico: suspensões a cumprir nos próximos jogos da liga e atletas a um cartão da suspensão.
  if(t.tipoEquipe!=='selecao'){
   const regra=regraDisciplinaHistoria(t.liga,'liga'),saldo=disponibilidadeDisciplinaHistoria(t);

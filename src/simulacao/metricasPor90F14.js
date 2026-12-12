@@ -78,8 +78,9 @@ export function comparacaoPosicaoPor90(c={},id,{posicao=null}={}){
    f.ids.forEach((pid,i)=>{
     const min=f.minutos?.[i];
     if(!Number.isFinite(min)||min<=0)return;
-    const k=String(pid),r=acum.get(k)||{minutos:0,gols:0,assistencias:0,defesas:0,sofridos:0,minutosSofridos:0};
+    const k=String(pid),r=acum.get(k)||{minutos:0,gols:0,assistencias:0,defesas:0,sofridos:0,minutosSofridos:0,notas:0,somaNotas:0};
     r.minutos+=min;
+    const nota=f.notas?.[i];if(Number.isFinite(nota)){r.notas++;r.somaNotas+=nota;}
     for(const g of f.gols||[]){if(g[0]===k)r.gols++;if(g[1]===k)r.assistencias++;}
     const gk=gks.get(k);
     if(gk){r.defesas+=gk[1]||0;if(Number.isFinite(gk[3])){r.sofridos+=gk[3];r.minutosSofridos+=min;}}
@@ -88,9 +89,9 @@ export function comparacaoPosicaoPor90(c={},id,{posicao=null}={}){
   }
  }
  const eu=acum.get(alvo);
- const chaves=setor==='GOL'?[['defesasPor90','Defesas / 90',1],['sofridosPor90','Gols sofridos / 90',-1]]:[['golsPor90','Gols / 90',1],['assistenciasPor90','Assistências / 90',1],['participacoesPor90','Participações / 90',1]];
+ const chaves=[...(setor==='GOL'?[['defesasPor90','Defesas / 90',1],['sofridosPor90','Gols sofridos / 90',-1]]:[['golsPor90','Gols / 90',1],['assistenciasPor90','Assistências / 90',1],['participacoesPor90','Participações / 90',1]]),['notaMedia','Nota média',1]];
  const valores=r=>({golsPor90:por90(r.gols,r.minutos),assistenciasPor90:por90(r.assistencias,r.minutos),participacoesPor90:por90(r.gols+r.assistencias,r.minutos),
-  defesasPor90:por90(r.defesas,r.minutos),sofridosPor90:r.minutosSofridos?por90(r.sofridos,r.minutosSofridos):null});
+  defesasPor90:por90(r.defesas,r.minutos),sofridosPor90:r.minutosSofridos?por90(r.sofridos,r.minutosSofridos):null,notaMedia:r.notas?Math.round(r.somaNotas/r.notas*100)/100:null});
  let semPosicao=0;const pares=[];
  for(const [k,r] of acum){
   if(k===alvo||r.minutos<MINUTOS_MINIMOS_COMPARACAO)continue;

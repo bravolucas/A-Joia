@@ -72,3 +72,11 @@ test('F14.3: no gol, menos gols sofridos é melhor',()=>{
  const s=comparacaoPosicaoPor90(c,1).metricas.find(m=>m.chave==='sofridosPor90');
  assert.equal(s.menorMelhor,true);assert.equal(s.percentil,100);
 });
+test('F14.3: comparação inclui a nota média quando as súmulas têm notas',()=>{
+ const u={edicoes:[edicao(2030,[
+  ...Array.from({length:10},()=>({ids:['1','2','3'],gols:[],minutos:[90,90,90],notas:[7,6,8]})),
+ ])]};
+ const c={universo:u,mundo:{jogadores:[{id:1,posicao:'ZAG'},{id:2,posicao:'LD'},{id:3,posicao:'ATA'}]}};
+ const n=comparacaoPosicaoPor90(c,1).metricas.find(m=>m.chave==='notaMedia');
+ assert.equal(n.valor,7);assert.equal(n.mediana,6);assert.equal(n.percentil,100,'só o lateral (DEF) é colega do zagueiro');
+});

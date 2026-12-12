@@ -64,7 +64,18 @@ function MiniClassificacao({dados,resultado}){
   {todas.length>linhas.length&&<button type="button" className="liga-tabela-expandir" aria-expanded={completa} onClick={()=>setCompleta(v=>!v)}>{completa?'Ver classificação resumida':'Ver classificação completa'} <span aria-hidden="true">{completa?'−':'→'}</span></button>}
  </section>;
 }
-export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar,modoJogador=true,preparoRodada=null,manual=null,manualDisponivel=false,chaveManual=null,onManual=null}){
+function RelatorioAdversario({r}){
+ if(!r)return null;
+ const linha=(rot,x)=>x.jogos?`${rot}: ${x.vitorias}V ${x.empates}E ${x.derrotas}D · ${x.golsPro}–${x.golsContra}`:null;
+ return <details className="liga-relatorio-adversario" data-testid="relatorio-adversario"><summary>Relatório do adversário · {r.adversario}</summary>
+  {r.geral.jogos?<>
+   <p>{r.tabela?.posicao?`${r.tabela.posicao}º lugar, ${r.tabela.pontos} pts em ${r.tabela.jogos} jogos. `:''}{[linha('Em casa',r.mandante),linha('Fora',r.visitante)].filter(Boolean).join(' · ')}</p>
+   <p>Últimos jogos: {r.forma.map(x=>`${x.resultado} ${x.golsPro}–${x.golsContra} ${x.mandante?'vs':'em'} ${x.contraVoce?'você':x.rival}`).join(' · ')}</p>
+   {r.artilheiros.length>0&&<p>Artilharia registrada: {r.artilheiros.map(x=>`${x.nome} (${x.gols})`).join(', ')} · {r.jogosComAutores} jogo(s) com autores de gol.</p>}
+  </>:<p>Sem jogos de liga registrados nesta temporada.</p>}
+ </details>;
+}
+export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar,modoJogador=true,preparoRodada=null,manual=null,manualDisponivel=false,chaveManual=null,onManual=null,relatorioAdversario=null}){
  const {clube,nomeLiga,ano,proximo:p}=dados,tema=temaLiga(nomeLiga,dados.ligaId);
  const adv=typeof p?.adversario==='string'?{nome:p.adversario,casa:p.casa,forca:p.forca}:p?.adversario,mandante=resultado?.casa||(adv?.casa?clube:adv?.nome),visitante=resultado?.fora||(adv?.casa?adv?.nome:clube);
  const rodada=resultado?.rodada??p?.rodada,data=resultado?.data??p?.data;
@@ -97,6 +108,7 @@ export default function PartidaLiga({dados,resultado,ocupado,onEscolher,onFechar
    <div className={animar?"cce-conteudo cce-oculto":"cce-conteudo"}>
    {!resultado&&manual&&<PainelPartidaHistoria manual={manual} ocupado={ocupado} onAcao={onManual}/>}
    {!resultado&&!manual&&<><div className="cce-confronto liga-duelo">{[mandante,visitante].map((n,i)=><React.Fragment key={i}>{i===1&&<b><small>DIA DE LIGA</small>×</b>}<div><Escudo nome={n} size={76}/><strong><LinkEntidade tipo="clube" nome={n}/></strong><span>{i===0?'Mandante':'Visitante'} · <span className="liga-forca" data-lado={i===0?'casa':'fora'} aria-label={`Força de ${n}`}>Força {Number.isFinite(forcas[i])?Math.round(forcas[i]):'—'}</span></span></div></React.Fragment>)}</div>
+   <RelatorioAdversario r={relatorioAdversario}/>
    <div className="cce-pressao cce-contexto-generico">QUAL VAI SER A SUA LEITURA DO JOGO?</div><p className="cce-situacao">Como encarar esta rodada? <span>{preparoRodada?'Compare as projeções para este adversário.':'As chances aparecem depois.'}</span></p>
    <CartasEstrategia opcoes={preparoRodada?cartas.map(carta=>({...carta,risco:`${Math.round(preparoRodada[carta.id].vitoria*100)}% de vitória · projeção inicial` })):cartas} ocupado={ocupado} onEscolher={escolher}/>{manualDisponivel&&onManual&&<button type="button" className="ct-primary" disabled={ocupado} onClick={()=>onManual({modo:'iniciarManualHistoria',chave:chaveManual})}>Comandar partida · etapas de 15 min <span>→</span></button>}<div className="liga-classificacao-previa"><MiniClassificacao dados={dados} resultado={resultado}/></div></>}
 

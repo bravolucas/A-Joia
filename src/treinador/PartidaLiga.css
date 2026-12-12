@@ -159,3 +159,4 @@
  .liga-transmissao .liga-mini-posicao{gap:8px}
  .liga-transmissao .liga-mini-tabela[data-completa="true"] .liga-mini-grade{padding:4px 8px}
 }
+.liga-relatorio-adversario{margin:4px 0 10px;font-size:12px;line-height:1.45;color:#d7deea;text-align:left}.liga-relatorio-adversario summary{cursor:pointer;font-weight:700;color:#f5f8ff;padding:6px 0}.liga-relatorio-adversario p{margin:4px 0}

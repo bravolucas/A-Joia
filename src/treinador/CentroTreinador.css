@@ -239,3 +239,25 @@
 @media(max-width:900px){.ctm-resumo-clube{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.ctm-sidebar nav{gap:0}.ctm-sidebar nav button{font-size:9px;letter-spacing:-.1px}}
 @media(max-width:360px){.ctm-sidebar nav button{font-size:8px}.ctm-sidebar nav button svg{width:19px;height:19px}}
+/* F16 · comissão técnica: responsabilidades em blocos (mesa do treinador) */
+.cnh{padding:22px 24px}
+.cnh>h3{margin:0 0 4px;font-size:1.15rem}
+.cnh>p,.cnh>div>p{margin:4px 0;font-size:.85rem;color:#c4d0db}
+.cnh>p strong{color:#f3f6f9}
+.cnh>h4{margin:18px 0 6px;padding-top:14px;border-top:1px solid #22323f;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#8fa3b6}
+.cnh .ctm-note{margin:4px 0 8px;padding:0;border:0;font-size:.78rem;color:#8fa3b6}
+.cnh button:not(.ctm-text-button):not(.ajoia-entity-link){min-height:32px;margin:4px 6px 4px 0;padding:5px 12px;border:1px solid #33475a;border-radius:7px;background:#162636;color:#e7efff;font:inherit;font-size:.8rem;cursor:pointer}
+.cnh button:not(.ctm-text-button):not(.ajoia-entity-link):hover:not(:disabled){border-color:#9bdeff}
+.cnh button:disabled{opacity:.45;cursor:not-allowed}
+.cnh label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0;font-size:.82rem;color:#c4d0db}
+.cnh select{min-height:32px;padding:4px 8px;border:1px solid #33475a;border-radius:6px;background:#162636;color:#e7efff;font:inherit;font-size:.82rem}
+.cnh ul{margin:4px 0;padding-left:18px;font-size:.85rem;color:#c4d0db}
+.cnh .ctm-table-scroll{margin-top:6px}
+@media(max-width:650px){.cnh{padding:18px 16px}}
+.imh>h4{margin:18px 24px 6px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#8fa3b6}
+.imh>ul,.imh>details,.imh>p[role=status]{margin:4px 24px 14px;font-size:.85rem;color:#c4d0db}
+.imh>ul{padding-left:18px}
+.imh>details summary{cursor:pointer;color:#9bdeff}
+.imh .ctm-club-information button{display:block;width:100%;margin:6px 0;padding:10px 12px;border:1px solid #33475a;border-radius:8px;background:#162636;color:#e7efff;text-align:left;font:inherit;font-size:.84rem;cursor:pointer}
+.imh .ctm-club-information button:hover:not(:disabled){border-color:#9bdeff}
+@media(max-width:650px){.imh>h4,.imh>ul,.imh>details,.imh>p[role=status]{margin-left:16px;margin-right:16px}}

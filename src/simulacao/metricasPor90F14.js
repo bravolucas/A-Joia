@@ -25,10 +25,34 @@ function fichasDaEdicao(edicao){
  return fichas;
 }
 
+// Índice atleta → edições em que aparece, montado uma vez por arquivo. O arquivo
+// histórico é imutável (cada fechamento cria objetos novos), então o índice vale
+// até a próxima virada; depois disso cada ficha lê só as edições do atleta, e não
+// o arquivo inteiro (numa carreira de 9 temporadas: ~30 de 640 edições).
+const indices=new WeakMap();
+function edicoesDoAtleta(edicoes,alvo){
+ if(!Array.isArray(edicoes))return [];
+ let ind=indices.get(edicoes);
+ if(!ind||ind.tamanho!==edicoes.length||ind.arquivos.some((a,i)=>a!==(edicoes[i]?.lancesAtletas||edicoes[i]?.jogos?.lancesAtletas))){
+  const mapa=new Map(),arquivos=[];
+  edicoes.forEach((edicao,i)=>{
+   arquivos.push(edicao?.lancesAtletas||edicao?.jogos?.lancesAtletas);
+   let lances=null;
+   try{lances=indexarLances(edicao);}catch{lances=null;}
+   if(!lances)return;
+   const vistos=new Set();
+   for(const lista of lances.values())for(const lados of lista)for(const ficha of lados||[])if(Array.isArray(ficha?.ids))for(const k of ficha.ids)vistos.add(String(k));
+   for(const k of vistos){const l=mapa.get(k);if(l)l.push(i);else mapa.set(k,[i]);}
+  });
+  ind={tamanho:edicoes.length,arquivos,mapa};indices.set(edicoes,ind);
+ }
+ return (ind.mapa.get(alvo)||[]).map(i=>edicoes[i]);
+}
+
 /** Lê sob demanda as edições do universo; não grava nada no save. */
 export function metricasPor90Atleta(c={},id,{ano=null}={}){
  const u=c?.tecnico?.universo||c?.universo||{},alvo=String(id),porAno=new Map();
- for(const edicao of u.edicoes||[]){
+ for(const edicao of edicoesDoAtleta(u.edicoes,alvo)){
   if(ano!=null&&edicao?.ano!==ano)continue;
   for(const ficha of fichasDaEdicao(edicao)){
    const a=ficha?atuacaoDoAtleta(ficha,alvo):null;
@@ -70,9 +94,8 @@ export function comparacaoPosicaoPor90(c={},id,{posicao=null}={}){
  const posAlvo=posicao||cadastro.get(alvo);
  if(!posAlvo)return null;
  const setor=setorJogador({posicao:posAlvo}),acum=new Map();
- for(const edicao of u.edicoes||[]){
+ for(const edicao of edicoesDoAtleta(u.edicoes,alvo)){
   const fichas=fichasDaEdicao(edicao);
-  if(!fichas.some(f=>f.ids.includes(alvo)))continue;
   for(const f of fichas){
    const gks=new Map(goleirosDaFicha(f).map(g=>[String(g[0]),g]));
    f.ids.forEach((pid,i)=>{

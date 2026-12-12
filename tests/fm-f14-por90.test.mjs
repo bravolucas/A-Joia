@@ -80,3 +80,14 @@ test('F14.3: comparação inclui a nota média quando as súmulas têm notas',()
  const n=comparacaoPosicaoPor90(c,1).metricas.find(m=>m.chave==='notaMedia');
  assert.equal(n.valor,7);assert.equal(n.mediana,6);assert.equal(n.percentil,100,'só o lateral (DEF) é colega do zagueiro');
 });
+test('F14.3: índice por atleta acompanha edições novas no mesmo arquivo',()=>{
+ const u={edicoes:[edicao(2030,[{ids:['5'],gols:[['5',null,3]],minutos:[90]}])]};
+ const c={universo:u};
+ assert.equal(metricasPor90Atleta(c,5).jogos,1);
+ assert.equal(metricasPor90Atleta(c,6).jogos,0);
+ u.edicoes.push(edicao(2031,[{ids:['5','6'],gols:[],minutos:[90,90]}]));
+ assert.equal(metricasPor90Atleta(c,5).jogos,2,'edição anexada entra');
+ assert.equal(metricasPor90Atleta(c,6).jogos,1);
+ u.edicoes[1]=edicao(2031,[{ids:['6'],gols:[],minutos:[45]}]);
+ assert.equal(metricasPor90Atleta(c,5).jogos,1,'edição trocada é relida');
+});

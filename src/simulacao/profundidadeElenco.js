@@ -19,10 +19,17 @@ const ALIASES = Object.freeze({
   RW: 'PD', LW: 'PE',
   ST: 'ATA', CF: 'ATA', SA: 'ATA',
 });
+// Chamada milhões de vezes por temporada (escalação de todas as ligas) com
+// poucos textos distintos: o resultado de cada texto é guardado.
+const posicoesNormalizadas = new Map();
 export function normalizarPosicao(posicao) {
   if (typeof posicao !== 'string') return null;
+  let r = posicoesNormalizadas.get(posicao);
+  if (r !== undefined) return r;
   const valor = posicao.trim().toUpperCase();
-  return MINIMOS_ELENCO[valor] ? valor : (ALIASES[valor] || null);
+  r = MINIMOS_ELENCO[valor] ? valor : (ALIASES[valor] || null);
+  if (posicoesNormalizadas.size < 500) posicoesNormalizadas.set(posicao, r);
+  return r;
 }
 
 /**

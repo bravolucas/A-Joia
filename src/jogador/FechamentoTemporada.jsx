@@ -1,3 +1,4 @@
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {ImpactoJogador} from '../simulacao/MundoVivo.jsx';
 import TextoComLinks from '../historia/TextoComLinks.jsx';
 import {pessoasDoRecorde} from '../historia/noticiasRecordes.js';
@@ -100,7 +101,7 @@ function ResultadoTemporada({evento:e,card,c}){
  const premio=e.tipo==='bolaOuro',titulo=e.tipo==='titulo',positivo=e.tipo!=='rebaixamento';
  if(premio)return <CerimoniaBola aparencia={c.aparencia} idade={c.idade} nome={c.nome} posicao={e.posicao} finalistas={card.bola?.top||[]} ano={card.ano}/>;
  const nacional=['copaMundo','continentalSelecao'].includes(e.taca),equipe=nacional?NACIONALIDADES.find(n=>n.id===c.nac)?.label||c.nac:card.clube,escudo=nacional?bandeiraDe(c.nac):escudoDe(card.clube);
- return <section className={`ft-resultado ft-resultado-${e.tipo}`} aria-label="Resultado exclusivo">
+ return <section className={`ft-resultado ft-resultado-${e.tipo}`} aria-label="Resultado exclusivo">{titulo&&<CenarioDiamond id="r27-conquista-titulo" classe="dx-cenario-celebracao"/>}
   <span className="ft-resultado-kicker">{premio?'RECONHECIMENTO MUNDIAL':titulo?'TÍTULO CONQUISTADO':'DESTINO DA TEMPORADA'}</span>
   <h1>{premio?e.posicao===1?'MELHOR DO MUNDO!':`${e.posicao}º MELHOR DO MUNDO`:e.titulo==='REBAIXADO'?'REBAIXADO':titulo?'CAMPEÃO!':'ACESSO!'}</h1>
   <div className="ft-resultado-arte">{(titulo||premio)?<div className="ft-taca"><div className="ft-halo"/>{positivo&&Array.from({length:12},(_,i)=><i key={i} className="ft-papel" style={{'--i':i}}/>)}<TacaCompeticao nome={e.titulo} tipo={e.taca} size={190}/>{premio&&<b>{e.posicao}º</b>}</div>:<span className="ft-divisao-simbolo" aria-hidden="true">{positivo?'↗':'↘'}</span>}</div>

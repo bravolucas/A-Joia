@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {cenarioLocalDiamond} from '../comum/diamond/registroCenariosDiamond.js';
 import {diamondPreviewAtivo} from '../comum/diamond/visualDiamond.js';
-const cenarioAcademiaDiamond=cenarioLocalDiamond('r03-centro-treinamento',null);
+const cenarioAcademiaDiamond=cenarioLocalDiamond('r23-categorias-base',cenarioLocalDiamond('r03-centro-treinamento',null));
 import {filtrarAcademiaHistoria} from './filtrosAcademiaHistoria.js';
 import {consultarPromocaoBaseHistoria,consultarInvestimentoBaseHistoria} from './mercadoTecnico.js';
 import {formatarEuro} from '../simulacao/economia.js';

@@ -1,19 +1,35 @@
 # Diamond Experience II — Pacote 2B
-Base publicada: 110afe3521dcaaa48cf773a23a4533d711c9b36a (#311).
-IDs novos R31–R41, sem disputar reservas anteriores. Onze conceitos, 22 WebP pretendidos (1280×720 e 768×432). Nenhum gerado ou aprovado ainda.
 
-| ID | Direção original | Gatilho / situação |
+Onze cenários R31–R41, com 22 arquivos WebP: pares desktop 1280×720 e mobile 768×432. O tema diamante é opt-in, e as imagens são decorativas: nenhum gatilho altera o save ou o motor de simulação.
+
+| ID | Cena | Condição de exibição |
 |---|---|---|
-| R31 vestiário intervalo | atletas genéricos descansando, água, toalhas | PainelPartidaHistoria, 45 min e não encerrada; preparado |
-| R32 túnel | acesso interno ao gramado, concreto e luz natural | buscar entrada de partida distinta da abertura |
-| R33 chegada estádio | entrada de serviço, ônibus neutro | localizar contexto real, não inventar evento |
-| R34 reunião diretoria | mesa simples, dirigentes fictícios | CarreiraTecnico, reunião pendente História V2; preparado com fallback |
-| R35 recuperação indoor | fisioterapia ativa, atleta fictício | PainelMedicoHistoria, retorno gradual; preparado |
-| R36 comissão técnica | profissionais fictícios conversando em CT | ComissaoNominalHistoria; preparado |
-| R37 observação treino | treinador à margem do campo | localizar tela dedicada, não duplicar médico ou academia |
-| R38 demissão | escritório vazio, pasta, luz discreta | PopUpDemissao História V2; preparado com fallback |
-| R39 despedida treinador | técnico de costas cumprimenta torcida | CarreiraTecnico encerrada História V2; preparado |
-| R40 premiação individual | palco sóbrio, pessoa fictícia de terno | localizar evento efetivo fora de Express; não confundir arquivo com cerimônia |
-| R41 rivalidade | arquibancadas neutras, tensão esportiva sem violência | confronto comprovado clássico/rivalidade |
+| R31 | Vestiário no intervalo | História V2, intervalo aos 45 minutos e partida ainda aberta |
+| R32 | Túnel de acesso ao campo | Início de partida manual, minuto zero |
+| R33 | Chegada ao estádio | Primeiro clube confirmado, antes da primeira temporada de História V2 |
+| R34 | Reunião com a diretoria | Reunião pendente em História V2; mantém o fallback existente |
+| R35 | Recuperação indoor | Atleta em retorno gradual no painel médico |
+| R36 | Comissão técnica | Painel nominal de comissão já existente |
+| R37 | Observação de treino | História V2 com plano e treino previsto disponíveis |
+| R38 | Desligamento | Modal de demissão em História V2; mantém o fallback existente |
+| R39 | Despedida do treinador | Encerramento de carreira de História V2 |
+| R40 | Premiação individual | Slide real de premiação quando há vencedor da Bola de Ouro |
+| R41 | Rivalidade | Clássico com técnico rival identificado |
 
-Regras: opt-in no tema diamante; CenarioDiamond resolve apenas par revisado. Sem escudos, marcas, textos ou pessoas reconhecíveis. Preservar abertura, acervo, troféus e identidade dinâmica; sem alterações de saves, motor, regras, navegação ou Express. Testar ausência de par, modo normal, responsividade 390/1366, persistência, tráfego inicial e suíte geral. Fase 1: seis ganchos condicionais; cinco dependem de contexto confirmado. Sem arte nova, manifesto inalterado, sem publicação.
+## Origem e revisão
+
+- Cada arquivo registra origem, referência de geração, transformação, SHA-256, revisão visual/documental e dimensões no `manifesto.json`.
+- R34 e R38 vêm do pacote `diamond-II-2B-candidatos.zip`; tamanho e hash foram conferidos contra `candidatos.json`.
+- R36 do pacote inicial foi descartado por semelhança facial. A versão integrada mostra profissionais genéricos conversando no CT, sem treinador identificável.
+- As demais cenas foram geradas para o projeto, sem referência visual externa. Não foram identificadas marcas, logos ou texto legível na revisão visual.
+- A revisão visual/documental não é análise jurídica e não garante exclusividade nem ausência de direitos de terceiros.
+
+## Preservações
+
+Os componentes alterados apenas selecionam cenários decorativos com base em estado existente. Saves, Modo Express, escudos, troféus e tela inicial não receberam mudanças de conteúdo nem lógica.
+
+## Validação
+
+Os testes do lote, de procedência/dimensões, do fallback responsivo e de exibição dos cenários passaram. O build de produção e as regressões centrais de save/Express também passaram. A suíte de lógica organizada pelo CI registrou 1.902 aprovações e uma falha apenas no nível do worker de `pretemporada-rapida`; a reexecução isolada do mesmo arquivo passou 7/7, inclusive as carreiras de 30 temporadas. A matriz de 32 transições jogador–técnico está em execução nas quatro partições do CI.
+
+A revisão visual do conjunto desktop/mobile foi feita por contato de imagens e não encontrou marcas ou textos comerciais legíveis. A checagem interativa do jogo em viewport desktop e mobile depende dos testes Playwright do CI: o navegador deste ambiente bloqueou a aba local e não permitiu observá-la.

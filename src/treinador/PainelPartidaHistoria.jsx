@@ -1,4 +1,5 @@
 import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
+import {mostrarTunelDiamond} from '../comum/diamond/cenariosExperienciaDiamond.js';
 import {escudoDe} from '../comum/arte.js';
 import {diamondPreviewAtivo} from '../comum/diamond/visualDiamond.js';
 import React,{useState} from 'react';
@@ -31,6 +32,7 @@ export function PainelPartidaHistoria({manual,ocupado,onAcao}){
  const stats=resumoPosseF3(sessao.estado);
  return <section className="historia-partida-manual" aria-label="Comando da partida História">
   <header><small>COMANDO DO TREINADOR · {p.minuto}′ / {p.limite}′{p.limite===120?' · PRORROGAÇÃO':''}</small><div className="hpm-placar"><span>{diamondPreviewAtivo()&&escudoDe(sessao.estado.pro)&&<img className="dx-placar-escudo" src={escudoDe(sessao.estado.pro)} alt="" decoding="async"/>}{sessao.estado.pro}</span><strong>{p.pro} : {p.contra}</strong><span>{diamondPreviewAtivo()&&escudoDe(sessao.estado.contra)&&<img className="dx-placar-escudo" src={escudoDe(sessao.estado.contra)} alt="" decoding="async"/>}{sessao.estado.contra}</span></div><progress value={p.minuto} max={p.limite}/></header>
+  {mostrarTunelDiamond(p)&&<CenarioDiamond id="r32-tunel"/>}
   {p.minuto===45&&!p.encerrada&&<CenarioDiamond id="r31-vestiario-intervalo"/>}
   {p.minuto===0&&sessao.estado.escalacao?.cadastroConfirmadoHistoria&&sessao.estado.adversarioConfirmadoHistoria&&planoInicialF4(sessao.estado.participantes.filter(j=>j.titular))&&planoInicialF4(sessao.estado.oponentes)&&<section aria-label="Motor experimental"><h4>Motor experimental F3/F4</h4><label><input type="checkbox" checked={!!sessao.estado.pilotoPosseF3} disabled={ocupado} onChange={e=>agir('decidirManualHistoria',{decisao:{tipo:'piloto-f3-f4',ativo:e.target.checked}})}/> Ativar posse, passes, duelos e táticas nesta partida</label><p>Opcional. Pode afetar as probabilidades e o resultado; ainda em calibração. A escolha é por partida.</p>{sessao.estado.pilotoPosseF3&&<EditorTaticoF4 estado={sessao.estado} ocupado={ocupado} onDecisao={decisao=>agir('decidirManualHistoria',{decisao})}/>}</section>}
   {p.minuto>0&&!p.encerrada&&sessao.estado.pilotoPosseF3&&<details className="f4-ajuste-jogo"><summary>Ajustar organização tática · piloto F4</summary><EditorTaticoF4 estado={sessao.estado} ocupado={ocupado} onDecisao={decisao=>agir('decidirManualHistoria',{decisao})}/></details>}

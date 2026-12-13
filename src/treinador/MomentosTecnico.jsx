@@ -1,4 +1,5 @@
 import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
+import {mostrarRivalidadeDiamond} from '../comum/diamond/cenariosExperienciaDiamond.js';
 import {dadosVaga} from '../competicoes/vagasInternacionais.js';
 /* Telas dos momentos da carreira de treinador: finais, parada da temporada,
    convite da seleção, resumo do ano, demissão, ano sem clube, rival e metas. */
@@ -93,6 +94,7 @@ export function PainelParada({ p, onEscolher, ocupado }) {
 function PainelClassico({ p, onEscolher, ocupado }) {
   const r = p.rival;
   return <>
+    {mostrarRivalidadeDiamond(p)&&<CenarioDiamond id="r41-rivalidade"/>}
     <span className="mt-eyebrow">RODADA {p.rodada} · CLÁSSICO</span>
     <h2>Clássico contra {r.nome}</h2>
     <p>{p.casa ? 'Em casa' : 'Fora de casa'} contra o {r.clube}.{r.rivalDeGeracao ? ' A rivalidade vem dos tempos de jogador.' : ''} O técnico rival {r.v + r.e + r.d ? `tem ${r.d}V ${r.e}E ${r.v}D contra você` : 'nunca enfrentou você'}. A torcida só fala desse jogo.</p>

@@ -1,3 +1,4 @@
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {dadosVaga} from '../competicoes/vagasInternacionais.js';
 /* Telas dos momentos da carreira de treinador: finais, parada da temporada,
    convite da seleção, resumo do ano, demissão, ano sem clube, rival e metas. */
@@ -173,7 +174,7 @@ export function PopUpResumo({ temporada: a, metasNovas = [], rival, onFechar, em
 export function PopUpDemissao({ temporada: a, t, onFechar }) {
   return <JanelaTreinador titulo="Fim de ciclo" onFechar={onFechar} classe="mt-modal">
     <div className="ct-event-content mt-fired">
-      <div className="vf-hero-diretoria" style={{ backgroundImage: `url(${CENARIOS.diretoriaMobile})` }} />
+      {t.modalidade==='historia'&&t.motorTecnicoVersao===2?<CenarioDiamond id="r38-demissao" fallback={<div className="vf-hero-diretoria" style={{ backgroundImage: `url(${CENARIOS.diretoriaMobile})` }} />}/>:<div className="vf-hero-diretoria" style={{ backgroundImage: `url(${CENARIOS.diretoriaMobile})` }} />}
       <span className="mt-eyebrow">{a.interrompida ? 'NO MEIO DA TEMPORADA' : `FIM DA TEMPORADA ${a.ano}`}</span>
       <h3>Você foi demitido</h3>
       <div className="ct-event-club"><Escudo nome={a.clube} size={30} /><strong><LinkEntidade tipo={a.tipoEquipe==='selecao'?'selecao':'clube'} nome={a.clube}/></strong></div>

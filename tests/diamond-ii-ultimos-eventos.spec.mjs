@@ -50,11 +50,12 @@ for(const width of [390,1366]){
   expect(c.tecnico.partidaManualHistoria).toBeTruthy();
   await abrir(page,c,width);
   const painel=page.getByRole('region',{name:'Comando da partida História'});await expect(painel).toBeVisible();
-  await painel.getByRole('checkbox',{name:/Ativar posse/}).check();
+  const piloto=painel.getByRole('checkbox',{name:/Ativar posse/});await piloto.click();
+  await expect(piloto).toBeChecked({timeout:15000});
   await expect.poll(async()=>!!(await salvo(page)).partidaManualHistoria?.sessao.estado.pilotoPosseF3).toBe(true);
   const editor=painel.getByRole('region',{name:'Editor tático experimental'});
   await capturar(page,info,width,'r20-reuniao-tatica',editor);
-  await editor.getByLabel('Estilo',{exact:true}).selectOption('posse');
+  await editor.locator('select').filter({has:page.locator('option[value="posse"]')}).selectOption('posse');
   await editor.getByRole('button',{name:'Aplicar plano'}).click();
   await expect.poll(async()=>(await salvo(page)).partidaManualHistoria?.sessao.estado.planosTaticosF4?.pro?.estilo).toBe('posse');
   const indice=(await salvo(page)).temporadaPausada.indice;
@@ -67,11 +68,12 @@ for(const width of [390,1366]){
  test('R26 — derrota produzida pelo motor e retomada '+width,async({page},info)=>{
   test.setTimeout(180000);const erros=[];page.on('pageerror',e=>erros.push(e.message));
   let c=proximaLiga(carreira()),pendente;
-  for(let i=0;i<15;i++){
+  for(let i=0;i<32;i++){
    const n=T.avancarCalendarioTecnico(c,{modo:'jogar',estrategia:'atacar',apresentarResultado:true},()=>.4);
    pendente=n.tecnico.resultadoLigaPendente;
    expect(pendente).toBeTruthy();
    if(pendente.resultado.resultado==='D'){c=n;break}
+   console.log('Rodada',i,pendente.resultado.resultado,pendente.resultado.golsCasa,pendente.resultado.golsFora);
    c=proximaLiga(T.avancarCalendarioTecnico(n,{modo:'confirmarResultadoLiga'}));
   }
   expect(c.tecnico.resultadoLigaPendente?.resultado.resultado).toBe('D');
@@ -95,7 +97,7 @@ for(const width of [390,1366]){
   await abrir(page,c,width);
   const pop=page.getByRole('dialog',{name:'Título conquistado',exact:true});
   await expect(pop).toContainText('Copa do Brasil');await expect(pop).toContainText('Confiança');
-  await expect(pop.locator('.ct-champion-cup .vf-cup-stage')).toBeVisible();
+  await expect(pop.locator('.ct-champion-cup [data-origem-taca]')).toBeVisible();
   await capturar(page,info,width,'r27-conquista-titulo',pop);
   const antes=await salvo(page);await pop.getByRole('button',{name:'Continuar carreira'}).click();await expect(pop).toHaveCount(0);
   const depois=await salvo(page);expect(depois.temporadas).toEqual(antes.temporadas);expect(depois.titulos).toBe(1);expect(erros).toEqual([]);

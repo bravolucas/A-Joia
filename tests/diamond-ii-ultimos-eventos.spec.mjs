@@ -2,11 +2,12 @@ import {test,expect} from '@playwright/test';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import {criarJogador,VERSAO_RAPIDO} from '../src/jogador/rapido.js';
 import * as T from '../src/treinador/tecnico.js';
+import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
 import {SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
 import {codificarAtributosHistoria,GRUPOS_ATRIBUTOS_HISTORIA} from '../src/simulacao/perfilAtletaHistoria.js';
 const URL='http://127.0.0.1:4173/A-Joia/?visualDiamond=1';
 const nome='Diamond Eventos';
-function carreira(){
+function carreira(fraca=false){
  const base=criarJogador({nome,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'DIAMOND-EVENTOS'});
  let c=T.iniciarCarreiraTecnico({...base,idade:40,aposentado:true,legado:{pontos:500},temporadas:[]});
  c.tecnico={...c.tecnico,clube:'Real Madrid',pais:'Espanha',liga:'espanha',clubeInicialEscolhido:true,elenco:85,diretoria:95,torcida:80,modoTreinadorRapido:true,opcoesInicio:[]};
@@ -15,7 +16,8 @@ function carreira(){
  const clubes=['Real Madrid',...new Set(c.tecnico.temporadaPausada.calendario.map(p=>p.nome).filter(Boolean))].filter((n,i,a)=>a.indexOf(n)===i);
  const atributos=Object.fromEntries(Object.values(GRUPOS_ATRIBUTOS_HISTORIA).flat().map(k=>[k,75]));
  const pacote=codificarAtributosHistoria(atributos);
- return {...c,mundo:{temporada:1,elencosCompletos:true,jogadores:clubes.flatMap((clube,indice)=>posicoes.map((posicao,i)=>({id:indice*100+i+1,nome:'Atleta '+indice+'-'+i,clubeNome:clube,liga:'espanha',posicao,ovr:75,idade:25,potencial:80,carreira:{},atributosHistoria:pacote})))},tecnico:{...c.tecnico,motorTecnicoVersao:2,modalidade:'historia'}};
+ const pacoteFraco=codificarAtributosHistoria(Object.fromEntries(Object.keys(atributos).map(k=>[k,35])));
+ return {...c,mundo:{temporada:1,elencosCompletos:true,jogadores:clubes.flatMap((clube,indice)=>posicoes.map((posicao,i)=>({id:indice*100+i+1,nome:'Atleta '+indice+'-'+i,clubeNome:clube,liga:'espanha',posicao,ovr:fraca&&clube==='Real Madrid'?35:75,idade:25,potencial:80,carreira:{},atributosHistoria:fraca&&clube==='Real Madrid'?pacoteFraco:pacote})))},tecnico:{...c.tecnico,motorTecnicoVersao:2,modalidade:'historia'}};
 }
 function proximaLiga(c,manual=false){
  for(let i=0;i<80;i++){
@@ -67,9 +69,10 @@ for(const width of [390,1366]){
  });
  test('R26 — derrota produzida pelo motor e retomada '+width,async({page},info)=>{
   test.setTimeout(180000);const erros=[];page.on('pageerror',e=>erros.push(e.message));
-  let c=proximaLiga(carreira()),pendente;
-  for(let i=0;i<32;i++){
-   const n=T.avancarCalendarioTecnico(c,{modo:'jogar',estrategia:'atacar',apresentarResultado:true},()=>.4);
+  let c=proximaLiga(carreira(true)),pendente;
+  const rng=geradorTecnico('diamond-ii-derrota-reprodutivel');
+  for(let i=0;i<24;i++){
+   const n=T.avancarCalendarioTecnico(c,{modo:'jogar',estrategia:'atacar',apresentarResultado:true},rng);
    pendente=n.tecnico.resultadoLigaPendente;
    expect(pendente).toBeTruthy();
    if(pendente.resultado.resultado==='D'){c=n;break}

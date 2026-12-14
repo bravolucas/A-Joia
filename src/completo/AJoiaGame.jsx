@@ -21,6 +21,8 @@ import {RevelacaoTela} from '../comum/efeitos/Movimento.jsx';
 import {creditarTorneiosSelecao,resumoSelecaoTemporada} from './estatisticasSelecao.js';
 import {fasesMataSelecao} from '../competicoes/fasesSelecoes.js';
 import CerimoniaBola from '../comum/CerimoniaBola.jsx';
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
+import {mostrarPremiacaoIndividualDiamond} from '../comum/diamond/cenariosExperienciaDiamond.js';
 import {MuseuFimCarreira} from '../museu/MuseuPessoal.jsx';
 import {registrarAnoHistoria,simularDefesas,registrarAtletasObservados} from '../historia/historiaFutebol.js';
 import {detectarQuebrasRecordesFutebol,escoposRecordesDaTemporada,guardarQuebrasRecordesFutebol} from '../historia/noticiasRecordes.js';
@@ -6298,6 +6300,7 @@ function resolverTemporada(c, extraStats) {
                         {awardsPopup.slide === 2 && (
                           <>
                             <div className="text-center mb-3 flex flex-col items-center gap-1"><TrophyIcon tipo="ouro" size={30} /><div className="text-[10px] text-amber-400 uppercase tracking-widest">Premiações & finanças</div></div>
+                            {mostrarPremiacaoIndividualDiamond(awardsPopup.registro)&&<CenarioDiamond id="r40-premiacao-individual" classe="dx-cenario-celebracao"/>}
                             {awardsPopup.registro.premios.some((p) => p.nome === "BOLA DE OURO") && (
                               <CerimoniaBola idade={carreira?.idade} aparencia={carreira?.aparencia||aparencia} nome={nome} posicao={awardsPopup.registro.postoBO} finalistas={awardsPopup.registro.rankingBO||[]} ano={awardsPopup.registro.ano||awardsPopup.registro.temporadaLabel}/>
 

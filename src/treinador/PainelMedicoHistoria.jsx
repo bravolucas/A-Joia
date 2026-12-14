@@ -1,3 +1,5 @@
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
+import {mostrarObservacaoTreinoDiamond} from '../comum/diamond/cenariosExperienciaDiamond.js';
 import {estiloCenarioDiamond} from '../comum/diamond/estiloCenarioDiamond.js';
 import React from 'react';
 import {projetarTreinoHistoria,aplicarTreinoProjetadoHistoria,planoTreinoVigenteHistoria,PLANOS_TREINO_HISTORIA} from './treinamentoHistoria.js';
@@ -12,8 +14,8 @@ export function PainelMedicoHistoria({c,data,onPlano,ocupado=false}){
  return <section className="ct-medico-historia" aria-label="Departamento médico">
   <header style={estiloCenarioDiamond("r12-departamento-medico")}><div><small>DEPARTAMENTO MÉDICO</small><h3>Disponibilidade do elenco</h3></div><strong>{lista.length} {lista.length===1?'desfalque':'desfalques'}</strong></header>
   {lista.length?<ul>{lista.map(j=><li key={j.id}><div><b>{j.nome}</b><small>{j.posicao} · {nomeGravidade[j.gravidade]||'Em recuperação'}</small></div><span>{j.diasRestantes} {j.diasRestantes===1?'dia':'dias'}</span></li>)}</ul>:<p>Nenhum afastamento por lesão previsto para a próxima data.</p>}
-  {emRetorno.length>0&&<><strong>Retorno gradual ao ritmo</strong><ul>{emRetorno.map(j=><li key={j.mundoId??j.id}><div><b>{j.nome}</b><small>Liberado, com redução temporária de condição</small></div><span>{reabilitando.get(String(j.mundoId??j.id)).diasRestantes} dias</span></li>)}</ul></>}
-  {onPlano&&<><label>Intensidade do treinamento<select value={plano.id} disabled={ocupado} onChange={e=>onPlano(e.target.value)}>{PLANOS_TREINO_HISTORIA.map(p=><option key={p.id} value={p.id}>{p.nome}</option>)}</select></label><small>{plano.descricao}{treino?` · ${treino.dias} dia(s) de treino previstos`:''}</small></>}
+  {emRetorno.length>0&&<><CenarioDiamond id="r35-recuperacao-indoor"/><strong>Retorno gradual ao ritmo</strong><ul>{emRetorno.map(j=><li key={j.mundoId??j.id}><div><b>{j.nome}</b><small>Liberado, com redução temporária de condição</small></div><span>{reabilitando.get(String(j.mundoId??j.id)).diasRestantes} dias</span></li>)}</ul></>}
+  {onPlano&&<>{mostrarObservacaoTreinoDiamond({tecnico:c.tecnico,onPlano,treino})&&<CenarioDiamond id="r37-observacao-treino"/>}<label>Intensidade do treinamento<select value={plano.id} disabled={ocupado} onChange={e=>onPlano(e.target.value)}>{PLANOS_TREINO_HISTORIA.map(p=><option key={p.id} value={p.id}>{p.nome}</option>)}</select></label><small>{plano.descricao}{treino?` · ${treino.dias} dia(s) de treino previstos`:''}</small></>}
   <small>Estimativa de recuperação para o próximo compromisso. Suspensões são tratadas separadamente.</small>
  </section>;
 }

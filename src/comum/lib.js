@@ -4,7 +4,7 @@ import {planejarRenovacoesHistoria,renovacaoAntecipadaHistoria} from '../treinad
 import {podeVenderAutomaticamenteF8} from '../treinador/protecoesMercadoF8.js';
 import {aposentarAtletaHistoria} from '../treinador/transicaoAtletaHistoria.js';
 import {evoluirAtributosHistoria} from '../simulacao/perfilAtletaHistoria.js';
-import {evolucaoProgressivaHistoria,usoDesenvolvimentoHistoria} from '../simulacao/desenvolvimentoAtletaHistoria.js';
+import {evolucaoProgressivaHistoria,usoDesenvolvimentoHistoria,utilizacoesMensaisF2} from '../simulacao/desenvolvimentoAtletaHistoria.js';
 import {investirAcademiasIAHistoria} from '../treinador/investimentoAcademiaHistoria.js';
 import {atualizarAcademiasV2,evoluirAtletaV2,estruturaBaseV2} from '../treinador/baseFormacaoV2.js';
 import {planejarCessoesAcademiaIAHistoria} from '../treinador/emprestimosAcademiaHistoria.js';
@@ -2087,7 +2087,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
       : -rand(0, 2) - Math.max(0, Math.round((p.idade - p.picoIdade - 2) * 0.6));
     const jogosObservados=participacaoRapida?.jogosPorClube.get(p.clubeNome);
     const minutosObservados=participacaoRapida?.atletas.get(p.id);
-    const contextoDesenvolvimento=desenvolvimentoHistoria&&mercadoTreinadorV2?{ano,seed:desenvolvimentoHistoria.seed,...usoDesenvolvimentoHistoria(j,desenvolvimentoHistoria.participacao?.get(p.clubeNome)),estrutura:mundo.academiasV2?.[p.clubeNome]?.estrutura??estruturaBaseV2({...clube,forcaInstitucional:forcasInstitucionais?.get(clube.nome)}).estrutura,treino:p.clubeNome===clubeControlado?treinoClube:0,variacao}:null;
+    const contextoDesenvolvimento=desenvolvimentoHistoria&&mercadoTreinadorV2?{ano,seed:desenvolvimentoHistoria.seed,...usoDesenvolvimentoHistoria(j,desenvolvimentoHistoria.participacao?.get(p.clubeNome)),utilizacoesMensais:utilizacoesMensaisF2(j,desenvolvimentoHistoria.participacao?.get(p.clubeNome)),estrutura:mundo.academiasV2?.[p.clubeNome]?.estrutura??estruturaBaseV2({...clube,forcaInstitucional:forcasInstitucionais?.get(clube.nome)}).estrutura,treino:p.clubeNome===clubeControlado?treinoClube:0,variacao}:null;
     p.ovr=contextoDesenvolvimento?evolucaoProgressivaHistoria(p,contextoDesenvolvimento):mercadoTreinadorV2?evoluirAtletaV2(p,{variacao,utilizacao:jogosObservados?Math.min(1,(minutosObservados?.minutos??0)/(90*jogosObservados)):Math.min(1,jogos/40),estrutura:mundo.academiasV2?.[p.clubeNome]?.estrutura??estruturaBaseV2({...clube,forcaInstitucional:forcasInstitucionais?.get(clube.nome)}).estrutura,treino:p.clubeNome===clubeControlado?treinoClube:0}):clampR(p.ovr+ajustarEvolucaoObservada(p,variacao,minutosObservados,jogosObservados),40,99);
     if(contextoDesenvolvimento){const atributos=evoluirAtributosHistoria(j,p,contextoDesenvolvimento);if(atributos)p.atributosHistoria=atributos;}
     if(!mercadoTreinadorV2&&p.clubeNome===clubeControlado&&treinoClube&&p.idade<30)p.ovr=Math.min(99,Math.max(p.ovr,Math.min(p.potencial??99,p.ovr+Math.max(0,Math.min(1,treinoClube)))));

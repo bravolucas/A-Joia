@@ -33,8 +33,19 @@ export function participacaoDesenvolvimentoHistoria(card,atletas=[]){
   for(const [lado,nome] of [[0,j.casa],[1,j.fora]]){
    if(!clubes.has(nome))continue;
    if(!porClube.has(nome))porClube.set(nome,{possiveis:0,observados:0,minutos:new Map(),jogos:0,fichas:0});
-   const r=porClube.get(nome),f=lerMinutos(j,lado);r.possiveis+=j.prorrogacao?120:90;r.jogos++;
-   if(!f)continue;r.observados+=f.duracao;r.fichas++;for(const [id,m] of f.mapa)r.minutos.set(id,(r.minutos.get(id)||0)+m);
+   const r=porClube.get(nome),f=lerMinutos(j,lado),duracao=j.prorrogacao?120:90;
+   r.possiveis+=duracao;r.jogos++;
+   // Datas do calendário pertencem à edição, inclusive meses negativos.
+   // Fichas sem data continuam no total anual, mas não são atribuídas a um mês.
+   let mensal=null;
+   if(Number.isFinite(j.data)&&j.data>=-12&&j.data<14){
+    const mes=Math.floor(j.data);r.meses??=new Map();
+    if(!r.meses.has(mes))r.meses.set(mes,{possiveis:0,observados:0,minutos:new Map(),jogos:0,fichas:0});
+    mensal=r.meses.get(mes);mensal.possiveis+=duracao;mensal.jogos++;
+   }
+   if(!f)continue;r.observados+=f.duracao;r.fichas++;
+   if(mensal){mensal.observados+=f.duracao;mensal.fichas++;}
+   for(const [id,m] of f.mapa){r.minutos.set(id,(r.minutos.get(id)||0)+m);if(mensal)mensal.minutos.set(id,(mensal.minutos.get(id)||0)+m);}
   }
  }
  return porClube;
@@ -47,6 +58,18 @@ export function usoDesenvolvimentoHistoria(p,registro){
  if(p.chegadaIntermediariaHistoria)return {utilizacao:.5,cobertura:0,minutos};
  const cobertura=clamp(registro.observados/registro.possiveis,0,1);
  return {utilizacao:clamp((minutos+(registro.possiveis-registro.observados)*.5)/registro.possiveis,0,1),cobertura,minutos:registro.fichas?minutos:null};
+}
+// Contexto mensal só é usado com calendário e fichas suficientes. Meses sem
+// jogos/documentação mantêm a referência anual; nunca simulam ausência real.
+export function utilizacoesMensaisF2(p,registro){
+ if(p?.chegadaIntermediariaHistoria||p?.emprestimo||!(registro?.meses instanceof Map)||!registro.possiveis||registro.meses.size>12)return null;
+ const meses=[...registro.meses].sort((a,b)=>a[0]-b[0]);
+ if(!meses.length||meses.at(-1)[0]-meses[0][0]>=12||meses.reduce((n,[,m])=>n+m.possiveis,0)<registro.possiveis*.8)return null;
+ const anual=usoDesenvolvimentoHistoria(p,registro).utilizacao;
+ const validos=meses.filter(([,m])=>m.jogos>=2&&m.possiveis>0&&m.observados/m.possiveis>=.5);
+ if(validos.length<3)return null;
+ const mapa=new Map(validos.map(([mes,m])=>[mes,usoDesenvolvimentoHistoria(p,m).utilizacao]));
+ return Array.from({length:12},(_,i)=>mapa.get(meses[0][0]+i)??anual);
 }
 export function evolucaoIndividualHistoria(p,{ano,seed='mundo',utilizacao=.5,estrutura=55,treino=0,variacao=0}={}){
  const cap=capacidadeHistoria(p);if(!cap)return p.ovr;
@@ -84,7 +107,7 @@ function fatorPerfilF2(perfil,idade){
 // Motor fracionário puro. Os 12 passos são uma projeção anual com contexto
 // constante; não representam doze meses de estatísticas realmente observadas.
 // Limite anual de crescimento e potencial continuam canônicos.
-export function progressoDesenvolvimentoF2(p,{utilizacao=.5,estrutura=55,treino=0,meses=12}={}){
+export function progressoDesenvolvimentoF2(p,{utilizacao=.5,estrutura=55,treino=0,meses=12,utilizacoesMensais=null}={}){
  const cap=capacidadeHistoria(p);
  if(!cap)return null;
  const idade=numero(p.idade,25),pos=normalizarPosicao(p.posicao),basePico=picoPos[pos]??28;
@@ -96,10 +119,14 @@ export function progressoDesenvolvimentoF2(p,{utilizacao=.5,estrutura=55,treino=
  const uso=clamp(numero(utilizacao,.5),0,1),q=clamp(numero(estrutura,55),0,100),t=clamp(numero(treino,0),0,1);
  const {profissionalismo,determinacao}=personalidadeAtletaHistoria(p);
  const mental=.7+.4*(profissionalismo*.65+determinacao*.35)/100;
- const taxa=clamp((idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*(.25+.75*uso)*mental*(.7+q/200)*(1+.18*t)*fatorPerfilF2(perfil,idade),0,.95);
- const mensal=1-Math.pow(1-taxa,1/12);
+ const taxaBase=(idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*mental*(.7+q/200)*(1+.18*t)*fatorPerfilF2(perfil,idade);
+ const serie=Array.isArray(utilizacoesMensais)&&utilizacoesMensais.length===12&&utilizacoesMensais.every(v=>Number.isFinite(v)&&v>=0&&v<=1)?utilizacoesMensais:null;
  const teto=Math.min(cap.potencial,cap.atual+limite);
- for(let i=0;i<n;i++)valor=Math.min(teto,valor+(cap.potencial-valor)*mensal);
+ for(let i=0;i<n;i++){
+  const taxa=clamp(taxaBase*(.25+.75*(serie?.[i]??uso)),0,.95);
+  const mensal=1-Math.pow(1-taxa,1/12);
+  valor=Math.min(teto,valor+(cap.potencial-valor)*mensal);
+ }
  return {perfil,atual:valor,ganho:valor-cap.atual,meses:n};
 }
 // Adaptador anual História V2: conserva a regra de declínio até o bloco F2.6.

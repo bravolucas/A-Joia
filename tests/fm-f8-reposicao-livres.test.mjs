@@ -63,3 +63,30 @@ test('F8: contingência só usa livre de nível inferior depois das opções reg
  assert.equal(jogadores.filter(x=>x.clubeNome==='A').length,22);
  assert.equal(jogadores.filter(x=>x.clubeNome==='B').length,22);
 });
+
+
+test('F8: complemento numérico só entra após esgotar vagas posicionais de todos os clubes',()=>{
+ const a=elenco('A','GOL',1),b=elenco('B','MC',1),jogadores=[...a,...b,p('livre-mc-1',null,'MC'),p('livre-mc-2',null,'MC')];
+ const r=executar({jogadores,clubes:[clube('A'),clube('B')]});
+ assert.deepEqual(r.map(n=>[n.para,n.motivo]),[['B','reposicao-final-livre'],['A','reposicao-final-numerica']]);
+ assert.equal(jogadores.filter(j=>j.clubeNome==='A').length,22);
+ assert.equal(diagnosticarElenco(jogadores,{clubeNome:'A'}).faltantes.GOL,1);
+ assert.equal(new Set(jogadores.map(j=>j.id)).size,jogadores.length);
+});
+test('F8: complemento numérico não acumula goleiros ou mais de um extra por posição',()=>{
+ const a=elenco('A','ZAG',3);a.push(p('extra-mc','A','MC',{ovr:70}));
+ const jogadores=[...a,p('goleiro-livre',null,'GOL'),p('mc-livre',null,'MC'),p('ata-livre',null,'ATA'),p('ata-livre-2',null,'ATA')];
+ const r=executar({jogadores,clubes:[clube('A')]});
+ assert.equal(r.length,1);assert.equal(r[0].motivo,'reposicao-final-numerica');assert.match(r[0].id,/ata-livre/);
+ assert.equal(jogadores.filter(j=>j.clubeNome==='A'&&j.posicao==='GOL').length,3);
+ assert.equal(jogadores.filter(j=>j.clubeNome==='A'&&j.posicao==='MC').length,3);
+ assert.equal(jogadores.filter(j=>j.clubeNome==='A'&&j.posicao==='ATA').length,3);
+});
+test('F8: complemento numérico respeita margem salarial e exclui clube humano',()=>{
+ const a=elenco('A','GOL',1),l=p('livre-mc',null,'MC'),custo=salarioMensalEuro(l),folha=a.length*10;
+ for(const [controlado,teto] of [['A',folha+custo],[null,folha+custo-1]]){
+  const jogadores=[...a,l],antes=JSON.stringify(jogadores);
+  assert.equal(reporLivresPosMercadoHistoria({jogadores,clubes:[clube('A')],caixa:{A:0},projetos:{A:{teto}},clubeControlado:controlado,temporada:1,folhas:new Map([['A',folha]]),movidos:new Set(),mover}).length,0);
+  assert.equal(JSON.stringify(jogadores),antes);
+ }
+});

@@ -22,10 +22,12 @@ export function reporLivresPosMercadoHistoria({jogadores,clubes,caixa,projetos,c
  });
  // Uma rodada por vaga possível, com saída imediata se não houver negócio.
  // Só amplia a faixa depois de esgotar as opções usuais de todos os clubes.
- let contingencia=false;
- for(let rodada=0;rodada<2*LIMITE_ELENCO_REPOSICAO_HISTORIA&&pool.length;rodada++){
+ // 0: mercado usual; 1: carência posicional com faixa ampliada; 2: complemento numérico.
+ // A última etapa só começa quando os demais clubes esgotaram as duas primeiras.
+ let etapa=0;
+ for(let rodada=0;rodada<3*LIMITE_ELENCO_REPOSICAO_HISTORIA&&pool.length;rodada++){
   const ordem=elegiveis.map(c=>{const elenco=elencos.get(c.nome)||[];return {c,elenco,d:diagnosticarElenco(elenco,{contarSecundarias:true})};})
-   .filter(x=>x.elenco.length<LIMITE_ELENCO_REPOSICAO_HISTORIA&&(!x.d.completo||x.elenco.length<TOTAL_MINIMO_ELENCO)&&(!contingencia||x.elenco.length<TOTAL_MINIMO_ELENCO))
+   .filter(x=>x.elenco.length<LIMITE_ELENCO_REPOSICAO_HISTORIA&&(!x.d.completo||x.elenco.length<TOTAL_MINIMO_ELENCO)&&(etapa===0||x.elenco.length<TOTAL_MINIMO_ELENCO))
    .sort((a,b)=>a.elenco.length-b.elenco.length||b.d.totalFaltante-a.d.totalFaltante||a.c.nome.localeCompare(b.c.nome));
   let mudouRodada=false;
   for(const {c,elenco,d} of ordem){
@@ -34,7 +36,7 @@ export function reporLivresPosMercadoHistoria({jogadores,clubes,caixa,projetos,c
    const urgente=elenco.length<18;
    // Relaxa a faixa esportiva SOMENTE para cobrir carências. Sem estoque
    // compatível, a vaga permanece aberta; não há obrigação de contratar.
-   const minOvr=c.forca-(contingencia?23:urgente?18:15);
+   const minOvr=c.forca-(etapa===1?23:urgente||etapa===2?18:15);
    let melhor=null;
    for(let i=0;i<pool.length;i++){
     const p=pool[i];if(!livreAptoReposicaoHistoria(p)||movidos.has(id(p)))continue;
@@ -43,7 +45,13 @@ export function reporLivresPosMercadoHistoria({jogadores,clubes,caixa,projetos,c
     const falta=d.faltantes[pos]||0;
     // Posições já cobertas só servem para emergência numérica, sem exceder
     // a referência de uma posição por mais de um atleta. Não empilhar GOL.
-    if(!falta&&(contingencia||!urgente||pos==='GOL'||d.contagem[pos]>=MINIMOS_ELENCO[pos]+1))continue;
+    if(etapa===1&&!falta)continue;
+    if(etapa===2){
+     // Não transformar carência numérica em excesso de goleiros ou de uma única posição.
+     // Contar posição principal real, não a alocação de secundárias do diagnóstico.
+     const principais=elenco.filter(j=>normalizarPosicao(j.posicao)===pos).length;
+     if(pos==='GOL'&&!falta||principais>=MINIMOS_ELENCO[pos]+1)continue;
+    }else if(!falta&&(!urgente||pos==='GOL'||d.contagem[pos]>=MINIMOS_ELENCO[pos]+1))continue;
     const custo=salarioMensalEuro({...p,liga:c.liga});
     if(!Number.isSafeInteger(custo)||custo<1||custo>margem)continue;
     // Prioridade às vagas reais; dentro delas, adequação e custo salarial.
@@ -56,9 +64,9 @@ export function reporLivresPosMercadoHistoria({jogadores,clubes,caixa,projetos,c
    if(p.clubeNome!==c.nome)throw Error('Reposição de livre não confirmou vínculo: '+id(p));
    pool.splice(i,1);movidos.add(id(p));folhas.set(c.nome,(folhas.get(c.nome)||0)+custo);
    elenco.push(p);elencos.set(c.nome,elenco);mudouRodada=true;
-   negocios.push({id:p.id,de:null,para:c.nome,posicao:pos,valor:0,tipo:'livre',motivo:contingencia?'reposicao-final-contingencia':'reposicao-final-livre'});
+   negocios.push({id:p.id,de:null,para:c.nome,posicao:pos,valor:0,tipo:'livre',motivo:etapa===2?'reposicao-final-numerica':etapa===1?'reposicao-final-contingencia':'reposicao-final-livre'});
   }
-  if(!mudouRodada){if(contingencia)break;contingencia=true;}
+  if(!mudouRodada){if(etapa===2)break;etapa++;}
  }
  return negocios;
 }

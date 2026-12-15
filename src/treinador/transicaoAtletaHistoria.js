@@ -32,5 +32,10 @@ export function candidatosTransicaoHistoria(jogadores,ano,seed='mundo'){
  }
  // Limites por edição e sorteio estável; não selecionar só pela força.
  candidatos.sort((a,b)=>sorte(seed+'|'+ano+'|'+a.id+'|ordem')-sorte(seed+'|'+ano+'|'+b.id+'|ordem')||a.id.localeCompare(b.id));
- return [...candidatos.filter(p=>p.cargo==='treinador').slice(0,8),...candidatos.filter(p=>p.cargo!=='treinador').slice(0,16)];
+ // Manter a amostra anual limitada, mas evitar que a seleção aleatória
+ // elimine uma função inteira quando há ingressantes elegíveis para ela.
+ const staff=candidatos.filter(p=>p.cargo!=='treinador'),escolhidos=[],cargos=new Set(),ids=new Set();
+ for(const p of staff){if(cargos.has(p.cargo))continue;cargos.add(p.cargo);ids.add(p.id);escolhidos.push(p);if(escolhidos.length===16)break;}
+ for(const p of staff){if(escolhidos.length===16)break;if(ids.has(p.id))continue;ids.add(p.id);escolhidos.push(p);}
+ return [...candidatos.filter(p=>p.cargo==='treinador').slice(0,8),...escolhidos];
 }

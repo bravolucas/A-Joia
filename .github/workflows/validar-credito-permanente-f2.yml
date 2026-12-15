@@ -1,0 +1,24 @@
+name: Validar reconciliação de crédito permanente F2
+on:
+  pull_request:
+    branches: [integracao/f2-f5-f9-desenvolvimento-dez15, main]
+    paths:
+      - 'src/simulacao/creditoPermanenteF2.js'
+      - 'src/comum/lib.js'
+      - 'tests/fm-f2-credito-permanente.test.mjs'
+      - '.github/workflows/validar-credito-permanente-f2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  credito:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f2-credito-permanente.test.mjs tests/fm-f2-saldo-mensal.test.mjs tests/fm-f2-evolucao-mensal.test.mjs tests/treinador-historia-formacao-evolucao.test.mjs
+      - run: npm run build

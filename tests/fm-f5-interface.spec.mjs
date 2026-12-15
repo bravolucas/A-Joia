@@ -12,7 +12,8 @@ for(const width of [390,1366])test('F5: foco individual persiste e pode ser remo
  c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2}};
  const o=c.tecnico.opcoesInicio?.[0];if(o)c=iniciarNoClubeIdolo(c,o.clube);c=prepararElencoTecnico(c);
  const t=c.tecnico;
- const p=c.mundo.jogadores.find(p=>p.clubeNome===t.clube&&!p.aposentado&&!p.voce&&opcoesFocoIndividualF5(p).length);
+ const idsGestao=new Set(t.gestao.elenco.map(p=>String(p.mundoId??p.id)));
+ const p=c.mundo.jogadores.find(p=>idsGestao.has(String(p.id))&&p.clubeNome===t.clube&&!p.aposentado&&!p.voce&&opcoesFocoIndividualF5(p).length);
  expect(p).toBeTruthy();const id=String(p.mundoId??p.id),f=opcoesFocoIndividualF5(p)[0];
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.setViewportSize({width,height:900});await page.goto(URL);
@@ -21,15 +22,15 @@ for(const width of [390,1366])test('F5: foco individual persiste e pode ser remo
  const nav=page.getByRole('navigation',{name:'Áreas do treinador'});
  const perfil=page.getByRole('region',{name:'Perfil de desenvolvimento'});
  const foco=perfil.getByLabel('Foco de treinamento');
- async function entrar(){await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();await perfil.getByLabel('Atleta',{exact:true}).selectOption(id);}
+ async function entrar(){await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();await expect(perfil).toBeVisible({timeout:30000});const seletor=perfil.getByRole('combobox',{name:'Atleta',exact:true});await expect(seletor).toBeVisible();await seletor.selectOption(id,{timeout:15000});}
  const salvo=async()=>{const s=await lerSave(page,SAVE_TREINADOR);return s?.c?.tecnico?.focosIndividuaisF5?.planos?.find(x=>x.id===id)?.funcao??null;};
  await entrar();await expect(foco).toBeEnabled();await foco.selectOption(f.id);
- await expect.poll(salvo,{timeout:30000}).toBe(f.id);
+ await expect(perfil.getByRole('status')).toHaveText('Foco individual definido.');await expect.poll(salvo,{timeout:30000}).toBe(f.id);
  await expect(foco).toHaveValue(f.id);
  await expect(perfil.getByText(/Prioridades:/)).toBeVisible();
  await page.screenshot({path:info.outputPath('f5-foco-'+width+'.png'),fullPage:true});
  await page.reload();await entrar();await expect(foco).toHaveValue(f.id);
- await foco.selectOption('');await expect.poll(salvo,{timeout:30000}).toBe(null);await expect(foco).toHaveValue('');
+ await foco.selectOption('');await expect(perfil.getByRole('status')).toHaveText('Foco individual removido.');await expect.poll(salvo,{timeout:30000}).toBe(null);await expect(foco).toHaveValue('');
  await page.reload();await entrar();await expect(foco).toHaveValue('');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  expect(erros).toEqual([]);

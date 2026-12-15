@@ -7,3 +7,6 @@ Incorpora os cinco arquivos do candidato #319 sem modificar aquele PR. Registra 
 
 ## Homologação após falha de instalação
 A execução 49571218925 falhou em npm install (ETARGET @babel/helpers ^7.29.20), antes de testar o candidato. Replicados os overrides Babel do #322, onde instalação, build e interface F6/F9 já passaram no job 152652593041. Acrescentado workflow dedicado com nove testes novos, regressões existentes e Playwright em 390/1366 px: escolha, persistência após reload, remoção e ausência de erros JS/overflow. O resultado deste novo head ainda precisa ser conferido. Não representa validação em dispositivo físico ou aprovação de toda a regressão.
+
+## Ajuste da interface após CI
+Na execução 49576549803 a instalação, testes de regras e build passaram. Os dois testes de navegador expiraram ao procurar o controle Atleta pelo nome acessível exato. Foram adicionados nomes acessíveis explícitos aos seletores Atleta e Foco de treinamento, fixture restrita a atleta existente no cadastro mundial e na gestão, verificação de visibilidade e mensagens de confirmação. Não foi removida nenhuma verificação de persistência. A causa específica do timeout ainda requer confirmação na nova execução.

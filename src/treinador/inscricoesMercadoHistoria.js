@@ -23,10 +23,10 @@ export function inscricaoCopaAposTransferenciaHistoria(campanha,atleta,origem){
  for(const j of jogos){const v=participacao(j,origem,id(atleta));if(v===true)return {liberado:false,motivo:'Já disputou a edição por outro clube.'};if(v===null)incerto=true;}
  return incerto?{liberado:false,motivo:'Participação anterior não verificável.'}:{liberado:true};
 }
-export function sincronizarCopasMercadoHistoria(agenda,mudancas,forcas,clube){
+export function sincronizarCopasMercadoHistoria(agenda,mudancas,forcas,clube,{clubesForca=[]}={}){
  if(!agenda)return {ok:true,agenda};
  if(agenda.pausa)return {ok:false,motivo:'Conclua o marco da competição antes da operação.'};
- const afetados=new Set(mudancas.flatMap(m=>[m.de,m.para]).filter(Boolean));
+ const afetados=new Set([...mudancas.flatMap(m=>[m.de,m.para]),...clubesForca].filter(Boolean));
  const campanhas=[];
  for(const cp of agenda.campeonatos||[]){
   if(cp.fase==='fim'){campanhas.push(cp);continue;}

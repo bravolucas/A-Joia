@@ -1,6 +1,10 @@
 # A JOIA | Plano de execução F1–F16
 
-**Versão consolidada 1.4 • 11 de dezembro de 2026 • Treinador História V2**
+**Versão consolidada 1.5 • 15 de dezembro de 2026 • Treinador História V2**
+
+> **Revisão 1.5 (15/12/2026) — consolidação pós-Diamond II:** base publicada `e43c3c5d`, PR #312, [CI geral 14/14 jobs](https://github.com/bravolucas/A-Joia/actions/runs/49187171343) e [Pages](https://github.com/bravolucas/A-Joia/actions/runs/49192030484) concluídos. Os capítulos 1–6 têm base integrada; nenhuma fase F1–F16 está integralmente encerrada. O #293 incorporou a ficha de 29 atributos, calibração manual F3 e consultas F14; #309 incorporou #304/#305/#306/#310, incluindo mercado, proteção de elencos e consultas F10–F15; #311/#312 completaram 29 cenários Diamond (58 WebP), opt-in. As tabelas históricas abaixo refletem datas anteriores e não são status atual de publicação.
+>
+> **Candidato de consolidação:** reaproveita #294 (diagnóstico de formação, somente leitura) e #295 (promessa de minutos em quatro partidas elegíveis), sobre a base publicada, com testes de origem. A integração e a publicação deste candidato dependem de CI e revisão de navegador; não confundir com entrega publicada. PRs antigos devem ser reconciliados por equivalência de código, não mesclados repetidamente. Próximos blocos: F0.1/F8/F9/F13 (elencos, orçamento e negociação); F1/F2/F5 (evolução mensal e treino diário); F6/F7/F9/F11 (profundidade de gestão); F3/F4/F12/F14 (motor, táticas e seleções); Diamond III proposto e F15/F16 (legado, regressão e publicação). Manter D2/D3, saves, Express, abertura, escudos e troféus.
 
 > **Revisão 1.3:** quatro subentregas novas no mesmo candidato: F1.3 (personalidade e traços ocultos derivados, relatório só por faixas), F2.6 (aposentadoria anunciada, coerente com a regra real), F3.2 (autoria individual de passes e duelos no piloto) e F4.5 (ajustes táticos durante o jogo). Detalhes na seção 5.1.
 >

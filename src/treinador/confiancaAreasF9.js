@@ -2,6 +2,7 @@
 // não altera diretoria/torcida, não decide demissão e não inventa dado.
 // Entrada: o resultado de diagnosticoDiretoriaF9 e a tabela atual da liga
 // (linhas com posicao/jogos; a do clube marcada com meuClube ou pelo nome).
+import {areaFormacaoF9} from './diagnosticoFormacaoF9.js';
 export const AMOSTRA_MINIMA_F9=6;
 function esportiva(d,tabela){
  const meta=Number.isInteger(d.meta?.posicao)?d.meta.posicao:null;
@@ -27,7 +28,7 @@ function financeira(d){
 }
 export function confiancaAreasF9(d,tabela=[]){
  if(!d)return null;
- const areas=[esportiva(d,tabela),financeira(d)];
+ const areas=[esportiva(d,tabela),financeira(d),areaFormacaoF9(d)];
  const dir=d.confianca?.diretoria;
  const base=!Number.isFinite(dir)?null:dir>=70?'estavel':dir>=45?'observacao':'pressao';
  // Área esportiva abaixo da meta com amostra suficiente agrava um nível; as
@@ -35,6 +36,6 @@ export function confiancaAreasF9(d,tabela=[]){
  const ordem=['estavel','observacao','pressao'];
  let seguranca=base;
  if(base&&areas[0].status==='abaixo')seguranca=ordem[Math.min(2,ordem.indexOf(base)+1)];
- const motivos=[...(Number.isFinite(dir)?[`Confiança da diretoria ${dir}/100.`]:[]),...areas.filter(a=>!['indisponivel','amostra-curta','estavel','parcial'].includes(a.status)).map(a=>a.motivo)];
+ const motivos=[...(Number.isFinite(dir)?[`Confiança da diretoria ${dir}/100.`]:[]),...areas.filter(a=>!['indisponivel','amostra-curta','estavel','parcial','informativo'].includes(a.status)).map(a=>a.motivo)];
  return {versao:1,areas,seguranca,motivos,decisao:false};
 }

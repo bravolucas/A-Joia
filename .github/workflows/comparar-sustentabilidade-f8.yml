@@ -1,0 +1,52 @@
+name: Comparar sustentabilidade F8 com base publicada
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/treinador/protecoesMercadoF8.js'
+      - 'src/treinador/planejamentoElencosIA.js'
+      - 'src/comum/lib.js'
+      - 'scripts/comparar-auditoria-f8.mjs'
+      - '.github/workflows/comparar-sustentabilidade-f8.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        revisao: [base, candidato]
+        politica: [sem-acoes, renovar-vencimentos]
+        origem: [direta, legado]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.revisao == 'base' && 'e43c3c5de797563bbea77a68f2de36279e843421' || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node scripts/auditar-mercado-elencos-historia.mjs 10 ${{ matrix.origem }} ${{ matrix.origem == 'direta' && 'A' || 'B' }} auditoria/mercado-elencos.json ${{ matrix.politica }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: f8-${{ matrix.revisao }}-${{ matrix.origem }}-${{ matrix.politica }}
+          path: auditoria/mercado-elencos.json
+          if-no-files-found: error
+  comparar:
+    needs: simular
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: f8-*
+          path: comparacao
+      - run: node scripts/comparar-auditoria-f8.mjs comparacao

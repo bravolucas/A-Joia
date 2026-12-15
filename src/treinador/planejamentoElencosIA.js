@@ -5,7 +5,7 @@ import {salarioMensalEuro,fatorLiga} from '../simulacao/economia.js';
 import {valorTransferenciaMundo,sorteioTransferencia} from '../simulacao/transferenciasMundo.js';
 import {perfilInstitucionalClube} from './perfilInstitucional.js';
 import {livreAptoReposicaoHistoria,reporLivresPosMercadoHistoria} from './reposicaoLivresHistoria.js';
-import {podeVenderAutomaticamenteF8} from './protecoesMercadoF8.js';
+import {podeVenderAutomaticamenteF8,podeCederCoberturaEssencialF8} from './protecoesMercadoF8.js';
 const ativos=p=>p&&!p.aposentado;
 const idade=p=>Number.isFinite(p.idade)?p.idade:26;
 const qualidade=p=>Number.isFinite(p.ovr)?p.ovr:50;
@@ -75,7 +75,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
    // O cedente deve ter elenco confortável: escolha esportiva da IA, não veto do usuário.
    if(typeof ceder==='function')while((totais.get(c.nome)||0)<11){
     const candidatos=jogadores.filter(p=>ativos(p)&&p.id!=null&&p.clubeNome&&p.clubeNome!==c.nome&&p.clubeNome!==clubeControlado&&clubesMapa.has(p.clubeNome)&&!p.emprestimo&&!p.voce&&!p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0)&&!movidos.has(String(p.id))&&!atletaJaMovidoIA(p,temporada)&&Number.isInteger(p.contrato)&&p.contrato>=2&&idade(p)<=30&&(totais.get(p.clubeNome)||0)>14).flatMap(p=>{
-     const pos=normalizarPosicao(p.posicao),total=salario(p);if(!pos||!Number.isSafeInteger(total)||total<1)return [];
+     const pos=normalizarPosicao(p.posicao),total=salario(p);if(!pos||!Number.isSafeInteger(total)||total<1||!podeCederCoberturaEssencialF8(p,contagens.get(p.clubeNome)))return [];
      const margem=projeto.teto-(folhas.get(c.nome)||0);
      // Reservar margem para as demais vagas: evitar gastar tudo no primeiro empréstimo.
      const vagas=Math.max(1,11-(totais.get(c.nome)||0));
@@ -103,7 +103,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
     for(const p of porPos.get(pos)||[]){
      const origem=p.clubeNome,origemClube=clubesMapa.get(origem);
      if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
-     if(historia&&origem&&!podeVenderAutomaticamenteF8(origem,totais,clubeControlado))continue;
+     if(historia&&origem&&(!podeVenderAutomaticamenteF8(origem,totais,clubeControlado)||!podeCederCoberturaEssencialF8(p,contagens.get(origem))))continue;
      if(historia&&!origem&&!livreAptoReposicaoHistoria(p))continue;
      if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
      if(qualidade(p)<c.forca-9||qualidade(p)>c.forca+10||idade(p)>37&&pos!=='GOL')continue;
@@ -142,7 +142,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
    for(const p of porPos.get(pos)||[]){
     const origem=p.clubeNome,origemClube=clubesMapa.get(origem),q=qualidade(p),a=idade(p);
     if(origem===c.nome||(clubeControlado&&origem===clubeControlado)||p.emprestimo||movidos.has(String(p.id))||atletaJaMovidoIA(p,temporada))continue;
-     if(historia&&origem&&!podeVenderAutomaticamenteF8(origem,totais,clubeControlado))continue;
+     if(historia&&origem&&(!podeVenderAutomaticamenteF8(origem,totais,clubeControlado)||!podeCederCoberturaEssencialF8(p,contagens.get(origem))))continue;
      if(historia&&!origem&&!livreAptoReposicaoHistoria(p))continue;
     if(origem&&(!origemClube||(!historia&&!podeLiberarPosicaoIA(p,contagens.get(origem)))))continue;
     if(!Number.isFinite(p.ovr)||q<c.forca-5||q>c.forca+10)continue;

@@ -1,6 +1,7 @@
 import {pactoDiretoriaHistoria,meritoEsportivoHistoria} from './exigenciasTecnico.js';
 import {elegivelPlanejamentoHistoria} from './planejamentoElencoHistoria.js';
 import {projecaoCaixaF9} from './projecaoCaixaF9.js';
+import {diagnosticoFormacaoF9} from './diagnosticoFormacaoF9.js';
 const valido=n=>Number.isFinite(n)&&n>=0;
 const nivel=n=>Number.isFinite(n)&&n>=0&&n<=100?Math.round(n):null;
 // Consulta somente leitura. Não altera confiança nem decide demissão.
@@ -20,6 +21,7 @@ export function diagnosticoDiretoriaF9(c){
  return {versao:1,clube:t.clube,ano:t.ano,
   confianca:{diretoria:nivel(t.diretoria),torcida:nivel(t.torcida)},meta:pacto?.objetivo??null,
   campanhaAnterior:ultima?{ano:ultima.ano,...meritoEsportivoHistoria(ultima)}:null,
+  formacao:diagnosticoFormacaoF9(c.mundo?.academiasV2?.[t.clube],t.ano),
   projecao12m,financas:{saldo,folha,teto,margem,divida:valido(fin?.divida)?fin.divida:null,anoBalanco:Number.isInteger(fin?.ultimoAno)?fin.ultimoAno:null},
   alertas:[...(margem!==null&&margem<0?['folha-acima-teto']:[]),...(saldo===0?['caixa-zero']:[]),...(valido(fin?.divida)&&fin.divida>0?['divida-registrada']:[]),...(projecao12m?.primeiroMesNegativo?['caixa-negativo-projetado']:[])]};
 }

@@ -10,6 +10,7 @@ import {janelaRecrutamentoHistoria,custoDispensaHistoria,janelaIntermediariaAtiv
 import {avaliarEmprestimoHistoria,dividirSalarioEmprestimo,folhasSalariaisHistoria,opcaoCompraVigenteHistoria} from './emprestimoHistoria.js';
 import {avaliarContratoScoutingHistoria} from './contratoScoutingHistoria.js';
 import {condicoesVendaF8} from './condicoesVendaF8.js';
+import {termosContrapropostaF8} from './contrapropostaF8.js';
 import {cotarObraAcademiaHistoria} from './investimentoAcademiaHistoria.js';
 import {atualizarAcademiasV2,promoverJovemBaseV2} from './baseFormacaoV2.js';
 import {confirmarCessaoAcademiaUsuarioHistoria} from './mercadoAcademiasHistoria.js';
@@ -516,11 +517,13 @@ export function responderOfertaTecnico(c,idOferta,acao,pedido=1.15){
  if(acao==='contraproposta'){
   if(o.tipo!=='definitiva')throw new Error('Empréstimos não aceitam contraproposta de valor.');
   if(o.contraproposta)throw new Error('O clube já respondeu à sua contraproposta.');
-  const fator=pedido>=1.3?1.3:1.15,listado=(g.listaTransferencia||[]).map(String).includes(String(o.mundoId));
-  const novoValor=Math.round(o.valor*fator),ctx=mercadoFinanceiroHistoria(t)?contextoFinanceiroOfertasHistoria(c):null;
+  const historia=mercadoFinanceiroHistoria(t),listado=(g.listaTransferencia||[]).map(String).includes(String(o.mundoId));
+  const termos=termosContrapropostaF8(o,pedido,{historia,listado});
+  if(!termos)throw new Error('Informe um valor inteiro superior à proposta original, em milhares de euros.');
+  const novoValor=termos.valor,ctx=historia?contextoFinanceiroOfertasHistoria(c):null;
   const viavel=!ctx||ctx.comporta({...o,valor:novoValor},ctx.atletas.get(String(o.mundoId)),g.ofertas.itens,o.id);
-  const aceita=viavel&&sorteioTransferencia(g.ano,o.id,'contraproposta',fator)<(fator>=1.3?.3:.6)-(listado?.15:0);
-  g=comOferta(g,o.id,x=>aceita?{...x,valor:Math.round(x.valor*fator),contraproposta:'aceita'}:{...x,status:'retirada',contraproposta:'recusada'});
+  const aceita=viavel&&sorteioTransferencia(g.ano,o.id,'contraproposta',termos.chave)<termos.chance;
+  g=comOferta(g,o.id,x=>({...x,...(aceita?{valor:novoValor,contraproposta:'aceita'}:{status:'retirada',contraproposta:'recusada'}),...(historia?{valorOriginal:x.valor,valorContraproposta:novoValor}:{})}));
   return {...aplicarNegociacaoMundo(c,g),respostaOferta:aceita?'aceita':'recusada'};
  }
  if(acao!=='aceitar')throw new Error('Resposta inválida.');

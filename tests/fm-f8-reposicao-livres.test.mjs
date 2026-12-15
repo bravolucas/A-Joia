@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {MINIMOS_ELENCO,diagnosticarElenco} from '../src/simulacao/profundidadeElenco.js';
 import {salarioMensalEuro} from '../src/simulacao/economia.js';
 import {planejarReforcosTreinadorIA} from '../src/treinador/planejamentoElencosIA.js';
-import {livreAptoReposicaoHistoria,reporLivresPosMercadoHistoria} from '../src/treinador/reposicaoLivresHistoria.js';
+import {livreAptoReposicaoHistoria,reporLivresPosMercadoHistoria,ganhoCoberturaReposicaoF8} from '../src/treinador/reposicaoLivresHistoria.js';
 const clube=nome=>({nome,liga:'brasileirao',forca:70});
 const p=(id,clubeNome,posicao='GOL',extra={})=>({id,clubeNome,posicao,idade:25,ovr:56,liga:'brasileirao',contrato:clubeNome?3:0,salario:clubeNome?10:0,...extra});
 const elenco=(nome,falta='GOL',quantidade=1)=>Object.entries(MINIMOS_ELENCO).flatMap(([pos,n])=>Array.from({length:n-(pos===falta?quantidade:0)},(_,i)=>p(nome+pos+i,nome,pos,{ovr:70})));
@@ -62,4 +62,29 @@ test('F8: contingência só usa livre de nível inferior depois das opções reg
  assert.equal(jogadores.find(x=>x.id==='fora').clubeNome,null);
  assert.equal(jogadores.filter(x=>x.clubeNome==='A').length,22);
  assert.equal(jogadores.filter(x=>x.clubeNome==='B').length,22);
+});
+
+
+test('F8: livre versátil cobre vaga efetiva mesmo com posição principal preenchida',()=>{
+ const ps=elenco('A','MEI',1);
+ const versatil=p('versatil-livre',null,'MC',{posicoesSecundarias:[{posicao:'MEI',apto:true}]});
+ const apenasRotulo=p('rotulo-livre',null,'MC',{posicoesSecundarias:['MEI']});
+ assert.equal(ganhoCoberturaReposicaoF8(ps,versatil),1);
+ assert.equal(ganhoCoberturaReposicaoF8(ps,apenasRotulo),0);
+ const jogadores=[...ps,apenasRotulo,versatil];
+ const r=reporLivresPosMercadoHistoria({jogadores,clubes:[clube('A')],caixa:{A:0},projetos:{A:{teto:100000}},temporada:1,folhas:new Map(),movidos:new Set(),mover});
+ assert.equal(r.length,1);assert.equal(r[0].id,versatil.id);
+ assert.equal(diagnosticarElenco(jogadores,{clubeNome:'A',contarSecundarias:true}).totalFaltante,0);
+ assert.equal(apenasRotulo.clubeNome,null);
+});
+test('F8: reposição libera versatilidade de atleta existente sem contar jogador duas vezes',()=>{
+ const ps=elenco('A','MEI',1),atleta=ps.find(p=>p.posicao==='MC');
+ atleta.posicoesSecundarias=[{posicao:'MEI',apta:true}];
+ const novo=p('novo-mc',null,'MC');
+ assert.equal(diagnosticarElenco(ps,{contarSecundarias:true}).totalFaltante,1);
+ assert.equal(ganhoCoberturaReposicaoF8(ps,novo),1);
+ assert.equal(ganhoCoberturaReposicaoF8(ps,p('excedente',null,'ZAG')),0);
+ const r=reporLivresPosMercadoHistoria({jogadores:[...ps,novo],clubes:[clube('A')],caixa:{A:0},projetos:{A:{teto:100000}},temporada:1,folhas:new Map(),movidos:new Set(),mover});
+ assert.equal(r.length,1);assert.equal(r[0].id,novo.id);
+ assert.equal(diagnosticarElenco([...ps,novo],{contarSecundarias:true}).totalFaltante,0);
 });

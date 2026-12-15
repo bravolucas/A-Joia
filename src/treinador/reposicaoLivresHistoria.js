@@ -11,6 +11,16 @@ export function livreAptoReposicaoHistoria(p){
 }
 const mudou=(p,temporada)=>!!p.movimentos?.some(m=>m.temporada===temporada&&m.de!==m.para&&m.para);
 const id=p=>String(p.id);
+// Perfis de aptidão equivalentes têm o mesmo ganho de cobertura no mesmo elenco.
+// Não considerar rótulos secundários sem aptidão explícita.
+function perfilCobertura(p){
+ const principal=normalizarPosicao(p.posicao);
+ const secundarias=(Array.isArray(p.posicoesSecundarias)?p.posicoesSecundarias:[]).filter(x=>x&&typeof x==='object'&&(x.apto===true||x.apta===true)).map(x=>normalizarPosicao(x.posicao??x.id)).filter(x=>x&&x!==principal);
+ return [principal,...new Set(secundarias.sort())].join('|');
+}
+export function ganhoCoberturaReposicaoF8(elenco,p,diagnostico=diagnosticarElenco(elenco,{contarSecundarias:true})){
+ return Math.max(0,diagnostico.totalFaltante-diagnosticarElenco([...elenco,p],{contarSecundarias:true}).totalFaltante);
+}
 export function reporLivresPosMercadoHistoria({jogadores,clubes,caixa,projetos,clubeControlado,temporada,folhas,movidos,mover}){
  const elencos=new Map(),negocios=[];
  for(const p of jogadores)if(p&&!p.aposentado&&p.clubeNome){if(!elencos.has(p.clubeNome))elencos.set(p.clubeNome,[]);elencos.get(p.clubeNome).push(p);}
@@ -35,19 +45,20 @@ export function reporLivresPosMercadoHistoria({jogadores,clubes,caixa,projetos,c
    // Relaxa a faixa esportiva SOMENTE para cobrir carências. Sem estoque
    // compatível, a vaga permanece aberta; não há obrigação de contratar.
    const minOvr=c.forca-(contingencia?23:urgente?18:15);
-   let melhor=null;
+   let melhor=null;const ganhos=new Map();
    for(let i=0;i<pool.length;i++){
     const p=pool[i];if(!livreAptoReposicaoHistoria(p)||movidos.has(id(p)))continue;
     const pos=normalizarPosicao(p.posicao);
     if(p.ovr<minOvr||p.ovr>c.forca+10||(!urgente&&pos!=='GOL'&&p.idade>37))continue;
-    const falta=d.faltantes[pos]||0;
-    // Posições já cobertas só servem para emergência numérica, sem exceder
-    // a referência de uma posição por mais de um atleta. Não empilhar GOL.
-    if(!falta&&(contingencia||!urgente||pos==='GOL'||d.contagem[pos]>=MINIMOS_ELENCO[pos]+1))continue;
     const custo=salarioMensalEuro({...p,liga:c.liga});
     if(!Number.isSafeInteger(custo)||custo<1||custo>margem)continue;
-    // Prioridade às vagas reais; dentro delas, adequação e custo salarial.
-    const nota=Number(falta>0)*1000+falta*8-Math.abs(p.ovr-c.forca)*2-Math.log1p(custo)*3;
+    const perfil=perfilCobertura(p);
+    if(!ganhos.has(perfil))ganhos.set(perfil,ganhoCoberturaReposicaoF8(elenco,p,d));
+    const ganho=ganhos.get(perfil),falta=d.faltantes[pos]||0;
+    // Testar cobertura efetiva: o reforço pode liberar um atleta versátil
+    // para outra vaga. Emergência numérica continua com o limite anterior.
+    if(!ganho&&(contingencia||!urgente||pos==='GOL'||d.contagem[pos]>=MINIMOS_ELENCO[pos]+1))continue;
+    const nota=Number(ganho>0)*1000+falta*8-Math.abs(p.ovr-c.forca)*2-Math.log1p(custo)*3;
     if(!melhor||nota>melhor.nota||nota===melhor.nota&&(custo<melhor.custo||custo===melhor.custo&&id(p).localeCompare(id(melhor.p))<0))melhor={p,pos,custo,nota,i};
    }
    if(!melhor)continue;

@@ -8,6 +8,7 @@ import {renovarJogadorTecnico} from '../src/treinador/mercadoTecnico.js';
 import {janelaRecrutamentoHistoria} from '../src/treinador/janelaRecrutamentoHistoria.js';
 import {creditoAplicadoValidoF2} from '../src/simulacao/creditoPermanenteF2.js';
 import {perfilAtletaHistoria,calcularOvrPerfilHistoria} from '../src/simulacao/perfilAtletaHistoria.js';
+import {diagnosticarPilotoF2} from './diagnosticar-piloto-f2.mjs';
 const anos=Number(process.argv[2]||10),origem=process.argv[3]||'direta',modo=process.argv[4]||'ativo',seed=process.argv[5]||'A',saida=process.argv[6]||'auditoria/f2.json';
 assert.ok(Number.isInteger(anos)&&anos>=1&&anos<=30);assert.ok(['direta','legado'].includes(origem));assert.ok(['ativo','controle'].includes(modo));
 const ativo=modo==='ativo',base=criarJogador({nome:'Auditoria F2 '+seed,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'AUDIT-F2-'+seed});
@@ -42,10 +43,11 @@ for(let i=0;i<anos;i++){
  const clube=c.tecnico.clube,abertura=new Map(c.mundo.jogadores.filter(p=>aptos(p,clube)).map(p=>[String(p.id),{ovr:p.ovr,idade:p.idade,potencial:p.potencial}]));
  const rng=geradorTecnico('AUDIT-F2-'+seed+'|'+ano);
  c=T.iniciarCalendarioTecnico(c,null,rng);assert.equal(c.tecnico.fase,'calendario');
- const aplicados=new Map();let passos=0,recargas=0,maxSaldo=0;
+ const aplicados=new Map(),diagnosticos=[];let passos=0,recargas=0,maxSaldo=0,ultimoMes=null;
  for(;passos<250&&T.proximoCompromissoTecnico(c.tecnico);passos++){
   const n=T.avancarCalendarioTecnico(c,{modo:'pular'},rng);assert.notStrictEqual(n,c,'calendário parado');c=n;
   const saldo=c.tecnico.saldoMensalF2;if(saldo?.ano===ano)maxSaldo=Math.max(maxSaldo,saldo.mesesFechados?.length||0);
+  if(ativo&&c.tecnico.fase==='calendario'&&saldo?.ano===ano&&saldo.mesAberto!==ultimoMes){ultimoMes=saldo.mesAberto;const diag=diagnosticarPilotoF2(c);diagnosticos.push(diag);console.log(JSON.stringify({diagnosticoF2:diag}));}
   for(const p of c.mundo.jogadores){
    const cr=p.creditoMensalAplicadoF2;if(!cr||cr.ano!==ano)continue;
    assert.ok(ativo,'controle não deve aplicar crédito');
@@ -70,7 +72,7 @@ for(let i=0;i<anos;i++){
   ganhos.push({id,idade:cr.idadeInicial,ovrInicial:cr.ovrInicial,aplicado:cr.aplicado,ovrFinal:p.ovr,clubeInicial:clube,clubeFinal:p.clubeNome});
  }
  const pontos=ganhos.reduce((s,x)=>s+x.aplicado,0);rel.totalAplicados+=ganhos.length;rel.totalPontosMensais+=pontos;
- const linha={ano,clube,status:'concluida',passos,recargas,aptos:abertura.size,mesesObservados:maxSaldo,aplicados:ganhos.length,pontos,ganhos};rel.temporadas.push(linha);gravar();console.log(JSON.stringify({...linha,ganhos:undefined}));
+ const linha={ano,clube,status:'concluida',passos,recargas,aptos:abertura.size,mesesObservados:maxSaldo,aplicados:ganhos.length,pontos,ganhos,diagnosticos};rel.temporadas.push(linha);gravar();console.log(JSON.stringify({...linha,ganhos:undefined}));
  c=JSON.parse(JSON.stringify(c));
 }
 assert.equal(rel.temporadas.length,anos);if(!ativo)assert.equal(rel.totalAplicados,0);rel.concluido=true;gravar();console.log(JSON.stringify({origem,modo,seed,totalAplicados:rel.totalAplicados,totalPontosMensais:rel.totalPontosMensais,renovacoes:rel.renovacoes,recusasRenovacao:rel.recusasRenovacao}));

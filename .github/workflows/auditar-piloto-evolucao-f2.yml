@@ -4,6 +4,7 @@ on:
     branches: [integracao/f2-piloto-evolucao-mensal-dez15, main]
     paths:
       - 'scripts/auditar-piloto-evolucao-f2.mjs'
+      - 'scripts/diagnosticar-piloto-f2.mjs'
       - 'scripts/comparar-piloto-evolucao-f2.mjs'
       - 'src/simulacao/creditoPermanenteF2.js'
       - 'src/treinador/saldoMensalF2.js'

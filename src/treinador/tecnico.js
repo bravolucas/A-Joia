@@ -4,6 +4,7 @@ import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoP
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarConfrontoTecnicoF15} from './confrontosTecnicosF15.js';
 import {definirPlanoTreinoHistoria,aplicarTreinoProjetadoHistoria} from './treinamentoHistoria.js';
+import {definirFocoIndividualF5} from './focoIndividualF5.js';
 import {registrarConvivenciaHistoria,ajusteVestiarioHistoria} from './convivenciaHistoria.js';
 import {registrarLesoesHistoria} from './departamentoMedicoHistoria.js';
 import {cargaDaPartidaHistoria} from './condicaoFisicaHistoria.js';
@@ -1884,6 +1885,11 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
   if(!passo?.jogou)throw new Error('Resultado manual não registrado. A partida anterior foi preservada.');
   const avancado=avancarMundoTecnico(passo.c,passo.data);
   return copa?avancado:apresentarLigaHistoria(avancado,t,prox,manual.estrategia);
+ }
+ if(acao.modo==='focoIndividualF5'){
+  if(t.fase!=='calendario'||t.resultadoLigaPendente)return c;
+  const prox=proximoCompromissoTecnico(t);if(!prox||!['liga','copa'].includes(prox.tipo)||prox.decisao?.penaltis)return c;
+  return definirFocoIndividualF5(c,acao);
  }
  if(acao.modo==='planoTreinoHistoria'){
   if(t.fase!=='calendario'||t.resultadoLigaPendente)return c;

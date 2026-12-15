@@ -1,6 +1,7 @@
 import {perfilAtletaHistoria,gruposVisiveisAtributosHistoria} from '../simulacao/perfilAtletaHistoria.js';
 import {FUNCOES_F1} from '../simulacao/funcoesAtletaF1.js';
 import {custoRelatorioMissaoF7} from './criteriosMissaoF7.js';
+import {prazoMissaoOlheiroF7} from './perfilOlheiroF7.js';
 import {VERSAO_ECONOMIA} from '../simulacao/economia.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {elegivelPlanejamentoHistoria,planejarElencoHistoria} from './planejamentoElencoHistoria.js';
@@ -211,14 +212,15 @@ export function planejarMissaoScoutingF7(c,filtros={}){
  // Metas técnicas e de potencial orientam a avaliação posterior; nunca
  // excluem ou classificam atleta por informação interna ainda desconhecida.
  const criterios={posicao,idadeMax,limite,liga,delegada,...(prazoJogos?{prazoJogos}:{}),...(funcao?{funcao}:{}),...(nivel==='aprofundado'?{nivel}:{}),...(valorMax!==null?{valorMax}:{}),...(salarioMax!==null?{salarioMax}:{}),...(potencialMin!==null?{potencialMin}:{}),...(notaFuncaoMin!==null?{notaFuncaoMin}:{}),...(somenteLivres?{somenteLivres}:{}),...(dentroOrcamento?{dentroOrcamento}:{})};
- const chave=JSON.stringify(['missao-f7',s.clube,s.ano,criterios,s.gastos,s.gastosDelegados||0,delegada?responsavel.responsavel:null,alvos.map(j=>[j.id,j.clube,j.posicao,j.idade,j.liga,j.valor,j.salario,j.contrato,j.relatorio?.nivel??null])]);
- return {criterios,chave,alvos,restantes,custoTotal:alvos.length*custoUnitario,responsavel:delegada?responsavel.responsavel:'treinador'};
+ const prazo=prazoMissaoOlheiroF7(c,criterios,alvos);
+ const chave=JSON.stringify(['missao-f7',s.clube,s.ano,criterios,s.gastos,s.gastosDelegados||0,delegada?responsavel.responsavel:null,prazo,alvos.map(j=>[j.id,j.clube,j.posicao,j.idade,j.liga,j.valor,j.salario,j.contrato,j.relatorio?.nivel??null])]);
+ return {criterios,chave,alvos,restantes,custoTotal:alvos.length*custoUnitario,responsavel:delegada?responsavel.responsavel:'treinador',prazo};
 }
 export function executarMissaoScoutingF7(c,filtros,chave){
  const p=planejarMissaoScoutingF7(c,filtros),s=estadoScoutingHistoria(c);
  if(!p?.alvos.length||p.chave!==chave||s.missoesF7?.some(m=>m.chave===chave)||s.filaF7?.some(m=>m.chave===chave))return c;
  if(p.criterios.prazoJogos){
-  const custo=p.custoTotal,m={chave,ano:s.ano,clube:s.clube,criterios:p.criterios,responsavel:p.responsavel,restam:p.criterios.prazoJogos,alvos:p.alvos.map(j=>({id:j.id,clube:j.clube}))};
+  const custo=p.custoTotal,m={chave,ano:s.ano,clube:s.clube,criterios:p.criterios,responsavel:p.responsavel,restam:p.prazo.prazo,...(p.prazo.reducao?{reducaoPrazoF7:p.prazo.reducao}:{}),alvos:p.alvos.map(j=>({id:j.id,clube:j.clube}))};
   return {...c,tecnico:{...c.tecnico,scoutingHistoria:{...s,gastos:s.gastos+custo,...(p.criterios.delegada?{gastosDelegados:(s.gastosDelegados||0)+custo}:{}),filaF7:[...(s.filaF7||[]),m]}}};
  }
  let novo=c;const ids=[];

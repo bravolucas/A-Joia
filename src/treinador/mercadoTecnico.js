@@ -692,7 +692,7 @@ export function contratarComissaoNominalHistoria(c,id,opcoes={}){
  const q=consultarComissaoNominalHistoria(c,id);
  validarCotacaoAcademia(q,opcoes.cotacao,['id','atletaId','cargo','clube','ano','salario','custo','contrato']);
  const g=c.tecnico.gestao;
- const gestao={...g,saldo:g.saldo-q.custo,comissao:[...comissaoAtivaGestao(g),{id:q.cargo,profissionalId:q.id,atletaId:q.atletaId,nome:q.nome,ano:q.ano,salario:q.salario,custo:q.custo}],movimentos:[...g.movimentos,{tipo:'comissao',cargo:q.cargo,profissionalId:q.id,atletaId:q.atletaId,nome:q.nome,valor:q.custo,moeda:'EUR',ano:q.ano}]};
+ const gestao={...g,saldo:g.saldo-q.custo,comissao:[...comissaoAtivaGestao(g),{id:q.cargo,profissionalId:q.id,atletaId:q.atletaId,nome:q.nome,ano:q.ano,salario:q.salario,custo:q.custo,...(q.perfilOlheiroF7?{perfilOlheiroF7:q.perfilOlheiroF7}:{})}],movimentos:[...g.movimentos,{tipo:'comissao',cargo:q.cargo,profissionalId:q.id,atletaId:q.atletaId,nome:q.nome,valor:q.custo,moeda:'EUR',ano:q.ano}]};
  return aplicarNegociacaoMundo(c,gestao);
 }
 

@@ -20,10 +20,12 @@ export function candidatosComissaoDisponiveisHistoria(c){
  const vinculos=vinculosComissaoHistoria(c);
  const tecnicos=Object.values(t.mercadoTecnicosIA?.tecnicos||{});
  const ids=new Set(tecnicos.filter(p=>p.atletaId!=null).map(p=>String(p.atletaId)));
- const vistos=new Set();
+ const vistos=new Set(),atletasVistos=new Set(),gestoes={...c.mundo?.gestoesClubes};
+ if(t.gestao?.clube)gestoes[t.gestao.clube]=t.gestao;
+ for(const g of Object.values(gestoes))for(const p of g.comissao||[])if(p.ano===t.ano&&p.atletaId!=null)ids.add(String(p.atletaId));
  return (t.mercadoTecnicosIA?.candidatosComissaoHistoria||[]).filter(p=>{
-  if(p?.id==null||p.atletaId==null||!p.nome||vistos.has(String(p.id))||ids.has(String(p.atletaId))||vinculos.has(String(p.id))||!Number.isInteger(p.anoEntrada)||p.anoEntrada>t.ano||p.anoEntrada<t.ano-4||!CARGOS_NOMINAIS_HISTORIA.some(x=>x.id===p.cargo))return false;
-  vistos.add(String(p.id));return true;
+  if(p?.id==null||p.atletaId==null||!p.nome||vistos.has(String(p.id))||atletasVistos.has(String(p.atletaId))||ids.has(String(p.atletaId))||vinculos.has(String(p.id))||!Number.isInteger(p.anoEntrada)||p.anoEntrada>t.ano||p.anoEntrada<t.ano-4||!CARGOS_NOMINAIS_HISTORIA.some(x=>x.id===p.cargo))return false;
+  vistos.add(String(p.id));atletasVistos.add(String(p.atletaId));return true;
  });
 }
 export function salarioComissaoNominalHistoria(folha,cargo,reputacao){

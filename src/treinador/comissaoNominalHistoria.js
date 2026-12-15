@@ -2,6 +2,7 @@
 // A gestão canônica é a fonte do vínculo; candidatos não ganham emprego fictício.
 import {comissaoAtivaGestao,CARGOS_COMISSAO_TECNICO} from './comissaoTecnico.js';
 import {perfilOlheiroNominalF7} from './perfilOlheiroF7.js';
+export const CARGOS_NOMINAIS_HISTORIA=[...CARGOS_COMISSAO_TECNICO,{id:'analista-desempenho',nome:'Analista de desempenho',taxa:.025,descricao:'Relatório de resultados recentes e desempenho registrado.'},{id:'diretor-base',nome:'Diretor de base',taxa:.03,descricao:'Relatório de formação e prioridades de integração ao elenco.'}];
 export function vinculosComissaoHistoria(c,ano=c?.tecnico?.ano){
  const vinculos=new Map();
  const gestoes={...c?.mundo?.gestoesClubes};
@@ -21,12 +22,12 @@ export function candidatosComissaoDisponiveisHistoria(c){
  const ids=new Set(tecnicos.filter(p=>p.atletaId!=null).map(p=>String(p.atletaId)));
  const vistos=new Set();
  return (t.mercadoTecnicosIA?.candidatosComissaoHistoria||[]).filter(p=>{
-  if(p?.id==null||p.atletaId==null||!p.nome||vistos.has(String(p.id))||ids.has(String(p.atletaId))||vinculos.has(String(p.id))||!Number.isInteger(p.anoEntrada)||p.anoEntrada>t.ano||p.anoEntrada<t.ano-4||!CARGOS_COMISSAO_TECNICO.some(x=>x.id===p.cargo))return false;
+  if(p?.id==null||p.atletaId==null||!p.nome||vistos.has(String(p.id))||ids.has(String(p.atletaId))||vinculos.has(String(p.id))||!Number.isInteger(p.anoEntrada)||p.anoEntrada>t.ano||p.anoEntrada<t.ano-4||!CARGOS_NOMINAIS_HISTORIA.some(x=>x.id===p.cargo))return false;
   vistos.add(String(p.id));return true;
  });
 }
 export function salarioComissaoNominalHistoria(folha,cargo,reputacao){
- const taxa=CARGOS_COMISSAO_TECNICO.find(c=>c.id===cargo)?.taxa;
+ const taxa=CARGOS_NOMINAIS_HISTORIA.find(c=>c.id===cargo)?.taxa;
  if(!Number.isFinite(taxa)||!Number.isFinite(folha)||folha<0)return null;
  const base=Math.max(2,Math.ceil(folha*taxa));
  const r=Math.max(20,Math.min(62,Number.isFinite(reputacao)?reputacao:35));

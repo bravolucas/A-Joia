@@ -1,3 +1,7 @@
 # F2 — Evolução com contextos mensais observados
 
 Candidato de 15/12/2026, História V2. A rotina anual antes executava doze passos com utilização constante. Agora registra em memória as fichas efetivamente datadas por clube/mês e, quando a cobertura é suficiente, usa utilização variável em cada passo. Exige ao menos 80% das oportunidades anuais datadas, três meses com duas partidas e cobertura de ficha >=50%, janela de no máximo 12 meses; meses sem evidência mantêm referência anual. Atletas com chegada intermediária ou empréstimo preservam contexto anterior. Não muda comportamento da regressão por idade. Continua havendo apenas um arredondamento e uma atualização de OVR/atributos no fechamento, com o mesmo limite anual e potencial; não acumula um ganho adicional. Não persiste mapas, não modifica saves nem Express. Não é ainda evolução visível em tempo real durante a temporada; essa etapa exige integrar atualização canônica e conciliar histórico, folha e atributos. Critérios de cobertura são hipóteses conservadoras de design; testar impacto longitudinal e frequência de ativação antes de merge.
+
+
+## Homologação
+O workflow geral 49567817857 teve testes/build aprovados, mas falhas de instalação npm ETARGET em navegador e simulações massivas. Os sete workflows específicos passaram, inclusive formação de 30 temporadas. Replicada a correção de dependências validada na instalação do #322 e acrescentado workflow específico para os testes F2 e regressões correlatas. Não publicar antes da validação geral e dos testes específicos neste novo head.

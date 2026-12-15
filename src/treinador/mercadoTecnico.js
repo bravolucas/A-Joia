@@ -1,4 +1,5 @@
 import {podeAlterarFolhaHistoria} from './tetoSalarialHistoria.js';
+import {definirFocoIndividualF5} from './focoIndividualF5.js';
 import {mercadoFinanceiroHistoria,inicializarOrcamentoMercadoHistoria,contextoFinanceiroOfertasHistoria,conciliarOfertasFinanceirasHistoria} from './financasOfertasHistoria.js';
 import {responderImprensaHistoria} from './imprensaHistoria.js';
 import {configurarDelegacaoHistoria,configurarDelegacaoEscalacaoHistoria,configurarDelegacaoScoutingHistoria,configurarDelegacaoTrocasHistoria} from './delegacaoHistoria.js';
@@ -694,6 +695,10 @@ export function contratarComissaoNominalHistoria(c,id,opcoes={}){
 
 export function negociarElencoTecnico(c,tipo,id,anos=3){
  try {
+  if(tipo==='foco-individual-f5'){
+   const novo=definirFocoIndividualF5(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:anos===null?'Foco individual removido.':'Foco individual definido.',erro:false}}};
+  }
   if(tipo==='entrevista-historia'){
    const novo=responderImprensaHistoria(c,id,anos);
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Resposta registrada na imprensa.',erro:false}}};

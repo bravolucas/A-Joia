@@ -1,0 +1,5 @@
+# F5 — Microciclo integrado à preparação de partidas
+
+Candidato sobre a versão publicada e43c3c5d (15/12/2026). Substitui o cálculo uniforme por sessões planejadas nos últimos sete dias entre partidas reais: recuperação, descanso, técnica, tática e físico. Prioriza recuperação após jogo e evita carga de partida duplicada. A carga líquida fica entre -8 e +8, o bônus conserva os limites existentes e a exposição ao risco depende da composição das sessões. A lesão continua sendo evento único na preparação, sem fingir uma data individual de ocorrência. Atletas em retorno não recebem carga positiva do novo microciclo. Registros anteriores continuam aceitos. Exibição no departamento médico; nenhuma migração de saves ou mudança do Express.
+
+A aplicação permanece no passo canônico de preparação da partida, não em um motor diário autônomo; presença individual, treino por função, desenvolvimento permanente e sessões em intervalos superiores a sete dias não estão integrados. Pesos são parâmetros iniciais de design, a calibrar em testes de incidência de lesões e condição física. Três testes novos; CI e navegador pendentes.

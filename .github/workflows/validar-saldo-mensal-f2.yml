@@ -1,0 +1,23 @@
+name: Validar saldo mensal auditável F2
+on:
+  pull_request:
+    branches: [feat/f2-evolucao-contexto-mensal, main]
+    paths:
+      - 'src/treinador/saldoMensalF2.js'
+      - 'tests/fm-f2-saldo-mensal.test.mjs'
+      - '.github/workflows/validar-saldo-mensal-f2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  saldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f2-saldo-mensal.test.mjs tests/fm-f2-evolucao-mensal.test.mjs tests/fm-f2-f5-acompanhamento.test.mjs
+      - run: npm run build

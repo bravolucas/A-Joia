@@ -1,4 +1,5 @@
 import {geradorTecnico} from './momentosTecnico.js';
+import {microcicloEntrePartidasF5} from './treinoSemanalF5.js';
 import {delegacaoTreinoHistoria,recomendarTreinoDelegadoHistoria} from './delegacaoHistoria.js';
 import {disponibilidadeFisicaHistoria} from './condicaoFisicaHistoria.js';
 import {diaMedicoHistoria,registrarLesoesHistoria,indisponibilidadeMedicaHistoria,reabilitacaoHistoria} from './departamentoMedicoHistoria.js';
@@ -24,7 +25,7 @@ export function projetarTreinoHistoria(t,elenco,{data}={}){
  const dia=diaMedicoHistoria(t.ano,data),ultimo=(t.calendarioRecentes||[]).find(j=>j.ano===t.ano&&j.escalacao?.clube===t.clube&&Number.isFinite(j.data));
  const anterior=diaMedicoHistoria(t.ano,ultimo?.data);
  if(dia===null||anterior===null||dia-anterior<2)return null;
- const dias=Math.min(7,dia-anterior-1),fator=dias/7;
+ const dias=Math.min(7,dia-anterior-1);
  const dataTreino=data-1/28,lesionados=indisponibilidadeMedicaHistoria(t,{data:dataTreino}),reabilitando=reabilitacaoHistoria(t,{data:dataTreino});
  const aptos=[...new Map((elenco||[]).filter(j=>j.id!=null||j.mundoId!=null).map(j=>[id(j),j])).values()].filter(j=>!lesionados.has(id(j))&&!reabilitando.has(id(j))).sort((a,b)=>id(a).localeCompare(id(b)));
  let recomendacao=null;
@@ -35,12 +36,13 @@ export function projetarTreinoHistoria(t,elenco,{data}={}){
  }
  const plano=recomendacao?PLANOS_TREINO_HISTORIA.find(p=>p.id===recomendacao.id):planoTreinoVigenteHistoria(t);
  const chave=JSON.stringify(['treino-historia-v1',t.clube,t.ano,anterior,dia]),rng=geradorTecnico(chave);
+ const microciclo=microcicloEntrePartidasF5({anterior,dia,plano:plano.id});
  const lesoes=[];
- if(aptos.length&&rng()<Math.min(.25,plano.risco*dias)){
+ if(aptos.length&&rng()<Math.min(.25,plano.risco*microciclo.exposicaoRisco)){
   const j=aptos[Math.floor(rng()*aptos.length)],moderada=rng()<.15;
   lesoes.push({tipo:'lesao',time:t.clube,atleta:{id:id(j),nome:j.nome||'Atleta'},recuperacao:{gravidade:moderada?'moderada':'leve',dias:moderada?10+Math.floor(rng()*12):4+Math.floor(rng()*4)},origem:'treino'});
  }
- return {versao:1,chave,ano:t.ano,clube:t.clube,anterior,dia,dataTreino,dias,plano:plano.id,...(recomendacao?{delegado:true,motivoDelegacao:recomendacao.motivo}:{}),carga:Math.round(plano.carga*fator),bonus:Math.round(plano.bonus*fator*100)/100,lesoes};
+ return {versao:1,chave,ano:t.ano,clube:t.clube,anterior,dia,dataTreino,dias,plano:plano.id,...(recomendacao?{delegado:true,motivoDelegacao:recomendacao.motivo}:{}),carga:microciclo.carga,bonus:microciclo.bonus,sessoesF5:microciclo.sessoes,lesoes};
 }
 export function aplicarTreinoProjetadoHistoria(t,treino){
  if(!historia(t)||!treino||treino.clube!==t.clube||treino.ano!==t.ano||t.ultimoTreinoHistoria?.chave===treino.chave)return t;
@@ -50,7 +52,9 @@ export function aplicarTreinoProjetadoHistoria(t,treino){
 }
 export function ajustarCondicaoTreinoHistoria(j,treino,reabilitacao){
  const falta=Math.max(0,100-(j.condicaoHistoria??100));
- const desgaste=Math.max(0,Math.min(100,falta+(treino?.carga??0)+(reabilitacao?.penalidade??0)));
+ // Registros antigos preservam a regra antiga; o microciclo não aplica carga positiva a atletas em retorno.
+ const carga=treino?.sessoesF5&&reabilitacao?Math.min(0,treino.carga??0):treino?.carga??0;
+ const desgaste=Math.max(0,Math.min(100,falta+carga+(reabilitacao?.penalidade??0)));
  const base=Number.isFinite(j.ovr)?j.ovr:Number.isFinite(j.qualidade)?j.qualidade:null;
  return {...j,condicaoHistoria:Math.round(100-desgaste),...(base!==null?{ovrEfetivoHistoria:Math.max(1,Math.min(99,base-desgaste/10+(reabilitacao?0:treino?.bonus??0)))}:{}),...(reabilitacao?{reabilitacaoHistoria:reabilitacao.diasRestantes}:{})};
 }

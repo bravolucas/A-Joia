@@ -9,6 +9,8 @@ on:
       - 'src/simulacao/creditoPermanenteF2.js'
       - 'src/treinador/saldoMensalF2.js'
       - 'src/treinador/sincronizarEvolucaoMensalF2.js'
+      - 'src/treinador/inscricoesMercadoHistoria.js'
+      - 'tests/fm-f2-sincronizar-evolucao.test.mjs'
       - '.github/workflows/auditar-piloto-evolucao-f2.yml'
   workflow_dispatch:
 permissions:
@@ -30,6 +32,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f2-sincronizar-evolucao.test.mjs tests/fm-f2-piloto-evolucao.test.mjs
       - run: node scripts/auditar-piloto-evolucao-f2.mjs 10 ${{ matrix.origem }} ${{ matrix.modo }} ${{ matrix.origem == 'direta' && 'A' || 'B' }} auditoria/f2.json
       - uses: actions/upload-artifact@v4
         if: always()

@@ -1,4 +1,6 @@
 import {perfilAtletaHistoria,gruposVisiveisAtributosHistoria} from '../simulacao/perfilAtletaHistoria.js';
+import {FUNCOES_F1} from '../simulacao/funcoesAtletaF1.js';
+import {custoRelatorioMissaoF7} from './criteriosMissaoF7.js';
 import {VERSAO_ECONOMIA} from '../simulacao/economia.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {elegivelPlanejamentoHistoria,planejarElencoHistoria} from './planejamentoElencoHistoria.js';
@@ -40,7 +42,7 @@ export function estadoScoutingHistoria(c){
  const missoesF7=s.ano===t.ano&&Array.isArray(s.missoesF7)?s.missoesF7.filter(m=>m?.ano===t.ano&&m.clube===t.clube&&typeof m.chave==='string'&&Array.isArray(m.ids)&&m.criterios&&typeof m.criterios==='object').slice(0,12):[];
  const fila=s.ano===t.ano&&Array.isArray(s.filaF7)?s.filaF7.filter(m=>m?.ano===t.ano&&m.clube===t.clube&&typeof m.chave==='string'&&m.criterios&&typeof m.responsavel==='string'&&Number.isInteger(m.restam)&&m.restam>=1&&m.restam<=5&&Array.isArray(m.alvos)&&m.alvos.length>=1&&m.alvos.length<=5&&m.alvos.every(a=>typeof a?.id==='string'&&(a.clube===null||typeof a.clube==='string'))).slice(0,12):[];
  const chaves=new Set(fila.map(m=>m.chave)),idsFila=fila.flatMap(m=>m.alvos.map(a=>a.id));
- const reserva=fila.reduce((n,m)=>n+m.alvos.length,0),reservaDelegada=fila.reduce((n,m)=>n+(m.criterios.delegada?m.alvos.length:0),0);
+ const reserva=fila.reduce((n,m)=>n+m.alvos.length*custoRelatorioMissaoF7(m.criterios),0),reservaDelegada=fila.reduce((n,m)=>n+(m.criterios.delegada?m.alvos.length*custoRelatorioMissaoF7(m.criterios):0),0);
  const filaF7=chaves.size===fila.length&&new Set(idsFila).size===idsFila.length&&reserva<=gastos&&reservaDelegada<=gastosDelegados?fila:[];
  return {...base(t),observados,relatorios,gastos,...(gastosDelegados?{gastosDelegados}:{}),...(missoesF7.length?{missoesF7}:{}),...(filaF7.length?{filaF7}:{})};
 }
@@ -194,24 +196,34 @@ export function planejarMissaoScoutingF7(c,filtros={}){
  const idadeMax=filtros.idadeMax??23,limite=filtros.limite??3,liga=filtros.liga??'',prazoJogos=filtros.prazoJogos??0;
  if(!Number.isInteger(prazoJogos)||prazoJogos<0||prazoJogos>5)return null;
  if(filtros.posicao&&!posicao||!Number.isInteger(idadeMax)||idadeMax<16||idadeMax>40||!Number.isInteger(limite)||limite<1||limite>5||typeof liga!=='string'||liga.length>64)return null;
+ const funcao=filtros.funcao??'',papel=FUNCOES_F1.find(f=>f.id===funcao),nivel=filtros.nivel??'inicial';
+ const valorMax=filtros.valorMax??null,salarioMax=filtros.salarioMax??null,potencialMin=filtros.potencialMin??null,notaFuncaoMin=filtros.notaFuncaoMin??null;
+ const tetoValido=n=>n===null||Number.isSafeInteger(n)&&n>=0;
+ if(typeof funcao!=='string'||funcao&&!papel||!['inicial','aprofundado'].includes(nivel)||!tetoValido(valorMax)||!tetoValido(salarioMax)||potencialMin!==null&&(!Number.isInteger(potencialMin)||potencialMin<1||potencialMin>99)||notaFuncaoMin!==null&&(!papel||!Number.isInteger(notaFuncaoMin)||notaFuncaoMin<1||notaFuncaoMin>20))return null;
+ const somenteLivres=filtros.somenteLivres===true,dentroOrcamento=filtros.dentroOrcamento===true;
  const responsavel=delegacaoScoutingHistoria(t),delegada=filtros.delegada===true;
  if(delegada&&!responsavel)return null;
  const restantes=Math.max(0,Math.min(CREDITOS_SCOUTING_HISTORIA-s.gastos,delegada?responsavel.limite-(s.gastosDelegados||0):Infinity));
- const alvos=pesquisarScoutingHistoria(c,{posicao,idadeMax,liga,ordem:'valor',direcao:'asc'}).filter(j=>!reservado(s,j.id)&&j.disponivelParaRelatorio&&!j.relatorio).slice(0,Math.min(limite,restantes));
- const criterios={posicao,idadeMax,limite,liga,delegada,...(prazoJogos?{prazoJogos}:{})};
- const chave=JSON.stringify(['missao-f7',s.clube,s.ano,criterios,s.gastos,s.gastosDelegados||0,delegada?responsavel.responsavel:null,alvos.map(j=>[j.id,j.clube,j.posicao,j.idade,j.liga,j.valor])]);
- return {criterios,chave,alvos,restantes,responsavel:delegada?responsavel.responsavel:'treinador'};
+ const custoUnitario=custoRelatorioMissaoF7({nivel});
+ const alvos=pesquisarScoutingHistoria(c,{posicao,idadeMax,liga,valorMax,salarioMax,somenteLivres,dentroOrcamento,ordem:'valor',direcao:'asc'})
+  .filter(j=>!reservado(s,j.id)&&j.disponivelParaRelatorio&&(!papel||papel.posicoes.includes(j.posicao))&&(nivel==='aprofundado'?j.relatorio?.nivel==='inicial':!j.relatorio))
+  .slice(0,Math.min(limite,Math.floor(restantes/custoUnitario)));
+ // Metas técnicas e de potencial orientam a avaliação posterior; nunca
+ // excluem ou classificam atleta por informação interna ainda desconhecida.
+ const criterios={posicao,idadeMax,limite,liga,delegada,...(prazoJogos?{prazoJogos}:{}),...(funcao?{funcao}:{}),...(nivel==='aprofundado'?{nivel}:{}),...(valorMax!==null?{valorMax}:{}),...(salarioMax!==null?{salarioMax}:{}),...(potencialMin!==null?{potencialMin}:{}),...(notaFuncaoMin!==null?{notaFuncaoMin}:{}),...(somenteLivres?{somenteLivres}:{}),...(dentroOrcamento?{dentroOrcamento}:{})};
+ const chave=JSON.stringify(['missao-f7',s.clube,s.ano,criterios,s.gastos,s.gastosDelegados||0,delegada?responsavel.responsavel:null,alvos.map(j=>[j.id,j.clube,j.posicao,j.idade,j.liga,j.valor,j.salario,j.contrato,j.relatorio?.nivel??null])]);
+ return {criterios,chave,alvos,restantes,custoTotal:alvos.length*custoUnitario,responsavel:delegada?responsavel.responsavel:'treinador'};
 }
 export function executarMissaoScoutingF7(c,filtros,chave){
  const p=planejarMissaoScoutingF7(c,filtros),s=estadoScoutingHistoria(c);
  if(!p?.alvos.length||p.chave!==chave||s.missoesF7?.some(m=>m.chave===chave)||s.filaF7?.some(m=>m.chave===chave))return c;
  if(p.criterios.prazoJogos){
-  const custo=p.alvos.length,m={chave,ano:s.ano,clube:s.clube,criterios:p.criterios,responsavel:p.responsavel,restam:p.criterios.prazoJogos,alvos:p.alvos.map(j=>({id:j.id,clube:j.clube}))};
+  const custo=p.custoTotal,m={chave,ano:s.ano,clube:s.clube,criterios:p.criterios,responsavel:p.responsavel,restam:p.criterios.prazoJogos,alvos:p.alvos.map(j=>({id:j.id,clube:j.clube}))};
   return {...c,tecnico:{...c.tecnico,scoutingHistoria:{...s,gastos:s.gastos+custo,...(p.criterios.delegada?{gastosDelegados:(s.gastosDelegados||0)+custo}:{}),filaF7:[...(s.filaF7||[]),m]}}};
  }
  let novo=c;const ids=[];
  for(const j of p.alvos){
-  const atual=agirScoutingHistoria(novo,{tipo:'relatorio',id:j.id,ano:s.ano,clube:s.clube});
+  const atual=agirScoutingHistoria(novo,{tipo:p.criterios.nivel==='aprofundado'?'aprofundar':'relatorio',id:j.id,ano:s.ano,clube:s.clube});
   if(atual!==novo){ids.push(j.id);novo=atual;}
  }
  if(!ids.length)return c;
@@ -221,7 +233,7 @@ export function executarMissaoScoutingF7(c,filtros,chave){
 }
 
 function liberarMissaoF7(c,m,s){
- const custo=m.alvos.length;
+ const custo=m.alvos.length*custoRelatorioMissaoF7(m.criterios);
  return {...c,tecnico:{...c.tecnico,scoutingHistoria:{...s,gastos:s.gastos-custo,gastosDelegados:(s.gastosDelegados||0)-(m.criterios.delegada?custo:0),filaF7:(s.filaF7||[]).filter(x=>x.chave!==m.chave)}}};
 }
 export function cancelarMissaoF7(c,chave){
@@ -252,10 +264,10 @@ export function avancarMissoesScoutingF7(antes,c,j){
   const lista=new Map(candidatos(novo).map(p=>[id(p),p])),ids=[];
   for(const alvo of m.alvos){
    const p=lista.get(alvo.id);if(!p||clube(p)!==alvo.clube)continue;
-   const n=agirScoutingHistoria(novo,{tipo:'relatorio',id:alvo.id,clube:s.clube,ano:s.ano});if(n!==novo){ids.push(alvo.id);novo=n;}
+   const n=agirScoutingHistoria(novo,{tipo:m.criterios.nivel==='aprofundado'?'aprofundar':'relatorio',id:alvo.id,clube:s.clube,ano:s.ano});if(n!==novo){ids.push(alvo.id);novo=n;}
   }
-  const final=estadoScoutingHistoria(novo),custo=ids.length;
-  const registro={chave:m.chave,ano:s.ano,clube:s.clube,criterios:m.criterios,responsavel:m.responsavel,ids,custo,devolvidos:m.alvos.length-custo};
+  const final=estadoScoutingHistoria(novo),unitario=custoRelatorioMissaoF7(m.criterios),custo=ids.length*unitario;
+  const registro={chave:m.chave,ano:s.ano,clube:s.clube,criterios:m.criterios,responsavel:m.responsavel,ids,custo,devolvidos:m.alvos.length*unitario-custo};
   novo={...novo,tecnico:{...novo.tecnico,scoutingHistoria:{...final,...(m.criterios.delegada?{gastosDelegados:(final.gastosDelegados||0)+custo}:{}),missoesF7:[registro,...(final.missoesF7||[])].slice(0,12)}}};
  }
  return novo;

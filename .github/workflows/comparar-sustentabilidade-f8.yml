@@ -30,6 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Fixar a mesma dependência transitiva nas duas revisões
+        run: npm pkg set 'overrides.@babel/core=7.29.19' 'overrides.@babel/helpers=7.29.19'
       - run: npm install --no-package-lock --no-audit --no-fund
       - run: node scripts/auditar-mercado-elencos-historia.mjs 10 ${{ matrix.origem }} ${{ matrix.origem == 'direta' && 'A' || 'B' }} auditoria/mercado-elencos.json ${{ matrix.politica }}
       - uses: actions/upload-artifact@v4

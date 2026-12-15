@@ -1,7 +1,7 @@
 name: Validar missões de scouting no calendário F7
 on:
   pull_request:
-    branches: [main, feat/f7-missoes-calendario, feat/f7-missoes-por-funcao, feat/f7-especializacao-olheiros]
+    branches: [main, feat/f7-missoes-calendario, feat/f7-missoes-por-funcao, feat/f7-especializacao-olheiros, feat/f7-comissao-analise-formacao]
     paths:
       - 'src/treinador/scoutingHistoria.js'
       - 'src/treinador/ScoutingHistoria.jsx'
@@ -11,6 +11,7 @@ on:
       - 'tests/fm-f7-missoes-funcao.test.mjs'
       - 'src/treinador/perfilOlheiroF7.js'
       - 'src/treinador/relatoriosComissaoF7.js'
+      - 'src/treinador/cobradoresComissaoF7.js'
       - 'src/treinador/ComissaoNominalHistoria.jsx'
       - 'src/treinador/transicaoAtletaHistoria.js'
       - 'tests/fm-f7-comissao-consultiva.test.mjs'

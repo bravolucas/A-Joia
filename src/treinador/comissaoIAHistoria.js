@@ -15,7 +15,7 @@ export function contratarComissoesIAHistoria({mundo,mercado,clubes,ano,clubeCont
  const usados=new Set();
  for(const p of candidatos){
   // Novos cargos consultivos ainda não orientam decisões da IA.
-  if(ocupados.has(String(p.id))||['analista-desempenho','diretor-base'].includes(p.cargo))continue;
+  if(ocupados.has(String(p.id))||['analista-desempenho','diretor-base','diretor-esportivo','bolas-paradas'].includes(p.cargo))continue;
   const opcoes=[];
   for(const c of cs){
    if(usados.has(c.nome))continue;

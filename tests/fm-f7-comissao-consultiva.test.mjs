@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {relatoriosComissaoF7} from '../src/treinador/relatoriosComissaoF7.js';
 import {candidatosTransicaoHistoria} from '../src/treinador/transicaoAtletaHistoria.js';
+import {recomendarCobradoresF7} from '../src/treinador/cobradoresComissaoF7.js';
+import {VERSAO_ECONOMIA} from '../src/simulacao/economia.js';
 const t={clube:'A',ano:2030,modalidade:'historia',motorTecnicoVersao:2,tipoEquipe:'clube',fase:'calendario',gestao:{clube:'A',ano:2030,elenco:[],comissao:[{id:'analista-desempenho',profissionalId:'a',nome:'Analista',ano:2030},{id:'diretor-base',profissionalId:'d',nome:'Diretor',ano:2030}]}};
 const j={ano:2030,partidaId:'1',casa:'A',fora:'B',golsCasa:2,golsFora:0};
 test('F7 relatórios: amostra deduplicada, escopo correto, formação registrada e somente leitura',()=>{
@@ -18,5 +20,20 @@ test('F7: geração determinística preserva identidades e limites de candidatos
  assert.ok(r.filter(p=>p.cargo==='treinador').length<=8);assert.ok(r.filter(p=>p.cargo!=='treinador').length<=16);assert.equal(new Set(r.map(p=>p.atletaId)).size,r.length);
  // Diversas edições/seeds sem forçar conversão nem exceder a capacidade anual.
  const cargos=new Set(Array.from({length:12},(_,i)=>candidatosTransicaoHistoria(atletas,2030,'staff-'+i)).flat().map(p=>p.cargo));
- assert.ok(cargos.has('analista-desempenho'));assert.ok(cargos.has('diretor-base'));
+ assert.ok(cargos.has('analista-desempenho'));assert.ok(cargos.has('diretor-base'));assert.ok(cargos.has('diretor-esportivo'));assert.ok(cargos.has('bolas-paradas'));
+});
+
+test('F7: diretor esportivo recomenda somente alvos públicos e orçamento disponível',()=>{
+ const c={tecnico:{...t,gestao:{...t.gestao,saldo:100,tetoSalarial:10,comissao:[{id:'diretor-esportivo',profissionalId:'e',ano:2030,salario:1}]}},mundo:{jogadores:[{id:'1',nome:'Reforço',clubeNome:'B',posicao:'GOL',idade:20,ovr:65,potencial:95,valor:50,salario:3,contrato:2,economia:VERSAO_ECONOMIA},{id:'2',nome:'Caro',clubeNome:'C',posicao:'GOL',idade:20,ovr:95,valor:200,salario:20,contrato:2,economia:VERSAO_ECONOMIA}]}};
+ const antes=JSON.stringify(c),r=relatoriosComissaoF7(c).recrutamento.plano;
+ assert.ok(r.escolhidos.length===1);assert.equal(r.escolhidos[0].id,'1');assert.equal(r.escolhidos[0].faixaObservada,null);assert.equal(r.caixaProjetado,50);assert.equal(JSON.stringify(c),antes);
+});
+test('F7: sugestões de cobradores são únicas, limitadas e não alteram elenco ou partida',()=>{
+ const atleta=(id,posicao,ovr,extra={})=>({id,nome:'Atleta '+id,posicao,ovr,potencial:99,clubeNome:'A',idade:24,...extra});
+ const c={tecnico:{...t,gestao:{...t.gestao,comissao:[{id:'bolas-paradas',profissionalId:'b',ano:2030}]}},mundo:{jogadores:[atleta(1,'ATA',80),atleta(2,'MEI',70),atleta(3,'PE',75),atleta(4,'LD',65),atleta(1,'ATA',80),atleta(5,'GOL',90),atleta(6,'ATA',99,{suspenso:true}),atleta(7,'ATA',99,{lesao:{jogosRestantes:2}})]}};
+ const antes=JSON.stringify(c),r=relatoriosComissaoF7(c).bolasParadas;
+ assert.equal(r.amostra,4);assert.equal(r.estimativa,true);
+ for(const k of ['penaltis','faltas','escanteios']){assert.equal(r[k].length,3);assert.equal(new Set(r[k].map(x=>x.id)).size,3);assert.ok(r[k].every(x=>Number(x.id)<=4&&x.indice>=1&&x.indice<=20));assert.ok(r[k][0].indice>=r[k][1].indice);}
+ assert.equal(JSON.stringify(c),antes);
+ assert.equal(recomendarCobradoresF7({...c,tecnico:{...c.tecnico,modalidade:'express'}}).amostra,0);
 });

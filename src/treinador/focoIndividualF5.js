@@ -1,5 +1,6 @@
 import {diaMedicoHistoria} from './departamentoMedicoHistoria.js';
 import {funcoesAtletaF1} from '../simulacao/funcoesAtletaF1.js';
+import {opcoesAprendizadoPosicionalF5,escolherPosicaoAprendidaF5} from '../simulacao/aprendizadoPosicionalF5.js';
 const elegivel=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado&&Number.isInteger(t.ano);
 const id=p=>String(p.mundoId??p.id);
 export function opcoesFocoIndividualF5(p){
@@ -10,12 +11,13 @@ function estado(t){
  const a=t.focosIndividuaisF5;
  return a?.versao===1&&a.clube===t.clube&&a.ano===t.ano&&Array.isArray(a.planos)?a.planos:[];
 }
+export const opcoesPlanoIndividualF5=p=>[...opcoesFocoIndividualF5(p),...opcoesAprendizadoPosicionalF5(p)];
 export function consultarFocoIndividualF5(c,p){
  const t=c?.tecnico;
  if(!elegivel(t)||!p||p.clubeNome!==t.clube)return null;
  const plano=estado(t).find(x=>x.id===id(p));
- const f=opcoesFocoIndividualF5(p).find(x=>x.id===plano?.funcao);
- return f?{...plano,nome:f.nome,atributos:f.atributos}:null;
+ const f=opcoesPlanoIndividualF5(p).find(x=>x.id===plano?.funcao);
+ return f?{...plano,nome:f.nome,atributos:f.atributos,...(f.posicao?{posicao:f.posicao}:{})}:null;
 }
 export function definirFocoIndividualF5(c,atleta,funcao){
  const t=c?.tecnico;
@@ -23,7 +25,7 @@ export function definirFocoIndividualF5(c,atleta,funcao){
  const elenco=(c.mundo?.jogadores||[]).filter(p=>!p.aposentado&&!p.voce&&p.clubeNome===t.clube&&(p.mundoId??p.id)!=null);
  const chave=String(atleta),p=elenco.find(x=>id(x)===chave);
  if(!p)throw Error('Atleta não pertence ao elenco atual.');
- if(funcao!==null&&!opcoesFocoIndividualF5(p).some(x=>x.id===funcao))throw Error('Função não compatível com as posições aptas do atleta.');
+ if(funcao!==null&&!opcoesPlanoIndividualF5(p).some(x=>x.id===funcao))throw Error('Função não compatível com as posições aptas do atleta.');
  const ids=new Set(elenco.map(id)),planos=estado(t).filter(x=>ids.has(x.id)&&x.id!==chave);
  if(funcao!==null)planos.push({id:chave,funcao});
  planos.sort((a,b)=>a.id.localeCompare(b.id));
@@ -54,8 +56,9 @@ export function registrarExposicaoIndividualF5(c,t,registro){
  const lesionados=antes.medicoHistoria?.ativos||[],lesaoTreino=new Set((treino.lesoes||[]).map(e=>String(e.atleta?.id)));
  for(const plano of estado(antes)){
   const p=porId.get(plano.id);
-  if(!p||p.emprestimo||p.chegadaIntermediariaHistoria||p.indisponivel||p.lesao?.jogosRestantes>0||lesaoTreino.has(plano.id)||!opcoesFocoIndividualF5(p).some(x=>x.id===plano.funcao))continue;
-  const n=dias.filter(s=>tipoTreino.has(s.tipo)&&!lesionados.some(e=>String(e.id)===plano.id&&e.inicio<=s.dia&&e.retorno+7>s.dia)).length;
+  if(!p||p.emprestimo||p.chegadaIntermediariaHistoria||p.indisponivel||p.lesao?.jogosRestantes>0||lesaoTreino.has(plano.id)||!opcoesPlanoIndividualF5(p).some(x=>x.id===plano.funcao))continue;
+  const posicional=plano.funcao.startsWith('posicao:');
+  const n=dias.filter(s=>(posicional?s.tipo==='tecnica'||s.tipo==='tatica':tipoTreino.has(s.tipo))&&!lesionados.some(e=>String(e.id)===plano.id&&e.inicio<=s.dia&&e.retorno+7>s.dia)).length;
   if(!n)continue;
   const existente=registros.find(x=>x.id===plano.id&&x.funcao===plano.funcao);
   if(existente)existente.dias=Math.min(210,existente.dias+n);
@@ -77,6 +80,17 @@ export function focosEvolucaoF5(t,jogadores,ano,clube){
   const opcoes=opcoesFocoIndividualF5(p),registros=exposicaoFocoIndividualF5(t,p).filter(x=>Number.isInteger(x.dias)&&x.dias>=12&&x.dias<=210&&opcoes.some(f=>f.id===x.funcao)).sort((a,b)=>b.dias-a.dias||a.funcao.localeCompare(b.funcao));
   const foco=registros[0];
   if(foco)mapa.set(id(p),{atributos:opcoes.find(f=>f.id===foco.funcao).atributos,intensidade:foco.dias>=24?2:1});
+ }
+ return mapa;
+}
+
+export function posicoesEvolucaoF5(t,jogadores,ano,clube){
+ const mapa=new Map();
+ if(!elegivel(t)||t.ano!==ano||t.clube!==clube||!exposicao(t))return mapa;
+ for(const p of jogadores||[]){
+  if(p.clubeNome!==clube)continue;
+  const pos=escolherPosicaoAprendidaF5(p,exposicaoFocoIndividualF5(t,p));
+  if(pos)mapa.set(id(p),pos);
  }
  return mapa;
 }

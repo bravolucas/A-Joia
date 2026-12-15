@@ -1,3 +1,4 @@
+import {aplicarPosicaoAprendidaF5} from '../simulacao/aprendizadoPosicionalF5.js';
 import {contratoAposEmprestimoHistoria,parcelasSalariaisHistoria,folhasSalariaisHistoria,opcaoAposRetornoHistoria,dividirSalarioEmprestimo} from '../treinador/emprestimoHistoria.js';
 import {contratoInicialTecnicoV2,propostaRenovacaoIAV2} from '../treinador/contratosIA_V2.js';
 import {planejarRenovacoesHistoria,renovacaoAntecipadaHistoria} from '../treinador/renovacoesPreventivasHistoria.js';
@@ -2111,6 +2112,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
       }
       return p;
     }
+    if(contextoDesenvolvimento&&p.clubeNome===clubeControlado){const novaPosicao=desenvolvimentoHistoria.posicoesAprendidas?.get(String(j.mundoId??j.id));if(novaPosicao){const aprendido=aplicarPosicaoAprendidaF5(j,novaPosicao);if(aprendido!==j)p.posicoesSecundarias=aprendido.posicoesSecundarias;}}
     // Fim do empréstimo: o atleta volta ao clube dono depois da temporada cedida.
     if(p.emprestimo){
       if((p.emprestimo.ateTemporada??0)<=temporadaNova){

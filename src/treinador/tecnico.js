@@ -3,6 +3,7 @@ import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './tra
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
+import {avancarMissoesScoutingF7} from './scoutingHistoria.js';
 import {registrarExposicaoIndividualF5,focosEvolucaoF5,posicoesEvolucaoF5} from './focoIndividualF5.js';
 import {registrarConfrontoTecnicoF15} from './confrontosTecnicosF15.js';
 import {definirPlanoTreinoHistoria,aplicarTreinoProjetadoHistoria} from './treinamentoHistoria.js';
@@ -1820,7 +1821,8 @@ function registrarRecenteTecnico(c,jogo){
  const acompanhamento=historia?registrarConfrontoTecnicoF15(registrarAcompanhamentoMensalF2(convivencia,confirmado),registro):convivencia;
  const individual=historia?registrarExposicaoIndividualF5(c,acompanhamento,confirmado):acompanhamento;
  const saldo=historia?registrarSaldoMensalF2(c,individual,registro):individual;
- return {...c,tecnico:{...saldo,calendarioRecentes:[registro,...recentes].slice(0,8)}};
+ const registrado={...c,tecnico:{...saldo,calendarioRecentes:[registro,...recentes].slice(0,8)}};
+ return historia?avancarMissoesScoutingF7(c,registrado,registro):registrado;
 }
 /** Um passo do calendário. Devolve {c, jogou, data, tipo} ou null. */
 function passoCalendarioTecnico(c,estrategia,rng,manualLigaHistoria=null){

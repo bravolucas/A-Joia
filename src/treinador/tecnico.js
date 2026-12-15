@@ -3,6 +3,8 @@ import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './tra
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
+import {avancarMissoesScoutingF7} from './scoutingHistoria.js';
+import {aplicarPilotoEvolucaoMensalF2} from './sincronizarEvolucaoMensalF2.js';
 import {registrarExposicaoIndividualF5,focosEvolucaoF5,posicoesEvolucaoF5} from './focoIndividualF5.js';
 import {registrarConfrontoTecnicoF15} from './confrontosTecnicosF15.js';
 import {definirPlanoTreinoHistoria,aplicarTreinoProjetadoHistoria} from './treinamentoHistoria.js';
@@ -1820,10 +1822,12 @@ function registrarRecenteTecnico(c,jogo){
  const acompanhamento=historia?registrarConfrontoTecnicoF15(registrarAcompanhamentoMensalF2(convivencia,confirmado),registro):convivencia;
  const individual=historia?registrarExposicaoIndividualF5(c,acompanhamento,confirmado):acompanhamento;
  const saldo=historia?registrarSaldoMensalF2(c,individual,registro):individual;
- return {...c,tecnico:{...saldo,calendarioRecentes:[registro,...recentes].slice(0,8)}};
+ const registrado={...c,tecnico:{...saldo,calendarioRecentes:[registro,...recentes].slice(0,8)}};
+ return historia?aplicarPilotoEvolucaoMensalF2(avancarMissoesScoutingF7(c,registrado,registro)):registrado;
 }
 /** Um passo do calendário. Devolve {c, jogou, data, tipo} ou null. */
 function passoCalendarioTecnico(c,estrategia,rng,manualLigaHistoria=null){
+ if(!manualLigaHistoria)c=aplicarPilotoEvolucaoMensalF2(c);
  const t=c.tecnico,prox=proximoCompromissoTecnico(t);if(!prox)return null;
  if(prox.tipo==='playoff'){
   const p=t.temporadaPausada,pendente=p.playoffSerieBPendente;
@@ -1897,13 +1901,14 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  if(acao.modo==='iniciarManualHistoria'){
   const prox=proximoCompromissoTecnico(t);
   if(!prox||!['liga','copa'].includes(prox.tipo)||acao.chave!==(prox.tipo==='copa'?prox.chave:chaveLigaManualHistoria(t,prox)))return c;
-  const partidaManualHistoria=prox.tipo==='copa'?prepararSessaoCopaTecnicoHistoria(c,prox):prepararSessaoLigaHistoria(c,prox);
-  return partidaManualHistoria?{...c,tecnico:{...t,partidaManualHistoria}}:c;
+  const atualizado=aplicarPilotoEvolucaoMensalF2(c),proximoAtualizado=proximoCompromissoTecnico(atualizado.tecnico);
+  const partidaManualHistoria=prox.tipo==='copa'?prepararSessaoCopaTecnicoHistoria(atualizado,proximoAtualizado):prepararSessaoLigaHistoria(atualizado,proximoAtualizado);
+  return partidaManualHistoria?{...atualizado,tecnico:{...atualizado.tecnico,partidaManualHistoria}}:c;
  }
  if(acao.modo==='decidirManualHistoria'||acao.modo==='avancarManualHistoria')return c;
  if(acao.modo==='confirmarResultadoLiga'){
   if(!t.resultadoLigaPendente)return c;
-  const {resultadoLigaPendente,...tecnico}=t;const novo={...c,tecnico};return t.simulacaoLiga==='principais'?avancarCalendarioTecnico(novo,{modo:'principais',pausarMercadoHistoria:acao.pausarMercadoHistoria},rng):novo;
+  const {resultadoLigaPendente,...tecnico}=t;const novo=aplicarPilotoEvolucaoMensalF2({...c,tecnico});return t.simulacaoLiga==='principais'?avancarCalendarioTecnico(novo,{modo:'principais',pausarMercadoHistoria:acao.pausarMercadoHistoria},rng):novo;
  }
  if(t.resultadoLigaPendente)return c;
  if(acao.modo==='ritmoLiga'){
@@ -1964,7 +1969,8 @@ export function resolverCopaEscolhaTecnico(c,chave,opcao,manual=null){
   const prox=proximoCompromissoTecnico(t);
   if(!prox||!['copa','marco'].includes(prox.tipo)||prox.chave!==chave||t.resultadoLigaPendente)return c;
  }
- let novo=aplicarCopaTecnico(c,chave,opcao,manual);if(novo===c)return c;
+ const origem=manual?c:aplicarPilotoEvolucaoMensalF2(c);
+ let novo=aplicarCopaTecnico(origem,chave,opcao,manual);if(novo===origem)return c;
  // A escolha direta pela tela e a simulação pelo calendário compartilham a carga.
  if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&d&&!d.penaltis&&d.chave===chave&&Number.isFinite(agenda?.dataAtual)){
   const r=novo.tecnico.copasEmJogo?.campeonatos?.find(x=>x.seed===cp.seed)?.resultado,j=r?.jogoExibido||r?.jogo;

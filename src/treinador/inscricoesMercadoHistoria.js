@@ -23,10 +23,15 @@ export function inscricaoCopaAposTransferenciaHistoria(campanha,atleta,origem){
  for(const j of jogos){const v=participacao(j,origem,id(atleta));if(v===true)return {liberado:false,motivo:'Já disputou a edição por outro clube.'};if(v===null)incerto=true;}
  return incerto?{liberado:false,motivo:'Participação anterior não verificável.'}:{liberado:true};
 }
-export function sincronizarCopasMercadoHistoria(agenda,mudancas,forcas,clube){
+export function sincronizarCopasMercadoHistoria(agenda,mudancas,forcas,clube,{clubesForca=[],proximaDataLigaF2=null}={}){
  if(!agenda)return {ok:true,agenda};
- if(agenda.pausa)return {ok:false,motivo:'Conclua o marco da competição antes da operação.'};
- const afetados=new Set(mudancas.flatMap(m=>[m.de,m.para]).filter(Boolean));
+ // A pausa da agenda pode ser um marco FUTURO, selecionado meses antes
+ // de chegar sua data. A liga continua jogando antes dele. Só evolução
+ // sem transferências pode atualizar forças nesse intervalo; o marco,
+ // inscrições, decisões, chaves e confrontos pendentes são preservados.
+ const marcoFuturoF2=mudancas.length===0&&clubesForca.length===1&&clubesForca[0]===clube&&agenda.calendarioVersao===1&&agenda.clube===clube&&agenda.indice===-1&&agenda.pausa?.tipo==='liga'&&Number.isFinite(proximaDataLigaF2)&&Number.isFinite(agenda.dataAtual)&&agenda.pausa.data===agenda.dataAtual&&proximaDataLigaF2<agenda.dataAtual;
+ if(agenda.pausa&&!marcoFuturoF2)return {ok:false,motivo:'Conclua o marco da competição antes da operação.'};
+ const afetados=new Set([...mudancas.flatMap(m=>[m.de,m.para]),...clubesForca].filter(Boolean));
  const campanhas=[];
  for(const cp of agenda.campeonatos||[]){
   if(cp.fase==='fim'){campanhas.push(cp);continue;}

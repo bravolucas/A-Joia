@@ -188,7 +188,7 @@ export function potencialObservadoHistoria(p){
 // Perfil acumulado: o OVR anual é o orçamento agregado; habilidades podem
 // subir/descer em velocidades distintas, inclusive quando o OVR não muda.
 // Normalização preserva o nível canônico e não consome o RNG da temporada.
-export function evoluirAtributosHistoria(anterior,atual,{ano,seed='mundo',utilizacao=.5,treino=0}={}){
+export function evoluirAtributosHistoria(anterior,atual,{ano,seed='mundo',utilizacao=.5,treino=0,focoIndividual=null}={}){
  const perfil=perfilAtletaHistoria(anterior),cap=capacidadeHistoria(atual),pos=normalizarPosicao(atual?.posicao);
  if(!perfil||!cap||!pesos[pos]||!Number.isInteger(ano)||String(anterior.id)!==String(atual.id))return null;
  const idade=Number.isFinite(atual.idade)?atual.idade:25,delta=cap.atual-perfil.capacidade.atual;
@@ -201,6 +201,8 @@ export function evoluirAtributosHistoria(anterior,atual,{ano,seed='mundo',utiliz
   if(grupo==='fisico')ajuste+=idade<=21&&delta>0?1:-(pos==='GOL'?Math.floor(desgaste/2):desgaste);
   if(grupo==='mental')ajuste+=experiencia;
   if(grupo==='tecnico'&&t>=.5&&peso>=4&&delta>=0)ajuste+=1;
+  // O foco redistribui a evolução dentro do OVR canônico; não cria potencial.
+  if(delta>=0&&[1,2].includes(focoIndividual?.intensidade)&&Array.isArray(focoIndividual.atributos)&&focoIndividual.atributos.length<=3&&focoIndividual.atributos.includes(k))ajuste+=focoIndividual.intensidade;
   return clamp(perfil.atributos[k]+delta+ajuste,1,99);
  };
  const base=chavesOriginais.map((k,i)=>{

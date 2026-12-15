@@ -1,5 +1,6 @@
 import {progressoDesenvolvimentoF2} from '../simulacao/desenvolvimentoAtletaHistoria.js';
 import {capacidadeHistoria} from '../simulacao/perfilAtletaHistoria.js';
+import {creditoAplicadoValidoF2,atletaBaseCreditoF2} from '../simulacao/creditoPermanenteF2.js';
 const habilitado=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado&&Number.isInteger(t.ano);
 const id=p=>String(p.id);
 const elegivel=(p,t)=>p&&p.id!=null&&p.clubeNome===t.clube&&!p.aposentado&&!p.voce&&!p.emprestimo&&!p.chegadaIntermediariaHistoria&&Number.isFinite(p.idade)&&capacidadeHistoria(p)?.potencial!=null;
@@ -33,22 +34,28 @@ export function registrarSaldoMensalF2(c,t,j){
   mesesFechados.push(velho.mesAberto);
   for(const p of elenco){
    const chave=id(p);if(!anteriores.has(chave))continue;
-   const b=baseAtleta(p),prev=registros.get(chave);
+   const credito=creditoAplicadoValidoF2(p,{ano:t.ano,temporada:(c.mundo.temporada||0)+1});
+   if(p.creditoMensalAplicadoF2&&!credito)continue;
+   const inicial=atletaBaseCreditoF2(p,credito),b=baseAtleta(inicial),prev=registros.get(chave);
+   // Sem a série original, não reiniciar crédito de um atleta que já evoluiu.
+   if(credito&&!prev)continue;
    if(prev&&!mesmaBase(prev.base,b)){registros.delete(chave);continue;}
    const minutos=Object.hasOwn(m.minutos||{},chave)?m.minutos[chave]:0;
    if(!Number.isInteger(minutos)||minutos<0||minutos>m.minutosPossiveis)continue;
    const uso=minutos/m.minutosPossiveis,utilizacoes=[...(prev?.utilizacoes||[]),uso];
    const contexto=prev?.contexto||{estrutura,treino};
    const serie=[...utilizacoes,...Array(12-utilizacoes.length).fill(.5)];
-   const resultado=progressoDesenvolvimentoF2(b,{...contexto,meses:utilizacoes.length,utilizacoesMensais:serie});
+   const resultado=progressoDesenvolvimentoF2({...inicial,...b},{...contexto,meses:utilizacoes.length,utilizacoesMensais:serie});
    if(resultado&&Number.isFinite(resultado.ganho))registros.set(chave,{id:chave,base:b,contexto,utilizacoes,ganho:resultado.ganho});
   }
  }
  return {...t,saldoMensalF2:{...abrir,mesesFechados,atletas:[...registros.values()].sort((a,b)=>a.id.localeCompare(b.id))}};
 }
-export function consultarSaldoMensalF2(t,p){
+export function consultarSaldoMensalF2(t,p,temporada=null){
  if(!habilitado(t)||!p||p.clubeNome!==t.clube||p.emprestimo||p.chegadaIntermediariaHistoria)return null;
  const x=estado(t),r=x?.atletas.find(a=>a.id===String(p.mundoId??p.id));
- if(!r||!mesmaBase(r.base,baseAtleta({...p,id:p.mundoId??p.id})))return null;
- return {meses:r.utilizacoes.length,ganho:r.ganho,inteiros:Math.floor(r.ganho),ovrInicial:r.base.ovr};
+ const canonico={...p,id:p.mundoId??p.id};
+ const credito=temporada===null?null:creditoAplicadoValidoF2(canonico,{ano:t.ano,temporada});
+ if(!r||!mesmaBase(r.base,baseAtleta(atletaBaseCreditoF2(canonico,credito))))return null;
+ return {meses:r.utilizacoes.length,ganho:r.ganho,inteiros:Math.floor(r.ganho),ovrInicial:r.base.ovr,...(credito?{aplicado:credito.aplicado}:{})};
 }

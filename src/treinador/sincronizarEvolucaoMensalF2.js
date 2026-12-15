@@ -42,3 +42,11 @@ export function sincronizarEvolucaoMensalF2(c){
  const calendario=p.calendario.map((e,i)=>i>=p.indice&&e.nome===t.clube?{...e,forca:f.forca}:e);
  return {ok:true,mudancas:[...alterados.keys()],estado:{...novo,tecnico:{...novo.tecnico,forcasMundo:forcas,...(copas.agenda?{copasEmJogo:copas.agenda}:{}),temporadaPausada:{...p,calendario,mundo:{...p.mundo,equipes,elencos}}}}};
 }
+
+// Flag experimental explícita no save, desligada por padrão. Não transforma
+// erro de sincronização em perda de partida ou crédito: tenta em outra fronteira.
+export function aplicarPilotoEvolucaoMensalF2(c){
+ if(c?.tecnico?.pilotoEvolucaoMensalF2!==true)return c;
+ const r=sincronizarEvolucaoMensalF2(c);
+ return r.ok?r.estado:c;
+}

@@ -155,3 +155,18 @@ export function registrarEntrevistaF11(t,vaga,respostas={}){
  const antigas=registros.filter(x=>x.ano!==t.ano).slice(-200);
  return {status:'registrada',entrevista,patch:{entrevistasF11:[...antigas,...registros.filter(x=>x.ano===t.ano),entrevista]}};
 }
+
+// Compara candidatos reais fornecidos pelo mercado, sem inventar concorrentes.
+export function compararCandidatosF11(t,vaga,entrevista,candidatos=[]){
+ if(!historia(t)||!vaga?.nome||entrevista?.clube!==vaga.nome||!Number.isFinite(entrevista.nota))return {status:'indisponivel'};
+ const vistos=new Set();
+ const ranking=[{id:'usuario',usuario:true,nota:entrevista.nota}];
+ for(const candidato of Array.isArray(candidatos)?candidatos:[]){
+  if(!candidato||candidato.id==null||String(candidato.id)==='usuario'||vistos.has(String(candidato.id))||!Number.isFinite(candidato.reputacao))continue;
+  vistos.add(String(candidato.id));
+  const a=avaliarEntrevistaF11({...t,reputacao:candidato.reputacao,temporadas:candidato.temporadas||[]},vaga,{});
+  ranking.push({id:String(candidato.id),usuario:false,nota:a.nota});
+ }
+ ranking.sort((a,b)=>b.nota-a.nota||Number(a.usuario)-Number(b.usuario)||a.id.localeCompare(b.id));
+ return {status:'avaliada',clube:vaga.nome,ranking,posicao:ranking.findIndex(x=>x.usuario)+1,total:ranking.length};
+}

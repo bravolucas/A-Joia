@@ -381,3 +381,15 @@ export function registrarInicioFormacaoF11(t,jogadores){
  if(!elenco.length||elenco.some(p=>p.id==null||!Number.isInteger(p.idade)||!Number.isFinite(p.ovr)||p.ovr<0||p.ovr>100)||new Set(elenco.map(p=>String(p.id))).size!==elenco.length)return {};
  return {inicioFormacaoF11:{clube:t.clube,ano:t.ano,completo:true,atletas:elenco.map(p=>({id:p.id,idade:p.idade,ovr:p.ovr,...(Number.isFinite(p.potencial)?{potencial:p.potencial}:{})}))}};
 }
+
+// Conservative design target, not a guaranteed prediction of player growth.
+export function sugerirMetaEvolucaoF11(t){
+ const v=vigenciaContratoF11(t),s=t?.inicioFormacaoF11;
+ if(!v||v.status==='vencido'||s?.clube!==t.clube||s.ano!==t.ano||s.completo!==true||!Array.isArray(s.atletas))return null;
+ const jovens=s.atletas.filter(p=>p.idade<=21);
+ if(!jovens.length||jovens.some(p=>!Number.isFinite(p.ovr)||!Number.isFinite(p.potencial)||p.potencial<p.ovr||p.potencial>100))return null;
+ const ganhos=jovens.map(p=>Math.min(3,(p.potencial-p.ovr)*.12));
+ const ganhoMedio=Math.floor(ganhos.reduce((a,b)=>a+b,0)/jovens.length*10)/10;
+ if(ganhoMedio<=0)return null;
+ return {clube:t.clube,ano:t.ano,ganhoMedio,atletasReferencia:jovens.length,aprovado:false};
+}

@@ -20,3 +20,10 @@ test('F7: geração determinística preserva identidades e limites de candidatos
  const cargos=new Set(Array.from({length:12},(_,i)=>candidatosTransicaoHistoria(atletas,2030,'staff-'+i)).flat().map(p=>p.cargo));
  assert.ok(cargos.has('analista-desempenho'));assert.ok(cargos.has('diretor-base'));
 });
+
+ test('F7: diretor esportivo oferece projeção consultiva restrita ao mandato',()=>{
+ const c={tecnico:{...t,gestao:{...t.gestao,comissao:[{id:'diretor-esportivo',profissionalId:'e',nome:'Diretor esportivo',ano:2030}]}},mundo:{jogadores:[]}};
+ const antes=JSON.stringify(c),r=relatoriosComissaoF7(c);
+ assert.equal(r.mercado.responsavel,'Diretor esportivo');assert.equal(r.mercado.total,0);assert.equal(r.mercado.proximaTemporada,0);assert.ok(r.mercado.prioridades.length>0);assert.equal(JSON.stringify(c),antes);
+ assert.equal(relatoriosComissaoF7({...c,tecnico:{...c.tecnico,ano:2031}}).mercado,null);
+ });

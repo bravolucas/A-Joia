@@ -13,9 +13,9 @@ export function resolverCobranca({alvo,forca=70,goleiro=70,pressao=false,rng}){
  const x=rng(),resultado=x<fora?'fora':x<fora+(1-fora)*defesa?'defesa':'gol';
  return {alvo,mergulho,resultado};
 }
-export function iniciarDisputa({seed,usuario,adversario,forcaUsuario=70,forcaAdv=70,primeiro='usuario',ordem,perfilCobrador=null,goleiroAdv=null}){
+export function iniciarDisputa({seed,usuario,adversario,forcaUsuario=70,forcaAdv=70,primeiro='usuario',ordem,perfilCobrador=null,goleiroAdv=null,semCobradorUsuario=false}){
  if(!Number.isInteger(ordem)||ordem<1||ordem>5)return null;
- return {versao:1,seed:String(seed),usuario,adversario,forcaUsuario,forcaAdv,perfilCobrador,goleiroAdv,primeiro:primeiro==='adversario'?'adversario':'usuario',ordem,batidas:[],placarUsuario:0,placarAdversario:0,status:'em-disputa',vencedor:null};
+ return {versao:1,seed:String(seed),usuario,adversario,forcaUsuario,forcaAdv,perfilCobrador,goleiroAdv,primeiro:primeiro==='adversario'?'adversario':'usuario',ordem,...(semCobradorUsuario===true?{semCobradorUsuario:true}:{}),batidas:[],placarUsuario:0,placarAdversario:0,status:'em-disputa',vencedor:null};
 }
 export function situacaoDisputa(p){
  const u=p.batidas.filter(x=>x.lado==='usuario').length,a=p.batidas.length-u;
@@ -46,7 +46,7 @@ export function avancarDisputa(p,alvo=null){
  let novo=alvo===null?{...p}:bater(p,alvo,true);
  while(novo.status!=='concluida'){
   const prox=proxima(novo);
-  if(prox.lado==='usuario'&&prox.ordem===novo.ordem&&!novo.batidas.some(x=>x.proprio))return {...novo,status:'escolher-zona'};
+  if(!novo.semCobradorUsuario&&prox.lado==='usuario'&&prox.ordem===novo.ordem&&!novo.batidas.some(x=>x.proprio))return {...novo,status:'escolher-zona'};
   novo=bater(novo,null,false);
  }
  return novo;

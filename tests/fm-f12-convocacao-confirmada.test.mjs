@@ -1,4 +1,7 @@
 import test from 'node:test';
+import {registrarJanelaSelecaoF12} from '../src/treinador/registroJanelaSelecaoF12.js';
+import {simularAnoSelecaoTecnico} from '../src/treinador/selecoesTecnico.js';
+import {estatisticasSelecaoF12} from '../src/treinador/estatisticasSelecaoF12.js';
 import {criarInscricaoF12,regraInscricaoF12,resolverInscricaoF12} from '../src/treinador/inscricaoSelecaoF12.js';
 import {escalacaoSelecaoF12} from '../src/treinador/escalacaoSelecaoF12.js';
 import {prepararPartidaCopaHistoria,chaveCopaTecnico} from '../src/treinador/copasCarreiraTecnico.js';
@@ -116,4 +119,34 @@ test('F12 inscrição distingue perfis, valida nacionalidade, duplicidade e limi
  assert.ok(criar('copaMundo',lista.slice(0,5)).motivos.includes('linha-insuficiente'));
  assert.equal(JSON.stringify(lista),antes);
  assert.equal(resolverInscricaoF12(c.tecnico,{}),undefined);
+});
+
+test('F12 eliminatórias e amistosos registram autoria nova sem modificar placares e sorteios',()=>{
+ for(const ano of [2030,2031]){
+  const selecoesV2=atualizarSelecoesDinamicasV2({jogadores:c.mundo.jogadores,catalogo,ano});
+  const t={...c.tecnico,ano,clube:'Brasil',liga:'selecao:CONMEBOL',elenco:80,reputacao:80,diretoria:60,torcida:55,temporadas:[],selecoesV2,classificacaoSelecao:{nac:'BRA',copa:2030,classificado:false}};
+  const antes=JSON.stringify(t);
+  const novo=simularAnoSelecaoTecnico(t,80,80,geradorTecnico('janela-'+ano),{copasInterativas:true});
+  const controle=simularAnoSelecaoTecnico({...t,modalidade:'express'},80,80,geradorTecnico('janela-'+ano),{copasInterativas:true});
+  const a=novo.temporadas.at(-1),b=controle.temporadas.at(-1),cp=a.torneios.find(x=>x.tipo===(ano===2030?'amistoso':'eliminatorias')),outro=b.torneios.find(x=>x.tipo===cp.tipo);
+  const resultados=jogos=>jogos.map(({casa,fora,golsCasa,golsFora,vencedor})=>({casa,fora,golsCasa,golsFora,vencedor}));
+  assert.deepEqual(resultados(cp.jogosUsuario),resultados(outro.jogosUsuario));assert.ok(cp.jogosUsuario.length>0);
+  assert.deepEqual(a.classificacao,b.classificacao);assert.deepEqual(novo.classificacaoSelecao,controle.classificacaoSelecao);
+  assert.equal(JSON.stringify(t),antes);
+  const ids=new Set(a.convocadosSelecao.map(p=>String(p.id))),partidas=new Set();
+  for(const j of cp.jogosUsuario){
+   assert.ok(j.partidaId);assert.ok(!partidas.has(j.partidaId));partidas.add(j.partidaId);
+   const lado=j.casa==='Brasil'?0:1,f=j.lancesAtletas[lado];
+   assert.equal(f.ids.length,11);assert.ok(f.ids.every(id=>ids.has(String(id))));
+   assert.equal(f.gols.length,lado===0?j.golsCasa:j.golsFora);
+   assert.equal(f.minutos,undefined);assert.equal(f.goleiro,null);
+   assert.ok(f.gols.every(([autor,assist])=>ids.has(String(autor))&&(assist==null||ids.has(String(assist)))));
+   const correspondente=[...(cp.grupos||[]),...(cp.fases||[])].flatMap(x=>x.jogos||[]).find(x=>x.partidaId===j.partidaId);assert.ok(correspondente);
+  }
+  const salvo=JSON.parse(JSON.stringify({...t,...novo})),stats=estatisticasSelecaoF12(salvo,ano);
+  assert.equal(stats.partidas,cp.jogosUsuario.length);
+  assert.equal(stats.atletas.reduce((s,p)=>s+p.gols,0),cp.jogosUsuario.reduce((s,j)=>s+(j.casa==='Brasil'?j.golsCasa:j.golsFora),0));
+  assert.ok(stats.atletas.every(p=>p.minutos===null&&p.defesas===null));
+  assert.equal(registrarJanelaSelecaoF12(t,cp,ano),cp);
+ }
 });

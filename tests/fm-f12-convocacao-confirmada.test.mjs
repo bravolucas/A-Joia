@@ -190,3 +190,34 @@ test('F12 fechamento anual usa fichas reais para jogos, autoria e troféus inter
  const invalida=registrarSelecoesDoAno({}, {...a,torneios:[{...cp,inscricaoSelecaoF12:{...cp.inscricaoSelecaoF12,ids:['80']}}]},jogadores,'F12-arquivo',snapshot,{historiaF12:true});
  assert.equal(invalida.Brasil,undefined);
 });
+
+
+test('F12 recordes internacionais usam temporadas fechadas e excluem competições de clubes',async()=>{
+ const {consultarRecordesFutebol}=await import('../src/historia/recordesFutebol.js');
+ const {edicoesJanelasSelecaoF12,jogosDaEdicao}=await import('../src/simulacao/mundoVivo.js');
+ const lista=estado.selecoes.BRA.convocados,autor=lista.find(p=>p.posicao==='ATA');
+ const cp={nome:'Amistosos internacionais',tipo:'amistoso',ano:2030,selecao:'Brasil',
+  inscricaoSelecaoF12:criarInscricaoF12({nac:'BRA',ano:2030,nome:'Amistosos internacionais',tipo:'amistoso',convocados:lista,origem:'manual'})};
+ const jogo={partidaId:'amistoso-2030',casa:'Brasil',fora:'Argentina',golsCasa:2,golsFora:0,
+  lancesAtletas:[{ids:[String(autor.id)],gols:[[String(autor.id),null,20],[String(autor.id),null,60]],minutos:[90]},null]};
+ cp.jogosUsuario=[jogo];cp.fases=[{fase:'Amistosos',jogos:[jogo]}];
+ const a={ano:2030,tipoEquipe:'selecao',clube:'Brasil',convocadosSelecao:lista,torneios:[cp]};
+ const base={tecnico:{modalidade:'historia',motorTecnicoVersao:2,tipoEquipe:'clube',clube:'Clube A',temporadas:[a]}};
+ const edicoes=edicoesJanelasSelecaoF12(base,a);
+ assert.equal(edicoes.length,1);assert.equal(edicoes[0].campeao,undefined);
+ assert.equal(jogosDaEdicao(edicoes[0]).length,1);
+ assert.equal(edicoes[0].jogos.partidas[0][2],2);
+ assert.deepEqual(edicoesJanelasSelecaoF12({...base,tecnico:{...base.tecnico,modalidade:'express'}},a),[]);
+ const errado={ano:2030,nome:'Copa de clubes',tipo:'copa',campeao:'Brasil',jogos:[{casa:'Brasil',fora:'Clube B',golsCasa:20,golsFora:0}]};
+ const pendente={ano:2030,nome:'Copa do Mundo',tipo:'copaMundo',campeao:'Brasil',finalPendente:true,jogos:[]};
+ const c={...base,tecnico:{...base.tecnico,universo:{anos:[2030],edicoes:[...edicoes,errado,pendente]}}};
+ const antes=JSON.stringify(c),r=consultarRecordesFutebol(c,'competicao',cp.nome);
+ assert.equal(r.recordes.find(x=>x.id==='golsCarreira').simulado.valor,2);
+ assert.equal(String(r.recordes.find(x=>x.id==='golsCarreira').simulado.atletaId),String(autor.id));
+ const selecao=consultarRecordesFutebol(c,'selecao','Brasil');
+ assert.equal(selecao.recordes.find(x=>x.id==='maiorVitoria').simulado.valor,2);
+ assert.ok(!selecao.recordes.find(x=>x.id==='titulosTotal')?.simulado);
+ const emCurso={...c,tecnico:{...c.tecnico,universo:{anos:[],edicoes:[]}}};
+ assert.ok(!consultarRecordesFutebol(emCurso,'competicao',cp.nome).recordes.find(x=>x.id==='golsCarreira')?.simulado);
+ assert.equal(JSON.stringify(c),antes);
+});

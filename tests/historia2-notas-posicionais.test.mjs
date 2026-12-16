@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {avaliarNotaH6,bonusPosicionalNotaH6,ORIGEM_NOTA_H6} from '../src/jogador/historia2/notaPartida.js';
+import {estatisticasPosicionaisH6} from '../src/jogador/historia2/estatisticasPosicionais.js';
 
 const perfil=(posicao='GOL',extras={})=>({
  modo:'ativo',avaliacao:1,posicional:1,atletaId:'jogador-1',
@@ -59,4 +60,24 @@ test('H6 ações de zagueiro têm peso restrito e nota é reproduzível após JS
  const atacante=aval(card('ATA'),{...lance,posicional:com.posicional}).nota;
  const atacanteSem=aval(card('ATA'),lance).nota;
  assert.ok(atacante>=atacanteSem&&atacante-atacanteSem<=.2); // Não recebe bônus de desarme.
+});
+
+test('H6 calibração: bônus médio e máximo por posição permanecem moderados',()=>{
+ const posicoes=['GOL','ZAG','LD','LE','VOL','MC','MEI','PE','PD','ATA'];
+ for(const posicao of posicoes){
+  const c=card(posicao),base=aval(c).nota;
+  c.livroH6.perfilProducao.passe=80;
+  c.livroH6.perfilProducao.defesa=80;
+  let delta=0,max=-Infinity,min=Infinity;
+  for(let i=0;i<240;i++){
+   const p=estatisticasPosicionaisH6(c,jogo,'A','nota-calibracao-'+i,lance);
+   assert.ok(p,'geração posicional deve existir no piloto: '+posicao);
+   const nota=aval(c,{...lance,posicional:p}).nota,d=nota-base;
+   delta+=d;max=Math.max(max,d);min=Math.min(min,d);
+   assert.ok(nota>=3&&nota<=10);
+  }
+  const media=delta/240;
+  assert.ok(media>=-.16&&media<=.30,posicao+' teve viés médio de '+media);
+  assert.ok(min>=-.2&&max<=.4,posicao+' excedeu os limites '+min+'/'+max);
+ }
 });

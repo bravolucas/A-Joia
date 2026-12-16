@@ -17,3 +17,9 @@ O motor História predefine produção anual; lancesJogadorCopa distribui parte 
 3. Evoluir H6 para escalação real por concorrência, entradas/saídas, avaliação contextual por posição e integração H5/H7. Não substituir participação anual antes de validar todos os campeonatos.
 4. Só integrar saldo H4 ao OVR após conciliação anual e migração homologada; não conceder bônus duas vezes.
 5. Testar pausa/reabertura, progressão, desktop/mobile e saves de outros modos. Não publicar.
+
+## Rodada adicional
+- Central H2 mostra cobertura, partidas, minutos, gols, assistências e titularidades quando o livro pertence ao atleta e à edição em curso. Conflitos visíveis, sem atribuir completude à amostra.
+- Reconhecimento de prorrogação estruturada do motor e validação de clube/placar na ficha.
+- Teste de integração por calendário real de Flamengo, seed H6CAL-FLAMENGO, comparando piloto ligado/desligado e reabertura JSON após cada passo; exige mais de oito partidas retidas, sem alteração do resultado ou duplicidade. Aguardando CI deste commit.
+- Evidência anterior: workflows 49805244798 e 49805256554 concluídos com sucesso (contratos e baseline); workflow 49805546230 concluído com sucesso (contratos H6 e baseline antes destes novos commits). Não equivale a homologação do navegador.

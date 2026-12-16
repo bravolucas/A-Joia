@@ -85,3 +85,22 @@ export function lideresInternacionaisF12(relatorio){
   return [{id,titulo,valor,lideres}];
  });
 }
+
+ // Recorte complementar da passagem do treinador, separado do arquivo geral.
+export function perfilInternacionalF12(t,id){
+ if(!idValido(id)||t?.modalidade!=='historia'||t.motorTecnicoVersao!==2)return [];
+ const selecoes=new Map();
+ for(const a of t.temporadas||[]){
+  if(a?.tipoEquipe!=='selecao'||!a.clube||!Array.isArray(a.convocadosSelecao))continue;
+  const nacs=new Set(a.convocadosSelecao.map(p=>p?.nac).filter(Boolean));
+  if(nacs.size===1)selecoes.set(JSON.stringify([a.clube,[...nacs][0]]),{clube:a.clube,selecao:[...nacs][0]});
+ }
+ if(t.tipoEquipe==='selecao'&&t.clube&&t.selecao)selecoes.set(JSON.stringify([t.clube,t.selecao]),{clube:t.clube,selecao:t.selecao});
+ return [...selecoes.values()].flatMap(s=>{
+  const contexto={...t,...s,tipoEquipe:'selecao'};
+  const h=estatisticasSelecaoF12(contexto),atleta=h?.atletas.find(p=>p.id===String(id));
+  if(!atleta)return [];
+  const temporadas=h.anos.flatMap(ano=>{const p=estatisticasSelecaoF12(contexto,ano)?.atletas.find(p=>p.id===String(id));return p?[{ano,...p}]:[];});
+  return [{...s,...atleta,temporadas}];
+ });
+}

@@ -34,7 +34,7 @@ export function projetarHistoricoH14(c){
  const acumulado=Object.fromEntries(metricas.map(k=>[k,soma(temporadas,k)]));
  const lista=new Set(arr(c.lista).filter(t=>Number.isInteger(t?.ano)&&txt(t.tipo)&&txt(t.nome)).map(t=>chaveTitulo(t.ano,t)));
  const marcos=arr(c.marcos).filter(m=>txt(m?.titulo)||txt(m?.nome)).slice(-40).map(m=>({ano:Number.isInteger(m.ano)?m.ano:null,titulo:txt(m.titulo)??txt(m.nome),texto:txt(m.texto)??txt(m.desc)}));
- const melhores=Object.fromEntries(['jogos','gols','assist','defesas','cleanSheets','ovrDepois'].map(k=>{
+ const melhores=Object.fromEntries(['jogos','gols','assist','defesas','cleanSheets','minutos','ovrDepois'].map(k=>{
   const validos=temporadas.filter(t=>t[k]!==null).sort((a,b)=>b[k]-a[k]||a.ano-b.ano);
   const t=validos[0];return [k,t?{ano:t.ano,clube:t.clube,valor:t[k]}:null];
  }));

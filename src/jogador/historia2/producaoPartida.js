@@ -6,7 +6,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function perfilProducaoH6(c,card){
  const v=c?.historia2;
  if(v?.versao!==1||v.ativo!==true||v.motorLiga!==1||v.motorEstatisticas!==1||v.motorProducao!==1||c.tecnico||c.aposentado||typeof c.museuId!=='string'||!c.museuId||card?.ano!==c.ano||!Object.hasOwn(pesos,c.posicao)||!['finalizacao','passe','drible'].every(a=>valido(c.attrs?.[a])))return null;
- return {versao:1,...(v.motorProducaoAtiva===1?{modo:'ativo',...(v.motorNotas===1?{avaliacao:1}:{})}:{}),atletaId:c.museuId,ano:c.ano,clube:card.clube,posicao:c.posicao,finalizacao:c.attrs.finalizacao,passe:c.attrs.passe,drible:c.attrs.drible};
+ return {versao:1,...(v.motorProducaoAtiva===1?{modo:'ativo',...(v.motorNotas===1?{avaliacao:1}:{}),...(v.motorPosicional===1&&valido(c.attrs.defesa)?{posicional:1,defesa:c.attrs.defesa}:{})}:{}),atletaId:c.museuId,ano:c.ano,clube:card.clube,posicao:c.posicao,finalizacao:c.attrs.finalizacao,passe:c.attrs.passe,drible:c.attrs.drible};
 }
 function aleatorio(chave){
  let h=2166136261;for(const x of chave)h=Math.imul(h^x.charCodeAt(0),16777619);

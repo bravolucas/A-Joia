@@ -1,5 +1,6 @@
 // H14/H15 — histórico de jogador, sem recontar conquistas no motor ativo.
 import {projetarPosicionalTemporadaH14,acumularPosicionalH14} from './historicoPosicional.js';
+import {projetarNotasTemporadaH14,acumularNotasCarreiraH14} from './historicoNotas.js';
 const arr=x=>Array.isArray(x)?x:[];
 const txt=x=>typeof x==='string'&&x.trim()?x:null;
 const n=x=>Number.isFinite(x)?x:null;
@@ -21,7 +22,8 @@ export function projetarHistoricoH14(c){
   const base=numeros(t);
   const conciliacao=Object.fromEntries(metricas.map(k=>[k,base[k]!==null&&soma(competicoes,k)!==null?base[k]===soma(competicoes,k):null]));
   const posicional=projetarPosicionalTemporadaH14(t,c.museuId);
-  temporadas.push({...(posicional?{posicional}:{}),ano:t.ano,clube:txt(t.clube),posicao:txt(t.posicao),idade:cont(t.idade),ovr:n(t.ovr),ovrDepois:n(t.ovrDepois),nota:n(t.nota),...base,competicoes,conciliacao});
+  const notasH14=projetarNotasTemporadaH14(t,c.museuId);
+  temporadas.push({...(posicional?{posicional}:{}),...(notasH14?{notasH14}:{}),ano:t.ano,clube:txt(t.clube),posicao:txt(t.posicao),idade:cont(t.idade),ovr:n(t.ovr),ovrDepois:n(t.ovrDepois),nota:n(t.nota),...base,competicoes,conciliacao});
   for(const x of arr(t.titulos)){
    if(!txt(x?.nome)||!txt(x.tipo))continue;
    const id=chaveTitulo(t.ano,x);
@@ -41,7 +43,8 @@ export function projetarHistoricoH14(c){
   const t=validos[0];return [k,t?{ano:t.ano,clube:t.clube,valor:t[k]}:null];
  }));
  const posicionalCarreira=acumularPosicionalH14(temporadas,duplicados);
- return {...(posicionalCarreira?{posicionalCarreira}:{}),temporadas,titulos:titulos.sort((a,b)=>b.ano-a.ano||a.nome.localeCompare(b.nome)),premios:premios.sort((a,b)=>b.ano-a.ano),acumulado,
+ const notasCarreira=acumularNotasCarreiraH14(temporadas,duplicados);
+ return {...(posicionalCarreira?{posicionalCarreira}:{}),...(notasCarreira?{notasCarreira}:{}),temporadas,titulos:titulos.sort((a,b)=>b.ano-a.ano||a.nome.localeCompare(b.nome)),premios:premios.sort((a,b)=>b.ano-a.ano),acumulado,
   totaisLegados:numeros(c.totais),melhores,marcos,duplicados:[...new Set(duplicados)],listaDisponivel:Array.isArray(c.lista),
   titulosSemLista:Array.isArray(c.lista)?titulos.filter(t=>!lista.has(t.id)).map(t=>t.id):null,
   listaSemTemporada:Array.isArray(c.lista)?[...lista].filter(id=>!registros.has(id)):null,
@@ -52,7 +55,7 @@ export function congelarLegadoH15(c,{optIn=false}={}){
  const h=projetarHistoricoH14(c);
  // Apenas dados próprios da fase jogador. Não copiar mundo, elencos ou arquivo histórico.
  const resumo={versao:1,atletaId:c.museuId,nome:txt(c.nome),nac:txt(c.nac),idade:cont(c.idade),ano:Number.isInteger(c.ano)?c.ano:null,clube:txt(c.emprestimo?.destino||c.clubeNome),picoOvr:n(c.picoOvr),
-  ...(h.posicionalCarreira?{posicionalCarreira:h.posicionalCarreira}:{}),temporadas:h.temporadas.length,acumulado:{...h.acumulado},totaisLegados:{...h.totaisLegados},titulos:h.titulos.map(x=>({...x})),premios:h.premios.map(p=>({...p,podio:p.podio.map(x=>({...x}))})),
+  ...(h.posicionalCarreira?{posicionalCarreira:h.posicionalCarreira}:{}),...(h.notasCarreira?{notasCarreira:h.notasCarreira}:{}),temporadas:h.temporadas.length,acumulado:{...h.acumulado},totaisLegados:{...h.totaisLegados},titulos:h.titulos.map(x=>({...x})),premios:h.premios.map(p=>({...p,podio:p.podio.map(x=>({...x}))})),
   melhores:h.melhores,legadoPontos:n(c.legado?.pontos),nivel:txt(c.legado?.nivel?.nome),rotulos:arr(c.legadoNarrativo).map(x=>({nome:txt(x.nome),motivo:txt(x.motivo)})),duplicados:h.duplicados};
  return {...c,legadoH15:resumo};
 }
@@ -62,5 +65,5 @@ export function consultarLegadoH15(c){
  if(legado?.versao===1&&legado.atletaId===c.museuId)return {origem:'encerramento registrado',...legado};
  // Legados anteriores continuam acessíveis, sem gravar retrospectivamente.
  const h=projetarHistoricoH14(c);
- return {origem:'histórico legado',...(h.posicionalCarreira?{posicionalCarreira:h.posicionalCarreira}:{}),nome:txt(c.nome),nac:txt(c.nac),idade:null,ano:null,picoOvr:n(c.picoOvr),temporadas:h.temporadas.length,acumulado:h.acumulado,totaisLegados:h.totaisLegados,titulos:h.titulos,premios:h.premios,melhores:h.melhores,legadoPontos:n(c.legado?.pontos),nivel:txt(c.legado?.nivel?.nome),rotulos:arr(c.legadoNarrativo),duplicados:h.duplicados};
+ return {origem:'histórico legado',...(h.posicionalCarreira?{posicionalCarreira:h.posicionalCarreira}:{}),...(h.notasCarreira?{notasCarreira:h.notasCarreira}:{}),nome:txt(c.nome),nac:txt(c.nac),idade:null,ano:null,picoOvr:n(c.picoOvr),temporadas:h.temporadas.length,acumulado:h.acumulado,totaisLegados:h.totaisLegados,titulos:h.titulos,premios:h.premios,melhores:h.melhores,legadoPontos:n(c.legado?.pontos),nivel:txt(c.legado?.nivel?.nome),rotulos:arr(c.legadoNarrativo),duplicados:h.duplicados};
 }

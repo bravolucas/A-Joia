@@ -88,3 +88,24 @@ export function executarRecuperacaoTransicaoF8({mundo,clube,clubeControlado,ano}
  if(folhaMensal>fin.tetoSalarial||folhaMensal!==plano.folha+executadas.reduce((s,a)=>s+a.salario,0))return vazio('folha-divergente',plano);
  return {mundo:{...mundo,jogadores,...(promovidos.length?{academiasV2:{...mundo.academiasV2,[nome]:novaAcademia}}:{}),...(central.length?{transferencias:podarCentral([...(mundo.transferencias||[]),...central],temporada)}:{}),financasClubesV2:{...mundo.financasClubesV2,[nome]:{...fin,folhaMensal}}},plano,executadas,motivo:plano.motivo};
 }
+
+/** Recupera apenas o clube da última edição concluída sob comando humano.
+ * A chamada ocorre antes da próxima pré-temporada, ou do ano sem emprego.
+ * Não inventa transição em saves antigos sem arquivo/contabilidade confirmados.
+ */
+export function recuperarExClubeAntesDaTemporadaF8(c,clubes=[]){
+ const t=c?.tecnico,ultima=t?.temporadas?.at(-1);
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.fase!=='resultado'||t.copasEmJogo||t.finaisPendentes?.length||t.aposentado||!ultima?.clube||ultima.tipoEquipe==='selecao'||ultima.ano!==t.ano-1)return c;
+ const arquivo=t.universo||c.universo;
+ if(!arquivo?.anos?.includes(ultima.ano))return c;
+ const controlado=t.tipoEquipe==='selecao'||t.demitido||t.desempregado?null:t.clube;
+ if(ultima.clube===controlado)return c;
+ const cadastro=clubes.find(x=>x.nome===ultima.clube);
+ if(!cadastro)return c;
+ const fin=c.mundo?.financasClubesV2?.[cadastro.nome];
+ // Referência institucional, não a força artificialmente reduzida por faltar elenco.
+ const forca=Number.isFinite(fin?.forcaInstitucional)?fin.forcaInstitucional:cadastro.forca;
+ const clube={...cadastro,forca,liga:t.ligasMundo?.[cadastro.nome]||cadastro.liga};
+ const r=executarRecuperacaoTransicaoF8({mundo:c.mundo,clube,clubeControlado:controlado,ano:t.ano});
+ return r.executadas.length?{...c,mundo:r.mundo}:c;
+}

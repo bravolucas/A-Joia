@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planejarRecuperacaoTransicaoF8,executarRecuperacaoTransicaoF8} from '../src/treinador/recuperacaoTransicaoF8.js';
+import {planejarRecuperacaoTransicaoF8,executarRecuperacaoTransicaoF8,recuperarExClubeAntesDaTemporadaF8} from '../src/treinador/recuperacaoTransicaoF8.js';
 const clube={nome:'A',forca:50,liga:'serieD'},ano=2030;
 const p=(id,posicao,extra={})=>({id,posicao,idade:24,ovr:50,contrato:0,clubeNome:null,...extra});
 function mundo(teto=100){return {jogadores:[p('a','ZAG',{clubeNome:'A',contrato:2,salario:2}),p('b','MC',{clubeNome:'A',contrato:2,salario:2}),...['GOL','LD','LE','ZAG','VOL','MEI','PD','PE','ATA','GOL'].map((pos,i)=>p('l'+i,pos)),p('fora','ATA',{clubeNome:'B',contrato:2}),p('apos','ATA',{aposentado:true}),p('mov','ATA',{movimentos:[{ano,para:'B',de:null}]})],academiasV2:{A:{candidatos:[p('j','ATA',{idade:18,clubeNome:'A',contrato:3,potencial:65}),p('menor','ATA',{idade:17,clubeNome:'A'})]}},financasClubesV2:{A:{saldo:100,tetoSalarial:teto}},gestoesClubes:{A:{comissao:[{ano,salario:5}]}}};}
@@ -40,4 +40,19 @@ test('executor F8 bloqueia exercício não confirmado e preserva o controle huma
  assert.equal(executarRecuperacaoTransicaoF8({mundo:m,clube,ano,clubeControlado:'A'}).mundo,m);
  m.academiasV2.A.promocoes=[1,2,3].map(id=>({id,ano}));const r=executar(m);assert.ok(r.acoes.every(a=>a.tipo!=='promocao'));
  m.academiasV2.A.promocoes=[];m.academiasV2.B={candidatos:[{...m.academiasV2.A.candidatos[0],clubeNome:'B'}]};assert.ok(executar(m).acoes.every(a=>a.id!=='j'));
+});
+
+test('F8 reconhece apenas saída de clube em edição comprovadamente concluída',()=>{
+ const m=mundo();m.temporada=4;m.financasClubesV2.A.ultimoAno=ano-1;
+ const c={mundo:m,tecnico:{modalidade:'historia',motorTecnicoVersao:2,fase:'resultado',ano,clube:'B',tipoEquipe:'clube',temporadas:[{ano:ano-1,clube:'A',tipoEquipe:'clube'}],universo:{anos:[ano-1]}}};
+ const antes=JSON.stringify(c);
+ for(const patch of [{clube:'A'},{modalidade:'express'},{motorTecnicoVersao:1},{fase:'calendario'},{copasEmJogo:{}},{finaisPendentes:[{}]},{universo:{anos:[]}},{aposentado:true},{temporadas:[{ano:ano-2,clube:'A'}]},{temporadas:[{ano:ano-1,clube:'A',tipoEquipe:'selecao'}]}]){
+  const x={...c,tecnico:{...c.tecnico,...patch}};assert.equal(recuperarExClubeAntesDaTemporadaF8(x,[clube]),x);
+ }
+ for(const patch of [{},{tipoEquipe:'selecao',clube:'Portugal'},{desempregado:true,clube:null},{demitido:true,clube:'A'}]){
+  const x={...c,tecnico:{...c.tecnico,...patch}},r=recuperarExClubeAntesDaTemporadaF8(x,[clube]);
+  assert.equal(r.mundo.jogadores.filter(p=>p.clubeNome==='A'&&!p.aposentado).length,11);
+  assert.equal(r.tecnico,x.tecnico);assert.equal(recuperarExClubeAntesDaTemporadaF8(r,[clube]),r);
+ }
+ assert.equal(JSON.stringify(c),antes);
 });

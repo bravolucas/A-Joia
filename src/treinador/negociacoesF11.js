@@ -215,3 +215,12 @@ export function avaliarMetasContratoF11(metas,temporada){
  return typeof valor==='boolean'?{...m,status:valor?'cumprida':'descumprida'}:m;
  });
 }
+
+// Parecer consultivo: não altera confiança ou demissão já calculadas pelo motor.
+export function parecerMetasF11(t,clube=t?.clube){
+ if(!historia(t)||!clube)return null;
+ const metas=(Array.isArray(t.metasContratoF11)?t.metasContratoF11:[]).filter(m=>m.clube===clube);
+ const cumpridas=metas.filter(m=>m.status==='cumprida').length,descumpridas=metas.filter(m=>m.status==='descumprida').length;
+ const avaliadas=cumpridas+descumpridas;
+ return {cumpridas,descumpridas,pendentes:metas.length-avaliadas,aproveitamento:avaliadas?cumpridas/avaliadas:null,parecer:!avaliadas?'sem-avaliacao':cumpridas>descumpridas?'favoravel':cumpridas<descumpridas?'desfavoravel':'neutro'};
+}

@@ -229,7 +229,7 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
   u.tecnicos=mercadoTecnicos.tecnicos;u.tecnicosLivres=mercadoTecnicos.livres;
   if(mercadoV2){for(const e of mercadoV2.eventos.filter(e=>e.ano===a.ano+1&&e.tipo==='demissao-desempenho')){const sai=mercadoV2.tecnicos[e.tecnicoId]?.nome;if(sai&&projecao.tecnicos[e.clube])trocas.push({clube:e.clube,sai,entra:projecao.tecnicos[e.clube].nome});}}
   u.premiosLigas=premiosDaTemporada(anterior.premiosLigas,a,{jogadores:c.mundo?.jogadores||[],antesPorId,tecnicos:projecao?.temporada||u.tecnicos,desempenhos,usuario:c.tecnico?null:{nome:c.nome,posicao:c.posicao,idade:c.idade,clube:clubeDoAno},tecnicoUsuario:c.tecnico?{nome:c.nome,clube:c.tecnico.clube}:null});
-  u.selecoes=registrarSelecoesDoAno(anterior.selecoes,a,c.mundo?.jogadores||[],semente,selecoesDaTemporada);
+  u.selecoes=registrarSelecoesDoAno(anterior.selecoes,a,c.mundo?.jogadores||[],semente,selecoesDaTemporada,{historiaF12:c.tecnico?.modalidade==='historia'&&c.tecnico?.motorTecnicoVersao===2});
   u.mercadoClubes=registrarMercadoDoAno(anterior.mercadoClubes,(c.mundo?.transferencias||[]).filter(t=>t.temporada===c.mundo?.temporada),a.ano);
   const forcasManchetes=Object.fromEntries(Object.entries(forcasAntes).map(([n,v])=>[n,typeof v==='number'?v:v?.forca]).filter(([,v])=>Number.isFinite(v)));
   const manchetes=manchetesDoAno(a,{forcas:forcasManchetes,transferencias:(c.mundo?.transferencias||[]).filter(t=>t.temporada===c.mundo?.temporada),trocas,cairam:[...cairam]});

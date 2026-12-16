@@ -1,4 +1,5 @@
 import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
+import {periodosPlacar} from '../comum/periodosPartida.js';
 import {registrarPartidaH6} from './historia2/participacao.js';
 import {partidaAutomaticaH6} from './historia2/copasAutomaticas.js';
 import {partidaPlayoffH6,NOME_PLAYOFF_H6} from './historia2/playoffsH6.js';
@@ -46,16 +47,17 @@ export function lancesJogadorCopa(card,campanha,chave,contextoLiga=null){
  const dinamica=fixada?fixada.participacao:contextoLiga?decidirParticipacaoH(contextoLiga,rng):null;
  if(fixada&&!elegivelPenaltiCopaH6(dinamica)&&r.disputaPenaltis?.batidas?.some(b=>b.proprio))return null;
  const entrou=dinamica?dinamica.jogou:rng()<=Math.min(.98,share+.08);
- if(!entrou&&(dinamica?.motivoAusencia==='lesao-h7'||!r.disputaPenaltis?.batidas.some(b=>b.proprio)))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[],...(dinamica?{entrada:null,saida:null,...(dinamica.motivoAusencia?{motivoAusencia:dinamica.motivoAusencia}:{})}: {})},chave);
+ if(!entrou&&(dinamica?.motivoAusencia==='lesao-h7'||!r.disputaPenaltis?.batidas.some(b=>b.proprio)))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[],...(fixada&&periodosPlacar(j)?{periodosH6:true}:{}),...(dinamica?{entrada:null,saida:null,...(dinamica.motivoAusencia?{motivoAusencia:dinamica.motivoAusencia}:{})}: {})},chave);
  const titular=dinamica?dinamica.titular:rng()<share,minutos=dinamica?dinamica.minutos:titular?90:15+Math.floor(rng()*30),fracao=minutos/90;
  const taxa=card.jogos>0?Math.min(1.2,(card.gols||0)/card.jogos):0,taxaA=card.jogos>0?Math.min(1.2,(card.assist||0)/card.jogos):0;
  const pg=Math.min(.85,Math.max(PESO_GOL[card.posicao]??.1,taxa/1.6))*fracao,pa=Math.min(.7,Math.max(PESO_ASSIST[card.posicao]??.1,taxaA/1.6))*fracao;
  const eventos=[];let gols=0,assist=0;
- const independente=producaoAtivaH6(card,j,campanha.usuario,chave,minutos,contextoLiga);
+ const independente=producaoAtivaH6(card,j,campanha.usuario,chave,minutos,contextoLiga,fixada?dinamica:null);
  if(independente){
   gols=independente.gols;assist=independente.assistencias;
-  for(let g=0;g<gols;g++)eventos.push({tipo:'gol'});
-  for(let g=0;g<assist;g++)eventos.push({tipo:'assistencia'});
+  if(independente.periodosH6)eventos.push(...independente.eventos);
+  else{for(let g=0;g<gols;g++)eventos.push({tipo:'gol'});
+   for(let g=0;g<assist;g++)eventos.push({tipo:'assistencia'});}
  }else for(let g=0;g<doTime;g++){
   const x=rng();
   if(x<pg&&usados.gols+gols<(card.gols||0)){gols++;eventos.push({tipo:'gol'});}
@@ -64,9 +66,9 @@ export function lancesJogadorCopa(card,campanha,chave,contextoLiga=null){
  const intervalo=fixada?intervaloCopaH6(dinamica,duracaoCopaH6(j)):null;
  const inicio=intervalo?.inicio??(titular?1:91-minutos);
  const fim=intervalo?.fim??(dinamica?.saida??90);
- for(const e of eventos)e.minuto=inicio+Math.floor(rng()*(fim-inicio+1));
+ for(const e of eventos)if(!independente?.periodosH6)e.minuto=inicio+Math.floor(rng()*(fim-inicio+1));
  eventos.sort((a,b)=>a.minuto-b.minuto);
- const lances={jogou:true,titular,minutos,gols,assist,eventos,...(dinamica?{entrada:dinamica.entrada,saida:dinamica.saida}: {}),...(fixada?{duracaoParticipacao:dinamica.duracaoParticipacao}:{})};
+ const lances={jogou:true,titular,minutos,gols,assist,eventos,...(dinamica?{entrada:dinamica.entrada,saida:dinamica.saida}: {}),...(fixada?{duracaoParticipacao:dinamica.duracaoParticipacao}:{}),...(independente?.periodosH6?{periodosH6:true}:{})};
  const nota=avaliarNotaH6(card,j,campanha.usuario,lances);
  const posicional=estatisticasPosicionaisH6(card,j,campanha.usuario,chave,lances);
  return comCronologiaPartida(j,campanha.usuario,{...lances,...(nota||{}),...(posicional?{posicional}:{})},chave);

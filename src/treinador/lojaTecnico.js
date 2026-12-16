@@ -1,4 +1,5 @@
 import {carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
+import {CREDENCIAIS_F11,credenciaisProfissionaisF11,impedimentoCredencialF11} from './credenciaisProfissionaisF11.js';
 /**
  * Loja do treinador: investimentos pagos do salário (saldo pessoal), nunca do clube.
  * Preço em meses de salário, com piso. Efeitos moderados: bônus de força valem só
@@ -19,6 +20,7 @@ export const ITENS_LOJA_TECNICO = [
   { id: 'torcida', categoria: 'relacoes', nome: 'Ação com a torcida', descricao: 'Apoio da torcida +6 com um evento aberto no centro de treinamento.', meses: 1, minimo: 5, torcida: 6 },
   { id: 'imprensa', categoria: 'relacoes', nome: 'Assessoria de imprensa', descricao: 'Reputação +2 com uma temporada de boa comunicação.', meses: 1.5, minimo: 8, reputacao: 2 },
 ];
+export const itensLojaTecnico=t=>credenciaisProfissionaisF11(t)?[...ITENS_LOJA_TECNICO,...CREDENCIAIS_F11]:ITENS_LOJA_TECNICO;
 /** Preço em € mil: meses de salário do contrato atual, com piso. */
 export const precoItemLojaTecnico = (item, salario) => Math.max(item.minimo ?? 0, Math.round((item.meses ?? 0) * (Number(salario) || 0)));
 export const carteiraTecnico = t => t.carteiraTecnico || { saldo: 0, pagamentos: [], compras: [] };
@@ -32,10 +34,11 @@ export function bonusForcaLoja(t) {
   return carteiraTecnico(t).compras.filter(x => x.ano === t.ano && x.clube === t.clube).reduce((n,x) => n + (x.forca || 0), 0);
 }
 export function comprarItemLojaTecnico(c, id, ovrAtual, forcaAtual, salario) {
-  const t = c?.tecnico, item = ITENS_LOJA_TECNICO.find(x => x.id === id);
+  const t = c?.tecnico, item = itensLojaTecnico(t).find(x => x.id === id);
   if (!t || !item || t.fase !== 'pretemporada' || t.desempregado || t.demitido || !t.clube || carreiraTecnicoEncerrada(t) || (!t.clubeInicialEscolhido&&t.opcoesInicio?.length) || t.andamento?.rodadas || t.andamento?.jogos) throw new Error('Compre antes de iniciar a temporada.');
   const carteira = carteiraTecnico(t), preco = precoItemLojaTecnico(item, salario ?? t.salario);
   if (carteira.compras.some(x => x.id === id && x.ano === t.ano)) return c;
+  const impedimentoF11=impedimentoCredencialF11(t,id);if(impedimentoF11)throw new Error(impedimentoF11);
   if (item.unicaNaCarreira && carteira.compras.some(x => x.id === id)) throw new Error('Esta melhoria só pode ser feita uma vez na carreira.');
   if (item.forca && forcaAtual>=99) throw new Error('Força máxima atingida.');
   if (item.ovr && (!Number.isFinite(ovrAtual)||ovrAtual>=99)) throw new Error('OVR máximo atingido.');

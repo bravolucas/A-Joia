@@ -13,3 +13,14 @@ test('F11 preserva Express, cláusula nacional e ausência de registros',()=>{
  assert.equal(relatorioNegociacoesF11({...t,ultimaNegociacao:{aceita:true}}).total,0);
  const a=registrarNegociacaoF11(t,{...termos,proposta:{...termos.proposta,tipo:'selecao'},aceita:true,contratado:{salario:120}}).negociacoesF11[0];assert.equal(a.clausulaSolicitada,false);assert.equal(a.clausulaContratada,false);
 });
+
+import {CLUBES_CONVITES_TECNICO,negociarContratoTecnico,salarioNegociadoTecnico,riscoNegociacaoTecnico} from '../src/treinador/tecnico.js';
+test('F11 integra histórico à negociação real sem modificar resultado ou salário',()=>{
+ const p={...CLUBES_CONVITES_TECNICO.find(x=>x.nome==='Flamengo'),tipo:'clube',motivo:'Candidatura aceita'};
+ const c={nome:'Auditoria',idade:50,ano:2031,tecnico:{...t,fase:'resultado',desempregado:true,clube:null,reputacao:70,temporadas:[],propostas:[p]}};
+ const antes=JSON.stringify(c),recusa=negociarContratoTecnico(c,p.nome,'salario',()=>0,{clausula:true});
+ assert.equal(recusa.tecnico.ultimaNegociacao.aceita,false);assert.equal(recusa.tecnico.negociacoesF11[0].aceita,false);
+ assert.equal(recusa.tecnico.negociacoesF11[0].risco,riscoNegociacaoTecnico(c.tecnico,p,'salario'));
+ const sucesso=negociarContratoTecnico(c,p.nome,'ambicioso',()=>.99,{clausula:true}),r=relatorioNegociacoesF11(JSON.parse(JSON.stringify(sucesso.tecnico)));
+ assert.equal(sucesso.tecnico.clube,p.nome);assert.equal(sucesso.tecnico.salario,salarioNegociadoTecnico(p,'ambicioso',true));assert.equal(r.registros[0].salarioContratado,sucesso.tecnico.salario);assert.equal(r.registros[0].posicaoPrometida,4);assert.equal(r.registros[0].clausulaContratada,true);assert.equal(JSON.stringify(c),antes);
+});

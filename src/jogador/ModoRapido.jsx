@@ -1,6 +1,8 @@
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
 import CriacaoTecnico from '../treinador/CriacaoTecnico.jsx';
 import {SAVE_HISTORIA, SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
+import CentralHistoria2 from './historia2/CentralHistoria2.jsx';
+import {centralHistoria2Disponivel,projetarCentralHistoria2} from './historia2/central.js';
 import './Carreiras.css';
 import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
@@ -2957,6 +2959,10 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const mostrarCabecalho = !primeiroClube && etapa !== "criacao" && etapa !== "fim" && etapa !== "tecnico";
   const painel = !primeiroClube && c && ["evento", "negociacao", "resumo", "coletiva", "traco"].includes(etapa);
   const ultimo = estado.ultimo;
+  // Prévia por URL, sem persistir flag ou alterar o fluxo canônico.
+  const previewH2 = typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('historia2')==='preview';
+  const envelopeH2=previewH2?{v:1,...estado}:null;
+  const centralH2=centralHistoria2Disponivel(envelopeH2,chaveSave,{preview:previewH2})?projetarCentralHistoria2(envelopeH2,chaveSave,{preview:true,ovr:ovrDe(c),proximo:etapa!=='evento'&&card?.ano===c.ano?proximoCompromissoJogador(card):null}):null;
   const torneio = c && c.idade >= 18 ? (anoDeCopa(c.ano) ? "Copa do Mundo" : anoDeContinentalSelecao(c.ano) ? nomeCopaContinental(c.nac) : null) : null;
   return (
     <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : "rp rp-jogador"}>
@@ -2964,6 +2970,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
       {painel ? <CartaoCarreira c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
         : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
+        {centralH2&&<CentralHistoria2 modelo={centralH2} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>}
         {etapa === "criacao" && (treinadorDireto
           ? <CriacaoTecnico onCriar={criarTecnico} salvando={salvando} />
           : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} />)}

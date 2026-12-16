@@ -58,7 +58,7 @@ export function congelarLegadoH15(c,{optIn=false}={}){
  const h=projetarHistoricoH14(c);
  // Apenas dados próprios da fase jogador. Não copiar mundo, elencos ou arquivo histórico.
  const resumo={versao:1,atletaId:c.museuId,nome:txt(c.nome),nac:txt(c.nac),idade:cont(c.idade),ano:Number.isInteger(c.ano)?c.ano:null,clube:txt(c.emprestimo?.destino||c.clubeNome),picoOvr:n(c.picoOvr),
-  ...(h.posicionalCarreira?{posicionalCarreira:h.posicionalCarreira}:{}),temporadas:h.temporadas.length,acumulado:{...h.acumulado},totaisLegados:{...h.totaisLegados},titulos:h.titulos.map(x=>({...x})),premios:h.premios.map(p=>({...p,podio:p.podio.map(x=>({...x}))})),
+  ...(h.posicionalCarreira?{posicionalCarreira:h.posicionalCarreira}:{}),temporadas:h.temporadas.length,transferencias:h.transferencias.map(t=>({...t})),acumulado:{...h.acumulado},totaisLegados:{...h.totaisLegados},titulos:h.titulos.map(x=>({...x})),premios:h.premios.map(p=>({...p,podio:p.podio.map(x=>({...x}))})),
   melhores:h.melhores,legadoPontos:n(c.legado?.pontos),nivel:txt(c.legado?.nivel?.nome),rotulos:arr(c.legadoNarrativo).filter(x=>txt(x?.nome)).map(x=>({nome:txt(x.nome),motivo:txt(x.motivo)})),duplicados:h.duplicados};
  return {...c,legadoH15:resumo};
 }
@@ -68,5 +68,5 @@ export function consultarLegadoH15(c){
  if(legado?.versao===1&&txt(c.museuId)&&legado.atletaId===c.museuId)return {origem:'encerramento registrado',...legado};
  // Legados anteriores continuam acessíveis, sem gravar retrospectivamente.
  const h=projetarHistoricoH14(c);
- return {origem:'histórico legado',...(h.posicionalCarreira?{posicionalCarreira:h.posicionalCarreira}:{}),nome:txt(c.nome),nac:txt(c.nac),idade:null,ano:null,picoOvr:n(c.picoOvr),temporadas:h.temporadas.length,acumulado:h.acumulado,totaisLegados:h.totaisLegados,titulos:h.titulos,premios:h.premios,melhores:h.melhores,legadoPontos:n(c.legado?.pontos),nivel:txt(c.legado?.nivel?.nome),rotulos:arr(c.legadoNarrativo),duplicados:h.duplicados};
+ return {origem:'histórico legado',...(h.posicionalCarreira?{posicionalCarreira:h.posicionalCarreira}:{}),nome:txt(c.nome),nac:txt(c.nac),idade:null,ano:null,picoOvr:n(c.picoOvr),temporadas:h.temporadas.length,transferencias:h.transferencias,acumulado:h.acumulado,totaisLegados:h.totaisLegados,titulos:h.titulos,premios:h.premios,melhores:h.melhores,legadoPontos:n(c.legado?.pontos),nivel:txt(c.legado?.nivel?.nome),rotulos:arr(c.legadoNarrativo),duplicados:h.duplicados};
 }

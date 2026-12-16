@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {projetarHistoricoH14,congelarLegadoH15,consultarLegadoH15} from "../src/jogador/historia2/historicoLegado.js";
 import {projetarPosicionalTemporadaH14,acumularPosicionalH14} from '../src/jogador/historia2/historicoPosicional.js';
 const posicional={versao:1,origem:'simulacao-posicional-v1',simulado:{passesTentados:20,passesCertos:17,desarmes:0,interceptacoes:0},goleiro:{origem:'finalizacoes-motor',defesas:3,golsSofridos:1,chutesNoAlvo:4}};
 const jogo=(id,competicao)=>({id,competicao,casa:'A',fora:'B',golsCasa:2,golsFora:1,duracao:90,ficha:{jogou:true,titular:true,minutos:90,gols:0,assistencias:0,posicional}});
@@ -63,4 +64,14 @@ test('H14 carreira não soma ano duplicado e separa posições',()=>{
  assert.deepEqual(acumularPosicionalH14([a,b],[2030]),r);
  assert.equal(acumularPosicionalH14([{ano:2029}]),null);
  const ambos=acumularPosicionalH14([a,b]);assert.equal(ambos.completa,true);assert.deepEqual(ambos.porPosicao.map(x=>x.posicao),['GOL','ZAG']);
+});
+test('H15 congela amostra posicional ao aposentar e preserva legado após recarga',()=>{
+ const c={museuId:'x',aposentado:true,temporadas:[novo()],totais:{}};
+ const antes=JSON.stringify(c),h=projetarHistoricoH14(c),r=congelarLegadoH15(c,{optIn:true});
+ assert.deepEqual(r.legadoH15.posicionalCarreira,h.posicionalCarreira);assert.equal(JSON.stringify(c),antes);
+ assert.equal(congelarLegadoH15(r,{optIn:true}),r);assert.equal(congelarLegadoH15(c),c);
+ const reaberto=JSON.parse(JSON.stringify(r));reaberto.tecnico=true;reaberto.temporadas=[];
+ assert.deepEqual(consultarLegadoH15(reaberto).posicionalCarreira,h.posicionalCarreira);
+ assert.equal(projetarHistoricoH14({...c,temporadas:[novo(),novo()]}).posicionalCarreira,undefined);
+ assert.equal(consultarLegadoH15({...c,temporadas:[]}).posicionalCarreira,undefined);
 });

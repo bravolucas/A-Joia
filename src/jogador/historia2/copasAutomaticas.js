@@ -10,7 +10,8 @@ export function partidaAutomaticaH6(card,antes,depois,data){
  if(antes.ano!==card.ano||depois.ano!==card.ano||antes.usuario!==card.clube||depois.usuario!==card.clube||antes.nome!==depois.nome||antes.tipo!==depois.tipo||typeof antes.seed!=='string'||!antes.seed||antes.seed!==depois.seed)return null;
  const a=antes.jogosUsuario,z=depois.jogosUsuario;
  if(!Array.isArray(a)||!Array.isArray(z)||z.length!==a.length+1||a.some((j,i)=>assinatura(j)!==assinatura(z[i])))return null;
- const previstos=antes.calendario?.[antes.rodada]?.filter(j=>[j.casa,j.fora].includes(card.clube));
+ const rodada=antes.calendario?.[antes.rodada];
+ const previstos=Array.isArray(rodada)?rodada.filter(j=>j&&[j.casa,j.fora].includes(card.clube)):null;
  const jogo=z.at(-1);
  if(previstos?.length!==1||!jogo||jogo.agregado||jogo.prorrogacao||jogo.casa!==previstos[0].casa||jogo.fora!==previstos[0].fora||jogo.casa===jogo.fora||!int(jogo.golsCasa)||!int(jogo.golsFora)||jogo.rodada!==antes.rodada+1)return null;
  if(h.partidas.some(j=>Number.isFinite(j?.data)&&j.data>data))return null;

@@ -244,3 +244,10 @@ export function revisarMetasF11(t,temporada){
  if(!tipo)return {};
  return {metasContratoF11:t.metasContratoF11.map(m=>m.clube===temporada.clube&&m.ano>temporada.ano&&m.status==='pendente'?{...m,tipo,revisadaEm:temporada.ano,motivoRevisao:temporada.rebaixado===true?'rebaixamento':'acesso'}:m)};
 }
+
+// Financial objectives require explicit comparable season totals in the same currency.
+export function avaliarMetaFinanceiraF11(meta,balanco){
+ if(meta?.tipo!=='limite-despesas'||meta.status!=='pendente'||meta.clube!==balanco?.clube||meta.ano!==balanco?.ano||balanco.encerrado!==true)return meta;
+ if(!Number.isFinite(meta.limite)||meta.limite<0||!Number.isFinite(balanco.despesas)||balanco.despesas<0||!meta.moeda||meta.moeda!==balanco.moeda)return meta;
+ return {...meta,status:balanco.despesas<=meta.limite?'cumprida':'descumprida',valorApurado:balanco.despesas};
+}

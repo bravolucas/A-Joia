@@ -314,7 +314,7 @@ export function iniciarEmprestimo(c,destino,duracao=1){
  if(!ofertasEmprestimo(c).some(x=>x.nome===destino))throw new Error('Esta oferta de empréstimo não está disponível.');
  const novo=clone(c);novo.emprestimo={destino,origem:c.clubeNome,duracao,restantes:duracao,inicio:c.ano};novo.torcida[destino]=novo.torcida[destino]??35;
  const projeto=projetoOferta({...c,_ovrProjeto:ovrDe(c)},destino);novo.emprestimo.projeto={...projeto,salario:c.contrato.salario,anos:duracao,jogos:projeto.jogos.map(n=>n*duracao),retorno:`Retorno ao ${c.clubeNome} ao fim do vínculo; espaço depende da evolução.`};novo.emprestimo.ovrInicio=ovrDe(c);
- const t={ano:c.ano,de:c.clubeNome,para:destino,tipo:'emprestimo',valor:0,anos:duracao};registrarTransferenciaJornada(novo,t);novo.jornada.ultimaMudanca=t;return novo;
+ const t={ano:c.ano,de:c.clubeNome,para:destino,tipo:'emprestimo',valor:0,anos:duracao};novo.movimentosTemporarios=[...(Array.isArray(novo.movimentosTemporarios)?novo.movimentosTemporarios:[]),{ano:t.ano,de:t.de,para:t.para,tipo:t.tipo,anos:t.anos}];registrarTransferenciaJornada(novo,t);novo.jornada.ultimaMudanca=t;return novo;
 }
 export function opcoesClubeInicial(nac, origem) {
   const vistos = new Set(), out = [];
@@ -2310,7 +2310,7 @@ function fecharTemporadaBase(c0, card0) {
   c.flags.impasse = null;
   if(c.emprestimo){
  c.emprestimo.restantes=Math.max(0,(c.emprestimo.restantes??1)-1);
- if(c.emprestimo.restantes===0){card.destaques.push(`Fim do empréstimo: volta ao ${c.clubeNome}`);const volta={ano:c.ano+1,de:c.emprestimo.destino,para:c.clubeNome,tipo:'retornoEmprestimo',valor:0,anos:c.contrato.restantes};registrarTransferenciaJornada(c,volta);c.jornada.ultimaMudanca=volta;c.emprestimo=null;}
+ if(c.emprestimo.restantes===0){card.destaques.push(`Fim do empréstimo: volta ao ${c.clubeNome}`);const volta={ano:c.ano+1,de:c.emprestimo.destino,para:c.clubeNome,tipo:'retornoEmprestimo',valor:0,anos:c.contrato.restantes};c.movimentosTemporarios=[...(Array.isArray(c.movimentosTemporarios)?c.movimentosTemporarios:[]),{ano:volta.ano,de:volta.de,para:volta.para,tipo:volta.tipo,anos:null}];registrarTransferenciaJornada(c,volta);c.jornada.ultimaMudanca=volta;c.emprestimo=null;}
  else card.destaques.push(`Empréstimo no ${c.emprestimo.destino}: ${c.emprestimo.restantes} temporada restante`);
  }
   c.mod = {};

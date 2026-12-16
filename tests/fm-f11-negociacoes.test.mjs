@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CLUBES_CONVITES_TECNICO,gerarPropostasTecnico,consultarVagasTecnico,candidatarTecnico,negociarContratoTecnico,aceitarPropostaTecnico} from '../src/treinador/tecnico.js';
 import {criarMercadoTecnicosIA} from '../src/treinador/mercadoTecnicosIA.js';
-import {negociacaoAtualF11,registrarNegociacaoF11} from '../src/treinador/negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,avaliarCondicoesF11} from '../src/treinador/negociacoesF11.js';
 import {relatorioCandidaturasF11} from '../src/treinador/relatorioCandidaturasF11.js';
 const clube=CLUBES_CONVITES_TECNICO.find(x=>x.nome==='Flamengo'),outro=CLUBES_CONVITES_TECNICO.find(x=>x.nome==='Santos');
 function base(){
@@ -29,4 +29,16 @@ test('F11: assinatura registra salário efetivo e diferencia interesse de contra
  assert.equal(aceitarPropostaTecnico(c,clube.nome).tecnico.negociacoesF11[0].estrategia,'direta');
  const antigo={...c.tecnico,negociacoesF11:undefined};assert.equal(relatorioCandidaturasF11(antigo).contratosConfirmados,0);
  assert.deepEqual(registrarNegociacaoF11({...c.tecnico,modalidade:'express'},clube,{status:'assinada'}),{});
+});
+
+test('F11: reputação influencia contraproposta sem modificar candidatura',()=>{
+ const t=base().tecnico,p={nome:'Clube teste',elenco:80,salario:100,tipo:'clube'},pedido={duracao:5,multiplicadorSalario:1.35,clausula:true};
+ const jovem={...t,reputacao:25},antes=JSON.stringify(jovem);
+ const a=avaliarCondicoesF11(jovem,p,pedido),b=avaliarCondicoesF11({...t,reputacao:100},p,pedido);
+ assert.equal(a.status,'contraproposta');assert.equal(a.condicoes.duracao,2);assert.equal(a.condicoes.salario,100);
+ assert.ok(b.condicoes.salario>a.condicoes.salario);assert.ok(b.condicoes.duracao>a.condicoes.duracao);
+ assert.equal(JSON.stringify(jovem),antes);
+ assert.equal(avaliarCondicoesF11(t,p,{duracao:6}).status,'invalida');
+ assert.equal(avaliarCondicoesF11({...t,modalidade:'express'},p,pedido).status,'invalida');
+ assert.equal(avaliarCondicoesF11(t,p,{duracao:1,multiplicadorSalario:1}).status,'aceita');
 });

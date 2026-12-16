@@ -3,7 +3,7 @@ const arr=x=>Array.isArray(x)?x:[];
 const txt=x=>typeof x==='string'&&x.trim()?x:null;
 const n=x=>Number.isFinite(x)?x:null;
 const cont=x=>Number.isSafeInteger(x)&&x>=0?x:null;
-const metricas=['jogos','gols','assist','defesas','cleanSheets'];
+const metricas=['jogos','gols','assist','defesas','cleanSheets','minutos'];
 const premio=t=>['bolaOuro','botaOuro','luvaOuro','melhorJogador','melhorJovem'].includes(t);
 const selecao=t=>['copaMundo','continentalSelecao'].includes(t);
 const numeros=t=>Object.fromEntries(metricas.map(k=>[k,cont(t?.[k])]));

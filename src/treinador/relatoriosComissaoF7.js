@@ -1,3 +1,4 @@
+import {atributosBolasParadasF46} from './atributosBolasParadasF46.js';
 import {planejarRotinaBolasParadasHistoria,preferenciasBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {diagnosticoFormacaoF9} from './diagnosticoFormacaoF9.js';
 import {planejarElencoHistoria,elegivelPlanejamentoHistoria} from './planejamentoElencoHistoria.js';
@@ -40,7 +41,7 @@ export function sugerirCobradoresF7(elenco=[]){
  for(const p of elenco){
   if(!p||p.aposentado||p.indisponivel||p.suspenso||p.lesao?.jogosRestantes>0||p.posicao==='GOL'||(p.mundoId==null&&p.id==null))continue;
   const id=String(p.mundoId??p.id);if(vistos.has(id))continue;vistos.add(id);
-  const atributo=k=>[p.atributos?.[k],p.stats?.[k],p[k]].find(v=>Number.isFinite(v)&&v>=1&&v<=99);
+  const atributos=atributosBolasParadasF46(p),atributo=k=>atributos[k];
   aptos.push({id,nome:p.nome||'Atleta',passe:atributo('passe'),finalizacao:atributo('finalizacao')});
  }
  const ranking=fn=>aptos.map(p=>({id:p.id,nome:p.nome,nota:fn(p)})).filter(p=>Number.isFinite(p.nota)).sort((a,b)=>b.nota-a.nota||a.id.localeCompare(b.id)).slice(0,3);

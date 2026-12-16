@@ -170,3 +170,12 @@ export function compararCandidatosF11(t,vaga,entrevista,candidatos=[]){
  ranking.sort((a,b)=>b.nota-a.nota||Number(a.usuario)-Number(b.usuario)||a.id.localeCompare(b.id));
  return {status:'avaliada',clube:vaga.nome,ranking,posicao:ranking.findIndex(x=>x.usuario)+1,total:ranking.length};
 }
+
+// Parecer consultivo: a contratação continua sujeita à disponibilidade real da vaga.
+export function decidirEntrevistaF11(t,vaga,entrevista,candidatos=[]){
+ const r=compararCandidatosF11(t,vaga,entrevista,candidatos);
+ if(r.status!=='avaliada')return {status:'indisponivel'};
+ const nota=entrevista.nota,distancia=r.ranking[0].nota-nota;
+ const decisao=nota<45?'recusada':nota>=70&&r.posicao===1?'recomendada':distancia<=12?'em-analise':'recusada';
+ return {...r,decisao,distancia,motivo:decisao==='recomendada'?'perfil-favoravel':decisao==='em-analise'?'avaliacao-comparativa':nota<45?'perfil-insuficiente':'concorrente-mais-adequado'};
+}

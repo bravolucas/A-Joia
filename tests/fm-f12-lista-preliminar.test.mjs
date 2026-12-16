@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {rankingResultadosF12} from '../src/treinador/rankingResultadosF12.js';
 import {estatisticasSelecaoF12} from '../src/treinador/estatisticasSelecaoF12.js';
 import {historicoConvocacoesF12} from '../src/treinador/historicoConvocacoesF12.js';
 import assert from 'node:assert/strict';
@@ -78,4 +79,22 @@ test('F12 estatísticas internacionais usam fichas, distinguem clubes, agenda e 
  assert.equal(estatisticasSelecaoF12({...t,modalidade:'express'}),null);assert.equal(JSON.stringify(t),antes);
  const conflitos={...t,copasEmJogo:{...t.copasEmJogo,campeonatos:[cp([j,{...j,golsCasa:3},j2])]}};
  assert.equal(estatisticasSelecaoF12(conflitos).divergentes,1);assert.equal(estatisticasSelecaoF12(conflitos).partidas,1);
+});
+
+test('F12 ranking de resultados pondera competições, preserva histórico e não confunde força com desempenho',()=>{
+ const catalogo=[{nome:'Brasil',nac:'BRA',elenco:60},{nome:'Argentina',nac:'ARG',elenco:99},{nome:'Uruguai',nac:'URU',elenco:80}];
+ const j=(casa,fora,golsCasa,golsFora)=>({casa,fora,golsCasa,golsFora});
+ const mundial={ano:2030,nome:'Copa do Mundo',tipo:'copaMundo',jogos:[j('Brasil','Argentina',2,0),j('Brasil','Uruguai',1,0),j('Argentina','Uruguai',0,0)]};
+ const continental={ano:2031,nome:'Copa América',tipo:'continentalSelecao',jogos:{nomes:['Brasil','Argentina','Uruguai'],partidas:[[0,1,0,1],[1,2,1,0],[2,0,0,0]]}};
+ const arquivo={edicoes:[mundial,mundial,continental,{...continental,nome:'Clube',tipo:'liga'}, {...mundial,nome:'Incompleta',historicoIncompleto:true}]};
+ const antes=JSON.stringify(arquivo),r=rankingResultadosF12(arquivo,catalogo);
+ assert.deepEqual(r.historico.map(x=>x.ano),[2030,2031]);assert.equal(r.historico[0].ranking.length,0);
+ const atual=r.historico[1].ranking;assert.equal(atual[0].nac,'BRA');assert.equal(atual[0].jogos,4);
+ assert.equal(atual[0].indice,66.67);assert.equal(atual[0].vitorias,2);
+ assert.equal(JSON.stringify(arquivo),antes);
+ const conflito=rankingResultadosF12({edicoes:[...arquivo.edicoes,{...mundial,jogos:[j('Brasil','Argentina',9,0)]}]},catalogo);
+ assert.equal(conflito.divergentes,1);assert.equal(conflito.historico[0].ano,2031);
+ const futuro=rankingResultadosF12({edicoes:[...arquivo.edicoes,{...mundial,ano:2035}]},catalogo);
+ assert.equal(futuro.historico.at(-1).ranking.length,0);
+ assert.deepEqual(futuro.historico.slice(0,2),r.historico);
 });

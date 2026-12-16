@@ -421,3 +421,20 @@ export function proporMetasFormacaoDiretoriaF11(t,contexto={}){
  const ganhoMedio=Math.floor(sugestao.ganhoMedio*fator*10)/10;
  return ganhoMedio>0?[{...sugestao,tipo:'evolucao-sub21',ganhoMedio,perfilDiretoria:prioridades.perfil,aprovado:false}]:[];
 }
+
+export function negociarMetaFormacaoF11(t,acao,valor){
+ const mesa=t?.propostasFormacaoF11;
+ if(!historia(t)||t.fase!=='pretemporada'||mesa?.clube!==t.clube||mesa.ano!==t.ano||!Array.isArray(mesa.propostas))return {};
+ const p=mesa.propostas.find(x=>x.tipo==='evolucao-sub21');
+ if(!p||p.status==='aceita'||p.status==='recusada')return {};
+ let patch={},proposta;
+ if(acao==='recusar')proposta={...p,status:'recusada'};
+ else if(acao==='contrapropor'){
+  if(!Number.isFinite(valor)||valor<=0||valor>=p.ganhoMedio||valor<Math.ceil(p.ganhoMedio*.75*10)/10)return {};
+  proposta={...p,ganhoMedio:valor,status:'contraproposta'};
+ }else if(acao==='aceitar'){
+  patch=registrarMetaEvolucaoF11(t,{...p,aprovado:true});if(!patch.metasContratoF11)return {};
+  proposta={...p,aprovado:true,status:'aceita'};
+ }else return {};
+ return {...patch,propostasFormacaoF11:{...mesa,propostas:mesa.propostas.map(x=>x===p?proposta:x)}};
+}

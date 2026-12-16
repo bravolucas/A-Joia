@@ -1,6 +1,7 @@
 import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 import {registrarPartidaH6} from './historia2/participacao.js';
 import {reconciliarCopaEncerradaH6} from './historia2/coberturaCopas.js';
+import {contextoEscalacaoH,decidirParticipacaoH} from './historia2/escalacaoLiga.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {ehClassico} from '../simulacao/classicos.js';
@@ -26,14 +27,15 @@ const PESO_ASSIST={MEI:.3,PE:.24,PD:.24,ME:.22,MD:.22,MC:.2,SA:.2,ATA:.14,LD:.12
  * participação (minutos), da produção do ano e dos gols do time no jogo, e nunca
  * ultrapassam os totais da temporada já contados em outras copas.
  */
-export function lancesJogadorCopa(card,campanha,chave){
+export function lancesJogadorCopa(card,campanha,chave,contextoLiga=null){
  const r=campanha?.resultado;if(!r?.jogo||r.penaltisPendentes)return null;
  const rng=geradorTecnico(`${card.ano}|${chave}|lances-jogador`),j=r.jogoExibido||r.jogo,doTime=j.casa===campanha.usuario?j.golsCasa:j.golsFora;
  const usados=Object.values(card.copaLances||{}).reduce((s,x)=>({gols:s.gols+(x.gols||0),assist:s.assist+(x.assist||0)}),{gols:0,assist:0});
  const share=Number.isFinite(card.share)?card.share:.7;
- const entrou=rng()<=Math.min(.98,share+.08);
- if(!entrou&&!r.disputaPenaltis?.batidas.some(b=>b.proprio))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[]},chave);
- const titular=rng()<share,minutos=titular?90:15+Math.floor(rng()*30),fracao=minutos/90;
+ const dinamica=contextoLiga?decidirParticipacaoH(contextoLiga,rng):null;
+ const entrou=dinamica?dinamica.jogou:rng()<=Math.min(.98,share+.08);
+ if(!entrou&&!r.disputaPenaltis?.batidas.some(b=>b.proprio))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[],...(dinamica?{entrada:null,saida:null}: {})},chave);
+ const titular=dinamica?dinamica.titular:rng()<share,minutos=dinamica?dinamica.minutos:titular?90:15+Math.floor(rng()*30),fracao=minutos/90;
  const taxa=card.jogos>0?Math.min(1.2,(card.gols||0)/card.jogos):0,taxaA=card.jogos>0?Math.min(1.2,(card.assist||0)/card.jogos):0;
  const pg=Math.min(.85,Math.max(PESO_GOL[card.posicao]??.1,taxa/1.6))*fracao,pa=Math.min(.7,Math.max(PESO_ASSIST[card.posicao]??.1,taxaA/1.6))*fracao;
  const eventos=[];let gols=0,assist=0;
@@ -43,9 +45,10 @@ export function lancesJogadorCopa(card,campanha,chave){
   else if(x<pg+pa&&usados.assist+assist<(card.assist||0)){assist++;eventos.push({tipo:'assistencia'});}
  }
  const inicio=titular?1:91-minutos;
- for(const e of eventos)e.minuto=inicio+Math.floor(rng()*(90-inicio+1));
+ const fim=dinamica?.saida??90;
+ for(const e of eventos)e.minuto=inicio+Math.floor(rng()*(fim-inicio+1));
  eventos.sort((a,b)=>a.minuto-b.minuto);
- return comCronologiaPartida(j,campanha.usuario,{jogou:true,titular,minutos,gols,assist,eventos},chave);
+ return comCronologiaPartida(j,campanha.usuario,{jogou:true,titular,minutos,gols,assist,eventos,...(dinamica?{entrada:dinamica.entrada,saida:dinamica.saida}: {})},chave);
 }
 export function prepararCopasJogador(c,card){
  if(card.calendarioCopas||(c.temporadas||[]).some(a=>a.ano===card.ano))return card;
@@ -313,7 +316,7 @@ function passoJogador(card,estrategia){
    const usados={...(card.copaLances||{}),...(card.ligaLances?{_liga:card.ligaLances}:{})};
    const probabilidades=avancado.chancesUsuario?.[prox.rodada];
    const forcaDe=nome=>{const e=cal.equipes.find(t=>t.nome===nome);return e?.elenco??e?.forca;};
-   const lances=lancesJogadorCopa({...card,copaLances:usados},{usuario:card.clube,resultado:{jogo}},`${card.ano}|liga|${prox.rodada}`);
+   const lances=lancesJogadorCopa({...card,copaLances:usados},{usuario:card.clube,resultado:{jogo}},`${card.ano}|liga|${prox.rodada}`,contextoEscalacaoH(card,prox));
    if(lances){const atual=card.ligaLances||{jogos:0,gols:0,assist:0};k.ligaLances={jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)};}
    k=registrarRecente(k,{ano:card.ano,data:prox.data,competicao:'liga',rodada:prox.rodada,casa:jogo.casa,fora:jogo.fora,golsCasa:jogo.golsCasa,golsFora:jogo.golsFora,
     resultado:doTime>contra?'V':doTime<contra?'D':'E',forcaCasa:forcaDe(jogo.casa),forcaFora:forcaDe(jogo.fora),...(estrategias[prox.rodada]?{estrategia:estrategias[prox.rodada]}:{}),...(probabilidades?{probabilidades}:{}),...(lances?{lances}:{})},`liga|${l.liga}|${prox.rodada}`);

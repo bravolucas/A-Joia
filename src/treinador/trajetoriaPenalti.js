@@ -12,9 +12,9 @@ export function visualCobrancaPenalti(batida){
  const [,y]=alvo,resultado=batida.resultado,coluna=ZONAS_PENALTI.indexOf(batida.alvo)%3;
  // Uma defesa ocorre na trajetória escolhida, não no canto sorteado.
  // O atlas de reação usa a região do contato; o mergulho sorteado original
- // continua intacto no save e determina as probabilidades no motor.
+ // continua intacto no save. Nas novas cobranças defesa exige zonas iguais.
  const movimento=resultado==='defesa'?batida.alvo:ZONAS_PENALTI.includes(batida.mergulho)?batida.mergulho:'pronto';
- // Erros de execução são a única exceção: a bola termina fora da baliza.
+ // Cobranças legadas para fora preservam a trajetória fora da baliza.
  const destino=resultado==='fora'?(coluna===0?[20,y]:coluna===2?[620,y]:[320,22]):alvo;
  return {movimento,destino};
 }

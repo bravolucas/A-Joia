@@ -31,7 +31,11 @@ function Gol({batida,ocupado,onEscolher}){
    {ZONAS_PENALTI.map(z=><button type="button" key={z} disabled={ocupado||!!batida} aria-label={'Cobrar '+nome(z)} onClick={()=>onEscolher?.('penalti-zona-'+z)} data-alvo={batida?.alvo===z}>{batida?'':nome(z)}</button>)}
   </div>
   <svg className="dp-trajetoria" viewBox={GEOMETRIA_PENALTI.viewBox} preserveAspectRatio="none" aria-hidden="true">
-   <g className={batida?'dp-bola-animada':'dp-bola-parada'} data-zona-chute={batida?.alvo} style={batida?{'--bola-x':`${destino[0]}px`,'--bola-y':`${destino[1]}px`}:undefined} transform="translate(320 272)"><circle r="7" fill="#fff" stroke="#253248" strokeWidth="1.2"/><path d="M0 -3L3 -1L2 3H-2L-3 -1Z" fill="#26384a"/></g>
+   {/* A âncora SVG já é o destino correto sem CSS ou animação. Só a
+       camada interna percorre o deslocamento relativo até essa âncora. */}
+   <g transform={`translate(${destino[0]} ${destino[1]})`}>
+    <g className={batida?'dp-bola-animada':'dp-bola-parada'} data-zona-chute={batida?.alvo} style={batida?{'--bola-dx':`${320-destino[0]}px`,'--bola-dy':`${272-destino[1]}px`}:undefined} transform={batida?'scale(.72)':undefined}><circle r="7" fill="#fff" stroke="#253248" strokeWidth="1.2"/><path d="M0 -3L3 -1L2 3H-2L-3 -1Z" fill="#26384a"/></g>
+   </g>
   </svg>
  </div>;
 }

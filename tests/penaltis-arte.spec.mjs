@@ -61,8 +61,9 @@ function disputaComDesfecho(zona,resultado){
  }
  throw Error('Não encontrou desfecho '+resultado+' para '+zona);
 }
-for(const width of [390,1366])for(const zona of ZONAS_PENALTI)for(const resultado of ['gol','defesa'])test('Trajetória real: '+zona+' · '+resultado+' em '+width+'px',async({page})=>{
- await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:width===390?'reduce':'no-preference'});
+const cenariosTrajetoria=[...([390,1366].flatMap(width=>ZONAS_PENALTI.flatMap(zona=>['gol','defesa'].map(resultado=>({width,zona,resultado,modo:width===390?'reduce':'no-preference'}))))),{width:390,zona:'esquerda_cima',resultado:'gol',modo:'no-preference'},{width:390,zona:'direita_baixo',resultado:'defesa',modo:'no-preference'},{width:1366,zona:'meio_baixo',resultado:'gol',modo:'reduce'},{width:1366,zona:'direita_cima',resultado:'defesa',modo:'reduce'}];
+for(const {width,zona,resultado,modo} of cenariosTrajetoria)test('Trajetória real: '+zona+' · '+resultado+' em '+width+'px ('+modo+')',async({page})=>{
+ await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:modo});
  const cp=disputaComDesfecho(zona,resultado);const c=criarJogador({nome:'Copa Teste',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',pe:'destro',numero:9,codigo:'PENAL-TRAJETORIA'});c.clubeNome='Santos';
  const card={...jogarTemporada(c).card,calendarioCopas:criarAgenda([cp],{ano:cp.ano,clube:'Santos'}),titulos:[]};
  await page.goto('http://127.0.0.1:4173/A-Joia/');await instalarSave(page,{v:1,etapa:'copasClubes',c,card},"ajoia_rapido_v1");await page.reload();await page.getByRole('button',{name:/Continuar · Copa Teste/}).click();
@@ -74,10 +75,11 @@ for(const width of [390,1366])for(const zona of ZONAS_PENALTI)for(const resultad
  const mergulho=await campo.locator('.dp-goleiro').getAttribute('data-mergulho');expect(mergulho===zona).toBe(resultado==='defesa');
  await expect(campo.locator('.dp-gol button[data-alvo=true]')).toHaveCount(1);
  await expect(d.locator('.dp-painel')).toContainText('Resultado final dos pênaltis');
+ if(modo==='reduce')expect(await bola.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
  const pos=await campo.evaluate(el=>{
   const bola=el.querySelector('.dp-bola-animada circle').getBoundingClientRect(),alvo=el.querySelector('.dp-gol button[data-alvo=true]').getBoundingClientRect(),gol=el.querySelector('.dp-gol').getBoundingClientRect();
   return {x:bola.x+bola.width/2,y:bola.y+bola.height/2,alvo:{x:alvo.x+alvo.width/2,y:alvo.y+alvo.height/2},gol:{left:gol.left,right:gol.right,top:gol.top,bottom:gol.bottom},resultado:el.dataset.desfecho};
  });
  expect(Math.abs(pos.x-pos.alvo.x)).toBeLessThan(2);expect(Math.abs(pos.y-pos.alvo.y)).toBeLessThan(2);
- await campo.screenshot({path:'test-results/penalti-trajetoria-'+zona+'-'+resultado+'-'+width+'.png'});
+ await campo.screenshot({path:'test-results/penalti-trajetoria-'+zona+'-'+resultado+'-'+width+'-'+modo+'.png'});
 });

@@ -1,3 +1,4 @@
+import {estatisticasAnuaisSelecaoF12} from '../treinador/estatisticasSelecaoF12.js';
 import {NACIONALIDADES} from '../dados/data.js';
 import {REFERENCIAS_RECORDES_FUTEBOL} from '../dados/recordesFutebolReais.js';
 import {REFERENCIAS_RECORDES_CLUBES} from '../dados/acervoClubesHistoricos.js';
@@ -44,6 +45,8 @@ export const METRICAS_RECORDES = Object.freeze([
  {id:'maiorVenda',rotulo:'Maior venda do clube',categoria:'Mercado'},
  {id:'maiorCompra',rotulo:'Maior contratação do clube',categoria:'Mercado'}
 ]);
+const tiposPartidasSelecao=new Set(['copaMundo','continentalSelecao','eliminatorias','amistoso']);
+const tiposTitulosSelecao=new Set(['copaMundo','continentalSelecao']);
 const numeros=['jogos','gols','assist','defesas','cleanSheets'];
 const n=x=>Number.isFinite(x)&&x>=0?x:0;
 const canon=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -141,7 +144,7 @@ function partidasDaEdicao(e){
 function medirPartidas(mapa,arquivo,tipo,nome){
  for(const edicao of arquivo.edicoes||[]){
   if(tipo==='competicao'&&!competicaoIgual(edicao.nome,nome))continue;
-  if(tipo==='selecao'&&edicao.tipo==='liga')continue;
+  if(tipo==='selecao'&&!tiposPartidasSelecao.has(edicao.tipo)||tipo==='clube'&&tiposPartidasSelecao.has(edicao.tipo))continue;
   const partidas=partidasDaEdicao(edicao);
   const series=new Map();
   for(const j of partidas){
@@ -208,7 +211,8 @@ function medirCampanhasETitulos(mapa,arquivo,tipo,nome){
  for(const edicao of arquivo.edicoes||[]){
   if(!edicao||!Number.isFinite(edicao.ano)||!edicao.nome)continue;
   if(tipo==='competicao'&&!competicaoIgual(edicao.nome,nome))continue;
-  if(tipo==='selecao'&&edicao.tipo==='liga')continue;
+  if(tipo==='selecao'&&!tiposTitulosSelecao.has(edicao.tipo)||tipo==='clube'&&tiposPartidasSelecao.has(edicao.tipo))continue;
+  if(tiposPartidasSelecao.has(edicao.tipo)&&(!tiposTitulosSelecao.has(edicao.tipo)||edicao.finalPendente||edicao.historicoIncompleto))continue;
   const comum={ano:edicao.ano,competicao:edicao.nome,origem:'save'};
   if(edicao.tipo==='liga'&&Array.isArray(edicao.classificacao)&&tipo!=='selecao'){
    for(const linha of edicao.classificacao){
@@ -333,6 +337,35 @@ function medirAtuacoes(mapa,arquivo,tipo,nome,atletaNome){
   }
  }
 }
+/** Recorte nominal das competições internacionais já fechadas no História V2.
+ * Não adiciona campanhas do treinador à ficha do personagem nem inventa números dos adversários. */
+function medirCompeticaoSelecaoF12(mapa,c,nome,arquivo){
+ const t=c.tecnico;
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2)return;
+ const anos=new Set(arquivo.anos||[]),selecoes=new Map();
+ for(const a of t.temporadas||[]){
+  if(a.tipoEquipe!=='selecao'||!anos.has(a.ano)||!Array.isArray(a.convocadosSelecao))continue;
+  for(const cp of a.torneios||[]){
+   const nac=cp.inscricaoSelecaoF12?.nac;
+   if(!nac||!tiposPartidasSelecao.has(cp.tipo)||cp.selecao!==a.clube||!competicaoIgual(cp.nome,nome)||cp.finalPendente||cp.historicoIncompleto)continue;
+   const k=JSON.stringify([nac,a.clube]),g=selecoes.get(k)||{nac,clube:a.clube,temporadas:[]};
+   g.temporadas.push({...a,torneios:[cp]});selecoes.set(k,g);
+  }
+ }
+ const atletas=new Map();
+ for(const g of selecoes.values()){
+  const nomes=new Map(g.temporadas.flatMap(a=>a.convocadosSelecao.map(p=>[String(p.id),p.nome])));
+  const rel=estatisticasAnuaisSelecaoF12({...t,tipoEquipe:'selecao',selecao:g.nac,clube:g.clube,temporadas:g.temporadas,copasEmJogo:null});
+  for(const {ano,atletas:lista} of rel)for(const p of lista){
+   const r=atletas.get(p.id)||{id:p.id,nome:p.nome||nomes.get(p.id)||'Jogador',linhas:[]};
+   r.linhas.push({ano,clube:g.clube,jogos:p.jogos,gols:p.gols,assist:p.assistencias,
+    defesas:p.jogosComDefesas===p.jogos?p.defesas:null});
+   atletas.set(p.id,r);
+  }
+ }
+ for(const r of atletas.values())medirAtleta(mapa,r,r.linhas);
+}
+
 /** Formato estável: não grava nada, portanto reabrir, importar ou voltar não duplica marcas. */
 export function consultarRecordesFutebol(c={},tipo='clube',nome='',temporadas=c?.temporadas||[],indiceAtletas=null){
  if(!['clube','selecao','competicao','treinador'].includes(tipo))return {tipo,nome,recordes:[],desde:null};
@@ -368,6 +401,7 @@ export function consultarRecordesFutebol(c={},tipo='clube',nome='',temporadas=c?
  }else{
   medirAtleta(mapa,{id:'voce',nome:c.nome||'Você'},participacoesDaSelecao(c,nome,null,temporadas));
  }
+ if(tipo==='competicao')medirCompeticaoSelecaoF12(mapa,c,nome,arquivo);
  medirPartidas(mapa,arquivo,tipo,nome);
  // Mercado (maior venda e contratação) e números pela seleção, preservados pelo arquivo vivo.
  if(tipo==='clube'){

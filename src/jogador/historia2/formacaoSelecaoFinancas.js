@@ -1,0 +1,50 @@
+// H3/H12/H13 — formação e projeções sobre dados existentes, sem alterar regras.
+const lista=x=>Array.isArray(x)?x:[];
+const txt=x=>typeof x==='string'&&x.trim()?x:null;
+const num=x=>Number.isFinite(x)?x:null;
+const inteiro=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+const focos={GOL:['defesa','passe','fisico'],ZAG:['defesa','fisico','passe'],LD:['velocidade','defesa','passe'],LE:['velocidade','defesa','passe'],ALE:['velocidade','passe','fisico'],ALD:['velocidade','passe','fisico'],VOL:['defesa','passe','fisico'],MC:['passe','fisico','drible'],MEI:['passe','drible','finalizacao'],MD:['velocidade','passe','drible'],ME:['velocidade','passe','drible'],PD:['velocidade','drible','finalizacao'],PE:['velocidade','drible','finalizacao'],SA:['finalizacao','passe','drible'],ATA:['finalizacao','fisico','drible']};
+export function focosFormacaoH3(posicao){return [...(focos[posicao]||[])];}
+export function registrarPrologoH3(c,foco,{optIn=false}={}){
+ if(optIn!==true||!txt(c?.museuId)||c.diario||c.tecnico||c.aposentado||c.flags?.baseEscolhida||c.idade!==16||lista(c.temporadas).length||!focosFormacaoH3(c.posicao).includes(foco)||Object.hasOwn(c,'formacaoH3'))return c;
+ const avaliacao=focosFormacaoH3(c.posicao).map(a=>({atributo:a,valor:num(c.attrs?.[a])}));
+ return {...c,formacaoH3:{versao:1,atletaId:c.museuId,ano:c.ano,origem:txt(c.origem),posicao:c.posicao,foco,avaliacao}};
+}
+export function consultarFormacaoH3(c){
+ const f=c?.formacaoH3;if(f?.versao!==1||f.atletaId!==c.museuId)return null;
+ return {...f,avaliacao:lista(f.avaliacao).map(a=>({...a})),primeiroContrato:c.flags?.baseEscolhida===true?txt(c.primeiroClube):null,estreia:lista(c.temporadas).find(t=>t?.jogos>0)?.ano??null};
+}
+const estatSelecao=s=>s&&typeof s==='object'?{jogos:inteiro(s.jogos),minutos:inteiro(s.minutos),gols:inteiro(s.gols),assistencias:inteiro(s.assist),semSofrer:inteiro(s.semSofrer)}:null;
+export function projetarSelecaoH12(c,caminho=null){
+ if(!c)return null;
+ const nacionalidade=txt(c.nac),e=c.jornada?.elencoSelecao;
+ const valido=e&&e.nac===nacionalidade&&e.ano<=c.ano;
+ const usuario=valido?e.usuario:null;
+ const campanhas=[];
+ for(const t of lista(c.temporadas)){
+  if(!Number.isInteger(t?.ano)||t.ano>=c.ano)continue;
+  for(const [tipo,cp] of [['copaMundo',t.copa],['continentalSelecao',t.selecao],['amistosos',t.amistososSelecao]]){
+   if(!cp||typeof cp.convocado!=='boolean')continue;
+   campanhas.push({ano:t.ano,tipo,nome:txt(cp.nome),nac:txt(cp.nac)??txt(cp.elenco?.nac),convocado:cp.convocado,jogos:inteiro(cp.jogos),gols:inteiro(cp.gols),assistencias:inteiro(cp.assist),resultado:txt(cp.resultado)});
+  }
+ }
+ const posicao=txt(c.posicao);
+ const rivais=valido?lista(e.jogadores).filter(p=>p?.id!=null&&p.posicao===posicao&&txt(p.nome)).map(p=>({id:String(p.id),nome:p.nome,ovr:num(p.ovr)})).sort((a,b)=>(b.ovr??-1)-(a.ovr??-1)).slice(0,8):[];
+ return {nacionalidade,convocacoes:inteiro(c.selecao?.convocacoes),referencia:caminho?{elegivel:caminho.elegivel===true,corte:num(caminho.corte),ovr:num(caminho.ovr),rotulo:txt(caminho.rotulo),aviso:txt(caminho.aviso)}:null,
+  anoElenco:valido?e.ano:null,escopos:{copaMundo:estatSelecao(usuario?.estatisticas),continentalSelecao:estatSelecao(usuario?.estatisticasContinentais),amistosos:estatSelecao(usuario?.estatisticasAmistosos)},rivais,campanhas:campanhas.sort((a,b)=>b.ano-a.ano).slice(0,24)};
+}
+export function projetarFinancasH13(c){
+ if(!c)return null;
+ const extrato=lista(c.temporadas).filter(t=>Number.isInteger(t?.ano)&&t.ano<c.ano&&t.ganhos&&typeof t.ganhos==='object').map(t=>{
+  const {salario,bonus,comissao,manutencao,total}=t.ganhos;
+  const completos=[salario,bonus,comissao,manutencao,total].every(Number.isFinite);
+  return {ano:t.ano,clube:txt(t.clube),salario:num(salario),bonus:num(bonus),comissao:num(comissao),manutencao:num(manutencao),liquido:num(total),patrimonioFinal:num(t.patrimonio),conciliado:completos?Math.abs(salario+bonus-comissao-manutencao-total)<.001:null};
+ }).sort((a,b)=>b.ano-a.ano).slice(0,24);
+ return {unidade:'mil EUR',patrimonio:num(c.patrimonio),ganhosTotais:num(c.ganhosTotais),salarioAnual:num(c.contrato?.salario),temporadasContrato:inteiro(c.contrato?.restantes),investimentos:lista(c.investimentos).filter(x=>txt(x)),extrato,temporadasSemExtrato:lista(c.temporadas).filter(t=>Number.isInteger(t?.ano)&&t.ano<c.ano&&!t.ganhos).length};
+}
+// Simulador de orçamento apenas: nenhuma compra, rendimento ou benefício esportivo.
+export function simularOrcamentoH13(patrimonio,despesa,reserva=0){
+ if(![patrimonio,despesa,reserva].every(v=>Number.isFinite(v)&&v>=0))return null;
+ const saldo=Math.round((patrimonio-despesa)*1000)/1000;
+ return {saldo,viavel:saldo>=0&&saldo>=reserva,deficit:Math.max(0,Math.round((reserva-saldo)*1000)/1000)};
+}

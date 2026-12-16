@@ -1,4 +1,5 @@
 // H14/H15 — histórico de jogador, sem recontar conquistas no motor ativo.
+import {projetarPosicionalTemporadaH14} from './historicoPosicional.js';
 const arr=x=>Array.isArray(x)?x:[];
 const txt=x=>typeof x==='string'&&x.trim()?x:null;
 const n=x=>Number.isFinite(x)?x:null;
@@ -19,7 +20,8 @@ export function projetarHistoricoH14(c){
   const competicoes=arr(t.porCompeticao).filter(p=>txt(p?.nome)).map(p=>({nome:p.nome,origem:txt(p.origem)??'desconhecida',...numeros(p)}));
   const base=numeros(t);
   const conciliacao=Object.fromEntries(metricas.map(k=>[k,base[k]!==null&&soma(competicoes,k)!==null?base[k]===soma(competicoes,k):null]));
-  temporadas.push({ano:t.ano,clube:txt(t.clube),posicao:txt(t.posicao),idade:cont(t.idade),ovr:n(t.ovr),ovrDepois:n(t.ovrDepois),nota:n(t.nota),...base,competicoes,conciliacao});
+  const posicional=projetarPosicionalTemporadaH14(t,c.museuId);
+  temporadas.push({...(posicional?{posicional}:{}),ano:t.ano,clube:txt(t.clube),posicao:txt(t.posicao),idade:cont(t.idade),ovr:n(t.ovr),ovrDepois:n(t.ovrDepois),nota:n(t.nota),...base,competicoes,conciliacao});
   for(const x of arr(t.titulos)){
    if(!txt(x?.nome)||!txt(x.tipo))continue;
    const id=chaveTitulo(t.ano,x);

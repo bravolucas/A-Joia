@@ -6,6 +6,8 @@ import {SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
 const URL='http://127.0.0.1:4173/A-Joia/';
 for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão persistem em '+width+'px',async({page},info)=>{
  test.setTimeout(180000);
+ page.setDefaultTimeout(15000);
+ page.setDefaultNavigationTimeout(30000);
  const nome='Auditoria Comissao',base=criarJogador({nome,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'F7-COMISSAO'});
  let c=iniciarCarreiraTecnicoDireta({...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null},'equilibrado');
  c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2}};
@@ -21,6 +23,7 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  const nav=page.getByRole('navigation',{name:'Áreas do treinador'}),painel=page.getByRole('region',{name:'Comissão técnica nominal'});
  const salvo=async()=>{const s=await lerSave(page,SAVE_TREINADOR);return s?.c?.tecnico?.comissaoPessoalF7?.contatos?.some(p=>p.id===id)||false;};
  async function clube(){await abrir();await nav.getByRole('button',{name:'Clube',exact:true}).click();await expect(painel).toBeVisible({timeout:30000});}
+ console.log('[F7] abrir clube e comissão',width);
  await clube();
  await painel.getByRole('button',{name:'Adicionar à lista de confiança'}).click();
  await expect(painel.getByRole('status')).toHaveText('Profissional incluído na lista de confiança.');
@@ -30,8 +33,10 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  await expect(painel.getByRole('row').filter({hasText:'João Auditor'})).toHaveCount(1);
  await page.screenshot({path:info.outputPath('f7-comissao-'+width+'.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ console.log('[F7] recarregar comissão',width);
  await page.reload();await clube();await expect(painel.getByRole('button',{name:'Retirar da lista de confiança'})).toBeVisible();
  await painel.getByRole('button',{name:'Retirar da lista de confiança'}).click();await expect.poll(salvo,{timeout:30000}).toBe(false);
+ console.log('[F7] abrir recrutamento',width);
  await nav.getByRole('button',{name:'Transferências',exact:true}).click();
  const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});
  await areas.getByRole('button',{name:/^Pesquisar jogadores/}).click();
@@ -43,6 +48,7 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  const fila=async()=>{const s=await lerSave(page,SAVE_TREINADOR);return s?.c?.tecnico?.scoutingHistoria?.filaF7?.length||0;};
  await expect.poll(fila,{timeout:30000}).toBe(1);
  await page.screenshot({path:info.outputPath('f7-missao-'+width+'.png'),fullPage:true});
+ console.log('[F7] recarregar missão',width);
  await page.reload();await abrir();await nav.getByRole('button',{name:'Transferências',exact:true}).click();await areas.getByRole('button',{name:/^Pesquisar jogadores/}).click();await page.getByText(/^Missões de scouting ·/).click();await expect(cancelar).toBeVisible({timeout:15000});await expect.poll(fila,{timeout:30000}).toBe(1);
  await cancelar.click();await expect.poll(fila,{timeout:30000}).toBe(0);await expect(cancelar).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(erros).toEqual([]);

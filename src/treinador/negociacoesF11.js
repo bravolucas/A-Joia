@@ -138,7 +138,7 @@ export function avaliarEntrevistaF11(t,vaga,respostas={}){
  const limite=(n)=>Math.max(0,Math.min(100,n));
  const numero=(n,d)=>Number.isFinite(n)?n:d;
  const reputacao=limite(numero(t.reputacao,50)),nivel=limite(numero(vaga.elenco,50));
- const ultimas=(Array.isArray(t.temporadas)?t.temporadas:[]).slice(-3);
+ const ultimas=(Array.isArray(t.temporadas)?t.temporadas:[]).filter(a=>a&&!a.interrompida&&Number.isFinite(a.jogos)&&a.jogos>0&&Number.isFinite(a.vitorias)&&Number.isFinite(a.empates)&&a.vitorias>=0&&a.empates>=0&&a.vitorias+a.empates<=a.jogos).slice(-3);
  const jogos=ultimas.reduce((s,a)=>s+Math.max(0,numero(a.jogos,0)),0);
  const pontos=ultimas.reduce((s,a)=>s+Math.max(0,numero(a.vitorias,0)*3+numero(a.empates,0)),0);
  const desempenho=jogos?limite(100*pontos/(3*jogos)):50;

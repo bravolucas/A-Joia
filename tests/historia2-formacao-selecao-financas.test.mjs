@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {focosFormacaoH3,registrarPrologoH3,consultarFormacaoH3,projetarSelecaoH12,projetarFinancasH13,simularOrcamentoH13} from '../src/jogador/historia2/formacaoSelecaoFinancas.js';
+const c=()=>({museuId:'a',idade:16,ano:2030,nac:'BRA',posicao:'GOL',origem:'base',attrs:{defesa:65,passe:51,fisico:57},flags:{},temporadas:[],patrimonio:10,ganhosTotais:20,contrato:{salario:30,restantes:2}});
+test('H3 opcional, posicional, idempotente e não altera atributos ou contrato',()=>{
+ const a=c();assert.equal(registrarPrologoH3(a,'defesa'),a);
+ assert.equal(registrarPrologoH3(a,'finalizacao',{optIn:true}),a);
+ assert.deepEqual(focosFormacaoH3('GOL'),['defesa','passe','fisico']);
+ const b=registrarPrologoH3(a,'defesa',{optIn:true});
+ assert.equal(b.attrs,a.attrs);assert.equal(b.contrato,a.contrato);assert.equal(a.formacaoH3,undefined);
+ assert.equal(consultarFormacaoH3(b).avaliacao[0].valor,65);
+ assert.equal(registrarPrologoH3(b,'passe',{optIn:true}),b);
+});
+test('H3 preserva carreira diária, existente, treinador e versões desconhecidas',()=>{
+ for(const extra of [{diario:true},{idade:17},{tecnico:{}},{flags:{baseEscolhida:true}},{formacaoH3:{versao:99}},{temporadas:[{ano:2029}]}]){
+ const a={...c(),...extra};assert.equal(registrarPrologoH3(a,'defesa',{optIn:true}),a);
+ }
+});
+test('H3 identifica estreia e contrato somente quando registrados',()=>{
+ const a=registrarPrologoH3(c(),'defesa',{optIn:true});assert.equal(consultarFormacaoH3(a).primeiroContrato,null);
+ const b={...a,flags:{baseEscolhida:true},primeiroClube:'A',temporadas:[{ano:2030,jogos:0},{ano:2031,jogos:2}]};
+ assert.equal(consultarFormacaoH3(b).primeiroContrato,'A');assert.equal(consultarFormacaoH3(b).estreia,2031);
+});
+test('H12 separa escopos e não confunde seleção anterior com nacionalidade atual',()=>{
+ const a=c();a.selecao={convocacoes:2};a.jornada={elencoSelecao:{nac:'BRA',ano:2029,usuario:{estatisticas:{jogos:2,gols:0},estatisticasContinentais:{jogos:3}},jogadores:[{id:1,nome:'Goleiro',posicao:'GOL',ovr:80},{id:2,nome:'Atacante',posicao:'ATA',ovr:90}]}};
+ const s=projetarSelecaoH12(a,{elegivel:false,corte:74,ovr:65});assert.equal(s.escopos.copaMundo.jogos,2);assert.equal(s.escopos.continentalSelecao.jogos,3);assert.equal(s.escopos.amistosos,null);assert.equal(s.rivais.length,1);assert.equal(s.referencia.elegivel,false);
+ assert.equal(projetarSelecaoH12({...a,nac:'POR'}).escopos.copaMundo,null);
+});
+test('H12 histórico não inclui campanhas projetadas e não deduz nacionalidade antiga',()=>{
+ const a=c();a.temporadas=[{ano:2029,copa:{convocado:true,jogos:2}},{ano:2030,copa:{convocado:true,jogos:9}}];
+ const s=projetarSelecaoH12(a);assert.equal(s.campanhas.length,1);assert.equal(s.campanhas[0].nac,null);assert.equal(s.campanhas[0].jogos,2);
+});
+test('H13 extrato reconcilia valores em mil EUR sem inventar gastos',()=>{
+ const a=c();a.temporadas=[{ano:2028},{ano:2029,ganhos:{salario:100,bonus:10,comissao:5,manutencao:5,total:100},patrimonio:85},{ano:2030,ganhos:{salario:999}}];
+ const f=projetarFinancasH13(a);assert.equal(f.extrato.length,1);assert.equal(f.extrato[0].conciliado,true);assert.equal(f.temporadasSemExtrato,1);assert.equal(f.patrimonio,10);assert.equal(f.unidade,'mil EUR');
+ assert.equal(projetarFinancasH13({...a,temporadas:[{ano:2029,ganhos:{salario:5}}]}).extrato[0].liquido,null);
+});
+test('H13 simulador de reserva não cria saldo nem aceita valores inválidos',()=>{
+ assert.deepEqual(simularOrcamentoH13(100,70,40),{saldo:30,viavel:false,deficit:10});
+ assert.equal(simularOrcamentoH13(100,60,40).viavel,true);assert.equal(simularOrcamentoH13(100,-1,0),null);assert.equal(simularOrcamentoH13(null,1,0),null);
+});

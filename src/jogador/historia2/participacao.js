@@ -21,7 +21,7 @@ export function fichaParticipacaoH6(jogo,clube){
  const saida=titular===true&&Number.isInteger(l.saida)&&l.saida===minutos&&l.saida<tempo?l.saida:null;
  const eventos=Array.isArray(l.eventos)?l.eventos.filter(e=>['gol','assistencia'].includes(e?.tipo)&&Number.isInteger(e.minuto)&&e.minuto>=1&&e.minuto<=tempo&&l.jogou&&(inicio===null||e.minuto>=inicio)&&(saida===null||e.minuto<=saida)).map(e=>({tipo:e.tipo,minuto:e.minuto})):null;
  // A cronologia existente não registra todas as substituições nem nota individual.
- return {jogou:l.jogou,titular,minutos,gols,assistencias:assist,
+ return {jogou:l.jogou,titular,minutos,gols,assistencias:assist,...(!l.jogou&&l.motivoAusencia==='lesao-h7'?{motivoAusencia:'lesao-h7'}:{}),
   entrada:inicio!==null&&titular===false?inicio:null,saida,
   nota:Number.isFinite(l.nota)&&l.nota>=0&&l.nota<=10?l.nota:null,
   eventos:eventos&&eventos.filter(e=>e.tipo==='gol').length===gols&&eventos.filter(e=>e.tipo==='assistencia').length===assist?eventos:null};

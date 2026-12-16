@@ -61,5 +61,5 @@ export function resumirCicloFechadoH(card){
  if(!card?.baseH4||!card.ligaPropria?.concluida||Object.hasOwn(card,'resumoCicloH'))return card;
  const ciclo=projetarCicloH(card);if(!ciclo)return card;
  const proj=ciclo.projecao;
- return {...card,resumoCicloH:{versao:1,escopo:ciclo.escopo,janelas:ciclo.janelas,projecao:proj,ovrAnualReal:valido(card.ovrDepois)?card.ovrDepois:null,aplicado:false}};
+ return {...card,resumoCicloH:{versao:1,escopo:ciclo.escopo,janelas:ciclo.janelas,projecao:proj,ovrAnualReal:valido(card.ovrDepois)?card.ovrDepois:null,aplicado:card.conciliacaoH4?.aplicado===true,conciliacao:card.conciliacaoH4??null}};
 }

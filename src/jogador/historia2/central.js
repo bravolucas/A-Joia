@@ -2,6 +2,7 @@ import {elegivelHistoria2,projetarAtletaHistoria2} from './contratos.js';
 import {diagnosticarTitularidadeH5} from './titularidade.js';
 import {resumirLivroH6} from './participacao.js';
 import {observarLigaH4} from './integracaoMensal.js';
+import {planejarAgendaLigaH7} from './preparacao.js';
 import {diarioEscolhasH9,imprensaH10,relacoesH11} from './narrativa.js';
 import {consultarFormacaoH3,projetarSelecaoH12,projetarFinancasH13} from './formacaoSelecaoFinancas.js';
 import {projetarHistoricoH14} from './historicoLegado.js';
@@ -50,6 +51,7 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    proxima,agenda,titularidade:diagnosticarTitularidadeH5(c,ovr),
    participacao:andamento&&estado.card.livroH6?.atletaId===a.id&&estado.card.livroH6?.ano===ano?resumirLivroH6(estado.card.livroH6):null,
    mensal:andamento&&estado.card.baseMensalH4?.id===a.id?observarLigaH4(estado.card):null,
+   preparacao:andamento?planejarAgendaLigaH7(c,estado.card,proximo):null,
    ligaConfirmada:liga?{jogos:num(liga.jogos),gols:num(liga.gols),assistencias:num(liga.assist)}:null,
    temporadaAnterior:ultimo?{ano:ultimo.ano,clube:txt(ultimo.clube),jogos:num(ultimo.jogos),gols:num(ultimo.gols),assistencias:num(ultimo.assist),nota:num(ultimo.nota)}:null,
    formacao:consultarFormacaoH3(c),selecao:projetarSelecaoH12(c,caminhoSelecao),financas:projetarFinancasH13(c),

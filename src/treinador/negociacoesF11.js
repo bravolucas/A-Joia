@@ -335,3 +335,12 @@ export function avaliarMetaMinutosJovensF11(meta,apuracao){
  if(meta?.tipo!=='minutos-sub21'||meta.status!=='pendente'||meta.clube!==apuracao?.clube||meta.ano!==apuracao.ano||apuracao.cobertura!==1||apuracao.encerrado!==true||!Number.isInteger(meta.limite)||meta.limite<=0||!Number.isInteger(apuracao.minutosSub21)||apuracao.minutosSub21<0)return meta;
  return {...meta,valorApurado:apuracao.minutosSub21,status:apuracao.minutosSub21>=meta.limite?'cumprida':'descumprida'};
 }
+
+// Count unique manual academy promotions from the actual club management ledger.
+export function apurarPromocoesBaseF11(t){
+ const g=t?.gestao;
+ if(!historia(t)||!t.clube||g?.clube!==t.clube||g.ano!==t.ano||!Array.isArray(g.movimentos))return null;
+ const movimentos=g.movimentos.filter(m=>m.tipo==='promocao-base'&&m.ano===t.ano);
+ if(movimentos.some(m=>(m.mundoId??m.jogador)==null))return null;
+ return {clube:t.clube,ano:t.ano,promocoesBase:new Set(movimentos.map(m=>String(m.mundoId??m.jogador))).size};
+}

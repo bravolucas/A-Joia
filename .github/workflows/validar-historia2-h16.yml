@@ -1,7 +1,7 @@
 name: História 2.0 — homologação H16
 on:
   pull_request:
-    branches: [main, integracao/historia-2-h16, feat/historia-2-h5-h7-escalacao]
+    branches: [main, integracao/historia-2-h16, feat/historia-2-h5-h7-escalacao, feat/historia-h14-integridade-paralela, auditoria/h16-matriz-periodos]
     paths:
       - 'src/jogador/historia2/**'
       - 'src/jogador/ModoRapido.jsx'
@@ -32,6 +32,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
+      - name: Integridade do histórico e legado
+        run: node --test tests/historia2-legado-integridade.test.mjs
       - name: Matriz de produção e períodos
         run: node --test tests/historia2-matriz-periodos.test.mjs
       - name: Temporada integral com todas as opções ativas

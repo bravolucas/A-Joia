@@ -26,7 +26,7 @@ export function planejarAgendaLigaH7(c,card,proximo,{foco=null,intensidade='norm
  const inicio=dia(proximo.data),pendentes=l.rodadas.slice(l.indice);
  if(pendentes.some(r=>!Number.isFinite(r?.data)))return null;
  const jogos=pendentes.map(r=>dia(r.data)).filter(d=>d>=inicio&&d<inicio+7);
- if(proximo.tipo==='copa'||proximo.tipo==='playoff'||proximo.tipo==='selecao')jogos.push(inicio);
+ if(proximo.tipo==='playoff'||proximo.tipo==='copa'&&proximo.decisao&&!proximo.decisao.penaltis&&proximo.decisao.adversario)jogos.push(inicio);
  const p=planejarPreparacaoH7({posicao:c.posicao,inicio,jogos:[...new Set(jogos)],foco,intensidade,situacao:'apto'});
  if(!p)return null;
  return {...p,situacao:'desconhecida',condicional:true,escopo:'agenda parcial conhecida',dias:p.dias.map(d=>({...d,mes:((Math.floor(d.dia/28)-1)%12+12)%12+1,diaMes:((d.dia%28)+28)%28+1,ano:card.ano+(Math.floor(d.dia/28)<=0?-1:Math.floor((Math.floor(d.dia/28)-1)/12))})),aviso:'Cenário hipotético se liberado para treinar. Considera a agenda conhecida, não confirma disponibilidade médica, carga executada ou lesões.'};

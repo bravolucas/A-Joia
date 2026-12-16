@@ -4,6 +4,7 @@ import {diagnosticarTitularidadeH5} from './titularidade.js';
 import {cargaClubeH7} from './cargaFisica.js';
 import {preverMicrocicloH7} from './treinoCalendario.js';
 import {nivelMensalH4} from './evolucaoEfetiva.js';
+import {disponibilidadeH7} from './saudeLiga.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const num=x=>Number.isFinite(x)?x:null;
 export function prepararEscalacaoH(c,card,ovr){
@@ -39,18 +40,22 @@ export function contextoEscalacaoH(card,rodada){
  // Carga de treino é uma política do jogo, não altera lesão ou atributos canônicos.
  const ajuste=treino?.score!==null&&treino?.score!==undefined&&!treino.lacunas?clamp(treino.carga*.004,-.025,.025):0;
  const desgaste=carga===null?0:clamp(carga*.14+(fisico?.desgasteResidual??0)*.0015+ajuste,0,.24);
- return {titular:clamp(base+disputa+confianca+forma-desgaste,.08,.94),entrada:clamp(base+.18+disputa*.5-desgaste*.4,.15,.98),
+ const saude=disponibilidadeH7(card,rodada.data);
+ const fator=saude?.situacao==='afastado'?0:saude?.situacao==='retorno'?.65:1;
+ return {titular:clamp(base+disputa+confianca+forma-desgaste,.08,.94)*fator,entrada:clamp(base+.18+disputa*.5-desgaste*.4,.15,.98)*(fator===0?0:1),saude,
   minutosRecentes:minutos,diasDesdeLiga:dias,carga,producao,fisico,treino,evolucao,ovrEfetivo,treinador:e.treinador,rivalNome:e.rivalNome,escopo:'escalação de liga; concorrência inicial e carga parcial de clube'};
 }
 export function decidirParticipacaoH(ctx,rng,{duracao=90}={}){
  if(!ctx||typeof rng!=='function'||!Number.isFinite(ctx.titular)||!Number.isFinite(ctx.entrada)||duracao!==90)return null;
+ if(ctx.saude?.situacao==='afastado')return {jogou:false,titular:false,minutos:0,entrada:null,saida:null,motivoAusencia:'lesao-h7'};
+ const limite=ctx.saude?.situacao==='retorno'?ctx.saude.limite:90;
  const titular=rng()<ctx.titular;
  if(!titular&&rng()>=ctx.entrada)return {jogou:false,titular:false,minutos:0,entrada:null,saida:null};
  if(titular){
   const troca=ctx.carga!==null&&ctx.carga>=.45&&rng()<ctx.carga*.65;
-  const minutos=troca?60+Math.floor(rng()*21):90;
-  return {jogou:true,titular:true,minutos,entrada:null,saida:troca?minutos:null};
+  const minutos=Math.min(limite,troca?60+Math.floor(rng()*21):90);
+  return {jogou:true,titular:true,minutos,entrada:null,saida:minutos<90?minutos:null};
  }
- const minutos=15+Math.floor(rng()*31);
+ const minutos=Math.min(limite,15+Math.floor(rng()*31));
  return {jogou:true,titular:false,minutos,entrada:91-minutos,saida:null};
 }

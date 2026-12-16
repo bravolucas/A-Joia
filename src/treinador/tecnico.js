@@ -1,3 +1,4 @@
+import {consolidarPromocoesF11} from './aproveitamentoBaseF11.js';
 import {registrarNegociacaoF11} from './negociacoesProfissionaisF11.js';
 import {preferenciasBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {avancarMissoesScoutingF7} from './scoutingHistoria.js';
@@ -173,7 +174,11 @@ function atualizarMercadoHistoria(c,a){
 function registrarHistoriaTecnico(c){
  const t=c?.tecnico,a=t?.temporadas?.at(-1);if(!a||t.fase!=='resultado'||t.copasEmJogo||t.finaisPendentes?.length)return c;
  if(c.historiaFutebol?.anos?.includes(a.ano)&&!(c.tecnico?.universo||c.universo)?.anos?.includes(a.ano))return c;
- const anual={...a},novo=atualizarMercadoHistoria(registrarUniversoAno(c,anual),anual);
+ const anual={...a};
+ // Reaproveita fichas canônicas antes da compactação anual; não gera minutos.
+ const temPromocoes=t.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.promocoesAcompanhadasF11?.some(x=>!x.resultado&&x.ano===a.ano&&x.clube===a.clube);
+ const acompanhado=temPromocoes?consolidarPromocoesF11(t,a,participacaoDesenvolvimentoHistoria(a,c.mundo?.jogadores||[])):t;
+ const novo=atualizarMercadoHistoria(registrarUniversoAno(acompanhado===t?c:{...c,tecnico:acompanhado},anual),anual);
  const temporadas=[...novo.tecnico.temporadas];const {partidasLiga:placaresArquivados,...resumoAno}=a;temporadas[temporadas.length-1]={...resumoAno,classificacoesMundo:resumirTabelas(anual.classificacoesMundo),...(anual.movimentosMundo?{movimentosMundo:anual.movimentosMundo}:{}),...(anual.feitosHistoricos?{feitosHistoricos:anual.feitosHistoricos}:{}),...(anual.recordesEventos?{recordesEventos:anual.recordesEventos}:{})};
  return {...novo,tecnico:{...novo.tecnico,temporadas}};
 }

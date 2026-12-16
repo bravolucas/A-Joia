@@ -1,3 +1,4 @@
+import {registrarPromocoesF11} from './aproveitamentoBaseF11.js';
 // Evidências de atividades efetivamente confirmadas pelo motor.
 // Não são notas de habilidade, nem alteram resultados ou candidaturas.
 const tipos=Object.freeze({'promocao-base-historia':['promocao-base'],'investimento-base-historia':['investimento-base'],compra:['compra'],'compra-scouting':['compra'],venda:['venda'],'venda-intermediaria':['venda'],renovacao:['renovacao'],'renovacao-intermediaria':['renovacao'],emprestimo:['emprestimo-entrada'],'emprestimo-scouting':['emprestimo-entrada'],'opcao-compra-historia':['compra'],'dispensa-historia':['dispensa'],'oferta-aceitar':['venda','emprestimo-saida'],comissao:['comissao'],'comissao-nominal-historia':['comissao']});
@@ -26,7 +27,7 @@ export function registrarAtividadeGestaoF11(antes,depois,tipo){
   const k=JSON.stringify([t.ano,t.clube,x.tipo]),r=map.get(k)||{ano:t.ano,clube:t.clube,tipo:x.tipo,total:0};
   map.set(k,{...r,total:r.total+1});
  }
- return {...depois,tecnico:{...n,atividadesF11:[...map.values()]}};
+ return {...depois,tecnico:{...n,atividadesF11:[...map.values()],...(novos.some(x=>x.tipo==='promocao-base')?{promocoesAcompanhadasF11:registrarPromocoesF11(t,novos)}:{})}};
 }
 export function relatorioAtividadesF11(t){
  if(!historia(t))return null;

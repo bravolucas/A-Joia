@@ -150,3 +150,40 @@ test('F12 eliminatórias e amistosos registram autoria nova sem modificar placar
   assert.equal(registrarJanelaSelecaoF12(t,cp,ano),cp);
  }
 });
+
+
+test('F12 fechamento anual usa fichas reais para jogos, autoria e troféus internacionais',async()=>{
+ const {registrarSelecoesDoAno}=await import('../src/simulacao/selecoesAtletas.js');
+ const {conquistasDasSelecoes}=await import('../src/simulacao/historicoConquistas.js');
+ const lista=estado.selecoes.BRA.convocados,linha=lista.filter(p=>p.posicao!=='GOL');
+ const autor=linha.at(-1),assist=linha.at(-2),reserva=linha[0],titulares=[lista.find(p=>p.posicao==='GOL'),...linha.slice(-10)];
+ const ids=[...titulares.map(p=>String(p.id)),String(reserva.id)];
+ const ficha={ids,minutos:[...titulares.map(()=>90),0],gols:[[String(autor.id),String(assist.id),35]]};
+ const jogo={partidaId:'mundial-real',casa:'Argentina',fora:'Brasil',golsCasa:0,golsFora:1,lancesAtletas:[null,ficha]};
+ const estranho={...jogo,partidaId:'fora-da-inscricao',lancesAtletas:[null,{...ficha,ids:[...ids,'80']}]};
+ const semFicha={...jogo,partidaId:'sem-ficha',lancesAtletas:null};
+ const cp={nome:'Copa do Mundo',tipo:'copaMundo',ano:2030,selecao:'Brasil',campeao:'Brasil',faseUsuario:'Campeão',
+  inscricaoSelecaoF12:criarInscricaoF12({nac:'BRA',ano:2030,nome:'Copa do Mundo',tipo:'copaMundo',convocados:lista,origem:'manual'}),
+  fases:[{fase:'Final',jogos:[jogo]}],jogosUsuario:[jogo,jogo,estranho,semFicha]};
+ const a={ano:2030,tipoEquipe:'selecao',clube:'Brasil',convocadosSelecao:lista,torneios:[cp]};
+ const jogadoresArg=Array.from({length:15},(_,i)=>j(100+i,['GOL','ZAG','MC','ATA'][i%4],70,'ARG'));
+ const snapshot={selecoes:{...estado.selecoes,ARG:{nome:'Argentina',convocados:jogadoresArg}}};
+ const anterior={Brasil:{atletas:{[autor.id]:{id:autor.id,nome:autor.nome,posicao:autor.posicao,jogos:5,gols:2,assist:1,titulos:[],anos:[2029]}}}};
+ const antes=JSON.stringify([a,anterior,snapshot]),jogadores=[...lista,...jogadoresArg];
+ const arquivo=registrarSelecoesDoAno(anterior,a,jogadores,'F12-arquivo',snapshot,{historiaF12:true});
+ const legado=registrarSelecoesDoAno(anterior,a,jogadores,'F12-arquivo',snapshot);
+ assert.deepEqual(arquivo.Argentina,legado.Argentina);
+ const r=arquivo.Brasil.atletas;
+ assert.equal(r[autor.id].jogos,6);assert.equal(r[autor.id].gols,3);assert.equal(r[assist.id].assist,1);
+ assert.deepEqual(r[autor.id].titulos,[{nome:'Copa do Mundo',ano:2030}]);
+ assert.equal(r[reserva.id],undefined);assert.equal(r['80'],undefined);
+ assert.equal(Object.keys(r).length,11);assert.ok(titulares.every(p=>r[p.id].titulos.length===1));
+ assert.deepEqual(conquistasDasSelecoes({selecoes:arquivo,edicoes:[cp]},String(autor.id)),[[2030,'titulo','Copa do Mundo','Brasil','copaMundo']]);
+ const dados=estatisticasSelecaoF12({modalidade:'historia',motorTecnicoVersao:2,tipoEquipe:'selecao',selecao:'BRA',clube:'Brasil',temporadas:[a]});
+ assert.equal(dados.partidas,1);assert.equal(dados.semFicha,2);assert.equal(dados.atletas.length,11);
+ assert.equal(JSON.stringify([a,anterior,snapshot]),antes);
+ const pendente=registrarSelecoesDoAno({}, {...a,torneios:[{...cp,finalPendente:true}]},jogadores,'F12-arquivo',snapshot,{historiaF12:true});
+ assert.ok(Object.values(pendente.Brasil.atletas).every(p=>!p.titulos.length));
+ const invalida=registrarSelecoesDoAno({}, {...a,torneios:[{...cp,inscricaoSelecaoF12:{...cp.inscricaoSelecaoF12,ids:['80']}}]},jogadores,'F12-arquivo',snapshot,{historiaF12:true});
+ assert.equal(invalida.Brasil,undefined);
+});

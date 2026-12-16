@@ -42,3 +42,18 @@ test('F11: reputação influencia contraproposta sem modificar candidatura',()=>
  assert.equal(avaliarCondicoesF11({...t,modalidade:'express'},p,pedido).status,'invalida');
  assert.equal(avaliarCondicoesF11(t,p,{duracao:1,multiplicadorSalario:1}).status,'aceita');
 });
+
+test('F11: vigência e janela de renovação respeitam ano e vínculo',async()=>{
+ const {vigenciaContratoF11,prepararRenovacaoF11}=await import('../src/treinador/negociacoesF11.js');
+ const t={...base().tecnico,clube:'Flamengo',desempregado:false,contratoF11:{clube:'Flamengo',anoInicio:2031,anoFimExclusivo:2034,duracao:3,salario:100}};
+ const p={nome:'Flamengo',salario:100,elenco:80,tipo:'clube'};
+ assert.equal(vigenciaContratoF11(t).restantes,3);
+ assert.equal(prepararRenovacaoF11(t,p).status,'indisponivel');
+ const ultimo={...t,ano:2033};
+ assert.equal(vigenciaContratoF11(ultimo).status,'ultimo-ano');
+ assert.equal(prepararRenovacaoF11(ultimo,p).anoInicio,2034);
+ assert.equal(vigenciaContratoF11({...t,ano:2034}).status,'vencido');
+ assert.equal(vigenciaContratoF11({...t,clube:'Santos'}),null);
+ assert.equal(vigenciaContratoF11({...t,contratoF11:undefined}),null);
+ assert.equal(vigenciaContratoF11({...t,modalidade:'express'}),null);
+});

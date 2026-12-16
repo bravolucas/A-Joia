@@ -1,0 +1,22 @@
+name: Validar diagnóstico causal F8
+on:
+  pull_request:
+    paths:
+      - 'src/treinador/diagnosticoCausasRastreioF8.js'
+      - 'tests/fm-f8-diagnostico-causas.test.mjs'
+      - 'scripts/auditar-mercado-elencos-historia.mjs'
+      - '.github/workflows/validar-diagnostico-causas-f8.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  causas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/fm-f8-rastreio-vulneraveis.test.mjs tests/fm-f8-diagnostico-causas.test.mjs
+      - run: node --check scripts/auditar-mercado-elencos-historia.mjs

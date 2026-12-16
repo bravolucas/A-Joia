@@ -323,3 +323,15 @@ export function apurarMinutosJovensF11(t,atletas,registro){
  for(const [id,m] of registro.minutos){const p=porId.get(String(id));if(!p||!Number.isFinite(p.idade)||!Number.isInteger(m)||m<0||m>registro.possiveis)return null;if(p.idade<=21)minutos+=m;}
  return {clube:t.clube,ano:t.ano,minutosSub21:minutos,cobertura:1};
 }
+
+export function registrarMetaMinutosJovensF11(t,objetivo){
+ const v=vigenciaContratoF11(t);
+ if(!v||v.status==='vencido'||objetivo?.aprovado!==true||objetivo.clube!==t.clube||objetivo.ano!==t.ano||!Number.isInteger(objetivo.minutosSub21)||objetivo.minutosSub21<=0)return {};
+ const metas=Array.isArray(t.metasContratoF11)?t.metasContratoF11:[];
+ if(metas.some(m=>m.tipo==='minutos-sub21'&&m.clube===t.clube&&m.ano===t.ano))return {};
+ return {metasContratoF11:[...metas,{tipo:'minutos-sub21',clube:t.clube,ano:t.ano,status:'pendente',limite:objetivo.minutosSub21}]};
+}
+export function avaliarMetaMinutosJovensF11(meta,apuracao){
+ if(meta?.tipo!=='minutos-sub21'||meta.status!=='pendente'||meta.clube!==apuracao?.clube||meta.ano!==apuracao.ano||apuracao.cobertura!==1||apuracao.encerrado!==true||!Number.isInteger(meta.limite)||meta.limite<=0||!Number.isInteger(apuracao.minutosSub21)||apuracao.minutosSub21<0)return meta;
+ return {...meta,valorApurado:apuracao.minutosSub21,status:apuracao.minutosSub21>=meta.limite?'cumprida':'descumprida'};
+}

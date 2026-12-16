@@ -1,6 +1,6 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
-import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,arquivarMetasF11,fecharMetasTemporadaF11,registrarInicioFormacaoF11,apurarEvolucaoJovensF11,avaliarMetaEvolucaoF11,proporMetasFormacaoDiretoriaF11,liquidarBonusContratoF11,impactoMetasDiretoriaF11,parecerContinuidadeF11,sugerirOfertaRenovacaoF11,movimentoConfirmadoF11,meritoEsportivoF11} from './negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,arquivarMetasF11,fecharMetasTemporadaF11,registrarInicioFormacaoF11,apurarEvolucaoJovensF11,avaliarMetaEvolucaoF11,proporMetasFormacaoDiretoriaF11,liquidarBonusContratoF11,impactoMetasDiretoriaF11,parecerContinuidadeF11,sugerirOfertaRenovacaoF11,movimentoConfirmadoF11} from './negociacoesF11.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
@@ -525,9 +525,8 @@ export function gerarPropostasTecnico(t, rng = sorteio) {
   if(t.motorTecnicoVersao===2){
     const clubes=CLUBES_CONVITES_TECNICO.map(x=>({...x,liga:t.ligasMundo?.[x.nome]||x.liga,elenco:t.forcasMundo?.[x.nome]??x.elenco,idolo:!!vinculoAtivoTecnico(t,x.nome)?.idolatria&&!(t.rupturasIdolo||[]).some(r=>r.clube===x.nome)}));
     const ref=clubes.find(x=>x.nome===(t.clube||t.clubeReferencia||t.temporadas?.at(-1)?.clube));
-    const merito=meritoEsportivoF11(t)?.pontos??0;
-    const perfilOfertas=merito!==0&&Number.isFinite(t.reputacao)?{...t,reputacao:limitar(t.reputacao+merito,10,99)}:t;
-    const ofertas=selecionarProjetosTecnico({tecnico:perfilOfertas,clubes,referencia:ref,antigos:(t.temporadas||[]).map(a=>a.clube),recentes:[...(t.ofertasRecentes||[]).slice(-9),...(t.propostas||[]).map(x=>x.nome)],vagas:t.mercadoTecnicosIA?vagasMercadoTecnicosIA(t.mercadoTecnicosIA):null,rng});
+    // O perfil de mercado V2 já incorpora mérito, forma e títulos; não duplicar o peso na reputação.
+    const ofertas=selecionarProjetosTecnico({tecnico:t,clubes,referencia:ref,antigos:(t.temporadas||[]).map(a=>a.clube),recentes:[...(t.ofertasRecentes||[]).slice(-9),...(t.propostas||[]).map(x=>x.nome)],vagas:t.mercadoTecnicosIA?vagasMercadoTecnicosIA(t.mercadoTecnicosIA):null,rng});
     const candidaturas=(t.candidaturasTecnico||[]).filter(a=>a.ano===t.ano&&a.aceito);
     const anteriores=(t.propostas||[]).filter(p=>candidaturas.some(a=>a.clube===p.nome)&&t.mercadoTecnicosIA?.postos[p.nome]?.tecnicoId===null);
     const recusados=new Set([...(t.candidaturasTecnico||[]).filter(a=>a.ano===t.ano&&!a.aceito).map(a=>a.clube),...registrosNegociacaoF11(t).filter(a=>a.ano===t.ano&&a.status==='recusada').map(a=>a.clube)]);

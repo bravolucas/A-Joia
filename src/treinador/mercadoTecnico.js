@@ -22,6 +22,7 @@ import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEu
 import {carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
 import {cotarComissaoNominalHistoria} from './comissaoNominalHistoria.js';
 import {definirContatoComissaoPessoalF7,consultarComissaoPessoalF7} from './comissaoPessoalF7.js';
+import {configurarMandatoDiretorF7} from './mandatoDiretorF7.js';
 import { comissaoAtivaGestao, propostaComissaoTecnico } from './comissaoTecnico.js';
 /* Base de gestão do treinador. Valores em € mil; salários por mês.
    O gerador é próprio, para não consumir a aleatoriedade da simulação existente. */
@@ -704,6 +705,10 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
   if(tipo==='bolas-paradas-f46'){
    const novo=configurarBolasParadasHistoria(c,anos);
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Rotinas de bolas paradas registradas.',erro:false}}};
+  }
+  if(tipo==='mandato-diretor-f7'){
+   const novo=configurarMandatoDiretorF7(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Planejamento delegado revogado.':'Mandato de planejamento autorizado.',erro:false}}};
   }
   if(tipo==='comissao-pessoal-f7'){
    const novo=definirContatoComissaoPessoalF7(c,id,anos);

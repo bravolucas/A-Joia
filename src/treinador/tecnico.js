@@ -3,12 +3,13 @@ import {consolidarPromocoesF11} from './aproveitamentoBaseF11.js';
 import {registrarNegociacaoF11} from './negociacoesProfissionaisF11.js';
 import {aplicarConvocacaoConfirmadaF12} from './convocacaoConfirmadaF12.js';
 import {preferenciasBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
-import {avancarMissoesScoutingF7} from './scoutingHistoria.js';
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
+import {avancarMissoesScoutingF7} from './scoutingHistoria.js';
+import {avancarMandatoDiretorF7} from './mandatoDiretorF7.js';
 import {aplicarPilotoEvolucaoMensalF2} from './sincronizarEvolucaoMensalF2.js';
 import {registrarExposicaoIndividualF5,focosEvolucaoF5,posicoesEvolucaoF5} from './focoIndividualF5.js';
 import {registrarConfrontoTecnicoF15} from './confrontosTecnicosF15.js';
@@ -1837,7 +1838,7 @@ function registrarRecenteTecnico(c,jogo){
  const individual=historia?registrarExposicaoIndividualF5(c,acompanhamento,confirmado):acompanhamento;
  const saldo=historia?registrarSaldoMensalF2(c,individual,registro):individual;
  const registrado={...c,tecnico:{...saldo,calendarioRecentes:[registro,...recentes].slice(0,8)}};
- return historia?aplicarPilotoEvolucaoMensalF2(avancarMissoesScoutingF7(c,registrado,registro)):registrado;
+ return historia?avancarMandatoDiretorF7(c,aplicarPilotoEvolucaoMensalF2(avancarMissoesScoutingF7(c,registrado,registro)),registro):registrado;
 }
 /** Um passo do calendário. Devolve {c, jogou, data, tipo} ou null. */
 function passoCalendarioTecnico(c,estrategia,rng,manualLigaHistoria=null){

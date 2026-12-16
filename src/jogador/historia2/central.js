@@ -1,4 +1,5 @@
 import {elegivelHistoria2,projetarAtletaHistoria2} from './contratos.js';
+import {diagnosticarTitularidadeH5} from './titularidade.js';
 const txt=x=>typeof x==='string'&&x.trim()?x:null;
 const num=x=>typeof x==='number'&&Number.isFinite(x)?x:null;
 const lista=x=>Array.isArray(x)?x:[];
@@ -41,7 +42,7 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
  return {
    atleta:{...a,ovr:num(ovr),moral:num(c.moral),confianca:num(c.jornada?.espacoClubes?.[a.clube]?.confianca)},
    contrato:{clube:txt(c.contrato?.clube),papel:papeis[c.contrato?.papel]??null,restantes:num(c.contrato?.restantes),emprestimo:txt(c.emprestimo?.destino)},
-   proxima,agenda,
+   proxima,agenda,titularidade:diagnosticarTitularidadeH5(c,ovr),
    ligaConfirmada:liga?{jogos:num(liga.jogos),gols:num(liga.gols),assistencias:num(liga.assist)}:null,
    temporadaAnterior:ultimo?{ano:ultimo.ano,clube:txt(ultimo.clube),jogos:num(ultimo.jogos),gols:num(ultimo.gols),assistencias:num(ultimo.assist),nota:num(ultimo.nota)}:null,
    mensagens:mensagens.slice(0,12),totalMensagens:mensagens.length

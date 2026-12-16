@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CLUBES_CONVITES_TECNICO,gerarPropostasTecnico,consultarVagasTecnico,candidatarTecnico,negociarContratoTecnico,aceitarPropostaTecnico} from '../src/treinador/tecnico.js';
+import {criarMercadoTecnicosIA} from '../src/treinador/mercadoTecnicosIA.js';
+import {negociacaoAtualF11,registrarNegociacaoF11} from '../src/treinador/negociacoesF11.js';
+import {relatorioCandidaturasF11} from '../src/treinador/relatorioCandidaturasF11.js';
+const clube=CLUBES_CONVITES_TECNICO.find(x=>x.nome==='Flamengo'),outro=CLUBES_CONVITES_TECNICO.find(x=>x.nome==='Santos');
+function base(){
+ const mercado=criarMercadoTecnicosIA({clubes:[clube,outro],ano:2031,seed:'f11'});
+ // Abrir vagas reais no fixture e remover vínculos correspondentes.
+ for(const nome of [clube.nome,outro.nome]){const p=mercado.postos[nome];if(mercado.tecnicos[p.tecnicoId])mercado.tecnicos[p.tecnicoId].clube=null;mercado.postos[nome]={tecnicoId:null,motivoVaga:'fim-contrato'};}
+ return {nome:'Auditoria F11',idade:50,ano:2031,tecnico:{modalidade:'historia',motorTecnicoVersao:2,fase:'resultado',desempregado:true,clube:null,ano:2031,idade:50,reputacao:80,temporadas:[],mercadoTecnicosIA:mercado,propostas:[{...clube,tipo:'clube'}],candidaturasTecnico:[{ano:2031,clube:clube.nome,aceito:true}]}};
+}
+test('F11: recusa registrada não ressuscita em recálculo, reload ou candidatura repetida',()=>{
+ const c=base(),antes=JSON.stringify(c),n=negociarContratoTecnico(c,clube.nome,'salario',()=>0);
+ assert.equal(JSON.stringify(c),antes);assert.equal(n.tecnico.ultimaNegociacao.aceita,false);
+ assert.equal(negociacaoAtualF11(n.tecnico,clube.nome).status,'recusada');assert.equal(n.tecnico.desempregado,true);
+ const r=JSON.parse(JSON.stringify(n)),v=gerarPropostasTecnico(r.tecnico,()=>.5);
+ assert.ok(!v.some(p=>p.nome===clube.nome));assert.strictEqual(candidatarTecnico(r,clube.nome),r);
+ assert.equal(consultarVagasTecnico(r.tecnico).find(x=>x.nome===outro.nome).avaliacao.status,'elegivel');
+ const stale={...r,tecnico:{...r.tecnico,propostas:c.tecnico.propostas}};
+ assert.throws(()=>aceitarPropostaTecnico(stale,clube.nome));assert.throws(()=>negociarContratoTecnico(stale,clube.nome,'prudente',()=>.99));
+ const seguinte={...r.tecnico,ano:2032};assert.equal(negociacaoAtualF11(seguinte,clube.nome),null);
+ assert.equal(relatorioCandidaturasF11(r.tecnico).negociacoesRecusadas,1);
+});
+test('F11: assinatura registra salário efetivo e diferencia interesse de contratação',()=>{
+ const c=base(),n=negociarContratoTecnico(c,clube.nome,'prudente',()=>.99,{clausula:true}),d=negociacaoAtualF11(n.tecnico,clube.nome);
+ assert.equal(n.tecnico.clube,clube.nome);assert.equal(d.status,'assinada');assert.equal(d.salario,n.tecnico.salario);assert.equal(d.clausula,true);assert.equal(d.candidatura,true);assert.equal(n.tecnico.negociacoesF11.length,1);assert.equal(relatorioCandidaturasF11(n.tecnico).contratosConfirmados,1);
+ assert.equal(aceitarPropostaTecnico(c,clube.nome).tecnico.negociacoesF11[0].estrategia,'direta');
+ const antigo={...c.tecnico,negociacoesF11:undefined};assert.equal(relatorioCandidaturasF11(antigo).contratosConfirmados,0);
+ assert.deepEqual(registrarNegociacaoF11({...c.tecnico,modalidade:'express'},clube,{status:'assinada'}),{});
+});

@@ -5,6 +5,10 @@ on:
   pull_request:
     paths:
       - src/treinador/tecnico.js
+      - src/treinador/negociacoesF11.js
+      - src/treinador/CentralTecnicosIA.jsx
+      - src/treinador/relatorioCandidaturasF11.js
+      - tests/fm-f11-negociacoes.test.mjs
       - tests/mercado-merito-treinador.test.mjs
       - tests/coach-remodelacao.spec.mjs
   workflow_dispatch:
@@ -20,7 +24,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - run: node --test tests/mercado-merito-treinador.test.mjs tests/tecnico.test.mjs tests/idolatria-tecnico.test.mjs tests/contrato-tecnico.test.mjs tests/treinador-convites-serie-d-2026.test.mjs tests/pedido-demissao-tecnico.test.mjs tests/selecoes-tecnico.test.mjs tests/treinador-anual-v6.test.mjs tests/loja-tecnico.test.mjs tests/pretemporada-rapida.test.mjs
+      - run: node --test tests/fm-f11-negociacoes.test.mjs tests/fm-f11-retrospectiva-candidaturas.test.mjs tests/mercado-profissional-v2.test.mjs tests/mercado-merito-treinador.test.mjs tests/tecnico.test.mjs tests/idolatria-tecnico.test.mjs tests/contrato-tecnico.test.mjs tests/treinador-convites-serie-d-2026.test.mjs tests/pedido-demissao-tecnico.test.mjs tests/selecoes-tecnico.test.mjs tests/treinador-anual-v6.test.mjs tests/loja-tecnico.test.mjs tests/pretemporada-rapida.test.mjs
       - run: npm install --no-save @playwright/test wait-on
       - run: npx playwright install --with-deps chromium
       - run: GITHUB_PAGES=true npm run build

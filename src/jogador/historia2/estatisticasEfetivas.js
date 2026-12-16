@@ -29,16 +29,22 @@ export function conciliarEstatisticasClubeH6(card){
   if(!p||!txt(p.id)||ids.has(p.id))return falha('registro-duplicado-ou-invalido');
   ids.set(p.id,p);
  }
+ const arquivoLiga=card.classificacoesMundo?.[l.liga]?.jogos;
+ if(!Array.isArray(arquivoLiga))return falha('arquivo-liga-ausente');
+ const oficiaisLiga=arquivoLiga.filter(j=>j?.casa===card.clube||j?.fora===card.clube);
+ if(oficiaisLiga.length!==l.rodadas.length||new Set(oficiaisLiga.map(j=>j.rodada)).size!==oficiaisLiga.length)return falha('arquivo-liga-incompleto');
+ const oficiaisPorRodada=new Map(oficiaisLiga.map(j=>[j.rodada,j]));
  const usados=new Set(),liga=[];
  for(const r of l.rodadas){
-  const p=ids.get(chave(card.ano,l.liga,r));
-  if(!p||usados.has(p.id)||p.competicao!=='liga'||p.data!==r.data||p.casa!==(r.casa?card.clube:r.adversario)||p.fora!==(r.casa?r.adversario:card.clube)||!fichaValida(p,card.clube)){problemas.push('liga-sem-ficha:'+r.rodada);continue;}
+  const p=ids.get(chave(card.ano,l.liga,r)),oficial=oficiaisPorRodada.get(r.rodada);
+  if(!oficial||!p||assinatura(oficial)!==assinatura(p)||usados.has(p.id)||p.competicao!=='liga'||p.data!==r.data||p.casa!==(r.casa?card.clube:r.adversario)||p.fora!==(r.casa?r.adversario:card.clube)||!fichaValida(p,card.clube)){problemas.push('liga-sem-ficha:'+r.rodada);continue;}
   usados.add(p.id);liga.push(p);
  }
  if(liga.length===l.rodadas.length)linhas.push(linha(card.ligaNome||'Liga nacional',liga,card.clube,card.posicao));
  const nomes=new Set();
  for(const t of arr(card.torneios)){
-  if(!tiposClube.has(t?.tipo)||t.selecao)continue;
+  if(t?.selecao||['copaMundo','continentalSelecao'].includes(t?.tipo))continue;
+  if(!tiposClube.has(t?.tipo)){problemas.push('tipo-torneio-nao-coberto');continue;}
   if(t.ano!==card.ano||!txt(t.nome)||nomes.has(t.nome)){problemas.push('copa-invalida-ou-duplicada');continue;}
   nomes.add(t.nome);
   const oficial=partidasOficiaisCopaH6(t,card.clube);

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {criarInscricaoF12,regraInscricaoF12,resolverInscricaoF12} from '../src/treinador/inscricaoSelecaoF12.js';
 import {escalacaoSelecaoF12} from '../src/treinador/escalacaoSelecaoF12.js';
 import {prepararPartidaCopaHistoria,chaveCopaTecnico} from '../src/treinador/copasCarreiraTecnico.js';
 import {resolverCopaEscolhaTecnico} from '../src/treinador/tecnico.js';
@@ -47,7 +48,15 @@ test('F12 fluxo integrado: inicia Mundial com lista manual e preserva convocaç�
  const salvo=JSON.parse(JSON.stringify(iniciado)),a=salvo.tecnico.temporadas.at(-1);
  assert.equal(a.origemConvocacao,'manual');
  assert.deepEqual(a.convocadosSelecao.map(p=>String(p.id)),ids);
- assert.ok(salvo.tecnico.copasEmJogo.campeonatos.some(cp=>cp.nome==='Copa do Mundo'));
+ const mundial=salvo.tecnico.copasEmJogo.campeonatos.find(cp=>cp.nome==='Copa do Mundo');
+ assert.ok(mundial);assert.equal(mundial.inscricaoSelecaoF12.status,'confirmada');
+ assert.deepEqual(mundial.inscricaoSelecaoF12.ids,ids);
+ assert.deepEqual(a.torneios.find(cp=>cp.nome==='Copa do Mundo').inscricaoSelecaoF12,mundial.inscricaoSelecaoF12);
+ assert.deepEqual(resolverInscricaoF12(salvo.tecnico,mundial),a.convocadosSelecao);
+ const futuro={...salvo.tecnico,selecoesV2:{selecoes:{BRA:{ano:2031,convocados:[]}}}};
+ assert.deepEqual(resolverInscricaoF12(futuro,mundial),a.convocadosSelecao);
+ assert.ok(escalacaoSelecaoF12(futuro,mundial));
+ assert.equal(resolverInscricaoF12(futuro,{...mundial,inscricaoSelecaoF12:{...mundial.inscricaoSelecaoF12,ids:['80']}}),null);
  assert.equal(salvo.tecnico.ano,2031);
  assert.equal(JSON.stringify(x),antes);
  const suspenso={...x,mundo:{...x.mundo,jogadores:x.mundo.jogadores.map(p=>String(p.id)===ids[0]?{...p,suspenso:true}:p)}};
@@ -89,4 +98,22 @@ test('F12 primeira partida interativa registra participantes da convocação, se
  const ids=new Set(lerPreliminarF12(x).principal);
  assert.ok(ficha.ids.every(id=>ids.has(String(id))));
  assert.ok(ficha.gols.every(([autor,assist])=>ids.has(String(autor))&&(assist==null||ids.has(String(assist)))));
+});
+
+test('F12 inscrição distingue perfis, valida nacionalidade, duplicidade e limites sem apagar registros',()=>{
+ const lista=estado.selecoes.BRA.convocados;
+ const criar=(tipo,convocados=lista)=>criarInscricaoF12({nac:'BRA',ano:2030,nome:'Teste',tipo,convocados,origem:'manual'});
+ const antes=JSON.stringify(lista);
+ for(const tipo of ['copaMundo','continentalSelecao','eliminatorias','amistoso']){
+  const r=criar(tipo);assert.equal(r.status,'confirmada');assert.equal(r.ids.length,26);assert.equal(r.goleiros,3);
+  assert.equal(r.regra.bloqueio,['copaMundo','continentalSelecao'].includes(tipo)?'torneio':'janela-anual');
+ }
+ assert.equal(regraInscricaoF12('liga'),null);assert.equal(criar('liga'),null);
+ assert.ok(criar('copaMundo',[...lista,j(80,'ATA',99,'ARG')]).motivos.includes('identidade-ou-nacionalidade'));
+ assert.ok(criar('copaMundo',[...lista,lista[0]]).motivos.includes('identidade-ou-nacionalidade'));
+ assert.ok(criar('copaMundo',[...lista,j(99,'ATA')]).motivos.includes('limite-inscricao'));
+ assert.ok(criar('copaMundo',lista.filter(p=>p.posicao!=='GOL')).motivos.includes('goleiros-insuficientes'));
+ assert.ok(criar('copaMundo',lista.slice(0,5)).motivos.includes('linha-insuficiente'));
+ assert.equal(JSON.stringify(lista),antes);
+ assert.equal(resolverInscricaoF12(c.tecnico,{}),undefined);
 });

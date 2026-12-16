@@ -6,6 +6,7 @@ import {CLUBES} from '../src/dados/data.js';
 import {auditarMercadoElencosHistoria,fotografiaVinculosHistoria,fluxosElencosHistoria,detalharSaidasMercadoF8} from '../src/simulacao/auditoriaMercadoElencosHistoria.js';
 import {renovarJogadorTecnico} from '../src/treinador/mercadoTecnico.js';
 import {clubesParaRastreioF8} from '../src/treinador/rastreioElencosVulneraveisF8.js';
+import {resumirCausasRastreioF8} from '../src/treinador/diagnosticoCausasRastreioF8.js';
 import {janelaRecrutamentoHistoria} from '../src/treinador/janelaRecrutamentoHistoria.js';
 const anos=Number(process.argv[2]||10),origem=process.argv[3]||'direta',seed=process.argv[4]||'A',saida=process.argv[5]||'auditoria/mercado-elencos.json';
 const politica=process.argv[6]||'sem-acoes';
@@ -67,4 +68,6 @@ for(let i=0;i<anos;i++){
  assert.equal(c.tecnico.fase,'resultado');assert.equal(c.tecnico.ano,ano+1);
  registrar('fechamento',ano);c=JSON.parse(JSON.stringify(c));
 }
+relatorio.diagnosticoCausas=resumirCausasRastreioF8(relatorio);
 relatorio.concluido=true;writeFileSync(saida,JSON.stringify(relatorio,null,2));
+console.log(JSON.stringify({resumoCausasF8:relatorio.diagnosticoCausas}));

@@ -43,6 +43,6 @@ export function observarLigaH4(card){
  }
  const fichas=registros.filter(p=>p.ficha);
  return {escopo:'somente liga',janelas,projecao:projetarEvolucaoH4(livro),rodadasConcluidas:l.indice,rodadasRegistradas:registros.length,
-  jogos:fichas.filter(p=>p.ficha.jogou).length,titularidades:fichas.every(p=>p.ficha.titular!==null)?fichas.filter(p=>p.ficha.titular).length:null,
+  jogos:fichas.length?fichas.filter(p=>p.ficha.jogou).length:null,titularidades:fichas.length&&fichas.every(p=>p.ficha.titular!==null)?fichas.filter(p=>p.ficha.titular).length:null,
   minutos:fichas.length?fichas.reduce((n,p)=>n+p.ficha.minutos,0):null,observados:fichas.reduce((n,p)=>n+p.duracao,0)};
 }

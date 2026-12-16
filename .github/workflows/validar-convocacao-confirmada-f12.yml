@@ -15,5 +15,5 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-package-lock --no-audit --no-fund
-      - run: node --test tests/fm-f12-convocacao-confirmada.test.mjs tests/fm-f12-lista-preliminar.test.mjs tests/selecoes-tecnico.test.mjs tests/copa-mundo-tecnico-jogavel.test.mjs
+      - run: node --test tests/fm-f12-convocacao-confirmada.test.mjs tests/fm-f12-lista-preliminar.test.mjs tests/selecoes-tecnico.test.mjs tests/copa-mundo-tecnico-jogavel.test.mjs tests/recordes-futebol.test.mjs tests/acervo-selecoes-historicas.test.mjs tests/indice-recordes.test.mjs
       - run: npm run build

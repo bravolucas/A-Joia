@@ -40,3 +40,15 @@ test('H4 base preservada e meses recalculados sem duplicar evolução',()=>{
  const m=observarLigaH4(k);assert.equal(m.projecao.mesesObservados,2);
  assert.deepEqual(observarLigaH4(k),m);assert.equal(k.baseMensalH4.meses.length,0);
 });
+
+import {planejarAgendaLigaH7} from '../src/jogador/historia2/preparacao.js';
+test('H7 agenda parcial condicional não interpreta pausa de seleção ou tela de resultado como jogo',()=>{
+ const k=iniciar(),p=planejarAgendaLigaH7(c,k,{tipo:'selecao',data:-4.95});
+ assert.equal(p.condicional,true);assert.equal(p.situacao,'desconhecida');assert.equal(p.dias.length,7);
+ assert.equal(p.dias[0].ano,2029);assert.equal(p.dias[0].mes,7);
+ assert.equal(p.dias[0].compromisso,false);assert.ok(p.dias.some(d=>d.compromisso));
+ assert.equal(planejarAgendaLigaH7({...c,museuId:'outro'},k,{tipo:'liga',data:-4.8}),null);
+ assert.equal(planejarAgendaLigaH7(c,base(),{tipo:'liga',data:-4.8}),null);
+ const a=planejarAgendaLigaH7(c,k,{tipo:'copa',data:-4.95,decisao:{adversario:'F'}});
+ assert.equal(a.dias[0].compromisso,true);
+});

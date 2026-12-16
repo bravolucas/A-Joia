@@ -26,3 +26,23 @@ test('H14 histórico posicional não atribui defesa incompatível com o placar o
  const r=projetarPosicionalTemporadaH14(t,'x');assert.equal(r.defesasRegistradas,3);assert.equal(r.competicoes[0].defesasRegistradas,null);
  assert.equal(t.livroH6.partidas[0].ficha.posicional.goleiro.defesas,3);
 });
+
+test('H14 taxas usam minutos das fichas válidas e precisão ponderada',()=>{
+ const t=novo();
+ t.livroH6.partidas[0]={...t.livroH6.partidas[0],ficha:{...t.livroH6.partidas[0].ficha,posicional:{...posicional,simulado:{passesTentados:10,passesCertos:5,desarmes:3,interceptacoes:2}}}};
+ t.livroH6.partidas[1]={...t.livroH6.partidas[1],ficha:{...t.livroH6.partidas[1].ficha,minutos:45,posicional:{...posicional,simulado:{passesTentados:30,passesCertos:27,desarmes:2,interceptacoes:1}}}};
+ const r=projetarPosicionalTemporadaH14(t,'x');
+ assert.equal(r.taxas.minutosAmostra,135);assert.equal(r.taxas.acertoPasses,80);
+ assert.equal(r.taxas.desarmes90,3.33);assert.equal(r.taxas.interceptacoes90,2);
+ assert.equal(r.taxas.percentualDefesas,75);assert.equal(r.goleiroCompleto,false);
+ assert.equal(r.competicoes[0].taxas.acertoPasses,50);assert.equal(r.competicoes[1].taxas.acertoPasses,90);
+ assert.equal(r.competicoes[1].taxas.percentualDefesas,null);
+});
+test('H14 taxas preservam denominadores desconhecidos e cobertura de goleiro',()=>{
+ const t=novo();assert.equal(projetarPosicionalTemporadaH14(t,'x').goleiroCompleto,true);
+ t.livroH6.partidas[0]={...t.livroH6.partidas[0],ficha:{...t.livroH6.partidas[0].ficha,posicional:null}};
+ const r=projetarPosicionalTemporadaH14(t,'x');
+ assert.equal(r.taxas.minutosAmostra,90);assert.equal(r.taxas.acertoPasses,85);
+ assert.equal(r.competicoes[0].taxas.acertoPasses,null);assert.equal(r.competicoes[0].taxas.desarmes90,null);
+ assert.equal(r.goleiroCompleto,false);assert.equal(r.temporadaCompleta,false);
+});

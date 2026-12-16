@@ -86,3 +86,13 @@ test('F4.6: perfil canônico alimenta a folha compacta sem alterar o atleta',()=
  assert.equal(atributosBolasParadasF46({...p,passe:99}).passe,99);
  assert.ok(JSON.stringify(atributos).length<100);
 });
+
+import {estatisticasBolasParadasF46} from '../src/simulacao/eventosBolasParadasF46.js';
+test('F4.6: leitura legada e estatísticas por origem sem dupla contagem',()=>{
+ assert.deepEqual(preferenciasBolasParadasHistoria(undefined),{ofensiva:'segundo-pau',defensiva:'mista'});
+ assert.deepEqual(preferenciasBolasParadasHistoria({}),preferenciasBolasParadasHistoria(undefined));
+ const jogo={casa:'A',fora:'B',finalizacoes:[{time:'A',origemF46:'escanteio',xg:.2,desfecho:'gol'},{time:'A',origemF46:'falta',xg:.1,desfecho:'fora'},{time:'B',origemF46:'escanteio',xg:.15,desfecho:'defesa'},{time:'A',xg:.3,desfecho:'gol'}]};
+ const antes=JSON.stringify(jogo),r=estatisticasBolasParadasF46(jogo);
+ assert.deepEqual(r[0].escanteios,{finalizacoes:1,gols:1,xg:.2});assert.deepEqual(r[0].faltas,{finalizacoes:1,gols:0,xg:.1});assert.deepEqual(r[1].escanteios,{finalizacoes:1,gols:0,xg:.15});assert.equal(r[1].faltas.finalizacoes,0);
+ assert.equal(estatisticasBolasParadasF46({finalizacoes:[]}),null);assert.equal(JSON.stringify(jogo),antes);
+});

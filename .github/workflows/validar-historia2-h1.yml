@@ -1,0 +1,19 @@
+name: História 2.0 — contratos H1
+on:
+  pull_request:
+    paths:
+      - 'src/jogador/historia2/**'
+      - 'tests/historia2-*.test.mjs'
+      - '.github/workflows/validar-historia2-h1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contratos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/historia2-contratos.test.mjs

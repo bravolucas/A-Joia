@@ -43,3 +43,9 @@ test('H6 ponte H4 exige janela fechada, denominador comprovado e cobertura',()=>
  const livro=registrarMesH4(criarLivroH4(c),janela);assert.equal(projetarEvolucaoH4(livro).mesesObservados,1);
  assert.equal(janelaH4DeH6({...a.livroH6,conflito:true},op),null);
 });
+
+test('H6 reconhece prorrogação do motor e recusa clube externo',()=>{
+ const j={...jogo(2,{jogou:true,titular:true,minutos:120,gols:0,assist:0}),prorrogacao:{golsCasa:0,golsFora:0}};
+ assert.equal(fichaParticipacaoH6(j,'A').minutos,120);assert.equal(fichaParticipacaoH6(j,'C'),null);
+ const n=registrarPartidaH6(iniciar(),j,'prorrogacao');assert.equal(n.livroH6.partidas[0].duracao,120);
+});

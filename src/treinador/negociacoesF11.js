@@ -313,3 +313,13 @@ export function vincularOrcamentoContratoF11(t,orcamento){
  if(!historia(t)||!vigencia||!['vigente','ultimo-ano'].includes(vigencia.status)||t.contratoF11?.clube!==t.clube)return {};
  return registrarIndicadoresFinanceirosF11(t,orcamento);
 }
+
+// Count documented U21 minutes only with complete match coverage and known player identities.
+export function apurarMinutosJovensF11(t,atletas,registro){
+ if(!historia(t)||!t.clube||!Array.isArray(atletas)||!Number.isFinite(registro?.possiveis)||registro.possiveis<=0||registro.observados!==registro.possiveis||!(registro.minutos instanceof Map))return null;
+ const porId=new Map();
+ for(const p of atletas){if(p?.id==null||porId.has(String(p.id)))return null;porId.set(String(p.id),p);}
+ let minutos=0;
+ for(const [id,m] of registro.minutos){const p=porId.get(String(id));if(!p||!Number.isFinite(p.idade)||!Number.isInteger(m)||m<0||m>registro.possiveis)return null;if(p.idade<=21)minutos+=m;}
+ return {clube:t.clube,ano:t.ano,minutosSub21:minutos,cobertura:1};
+}

@@ -1,6 +1,6 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
-import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,avaliarMetasContratoF11} from './negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,avaliarMetasContratoF11,arquivarMetasF11} from './negociacoesF11.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
@@ -120,7 +120,7 @@ export function aposentarTecnico(c){
  if(!c?.tecnico||c.tecnico.aposentado||c.tecnico.partidaManualHistoria)return c;
  const novo=clonarEstado(c),t=novo.tecnico;
  const pendencias={andamento:t.andamento||t.temporadaPausada||null,copas:t.copasEmJogo||null,finais:t.finaisPendentes||[]};
- novo.tecnico={...t,idade:idadeAtualTecnico(c),aposentado:true,fase:'aposentado',aposentadoria:{idade:idadeAtualTecnico(c),ano:t.ano,motivo:'voluntaria',pendencias},copasEmJogo:null,finaisPendentes:[],andamento:null,temporadaPausada:null,paradaPendente:null,intervencaoPendente:null,conviteSelecao:null,propostas:[]};
+ novo.tecnico={...t,...arquivarMetasF11(t),idade:idadeAtualTecnico(c),aposentado:true,fase:'aposentado',aposentadoria:{idade:idadeAtualTecnico(c),ano:t.ano,motivo:'voluntaria',pendencias},copasEmJogo:null,finaisPendentes:[],andamento:null,temporadaPausada:null,paradaPendente:null,intervencaoPendente:null,conviteSelecao:null,propostas:[]};
  return registrarHistoriaTecnico(novo);
 }
 /** Rescisão voluntária: preserva o que foi jogado e não resolve partidas pendentes. */

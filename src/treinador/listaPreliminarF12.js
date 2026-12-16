@@ -12,10 +12,18 @@ export function lerPreliminarF12(c,pool=poolElegiveisF12(c)){
  const linhas=lista=>lista.map(id=>({id,atleta:porId.get(id)??null}));
  const convocados=linhas(principal),reservas=linhas(suplentes);
  const editavel=t.fase==='pretemporada'&&!t.demitido&&!t.desempregado&&!t.aposentado&&!t.copasEmJogo&&!t.temporadaPausada&&!t.andamento?.jogos&&!t.andamento?.rodadas&&!t.finaisPendentes?.length;
- return {nac:t.selecao,ano:t.ano,editavel,principal,suplentes,convocados,reservas,goleiros:convocados.filter(x=>x.atleta?.apto&&x.atleta.setor==='GOL').length,invalidos:convocados.concat(reservas).filter(x=>!x.atleta?.apto).length};
+ const confirmada=atual&&s.confirmada===true;
+ const aptosLinha=convocados.filter(x=>x.atleta?.apto&&x.atleta.setor!=='GOL').length;
+ const impedimento=convocados.some(x=>!x.atleta?.apto)?'Há atletas indisponíveis ou sem cadastro válido na lista principal':convocados.filter(x=>x.atleta?.apto&&x.atleta.setor==='GOL').length<3?'São necessários três goleiros aptos':aptosLinha<10?'São necessários dez jogadores de linha aptos':null;
+ return {nac:t.selecao,ano:t.ano,editavel,confirmada,impedimento,principal,suplentes,convocados,reservas,goleiros:convocados.filter(x=>x.atleta?.apto&&x.atleta.setor==='GOL').length,invalidos:convocados.concat(reservas).filter(x=>!x.atleta?.apto).length};
 }
 export function agirPreliminarF12(c,acao){
  const t=contexto(c),pool=poolElegiveisF12(c),r=lerPreliminarF12(c,pool);if(!t||!r?.editavel||acao?.nac!==r.nac||acao.ano!==r.ano)return c;
+ if(acao.tipo==='confirmar'||acao.tipo==='cancelar-confirmacao'){
+  const confirmada=acao.tipo==='confirmar';
+  if(r.confirmada===confirmada||confirmada&&r.impedimento)return c;
+  return {...c,tecnico:{...t,preliminarF12:{versao:1,nac:r.nac,ano:r.ano,principal:r.principal,suplentes:r.suplentes,confirmada}}};
+ }
  let principal=r.principal,suplentes=r.suplentes;
  const id=typeof acao.id==='string'?acao.id:null;
  if(acao.tipo==='preencher'){

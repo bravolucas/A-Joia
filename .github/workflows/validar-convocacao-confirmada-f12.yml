@@ -1,0 +1,19 @@
+name: Validar convocação confirmada F12
+on:
+  pull_request:
+    branches: [feat/f12-lista-preliminar]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  convocacao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f12-convocacao-confirmada.test.mjs tests/fm-f12-lista-preliminar.test.mjs tests/selecoes-tecnico.test.mjs tests/copa-mundo-tecnico-jogavel.test.mjs
+      - run: npm run build

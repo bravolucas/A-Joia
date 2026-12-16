@@ -371,3 +371,13 @@ export function apurarEvolucaoJovensF11(t,inicio,fim){
  const ganhos=elegiveis.map(([id,p])=>b.get(id).ovr-p.ovr);
  return {clube:t.clube,ano:t.ano,atletasAvaliados:ganhos.length,atletasEvoluidos:ganhos.filter(n=>n>0).length,ganhoMedio:ganhos.reduce((s,n)=>s+n,0)/ganhos.length};
 }
+
+// Persist a compact opening roster snapshot; never overwrite it on reload.
+export function registrarInicioFormacaoF11(t,jogadores){
+ const v=vigenciaContratoF11(t);
+ if(!v||v.status==='vencido'||!Array.isArray(jogadores)||t.tipoEquipe==='selecao')return {};
+ if(t.inicioFormacaoF11?.clube===t.clube&&t.inicioFormacaoF11.ano===t.ano)return {};
+ const elenco=jogadores.filter(p=>p.clubeNome===t.clube&&!p.aposentado);
+ if(!elenco.length||elenco.some(p=>p.id==null||!Number.isInteger(p.idade)||!Number.isFinite(p.ovr)||p.ovr<0||p.ovr>100)||new Set(elenco.map(p=>String(p.id))).size!==elenco.length)return {};
+ return {inicioFormacaoF11:{clube:t.clube,ano:t.ano,completo:true,atletas:elenco.map(p=>({id:p.id,idade:p.idade,ovr:p.ovr,...(Number.isFinite(p.potencial)?{potencial:p.potencial}:{})}))}};
+}

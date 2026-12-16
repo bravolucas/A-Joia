@@ -1,3 +1,4 @@
+import {configurarBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {podeAlterarFolhaHistoria} from './tetoSalarialHistoria.js';
 import {definirFocoIndividualF5} from './focoIndividualF5.js';
 import {mercadoFinanceiroHistoria,inicializarOrcamentoMercadoHistoria,contextoFinanceiroOfertasHistoria,conciliarOfertasFinanceirasHistoria} from './financasOfertasHistoria.js';
@@ -698,6 +699,10 @@ export function contratarComissaoNominalHistoria(c,id,opcoes={}){
 
 export function negociarElencoTecnico(c,tipo,id,anos=3){
  try {
+  if(tipo==='bolas-paradas-f46'){
+   const novo=configurarBolasParadasHistoria(c,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Rotinas de bolas paradas registradas.',erro:false}}};
+  }
   if(tipo==='foco-individual-f5'){
    const novo=definirFocoIndividualF5(c,id,anos);
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:anos===null?'Foco individual removido.':'Foco individual definido.',erro:false}}};

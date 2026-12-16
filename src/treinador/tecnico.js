@@ -1,3 +1,4 @@
+import {preferenciasBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {avancarMissoesScoutingF7} from './scoutingHistoria.js';
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
@@ -1172,7 +1173,7 @@ export function simularEtapaTecnico(c, rng = sorteio) {
     const folhaRodada=t.modalidade==='historia'&&t.motorTecnicoVersao===2?escalacaoHistoricaTecnico(c,t,{registros:confrontos}):folhaJogo;
     const folhaAdversaria=folhaEmergencialAdversarioHistoria(c,adversario.nome);
     const odds=probabilidadesConfrontoTecnico(t,adversario,elencoRapido,folhaRodada,folhaAdversaria);
-    const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido,folhaRodada,folhaAdversaria),rng,{escalacao:folhaRodada,escalacaoAdversariaHistoria:folhaAdversaria,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,t.liga,i+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
+    const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido,folhaRodada,folhaAdversaria),rng,{...(t.modalidade==='historia'&&t.tipoEquipe!=='selecao'?{bolasParadasF46:preferenciasBolasParadasHistoria(t)}:{}),escalacao:folhaRodada,escalacaoAdversariaHistoria:folhaAdversaria,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,t.liga,i+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
     const r=novoPlacar?null:rng();
     const resultado=novoPlacar?.resultado??(r<odds.vitoria?'V':r<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') v++; else if (resultado === 'E') e++; else d++;
@@ -1272,13 +1273,13 @@ export function prepararSessaoLigaHistoria(c,proximo=proximoCompromissoTecnico(c
  const perfis=perfisConfrontoMotorTecnico(plano,proximo.adversario,elenco,folha,folhaAdversaria);
  const chave=chaveLigaManualHistoria(t,proximo);
  const sessao=iniciarSessaoPartidaHistoria(taxasPartidaTecnico(...perfis),{escalacao:folha,escalacaoAdversariaHistoria:folhaAdversaria,pro:t.clube,contra:proximo.adversario.nome,calibracaoHistoria:t.liga,semente:JSON.stringify(['historia-manual-liga',c.codigo||c.nome||'carreira',t.ano,t.liga,proximo.rodada,t.clube,proximo.adversario.nome])});
- return {chave,ano:t.ano,clube:t.clube,rodada:proximo.rodada,data:proximo.data,estrategia:'manter',probabilidades:probabilidadesConfrontoTecnico(plano,proximo.adversario,elenco,folha,folhaAdversaria),sessao:aplicarMandatoTrocasSessaoHistoria(t,sessao)};
+ return {chave,ano:t.ano,clube:t.clube,rodada:proximo.rodada,data:proximo.data,estrategia:'manter',probabilidades:probabilidadesConfrontoTecnico(plano,proximo.adversario,elenco,folha,folhaAdversaria),sessao:aplicarMandatoTrocasSessaoHistoria(t,{...sessao,estado:{...sessao.estado,bolasParadasF46:preferenciasBolasParadasHistoria(t)}})};
 }
 export function prepararSessaoCopaTecnicoHistoria(c,prox=proximoCompromissoTecnico(c.tecnico)){
  const t=c.tecnico;
  if(t.modalidade!=='historia'||t.motorTecnicoVersao!==2||!temCalendarioTecnico(t)||t.resultadoLigaPendente||prox?.tipo!=='copa'||!prox.decisao||prox.decisao.penaltis||!Number.isFinite(prox.data))return null;
  const {campanha,folha,folhaAdversaria}=prepararPartidaCopaHistoria(c,prox.campanha),sessao=iniciarSessaoCopaHistoria(campanha,folha,folhaAdversaria);
- return sessao?{tipo:'copa',chave:prox.chave,ano:t.ano,clube:t.clube,data:prox.data,estrategia:'controlar',perfilTecnicoUsuario:campanha.perfilTecnicoUsuario,sessao:aplicarMandatoTrocasSessaoHistoria(t,sessao)}:null;
+ return sessao?{tipo:'copa',chave:prox.chave,ano:t.ano,clube:t.clube,data:prox.data,estrategia:'controlar',perfilTecnicoUsuario:campanha.perfilTecnicoUsuario,sessao:aplicarMandatoTrocasSessaoHistoria(t,{...sessao,estado:{...sessao.estado,bolasParadasF46:preferenciasBolasParadasHistoria(t)}})}:null;
 }
 export function definirAcompanhamentoTecnico(c,ativo){
  validarMudancaTatica(c?.tecnico);
@@ -1387,7 +1388,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const folhaRodada=manual?manual.sessao.estado.escalacao:t.modalidade==='historia'&&t.motorTecnicoVersao===2?escalacaoHistoricaTecnico(c,planoJogo,{registros:confrontos,data:datasCalendario?.[rodada]}):folhaJogo;
     const folhaAdversaria=manual?null:folhaEmergencialAdversarioHistoria(c,adversario.nome);
     const odds = manual?manual.probabilidades:probabilidadesConfrontoTecnico(planoJogo, adversario, elencoRapido, folhaRodada,folhaAdversaria);
-    const novoPlacar=manual?resultadoSessaoPartidaHistoria(manual.sessao):t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaRodada,folhaAdversaria),rng,{escalacao:folhaRodada,escalacaoAdversariaHistoria:folhaAdversaria,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,planoJogo.liga,rodada+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
+    const novoPlacar=manual?resultadoSessaoPartidaHistoria(manual.sessao):t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaRodada,folhaAdversaria),rng,{...(t.modalidade==='historia'&&t.tipoEquipe!=='selecao'?{bolasParadasF46:preferenciasBolasParadasHistoria(t)}:{}),escalacao:folhaRodada,escalacaoAdversariaHistoria:folhaAdversaria,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,planoJogo.liga,rodada+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
     const sorteioResultado=novoPlacar?null:rng();
     const resultado=novoPlacar?.resultado??(sorteioResultado<odds.vitoria?'V':sorteioResultado<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') vitorias++;

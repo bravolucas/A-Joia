@@ -1,3 +1,4 @@
+import {prepararChancesF46} from './eventosBolasParadasF46.js';
 import {simularPosseMinutoF3} from './posseDuelosF3.js';
 import {validarPlanoTaticoF4} from '../treinador/planoTaticoF4.js';
 import {fatoresConversaoF3} from './momentosAtributosF3.js';
@@ -22,7 +23,7 @@ const pesos={GOL:[0,1.2],DEF:[.25,1],MEI:[.65,.6],ATA:[1,.2]};
 const peso=(p,minuto)=>pesos[setorJogador({posicao:vagaEmMinutoHistoria(p,minuto)})];
 const anonimos=()=>['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','MEI','ATA','ATA'].map((vaga,slot)=>({slot,vaga,inicio:1,fim:90,amarelos:0}));
 
-export function criarEstadoDinamicoHistoria({escalacao,escalacaoAdversariaHistoria,semente,pro,contra,manual=false,regraTrocasHistoria,calibracaoHistoria,pilotoAtributosF3=false,pilotoPosseF3=false,planosTaticosF4=null}){
+export function criarEstadoDinamicoHistoria({escalacao,escalacaoAdversariaHistoria,semente,pro,contra,manual=false,regraTrocasHistoria,calibracaoHistoria,pilotoAtributosF3=false,pilotoPosseF3=false,planosTaticosF4=null,bolasParadasF46=null}){
  escalacao=structuredClone(escalacao??null);
  const titulares=[...new Map((escalacao?.titulares||[]).filter(t=>t.jogador?.id!=null).map(t=>[
   String(t.jogador.id),{...t.jogador,id:String(t.jogador.id),vaga:t.vaga},
@@ -32,7 +33,7 @@ export function criarEstadoDinamicoHistoria({escalacao,escalacaoAdversariaHistor
  const planos={};
  if(pilotoPosseF3===true){for(const [lado,lista] of [['pro',titulares],['contra',rivais]]){const p=validarPlanoTaticoF4(planosTaticosF4?.[lado],lista.map(x=>x.id));if(p)planos[lado]=p;}}
  const plano=participacaoPartidaHistoria({escalacao,partidaId:semente,finalizacoes:[]},titulares);
- return {versao:1,...(pilotoPosseF3===true?{pilotoPosseF3:true,posseF3:[],planosTaticosF4:planos}:{}),...(pilotoAtributosF3===true?{pilotoAtributosF3:true}:{}),semente:String(semente??'partida'),pro:pro||escalacao?.clube||'Equipe',contra:contra||'Adversário',escalacao,
+ return {versao:1,...(bolasParadasF46?{bolasParadasF46:structuredClone(bolasParadasF46)}:{}),...(pilotoPosseF3===true?{pilotoPosseF3:true,posseF3:[],planosTaticosF4:planos}:{}),...(pilotoAtributosF3===true?{pilotoAtributosF3:true}:{}),semente:String(semente??'partida'),pro:pro||escalacao?.clube||'Equipe',contra:contra||'Adversário',escalacao,
   participantes:titulares.map(p=>({...p,inicio:1,fim:90,titular:true,amarelos:0})),
   genericosPro:titulares.length||escalacao?.cadastroConfirmadoHistoria?[]:anonimos(),oponentes:rivais,...(adversarioConfirmado?{adversarioConfirmadoHistoria:true,numeroInicialAdversarioHistoria:rivais.length}:{}),
   ...(regraTrocasHistoria?{regraTrocasHistoria}:{}),...(perfilCalibracaoHistoria(calibracaoHistoria)?{calibracaoHistoria:perfilCalibracaoHistoria(calibracaoHistoria)}:{}),plano:manual?[]:plano.substituicoes,substituicoes:[],disciplina:[],periodos:[],ate:0,...(manual?{manual:true,intervencoes:[]}: {})};
@@ -245,7 +246,7 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
   if(anterior&&anterior.fim===minuto-1&&anterior.taxas.pro===taxasEfetivas.pro&&anterior.taxas.contra===taxasEfetivas.contra&&anterior.jogadores.pro===jogadores.pro&&anterior.jogadores.contra===jogadores.contra)anterior.fim=minuto;
   else estado.periodos.push({inicio:minuto,fim:minuto,taxas:taxasEfetivas,jogadores});
   const sorteioMinuto=estado.manual?geradorTecnico(`${estado.semente}|finalizacoes-manual-v1|${minuto}`):rng;
-  const resultado=simularFinalizacoesHistoria(atuais,sorteioMinuto,{inicio:minuto-1,duracao:1,fator,calibracao:estado.calibracaoHistoria,...(estado.pilotoAtributosF3?{conversaoF3:fatoresConversaoF3(estado,minuto,cachePosseF3),versaoCalibracaoF3:estado.versaoCalibracaoF3}:{})});
+  const resultado=simularFinalizacoesHistoria(atuais,sorteioMinuto,{inicio:minuto-1,duracao:1,fator,calibracao:estado.calibracaoHistoria,prepararChanceF46:prepararChancesF46(estado,minuto),...(estado.pilotoAtributosF3?{conversaoF3:fatoresConversaoF3(estado,minuto,cachePosseF3),versaoCalibracaoF3:estado.versaoCalibracaoF3}:{})});
   pro+=resultado.pro;contra+=resultado.contra;finalizacoes.push(...resultado.finalizacoes);
  }
  estado.ate=estado.encerramento?.minuto??fim;

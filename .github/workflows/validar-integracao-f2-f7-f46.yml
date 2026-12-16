@@ -1,0 +1,20 @@
+name: Validar integração F2 F7 F4.6
+on:
+  pull_request:
+    branches: [integracao/f2-f7-consolidada-dez16]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f2-credito-permanente.test.mjs tests/fm-f2-sincronizar-evolucao.test.mjs tests/fm-f2-piloto-evolucao.test.mjs tests/fm-f2-evolucao-mensal.test.mjs tests/fm-f2-f5-acompanhamento.test.mjs tests/fm-f7-comissao-consultiva.test.mjs tests/fm-f7-missoes-calendario.test.mjs tests/fm-f7-missoes-funcao.test.mjs tests/fm-f7-especializacao-olheiro.test.mjs tests/fm-f7-mandato-olheiro.test.mjs tests/fm-f6-f7-fundacoes.test.mjs tests/treinador-historia-formacao-comissao.test.mjs tests/treinador-historia-recrutamento-scouting.test.mjs tests/treinador-historia-recrutamento-livres-intermediaria.test.mjs tests/fm-f46-bolas-paradas.test.mjs
+      - run: node scripts/benchmark-bolas-paradas-f46.mjs
+      - run: npm run build

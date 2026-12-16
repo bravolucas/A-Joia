@@ -110,6 +110,12 @@ export function estatisticasSelecaoF12(t,anoFiltro=null){
  return anoFiltro===null?h.geral:h.porAno.get(anoFiltro)||finalizar(novoRelatorio(),h.geral.anos);
 }
 
+// Recortes anuais consistentes com a consolidação geral, sem recalcular cada ano.
+export function estatisticasAnuaisSelecaoF12(t){
+ const h=consolidarSelecaoF12(t);
+ return h?h.geral.anos.map(ano=>({ano,...h.porAno.get(ano)})):[];
+}
+
 // Líderes do recorte exibido, não recordes absolutos do mundo.
 // Empates são preservados; minutos incompletos não disputam a marca de minutagem.
 export function lideresInternacionaisF12(relatorio){

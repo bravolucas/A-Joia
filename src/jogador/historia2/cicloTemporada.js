@@ -2,12 +2,14 @@
 // escalação ou saúde. Relógio de edição, não calendário civil.
 import {criarLivroH4,registrarMesH4,projetarEvolucaoH4} from './desenvolvimento.js';
 import {janelaH4DeH6} from './participacao.js';
+import {registrarAmistososH12} from './participacaoSelecao.js';
 const int=x=>Number.isSafeInteger(x)&&x>=0;
 const valido=x=>Number.isFinite(x);
 const chave=(ano,liga,rodada)=>JSON.stringify([ano,'liga','liga|'+liga+'|'+rodada]);
 export function iniciarCicloH(c,card){
  if(!c||!card?.livroH6||card.livroH6.atletaId!==c.museuId||card.ano!==c.ano||Object.hasOwn(card,'baseH4'))return card;
- const base=criarLivroH4(c);return base?{...card,baseH4:base}:card;
+ const novo=registrarAmistososH12(card,c.nac);
+ const base=criarLivroH4(c);return base?{...novo,baseH4:base}:novo;
 }
 function contexto(card){
  const h=card?.livroH6,l=card?.ligaPropria;

@@ -1,6 +1,6 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
-import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11} from './negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11} from './negociacoesF11.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
@@ -151,7 +151,7 @@ export function pedirDemissaoTecnico(c,rng){
   // O ciclo incompleto segue a mesma passagem anual de uma saída forçada no meio da temporada.
   novo.idade=idadeAtualTecnico(c)+1;novo.ano=c.ano+1;t.idade=novo.idade;t.ano++;
  }
- novo.tecnico={...t,clube:null,clubeReferencia:clube,tipoEquipe:null,selecao:null,classificacaoSelecao:null,pais:null,liga:null,salario:0,desempregado:true,demitido:false,clubeInicialEscolhido:true,fase:'resultado',anosDesempregado:0,ultimaSaida:saida,saidasVoluntarias:[...(t.saidasVoluntarias||[]),saida],andamento:null,temporadaPausada:null,paradaPendente:null,intervencaoPendente:null,reuniaoPendente:false,copasEmJogo:null,finaisPendentes:[],conviteSelecao:null,ultimaFinal:null,ultimaNegociacao:null,promessaContrato:null,contratoCurto:null,participantesLiga:null,personagens:[],noticiasElenco:[],rivalTecnico:null,retornoIdolo:false,decisoes:[],cartas:[],efeitosPendentes:[],efeitosRecebidos:[],ajusteTurno:null,planoRapido:null,propostas:[],propostasCoerentesVersao:4};
+ novo.tecnico={...t,...liquidarRescisaoF11(t,'pedido-demissao',{clausulaRebaixamento:clausula}),clube:null,clubeReferencia:clube,tipoEquipe:null,selecao:null,classificacaoSelecao:null,pais:null,liga:null,salario:0,desempregado:true,demitido:false,clubeInicialEscolhido:true,fase:'resultado',anosDesempregado:0,ultimaSaida:saida,saidasVoluntarias:[...(t.saidasVoluntarias||[]),saida],andamento:null,temporadaPausada:null,paradaPendente:null,intervencaoPendente:null,reuniaoPendente:false,copasEmJogo:null,finaisPendentes:[],conviteSelecao:null,ultimaFinal:null,ultimaNegociacao:null,promessaContrato:null,contratoCurto:null,participantesLiga:null,personagens:[],noticiasElenco:[],rivalTecnico:null,retornoIdolo:false,decisoes:[],cartas:[],efeitosPendentes:[],efeitosRecebidos:[],ajusteTurno:null,planoRapido:null,propostas:[],propostasCoerentesVersao:4};
  if(t.modoTreinadorRapido)novo.tecnico.verbaRapida=undefined;
  if(t.mercadoTecnicosIA)novo.tecnico.mercadoTecnicosIA=trocarClubeMercadoIA(t.mercadoTecnicosIA,clubesMercadoHistoria(t),null,t.ano);
  novo.tecnico.propostas=gerarPropostasTecnico(novo.tecnico,rng||geradorTecnico(`${saida.ano}|${clube}|pedido-demissao|${novo.tecnico.saidasVoluntarias.length}`)).filter(p=>p.nome!==clube);
@@ -1682,7 +1682,7 @@ export function proximaTemporadaTecnico(c) {
   if(vigenciaContratoF11(t)?.status==='vencido'){
     const clube=t.clube,saida={motivo:'fim-contrato',clube,tipoEquipe:t.tipoEquipe||'clube',ano:t.ano,idade:idadeAtualTecnico(c)};
     const mercado=t.mercadoTecnicosIA?trocarClubeMercadoIA(t.mercadoTecnicosIA,clubesMercadoHistoria(t),null,t.ano):undefined;
-    const livre={...t,...desvincularAnoSemClubeHistoria(t),...(mercado?{mercadoTecnicosIA:mercado}:{}),clube:null,clubeReferencia:clube,tipoEquipe:null,selecao:null,pais:null,liga:null,salario:0,desempregado:true,demitido:false,anosDesempregado:0,ultimaSaida:saida,contratoF11:null,renovacaoF11:null,clausulaRebaixamento:null,promessaContrato:null,contratoCurto:null,participantesLiga:null,andamento:null,personagens:[],noticiasElenco:[],rivalTecnico:null,propostas:[],propostasCoerentesVersao:4};
+    const livre={...t,...liquidarRescisaoF11(t,'fim-contrato'),...desvincularAnoSemClubeHistoria(t),...(mercado?{mercadoTecnicosIA:mercado}:{}),clube:null,clubeReferencia:clube,tipoEquipe:null,selecao:null,pais:null,liga:null,salario:0,desempregado:true,demitido:false,anosDesempregado:0,ultimaSaida:saida,contratoF11:null,renovacaoF11:null,clausulaRebaixamento:null,promessaContrato:null,contratoCurto:null,participantesLiga:null,andamento:null,personagens:[],noticiasElenco:[],rivalTecnico:null,propostas:[],propostasCoerentesVersao:4};
     livre.propostas=gerarPropostasTecnico(livre,geradorTecnico(`${t.ano}|${clube}|fim-contrato`));
     return {...c,tecnico:livre};
   }

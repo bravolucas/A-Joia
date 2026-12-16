@@ -1,8 +1,27 @@
 // H6: nota simulada com base na participação registrada, não scouting completo.
+import {validarPosicionalH6} from './estatisticasPosicionais.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const inteiro=x=>Number.isSafeInteger(x)&&x>=0;
 const defensivos=new Set(['GOL','ZAG','LD','LE','ALE','ALD','VOL']);
 export const ORIGEM_NOTA_H6='participacao-h6-v1';
+// Somente novas carreiras engine com ficha posicional validada. Ações são
+// simuladas: não substituir scouting observado nem inflar notas com dados ausentes.
+export function bonusPosicionalNotaH6(perfil,lances,duracao,golsSofridos){
+ if(perfil?.posicional!==1||!inteiro(lances?.minutos)||lances.minutos<15||lances.minutos>duracao)return 0;
+ const pos=validarPosicionalH6(lances.posicional);
+ if(!pos)return 0;
+ const m=lances.minutos,s=pos.simulado;
+ const acerto=s.passesTentados>=Math.max(6,Math.ceil(m/9))
+  ?clamp(((s.passesCertos/s.passesTentados)-.76)*.8,-.16,.16):0;
+ const acao=perfil.posicao!=='GOL'&&defensivos.has(perfil.posicao)
+  ?clamp((s.desarmes+s.interceptacoes)*90/m*.045,0,.18):0;
+ // Defesas só contam se houver atribuição verificada por finalizações reais,
+ // goleiro titular durante todo o jogo e gols sofridos compatíveis com o placar.
+ const g=pos.goleiro;
+ const defesa=perfil.posicao==='GOL'&&lances.titular===true&&m===duracao&&g?.origem==='finalizacoes-motor'&&g.golsSofridos===golsSofridos
+  ?clamp(g.defesas*.07,0,.28):0;
+ return clamp(acerto+acao+defesa,-.16,.38);
+}
 export function avaliarNotaH6(card,jogo,usuario,lances){
  const h=card?.livroH6,p=h?.perfilProducao;
  if(p?.modo!=='ativo'||p.avaliacao!==1||h.versao!==1||h.conflito||p.atletaId!==h.atletaId||p.ano!==h.ano||p.ano!==card.ano||p.clube!==h.clube||p.clube!==card.clube||p.clube!==usuario||p.posicao!==card.posicao)return null;
@@ -18,7 +37,8 @@ export function avaliarNotaH6(card,jogo,usuario,lances){
   saldo=clamp((gp-gc)*.12,-.48,.48);
   if(defensivos.has(p.posicao))saldo+=gc===0?.35:-Math.min(.45,gc*.12);
  }
- const nota=Math.round(clamp(6.2+saldo+lances.gols*.95+lances.assist*.65,3,10)*10)/10;
+ const contextoPosicional=bonusPosicionalNotaH6(p,lances,d,gc);
+ const nota=Math.round(clamp(6.2+saldo+lances.gols*.95+lances.assist*.65+contextoPosicional,3,10)*10)/10;
  return {nota,origemNota:ORIGEM_NOTA_H6};
 }
 export function resumirNotasH6(partidas){

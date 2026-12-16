@@ -50,7 +50,7 @@ export function disputarPenaltisHistoria(preparo,ids,seed,estrategia='canto'){
   const rng=geradorTecnico(seed+'|historia-cobranca-v1|'+i);
   const zonas=u&&estrategia==='forte'?ZONAS_PENALTI.slice(0,3):u&&estrategia==='canto'?ZONAS_PENALTI.filter(z=>!z.startsWith('meio')):ZONAS_PENALTI;
   const alvo=zonas[Math.floor(rng()*zonas.length)];
-  const batida={lado,ordem:n+1,cobradorId:u?cobrador.id:null,cobrador:u?cobrador.nome:null,...resolverCobranca({alvo,forca:cobrador.nota,goleiro:u?preparo.goleiroAdv.notaDefesa:preparo.goleiro.notaDefesa,pressao:n>=3,rng})};
+  const batida={lado,ordem:n+1,cobradorId:u?cobrador.id:null,cobrador:u?cobrador.nome:null,...resolverCobranca({alvo,rng})};
   p.batidas.push(batida);
   if(batida.resultado==='gol')p[u?'placarUsuario':'placarAdversario']++;
   const vencedor=situacaoDisputa(p);

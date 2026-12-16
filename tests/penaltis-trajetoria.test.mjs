@@ -25,3 +25,27 @@ test('a escolha do usuário permanece no save e não modifica placar nem sorteio
   const antes=JSON.stringify(f);visualCobrancaPenalti(b);assert.equal(JSON.stringify(f),antes);
  }
 });
+
+test('regra de duas escolhas: seis defesas exatas e trinta gols, sem segundo sorteio',()=>{
+ let gols=0,defesas=0;
+ for(const alvo of ZONAS_PENALTI)for(let i=0;i<6;i++){
+  let chamadas=0;
+  const b=resolverCobranca({alvo,forca:20,goleiro:99,pressao:true,rng:()=>{chamadas++;return (i+.5)/6;}});
+  assert.equal(chamadas,1);assert.equal(b.alvo,alvo);assert.equal(b.mergulho,ZONAS_PENALTI[i]);
+  assert.equal(b.resultado,alvo===b.mergulho?'defesa':'gol');
+  if(b.resultado==='gol')gols++;else defesas++;
+ }
+ assert.equal(gols,30);assert.equal(defesas,6);
+});
+test('novas séries respeitam a igualdade das zonas em todas as cobranças, inclusive IA',()=>{
+ for(let i=0;i<100;i++){
+  const p=avancarDisputa(iniciarDisputa({seed:'regra-'+i,usuario:'A',adversario:'B',ordem:1}));
+  const f=avancarDisputa(p,ZONAS_PENALTI[i%6]);
+  assert.equal(f.status,'concluida');
+  for(const b of f.batidas)assert.equal(b.resultado,b.alvo===b.mergulho?'defesa':'gol');
+ }
+});
+test('resultados históricos concluídos não são recalculados, inclusive cobranças para fora',()=>{
+ const p={status:'concluida',batidas:[{alvo:'meio_cima',mergulho:'direita_baixo',resultado:'fora'}]};
+ assert.equal(avancarDisputa(p,'meio_cima'),p);
+});

@@ -57,11 +57,11 @@ function disputaComDesfecho(zona,resultado){
  for(let i=0;i<500;i++){
   const p=avancarDisputa(iniciarDisputa({seed:'TRAJETO-'+i,usuario:cp.usuario,adversario:d.adversario,forcaUsuario:d.forcaUsuario,forcaAdv:d.forcaAdv,ordem:1}));
   const b=avancarDisputa(p,zona).batidas.find(x=>x.proprio);
-  if(b?.resultado===resultado&&(resultado!=='defesa'||b.mergulho!==zona))return {...cp,resultado:{...cp.resultado,disputaPenaltis:p}};
+  if(b?.resultado===resultado)return {...cp,resultado:{...cp.resultado,disputaPenaltis:p}};
  }
  throw Error('Não encontrou desfecho '+resultado+' para '+zona);
 }
-for(const width of [390,1366])for(const zona of ZONAS_PENALTI)for(const resultado of ['gol','defesa','fora'])test('Trajetória real: '+zona+' · '+resultado+' em '+width+'px',async({page})=>{
+for(const width of [390,1366])for(const zona of ZONAS_PENALTI)for(const resultado of ['gol','defesa'])test('Trajetória real: '+zona+' · '+resultado+' em '+width+'px',async({page})=>{
  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:width===390?'reduce':'no-preference'});
  const cp=disputaComDesfecho(zona,resultado);const c=criarJogador({nome:'Copa Teste',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',pe:'destro',numero:9,codigo:'PENAL-TRAJETORIA'});c.clubeNome='Santos';
  const card={...jogarTemporada(c).card,calendarioCopas:criarAgenda([cp],{ano:cp.ano,clube:'Santos'}),titulos:[]};
@@ -71,13 +71,13 @@ for(const width of [390,1366])for(const zona of ZONAS_PENALTI)for(const resultad
  await campo.getByRole('button',{name:'Cobrar '+zona.replace('_',' ').replace('cima','alto'),exact:true}).click();
  const bola=campo.locator('.dp-bola-animada');await expect(bola).toHaveAttribute('data-zona-chute',zona);
  await expect(campo).toHaveAttribute('data-desfecho',resultado);
+ const mergulho=await campo.locator('.dp-goleiro').getAttribute('data-mergulho');expect(mergulho===zona).toBe(resultado==='defesa');
  await expect(campo.locator('.dp-gol button[data-alvo=true]')).toHaveCount(1);
  await expect(d.locator('.dp-painel')).toContainText('Resultado final dos pênaltis');
  const pos=await campo.evaluate(el=>{
   const bola=el.querySelector('.dp-bola-animada circle').getBoundingClientRect(),alvo=el.querySelector('.dp-gol button[data-alvo=true]').getBoundingClientRect(),gol=el.querySelector('.dp-gol').getBoundingClientRect();
   return {x:bola.x+bola.width/2,y:bola.y+bola.height/2,alvo:{x:alvo.x+alvo.width/2,y:alvo.y+alvo.height/2},gol:{left:gol.left,right:gol.right,top:gol.top,bottom:gol.bottom},resultado:el.dataset.desfecho};
  });
- if(pos.resultado==='fora')expect(pos.x<pos.gol.left||pos.x>pos.gol.right||pos.y<pos.gol.top||pos.y>pos.gol.bottom).toBe(true);
- else{expect(Math.abs(pos.x-pos.alvo.x)).toBeLessThan(2);expect(Math.abs(pos.y-pos.alvo.y)).toBeLessThan(2);}
+ expect(Math.abs(pos.x-pos.alvo.x)).toBeLessThan(2);expect(Math.abs(pos.y-pos.alvo.y)).toBeLessThan(2);
  await campo.screenshot({path:'test-results/penalti-trajetoria-'+zona+'-'+resultado+'-'+width+'.png'});
 });

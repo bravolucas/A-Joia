@@ -1,17 +1,12 @@
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 export const ZONAS_PENALTI=['esquerda_cima','meio_cima','direita_cima','esquerda_baixo','meio_baixo','direita_baixo'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const lado=z=>z.split('_')[0];
-const pesos=[.14,.10,.14,.21,.20,.21];
-const sortearZona=rng=>{let x=rng();return ZONAS_PENALTI.find((z,i)=>(x-=pesos[i])<0)||ZONAS_PENALTI.at(-1);};
-export function resolverCobranca({alvo,forca=70,goleiro=70,pressao=false,rng}){
+// Cada lado faz uma única escolha, sem ajuste posterior de probabilidade.
+const sortearZona=rng=>ZONAS_PENALTI[Math.min(5,Math.max(0,Math.floor(rng()*6)))];
+export function resolverCobranca({alvo,rng}){
  if(!ZONAS_PENALTI.includes(alvo))throw Error('Zona inválida');
- const mergulho=sortearZona(rng),alto=alvo.endsWith('_cima');
- const dif=clamp((forca-goleiro)/100,-.5,.5);
- const fora=clamp((alto?.13:.055)-dif*.07+(pressao?.035:0),.025,.24);
- const defesa=clamp((alvo===mergulho?.66:lado(alvo)===lado(mergulho)?.29:.035)-dif*.24+(pressao?.025:0),.012,.85);
- const x=rng(),resultado=x<fora?'fora':x<fora+(1-fora)*defesa?'defesa':'gol';
- return {alvo,mergulho,resultado};
+ const mergulho=sortearZona(rng);
+ return {alvo,mergulho,resultado:alvo===mergulho?'defesa':'gol'};
 }
 export function iniciarDisputa({seed,usuario,adversario,forcaUsuario=70,forcaAdv=70,primeiro='usuario',ordem,perfilCobrador=null,goleiroAdv=null}){
  if(!Number.isInteger(ordem)||ordem<1||ordem>5)return null;
@@ -33,8 +28,8 @@ function proxima(p){
 }
 function bater(p,alvo,proprio){
  const prox=proxima(p),rng=geradorTecnico(p.seed+'|cobranca|'+p.batidas.length);
- const u=prox.lado==='usuario',forca=proprio&&p.perfilCobrador?notaCobrador(p.perfilCobrador,p.forcaUsuario):u?p.forcaUsuario:p.forcaAdv,goleiro=u?(p.goleiroAdv?.ovr??p.forcaAdv):p.forcaUsuario;
- const batida={...prox,...(proprio&&p.perfilCobrador?.nome?{cobrador:p.perfilCobrador.nome}:{}),...resolverCobranca({alvo:alvo||sortearZona(geradorTecnico(p.seed+'|alvo|'+p.batidas.length)),forca,goleiro,pressao:prox.ordem>=4,rng}),proprio};
+ const u=prox.lado==='usuario';
+ const batida={...prox,...(proprio&&p.perfilCobrador?.nome?{cobrador:p.perfilCobrador.nome}:{}),...resolverCobranca({alvo:alvo||sortearZona(geradorTecnico(p.seed+'|alvo|'+p.batidas.length)),rng}),proprio};
  const novo={...p,batidas:[...p.batidas,batida],placarUsuario:p.placarUsuario+(u&&batida.resultado==='gol'?1:0),placarAdversario:p.placarAdversario+(!u&&batida.resultado==='gol'?1:0)};
  const vencedor=situacaoDisputa(novo);
  return vencedor?{...novo,status:'concluida',vencedor:vencedor==='usuario'?p.usuario:p.adversario}:novo;

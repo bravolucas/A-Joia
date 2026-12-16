@@ -179,3 +179,9 @@ export function decidirEntrevistaF11(t,vaga,entrevista,candidatos=[]){
  const decisao=nota<45?'recusada':nota>=70&&r.posicao===1?'recomendada':distancia<=12?'em-analise':'recusada';
  return {...r,decisao,distancia,motivo:decisao==='recomendada'?'perfil-favoravel':decisao==='em-analise'?'avaliacao-comparativa':nota<45?'perfil-insuficiente':'concorrente-mais-adequado'};
 }
+
+export function perguntasEntrevistaF11(t,vaga){
+ if(!historia(t)||!vaga?.nome)return [];
+ const nivel=Number.isFinite(vaga.elenco)?vaga.elenco:50;
+ return [{id:'ambicao',pergunta:nivel>=80?'Como pretende lidar com a pressão por títulos?':nivel>=60?'Qual é sua ambição para o projeto esportivo?':'Como pretende construir uma equipe competitiva?',opcoes:[{id:'prudente',texto:'Construir resultados sustentáveis'},{id:'equilibrada',texto:'Evoluir com metas competitivas'},{id:'ambiciosa',texto:'Buscar grandes resultados imediatamente'}]},{id:'elenco',pergunta:'Qual será sua prioridade na gestão do elenco?',opcoes:[{id:'base',texto:'Desenvolver jovens'},{id:'equilibrio',texto:'Equilibrar experiência e juventude'},{id:'reforcos',texto:'Buscar reforços pontuais'}]},{id:'orcamento',pergunta:'Como pretende administrar os recursos disponíveis?',opcoes:[{id:'economia',texto:'Priorizar sustentabilidade financeira'},{id:'equilibrio',texto:'Investir dentro do orçamento'},{id:'investimento',texto:'Solicitar investimentos adicionais'}]}];
+}

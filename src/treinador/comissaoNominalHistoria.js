@@ -2,7 +2,7 @@
 // A gestão canônica é a fonte do vínculo; candidatos não ganham emprego fictício.
 import {comissaoAtivaGestao,CARGOS_COMISSAO_TECNICO} from './comissaoTecnico.js';
 import {perfilOlheiroNominalF7} from './perfilOlheiroF7.js';
-export const CARGOS_NOMINAIS_HISTORIA=[...CARGOS_COMISSAO_TECNICO,{id:'analista-desempenho',nome:'Analista de desempenho',taxa:.025,descricao:'Relatório de resultados recentes e desempenho registrado.'},{id:'diretor-base',nome:'Diretor de base',taxa:.03,descricao:'Relatório de formação e prioridades de integração ao elenco.'}];
+export const CARGOS_NOMINAIS_HISTORIA=[...CARGOS_COMISSAO_TECNICO,{id:'analista-desempenho',nome:'Analista de desempenho',taxa:.025,descricao:'Relatório de resultados recentes e desempenho registrado.'},{id:'diretor-base',nome:'Diretor de base',taxa:.03,descricao:'Relatório de formação e prioridades de integração ao elenco.'},{id:'diretor-esportivo',nome:'Diretor esportivo',taxa:.035,descricao:'Planejamento de elenco, contratos e prioridades de mercado.'}];
 export function vinculosComissaoHistoria(c,ano=c?.tecnico?.ano){
  const vinculos=new Map();
  const gestoes={...c?.mundo?.gestoesClubes};

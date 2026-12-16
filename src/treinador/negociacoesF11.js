@@ -242,7 +242,7 @@ export function revisarMetasF11(t,temporada){
  if(!historia(t)||!temporada||temporada.interrompida||temporada.clube!==t.clube||!Number.isInteger(temporada.ano)||!Array.isArray(t.metasContratoF11))return {};
  const tipo=temporada.rebaixado===true?'acesso':temporada.acesso===true?'permanencia':null;
  if(!tipo)return {};
- return {metasContratoF11:t.metasContratoF11.map(m=>m.clube===temporada.clube&&m.ano>temporada.ano&&m.status==='pendente'&&['acesso','permanencia','titulo','objetivo'].includes(m.tipo)?{...m,tipo,revisadaEm:temporada.ano,motivoRevisao:temporada.rebaixado===true?'rebaixamento':'acesso'}:m)};
+ return {metasContratoF11:t.metasContratoF11.map(m=>m.clube===temporada.clube&&m.ano>temporada.ano&&m.status==='pendente'&&['acesso','permanencia','titulo-liga','objetivo-esportivo'].includes(m.tipo)?{...m,tipo,revisadaEm:temporada.ano,motivoRevisao:temporada.rebaixado===true?'rebaixamento':'acesso'}:m)};
 }
 
 // Financial objectives require explicit comparable season totals in the same currency.

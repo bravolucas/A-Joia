@@ -136,3 +136,12 @@ test('F12 renovação recomenda jovens aptos por mérito e setor sem retirar vet
  assert.equal(renovacaoSelecaoF12(z).comparacao,null);assert.equal(renovacaoSelecaoF12(z).divergente,true);
  assert.equal(renovacaoSelecaoF12({...x,tecnico:{...x.tecnico,modalidade:'express'}}),null);
 });
+
+test('F12 perfil internacional preserva passagem anterior mesmo após retorno a clube',async()=>{
+ const {perfilInternacionalF12}=await import('../src/treinador/estatisticasSelecaoF12.js');
+ const t={modalidade:'historia',motorTecnicoVersao:2,tipoEquipe:'clube',clube:'Clube A',temporadas:[{ano:2030,tipoEquipe:'selecao',clube:'Brasil',convocadosSelecao:[{id:1,nac:'BRA'}],torneios:[{tipo:'amistoso',nome:'Amistosos',selecao:'Brasil',jogosUsuario:[{partidaId:'a',casa:'Brasil',fora:'Argentina',golsCasa:1,golsFora:0,lancesAtletas:[{ids:[1],gols:[[1,null,20]]},null]}]}]}]};
+ const antes=JSON.stringify(t),p=perfilInternacionalF12(t,1);
+ assert.equal(p.length,1);assert.equal(p[0].jogos,1);assert.equal(p[0].gols,1);assert.equal(p[0].temporadas[0].ano,2030);
+ assert.deepEqual(perfilInternacionalF12(t,2),[]);assert.equal(JSON.stringify(t),antes);
+ assert.deepEqual(perfilInternacionalF12({...t,modalidade:'express'},1),[]);
+});

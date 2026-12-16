@@ -69,3 +69,20 @@ test('F4.6: estado automático preserva configuração e registra chances sem di
  for(const lado of ['pro','contra'])assert.equal(a[lado],a.finalizacoes.filter(f=>f.lado===lado&&f.desfecho==='gol').length);
  assert.ok(a.finalizacoes.some(f=>f.origemF46==='escanteio'||f.origemF46==='falta'));
 });
+
+import {atributosBolasParadasF46} from '../src/treinador/atributosBolasParadasF46.js';
+import {perfilAtletaHistoria,codificarAtributosHistoria} from '../src/simulacao/perfilAtletaHistoria.js';
+test('F4.6: perfil canônico alimenta a folha compacta sem alterar o atleta',()=>{
+ const p={id:'can-1',nome:'Atleta',posicao:'MC',ovr:75,potencial:83};
+ const perfil=perfilAtletaHistoria(p).atributos,antes=JSON.stringify(p);
+ const atributos=atributosBolasParadasF46(p);
+ assert.deepEqual(atributos,{passe:perfil.passe,drible:perfil.drible,finalizacao:perfil.finalizacao,fisico:perfil.forca,defesa:perfil.marcacao});
+ assert.equal(JSON.stringify(p),antes);
+ const codificado={...p,atributosHistoria:codificarAtributosHistoria(perfil)};
+ assert.deepEqual(atributosBolasParadasF46(codificado),atributos);
+ const folha={id:p.id,nome:p.nome,posicao:p.posicao,ovr:p.ovr,atributosF46:atributos};
+ assert.deepEqual(atributosBolasParadasF46(JSON.parse(JSON.stringify(folha))),atributos);
+ assert.deepEqual(atributosBolasParadasF46({id:'sem-dados',posicao:'MC'}),{});
+ assert.equal(atributosBolasParadasF46({...p,passe:99}).passe,99);
+ assert.ok(JSON.stringify(atributos).length<100);
+});

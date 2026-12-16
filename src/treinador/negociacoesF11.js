@@ -251,3 +251,15 @@ export function avaliarMetaFinanceiraF11(meta,balanco){
  if(!Number.isFinite(meta.limite)||meta.limite<0||!Number.isFinite(balanco.despesas)||balanco.despesas<0||!meta.moeda||meta.moeda!==balanco.moeda)return meta;
  return {...meta,status:balanco.despesas<=meta.limite?'cumprida':'descumprida',valorApurado:balanco.despesas};
 }
+
+export function criarMetaFinanceiraF11(t,orcamento){
+ if(!historia(t)||!t.clube||orcamento?.clube!==t.clube||orcamento.ano!==t.ano||orcamento.aprovado!==true||!Number.isFinite(orcamento.limiteDespesas)||orcamento.limiteDespesas<0||typeof orcamento.moeda!=='string'||!orcamento.moeda.trim())return null;
+ return {tipo:'limite-despesas',clube:t.clube,ano:t.ano,status:'pendente',limite:orcamento.limiteDespesas,moeda:orcamento.moeda};
+}
+export function registrarMetaFinanceiraF11(t,orcamento){
+ const meta=criarMetaFinanceiraF11(t,orcamento);
+ if(!meta)return {};
+ const metas=Array.isArray(t.metasContratoF11)?t.metasContratoF11:[];
+ if(metas.some(m=>m.tipo===meta.tipo&&m.clube===meta.clube&&m.ano===meta.ano))return {};
+ return {metasContratoF11:[...metas,meta]};
+}

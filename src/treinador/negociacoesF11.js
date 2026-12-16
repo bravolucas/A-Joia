@@ -99,3 +99,13 @@ export function ativarRenovacaoF11(t){
  if(t.ano>=r.anoFimExclusivo)return {renovacaoF11:null};
  return {contratoF11:{...r},salario:r.salario,clausulaRebaixamento:r.clausula?{clube:r.clube,ano:r.anoInicio}:null,renovacaoF11:null};
 }
+
+// Estimativa de rescisão: não movimenta a carteira nem substitui a cláusula existente.
+export function calcularRescisaoF11(t,motivo,{clausulaRebaixamento=false}={}){
+ const v=vigenciaContratoF11(t);
+ if(!v||!['pedido-demissao','demissao','fim-contrato'].includes(motivo))return null;
+ const salario=v.contrato.salario;
+ if(!Number.isFinite(salario)||salario<0)return null;
+ const meses=motivo==='demissao'&&v.restantes>0&&!clausulaRebaixamento?Math.min(6,v.restantes*12):0;
+ return {clube:v.contrato.clube,ano:t.ano,motivo,meses,indenizacao:Math.round(salario*meses*100)/100,clausulaExistente:clausulaRebaixamento===true};
+}

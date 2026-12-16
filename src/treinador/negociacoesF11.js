@@ -490,14 +490,14 @@ export function parecerContinuidadeF11(t){
 
 export function sugerirOfertaRenovacaoF11(t){
  const v=vigenciaContratoF11(t),p=parecerContinuidadeF11(t);
- if(!v||v.status!=='ultimo-ano'||p?.parecer!=='recomendar-renovacao'||t.renovacaoF11||!Number.isFinite(t.salario)||t.salario<=0)return null;
+ if(!v||!((v.status==='ultimo-ano'&&p?.parecer==='recomendar-renovacao')||(v.status==='vigente'&&v.restantes===2&&p?.parecer==='considerar-renovacao-antecipada'&&p.confianca>=90))||t.renovacaoF11||!Number.isFinite(t.salario)||t.salario<=0)return null;
  const aumento=Math.min(.15,.05+Math.max(0,p.confianca-80)*.005);
- return {clube:t.clube,ano:t.ano,anoInicio:v.contrato.anoFimExclusivo,duracao:p.confianca>=90?3:2,salario:Math.round(t.salario*(1+aumento)),status:'proposta',aprovada:false};
+ return {clube:t.clube,ano:t.ano,anoInicio:v.contrato.anoFimExclusivo,duracao:p.confianca>=90?3:2,salario:Math.round(t.salario*(1+aumento)),status:'proposta',aprovada:false,antecipada:v.status==='vigente'};
 }
 
 export function decidirOfertaRenovacaoF11(t,acao){
  const o=t?.ofertaRenovacaoF11,v=vigenciaContratoF11(t);
- if(!v||v.status!=='ultimo-ano'||t.fase!=='resultado'||t.renovacaoF11||o?.status!=='proposta'||o.clube!==t.clube||o.ano!==t.ano||o.anoInicio!==v.contrato.anoFimExclusivo)return {};
+ if(!v||!(v.status==='ultimo-ano'||(v.status==='vigente'&&v.restantes===2&&o?.antecipada===true))||t.fase!=='resultado'||t.renovacaoF11||o?.status!=='proposta'||o.clube!==t.clube||o.ano!==t.ano||o.anoInicio!==v.contrato.anoFimExclusivo)return {};
  if(acao==='recusar')return {ofertaRenovacaoF11:{...o,status:'recusada'}};
  if(acao!=='aceitar'||!Number.isInteger(o.duracao)||o.duracao<1||o.duracao>5||!Number.isFinite(o.salario)||o.salario<=0||!Number.isFinite(t.diretoria)||t.diretoria<40)return {};
  const contrato={clube:o.clube,anoInicio:o.anoInicio,anoFimExclusivo:o.anoInicio+o.duracao,duracao:o.duracao,salario:o.salario,clausula:v.contrato.clausula===true};
@@ -506,7 +506,7 @@ export function decidirOfertaRenovacaoF11(t,acao){
 
 export function contraproporRenovacaoF11(t,termos={}){
  const o=t?.ofertaRenovacaoF11,v=vigenciaContratoF11(t);
- if(!v||v.status!=='ultimo-ano'||t.fase!=='resultado'||t.renovacaoF11||o?.status!=='proposta'||o.clube!==t.clube||o.ano!==t.ano||o.anoInicio!==v.contrato.anoFimExclusivo||o.negociada||!Number.isFinite(o.salario)||o.salario<=0||!Number.isFinite(t.diretoria))return {};
+ if(!v||!(v.status==='ultimo-ano'||(v.status==='vigente'&&v.restantes===2&&o?.antecipada===true))||t.fase!=='resultado'||t.renovacaoF11||o?.status!=='proposta'||o.clube!==t.clube||o.ano!==t.ano||o.anoInicio!==v.contrato.anoFimExclusivo||o.negociada||!Number.isFinite(o.salario)||o.salario<=0||!Number.isFinite(t.diretoria))return {};
  const {salario,duracao}=termos;
  if(!Number.isFinite(salario)||salario<=0||salario>o.salario*1.25||!Number.isInteger(duracao)||duracao<1||duracao>5)return {};
  const poder=Math.max(0,Math.min(100,t.diretoria))/100;

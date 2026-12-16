@@ -2724,7 +2724,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     let novo={etapa:'evento',c:cc,evento:sortearEvento(cc,{somente:'base'}),resultado:null,fila:false};
     // Pilotagem explícita somente em novas carreiras livres. Nunca migrar um save existente por URL.
     if(['pilot','engine'].includes(modoH2)&&!cc.diario)novo=habilitarHistoria2({v:1,...novo},chaveSave,{optIn:true});
-    if(modoH2==='engine'&&historia2Ativa(novo,chaveSave))novo={...novo,c:{...novo.c,historia2:{...novo.c.historia2,motorLiga:1,motorEvolucao:1,motorSaude:1}}};
+    if(modoH2==='engine'&&historia2Ativa(novo,chaveSave))novo={...novo,c:{...novo.c,historia2:{...novo.c.historia2,motorLiga:1,motorEvolucao:1,motorSaude:1,motorEstatisticas:1}}};
     return setEstado(novo);
   };
 

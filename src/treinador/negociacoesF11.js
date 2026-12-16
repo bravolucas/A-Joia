@@ -413,3 +413,11 @@ export function prioridadesFormacaoF11(t,contexto={}){
  const pesos={formador:{promocoes:3,minutos:3,evolucao:3,financas:2,titulos:1},competitivo:{promocoes:1,minutos:1,evolucao:2,financas:2,titulos:3},reconstrucao:{promocoes:3,minutos:2,evolucao:3,financas:3,titulos:1},equilibrado:{promocoes:2,minutos:2,evolucao:2,financas:2,titulos:2}};
  return {perfil,...pesos[perfil],...(contexto.criseFinanceira===true?{financas:3}:{})};
 }
+
+export function proporMetasFormacaoDiretoriaF11(t,contexto={}){
+ const prioridades=prioridadesFormacaoF11(t,contexto),sugestao=sugerirMetaEvolucaoF11(t);
+ if(!prioridades||!sugestao)return [];
+ const fator=prioridades.evolucao===3?1:prioridades.evolucao===2?.75:.5;
+ const ganhoMedio=Math.floor(sugestao.ganhoMedio*fator*10)/10;
+ return ganhoMedio>0?[{...sugestao,tipo:'evolucao-sub21',ganhoMedio,perfilDiretoria:prioridades.perfil,aprovado:false}]:[];
+}

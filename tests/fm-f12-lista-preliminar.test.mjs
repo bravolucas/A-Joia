@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {historicoConvocacoesF12} from '../src/treinador/historicoConvocacoesF12.js';
 import assert from 'node:assert/strict';
 import {agirPreliminarF12,lerPreliminarF12} from '../src/treinador/listaPreliminarF12.js';
 const jogador=(id,posicao='MC',extra={})=>({id,nome:'Atleta '+id,nac:'BRA',clubeNome:'A',posicao,ovr:70,idade:24,...extra});
@@ -39,4 +40,22 @@ test('F12 promove suplente apto do mesmo setor somente por ação explícita e i
  const suspensos={...y,mundo:{...y.mundo,jogadores:y.mundo.jogadores.map(p=>p.id===4?{...p,suspenso:true}:p)}};
  assert.equal(lerPreliminarF12(suspensos).substituicoes.length,0);assert.equal(substituir(suspensos,'1','4'),suspensos);
  const fase={...y,tecnico:{...y.tecnico,fase:'resultado'}};assert.equal(substituir(fase,'1','4'),fase);
+});
+
+test('F12 histórico conta temporadas convocadas, sem confundir jogos e sem reescrever saves',()=>{
+ const atleta=(id,nac='BRA',clubeNome='A')=>({id,nac,nome:'Atleta '+id,posicao:'MC',clubeNome});
+ const ano=(ano,convocadosSelecao)=>({ano,tipoEquipe:'selecao',convocadosSelecao});
+ const t={modalidade:'historia',motorTecnicoVersao:2,temporadas:[
+  ano(2030,[atleta(1),atleta(1),atleta(2)]),ano(2030,[atleta(1),atleta(2)]),
+  ano(2031,[atleta(1,'BRA','B'),atleta(3)]),ano(2032,[atleta(1,'ARG')]),
+  ano(2033,[atleta(4)]),ano(2033,[atleta(5)]),ano(2034,[atleta(6),atleta(7,'ARG')]),
+  {...ano(2035,[atleta(8)]),tipoEquipe:'clube'},ano(2036,[]),ano(2037,[{id:9,nome:'Sem nacionalidade'}])
+ ]};
+ const antes=JSON.stringify(t),h=historicoConvocacoesF12(t,'BRA');
+ assert.deepEqual(h.campanhas,[{ano:2031,total:2},{ano:2030,total:2}]);
+ assert.equal(h.divergentes,1);assert.equal(h.atletas.length,3);
+ assert.deepEqual(h.atletas[0].anos,[2031,2030]);assert.equal(h.atletas[0].total,2);assert.equal(h.atletas[0].clube,'B');
+ assert.equal(JSON.stringify(t),antes);assert.deepEqual(historicoConvocacoesF12(JSON.parse(antes),'BRA'),h);
+ assert.equal(historicoConvocacoesF12({...t,modalidade:'express'},'BRA'),null);
+ assert.equal(historicoConvocacoesF12(t,'ARG').campanhas.length,1);
 });

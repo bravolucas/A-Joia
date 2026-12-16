@@ -503,3 +503,13 @@ export function decidirOfertaRenovacaoF11(t,acao){
  const contrato={clube:o.clube,anoInicio:o.anoInicio,anoFimExclusivo:o.anoInicio+o.duracao,duracao:o.duracao,salario:o.salario,clausula:v.contrato.clausula===true};
  return {renovacaoF11:contrato,ofertaRenovacaoF11:{...o,status:'aceita',aprovada:true}};
 }
+
+export function contraproporRenovacaoF11(t,termos={}){
+ const o=t?.ofertaRenovacaoF11,v=vigenciaContratoF11(t);
+ if(!v||v.status!=='ultimo-ano'||t.fase!=='resultado'||t.renovacaoF11||o?.status!=='proposta'||o.clube!==t.clube||o.ano!==t.ano||o.anoInicio!==v.contrato.anoFimExclusivo||o.negociada||!Number.isFinite(o.salario)||o.salario<=0||!Number.isFinite(t.diretoria))return {};
+ const {salario,duracao}=termos;
+ if(!Number.isFinite(salario)||salario<=0||salario>o.salario*1.25||!Number.isInteger(duracao)||duracao<1||duracao>5)return {};
+ const poder=Math.max(0,Math.min(100,t.diretoria))/100;
+ const aceita=salario<=o.salario*(1+.15*poder)&&duracao<=Math.min(5,o.duracao+(poder>=.9?1:0));
+ return {ofertaRenovacaoF11:{...o,negociada:true,termosOriginais:{salario:o.salario,duracao:o.duracao},contraproposta:{salario,duracao},parecerDiretoria:aceita?'favoravel':'desfavoravel',...(aceita?{salario:Math.round(salario),duracao}:{})}};
+}

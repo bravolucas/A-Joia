@@ -405,3 +405,11 @@ export function avaliarMetaEvolucaoF11(meta,apuracao){
  if(meta?.tipo!=='evolucao-sub21'||meta.status!=='pendente'||!apuracao||apuracao.encerrado!==true||meta.clube!==apuracao.clube||meta.ano!==apuracao.ano||!Number.isInteger(meta.atletasReferencia)||meta.atletasReferencia<=0||apuracao.atletasAvaliados!==meta.atletasReferencia||!Number.isFinite(meta.limite)||!Number.isFinite(apuracao.ganhoMedio))return meta;
  return {...meta,valorApurado:apuracao.ganhoMedio,status:apuracao.ganhoMedio+1e-9>=meta.limite?'cumprida':'descumprida'};
 }
+
+// Board priorities are explicit policy inputs, not inferred club identities.
+export function prioridadesFormacaoF11(t,contexto={}){
+ if(!historia(t))return null;
+ const perfil=['formador','competitivo','reconstrucao'].includes(contexto.filosofia)?contexto.filosofia:'equilibrado';
+ const pesos={formador:{promocoes:3,minutos:3,evolucao:3,financas:2,titulos:1},competitivo:{promocoes:1,minutos:1,evolucao:2,financas:2,titulos:3},reconstrucao:{promocoes:3,minutos:2,evolucao:3,financas:3,titulos:1},equilibrado:{promocoes:2,minutos:2,evolucao:2,financas:2,titulos:2}};
+ return {perfil,...pesos[perfil],...(contexto.criseFinanceira===true?{financas:3}:{})};
+}

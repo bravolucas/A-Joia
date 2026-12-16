@@ -11,12 +11,14 @@ export function cargaClubeH7(card,data,{rodadasConfirmadas=[]}={}){
  // As rodadas concluídas constituem uma fonte independente da presença no livro.
  const janela=rodadasConfirmadas.filter(r=>valido(r?.data)&&r.data>data-7/30&&r.data<=data);
  const ligaIncompleta=janela.some(r=>!r.ficha);
+ const idsLiga=new Set(janela.filter(r=>r.ficha).map(r=>JSON.stringify([card.ano,'liga','liga|'+card.ligaPropria?.liga+'|'+r.rodada])));
  const ids=new Set(),conhecidas=[];let semFicha=0,semData=0,invalidas=0;
  for(const p of h.partidas){
   if(!p||typeof p.id!=='string'||ids.has(p.id)){invalidas++;continue;}
   ids.add(p.id);
   if(!valido(p.data)){semData++;continue;}
   if(p.data>data||p.data<=data-7/30)continue;
+  if(p.competicao==='liga'&&!idsLiga.has(p.id)){invalidas++;continue;}
   if(!fichaOk(p)){semFicha++;continue;}
   conhecidas.push(p);
  }
@@ -35,5 +37,6 @@ export function cargaClubeH7(card,data,{rodadasConfirmadas=[]}={}){
   desgasteResidual:ligaIncompleta?null:Math.round(clamp(residual,0,100)),
   diasDesdeJogo:ultima===null?null:Math.round((data-ultima)*300)/10,
   // Todas as partidas de clube fora da liga ainda não têm calendário independente.
+  recomendacao:ligaIncompleta||incompleta?'confirmar-cobertura':residual>=35||minutos>=180?'priorizar-recuperacao':residual>=15?'carga-leve':'carga-habitual',
   cobertura:'parcial',lacunasConhecidas:incompleta,escopo:'clubes com ficha datada, últimos sete dias equivalentes; seleção sem datas excluída'};
 }

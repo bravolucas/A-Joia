@@ -39,6 +39,7 @@ export default function CentralHistoria2({modelo,onFicha,onOvr,onLegado}){
   {aba==='relacoes'&&modelo.narrativa&&<Relacoes r={modelo.narrativa.relacoes}/>}
   {aba==='selecao'&&<SelecaoH12 s={modelo.selecao}/>}
   {aba==='financas'&&<FinancasH13 f={modelo.financas}/>}
+  {aba==='agenda'&&modelo.preparacao&&<article><h3>Preparação · próximos sete dias do calendário</h3><small>{modelo.preparacao.aviso}</small><Dados dados={modelo.preparacao.dias.map(d=>[String(d.diaMes).padStart(2,'0')+'/'+String(d.mes).padStart(2,'0'),({jogo:'Compromisso',descanso:'Descanso',recuperacao:'Recuperação',tecnica:'Técnica',tatica:'Tática',fisico:'Físico'})[d.tipo]||d.tipo])}/></article>}
   {aba==='historico'&&<HistoricoH14 h={modelo.historico}/>}
   <footer className="h2-nav">{[[onFicha,'Ficha'],[onOvr,'Evolução'],[onLegado,'Conquistas']].filter(([fn])=>typeof fn==='function').map(([fn,n])=><button type="button" key={n} onClick={fn}>{n}</button>)}</footer>
  </section>

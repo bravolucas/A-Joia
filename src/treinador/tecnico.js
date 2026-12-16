@@ -600,14 +600,14 @@ export function consultarVagasTecnico(t){
   return {...x,posto,avaliacao,candidatura,tecnico:t.mercadoTecnicosIA.tecnicos[posto.tecnicoId]};
  });
 }
-export function candidatarTecnico(c,nome){
+export function candidatarTecnico(c,nome,respostasEntrevista={}){
  const t=c?.tecnico;
  if(t?.motorTecnicoVersao!==2||t.fase!=='resultado'||t.copasEmJogo||t.finaisPendentes?.length||carreiraTecnicoEncerrada(t,idadeAtualTecnico(c)))return c;
  const vaga=consultarVagasTecnico(t).find(x=>x.nome===nome);
  if(!vaga||vaga.candidatura||negociacaoAtualF11(t,nome)?.status==='recusada'||vaga.avaliacao.status!=='elegivel'||(t.propostas||[]).some(p=>p.nome===nome))return c;
  const tentativas=(t.candidaturasTecnico||[]).filter(x=>x.ano===t.ano);
  if(t.modalidade!=='historia'&&tentativas.length>=5)return c;
- const entrevista=registrarEntrevistaF11(t,vaga);
+ const entrevista=registrarEntrevistaF11(t,vaga,respostasEntrevista);
  const nota=entrevista.entrevista?.nota;
  const chance=Number.isFinite(nota)?Math.max(0.01,Math.min(0.99,vaga.avaliacao.chance*(0.5+nota/100))):vaga.avaliacao.chance;
  const aceito=geradorTecnico(String(c.codigo||c.nome)+'|candidatura|'+t.ano+'|'+nome)()<chance;

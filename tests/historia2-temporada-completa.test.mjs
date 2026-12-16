@@ -43,7 +43,7 @@ test('H16 engine: temporada integral aplica conciliação H4 uma única vez',{ti
  const {ovrDe}=await import('../src/jogador/rapido.js');
  const atleta=criarJogador({nome:'Auditoria Engine',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',codigo:'H16-ENGINE-H4',simulacaoLiga:'jogo-a-jogo',ritmo:'normal'});
  atleta.museuId='h16-engine-h4';atleta.clubeNome='Flamengo';atleta.primeiroClube='Flamengo';atleta.flags.baseEscolhida=true;
- atleta.historia2={versao:1,ativo:true,registros:[],motorLiga:1,motorEvolucao:1};
+ atleta.historia2={versao:1,ativo:true,registros:[],motorLiga:1,motorEvolucao:1,motorEstatisticas:1};
  const {c,card:inicial}=jogarTemporada(atleta,{copasInterativas:true});
  let card=iniciarEvolucaoH4(c,prepararEscalacaoH(c,iniciarCicloH(c,iniciarLivroH6(c,inicial,{optIn:true})),ovrDe(c)));
  assert.ok(card.evolucaoH4);
@@ -64,6 +64,10 @@ test('H16 engine: temporada integral aplica conciliação H4 uma única vez',{ti
  const f=fecharTemporada(c,card);assert.ok(f.card.conciliacaoH4?.aplicado);
  assert.equal(f.card.conciliacaoH4.meses,nivel.meses);
  assert.equal(f.card.resumoCicloH.aplicado,true);
+ const a=f.card.conciliacaoEstatisticasH6;assert.ok(a);
+ if(a.aplicado){for(const k of ['jogos','gols','assist','minutos'])assert.equal(f.card[k],a.totais[k]);assert.equal(f.card.porCompeticao.reduce((n,p)=>n+p.jogos,0),f.card.jogos);}
+ else{assert.ok(a.problemas.length);assert.equal(f.card.jogos,a.legado.jogos);}
+ console.log('H16 estatísticas',JSON.stringify({aplicado:a.aplicado,problemas:a.problemas,totais:a.totais,legado:a.legado}));
  assert.equal(f.card.resumoCicloH.ovrAnualReal,f.card.ovrDepois);
  const rec=JSON.parse(JSON.stringify(f.c)),repetido=fecharTemporada(rec,card);
  assert.equal(repetido.c,rec);assert.equal(repetido.c.temporadas.length,1);

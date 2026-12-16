@@ -99,7 +99,10 @@ export function ativarRenovacaoF11(t){
  if(t.clube!==r.clube||t.demitido||t.desempregado)return {renovacaoF11:null};
  if(t.ano<r.anoInicio)return {};
  if(t.ano>=r.anoFimExclusivo)return {renovacaoF11:null};
- return {contratoF11:{...r},salario:r.salario,clausulaRebaixamento:r.clausula?{clube:r.clube,ano:r.anoInicio}:null,renovacaoF11:null};
+ const anteriores=Array.isArray(t.metasContratoF11)?t.metasContratoF11:[];
+ const modelo=anteriores.find(m=>m.clube===r.clube&&m.ano===r.anoInicio-1);
+ const metas=modelo?Array.from({length:Math.max(0,Math.min(5,r.anoFimExclusivo-t.ano))},(_,i)=>({tipo:modelo.tipo,clube:r.clube,ano:t.ano+i,status:'pendente'})):[];
+ return {...arquivarMetasF11(t),metasContratoF11:metas,contratoF11:{...r},salario:r.salario,clausulaRebaixamento:r.clausula?{clube:r.clube,ano:r.anoInicio}:null,renovacaoF11:null};
 }
 
 // Estimativa de rescisão: não movimenta a carteira nem substitui a cláusula existente.

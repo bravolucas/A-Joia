@@ -36,7 +36,7 @@ test('exclusividade entre clubes, orçamento, cargo e janela',()=>{
 
 test('F7: cargos consultivos contratáveis conservam orçamento e exclusividade',()=>{
  const original=pronto();
- for(const cargo of ['analista-desempenho','diretor-base']){
+ for(const cargo of ['analista-desempenho','diretor-base','diretor-esportivo']){
   const candidato={...p,id:'ex-'+cargo,atletaId:cargo,cargo};
   const c={...original,tecnico:{...original.tecnico,mercadoTecnicosIA:{tecnicos:{},candidatosComissaoHistoria:[candidato]}}};
   const q=consultarComissaoNominalHistoria(c,candidato.id);assert.equal(q.status,'negociavel',q.motivo);assert.ok(q.salario>0);

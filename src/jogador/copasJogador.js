@@ -117,7 +117,7 @@ export function escolherCopaJogador(card,chave,opcao){
    card={...card,copaLances:{...card.copaLances,[nova.nome]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)}}};
    const r=nova.resultado,j=r.jogoExibido||r.jogo;
    if(r.disputaPenaltis){const b=r.disputaPenaltis.batidas.find(x=>x.proprio);if(b)card={...card,penaltisIndividuais:[...(card.penaltisIndividuais||[]),{ano:card.ano,competicao:nova.nome,fase:r.fase,adversario:r.disputaPenaltis.adversario,...b}]};}
-   card=registrarRecente(card,{ano:card.ano,data:p.dataAtual,competicao:nova.nome,tipoCompeticao:nova.tipo,fase:r.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:r.venceu?'V':r.empate?'E':'D',lances,penaltis:!!r.jogo.penaltis,vencedor:r.jogo.vencedor,...(j.prorrogacao?{prorrogacao:true}:{})},`copa|${nova.seed}|${chave}`);
+   card=registrarRecente(card,{ano:card.ano,data:p.dataAtual,competicao:nova.nome,tipoCompeticao:nova.tipo,fase:r.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:r.venceu?'V':r.empate?'E':'D',lances,penaltis:!!r.jogo.penaltis,vencedor:r.jogo.vencedor,...(card.livroH6&&j.prorrogacao?{prorrogacao:true}:{})},`copa|${nova.seed}|${chave}`);
   }
  }
  return sincronizarCard(registrarProgressoCopa(card,nova,opcao==='continuar'));

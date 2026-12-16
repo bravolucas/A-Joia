@@ -360,3 +360,14 @@ export function avaliarMetaPromocoesF11(meta,apuracao){
  if(meta?.tipo!=='promocoes-base'||meta.status!=='pendente'||!apuracao||meta.clube!==apuracao.clube||meta.ano!==apuracao.ano||apuracao.encerrado!==true||!Number.isInteger(meta.limite)||meta.limite<=0||!Number.isInteger(apuracao.promocoesBase)||apuracao.promocoesBase<0)return meta;
  return {...meta,valorApurado:apuracao.promocoesBase,status:apuracao.promocoesBase>=meta.limite?'cumprida':'descumprida'};
 }
+
+// Compare the same young players at two documented season boundaries.
+export function apurarEvolucaoJovensF11(t,inicio,fim){
+ if(!historia(t)||!t.clube||inicio?.clube!==t.clube||fim?.clube!==t.clube||inicio.ano!==t.ano||fim.ano!==t.ano||inicio.completo!==true||fim.completo!==true||!Array.isArray(inicio.atletas)||!Array.isArray(fim.atletas))return null;
+ const indexar=lista=>{const mapa=new Map();for(const p of lista){if(p?.id==null||mapa.has(String(p.id))||!Number.isFinite(p.ovr)||p.ovr<0||p.ovr>100||!Number.isInteger(p.idade)||p.idade<0)return null;mapa.set(String(p.id),p);}return mapa;};
+ const a=indexar(inicio.atletas),b=indexar(fim.atletas);if(!a||!b)return null;
+ const elegiveis=[...a].filter(([id,p])=>p.idade<=21&&b.has(id));
+ if(!elegiveis.length)return null;
+ const ganhos=elegiveis.map(([id,p])=>b.get(id).ovr-p.ovr);
+ return {clube:t.clube,ano:t.ano,atletasAvaliados:ganhos.length,atletasEvoluidos:ganhos.filter(n=>n>0).length,ganhoMedio:ganhos.reduce((s,n)=>s+n,0)/ganhos.length};
+}

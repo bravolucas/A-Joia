@@ -218,7 +218,7 @@ export function criarMetasContratoF11(t,vaga,contexto={}){
 export function avaliarMetasContratoF11(metas,temporada){
  return (Array.isArray(metas)?metas:[]).map(m=>{
  if(m.status!=='pendente'||m.clube!==temporada?.clube||m.ano!==temporada?.ano||temporada.interrompida)return m;
- const valor=m.tipo==='acesso'?temporada.acesso:m.tipo==='titulo-liga'?temporada.campeao:m.tipo==='permanencia'?(typeof temporada.rebaixado==='boolean'?!temporada.rebaixado:undefined):m.tipo==='objetivo-esportivo'?temporada.cumpriuObjetivo:undefined;
+ const valor=m.tipo==='acesso'?movimentoConfirmadoF11(temporada.acesso):m.tipo==='titulo-liga'?temporada.campeao:m.tipo==='permanencia'?!movimentoConfirmadoF11(temporada.rebaixado):m.tipo==='objetivo-esportivo'?temporada.cumpriuObjetivo:undefined;
  return typeof valor==='boolean'?{...m,status:valor?'cumprida':'descumprida'}:m;
  });
 }
@@ -240,9 +240,9 @@ export function arquivarMetasF11(t){
 // Revisar somente metas futuras, preservando resultados e objetivos da temporada em curso.
 export function revisarMetasF11(t,temporada){
  if(!historia(t)||!temporada||temporada.interrompida||temporada.clube!==t.clube||!Number.isInteger(temporada.ano)||!Array.isArray(t.metasContratoF11))return {};
- const tipo=temporada.rebaixado===true?'acesso':temporada.acesso===true?'permanencia':null;
+ const tipo=movimentoConfirmadoF11(temporada.rebaixado)?'acesso':movimentoConfirmadoF11(temporada.acesso)?'permanencia':null;
  if(!tipo)return {};
- return {metasContratoF11:t.metasContratoF11.map(m=>m.clube===temporada.clube&&m.ano>temporada.ano&&m.status==='pendente'&&['acesso','permanencia','titulo-liga','objetivo-esportivo'].includes(m.tipo)?{...m,tipo,revisadaEm:temporada.ano,motivoRevisao:temporada.rebaixado===true?'rebaixamento':'acesso'}:m)};
+ return {metasContratoF11:t.metasContratoF11.map(m=>m.clube===temporada.clube&&m.ano>temporada.ano&&m.status==='pendente'&&['acesso','permanencia','titulo-liga','objetivo-esportivo'].includes(m.tipo)?{...m,tipo,revisadaEm:temporada.ano,motivoRevisao:movimentoConfirmadoF11(temporada.rebaixado)?'rebaixamento':'acesso'}:m)};
 }
 
 // Financial objectives require explicit comparable season totals in the same currency.
@@ -531,7 +531,7 @@ export function apurarBonusContratoF11(t,temporada){
  const apurados=[];
  for(const b of (Array.isArray(v.contrato.bonusF11)?v.contrato.bonusF11:[])){
   const chave=JSON.stringify([t.clube,v.contrato.anoInicio,t.ano,b.tipo]);
-  const cumprido=b.tipo==='titulo-liga'?temporada.campeao===true:b.tipo==='acesso'?temporada.acesso===true:false;
+  const cumprido=b.tipo==='titulo-liga'?temporada.campeao===true:b.tipo==='acesso'?movimentoConfirmadoF11(temporada.acesso):false;
   if(!cumprido||vistos.has(chave)||b.moeda!=='EUR'||!Number.isFinite(b.valor)||b.valor<=0)continue;
   vistos.add(chave);apurados.push({chave,clube:t.clube,ano:t.ano,tipo:b.tipo,valor:b.valor,moeda:'EUR'});
  }
@@ -547,3 +547,5 @@ export function liquidarBonusContratoF11(t,temporada){
  if(!Number.isFinite(saldo))return {};
  return {bonusPagosF11:[...(Array.isArray(t.bonusPagosF11)?t.bonusPagosF11:[]),...novos],carteiraTecnico:{...carteira,saldo:Math.round((saldo+novos.reduce((s,b)=>s+b.valor,0))*100)/100,pagamentos:[...pagamentos,...novos.map(b=>({...b,chave:'bonusF11|'+b.chave,objetivo:b.tipo,tipo:'bonus-contratual',meses:0}))]}};
 }
+
+function movimentoConfirmadoF11(v){return v===true||Boolean(v&&typeof v==='object'&&typeof v.de==='string'&&v.de.length&&typeof v.para==='string'&&v.para.length&&v.de!==v.para);}

@@ -74,7 +74,7 @@ export function planejarReforcosTreinadorIA({jogadores,clubes,caixa,projetos,clu
    // Se agentes livres não bastarem, procurar cessão real com vínculo válido.
    // O cedente deve ter elenco confortável: escolha esportiva da IA, não veto do usuário.
    if(typeof ceder==='function')while((totais.get(c.nome)||0)<11){
-    const candidatos=jogadores.filter(p=>ativos(p)&&p.id!=null&&p.clubeNome&&p.clubeNome!==c.nome&&p.clubeNome!==clubeControlado&&clubesMapa.has(p.clubeNome)&&!p.emprestimo&&!p.voce&&!p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0)&&!movidos.has(String(p.id))&&!atletaJaMovidoIA(p,temporada)&&Number.isInteger(p.contrato)&&p.contrato>=2&&idade(p)<=30&&(totais.get(p.clubeNome)||0)>14).flatMap(p=>{
+    const candidatos=jogadores.filter(p=>ativos(p)&&p.id!=null&&p.clubeNome&&p.clubeNome!==c.nome&&p.clubeNome!==clubeControlado&&clubesMapa.has(p.clubeNome)&&!p.emprestimo&&!p.voce&&!p.indisponivel&&!p.suspenso&&!(p.lesao?.jogosRestantes>0)&&!movidos.has(String(p.id))&&!atletaJaMovidoIA(p,temporada)&&Number.isInteger(p.contrato)&&p.contrato>=2&&idade(p)<=30&&(totais.get(p.clubeNome)||0)>14&&podeVenderPosicionalmenteF8(p.clubeNome,totais,clubeControlado,podeLiberarPosicaoIA(p,contagens.get(p.clubeNome)))).flatMap(p=>{
      const pos=normalizarPosicao(p.posicao),total=salario(p);if(!pos||!Number.isSafeInteger(total)||total<1)return [];
      const margem=projeto.teto-(folhas.get(c.nome)||0);
      // Reservar margem para as demais vagas: evitar gastar tudo no primeiro empréstimo.

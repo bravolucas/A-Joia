@@ -9,12 +9,12 @@ export function centroZonaPenalti(zona){
 export function visualCobrancaPenalti(batida){
  const alvo=centroZonaPenalti(batida?.alvo);
  if(!alvo)return {movimento:'pronto',destino:[320,272]};
- const [x,y]=alvo,resultado=batida.resultado;
+ const [,y]=alvo,resultado=batida.resultado,coluna=ZONAS_PENALTI.indexOf(batida.alvo)%3;
  // Uma defesa ocorre na trajetória escolhida, não no canto sorteado.
  // O atlas de reação usa a região do contato; o mergulho sorteado original
  // continua intacto no save e determina as probabilidades no motor.
  const movimento=resultado==='defesa'?batida.alvo:ZONAS_PENALTI.includes(batida.mergulho)?batida.mergulho:'pronto';
  // Erros de execução são a única exceção: a bola termina fora da baliza.
- const destino=resultado==='fora'?(x<320?[20,y]:x>320?[620,y]:[320,22]):alvo;
+ const destino=resultado==='fora'?(coluna===0?[20,y]:coluna===2?[620,y]:[320,22]):alvo;
  return {movimento,destino};
 }

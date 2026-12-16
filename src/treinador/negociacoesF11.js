@@ -21,3 +21,13 @@ export function registrarNegociacaoF11(t,proposta,{status,estrategia='direta',sa
  const anteriores=registrosNegociacaoF11(t).filter(a=>a.ano!==registro.ano||a.clube!==registro.clube);
  return {negociacoesF11:[...anteriores.filter(a=>a.ano!==t.ano).slice(-200),...anteriores.filter(a=>a.ano===t.ano),registro]};
 }
+
+// Validação pura das condições personalizadas; não altera saves nem consome RNG.
+export function validarCondicoesF11(t, proposta, condicoes={}) {
+ if(!historia(t)||!proposta||proposta.tipo==='selecao')return {valida:false,motivo:'Negociação personalizada indisponível.'};
+ const {duracao=1,multiplicadorSalario=1,clausula=false}=condicoes;
+ if(!Number.isInteger(duracao)||duracao<1||duracao>5)return {valida:false,motivo:'Duração deve ser de 1 a 5 temporadas.'};
+ if(!Number.isFinite(multiplicadorSalario)||multiplicadorSalario<0.8||multiplicadorSalario>1.5||!Number.isFinite(proposta.salario)||proposta.salario<=0)return {valida:false,motivo:'Condição salarial inválida.'};
+ if(typeof clausula!=='boolean')return {valida:false,motivo:'Cláusula inválida.'};
+ return {valida:true,duracao,multiplicadorSalario,clausula,salario:Math.round(proposta.salario*multiplicadorSalario*100)/100};
+}

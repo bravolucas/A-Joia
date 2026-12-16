@@ -549,3 +549,19 @@ export function liquidarBonusContratoF11(t,temporada){
 }
 
 export function movimentoConfirmadoF11(v){return v===true||Boolean(v&&typeof v==='object'&&typeof v.de==='string'&&v.de.length&&typeof v.para==='string'&&v.para.length&&v.de!==v.para);}
+
+// Mérito esportivo separado da reputação; pesos provisórios, sem inferir títulos continentais.
+export function meritoEsportivoF11(t){
+ if(!historia(t))return null;
+ const segundas=new Set(['serieB','portugal2','espanha2','inglaterra2','italia2','franca2','alemanha2']);
+ const vistos=new Set(),eventos=[];
+ const temporadas=(Array.isArray(t.temporadas)?t.temporadas:[]).filter(a=>a&&!a.interrompida&&Number.isInteger(a.ano)&&a.clube&&Number.isInteger(t.ano)&&a.ano>=t.ano-5&&a.ano<t.ano);
+ for(const a of temporadas){
+  const chave=JSON.stringify([a.ano,a.clube]);if(vistos.has(chave))continue;vistos.add(chave);
+  const peso=1-(t.ano-a.ano-1)*.15;
+  const titulo=a.campeao===true?(segundas.has(a.liga)?3:5):0;
+  const acesso=movimentoConfirmadoF11(a.acesso)?3:0,rebaixamento=movimentoConfirmadoF11(a.rebaixado)?-4:0;
+  eventos.push({ano:a.ano,clube:a.clube,pontos:(Math.max(titulo,acesso)+rebaixamento)*peso});
+ }
+ return {pontos:Math.max(-10,Math.min(10,eventos.reduce((s,e)=>s+e.pontos,0))),eventos};
+}

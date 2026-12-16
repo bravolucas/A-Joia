@@ -304,6 +304,10 @@ export function fecharMetasTemporadaF11(t,temporada){
  const estado={...t,metasContratoF11:esportivas};
  const financeiras=avaliarMetasTransferenciasF11(estado,temporada);
  const combinado={...estado,...financeiras};
+ if(temporada?.clube===t.clube&&temporada.ano===t.ano){
+  const apuracao=apurarPromocoesBaseF11(t);
+  if(apuracao)combinado.metasContratoF11=combinado.metasContratoF11.map(m=>avaliarMetaPromocoesF11(m,{...apuracao,encerrado:true}));
+ }
  return {metasContratoF11:combinado.metasContratoF11,...revisarMetasF11(combinado,temporada)};
 }
 

@@ -96,3 +96,17 @@ test('F11: youth development uses matched identities and starting age',async()=>
  const t={...base().tecnico,clube:'Flamengo',desempregado:false};const a={clube:t.clube,ano:t.ano,completo:true,atletas:[{id:'a',idade:21,ovr:60},{id:'b',idade:22,ovr:70}]};const b={...a,atletas:[{id:'a',idade:22,ovr:64},{id:'b',idade:23,ovr:80},{id:'c',idade:18,ovr:75}]};
  assert.equal(apurarEvolucaoJovensF11(t,a,b).ganhoMedio,4);assert.equal(apurarEvolucaoJovensF11(t,a,b).atletasAvaliados,1);assert.equal(apurarEvolucaoJovensF11(t,a,{...b,completo:false}),null);
 });
+
+test('F11: bonus contratual preserva carteira e nao paga duas vezes',async()=>{
+ const {registrarBonusContratoF11,liquidarBonusContratoF11}=await import('../src/treinador/negociacoesF11.js');
+ let t={...base().tecnico,clube:'Flamengo',desempregado:false,salario:100,contratoF11:{clube:'Flamengo',anoInicio:2030,anoFimExclusivo:2033,salario:100},carteiraTecnico:{saldo:500,pagamentos:[],compras:[]}};
+ t={...t,...registrarBonusContratoF11(t,{clube:t.clube,tipo:'titulo-liga',valor:200,aprovado:true})};
+ const temporada={clube:t.clube,ano:t.ano,campeao:true};
+ assert.deepEqual(liquidarBonusContratoF11(t,{...temporada,interrompida:true}),{});
+ assert.deepEqual(liquidarBonusContratoF11(t,{...temporada,campeao:false}),{});
+ const patch=liquidarBonusContratoF11(t,temporada);
+ assert.equal(patch.carteiraTecnico.saldo,700);assert.equal(t.carteiraTecnico.saldo,500);
+ assert.equal(patch.carteiraTecnico.pagamentos.length,1);
+ assert.deepEqual(liquidarBonusContratoF11({...t,...patch},temporada),{});
+ assert.deepEqual(liquidarBonusContratoF11({...t,modalidade:'express'},temporada),{});
+});

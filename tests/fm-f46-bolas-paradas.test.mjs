@@ -35,3 +35,20 @@ test('F4.6: reserva escolhas manuais e substitui indisponíveis sem alterar pref
  assert.deepEqual(preferenciasBolasParadasHistoria(configurarBolasParadasHistoria({tecnico:t},op).tecnico).manuais.alvos,['1']);
  assert.throws(()=>configurarBolasParadasHistoria({tecnico:t},{...op,manuais:{cobrador:['1'],alvos:['1']}}));
 });
+
+import {classificarChancesBolasParadasF46} from '../src/simulacao/eventosBolasParadasF46.js';
+import {rotinaEmCampoF46} from '../src/treinador/rotinasBolasParadasHistoria.js';
+test('F4.6: classificação determinística preserva placar, xG e número de chances',()=>{
+ const estado={semente:'f46-teste',bolasParadasF46:{ofensiva:'curta',defensiva:'zona',manuais:{cobrador:['1']}},participantes:elenco.map(p=>({...p,vaga:p.posicao,inicio:1,fim:90}))};
+ const resultado={pro:1,contra:1,resultado:'E',finalizacoes:Array.from({length:200},(_,i)=>({lado:i%2?'pro':'contra',minuto:35,xg:.16,desfecho:i<2?'gol':'fora'}))};
+ const antes=JSON.stringify(resultado),r=classificarChancesBolasParadasF46(resultado,estado,35);
+ assert.equal(r.pro,resultado.pro);assert.equal(r.contra,resultado.contra);assert.equal(r.finalizacoes.length,resultado.finalizacoes.length);
+ assert.deepEqual(r.finalizacoes.map(f=>[f.lado,f.xg,f.desfecho]),resultado.finalizacoes.map(f=>[f.lado,f.xg,f.desfecho]));
+ assert.ok(r.finalizacoes.some(f=>f.origemF46==='escanteio'));assert.ok(r.finalizacoes.some(f=>f.origemF46==='falta'));
+ assert.deepEqual(r,classificarChancesBolasParadasF46(resultado,JSON.parse(JSON.stringify(estado)),35));
+ assert.equal(JSON.stringify(resultado),antes);
+ assert.equal(classificarChancesBolasParadasF46(resultado,{semente:'legado'},35),resultado);
+ const ativo=rotinaEmCampoF46(estado,35,estado.bolasParadasF46);assert.equal(ativo.cobrador[0].id,'1');
+ const fora={...estado,participantes:estado.participantes.map(p=>p.id===1?{...p,fim:34}:p)};
+ assert.notEqual(rotinaEmCampoF46(fora,35,fora.bolasParadasF46).cobrador[0].id,'1');
+});

@@ -14,3 +14,24 @@ export function classificarChancesBolasParadasF46(resultado,estado,minuto){
   return {...f,origemF46:origem,...(origem==='escanteio'?{rotinaF46:rotina?.ofensiva??null,cobradorSugeridoF46:cobrador??null,alvosSugeridosF46:(rotina?.alvos||[]).map(p=>p.id)}:{})};
  })};
 }
+
+// Calibração experimental: atributos reais registrados, sem presumir nota
+// para dados ausentes. O efeito atua somente em chances de escanteio.
+export function fatorEscanteioF46(estado,minuto,lado){
+ const rotina=rotinaEmCampoF46(estado,minuto,estado?.bolasParadasF46);
+ if(!rotina)return 1;
+ const ativos=(estado.participantes||[]).filter(p=>p.inicio<=minuto&&p.fim>=minuto&&!p.expulso&&!p.lesionado);
+ const atributo=(p,k)=>[p?.atributos?.[k],p?.stats?.[k],p?.[k]].find(v=>Number.isFinite(v)&&v>=1&&v<=99);
+ const nota=(papel,campos)=>{const valores=(rotina[papel]||[]).flatMap(x=>{const p=ativos.find(a=>String(a.mundoId??a.id)===x.id);return campos.map(k=>atributo(p,k));});return valores.length&&valores.every(Number.isFinite)?valores.reduce((a,b)=>a+b,0)/valores.length:null;};
+ const limitar=v=>Math.max(.94,Math.min(1.06,v));
+ if(lado==='pro'){
+  const passe=nota('cobrador',['passe']),alvos=nota('alvos',rotina.ofensiva==='curta'?['passe','drible']:['fisico','finalizacao']);
+  if(passe===null||alvos===null)return 1;
+  return limitar(1+((passe+alvos)/2-70)*.002);
+ }
+ if(lado==='contra'){
+  const marcacao=nota('marcadores',['defesa','fisico']);
+  return marcacao===null?1:limitar(1-(marcacao-70)*.002);
+ }
+ return 1;
+}

@@ -548,4 +548,4 @@ export function liquidarBonusContratoF11(t,temporada){
  return {bonusPagosF11:[...(Array.isArray(t.bonusPagosF11)?t.bonusPagosF11:[]),...novos],carteiraTecnico:{...carteira,saldo:Math.round((saldo+novos.reduce((s,b)=>s+b.valor,0))*100)/100,pagamentos:[...pagamentos,...novos.map(b=>({...b,chave:'bonusF11|'+b.chave,objetivo:b.tipo,tipo:'bonus-contratual',meses:0}))]}};
 }
 
-function movimentoConfirmadoF11(v){return v===true||Boolean(v&&typeof v==='object'&&typeof v.de==='string'&&v.de.length&&typeof v.para==='string'&&v.para.length&&v.de!==v.para);}
+export function movimentoConfirmadoF11(v){return v===true||Boolean(v&&typeof v==='object'&&typeof v.de==='string'&&v.de.length&&typeof v.para==='string'&&v.para.length&&v.de!==v.para);}

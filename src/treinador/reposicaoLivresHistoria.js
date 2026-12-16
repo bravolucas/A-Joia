@@ -42,6 +42,7 @@ export function reporLivresPosMercadoHistoria({jogadores,clubes,caixa,projetos,c
    const margem=projetos[c.nome].teto-(folhas.get(c.nome)||0);
    if(margem<=0)continue;
    const urgente=elenco.length<18;
+   const deficitNumerico=elenco.length<TOTAL_MINIMO_ELENCO;
    // Relaxa a faixa esportiva SOMENTE para cobrir carências. Sem estoque
    // compatível, a vaga permanece aberta; não há obrigação de contratar.
    const minOvr=c.forca-(contingencia?23:urgente?18:15);
@@ -56,9 +57,9 @@ export function reporLivresPosMercadoHistoria({jogadores,clubes,caixa,projetos,c
     if(!ganhos.has(perfil))ganhos.set(perfil,ganhoCoberturaReposicaoF8(elenco,p,d));
     const ganho=ganhos.get(perfil),falta=d.faltantes[pos]||0;
     // Testar cobertura efetiva: o reforço pode liberar um atleta versátil
-    // para outra vaga. Emergência numérica continua com o limite anterior.
-    if(!ganho&&(contingencia||!urgente||pos==='GOL'||d.contagem[pos]>=MINIMOS_ELENCO[pos]+1))continue;
-    const nota=Number(ganho>0)*1000+falta*8-Math.abs(p.ovr-c.forca)*2-Math.log1p(custo)*3;
+    // para outra vaga. Complemento numérico até o mínimo, sem empilhar posições.
+    if(!ganho&&(!deficitNumerico||pos==='GOL'||d.contagem[pos]>=MINIMOS_ELENCO[pos]+1||(!urgente&&p.idade>37)))continue;
+    const nota=Number(ganho>0)*1000+falta*8-Math.abs(p.ovr-c.forca)*2-Math.log1p(custo)*(deficitNumerico?12:3);
     if(!melhor||nota>melhor.nota||nota===melhor.nota&&(custo<melhor.custo||custo===melhor.custo&&id(p).localeCompare(id(melhor.p))<0))melhor={p,pos,custo,nota,i};
    }
    if(!melhor)continue;

@@ -1,12 +1,14 @@
 // H6: livro de participação observada no motor jogador História.
 // Não sorteia, não altera placares, não substitui estatísticas anuais.
+import {perfilProducaoH6} from './producaoPartida.js';
 const str=x=>typeof x==='string'&&x.trim()?x:null;
 const int=x=>Number.isSafeInteger(x)&&x>=0?x:null;
 const num=x=>Number.isFinite(x)?x:null;
 const duracao=j=>j?.prorrogacao===true||j?.prorrogacao&&typeof j.prorrogacao==='object'?120:90;
 export function iniciarLivroH6(c,card,{optIn=false}={}){
  if(optIn!==true||!str(c?.museuId)||c.tecnico||c.aposentado||!card||card.ano!==c.ano||!Number.isInteger(card.ano)||!str(card.clube)||Object.hasOwn(card,'livroH6'))return card;
- return {...card,livroH6:{versao:1,atletaId:c.museuId,ano:card.ano,clube:card.clube,partidas:[]}};
+ const perfilProducao=perfilProducaoH6(c,card);
+ return {...card,livroH6:{versao:1,atletaId:c.museuId,ano:card.ano,clube:card.clube,partidas:[],...(perfilProducao?{perfilProducao}:{})}};
 }
 export function fichaParticipacaoH6(jogo,clube){
  const l=jogo?.lances,tempo=duracao(jogo);

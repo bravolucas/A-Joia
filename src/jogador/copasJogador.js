@@ -3,7 +3,7 @@ import {registrarPartidaH6} from './historia2/participacao.js';
 import {reconciliarCopaEncerradaH6} from './historia2/coberturaCopas.js';
 import {contextoEscalacaoH,decidirParticipacaoH} from './historia2/escalacaoLiga.js';
 import {concluirMicrocicloH7} from './historia2/treinoCalendario.js';
-import {concluirSaudeH7} from './historia2/saudeLiga.js';
+import {concluirSaudeH7,disponibilidadeH7,concluirRetornoCopaH7} from './historia2/saudeLiga.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {ehClassico} from '../simulacao/classicos.js';
@@ -36,7 +36,7 @@ export function lancesJogadorCopa(card,campanha,chave,contextoLiga=null){
  const share=Number.isFinite(card.share)?card.share:.7;
  const dinamica=contextoLiga?decidirParticipacaoH(contextoLiga,rng):null;
  const entrou=dinamica?dinamica.jogou:rng()<=Math.min(.98,share+.08);
- if(!entrou&&!r.disputaPenaltis?.batidas.some(b=>b.proprio))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[],...(dinamica?{entrada:null,saida:null,...(dinamica.motivoAusencia?{motivoAusencia:dinamica.motivoAusencia}:{})}: {})},chave);
+ if(!entrou&&(dinamica?.motivoAusencia==='lesao-h7'||!r.disputaPenaltis?.batidas.some(b=>b.proprio)))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[],...(dinamica?{entrada:null,saida:null,...(dinamica.motivoAusencia?{motivoAusencia:dinamica.motivoAusencia}:{})}: {})},chave);
  const titular=dinamica?dinamica.titular:rng()<share,minutos=dinamica?dinamica.minutos:titular?90:15+Math.floor(rng()*30),fracao=minutos/90;
  const taxa=card.jogos>0?Math.min(1.2,(card.gols||0)/card.jogos):0,taxaA=card.jogos>0?Math.min(1.2,(card.assist||0)/card.jogos):0;
  const pg=Math.min(.85,Math.max(PESO_GOL[card.posicao]??.1,taxa/1.6))*fracao,pa=Math.min(.7,Math.max(PESO_ASSIST[card.posicao]??.1,taxaA/1.6))*fracao;
@@ -113,17 +113,24 @@ export function escolherCopaJogador(card,chave,opcao){
  const cp=p.campeonatos[p.indice],calendario=card.calendarioLigasExternas;
  const rodada=opcao!=='continuar'&&calendario?.partilharCopas&&['copa','estadual','continental','mundial'].includes(cp.tipo)
   ? prepararPartidasDeCopa(calendario,p.dataAtual,cp.nome) : null;
- const nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao,rodada?.partida,perfilPenaltiDoCard(card,decisaoCopa(cp)?.adversario));if(nova===cp)return card;
+ const saude=disponibilidadeH7(card,p.dataAtual);
+ const contextoPenalti=perfilPenaltiDoCard(card,decisaoCopa(cp)?.adversario);
+ const restrito=saude&&saude.situacao!=='apto';
+ const nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao,rodada?.partida,restrito?{...contextoPenalti,semCobradorUsuario:true}:contextoPenalti);if(nova===cp)return card;
  if(rodada)card={...card,calendarioLigasExternas:{...calendario,memoria:rodada.memoria}};
  // Partida decidida agora: registra os lances do atleta uma única vez.
  if(nova.resultado&&!nova.resultado.penaltisPendentes&&!nova.resultado.lancesJogador&&!cp.resultado?.lancesJogador&&nova.resultado!==cp.resultado){
-  const lances=lancesJogadorCopa(card,nova,chave);
+  const antesFicha=card;
+  const share=Number.isFinite(card.share)?card.share:.7;
+  const contextoCopa=restrito?{saude,titular:Math.min(.94,share*.65),entrada:Math.min(.98,share+.08),carga:null}:null;
+  const lances=lancesJogadorCopa(card,nova,chave,contextoCopa);
   if(lances){nova.resultado={...nova.resultado,lancesJogador:lances};
    const atual=card.copaLances?.[nova.nome]||{jogos:0,gols:0,assist:0};
    card={...card,copaLances:{...card.copaLances,[nova.nome]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)}}};
    const r=nova.resultado,j=r.jogoExibido||r.jogo;
    if(r.disputaPenaltis){const b=r.disputaPenaltis.batidas.find(x=>x.proprio);if(b)card={...card,penaltisIndividuais:[...(card.penaltisIndividuais||[]),{ano:card.ano,competicao:nova.nome,fase:r.fase,adversario:r.disputaPenaltis.adversario,...b}]};}
    card=registrarRecente(card,{ano:card.ano,data:p.dataAtual,competicao:nova.nome,tipoCompeticao:nova.tipo,fase:r.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:r.venceu?'V':r.empate?'E':'D',lances,penaltis:!!r.jogo.penaltis,vencedor:r.jogo.vencedor,...(card.livroH6&&j.prorrogacao?{prorrogacao:true}:{})},`copa|${nova.seed}|${chave}`);
+   card=concluirRetornoCopaH7(antesFicha,card,p.dataAtual,JSON.stringify([card.ano,nova.nome,`copa|${nova.seed}|${chave}`]));
   }
  }
  return sincronizarCard(registrarProgressoCopa(card,nova,opcao==='continuar'));

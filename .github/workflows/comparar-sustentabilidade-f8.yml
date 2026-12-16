@@ -13,6 +13,9 @@ on:
       - 'src/treinador/baseFormacaoV2.js'
       - 'tests/fm-f8-promocao-merito-cobertura.test.mjs'
       - 'scripts/comparar-auditoria-f8.mjs'
+      - 'scripts/auditar-mercado-elencos-historia.mjs'
+      - 'src/treinador/rastreioElencosVulneraveisF8.js'
+      - 'tests/fm-f8-rastreio-vulneraveis.test.mjs'
       - '.github/workflows/comparar-sustentabilidade-f8.yml'
   workflow_dispatch:
 permissions:
@@ -40,7 +43,7 @@ jobs:
         run: npm pkg set 'overrides.@babel/core=7.29.19' 'overrides.@babel/helpers=7.29.19'
       - run: npm install --no-package-lock --no-audit --no-fund
       - if: matrix.revisao == 'candidato'
-        run: node --test tests/fm-f8-renovacoes-preventivas.test.mjs tests/fm-f8-protecao-posicional-voluntaria.test.mjs tests/fm-f8-promocao-merito-cobertura.test.mjs
+        run: node --test tests/fm-f8-renovacoes-preventivas.test.mjs tests/fm-f8-protecao-posicional-voluntaria.test.mjs tests/fm-f8-promocao-merito-cobertura.test.mjs tests/fm-f8-rastreio-vulneraveis.test.mjs
       - run: node scripts/auditar-mercado-elencos-historia.mjs 10 ${{ matrix.origem }} ${{ matrix.origem == 'direta' && 'A' || 'B' }} auditoria/mercado-elencos.json ${{ matrix.politica }}
       - uses: actions/upload-artifact@v4
         with:

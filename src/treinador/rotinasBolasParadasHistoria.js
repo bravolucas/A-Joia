@@ -26,3 +26,14 @@ export function planejarRotinaBolasParadasHistoria(elenco=[],{ofensiva='segundo-
  const rebote=escolher(['defesa'],2);
  return {ofensiva,defensiva,cobrador,alvos,cobertura,marcadores,rebote,consultivo:true};
 }
+
+export function preferenciasBolasParadasHistoria(t){
+ const p=t?.bolasParadasF46;
+ return p?.clube===t?.clube&&p?.ano===t?.ano&&ROTINAS_BOLAS_PARADAS.ofensiva.includes(p.ofensiva)&&ROTINAS_BOLAS_PARADAS.defensiva.includes(p.defensiva)?p:{ofensiva:'segundo-pau',defensiva:'mista'};
+}
+export function configurarBolasParadasHistoria(c,opcoes){
+ const t=c?.tecnico;
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!t.clube||!Number.isInteger(t.ano)||t.aposentado||t.demitido||t.desempregado||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)throw Error('Configuração indisponível neste momento.');
+ if(opcoes?.clube!==t.clube||opcoes?.ano!==t.ano||!ROTINAS_BOLAS_PARADAS.ofensiva.includes(opcoes.ofensiva)||!ROTINAS_BOLAS_PARADAS.defensiva.includes(opcoes.defensiva))throw Error('Rotina ou contexto inválido.');
+ return {...c,tecnico:{...t,bolasParadasF46:{versao:1,clube:t.clube,ano:t.ano,ofensiva:opcoes.ofensiva,defensiva:opcoes.defensiva}}};
+}

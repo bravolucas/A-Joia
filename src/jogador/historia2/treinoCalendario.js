@@ -1,6 +1,7 @@
 // H7: microciclo simulado entre compromissos de clube, opt-in engine.
 // O plano é escolhido antes de consumir a próxima rodada e nunca reescreve o passado.
 import {microcicloEntrePartidasF5} from '../../treinador/treinoSemanalF5.js';
+import {disponibilidadeH7} from './saudeLiga.js';
 const planos=['recuperacao','equilibrado','intenso'];
 const arr=x=>Array.isArray(x)?x:[];
 const dia=d=>Number.isFinite(d)?Math.floor(d*30+1e-7):null;
@@ -11,6 +12,7 @@ function valido(c,r){
 }
 export function escolherTreinoH7(card,rodada,plano){
  if(!valido(card,rodada)||!planos.includes(plano))return card;
+ const saude=disponibilidadeH7(card,rodada.data);if(saude&&saude.situacao!=='apto'&&plano!=='recuperacao')return card;
  const id=chave(card,rodada),t=card.treinoH7;
  if(t!==undefined&&(t?.versao!==1||!Array.isArray(t.realizados)))return card;
  if(arr(t?.realizados).some(x=>x.id===id))return card;
@@ -22,7 +24,8 @@ export function preverMicrocicloH7(card,rodada){
  const id=chave(card,rodada),t=card.treinoH7;
  if(t!==undefined&&(t?.versao!==1||!Array.isArray(t.realizados)))return null;
  const existente=arr(t?.realizados).find(x=>x.id===id);if(existente)return existente;
- const plano=t?.pendente?.id===id&&planos.includes(t.pendente.plano)?t.pendente.plano:'equilibrado';
+ const saude=disponibilidadeH7(card,rodada.data);
+ const plano=saude&&saude.situacao!=='apto'?'recuperacao':t?.pendente?.id===id&&planos.includes(t.pendente.plano)?t.pendente.plano:'equilibrado';
  const data=rodada.data,alvo=dia(data),h=card.livroH6;
  // Só usa compromissos de clube concluídos. Não inventa data da seleção.
  const anteriores=arr(h.partidas).filter(p=>Number.isFinite(p?.data)&&p.data<=data);
@@ -33,7 +36,7 @@ export function preverMicrocicloH7(card,rodada){
  const base={id,rodada:rodada.rodada,data,plano,escopo:'microciclo simulado entre jogos de clube registrados',coberturaParcial:true,lacunas};
  // Não treinar antes da primeira partida ou em dia de jogo; dias já consumidos não se repetem.
  const m=anterior===null?null:microcicloEntrePartidasF5({anterior,dia:alvo,plano});
- if(!m||m.sessoes.some(s=>bloqueados.includes(s.dia)))return {...base,sessoes:[],carga:0,bonus:0,exposicaoRisco:0,score:null};
+ if(!m||saude&&saude.situacao!=='apto'||m.sessoes.some(s=>bloqueados.includes(s.dia)||['afastado','retorno'].includes(disponibilidadeH7(card,s.dia/30)?.situacao)))return {...base,sessoes:[],carga:0,bonus:0,exposicaoRisco:0,score:null};
  const score=plano==='recuperacao'?.35:plano==='equilibrado'?.6:.8;
  return {...base,...m,score};
 }

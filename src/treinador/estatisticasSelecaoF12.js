@@ -65,3 +65,23 @@ export function estatisticasSelecaoF12(t,anoFiltro=null){
  return {anos:[...anos].sort((a,b)=>b-a),partidas,semFicha,divergentes:conflitos.size,
   atletas:[...atletas.values()].map(a=>({...a,minutos:a.jogosComMinutos?a.minutos:null,defesas:a.jogosComDefesas?a.defesas:null})).sort((a,b)=>b.gols-a.gols||b.assistencias-a.assistencias||b.jogos-a.jogos||a.id.localeCompare(b.id))};
 }
+
+// Líderes do recorte exibido, não recordes absolutos do mundo.
+// Empates são preservados; minutos incompletos não disputam a marca de minutagem.
+export function lideresInternacionaisF12(relatorio){
+ const atletas=Array.isArray(relatorio?.atletas)?relatorio.atletas:[];
+ const metricas=[
+  ['jogos','Mais partidas registradas',a=>a.jogos],
+  ['gols','Artilharia registrada',a=>a.gols],
+  ['assistencias','Mais assistências registradas',a=>a.assistencias],
+  ['minutos','Mais minutos (fichas completas)',a=>a.jogos>0&&a.jogosComMinutos===a.jogos?a.minutos:null],
+  ['defesas','Mais defesas registradas',a=>a.jogosComDefesas>0?a.defesas:null],
+ ];
+ return metricas.flatMap(([id,titulo,medir])=>{
+  const validos=atletas.map(a=>({id:a.id,nome:a.nome,valor:medir(a),jogos:a.jogos})).filter(a=>Number.isFinite(a.valor)&&a.valor>0);
+  if(!validos.length)return [];
+  const valor=Math.max(...validos.map(a=>a.valor));
+  const lideres=validos.filter(a=>a.valor===valor).sort((a,b)=>String(a.nome||a.id).localeCompare(String(b.nome||b.id),'pt-BR')||String(a.id).localeCompare(String(b.id)));
+  return [{id,titulo,valor,lideres}];
+ });
+}

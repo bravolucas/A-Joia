@@ -1,3 +1,4 @@
+import {atributosBolasParadasF46} from './atributosBolasParadasF46.js';
 import {delegacaoEscalacaoHistoria,ajusteRotacaoAuxiliarHistoria} from './delegacaoHistoria.js';
 import {pesosAutoriaHistoria} from '../simulacao/atributosAutoriaHistoria.js';
 import {projetarTreinoHistoria,aplicarTreinoProjetadoHistoria,ajustarCondicaoTreinoHistoria} from './treinamentoHistoria.js';
@@ -48,7 +49,7 @@ export function escalacaoHistoricaTecnico(c={},t=c?.tecnico,contexto={}) {
  const condicionar=j=>{if(!usarCondicao)return j;const base=condicaoAtletaHistoria(j,fadiga.get(id(j)));return treino||reabilitando.has(id(j))?ajustarCondicaoTreinoHistoria(base,treino,reabilitando.get(id(j))):base;};
  const baseTemporaria=jovens.filter(j=>!(disciplina.get(id(j))?.suspensao>0)&&!lesoes.has(id(j))).map(condicionar);
  const previsao=escalarOnzePosicionalTecnico(disponiveis.map(condicionar),t.formacao,{ajustePontuacao:delegacao?ajusteRotacaoAuxiliarHistoria:null,emergencia,baseTemporaria});
- const resumoPartida=j=>{const r=resumo(j);if(t.modalidade==='historia'&&t.motorTecnicoVersao===2){const pesos=pesosAutoriaHistoria(j);if(pesos)r.pesosAutoriaHistoria=pesos;}return r;};
+ const resumoPartida=j=>{const r=resumo(j);if(t.modalidade==='historia'&&t.motorTecnicoVersao===2){const pesos=pesosAutoriaHistoria(j);if(pesos)r.pesosAutoriaHistoria=pesos;r.atributosF46=atributosBolasParadasF46(j);}return r;};
  const titulares=previsao.titulares.map(({posicao,jogador,secundaria,improvisado})=>({
   vaga:posicao,jogador:jogador?{...resumoPartida(jogador),...(secundaria?{secundaria:true}:{}),...(improvisado?{improvisado:true,penalidadePosicionalHistoria:jogador.penalidadePosicionalHistoria}:{})}:null,
  }));

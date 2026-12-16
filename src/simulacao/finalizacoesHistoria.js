@@ -23,7 +23,7 @@ function poisson(media,rng){
  do{n++;p*=sorteio(rng);}while(p>limite&&n<256);
  return n-1;
 }
-export function simularFinalizacoesHistoria(taxas,rng,{duracao=90,inicio=0,fator=1,calibracao=null,conversaoF3=null,versaoCalibracaoF3=0}={}) {
+export function simularFinalizacoesHistoria(taxas,rng,{duracao=90,inicio=0,fator=1,calibracao=null,conversaoF3=null,versaoCalibracaoF3=0,prepararChanceF46=null}={}) {
  const finalizacoes=[];const gols={pro:0,contra:0};
  const escala=calibracao?.escalaXg??1,defesaSemGol=calibracao?.defesaSemGol??.38;
  const usarPerfilF3=versaoCalibracaoF3>=4&&!!conversaoF3;
@@ -37,11 +37,14 @@ export function simularFinalizacoesHistoria(taxas,rng,{duracao=90,inicio=0,fator
    const nivel=usarPerfilF3?PERFIL_PILOTO_F3.find(([limite])=>qualidade<limite)[1]:(qualidade<.5?.06:qualidade<.85?.16:.32);
    const baseXg=nivel*escala;
    const multiplicador=Number.isFinite(conversaoF3?.[lado])?Math.max(.82,Math.min(1.18,conversaoF3[lado])):1;
-   const xg=conversaoF3?Math.min(.99,baseXg*multiplicador):baseXg;
+   const xgOriginal=conversaoF3?Math.min(.99,baseXg*multiplicador):baseXg;
+   const preparacao=typeof prepararChanceF46==='function'?prepararChanceF46({lado,minuto}):null;
+   const ajuste=Number.isFinite(preparacao?.fator)?Math.max(.94,Math.min(1.06,preparacao.fator)):1;
+   const xg=ajuste===1?xgOriginal:Math.min(.99,xgOriginal*ajuste);
    const gol=sorteio(rng)<xg;
    const desfecho=gol?'gol':sorteio(rng)<defesaSemGol?'defesa':'fora';
    if(gol)gols[lado]++;
-   finalizacoes.push({lado,minuto,xg,desfecho});
+   finalizacoes.push({lado,minuto,xg,desfecho,...(preparacao?.dados||{})});
   }
  }
  finalizacoes.sort((a,b)=>a.minuto-b.minuto);

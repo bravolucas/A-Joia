@@ -1,6 +1,7 @@
 // H6: livro de participação observada no motor jogador História.
 // Não sorteia, não altera placares, não substitui estatísticas anuais.
 import {perfilProducaoH6} from './producaoPartida.js';
+import {intervaloCopaH6} from './prorrogacaoH6.js';
 import {ORIGEM_NOTA_H6,resumirNotasH6} from './notaPartida.js';
 import {validarPosicionalH6,resumirPosicionalH6} from './estatisticasPosicionais.js';
 const str=x=>typeof x==='string'&&x.trim()?x:null;
@@ -21,7 +22,9 @@ export function fichaParticipacaoH6(jogo,clube){
  if(minutos===null||minutos>tempo||gols===null||assist===null||gols+assist>doTime||
  (l.jogou?minutos===0: minutos!==0||gols!==0||assist!==0))return null;
  const titular=l.jogou&&typeof l.titular==='boolean'?l.titular:l.jogou?null:false;
- const inicio=!l.jogou?null:titular===true?1:titular===false&&tempo===90?91-minutos:null;
+ const intervalo=l.jogou&&Object.hasOwn(l,'duracaoParticipacao')?intervaloCopaH6(l,tempo):null;
+ if(l.jogou&&Object.hasOwn(l,'duracaoParticipacao')&&!intervalo)return null;
+ const inicio=intervalo?.inicio??(!l.jogou?null:titular===true?1:titular===false&&tempo===90?91-minutos:null);
  const saida=titular===true&&Number.isInteger(l.saida)&&l.saida===minutos&&l.saida<tempo?l.saida:null;
  const eventos=Array.isArray(l.eventos)?l.eventos.filter(e=>['gol','assistencia'].includes(e?.tipo)&&Number.isInteger(e.minuto)&&e.minuto>=1&&e.minuto<=tempo&&l.jogou&&(inicio===null||e.minuto>=inicio)&&(saida===null||e.minuto<=saida)).map(e=>({tipo:e.tipo,minuto:e.minuto})):null;
  const posicional=l.jogou?validarPosicionalH6(l.posicional):null;

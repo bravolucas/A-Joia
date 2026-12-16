@@ -459,3 +459,18 @@ export function responderContrapropostaFormacaoF11(t){
  const resposta={...p,ganhoMedio:aceita?p.valorContraproposta:p.ganhoOriginal,status:'respondida',parecerDiretoria:aceita?'favoravel':'desfavoravel'};
  return {propostasFormacaoF11:{...mesa,propostas:mesa.propostas.map(x=>x===p?resposta:x)}};
 }
+
+// Apply only once per completed club-season; pending objectives are neutral.
+export function impactoMetasDiretoriaF11(t,temporada){
+ if(!historia(t)||!temporada||temporada.interrompida||temporada.clube!==t.clube||!Number.isInteger(temporada.ano)||!Number.isFinite(t.diretoria))return {};
+ const chave=JSON.stringify([temporada.clube,temporada.ano]);
+ const historico=Array.isArray(t.impactosMetasF11)?t.impactosMetasF11:[];
+ if(historico.some(r=>r.chave===chave))return {};
+ const tipos=new Set(['evolucao-sub21','minutos-sub21','promocoes-base','limite-despesas','limite-folha','limite-transferencias','receita-vendas']);
+ const metas=(t.metasContratoF11||[]).filter(m=>m.clube===temporada.clube&&m.ano===temporada.ano&&tipos.has(m.tipo)&&['cumprida','descumprida'].includes(m.status));
+ if(!metas.length)return {};
+ const cumpridas=metas.filter(m=>m.status==='cumprida').length;
+ const pontos=Math.round(5*(2*cumpridas/metas.length-1));
+ const antes=Math.max(0,Math.min(100,t.diretoria)),depois=Math.max(0,Math.min(100,antes+pontos));
+ return {diretoria:depois,impactosMetasF11:[...historico,{chave,clube:temporada.clube,ano:temporada.ano,cumpridas,avaliadas:metas.length,impacto:depois-antes}]};
+}

@@ -19,7 +19,9 @@ function consolidarSelecaoF12(t){
  const jogosElegiveis=(cp,ano)=>{
   const jogos=Array.isArray(cp.jogosUsuario)?cp.jogosUsuario:[];
   if(!cp.inscricaoSelecaoF12)return jogos;
-  const lista=cp.ano===ano?resolverInscricaoF12(t,{...cp,usuario:t.clube}):null;
+  // Janelas antigas omitiam o ano na própria competição; o arquivo anual
+  // e a inscrição ainda precisam concordar. Um ano explicitamente errado não é aceito.
+  const lista=(cp.ano??ano)===ano?resolverInscricaoF12(t,{...cp,ano,usuario:t.clube}):null;
   const ids=lista&&new Set(lista.map(p=>String(p.id)));
   return jogos.map(j=>{
    if(!j)return j;

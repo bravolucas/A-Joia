@@ -1,6 +1,7 @@
 // H6/H14: fechamento estrito de estatísticas de clube por fichas.
 // Não reconstrói minutos ausentes, não altera campanhas nem títulos.
 import {partidasOficiaisCopaH6} from './coberturaCopas.js';
+import {arquivoPlayoffH6,NOME_PLAYOFF_H6} from './playoffsH6.js';
 import {resumirNotasH6,ORIGEM_NOTA_H6} from './notaPartida.js';
 const arr=x=>Array.isArray(x)?x:[];
 const int=x=>Number.isSafeInteger(x)&&x>=0;
@@ -25,7 +26,8 @@ export function conciliarEstatisticasClubeH6(card){
  if(h?.versao!==1||h.ano!==card.ano||h.clube!==card.clube||h.conflito||!Array.isArray(h.partidas))return falha('livro-ausente-ou-conflitante');
  if(!l?.concluida||!Array.isArray(l.rodadas)||!l.rodadas.length||l.indice!==l.rodadas.length||!txt(l.liga))return falha('liga-incompleta');
  if(card.calendarioCopas||card.playoffSerieBPendente)return falha('calendario-aberto');
- if(card.playoffsSerieB)return falha('playoff-sem-fichas-integradas');
+ const playoff=arquivoPlayoffH6(card);
+ if(!playoff.valido)return falha('playoff-sem-fichas-integradas');
  const ids=new Map();
  for(const p of h.partidas){
   if(!p||!txt(p.id)||ids.has(p.id))return falha('registro-duplicado-ou-invalido');
@@ -43,6 +45,17 @@ export function conciliarEstatisticasClubeH6(card){
   usados.add(p.id);liga.push(p);
  }
  if(liga.length===l.rodadas.length)linhas.push(linha(card.ligaNome||'Liga nacional',liga,card.clube,card.posicao));
+ if(playoff.partidas.length){
+  const ps=h.partidas.filter(p=>p.competicao===NOME_PLAYOFF_H6);
+  const pares=[];
+  for(const j of playoff.partidas){
+   const candidatos=ps.filter(p=>!usados.has(p.id)&&assinatura(p,p.duracao)===assinatura(j,90)&&Number.isFinite(p.data)&&fichaValida(p,card.clube));
+   if(candidatos.length!==1){problemas.push('playoff-sem-ficha:'+j.fase);continue;}
+   const p=candidatos[0];usados.add(p.id);pares.push(p);
+  }
+  if(pares.length===2&&pares[0].data<pares[1].data)linhas.push(linha(NOME_PLAYOFF_H6,pares,card.clube,card.posicao));
+  else problemas.push('playoff-incompleto-ou-ordem-invalida');
+ }
  const nomes=new Set();
  for(const t of arr(card.torneios)){
   if(t?.selecao||['copaMundo','continentalSelecao'].includes(t?.tipo))continue;

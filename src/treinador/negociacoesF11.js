@@ -31,3 +31,17 @@ export function validarCondicoesF11(t, proposta, condicoes={}) {
  if(typeof clausula!=='boolean')return {valida:false,motivo:'Cláusula inválida.'};
  return {valida:true,duracao,multiplicadorSalario,clausula,salario:Math.round(proposta.salario*multiplicadorSalario*100)/100};
 }
+
+// Avaliação determinística: uma contraproposta não encerra a candidatura.
+export function avaliarCondicoesF11(t, proposta, condicoes={}) {
+ const pedido=validarCondicoesF11(t,proposta,condicoes);
+ if(!pedido.valida)return {...pedido,status:'invalida'};
+ const reputacao=Number.isFinite(t.reputacao)?Math.max(0,Math.min(100,t.reputacao)):50;
+ const nivel=Number.isFinite(proposta.elenco)?Math.max(0,Math.min(100,proposta.elenco)):50;
+ const poder=Math.max(0,Math.min(1,(reputacao-nivel+30)/60));
+ const teto=Math.round((1+0.35*poder)*100)/100;
+ const duracaoMaxima=2+Math.floor(3*poder);
+ const contraproposta={duracao:Math.min(pedido.duracao,duracaoMaxima),multiplicadorSalario:Math.min(pedido.multiplicadorSalario,teto),clausula:pedido.clausula};
+ const aceita=pedido.duracao<=duracaoMaxima&&pedido.multiplicadorSalario<=teto;
+ return {valida:true,status:aceita?'aceita':'contraproposta',poder,teto,duracaoMaxima,condicoes:validarCondicoesF11(t,proposta,contraproposta)};
+}

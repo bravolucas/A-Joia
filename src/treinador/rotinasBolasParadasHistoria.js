@@ -14,16 +14,18 @@ export function planejarRotinaBolasParadasHistoria(elenco=[],{ofensiva='segundo-
   vistos.add(id);aptos.push({...p,id});
  }
  const usados=new Set();
+ let grupo=['cobrador','alvos','cobertura'];
  const escolher=(papel,campos,n=1)=>{
   const fixos=(Array.isArray(manuais?.[papel])?manuais[papel]:[]).map(id=>aptos.find(p=>p.id===id)).filter(Boolean).filter(p=>!usados.has(p.id)).filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,n).map(p=>({id:p.id,nome:p.nome||'Atleta',nota:null,manual:true}));
   fixos.forEach(p=>usados.add(p.id));
-  const lista=aptos.filter(p=>!usados.has(p.id)).map(p=>({id:p.id,nome:p.nome||'Atleta',valores:campos.map(k=>atributo(p,k))})).filter(p=>p.valores.every(Number.isFinite)).map(p=>({id:p.id,nome:p.nome,nota:p.valores.reduce((a,b)=>a+b,0)/campos.length})).sort((a,b)=>b.nota-a.nota||a.id.localeCompare(b.id)).slice(0,n-fixos.length);
+  const reservados=new Set(grupo.filter(k=>k!==papel).flatMap(k=>Array.isArray(manuais?.[k])?manuais[k]:[]));
+  const lista=aptos.filter(p=>!usados.has(p.id)&&!reservados.has(p.id)).map(p=>({id:p.id,nome:p.nome||'Atleta',valores:campos.map(k=>atributo(p,k))})).filter(p=>p.valores.every(Number.isFinite)).map(p=>({id:p.id,nome:p.nome,nota:p.valores.reduce((a,b)=>a+b,0)/campos.length})).sort((a,b)=>b.nota-a.nota||a.id.localeCompare(b.id)).slice(0,n-fixos.length);
   lista.forEach(p=>usados.add(p.id));return [...fixos,...lista];
  };
  const cobrador=escolher('cobrador',['passe']);
  const alvos=escolher('alvos',ofensiva==='curta'?['passe','drible']:['fisico','finalizacao'],2);
  const cobertura=escolher('cobertura',['defesa'],2);
- usados.clear();
+ usados.clear();grupo=['marcadores','rebote'];
  const marcadores=escolher('marcadores',['defesa','fisico'],defensiva==='zona'?4:3);
  const rebote=escolher('rebote',['defesa'],2);
  return {ofensiva,defensiva,cobrador,alvos,cobertura,marcadores,rebote,consultivo:true};

@@ -11,12 +11,14 @@ function livro(card){
  return s?.versao===1&&h?.versao===1&&s.atletaId===h.atletaId&&s.ano===card.ano&&s.clube===card.clube&&Array.isArray(s.eventos)&&Array.isArray(s.processadas)?s:null;
 }
 export function iniciarSaudeH7(c,card){
- if(c?.historia2?.versao!==1||c.historia2.ativo!==true||c.historia2.motorLiga!==1||c.historia2.motorSaude!==1||c.tecnico||c.aposentado||card?.escalacaoH?.atletaId!==c.museuId||card.livroH6?.atletaId!==c.museuId||card.ano!==c.ano||Object.hasOwn(card,'saudeH7')||card.lesao)return card;
- return {...card,saudeH7:{versao:1,atletaId:c.museuId,ano:card.ano,clube:card.clube,idade:c.idade,cronica:c.flags?.cronica===true,eventos:[],processadas:[]}};
+ if(c?.historia2?.versao!==1||c.historia2.ativo!==true||c.historia2.motorLiga!==1||c.historia2.motorSaude!==1||c.tecnico||c.aposentado||card?.escalacaoH?.atletaId!==c.museuId||card.livroH6?.atletaId!==c.museuId||card.ano!==c.ano||Object.hasOwn(card,'saudeH7'))return card;
+ const herdado=herdarSaudeH7(c,card);
+ if(card.lesao&&!herdado)return card;
+ return {...card,saudeH7:{versao:1,atletaId:c.museuId,ano:card.ano,clube:card.clube,idade:c.idade,cronica:c.flags?.cronica===true,eventos:herdado?[herdado]:[],processadas:[],...(card.lesao?{somenteRetorno:true}:{})}};
 }
 export function disponibilidadeH7(card,data){
  const s=livro(card);if(!s||!n(data))return null;
- const atual=s.eventos.at(-1),hoje=dia(data);
+ const hoje=dia(data),atual=[...s.eventos].reverse().find(e=>e.inicio<=hoje);
  if(!atual||hoje<atual.inicio)return {situacao:'apto',limite:90,diasRestantes:0,evento:null};
  if(hoje<atual.liberacao)return {situacao:'afastado',limite:0,diasRestantes:atual.liberacao-hoje,evento:atual.nome};
  const retornos=arr(atual.retornos).filter(r=>r.dia<=hoje);
@@ -25,7 +27,7 @@ export function disponibilidadeH7(card,data){
 }
 export function riscoLesaoH7(card,ctx,minutos){
  const s=livro(card);
- if(!s||!Number.isInteger(minutos)||minutos<30||minutos>90||ctx?.saude?.situacao!=='apto')return 0;
+ if(!s||s.somenteRetorno||!Number.isInteger(minutos)||minutos<30||minutos>90||ctx?.saude?.situacao!=='apto')return 0;
  const carga=n(ctx.fisico?.carga)?clamp(ctx.fisico.carga,0,1):0;
  const treino=ctx.treino&&!ctx.treino.lacunas&&n(ctx.treino.exposicaoRisco)?clamp(ctx.treino.exposicaoRisco,0,5):0;
  // Lacunas não significam descanso: usar apenas fatores observáveis e risco-base.
@@ -60,4 +62,39 @@ export function concluirSaudeH7(antes,depois,r,ctx,{rng}={}){
 export function indisponibilidadeMensalH7(card,registros){
  if(!livro(card)||!Array.isArray(registros)||!registros.length||registros.some(p=>!p.ficha))return null;
  return registros.filter(p=>p.ficha.motivoAusencia==='lesao-h7').length/registros.length;
+}
+
+// A edição europeia usa meses negativos, a brasileira positivos. Converter
+// ao eixo absoluto ano*360 + mês*30; não pressupor uma pré-temporada fixa.
+export function herdarSaudeH7(c,card){
+ const anterior=arr(c?.temporadas).filter(t=>t?.ano===card.ano-1).at(-1),s=anterior?.saudeH7;
+ if(s?.versao!==1||s.atletaId!==c.museuId||s.ano!==anterior.ano||!Array.isArray(s.eventos))return null;
+ const e=s.eventos.at(-1);
+ if(!e||!n(e.inicio)||!n(e.liberacao)||typeof e.nome!=='string'||arr(e.retornos).length>=2)return null;
+ // Não reconstruir recuperação anterior com datas desconhecidas.
+ const inicio=card.calendarioCopas?.dataAtual;
+ const liga=card.ligaPropria?.rodadas?.[0]?.data;
+ const primeira=[inicio,liga].filter(n).reduce((m,x)=>Math.min(m,x),Infinity);
+ if(!n(primeira))return null;
+ const deslocamento=(card.ano-anterior.ano)*360;
+ const inicioNovo=e.inicio-deslocamento,liberacao=e.liberacao-deslocamento;
+ if(inicioNovo>dia(primeira))return null;
+ // A liberação por tempo pode ter ocorrido nas férias, mas as duas
+ // participações graduais precisam ser comprovadas em campo.
+ return {id:e.id,nome:e.nome,inicio:inicioNovo,liberacao,retornos:arr(e.retornos).map(x=>({...x,dia:x.dia-deslocamento})),herdadoDe:anterior.ano};
+}
+// Copas datadas: afastamento e retorno, sem novo sorteio de lesões.
+// Retorno por copa só conta quando uma ficha válida confirma participação.
+export function concluirRetornoCopaH7(antes,depois,data,origem){
+ const s=livro(antes),h=depois?.livroH6;
+ if(!s||h?.conflito||!n(data)||typeof origem!=='string'||s.processadas.includes(origem))return depois;
+ const p=arr(h?.partidas).find(x=>x.id===origem);
+ if(!p?.ficha||p.data!==data||arr(antes.livroH6.partidas).some(x=>x.id===origem))return depois;
+ const d=disponibilidadeH7(antes,data),min=p.ficha.minutos;
+ if(!d||!Number.isInteger(min)||min<0||min>d.limite&&d.situacao!=='apto')return depois;
+ let eventos=s.eventos;
+ if(d.situacao==='retorno'&&min>0){
+  const e=eventos.at(-1);eventos=[...eventos.slice(0,-1),{...e,retornos:[...arr(e.retornos),{id:origem,dia:dia(data),minutos:min}]}];
+ }
+ return {...depois,saudeH7:{...s,eventos,processadas:[...s.processadas,origem]}};
 }

@@ -18,7 +18,8 @@ for(const width of [390,1366])test('F11: credencial na loja, currículo e recarg
  await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
  async function entrar(){await page.getByRole('button',{name:/Continuar.*Auditoria Credencial|Modo Treinador.*Auditoria Credencial/}).click();}
  await entrar();
- await page.getByRole('button',{name:'Melhorias da carreira',exact:true}).click();
+ const abrirLoja=page.getByRole('button',{name:width<=900?'Abrir loja do treinador':'Melhorias da carreira',exact:true});
+ await expect(abrirLoja).toBeVisible({timeout:30000});await abrirLoja.click();
  const loja=page.locator('.lt');
  const inicial=loja.getByRole('article').filter({has:page.getByRole('heading',{name:'Credencial A Joia · Inicial',exact:true})});
  const avancada=loja.getByRole('article').filter({has:page.getByRole('heading',{name:'Credencial A Joia · Avançada',exact:true})});

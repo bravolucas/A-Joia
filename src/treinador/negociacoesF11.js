@@ -344,3 +344,15 @@ export function apurarPromocoesBaseF11(t){
  if(movimentos.some(m=>(m.mundoId??m.jogador)==null))return null;
  return {clube:t.clube,ano:t.ano,promocoesBase:new Set(movimentos.map(m=>String(m.mundoId??m.jogador))).size};
 }
+
+export function registrarMetaPromocoesF11(t,objetivo){
+ const v=vigenciaContratoF11(t);
+ if(!v||v.status==='vencido'||objetivo?.aprovado!==true||objetivo.clube!==t.clube||objetivo.ano!==t.ano||!Number.isInteger(objetivo.promocoesBase)||objetivo.promocoesBase<=0)return {};
+ const metas=Array.isArray(t.metasContratoF11)?t.metasContratoF11:[];
+ if(metas.some(m=>m.tipo==='promocoes-base'&&m.clube===t.clube&&m.ano===t.ano))return {};
+ return {metasContratoF11:[...metas,{tipo:'promocoes-base',clube:t.clube,ano:t.ano,status:'pendente',limite:objetivo.promocoesBase}]};
+}
+export function avaliarMetaPromocoesF11(meta,apuracao){
+ if(meta?.tipo!=='promocoes-base'||meta.status!=='pendente'||!apuracao||meta.clube!==apuracao.clube||meta.ano!==apuracao.ano||apuracao.encerrado!==true||!Number.isInteger(meta.limite)||meta.limite<=0||!Number.isInteger(apuracao.promocoesBase)||apuracao.promocoesBase<0)return meta;
+ return {...meta,valorApurado:apuracao.promocoesBase,status:apuracao.promocoesBase>=meta.limite?'cumprida':'descumprida'};
+}

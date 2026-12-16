@@ -1,3 +1,4 @@
+import {registrarReforcosF11} from './aproveitamentoReforcosF11.js';
 import {registrarFluxoF11} from './fluxoMercadoF11.js';
 import {registrarPromocoesF11} from './aproveitamentoBaseF11.js';
 // Evidências de atividades efetivamente confirmadas pelo motor.
@@ -28,7 +29,7 @@ export function registrarAtividadeGestaoF11(antes,depois,tipo){
   const k=JSON.stringify([t.ano,t.clube,x.tipo]),r=map.get(k)||{ano:t.ano,clube:t.clube,tipo:x.tipo,total:0};
   map.set(k,{...r,total:r.total+1});
  }
- return {...depois,tecnico:{...n,atividadesF11:[...map.values()],financasAtividadesF11:registrarFluxoF11(t,novos),...(novos.some(x=>x.tipo==='promocao-base')?{promocoesAcompanhadasF11:registrarPromocoesF11(t,novos)}:{})}};
+ return {...depois,tecnico:{...n,atividadesF11:[...map.values()],financasAtividadesF11:registrarFluxoF11(t,novos),...(novos.some(x=>['compra','emprestimo-entrada'].includes(x.tipo))?{reforcosF11:registrarReforcosF11(t,novos)}:{}),...(novos.some(x=>x.tipo==='promocao-base')?{promocoesAcompanhadasF11:registrarPromocoesF11(t,novos)}:{})}};
 }
 export function relatorioAtividadesF11(t){
  if(!historia(t))return null;

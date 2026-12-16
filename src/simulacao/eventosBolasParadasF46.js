@@ -50,3 +50,13 @@ export function prepararChancesF46(estado,minuto){
   return {dados,fator:origem==='escanteio'?fatores[lado]:1};
  };
 }
+
+ // Contabiliza apenas finalizações classificadas, não o total de cobranças.
+export function estatisticasBolasParadasF46(jogo){
+ if(!Array.isArray(jogo?.finalizacoes)||!jogo.finalizacoes.some(f=>['escanteio','falta'].includes(f.origemF46)))return null;
+ return ['casa','fora'].map(lado=>{
+  const time=jogo[lado],fs=jogo.finalizacoes.filter(f=>f.time===time);
+  const resumo=origem=>{const chances=fs.filter(f=>f.origemF46===origem);return {finalizacoes:chances.length,gols:chances.filter(f=>f.desfecho==='gol').length,xg:chances.reduce((s,f)=>s+(Number.isFinite(f.xg)?f.xg:0),0)};};
+  return {time,escanteios:resumo('escanteio'),faltas:resumo('falta')};
+ });
+}

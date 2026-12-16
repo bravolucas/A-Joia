@@ -513,3 +513,12 @@ export function contraproporRenovacaoF11(t,termos={}){
  const aceita=salario<=o.salario*(1+.15*poder)&&duracao<=Math.min(5,o.duracao+(poder>=.9?1:0));
  return {ofertaRenovacaoF11:{...o,negociada:true,termosOriginais:{salario:o.salario,duracao:o.duracao},contraproposta:{salario,duracao},parecerDiretoria:aceita?'favoravel':'desfavoravel',...(aceita?{salario:Math.round(salario),duracao}:{})}};
 }
+
+// Optional performance bonuses require explicit approval and a valid active contract.
+export function registrarBonusContratoF11(t,bonus){
+ const v=vigenciaContratoF11(t);
+ if(!v||v.status==='vencido'||bonus?.aprovado!==true||bonus.clube!==t.clube||!['titulo-liga','acesso'].includes(bonus.tipo)||!Number.isFinite(v.contrato.salario)||v.contrato.salario<=0||!Number.isFinite(bonus.valor)||bonus.valor<=0||bonus.valor>v.contrato.salario*3)return {};
+ const existentes=Array.isArray(v.contrato.bonusF11)?v.contrato.bonusF11:[];
+ if(existentes.some(b=>b.tipo===bonus.tipo))return {};
+ return {contratoF11:{...v.contrato,bonusF11:[...existentes,{tipo:bonus.tipo,valor:Math.round(bonus.valor*100)/100,moeda:'EUR'}]}};
+}

@@ -17,3 +17,26 @@ test('F11 conserva snapshot histórico sem retroagir avaliação',()=>{
  const antes=JSON.stringify(c),r=relatorioCandidaturasF11(c);
  assert.deepEqual(r.registros[0].criteriosF11,a.criteriosF11);assert.equal(r.registros[1].criteriosF11,null);assert.equal(lerCriteriosCandidaturaF11({...a.criteriosF11,prestigio:NaN}),null);assert.equal(JSON.stringify(c),antes);
 });
+
+import {consultarVagasTecnico,candidatarTecnico} from '../src/treinador/tecnico.js';
+test('F11 grava avaliação da candidatura real, preserva vagas livres e recarga',()=>{
+ const nomes=['Real Madrid','Barcelona','Liverpool','Santos','Palmeiras','Corinthians','Flamengo','Avaí','Milan'];
+ const postos=Object.fromEntries(nomes.map(nome=>[nome,{tecnicoId:null,motivoVaga:'fim-contrato'}]));
+ const tecnico={...t,clube:null,desempregado:true,idade:40,fase:'resultado',reputacao:10,propostas:[],mercadoTecnicosIA:{postos,tecnicos:{}},candidaturasTecnico:[]};
+ let c={nome:'Auditoria F11',codigo:'F11-SNAPSHOT',idade:40,tecnico};
+ const inicial=JSON.stringify(c),vagas=consultarVagasTecnico(tecnico);
+ assert.ok(vagas.length>5);
+ for(const v of vagas){
+  const esperado=consultarVagasTecnico(c.tecnico).find(x=>x.nome===v.nome).avaliacao.criteriosF11;
+  const n=candidatarTecnico(c,v.nome);assert.notEqual(n,c);
+  assert.deepEqual(n.tecnico.candidaturasTecnico.at(-1).criteriosF11,esperado);
+  assert.equal(candidatarTecnico(n,v.nome),n);c=n;
+ }
+ assert.equal(JSON.stringify({nome:'Auditoria F11',codigo:'F11-SNAPSHOT',idade:40,tecnico}),inicial);
+ assert.ok(c.tecnico.candidaturasTecnico.length>5);
+ const antes=relatorioCandidaturasF11(c.tecnico).registros;
+ const recarga=JSON.parse(JSON.stringify(c));recarga.tecnico.reputacao=99;
+ assert.deepEqual(relatorioCandidaturasF11(recarga.tecnico).registros,antes);
+ assert.ok(recarga.tecnico.propostas.every(p=>recarga.tecnico.candidaturasTecnico.some(x=>x.clube===p.nome&&x.aceito)));
+ const fechado={...c,tecnico:{...tecnico,fase:'pretemporada'}};assert.equal(candidatarTecnico(fechado,vagas[0].nome),fechado);
+});

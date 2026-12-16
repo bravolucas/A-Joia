@@ -41,3 +41,18 @@ test('H6 clean sheets só são creditados em partidas integrais sem gol sofrido'
  const b={...a,livroH6:{...a.livroH6,partidas:a.livroH6.partidas.map((p,i)=>i===0?{...p,ficha:{...p.ficha,minutos:65}}:p)}};
  assert.equal(conciliarEstatisticasClubeH6(b).totais.cleanSheets,1);
 });
+test('H6 duração oficial incompatível impede consolidação; prorrogação confirmada aceita',()=>{
+ const a=novo(),b={...a,livroH6:{...a.livroH6,partidas:a.livroH6.partidas.map((p,i)=>i===2?{...p,duracao:120,ficha:{...p.ficha,minutos:120}}:p)}};
+ assert.equal(conciliarEstatisticasClubeH6(b).aplicavel,false);
+ const d={...b,torneios:b.torneios.map(t=>t.tipo==='copa'?{...t,jogosUsuario:t.jogosUsuario.map(j=>({...j,prorrogacao:{golsCasa:0,golsFora:0}}))}:t)};
+ assert.equal(conciliarEstatisticasClubeH6(d).aplicavel,true);
+ assert.equal(conciliarEstatisticasClubeH6(d).totais.minutos,210);
+});
+test('H6 preserva defesas decisivas comprovadas mesmo com distribuição por fichas',()=>{
+ const a={...novo('GOL'),defesas:13,momentos:[{acertou:true,mini:'defesa'},{acertou:true,decisaoJogo:{acao:'defender'}},{acertou:false,mini:'defesa'},{acertou:true,mini:'passe'}]};
+ const b=aplicarEstatisticasH6({...c,posicao:'GOL'},a);
+ assert.equal(b.conciliacaoEstatisticasH6.aplicado,true);
+ assert.equal(b.defesas,13);assert.equal(b.defesasDecisivas,2);
+ assert.equal(a.defesasDecisivas,undefined);assert.equal(aplicarEstatisticasH6({...c,posicao:'GOL'},b),b);
+ assert.ok(b.porCompeticao.every(p=>p.defesas===undefined));
+});

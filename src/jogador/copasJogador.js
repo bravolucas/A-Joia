@@ -1,6 +1,7 @@
 import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 import {registrarPartidaH6} from './historia2/participacao.js';
 import {partidaAutomaticaH6} from './historia2/copasAutomaticas.js';
+import {partidaPlayoffH6,NOME_PLAYOFF_H6} from './historia2/playoffsH6.js';
 import {producaoAtivaH6} from './historia2/producaoPartida.js';
 import {avaliarNotaH6} from './historia2/notaPartida.js';
 import {estatisticasPosicionaisH6} from './historia2/estatisticasPosicionais.js';
@@ -335,7 +336,16 @@ function passoJogador(card,estrategia){
   const j=passo.jogo,pro=prox.casa?j.golsCasa:j.golsFora,contra=prox.casa?j.golsFora:j.golsCasa;
   const confronto=passo.resultadoFinal?.confrontos[p.chave];
   const resultado={...j,ano:card.ano,data:prox.data,rodada:prox.rodada,competicao:'Playoffs da Série B',resultado:pro>contra?'V':pro<contra?'D':'E',forcaCasa:p.forcas[j.casa]??55,forcaFora:p.forcas[j.fora]??55,motivoImportancia:prox.motivoImportancia,playoff:{fase:prox.fase,melhorCampanha:prox.melhorCampanha,ida:prox.ida,confronto:confronto||null}};
-  let k=registrarRecente({...card,playoffSerieBPendente:passo.estado},resultado,`playoff|${prox.chave}`);
+  const ficha=partidaPlayoffH6(card,prox,passo);
+  const saude=ficha?disponibilidadeH7(card,prox.data):null,share=Number.isFinite(card.share)?card.share:.7;
+  const contexto={saude,titular:Math.max(0,Math.min(.94,share*(saude?.situacao==='retorno'?.65:1))),entrada:Math.max(0,Math.min(.98,share+.08)),carga:null};
+  const lances=ficha?lancesJogadorCopa(card,{usuario:card.clube,resultado:{jogo:j}},ficha.origem,contexto):null;
+  let k=registrarRecente({...card,playoffSerieBPendente:passo.estado},{...resultado,...(lances?{lances}:{})},`playoff|${prox.chave}`);
+  if(lances&&k.livroH6?.partidas.some(x=>x.id===ficha.id&&x.ficha)){
+   const atual=card.copaLances?.[NOME_PLAYOFF_H6]||{jogos:0,gols:0,assist:0};
+   k={...k,copaLances:{...card.copaLances,[NOME_PLAYOFF_H6]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+lances.gols,assist:atual.assist+lances.assist}}};
+   k=concluirRetornoCopaH7(card,k,prox.data,ficha.id);
+  }
   if(passo.resultadoFinal){k={...k,playoffsSerieB:passo.resultadoFinal};delete k.playoffSerieBPendente;}
   return {card:sincronizarCard(k),jogou:true,data:prox.data,tipo:'playoff'};
  }

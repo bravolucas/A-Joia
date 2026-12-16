@@ -144,7 +144,10 @@ test('F12 eliminatórias e amistosos registram autoria nova sem modificar placar
    const correspondente=[...(cp.grupos||[]),...(cp.fases||[])].flatMap(x=>x.jogos||[]).find(x=>x.partidaId===j.partidaId);assert.ok(correspondente);
   }
   const salvo=JSON.parse(JSON.stringify({...t,...novo})),stats=estatisticasSelecaoF12(salvo,ano);
-  assert.equal(stats.partidas,cp.jogosUsuario.length);
+  assert.equal(cp.ano,ano);assert.equal(stats.partidas,cp.jogosUsuario.length);
+  const variante=anoCp=>({...salvo,temporadas:salvo.temporadas.map(a=>({...a,torneios:a.torneios.map(x=>x.nome===cp.nome?{...x,ano:anoCp}:x)}))});
+  assert.deepEqual(estatisticasSelecaoF12(variante(undefined),ano),stats);
+  assert.equal(estatisticasSelecaoF12(variante(ano+1),ano).partidas,0);
   assert.equal(stats.atletas.reduce((s,p)=>s+p.gols,0),cp.jogosUsuario.reduce((s,j)=>s+(j.casa==='Brasil'?j.golsCasa:j.golsFora),0));
   assert.ok(stats.atletas.every(p=>p.minutos===null&&p.defesas===null));
   assert.equal(registrarJanelaSelecaoF12(t,cp,ano),cp);

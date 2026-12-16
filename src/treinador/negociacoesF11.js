@@ -393,3 +393,15 @@ export function sugerirMetaEvolucaoF11(t){
  if(ganhoMedio<=0)return null;
  return {clube:t.clube,ano:t.ano,ganhoMedio,atletasReferencia:jovens.length,aprovado:false};
 }
+
+export function registrarMetaEvolucaoF11(t,objetivo){
+ const sugestao=sugerirMetaEvolucaoF11(t);
+ if(!sugestao||objetivo?.aprovado!==true||objetivo.clube!==t.clube||objetivo.ano!==t.ano||!Number.isFinite(objetivo.ganhoMedio)||objetivo.ganhoMedio<=0||objetivo.ganhoMedio>sugestao.ganhoMedio)return {};
+ const metas=Array.isArray(t.metasContratoF11)?t.metasContratoF11:[];
+ if(metas.some(m=>m.tipo==='evolucao-sub21'&&m.clube===t.clube&&m.ano===t.ano))return {};
+ return {metasContratoF11:[...metas,{tipo:'evolucao-sub21',clube:t.clube,ano:t.ano,status:'pendente',limite:objetivo.ganhoMedio,atletasReferencia:sugestao.atletasReferencia}]};
+}
+export function avaliarMetaEvolucaoF11(meta,apuracao){
+ if(meta?.tipo!=='evolucao-sub21'||meta.status!=='pendente'||!apuracao||apuracao.encerrado!==true||meta.clube!==apuracao.clube||meta.ano!==apuracao.ano||!Number.isInteger(meta.atletasReferencia)||meta.atletasReferencia<=0||apuracao.atletasAvaliados!==meta.atletasReferencia||!Number.isFinite(meta.limite)||!Number.isFinite(apuracao.ganhoMedio))return meta;
+ return {...meta,valorApurado:apuracao.ganhoMedio,status:apuracao.ganhoMedio+1e-9>=meta.limite?'cumprida':'descumprida'};
+}

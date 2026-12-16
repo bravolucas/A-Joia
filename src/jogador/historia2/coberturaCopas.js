@@ -45,7 +45,7 @@ export function coberturaCopasH6(card){
  const h=card?.livroH6;if(h?.versao!==1||!Array.isArray(h.partidas)||h.ano!==card.ano||h.clube!==card.clube)return null;
  const copas=[];
  for(const t of arr(card.torneios)){
-  if(t?.ano!==card.ano||!txt(t.nome))continue;
+  if(t?.ano!==card.ano||!txt(t.nome)||t.selecao||['copaMundo','continentalSelecao'].includes(t.tipo))continue;
   const c=comparar(t,h);if(!c)continue;
   copas.push({nome:t.nome,oficiais:c.oficiais,registros:c.pares.length,fichas:c.pares.filter(p=>p.ficha).length,faltantes:c.faltantes.length,excedentes:c.excedentes,invalidas:c.invalidas});
  }

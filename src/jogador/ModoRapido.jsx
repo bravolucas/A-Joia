@@ -7,6 +7,7 @@ import {centralHistoria2Disponivel,projetarCentralHistoria2} from './historia2/c
 import {historia2Ativa,habilitarHistoria2} from './historia2/contratos.js';
 import {iniciarLivroH6} from './historia2/participacao.js';
 import {iniciarCicloH} from './historia2/cicloTemporada.js';
+import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
 import {registrarPrologoH3} from './historia2/formacaoSelecaoFinancas.js';
 import './Carreiras.css';
@@ -2716,10 +2717,11 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const criar = (dados) => {
     let cc = criarJogador(dados); cc.museuId = criarIdMuseu();
     const modoH2=typeof window!=='undefined'?new URLSearchParams(window.location.search).get('historia2'):null;
-    if(chaveSave===SAVE_HISTORIA&&['preview','pilot'].includes(modoH2))cc=registrarPrologoH3(cc,dados.prologoH3,{optIn:true});
+    if(chaveSave===SAVE_HISTORIA&&['preview','pilot','engine'].includes(modoH2))cc=registrarPrologoH3(cc,dados.prologoH3,{optIn:true});
     let novo={etapa:'evento',c:cc,evento:sortearEvento(cc,{somente:'base'}),resultado:null,fila:false};
     // Pilotagem explícita somente em novas carreiras livres. Nunca migrar um save existente por URL.
-    if(modoH2==='pilot'&&!cc.diario)novo=habilitarHistoria2({v:1,...novo},chaveSave,{optIn:true});
+    if(['pilot','engine'].includes(modoH2)&&!cc.diario)novo=habilitarHistoria2({v:1,...novo},chaveSave,{optIn:true});
+    if(modoH2==='engine'&&historia2Ativa(novo,chaveSave))novo={...novo,c:{...novo.c,historia2:{...novo.c.historia2,motorLiga:1}}};
     return setEstado(novo);
   };
 
@@ -2764,7 +2766,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const jogar = (cartaId = null) => {
     const base = cartaId ? escolherPretemporada(c, cartaId) : c;
     const r = jogarTemporada(base,{copasInterativas:true}), c2=r.c;
-    const k=historia2Ativa({v:1,...estado},chaveSave)?iniciarCicloH(c2,iniciarLivroH6(c2,r.card,{optIn:true})):r.card;
+    const k=historia2Ativa({v:1,...estado},chaveSave)?prepararEscalacaoH(c2,iniciarCicloH(c2,iniciarLivroH6(c2,r.card,{optIn:true})),ovrDe(c2)):r.card;
     if(k.calendarioCopas||proximoCompromissoJogador(k)){seguirAgendaJogador(c2,k);return;}
     if(k.estadualEmJogo){setEstadualAberto(true);setEstado({etapa:"estadual",c:c2,card:k,ultimo:estado.ultimo,auto:false});return;}
     if (k.pendente) setEstado({ etapa: "momento", c: c2, card: k, ultimo: estado.ultimo });
@@ -2986,7 +2988,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const painel = !primeiroClube && c && ["evento", "negociacao", "resumo", "coletiva", "traco"].includes(etapa);
   const ultimo = estado.ultimo;
   // Prévia por URL, sem persistir flag ou alterar o fluxo canônico.
-  const previewH2 = typeof window!=='undefined'&&['preview','pilot'].includes(new URLSearchParams(window.location.search).get('historia2'));
+  const previewH2 = typeof window!=='undefined'&&['preview','pilot','engine'].includes(new URLSearchParams(window.location.search).get('historia2'));
   const envelopeH2=previewH2?{v:1,...estado}:null;
   const centralH2=centralHistoria2Disponivel(envelopeH2,chaveSave,{preview:previewH2})?projetarCentralHistoria2(envelopeH2,chaveSave,{preview:true,ovr:ovrDe(c),caminhoSelecao:caminhoSelecao(c),proximo:etapa!=='evento'&&card?.ano===c.ano?proximoCompromissoJogador(card):null}):null;
   const torneio = c && c.idade >= 18 ? (anoDeCopa(c.ano) ? "Copa do Mundo" : anoDeContinentalSelecao(c.ano) ? nomeCopaContinental(c.nac) : null) : null;

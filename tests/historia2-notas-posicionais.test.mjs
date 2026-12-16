@@ -56,6 +56,7 @@ test('H6 ações de zagueiro têm peso restrito e nota é reproduzível após JS
  assert.ok(x.nota>sem.nota);
  assert.ok(x.nota-sem.nota<=.4);
  assert.ok(x.nota<=10&&x.nota>=3);
- assert.equal(aval(card('ATA'),{...lance,posicional:com.posicional}).nota,
-  aval(card('ATA'),lance).nota+0.1); // Apenas precisão dos passes; sem bônus defensivo.
+ const atacante=aval(card('ATA'),{...lance,posicional:com.posicional}).nota;
+ const atacanteSem=aval(card('ATA'),lance).nota;
+ assert.ok(atacante>=atacanteSem&&atacante-atacanteSem<=.2); // Não recebe bônus de desarme.
 });

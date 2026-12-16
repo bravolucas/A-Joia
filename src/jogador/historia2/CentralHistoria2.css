@@ -11,3 +11,5 @@
 .h2-historico .h2-dados{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
 .h2-historico .h2-dados div{min-width:0}
 @media(max-width:560px){.h2-historico .h2-dados{grid-template-columns:minmax(0,1fr)}.h2-historico .h2-filtro select{flex:1}.h2-historico details{padding-inline:8px}}
+
+.h2-historico .h2-ovr-delta{font-variant-numeric:tabular-nums;color:#c3d5e6}.h2-historico .h2-ovr-up{color:#9bdeff}.h2-historico .h2-ovr-down{color:#ff9c9c}

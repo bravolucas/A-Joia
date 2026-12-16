@@ -15,3 +15,17 @@ test('legado ignora rótulos inválidos sem modificar save original',()=>{
 test('legado sem identidade não é aceito como encerramento registrado',()=>{
  assert.equal(consultarLegadoH15({aposentado:true,legadoH15:{versao:1}}).origem,'histórico legado');
 });
+
+import {projetarPosicionalTemporadaH14} from '../src/jogador/historia2/historicoPosicional.js';
+function temporada(partida){
+ return {ano:2026,clube:'A',posicao:'ATA',livroH6:{versao:1,atletaId:'a',ano:2026,clube:'A',perfilProducao:{modo:'ativo',posicional:1,atletaId:'a',ano:2026,clube:'A',posicao:'ATA'},partidas:[{id:'1',competicao:'liga',casa:'A',fora:'B',duracao:90,golsCasa:0,golsFora:0,...partida}]}};
+}
+test('H14 rejeita adversário ausente ou vazio',()=>{
+ for(const fora of [undefined,null,'',' '])assert.equal(projetarPosicionalTemporadaH14(temporada({fora}),'a'),null);
+});
+test('H14 rejeita fichas de tipo inválido',()=>{
+ for(const ficha of [false,0,'',[],true])assert.equal(projetarPosicionalTemporadaH14(temporada({ficha}),'a'),null);
+});
+test('H14 aceita partida sem ficha individual',()=>{
+ assert.notEqual(projetarPosicionalTemporadaH14(temporada({ficha:null}),'a'),null);
+});

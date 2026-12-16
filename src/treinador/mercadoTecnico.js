@@ -1,3 +1,4 @@
+import {registrarAtividadeGestaoF11} from './atividadesProfissionaisF11.js';
 import {configurarBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {podeAlterarFolhaHistoria} from './tetoSalarialHistoria.js';
 import {definirFocoIndividualF5} from './focoIndividualF5.js';
@@ -740,6 +741,6 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
    'oferta-contra':respostaOferta==='aceita'?'O clube aceitou sua contraproposta. Confirme para fechar o negócio.':'O clube recusou a contraproposta e retirou a oferta.'};
   const delta=mediaElenco(novo.tecnico.gestao)-mediaElenco(criarGestaoTecnico(c.tecnico));
   novo.tecnico.gestao.ajusteNumerico=(c.tecnico.gestao?.ajusteNumerico||0)+delta;
-  return {...novo,tecnico:{...novo.tecnico,elenco:limitar((Number(c.tecnico.elenco)||50)+delta,10,95),avisoGestao:{texto:textos[tipo],erro:false}}};
+  return registrarAtividadeGestaoF11(c,{...novo,tecnico:{...novo.tecnico,elenco:limitar((Number(c.tecnico.elenco)||50)+delta,10,95),avisoGestao:{texto:textos[tipo],erro:false}}},tipo);
  } catch(erro){return {...c,tecnico:{...c.tecnico,avisoGestao:{texto:erro.message,erro:true}}};}
 }

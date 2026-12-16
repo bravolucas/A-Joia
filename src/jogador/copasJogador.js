@@ -1,5 +1,6 @@
 import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 import {registrarPartidaH6} from './historia2/participacao.js';
+import {producaoAtivaH6} from './historia2/producaoPartida.js';
 import {reconciliarCopaEncerradaH6} from './historia2/coberturaCopas.js';
 import {contextoEscalacaoH,decidirParticipacaoH} from './historia2/escalacaoLiga.js';
 import {concluirMicrocicloH7} from './historia2/treinoCalendario.js';
@@ -41,7 +42,12 @@ export function lancesJogadorCopa(card,campanha,chave,contextoLiga=null){
  const taxa=card.jogos>0?Math.min(1.2,(card.gols||0)/card.jogos):0,taxaA=card.jogos>0?Math.min(1.2,(card.assist||0)/card.jogos):0;
  const pg=Math.min(.85,Math.max(PESO_GOL[card.posicao]??.1,taxa/1.6))*fracao,pa=Math.min(.7,Math.max(PESO_ASSIST[card.posicao]??.1,taxaA/1.6))*fracao;
  const eventos=[];let gols=0,assist=0;
- for(let g=0;g<doTime;g++){
+ const independente=producaoAtivaH6(card,j,campanha.usuario,chave,minutos,contextoLiga);
+ if(independente){
+  gols=independente.gols;assist=independente.assistencias;
+  for(let g=0;g<gols;g++)eventos.push({tipo:'gol'});
+  for(let g=0;g<assist;g++)eventos.push({tipo:'assistencia'});
+ }else for(let g=0;g<doTime;g++){
   const x=rng();
   if(x<pg&&usados.gols+gols<(card.gols||0)){gols++;eventos.push({tipo:'gol'});}
   else if(x<pg+pa&&usados.assist+assist<(card.assist||0)){assist++;eventos.push({tipo:'assistencia'});}

@@ -2,19 +2,18 @@
 // escalação ou saúde. Relógio de edição, não calendário civil.
 import {criarLivroH4,registrarMesH4,projetarEvolucaoH4} from './desenvolvimento.js';
 import {janelaH4DeH6} from './participacao.js';
-const lista=x=>Array.isArray(x)?x:[];
 const int=x=>Number.isSafeInteger(x)&&x>=0;
 const valido=x=>Number.isFinite(x);
 const chave=(ano,liga,rodada)=>JSON.stringify([ano,'liga','liga|'+liga+'|'+rodada]);
 export function iniciarCicloH(c,card){
- if(!card?.livroH6||card.livroH6.atletaId!==c?.museuId||card.ano!==c.ano||Object.hasOwn(card,'baseH4'))return card;
+ if(!c||!card?.livroH6||card.livroH6.atletaId!==c.museuId||card.ano!==c.ano||Object.hasOwn(card,'baseH4'))return card;
  const base=criarLivroH4(c);return base?{...card,baseH4:base}:card;
 }
 function contexto(card){
  const h=card?.livroH6,l=card?.ligaPropria;
  if(h?.versao!==1||h.conflito||!Array.isArray(h.partidas)||h.ano!==card.ano||h.clube!==card.clube||!l||typeof l.liga!=='string'||!int(l.indice)||!Array.isArray(l.rodadas)||!l.rodadas.length||l.indice>l.rodadas.length)return null;
  const rodadas=l.rodadas;
- if(rodadas.some((x,i)=>!int(x.rodada)||!valido(x.data)||i>0&&x.data<rodadas[i-1].data)||new Set(rodadas.map(x=>x.rodada)).size!==rodadas.length)return null;
+ if(rodadas.some((x,i)=>!x||!int(x.rodada)||typeof x.casa!=='boolean'||typeof x.adversario!=='string'||!valido(x.data)||i>0&&x.data<rodadas[i-1].data)||new Set(rodadas.map(x=>x.rodada)).size!==rodadas.length)return null;
  const ids=new Map(),duplicados=new Set();
  for(const p of h.partidas){if(p?.competicao!=='liga')continue;if(ids.has(p.id))duplicados.add(p.id);ids.set(p.id,p);}
  const conferidas=rodadas.slice(0,l.indice).map(x=>{

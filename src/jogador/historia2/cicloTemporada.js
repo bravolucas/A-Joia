@@ -4,6 +4,7 @@ import {criarLivroH4,registrarMesH4,projetarEvolucaoH4} from './desenvolvimento.
 import {janelaH4DeH6} from './participacao.js';
 import {registrarAmistososH12} from './participacaoSelecao.js';
 import {treinoMensalH7} from './treinoCalendario.js';
+import {indisponibilidadeMensalH7} from './saudeLiga.js';
 const int=x=>Number.isSafeInteger(x)&&x>=0;
 const valido=x=>Number.isFinite(x);
 const chave=(ano,liga,rodada)=>JSON.stringify([ano,'liga','liga|'+liga+'|'+rodada]);
@@ -41,7 +42,7 @@ export function projetarCicloH(card){
   const encerrada=concluido.length===esperado.length;
   let estado=!encerrada?'aberta':registros.length!==esperado.length?'registro-ausente':'cobertura-insuficiente';
   if(livro&&encerrada&&registros.length===esperado.length){
-   const j=janelaH4DeH6({...h,partidas:registros},{mes,desde,ate,encerrada:true,totalEsperado:esperado.length,treino:treinoMensalH7(card,desde,ate,esperado)});
+   const j=janelaH4DeH6({...h,partidas:registros},{mes,desde,ate,encerrada:true,totalEsperado:esperado.length,treino:treinoMensalH7(card,desde,ate,esperado),indisponibilidade:indisponibilidadeMensalH7(card,registros)});
    if(j){livro=registrarMesH4(livro,j);estado='projetada';}
   }
   janelas.push({mes,desde,ate,esperadas:esperado.length,concluidas:concluido.length,registros:registros.length,fichas:registros.filter(p=>p.ficha).length,estado});

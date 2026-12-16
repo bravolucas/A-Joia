@@ -1,4 +1,5 @@
 import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
+import {registrarPartidaH6} from './historia2/participacao.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {ehClassico} from '../simulacao/classicos.js';
@@ -116,7 +117,7 @@ export function escolherCopaJogador(card,chave,opcao){
    card={...card,copaLances:{...card.copaLances,[nova.nome]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)}}};
    const r=nova.resultado,j=r.jogoExibido||r.jogo;
    if(r.disputaPenaltis){const b=r.disputaPenaltis.batidas.find(x=>x.proprio);if(b)card={...card,penaltisIndividuais:[...(card.penaltisIndividuais||[]),{ano:card.ano,competicao:nova.nome,fase:r.fase,adversario:r.disputaPenaltis.adversario,...b}]};}
-   card=registrarRecente(card,{ano:card.ano,data:p.dataAtual,competicao:nova.nome,tipoCompeticao:nova.tipo,fase:r.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:r.venceu?'V':r.empate?'E':'D',lances,penaltis:!!r.jogo.penaltis,vencedor:r.jogo.vencedor});
+   card=registrarRecente(card,{ano:card.ano,data:p.dataAtual,competicao:nova.nome,tipoCompeticao:nova.tipo,fase:r.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:r.venceu?'V':r.empate?'E':'D',lances,penaltis:!!r.jogo.penaltis,vencedor:r.jogo.vencedor,...(j.prorrogacao?{prorrogacao:true}:{})},`copa|${nova.seed}|${chave}`);
   }
  }
  return sincronizarCard(registrarProgressoCopa(card,nova,opcao==='continuar'));
@@ -249,9 +250,10 @@ export function classicoDaPartida(card,jogo){
  if(card.classico?.acertou&&!acertou)return card.classico;
  return {rival,acertou,resultado:jogo.resultado,competicao:jogo.competicao,rodada:jogo.rodada,origem:'partida'};
 }
-function registrarRecente(card,jogo){
+function registrarRecente(card,jogo,idOrigem){
  const classico=classicoDaPartida(card,jogo);
- return {...card,...(classico?{classico}:{}),calendarioRecentes:[jogo,...(card.calendarioRecentes||[])].slice(0,8)};
+ const recente={...card,...(classico?{classico}:{}),calendarioRecentes:[jogo,...(card.calendarioRecentes||[])].slice(0,8)};
+ return registrarPartidaH6(recente,jogo,idOrigem);
 }
 function concluirLigaPropria(card){
  const l=card.ligaPropria,ed=card.calendarioLigasExternas?.ligas?.[l.liga]||card.classificacoesMundo?.[l.liga];if(!ed)return card;
@@ -290,7 +292,7 @@ function passoJogador(card,estrategia){
   const j=passo.jogo,pro=prox.casa?j.golsCasa:j.golsFora,contra=prox.casa?j.golsFora:j.golsCasa;
   const confronto=passo.resultadoFinal?.confrontos[p.chave];
   const resultado={...j,ano:card.ano,data:prox.data,rodada:prox.rodada,competicao:'Playoffs da Série B',resultado:pro>contra?'V':pro<contra?'D':'E',forcaCasa:p.forcas[j.casa]??55,forcaFora:p.forcas[j.fora]??55,motivoImportancia:prox.motivoImportancia,playoff:{fase:prox.fase,melhorCampanha:prox.melhorCampanha,ida:prox.ida,confronto:confronto||null}};
-  let k=registrarRecente({...card,playoffSerieBPendente:passo.estado},resultado);
+  let k=registrarRecente({...card,playoffSerieBPendente:passo.estado},resultado,`playoff|${prox.chave}`);
   if(passo.resultadoFinal){k={...k,playoffsSerieB:passo.resultadoFinal};delete k.playoffSerieBPendente;}
   return {card:sincronizarCard(k),jogou:true,data:prox.data,tipo:'playoff'};
  }
@@ -312,7 +314,7 @@ function passoJogador(card,estrategia){
    const lances=lancesJogadorCopa({...card,copaLances:usados},{usuario:card.clube,resultado:{jogo}},`${card.ano}|liga|${prox.rodada}`);
    if(lances){const atual=card.ligaLances||{jogos:0,gols:0,assist:0};k.ligaLances={jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)};}
    k=registrarRecente(k,{ano:card.ano,data:prox.data,competicao:'liga',rodada:prox.rodada,casa:jogo.casa,fora:jogo.fora,golsCasa:jogo.golsCasa,golsFora:jogo.golsFora,
-    resultado:doTime>contra?'V':doTime<contra?'D':'E',forcaCasa:forcaDe(jogo.casa),forcaFora:forcaDe(jogo.fora),...(estrategias[prox.rodada]?{estrategia:estrategias[prox.rodada]}:{}),...(probabilidades?{probabilidades}:{}),...(lances?{lances}:{})});
+    resultado:doTime>contra?'V':doTime<contra?'D':'E',forcaCasa:forcaDe(jogo.casa),forcaFora:forcaDe(jogo.fora),...(estrategias[prox.rodada]?{estrategia:estrategias[prox.rodada]}:{}),...(probabilidades?{probabilidades}:{}),...(lances?{lances}:{})},`liga|${l.liga}|${prox.rodada}`);
   }
   if(k.ligaPropria.indice>=l.rodadas.length)k=concluirLigaPropria(k);
   return {card:sincronizarCard(k),jogou:true,data:prox.data,tipo:'liga'};

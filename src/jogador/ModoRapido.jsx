@@ -8,6 +8,7 @@ import {historia2Ativa,habilitarHistoria2} from './historia2/contratos.js';
 import {iniciarLivroH6} from './historia2/participacao.js';
 import {iniciarCicloH} from './historia2/cicloTemporada.js';
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
+import {iniciarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
 import {escolherTreinoH7} from './historia2/treinoCalendario.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
 import {registrarPrologoH3} from './historia2/formacaoSelecaoFinancas.js';
@@ -2722,7 +2723,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     let novo={etapa:'evento',c:cc,evento:sortearEvento(cc,{somente:'base'}),resultado:null,fila:false};
     // Pilotagem explícita somente em novas carreiras livres. Nunca migrar um save existente por URL.
     if(['pilot','engine'].includes(modoH2)&&!cc.diario)novo=habilitarHistoria2({v:1,...novo},chaveSave,{optIn:true});
-    if(modoH2==='engine'&&historia2Ativa(novo,chaveSave))novo={...novo,c:{...novo.c,historia2:{...novo.c.historia2,motorLiga:1}}};
+    if(modoH2==='engine'&&historia2Ativa(novo,chaveSave))novo={...novo,c:{...novo.c,historia2:{...novo.c.historia2,motorLiga:1,motorEvolucao:1}}};
     return setEstado(novo);
   };
 
@@ -2767,7 +2768,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const jogar = (cartaId = null) => {
     const base = cartaId ? escolherPretemporada(c, cartaId) : c;
     const r = jogarTemporada(base,{copasInterativas:true}), c2=r.c;
-    const k=historia2Ativa({v:1,...estado},chaveSave)?prepararEscalacaoH(c2,iniciarCicloH(c2,iniciarLivroH6(c2,r.card,{optIn:true})),ovrDe(c2)):r.card;
+    const k=historia2Ativa({v:1,...estado},chaveSave)?iniciarEvolucaoH4(c2,prepararEscalacaoH(c2,iniciarCicloH(c2,iniciarLivroH6(c2,r.card,{optIn:true})),ovrDe(c2))):r.card;
     if(k.calendarioCopas||proximoCompromissoJogador(k)){seguirAgendaJogador(c2,k);return;}
     if(k.estadualEmJogo){setEstadualAberto(true);setEstado({etapa:"estadual",c:c2,card:k,ultimo:estado.ultimo,auto:false});return;}
     if (k.pendente) setEstado({ etapa: "momento", c: c2, card: k, ultimo: estado.ultimo });

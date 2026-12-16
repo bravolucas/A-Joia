@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {estatisticasSelecaoF12} from '../src/treinador/estatisticasSelecaoF12.js';
 import {historicoConvocacoesF12} from '../src/treinador/historicoConvocacoesF12.js';
 import assert from 'node:assert/strict';
 import {agirPreliminarF12,lerPreliminarF12} from '../src/treinador/listaPreliminarF12.js';
@@ -58,4 +59,23 @@ test('F12 histórico conta temporadas convocadas, sem confundir jogos e sem rees
  assert.equal(JSON.stringify(t),antes);assert.deepEqual(historicoConvocacoesF12(JSON.parse(antes),'BRA'),h);
  assert.equal(historicoConvocacoesF12({...t,modalidade:'express'},'BRA'),null);
  assert.equal(historicoConvocacoesF12(t,'ARG').campanhas.length,1);
+});
+
+test('F12 estatísticas internacionais usam fichas, distinguem clubes, agenda e dados ausentes',()=>{
+ const ficha={ids:['1','2','3','4'],minutos:[90,75,15,0],gols:[['2','1',20],['3','2',80]],goleiros:[['1',4,0,1]]};
+ const jogo=(id,lado=0,f=ficha)=>({partidaId:id,casa:lado===0?'Brasil':'Argentina',fora:lado===0?'Argentina':'Brasil',golsCasa:lado===0?2:1,golsFora:lado===0?1:2,lancesAtletas:lado===0?[f,null]:[null,f],participantesHistoria:[{id:'1',nome:'Goleiro'},{id:'2',nome:'Atacante'},{id:'3',nome:'Reserva'}]});
+ const cp=(jogosUsuario)=>({nome:'Copa do Mundo',tipo:'copaMundo',ano:2030,selecao:'Brasil',usuario:'Brasil',jogosUsuario});
+ const j=jogo('j1'),j2=jogo('j2',1,{...ficha,minutos:undefined}),sem={casa:'Brasil',fora:'Uruguai',golsCasa:1,golsFora:1};
+ const t={modalidade:'historia',motorTecnicoVersao:2,tipoEquipe:'selecao',selecao:'BRA',clube:'Brasil',temporadas:[{ano:2030,tipoEquipe:'selecao',clube:'Brasil',convocadosSelecao:[{nac:'BRA',id:'1'}],torneios:[cp([j])]},
+ {ano:2029,tipoEquipe:'clube',clube:'Brasil',convocadosSelecao:[{nac:'BRA',id:'1'}],torneios:[cp([jogo('clube')])]}],
+ copasEmJogo:{ano:2030,clube:'Brasil',campeonatos:[cp([j,j,j2,sem])]}};
+ const antes=JSON.stringify(t),h=estatisticasSelecaoF12(t);
+ assert.equal(h.partidas,2);assert.equal(h.semFicha,1);assert.equal(h.atletas.find(a=>a.id==='2').gols,2);
+ assert.equal(h.atletas.find(a=>a.id==='2').assistencias,2);assert.equal(h.atletas.find(a=>a.id==='1').defesas,8);
+ assert.equal(h.atletas.find(a=>a.id==='2').minutos,75);assert.equal(h.atletas.find(a=>a.id==='2').jogosComMinutos,1);
+ assert.equal(h.atletas.find(a=>a.id==='2').defesas,null);assert.equal(h.atletas.find(a=>a.id==='4').jogos,1);
+ assert.equal(estatisticasSelecaoF12(t,2029).partidas,0);assert.deepEqual(h.anos,[2030]);
+ assert.equal(estatisticasSelecaoF12({...t,modalidade:'express'}),null);assert.equal(JSON.stringify(t),antes);
+ const conflitos={...t,copasEmJogo:{...t.copasEmJogo,campeonatos:[cp([j,{...j,golsCasa:3},j2])]}};
+ assert.equal(estatisticasSelecaoF12(conflitos).divergentes,1);assert.equal(estatisticasSelecaoF12(conflitos).partidas,1);
 });

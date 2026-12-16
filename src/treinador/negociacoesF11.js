@@ -142,3 +142,16 @@ export function avaliarEntrevistaF11(t,vaga,respostas={}){
  const nota=Math.round(limite(55+(reputacao-nivel)*0.65+(desempenho-50)*0.3+ajuste));
  return {status:'avaliada',clube:vaga.nome,nota,reputacao,desempenho,ambicao,parecer:nota>=70?'favoravel':nota>=45?'em-analise':'desfavoravel'};
 }
+
+// Uma entrevista por vaga e edição; reabrir a tela não altera o parecer.
+export function registrarEntrevistaF11(t,vaga,respostas={}){
+ const avaliacao=avaliarEntrevistaF11(t,vaga,respostas);
+ if(avaliacao.status!=='avaliada'||!Number.isInteger(t.ano))return {status:'indisponivel',patch:{}};
+ const registros=Array.isArray(t.entrevistasF11)?t.entrevistasF11:[];
+ const chave=JSON.stringify([t.ano,vaga.nome]);
+ const anterior=registros.find(x=>x.chave===chave);
+ if(anterior)return {status:'registrada',entrevista:anterior,patch:{}};
+ const entrevista={...avaliacao,chave,ano:t.ano};
+ const antigas=registros.filter(x=>x.ano!==t.ano).slice(-200);
+ return {status:'registrada',entrevista,patch:{entrevistasF11:[...antigas,...registros.filter(x=>x.ano===t.ano),entrevista]}};
+}

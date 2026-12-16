@@ -537,3 +537,13 @@ export function apurarBonusContratoF11(t,temporada){
  }
  return apurados;
 }
+
+export function liquidarBonusContratoF11(t,temporada){
+ const carteira=t?.carteiraTecnico||{saldo:0,pagamentos:[],compras:[]};
+ const pagamentos=Array.isArray(carteira.pagamentos)?carteira.pagamentos:[];
+ const novos=apurarBonusContratoF11(t,temporada).filter(b=>!pagamentos.some(p=>p.chave==='bonusF11|'+b.chave));
+ if(!novos.length)return {};
+ const saldo=carteira.saldo??0;
+ if(!Number.isFinite(saldo))return {};
+ return {bonusPagosF11:[...(Array.isArray(t.bonusPagosF11)?t.bonusPagosF11:[]),...novos],carteiraTecnico:{...carteira,saldo:Math.round((saldo+novos.reduce((s,b)=>s+b.valor,0))*100)/100,pagamentos:[...pagamentos,...novos.map(b=>({...b,chave:'bonusF11|'+b.chave,objetivo:b.tipo,tipo:'bonus-contratual',meses:0}))]}};
+}

@@ -1,0 +1,24 @@
+# H14/H15 — histórico, premiações e legado
+Base: #348, commit f2178209. Candidato empilhado; sem publicação.
+
+## H14
+- Histórico filtrável por ano/clube a partir das temporadas de jogador. Jogos, gols, assistências, defesas, jogos sem sofrer gols, OVR e nota quando existentes.
+- Preserva os totais legados separados dos totais das temporadas; o motor atual inclui alguns gols internacionais no acumulado. Não deduz totais de seleção nem corrige o passado.
+- Estatísticas por competição com marcação de origem; distribuição simulada não equivale a súmula individual. Conciliação por métrica e cobertura desconhecida quando dados faltam.
+- Títulos de clube, seleção e prêmios separados. Pódios existentes da Bola de Ouro e melhores marcas pessoais; não gera ranking novo nem confunde melhor temporada com recorde mundial.
+- Auditoria de anos duplicados e diferenças entre conquistas por temporada e lista global. Sem apagar registros. Pendente: estatísticas por partida (H6), links para entidades, nova votação contextual e recordes universais.
+
+## H15
+- Retrospectiva compacta do atleta após aposentadoria na prévia História 2.0. Snapshot versionado por identidade, uma única vez; sem duplicar mundo ou arquivos históricos. Saves anteriores recebem visualização derivada, sem inventar idade ou ano de aposentadoria.
+- Não modifica regra de elegibilidade, aposentadoria forçada, museu, caminhos pós-carreira ou início de treinador. Usa iniciarCarreiraTecnico existente; snapshot preservado pelo spread do estado. Não modifica treinador independente nem Express.
+- Pendente: validar transição natural de carreira longa, continuidade e legado após anos como técnico, apresentação visual da despedida e persistência real. Não equivale ao H15 integral.
+
+## Validação
+Seis testes unitários de histórico/legado, mais um teste integrado de uma temporada real e transição pelo motor com fixture de idade. Aguardam CI. Os workflows dos PRs anteriores ainda incluem retestes pendentes; não publicar.
+
+## Próxima prioridade — consolidação e H16
+1. Corrigir todas as falhas de CI no SHA exato, verificar build e regressões existentes.
+2. Consolidar cadeia de PRs sem perder correções de branches ancestrais e sem misturar candidatos F/Diamond não homologados.
+3. Executar calendário de clubes e seleções, medir cobertura H6, validar fechamento único e conciliar H4/H5/H7 antes de ativar os efeitos.
+4. Completar pacotes ainda parciais H3/H8–H15, principalmente base jogável, transferências dentro da temporada, decisões e vínculos, seleção contextual, livro financeiro, histórico canônico.
+5. Executar browser desktop/mobile, saves antigos, import/export, proteção contra falha de storage, evolução e aposentadoria natural, >=100 carreiras, desempenho e rollback. Nenhuma conclusão de fase ou release antes dos gates.

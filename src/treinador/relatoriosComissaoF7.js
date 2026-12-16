@@ -6,7 +6,7 @@ const cargoAtivo=(t,id)=>t.gestao?.clube===t.clube&&t.gestao.ano===t.ano?(t.gest
 export function relatoriosComissaoF7(c){
  const t=c?.tecnico;if(!elegivelPlanejamentoHistoria(t)||!Number.isInteger(t.ano)||t.aposentado)return null;
  const analista=cargoAtivo(t,'analista-desempenho'),diretor=cargoAtivo(t,'diretor-base');
- const r={clube:t.clube,ano:t.ano,desempenho:null,formacao:null,mercado:null};
+ const r={clube:t.clube,ano:t.ano,desempenho:null,formacao:null,mercado:null,bolasParadas:null};
  if(analista){
   const vistos=new Set(),jogos=[];
   for(const j of t.calendarioRecentes||[]){
@@ -28,5 +28,20 @@ export function relatoriosComissaoF7(c){
   const plano=planejarElencoHistoria(t,elencoPainelTecnico(c));
   r.mercado={responsavel:esportivo.nome||'Diretor esportivo',total:plano.atual.total,proximaTemporada:plano.prox.total,fimContrato:plano.fimContrato,saidasEmprestimo:plano.saidasEmprestimo,prioridades:plano.necessidades.filter(p=>p.prioridade!=='coberta').slice(0,5).map(p=>({posicao:p.posicao,prioridade:p.prioridade,faltantes:p.faltantes,proximaFalta:p.proximaFalta}))};
  }
+ const especialista=cargoAtivo(t,'especialista-bolas-paradas');
+ if(especialista)r.bolasParadas={responsavel:especialista.nome||'Especialista',...sugerirCobradoresF7(elencoPainelTecnico(c))};
  return r;
+}
+
+// Estimativas consultivas, não atributos específicos de bola parada.
+export function sugerirCobradoresF7(elenco=[]){
+ const vistos=new Set(),aptos=[];
+ for(const p of elenco){
+  if(!p||p.aposentado||p.indisponivel||p.suspenso||p.lesao?.jogosRestantes>0||p.posicao==='GOL'||(p.mundoId==null&&p.id==null))continue;
+  const id=String(p.mundoId??p.id);if(vistos.has(id))continue;vistos.add(id);
+  const atributo=k=>[p.atributos?.[k],p.stats?.[k],p[k]].find(v=>Number.isFinite(v)&&v>=1&&v<=99);
+  aptos.push({id,nome:p.nome||'Atleta',passe:atributo('passe'),finalizacao:atributo('finalizacao')});
+ }
+ const ranking=fn=>aptos.map(p=>({id:p.id,nome:p.nome,nota:fn(p)})).filter(p=>Number.isFinite(p.nota)).sort((a,b)=>b.nota-a.nota||a.id.localeCompare(b.id)).slice(0,3);
+ return {penaltis:ranking(p=>p.finalizacao),faltas:ranking(p=>p.passe==null||p.finalizacao==null?null:.5*p.passe+.5*p.finalizacao),escanteios:ranking(p=>p.passe)};
 }

@@ -1,3 +1,4 @@
+import {resumirCicloFechadoH} from './historia2/cicloTemporada.js';
 import {SAVE_HISTORIA} from '../simulacao/chavesCarreira.js';
 import {torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
@@ -2348,8 +2349,9 @@ function fecharTemporadaBase(c0, card0) {
     ].slice(0,12)};
     card.destaques=[...(card.destaques||[]),...recordesNovos.slice(0,2).map(e=>'🏅 '+e.titulo)];
   }
-  c.temporadas.push(card);
-  return { c, card };
+  const cardFinal=resumirCicloFechadoH(card);
+  c.temporadas.push(cardFinal);
+  return { c, card:cardFinal };
 }
 
 /* Manchetes derivadas dos resultados efetivos, sem estado adicional no save.

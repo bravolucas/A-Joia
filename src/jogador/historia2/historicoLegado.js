@@ -42,7 +42,12 @@ export function projetarHistoricoH14(c){
  }));
  const posicionalCarreira=acumularPosicionalH14(temporadas,duplicados);
  const transferencias=arr(c.transferencias).filter(t=>Number.isInteger(t?.ano)&&txt(t.de)&&txt(t.para)).map(t=>({ano:t.ano,de:t.de,para:t.para,valor:Number.isFinite(t.valor)&&t.valor>=0?t.valor:null,tipo:txt(t.tipo),anos:cont(t.anos)}));
- return {...(posicionalCarreira?{posicionalCarreira}:{}),transferencias,temporadas,titulos:titulos.sort((a,b)=>b.ano-a.ano||a.nome.localeCompare(b.nome)),premios:premios.sort((a,b)=>b.ano-a.ano),acumulado,
+ const movimentosTemporarios=[];
+ const e=c.emprestimo;
+ if(Number.isInteger(e?.inicio)&&txt(e.origem)&&txt(e.destino))movimentosTemporarios.push({ano:e.inicio,de:e.origem,para:e.destino,tipo:'emprestimo',anos:cont(e.duracao),ativo:true});
+ const u=c.jornada?.ultimaMudanca;
+ if(u?.tipo==='retornoEmprestimo'&&Number.isInteger(u.ano)&&txt(u.de)&&txt(u.para))movimentosTemporarios.push({ano:u.ano,de:u.de,para:u.para,tipo:u.tipo,anos:null,ativo:false});
+ return {...(posicionalCarreira?{posicionalCarreira}:{}),movimentosTemporarios,transferencias,temporadas,titulos:titulos.sort((a,b)=>b.ano-a.ano||a.nome.localeCompare(b.nome)),premios:premios.sort((a,b)=>b.ano-a.ano),acumulado,
   totaisLegados:numeros(c.totais),melhores,marcos,duplicados:[...new Set(duplicados)],listaDisponivel:Array.isArray(c.lista),
   titulosSemLista:Array.isArray(c.lista)?titulos.filter(t=>!lista.has(t.id)).map(t=>t.id):null,
   listaSemTemporada:Array.isArray(c.lista)?[...lista].filter(id=>!registros.has(id)):null,

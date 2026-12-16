@@ -1,6 +1,6 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
-import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,arquivarMetasF11,fecharMetasTemporadaF11,registrarInicioFormacaoF11,apurarEvolucaoJovensF11,avaliarMetaEvolucaoF11,proporMetasFormacaoDiretoriaF11} from './negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,arquivarMetasF11,fecharMetasTemporadaF11,registrarInicioFormacaoF11,apurarEvolucaoJovensF11,avaliarMetaEvolucaoF11,proporMetasFormacaoDiretoriaF11,liquidarBonusContratoF11} from './negociacoesF11.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
@@ -1572,7 +1572,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     ligasMundo: progressaoMundo.ligasMundo, reputacao: reputacaoNova }, rng);
   const conviteSelecao = null;
   return registrarHistoriaTecnico({ ...c, idade: idadeAtualTecnico(c) + 1, ano: c.ano + 1, tecnico: comMetas({
-    ...t, carteiraTecnico:creditarTemporadaTecnico(t,temporada), ...(demitido?liquidarRescisaoF11({...t,...fecharMetasTemporadaF11(t,temporada),ano:t.ano+1,carteiraTecnico:creditarTemporadaTecnico(t,temporada)},'demissao'):{}), idade:idadeAtualTecnico(c)+1, salario:demitido?t.salario:reajusteTituloTecnico(t.salario??salarioTecnico(t),temporada), ano: t.ano + 1, liga: ligaSeguinte,
+    ...t, carteiraTecnico:creditarTemporadaTecnico(t,temporada), ...liquidarBonusContratoF11({...t,carteiraTecnico:creditarTemporadaTecnico(t,temporada)},temporada), ...(demitido?liquidarRescisaoF11({...t,...fecharMetasTemporadaF11(t,temporada),ano:t.ano+1,carteiraTecnico:creditarTemporadaTecnico(t,temporada),...liquidarBonusContratoF11({...t,carteiraTecnico:creditarTemporadaTecnico(t,temporada)},temporada)},'demissao'):{}), idade:idadeAtualTecnico(c)+1, salario:demitido?t.salario:reajusteTituloTecnico(t.salario??salarioTecnico(t),temporada), ano: t.ano + 1, liga: ligaSeguinte,
     copasEmJogo, finaisPendentes, conviteSelecao, ofertasRecentes:[...(t.ofertasRecentes||[]),...(t.propostas||[]).map(p=>p.nome)].slice(-18), rivalTecnico, temporadaPausada: null, paradaPendente: null, ultimaFinal: null, contratoCurto: null,
     ligasMundo: progressaoMundo.ligasMundo,
     participantesLiga: ligaSeguinte === ligaAtual && nomesLiga
@@ -1683,7 +1683,7 @@ function finalizarTemporadaTecnico(c, andamento, rng = sorteio) {
     ...(progressaoMundo.movimentos.length ? { movimentosMundo: progressaoMundo.movimentos } : {}),
     confrontos: andamento.confrontos || [], partidasLiga: andamento.partidasLiga||[], avaliacoes: andamento.avaliacoes };
   temporada.demitido = demitido;temporada.avaliacaoDiretoria=avaliacao;temporada.liga=ligaAtual;
-  const proximo = { ...t, carteiraTecnico:creditarTemporadaTecnico(t,temporada), ...(demitido?liquidarRescisaoF11({...t,...fecharMetasTemporadaF11(t,temporada),ano:t.ano+1,carteiraTecnico:creditarTemporadaTecnico(t,temporada)},'demissao'):{}), idade:idadeAtualTecnico(c)+1, salario:demitido?t.salario:reajusteTituloTecnico(t.salario??salarioTecnico(t),temporada), ano: t.ano + 1, fase: 'resultado', andamento: null,
+  const proximo = { ...t, carteiraTecnico:creditarTemporadaTecnico(t,temporada), ...liquidarBonusContratoF11({...t,carteiraTecnico:creditarTemporadaTecnico(t,temporada)},temporada), ...(demitido?liquidarRescisaoF11({...t,...fecharMetasTemporadaF11(t,temporada),ano:t.ano+1,carteiraTecnico:creditarTemporadaTecnico(t,temporada),...liquidarBonusContratoF11({...t,carteiraTecnico:creditarTemporadaTecnico(t,temporada)},temporada)},'demissao'):{}), idade:idadeAtualTecnico(c)+1, salario:demitido?t.salario:reajusteTituloTecnico(t.salario??salarioTecnico(t),temporada), ano: t.ano + 1, fase: 'resultado', andamento: null,
     liga: ligaSeguinte, ligasMundo: progressaoMundo.ligasMundo,
     temporadas: [...t.temporadas, temporada], ...(!demitido?fecharMetasTemporadaF11(t,temporada):{}), reuniaoPendente: false, vitorias: t.vitorias + vitorias,
     empates: t.empates + empates, derrotas: t.derrotas + derrotas,

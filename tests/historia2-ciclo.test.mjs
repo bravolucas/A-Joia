@@ -41,3 +41,15 @@ test('ciclo: resumo anual preserva OVR real, sem aplicar saldo e sem duplicar',(
  assert.equal(projetarCicloH({...a,livroH6:{...a.livroH6,conflito:true}}),null);
  const legado={ano:2030};assert.equal(resumirCicloFechadoH(legado),legado);
 });
+test('ciclo: fechamento inconsistente não consolida evolução',()=>{
+ let a=avancar(jogar(jogar(novo(),0),1),2);
+ a={...a,ligaPropria:{...a.ligaPropria,concluida:true}};
+ assert.equal(projetarCicloH(a),null);
+ assert.equal(resumirCicloFechadoH(a),a);
+});
+test('ciclo: calendário fora de doze janelas não omite rodadas da auditoria',()=>{
+ const rs=rodadas.map((r,i)=>i===rodadas.length-1?{...r,data:13.1}:r);
+ const a=novo(rs);
+ assert.equal(projetarCicloH(a),null);
+ assert.ok(projetarCicloH(novo()));
+});

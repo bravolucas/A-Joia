@@ -1,6 +1,6 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
-import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,arquivarMetasF11,fecharMetasTemporadaF11,registrarInicioFormacaoF11} from './negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,arquivarMetasF11,fecharMetasTemporadaF11,registrarInicioFormacaoF11,apurarEvolucaoJovensF11} from './negociacoesF11.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
@@ -171,7 +171,7 @@ function registrarHistoriaTecnico(c){
  const t=c?.tecnico,a=t?.temporadas?.at(-1);if(!a||t.fase!=='resultado'||t.copasEmJogo||t.finaisPendentes?.length)return c;
  if(c.historiaFutebol?.anos?.includes(a.ano)&&!(c.tecnico?.universo||c.universo)?.anos?.includes(a.ano))return c;
  const anual={...a},novo=atualizarMercadoHistoria(registrarUniversoAno(c,anual),anual);
- const temporadas=[...novo.tecnico.temporadas];const {partidasLiga:placaresArquivados,...resumoAno}=a;temporadas[temporadas.length-1]={...resumoAno,classificacoesMundo:resumirTabelas(anual.classificacoesMundo),...(anual.movimentosMundo?{movimentosMundo:anual.movimentosMundo}:{}),...(anual.feitosHistoricos?{feitosHistoricos:anual.feitosHistoricos}:{}),...(anual.recordesEventos?{recordesEventos:anual.recordesEventos}:{})};
+ const temporadas=[...novo.tecnico.temporadas];const {partidasLiga:placaresArquivados,...resumoAno}=a;temporadas[temporadas.length-1]={...resumoAno,...(anual.formacaoF11?{formacaoF11:anual.formacaoF11}:{}),classificacoesMundo:resumirTabelas(anual.classificacoesMundo),...(anual.movimentosMundo?{movimentosMundo:anual.movimentosMundo}:{}),...(anual.feitosHistoricos?{feitosHistoricos:anual.feitosHistoricos}:{}),...(anual.recordesEventos?{recordesEventos:anual.recordesEventos}:{})};
  return {...novo,tecnico:{...novo.tecnico,temporadas}};
 }
 function registrarUniversoAno(c,ano){
@@ -187,6 +187,12 @@ function registrarUniversoAno(c,ano){
  const antesMundo=c.tecnico?.motorTecnicoVersao===2?migrarEconomiaMundo(mundoOriginal):mundoOriginal;
  // A população avança uma única vez por temporada concluída, depois de todas as copas.
  if(!(c.tecnico?.universo||c.universo)?.anos?.includes(a.ano))novo.mundo=estatisticasDasPartidas(simularTemporadaMundo(antesMundo,geradorTecnico(`${c.codigo||c.nome}|${a.ano}|evolucao-mundo`),{clubes:clubesDoMundo({...c,mundo:antesMundo}),perfis:(c.universo||c.tecnico?.universo)?.clubes,treinoClube:c.tecnico?.gestao?.cadastroUnificado&&c.tecnico.gestao.comissao?.some(p=>p.id==='preparador'&&p.ano===a.ano)?1:0,clubeControlado:a.tipoEquipe==='selecao'?null:a.clube||null,ano:a.ano,mercadoTreinadorV2:c.tecnico?.motorTecnicoVersao===2,temporadaFinanceira:a,gestaoFinanceira:c.tecnico?.gestao,...(c.tecnico?.modalidade==='historia'&&c.tecnico?.motorTecnicoVersao===2?{desenvolvimentoHistoria:{seed:String(c.codigo||c.nome||'mundo'),participacao:participacaoDesenvolvimentoHistoria(a,antesMundo.jogadores),focosIndividuais:focosEvolucaoF5(c.tecnico,antesMundo.jogadores,a.ano,a.clube),posicoesAprendidas:posicoesEvolucaoF5(c.tecnico,antesMundo.jogadores,a.ano,a.clube)}}:{})}),antesMundo,{...ano,campeoesCalendarioMundo},c.codigo,{arquivarLances:true,separarClubesHistoria:c.tecnico?.modalidade==='historia'&&c.tecnico?.motorTecnicoVersao===2});
+ const inicioF11=c.tecnico?.inicioFormacaoF11;
+ if(!a.interrompida&&a.tipoEquipe!=='selecao'&&inicioF11?.ano===a.ano&&inicioF11.clube===a.clube&&Array.isArray(novo.mundo?.jogadores)){
+  const fim={clube:a.clube,ano:a.ano,completo:true,atletas:novo.mundo.jogadores.filter(p=>p.clubeNome===a.clube&&!p.aposentado)};
+  const apuracao=apurarEvolucaoJovensF11({...c.tecnico,clube:a.clube,ano:a.ano},inicioF11,fim);
+  if(apuracao)ano.formacaoF11=apuracao;
+ }
  if(a.tipoEquipe==='selecao')novo.mundo={...novo.mundo,jogadores:novo.mundo.jogadores.map(p=>p.clubeNome&&novo.tecnico.ligasMundo?.[p.clubeNome]?{...p,liga:novo.tecnico.ligasMundo[p.clubeNome]}:p)};
  if(c.tecnico?.motorTecnicoVersao===2){const t=novo.tecnico,catalogo=catalogoSelecoesV2(SELECOES_TECNICO,t.selecoesV2),qual=t.classificacaoSelecao,fixa=a.ano%4===1,garantidas=qual?.copa===a.ano+1&&qual.classificado?[qual.nac]:[],fora=qual?.copa===a.ano+1&&!qual.classificado?[qual.nac]:[];const vagasCopaV2=fixa?{ano:a.ano+1,ids:classificadosCopaDoMundo(a.ano+1,{semente:t.sementeSelecoesV2,selecoes:catalogo,garantidas,fora}).classificadas.map(n=>n.nac)}:t.vagasCopaV2;novo.tecnico={...t,vagasCopaV2,selecoesV2:atualizarSelecoesDinamicasV2({jogadores:novo.mundo?.jogadores,catalogo:SELECOES_TECNICO,ano:a.ano+1,anterior:t.selecoesV2})};}
  if(!ano.manchetes)ano.manchetes=manchetesDoTecnico(c.nome||'O técnico',ano);

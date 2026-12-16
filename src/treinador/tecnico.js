@@ -1,6 +1,6 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
-import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11} from './negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11} from './negociacoesF11.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
@@ -1677,6 +1677,7 @@ export function proximaTemporadaTecnico(c) {
   if (!c?.tecnico || c.tecnico.fase !== 'resultado') throw new Error('Nenhum resultado pendente.');
   c = concluirFinaisPendentesTecnico(c);
   c=clonarEstado(c);
+  c.tecnico={...c.tecnico,...ativarRenovacaoF11(c.tecnico)};
   const t = c.tecnico;
   const ultima=t.temporadas?.at(-1);if(ultima&&ultima.tipoEquipe!=='selecao')registrarAnoHistoria(c,{...ultima});
   if (t.demitido || t.desempregado) throw new Error('Aceite uma proposta antes de começar a próxima temporada.');

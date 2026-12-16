@@ -88,3 +88,11 @@ test('F8: reposição libera versatilidade de atleta existente sem contar jogado
  assert.equal(r.length,1);assert.equal(r[0].id,novo.id);
  assert.equal(diagnosticarElenco([...ps,novo],{contarSecundarias:true}).totalFaltante,0);
 });
+
+ test('F8: complemento numerico entre 18 e 21 sem acumular goleiros ou exceder folha',()=>{
+ const ps=elenco('A','MEI',1), extra=p('extra-mc',null,'MC'), goleiro=p('extra-gol',null,'GOL');
+ const jogadores=[...ps,extra,goleiro];
+ const r=reporLivresPosMercadoHistoria({jogadores,clubes:[clube('A')],caixa:{A:0},projetos:{A:{teto:100000}},temporada:1,folhas:new Map(),movidos:new Set(),mover});
+ assert.equal(r.length,1);assert.equal(r[0].id,extra.id);assert.equal(goleiro.clubeNome,null);
+ assert.equal(jogadores.filter(x=>x.clubeNome==='A').length,22);
+ });

@@ -1,0 +1,99 @@
+name: História 2.0 — homologação H16
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/jogador/historia2/**'
+      - 'src/jogador/ModoRapido.jsx'
+      - 'tests/historia2-*.spec.mjs'
+      - 'scripts/auditar-historia2-h16.mjs'
+      - '.github/workflows/validar-historia2-h16.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: historia2-h16-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Validar navegação e persistência
+        run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/historia2-central.spec.mjs --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historia2-capturas
+          path: test-results/
+          retention-days: 14
+  auditoria-natural:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1,2,3,4,5,6,7,8,9,10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/auditar-historia2-h16.mjs
+        env:
+          H16_PARTE: ${{ matrix.parte }}
+          H16_PARTES: 10
+          H16_TOTAL: 100
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historia2-natural-${{ matrix.parte }}
+          path: resultados-auditoria/h16-parte-*.json
+          if-no-files-found: error
+          retention-days: 14
+  conferir-100:
+    needs: auditoria-natural
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: historia2-natural-*
+          merge-multiple: true
+          path: resultados-auditoria
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exigir cem carreiras únicas do mesmo SHA
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const files=fs.readdirSync('resultados-auditoria').filter(x=>/^h16-parte-\d+\.json$/.test(x));
+          assert.equal(files.length,10);
+          const rs=files.map(x=>JSON.parse(fs.readFileSync('resultados-auditoria/'+x,'utf8')));
+          assert.ok(rs.every(x=>x.sha===process.env.GITHUB_SHA));
+          const todos=rs.flatMap(x=>x.resultados);
+          assert.equal(todos.length,100);assert.equal(new Set(todos.map(x=>x.codigo)).size,100);
+          assert.ok(todos.every(x=>x.ok),JSON.stringify(todos.filter(x=>!x.ok)));
+          const tempo=todos.map(x=>x.tempoMs).sort((a,b)=>a-b);
+          const resumo={sha:process.env.GITHUB_SHA,carreiras:todos.length,temporadas:todos.reduce((a,x)=>a+x.temporadas,0),p95Ms:tempo[Math.ceil(tempo.length*.95)-1],divergenciasTitulos:todos.reduce((a,x)=>a+x.divergenciasTitulos,0),metricasNaoConciliadas:todos.reduce((a,x)=>a+x.metricasNaoConciliadas,0),escopo:rs[0].escopo};
+          fs.writeFileSync('resultados-auditoria/h16-agregado.json',JSON.stringify(resumo,null,2));console.log(resumo);
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historia2-natural-agregado
+          path: resultados-auditoria/h16-agregado.json
+          if-no-files-found: error

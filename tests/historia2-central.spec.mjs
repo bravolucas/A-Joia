@@ -56,9 +56,12 @@ for(const width of [360,390,768,1024,1366,1920])test(`H16 histórico posicional 
  const conferir=async()=>{
   await central.getByRole('button',{name:'Histórico',exact:true}).click();
   await expect(central.getByRole('heading',{name:'Estatísticas posicionais da carreira',exact:true})).toBeVisible();
-  const carreira=central.locator('article').filter({has:central.getByRole('heading',{name:'Estatísticas posicionais da carreira',exact:true})});
-  await expect(carreira.getByText('80%',{exact:true})).toBeVisible();
-  const historico=central.locator('article').filter({has:central.getByRole('heading',{name:'Histórico de jogador',exact:true})});
+  const carreira=central.locator('article').filter({has:page.getByRole('heading',{name:'Estatísticas posicionais da carreira',exact:true})});
+  await expect(carreira).toHaveCount(1);
+  const acerto=carreira.locator(':scope > dl > div').filter({has:page.getByText('Acerto de passes',{exact:true})});
+  await expect(acerto.locator('dd')).toHaveText('80%');
+  await expect(acerto.locator('dd')).toBeVisible();
+  const historico=central.locator('article').filter({has:page.getByRole('heading',{name:'Histórico de jogador',exact:true})});
   await historico.locator('details > summary').first().click();
   await expect(historico.getByRole('heading',{name:'Estatísticas posicionais da temporada',exact:true})).toBeVisible();
   await expect(historico.getByText('Ações simuladas com cobertura conciliada da temporada.',{exact:false})).toBeVisible();

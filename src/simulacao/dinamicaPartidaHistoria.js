@@ -1,3 +1,4 @@
+import {classificarChancesBolasParadasF46} from './eventosBolasParadasF46.js';
 import {simularPosseMinutoF3} from './posseDuelosF3.js';
 import {validarPlanoTaticoF4} from '../treinador/planoTaticoF4.js';
 import {fatoresConversaoF3} from './momentosAtributosF3.js';
@@ -246,7 +247,7 @@ export function simularDinamicaHistoria(taxas,rng,contexto={},opcoes={}){
   else estado.periodos.push({inicio:minuto,fim:minuto,taxas:taxasEfetivas,jogadores});
   const sorteioMinuto=estado.manual?geradorTecnico(`${estado.semente}|finalizacoes-manual-v1|${minuto}`):rng;
   const resultado=simularFinalizacoesHistoria(atuais,sorteioMinuto,{inicio:minuto-1,duracao:1,fator,calibracao:estado.calibracaoHistoria,...(estado.pilotoAtributosF3?{conversaoF3:fatoresConversaoF3(estado,minuto,cachePosseF3),versaoCalibracaoF3:estado.versaoCalibracaoF3}:{})});
-  pro+=resultado.pro;contra+=resultado.contra;finalizacoes.push(...resultado.finalizacoes);
+  pro+=resultado.pro;contra+=resultado.contra;finalizacoes.push(...classificarChancesBolasParadasF46(resultado,estado,minuto).finalizacoes);
  }
  estado.ate=estado.encerramento?.minuto??fim;
  return {pro,contra,resultado:pro>contra?'V':pro<contra?'D':'E',finalizacoes,dinamicaHistoria:estado};

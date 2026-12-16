@@ -10,9 +10,9 @@ import {iniciarSaudeH7} from '../src/jogador/historia2/saudeLiga.js';
 import {projetarPosicionalTemporadaH14} from '../src/jogador/historia2/historicoPosicional.js';
 
 // Este teste reproduz a inicialização antecipada do modo engine na interface.
-test('H16 engine integral: todas as opções ativas, fechamento e histórico',{timeout:240000},()=>{
- const atleta=criarJogador({nome:'Auditoria Integral',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',codigo:'H16-ENGINE-INTEGRAL',simulacaoLiga:'jogo-a-jogo',ritmo:'normal'});
- atleta.museuId='h16-engine-integral';atleta.clubeNome='Flamengo';atleta.primeiroClube='Flamengo';atleta.flags.baseEscolhida=true;
+for(const posicao of ['ATA','GOL','ZAG','MC','LD','PE']) test(`H16 engine integral: ${posicao}, fechamento e histórico`,{timeout:240000},()=>{
+ const atleta=criarJogador({nome:'Auditoria Integral',nac:'BRA',posicao,origem:'base',personalidade:'ascensao',codigo:'H16-ENGINE-INTEGRAL-'+posicao,simulacaoLiga:'jogo-a-jogo',ritmo:'normal'});
+ atleta.museuId='h16-engine-integral-'+posicao;atleta.clubeNome='Flamengo';atleta.primeiroClube='Flamengo';atleta.flags.baseEscolhida=true;
  atleta.historia2={versao:1,ativo:true,registros:[],motorLiga:1,motorEvolucao:1,motorSaude:1,motorEstatisticas:1,motorProducao:1,motorProducaoAtiva:1,motorNotas:1,motorPosicional:1,motorCopasAutomaticas:1,motorPlayoffs:1,motorProrrogacao:1};
  const prepararCard=(a,k)=>iniciarSaudeH7(a,iniciarEvolucaoH4(a,prepararEscalacaoH(a,iniciarCicloH(a,iniciarLivroH6(a,k,{optIn:true})),ovrDe(a))));
  const r=jogarTemporada(atleta,{copasInterativas:true,prepararCard});

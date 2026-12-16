@@ -58,6 +58,7 @@ export default function ResumoPartida({jogo,usuario,lances,penaltis=false,venced
    <time>{e.minuto}'</time><div className="resumo-evento">
     <span aria-hidden="true" className="resumo-partida-icone">{ICONES[e.tipo]||'·'}</span>
     <div className="resumo-evento-texto"><strong>{e.time||'Partida'}</strong><span className="resumo-tipo-evento">{TIPOS[e.tipo]||'Lance'}</span><span className="resumo-descricao-evento">{e.autor?`${e.autor.nome}${e.assistencia?` · Assistência de ${e.assistencia.nome}`:''}`:e.descricao|| (e.tipo==='entrada'?'Você entrou em campo':e.participacao==='gol'?'Seu gol':e.participacao==='assistencia'?'Gol · com sua assistência':'Gol')}</span>
+    {['escanteio','falta'].includes(e.origemF46)&&<small className="resumo-evento-xg">Origem simulada: {e.origemF46==='escanteio'?'Escanteio':'Falta'}</small>}
     {Number.isFinite(e.xg)&&<small className="resumo-evento-xg">xG {e.xg.toFixed(2)}{e.desfecho==='defesa'?' · Defendida':e.desfecho==='fora'?' · Para fora':''}</small>}
     {completo&&e.tipo==='gol'&&<b className="resumo-partida-placar" aria-label={`Placar ${e.golsCasa} a ${e.golsFora}`}>{e.golsCasa} × {e.golsFora}</b>}</div>
    </div>

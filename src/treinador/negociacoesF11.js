@@ -474,3 +474,16 @@ export function impactoMetasDiretoriaF11(t,temporada){
  const antes=Math.max(0,Math.min(100,t.diretoria)),depois=Math.max(0,Math.min(100,antes+pontos));
  return {diretoria:depois,impactosMetasF11:[...historico,{chave,clube:temporada.clube,ano:temporada.ano,cumpridas,avaliadas:metas.length,impacto:depois-antes}]};
 }
+
+// Advisory only: existing sporting dismissal rules retain authority.
+export function parecerContinuidadeF11(t){
+ const v=vigenciaContratoF11(t);
+ if(!v||!['vigente','ultimo-ano'].includes(v.status)||!Number.isFinite(t.diretoria))return null;
+ const metas=parecerMetasF11(t),confianca=Math.max(0,Math.min(100,t.diretoria));
+ let parecer='manter';
+ if(confianca<25&&metas.parecer==='desfavoravel')parecer='reavaliar-continuidade';
+ else if(confianca<40)parecer='advertencia';
+ else if(confianca>=80&&metas.parecer==='favoravel')parecer=v.status==='ultimo-ano'?'recomendar-renovacao':'considerar-renovacao-antecipada';
+ else if(v.status==='ultimo-ano')parecer='avaliar-renovacao';
+ return {clube:t.clube,ano:t.ano,confianca,parecer,metas,automatico:false};
+}

@@ -117,6 +117,7 @@ export function simularAnoSelecaoTecnico(t,ovr,forca,rng,opcoes={}){
  if(v2&&t.modalidade==='historia'){
   const snapshot=t.selecoesV2?.selecoes?.[eu.nac];
   if(snapshot?.ano===ano&&Array.isArray(snapshot.convocados))for(const cp of [...torneios,...campanhas]){
+   cp.ano=ano;
    cp.inscricaoSelecaoF12=criarInscricaoF12({nac:eu.nac,ano,nome:cp.nome,tipo:cp.tipo,convocados:snapshot.convocados,origem:snapshot.origemConvocacao});
   }
  }

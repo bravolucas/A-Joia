@@ -34,7 +34,8 @@ export function sincronizarEvolucaoMensalF2(c){
  const eq=p.mundo.equipes.find(e=>e.nome===t.clube);
  const f=avaliarClubeNoMundo(novo,{nome:t.clube,forca:eq?.elenco??t.forcasMundo?.[t.clube]??t.elenco??50});
  const forcas={...t.forcasMundo,[t.clube]:f.forca};
- const copas=sincronizarCopasMercadoHistoria(t.copasEmJogo,[],forcas,t.clube,{clubesForca:[t.clube]});
+ const proximaDataLigaF2=Number.isInteger(p.indice)&&p.indice>=0&&p.indice<p.calendario.length?p.datas?.[p.indice]:null;
+ const copas=sincronizarCopasMercadoHistoria(t.copasEmJogo,[],forcas,t.clube,{clubesForca:[t.clube],proximaDataLigaF2});
  if(!copas.ok)return falha(c,copas.motivo);
  const elencos={...p.mundo.elencos};
  if(eq)elencos[t.clube]=v.futuro[t.clube]||[];

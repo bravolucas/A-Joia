@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sincronizarEvolucaoMensalF2} from '../src/treinador/sincronizarEvolucaoMensalF2.js';
 import {elencosParaLigasRapidas} from '../src/jogador/escalacoesLigasRapido.js';
+import {sincronizarCopasMercadoHistoria} from '../src/treinador/inscricoesMercadoHistoria.js';
 const jogador={id:1,nome:'Jovem',clubeNome:'A',liga:'l',posicao:'MC',idade:19,ovr:55,potencial:97,picoIdade:28,salario:10,contrato:2,valor:100};
 function fixture(){
  const mundo={temporada:4,jogadores:[{...jogador},{id:2,nome:'Rival',clubeNome:'B',liga:'l',posicao:'ATA',ovr:70}],ajustesSalariaisHistoria:{versao:1,ano:2030,temporada:5,ultimoDia:100,ajustes:[]}};
@@ -24,4 +25,36 @@ test('F2: falha fechada diante de partida ativa, copa pendente ou projeção div
   const c=fixture();if(tipo==='manual')c.tecnico.partidaManualHistoria={};if(tipo==='copa')c.tecnico.copasEmJogo.campeonatos[0].resultado={};if(tipo==='legado')delete c.tecnico.temporadaPausada.mundo.mercadoCanonicoHistoria;if(tipo==='divergente')c.tecnico.temporadaPausada.mundo.elencos.A=[];
   const antes=JSON.stringify(c),r=sincronizarEvolucaoMensalF2(c);assert.equal(r.ok,false,tipo);assert.strictEqual(r.estado,c);assert.equal(JSON.stringify(c),antes);
  }
+});
+
+
+function comMarco(data){
+ const c=fixture(),t=c.tecnico;
+ t.temporadaPausada.datas=[4,8.3];
+ t.copasEmJogo={...t.copasEmJogo,calendarioVersao:1,clube:'A',ano:2030,indice:-1,dataAtual:data,pausa:{id:'fim',tipo:'liga',data,titulo:'Fim do campeonato'},vistos:['inicio','metade'],eventos:[]};
+ return c;
+}
+test('F2: marco futuro da liga não bloqueia crédito e mantém agenda intocada',()=>{
+ const c=comMarco(12.05),a=c.tecnico.copasEmJogo,antes=JSON.stringify(c);
+ const r=sincronizarEvolucaoMensalF2(c);assert.equal(r.ok,true,r.motivo);assert.deepEqual(r.mudancas,['1']);
+ const n=r.estado.tecnico.copasEmJogo;
+ assert.strictEqual(n.pausa,a.pausa);assert.strictEqual(n.vistos,a.vistos);assert.strictEqual(n.eventos,a.eventos);assert.equal(n.indice,a.indice);assert.equal(n.dataAtual,a.dataAtual);
+ assert.equal(n.campeonatos[0].forcaUsuario,r.estado.tecnico.forcasMundo.A);
+ assert.equal(JSON.stringify(c),antes);
+});
+test('F2: não passa marco atual, passado, externo, data desconhecida ou confronto ativo',()=>{
+ for(const tipo of ['atual','passado','externo','sem-data','confronto','sem-liga']){
+  const c=comMarco(tipo==='atual'?8.3:tipo==='passado'?7.5:12.05);
+  if(tipo==='externo')c.tecnico.copasEmJogo.pausa.tipo='continental';
+  if(tipo==='sem-data')delete c.tecnico.temporadaPausada.datas;
+  if(tipo==='confronto')c.tecnico.copasEmJogo.campeonatos[0].pernaIda={casa:'A',fora:'B'};
+  if(tipo==='sem-liga')c.tecnico.temporadaPausada.indice=2;
+  const r=sincronizarEvolucaoMensalF2(c);assert.equal(r.ok,false,tipo);assert.strictEqual(r.estado,c);
+ }
+});
+test('F2: exceção de marco futuro não autoriza transferências de mercado',()=>{
+ const a=comMarco(12.05).tecnico.copasEmJogo;
+ const r=sincronizarCopasMercadoHistoria(a,[{id:'1',de:'B',para:'A'}],{A:60,B:65},'A',{clubesForca:['A'],proximaDataLigaF2:8.3});
+ assert.equal(r.ok,false);
+ assert.equal(sincronizarCopasMercadoHistoria(a,[],{A:60},'A').ok,false);
 });

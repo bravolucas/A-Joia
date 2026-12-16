@@ -65,6 +65,7 @@ for(const width of [360,390,768,1024,1366,1920])test(`H16 histórico posicional 
   await expect(acerto.locator('dd')).toBeVisible();
   const historico=central.locator('article').filter({has:page.getByRole('heading',{name:'Histórico de jogador',exact:true})});
   await historico.locator('details > summary').first().click();
+  await historico.getByText('Estatísticas posicionais',{exact:true}).click();
   await expect(historico.getByRole('heading',{name:'Estatísticas posicionais da temporada',exact:true})).toBeVisible();
   await expect(historico.getByText('Ações simuladas com cobertura conciliada da temporada.',{exact:false})).toBeVisible();
   await expect(central.getByRole('heading',{name:'Transferências registradas',exact:true})).toBeVisible();

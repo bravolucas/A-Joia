@@ -38,6 +38,19 @@ jobs:
         run: node --test tests/historia2-matriz-periodos.test.mjs
       - name: Temporada integral com todas as opções ativas
         run: node --test tests/historia2-engine-integral.test.mjs
+  regressao-geral:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Executar suíte geral existente
+        run: npm test
+      - name: Verificações rápidas do simulador
+        run: npm run test:rapido
   navegador:
     runs-on: ubuntu-latest
     timeout-minutes: 30

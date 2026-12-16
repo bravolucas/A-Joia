@@ -29,3 +29,47 @@ for(const width of [360,390,768,1024,1366,1920])test(`H16 central, navegação e
  await expect(central).toHaveCount(0);
  expect((await lerSave(page)).c.museuId).toBe(antes.c.museuId);
 });
+
+// Fixture sintético: verifica a apresentação e persistência, não simula uma temporada.
+function jogadorComHistoricoPosicional(){
+ const c=jogador(),ano=c.ano-1,clube=c.clubeNome;
+ c.historia2={versao:1,ativo:true,registros:[],motorLiga:1,motorEvolucao:1,motorSaude:1,motorEstatisticas:1,motorProducao:1,motorProducaoAtiva:1,motorNotas:1,motorPosicional:1,motorCopasAutomaticas:1,motorPlayoffs:1,motorProrrogacao:1};
+ const posicional={versao:1,origem:'simulacao-posicional-v1',simulado:{passesTentados:40,passesCertos:32,desarmes:2,interceptacoes:1},goleiro:null};
+ const ficha={jogou:true,titular:true,minutos:90,gols:1,assistencias:0,nota:7.5,origemNota:'participacao-h6-v1',posicional};
+ const partida={id:JSON.stringify([ano,'liga','fixture']),competicao:'liga',casa:clube,fora:'Santos',golsCasa:2,golsFora:0,duracao:90,ficha};
+ c.temporadas=[{ano,clube,posicao:c.posicao,idade:c.idade-1,ovr:60,ovrDepois:62,nota:7.5,jogos:1,gols:1,assist:0,minutos:90,titulos:[],ligaNome:'Liga de teste',porCompeticao:[{nome:'Liga de teste',origem:'fichas-h6',jogos:1,gols:1,assist:0,minutos:90}],
+ livroH6:{versao:1,atletaId:c.museuId,ano,clube,perfilProducao:{versao:1,modo:'ativo',posicional:1,atletaId:c.museuId,ano,clube,posicao:c.posicao,finalizacao:60,passe:60,drible:60,defesa:40},partidas:[partida]},
+ conciliacaoEstatisticasH6:{versao:1,aplicado:true,aplicavel:true,partidas:1,problemas:[],totais:{jogos:1,gols:1,assist:0,minutos:90}}}];
+ return c;
+}
+for(const width of [360,390,768,1024,1366,1920])test(`H16 histórico posicional ativo em ${width}px`,async({page},info)=>{
+ test.setTimeout(120000);
+ await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ await page.goto(url+'?historia2=engine');
+ await instalarSave(page,{v:1,etapa:'evento',c:jogadorComHistoricoPosicional(),auto:false});
+ await page.reload();
+ await page.getByRole('button',{name:/Continuar · Auditoria H16/}).click();
+ const central=page.getByRole('region',{name:'Central do jogador História 2.0'});
+ await expect(central).toBeVisible();
+ const antes=await lerSave(page);
+ const conferir=async()=>{
+  await central.getByRole('button',{name:'Histórico',exact:true}).click();
+  await expect(central.getByRole('heading',{name:'Estatísticas posicionais da carreira',exact:true})).toBeVisible();
+  const carreira=central.locator('article').filter({has:central.getByRole('heading',{name:'Estatísticas posicionais da carreira',exact:true})});
+  await expect(carreira.getByText('80%',{exact:true})).toBeVisible();
+  const historico=central.locator('article').filter({has:central.getByRole('heading',{name:'Histórico de jogador',exact:true})});
+  await historico.locator('details > summary').first().click();
+  await expect(historico.getByRole('heading',{name:'Estatísticas posicionais da temporada',exact:true})).toBeVisible();
+  await expect(historico.getByText('Ações simuladas com cobertura conciliada da temporada.',{exact:false})).toBeVisible();
+  const tamanho=await central.evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));expect(tamanho.scroll).toBeLessThanOrEqual(tamanho.client+2);
+ };
+ await conferir();
+ await central.screenshot({path:info.outputPath('historico-posicional.png')});
+ await page.reload();await page.getByRole('button',{name:/Continuar · Auditoria H16/}).click();await conferir();
+ const depois=await lerSave(page);
+ expect(depois.c.museuId).toBe(antes.c.museuId);
+ expect(depois.c.historia2).toEqual(antes.c.historia2);
+ expect(depois.c.temporadas).toEqual(antes.c.temporadas);
+ expect(erros).toEqual([]);
+});

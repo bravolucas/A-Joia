@@ -80,3 +80,22 @@ export function prepararRenovacaoF11(t,proposta,condicoes={}){
  if(!avaliacao.valida)return avaliacao;
  return {...avaliacao,anoInicio:Math.max(t.ano,vigencia.contrato.anoFimExclusivo)};
 }
+
+// Renovação confirmada pelo treinador, condicionada à confiança da diretoria.
+export function confirmarRenovacaoF11(t,proposta,condicoes={}){
+ const r=prepararRenovacaoF11(t,proposta,condicoes);
+ if(r.status!=='aceita')return r;
+ if(!Number.isFinite(t.diretoria)||t.diretoria<45)return {status:'recusada',motivo:'A diretoria não aprovou a continuidade.'};
+ const termos=r.condicoes;
+ const contrato={clube:t.clube,anoInicio:r.anoInicio,anoFimExclusivo:r.anoInicio+termos.duracao,duracao:termos.duracao,salario:termos.salario,clausula:termos.clausula};
+ // Se ainda existe uma temporada contratada, preservar seu salário até a vigência nova.
+ return {status:'confirmada',contrato,patch:{renovacaoF11:contrato}};
+}
+export function ativarRenovacaoF11(t){
+ const r=t?.renovacaoF11;
+ if(!historia(t)||!r)return {};
+ if(t.clube!==r.clube||t.demitido||t.desempregado)return {renovacaoF11:null};
+ if(t.ano<r.anoInicio)return {};
+ if(t.ano>=r.anoFimExclusivo)return {renovacaoF11:null};
+ return {contratoF11:{...r},salario:r.salario,clausulaRebaixamento:r.clausula?{clube:r.clube,ano:r.anoInicio}:null,renovacaoF11:null};
+}

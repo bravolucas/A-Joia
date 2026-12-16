@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {renovacaoSelecaoF12} from '../src/treinador/renovacaoSelecaoF12.js';
 import {rankingResultadosF12} from '../src/treinador/rankingResultadosF12.js';
 import {estatisticasSelecaoF12,lideresInternacionaisF12} from '../src/treinador/estatisticasSelecaoF12.js';
 import {historicoConvocacoesF12} from '../src/treinador/historicoConvocacoesF12.js';
@@ -112,4 +113,26 @@ test('F12 líderes internacionais preservam empates, excluem zeros e distinguem 
  assert.equal(r.defesas.lideres[0].id,'c');assert.equal(JSON.stringify(atletas),antes);
  assert.deepEqual(lideresInternacionaisF12({atletas:[]}),[]);
  assert.deepEqual(lideresInternacionaisF12({atletas:[{id:'d',jogos:0,gols:0,assistencias:0,minutos:0,jogosComMinutos:0,defesas:null,jogosComDefesas:0}]}),[]);
+});
+
+test('F12 renovação recomenda jovens aptos por mérito e setor sem retirar veteranos',()=>{
+ const jogadores=[jogador(1,'GOL',{idade:35,ovr:82}),jogador(2,'GOL',{idade:22,ovr:80}),
+ jogador(10,'ZAG',{idade:34,ovr:80}),jogador(11,'ZAG',{idade:31,ovr:79}),
+ jogador(12,'ZAG',{idade:21,ovr:78}),jogador(13,'ZAG',{idade:20,ovr:70}),
+ jogador(14,'ZAG',{idade:20,ovr:95,nacOrigem:'provisoria'}),jogador(15,'ZAG',{idade:21,ovr:96,suspenso:true}),
+ jogador(16,'ZAG',{idade:21,ovr:96,nac:'ARG'}),jogador(17,'ZAG',{idade:22,ovr:96,aposentado:true}),
+ jogador(20,'MC',{idade:22,ovr:80})];
+ const lista=[jogadores[0],jogadores[2],jogadores[3],jogadores.at(-1)];
+ const anterior={ano:2029,clube:'Brasil',tipoEquipe:'selecao',convocadosSelecao:[lista[0],lista[1],jogador(99,'ATA')]};
+ const x={...c,tecnico:{...c.tecnico,clube:'Brasil',temporadas:[anterior],selecoesV2:{selecoes:{BRA:{nac:'BRA',ano:2030,convocados:lista}}}},mundo:{jogadores}};
+ const antes=JSON.stringify(x),r=renovacaoSelecaoF12(x);
+ assert.equal(r.total,4);assert.equal(r.idadeMedia,30.5);
+ assert.deepEqual(r.comparacao,{ano:2029,mantidos:2,novosNaLista:2,ausentes:1});
+ assert.deepEqual(r.sucessao.map(s=>[s.veterano.id,s.candidato?.id??null]),[['1','2'],['10','12'],['11',null]]);
+ assert.equal(r.setores.find(s=>s.setor==='DEF').jovensAptos,2);
+ assert.equal(JSON.stringify(x),antes);
+ const y=agir(x,'principal','12');assert.equal(renovacaoSelecaoF12(y).fonte,'preliminar');assert.equal(renovacaoSelecaoF12(y).total,1);
+ const z={...x,tecnico:{...x.tecnico,temporadas:[anterior,{...anterior,convocadosSelecao:[lista[0]]}]}};
+ assert.equal(renovacaoSelecaoF12(z).comparacao,null);assert.equal(renovacaoSelecaoF12(z).divergente,true);
+ assert.equal(renovacaoSelecaoF12({...x,tecnico:{...x.tecnico,modalidade:'express'}}),null);
 });

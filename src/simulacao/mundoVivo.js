@@ -212,6 +212,7 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
   }
   if(!(historiaV2Titulo(c.tecnico)&&(a.ligaId||a.liga)==='serieC')&&!a.classificacoesMundo?.[a.ligaId||a.liga]&&(a.classificacao?.length||a.tabelaLiga?.length))u.edicoes.push({ano:a.ano,nome:a.ligaNome||LIGAS[a.ligaId||a.liga]?.nome||a.liga,tipo:'liga',classificacao:a.classificacao||a.tabelaLiga.map((nome,i)=>({nome,posicao:i+1})),jogos:compactarJogos(a.jogosLiga||[]),campeao:a.vencedorLiga||a.classificacao?.[0]?.nome||a.tabelaLiga?.[0]});
   for(const t of torneiosDaEdicao(a))if(t.campeao&&!t.finalPendente)u.edicoes.push({ano:a.ano,nome:t.nome,tipo:t.tipo,campeao:t.campeao,vice:t.vice,classificacao:t.classificacao||[],grupos:(t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),jogos:compactarJogos(jogosTorneio(t),{arquivarSumulas:true})});
+  u.edicoes.push(...edicoesJanelasSelecaoF12(c,a));
   u.edicoes=[...new Map(u.edicoes.map(e=>[`${e.ano}|${e.nome}`,e])).values()];
   // As mesmas atribuições que alimentaram as estatísticas são arquivadas uma vez.
   if(c.mundo?.lancesTemporada?.ano===a.ano){
@@ -236,6 +237,21 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
   const sobreVoce=(a.manchetes||[]).map(m=>({ano:a.ano,tipo:'voce',texto:m.texto,clube:typeof a.clube==='string'?a.clube:a.clube?.nome,...(m.torcida?{torcida:m.torcida}:{})}));
   u.noticias=[...sobreVoce,...decisoesRapidas.filter(e=>!mercadoV2||e.tipo!=='tecnico').slice(-12).map(e=>({ano:a.ano,tipo:e.tipo==='tecnico'?'tecnico':'mercado',texto:e.texto,clube:e.clube})),...manchetes,...(anterior.noticias||[]).filter(n=>n.ano!==a.ano)].slice(0,70);
   if(c.tecnico){delete c.universo;c.tecnico={...c.tecnico,universo:u,forcasMundo:forcasDoMundo({...c,universo:u})};}else c.universo=u;
+}
+
+/** Edições internacionais sem campeão ainda preservam placares e fichas F12. */
+export function edicoesJanelasSelecaoF12(c,a){
+ if(c?.tecnico?.modalidade!=='historia'||c.tecnico.motorTecnicoVersao!==2||a?.tipoEquipe!=='selecao')return [];
+ const edicoes=[];
+ for(const t of torneiosDaEdicao(a)){
+  if(!['eliminatorias','amistoso'].includes(t.tipo)||t.selecao!==a.clube||!t.inscricaoSelecaoF12||t.finalPendente||t.campeao)continue;
+  const jogos=jogosTorneio(t);
+  if(!jogos.some(j=>j.casa&&j.fora&&Number.isFinite(j.golsCasa)&&Number.isFinite(j.golsFora)))continue;
+  edicoes.push({ano:a.ano,nome:t.nome,tipo:t.tipo,classificado:t.classificado??null,
+   classificacao:t.classificacao||[],grupos:(t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),
+   jogos:compactarJogos(jogos,{arquivarSumulas:true})});
+ }
+ return edicoes;
 }
 
 export function compactarJogos(jogos=[], {arquivarSumulas=false}={}) {

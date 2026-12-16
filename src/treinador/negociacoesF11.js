@@ -139,8 +139,13 @@ export function avaliarEntrevistaF11(t,vaga,respostas={}){
  const desempenho=jogos?limite(100*pontos/(3*jogos)):50;
  const ambicao=['prudente','equilibrada','ambiciosa'].includes(respostas.ambicao)?respostas.ambicao:'equilibrada';
  const ajuste=ambicao==='ambiciosa'?(reputacao>=nivel?5:-5):ambicao==='prudente'?2:0;
- const nota=Math.round(limite(55+(reputacao-nivel)*0.65+(desempenho-50)*0.3+ajuste));
- return {status:'avaliada',clube:vaga.nome,nota,reputacao,desempenho,ambicao,parecer:nota>=70?'favoravel':nota>=45?'em-analise':'desfavoravel'};
+ const elenco=['base','equilibrio','reforcos'].includes(respostas.elenco)?respostas.elenco:'equilibrio';
+ const orcamento=['economia','equilibrio','investimento'].includes(respostas.orcamento)?respostas.orcamento:'equilibrio';
+ // Preferências explícitas do projeto; sem dados, nenhuma penalidade inventada.
+ const ajusteElenco=['base','equilibrio','reforcos'].includes(vaga.prioridadeElenco)?(elenco===vaga.prioridadeElenco?5:elenco==='equilibrio'?0:-3):0;
+ const ajusteOrcamento=['economia','equilibrio','investimento'].includes(vaga.prioridadeOrcamento)?(orcamento===vaga.prioridadeOrcamento?5:orcamento==='equilibrio'?0:-3):0;
+ const nota=Math.round(limite(55+(reputacao-nivel)*0.65+(desempenho-50)*0.3+ajuste+ajusteElenco+ajusteOrcamento));
+ return {status:'avaliada',clube:vaga.nome,nota,reputacao,desempenho,ambicao,elenco,orcamento,ajusteElenco,ajusteOrcamento,parecer:nota>=70?'favoravel':nota>=45?'em-analise':'desfavoravel'};
 }
 
 // Uma entrevista por vaga e edição; reabrir a tela não altera o parecer.

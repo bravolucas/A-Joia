@@ -4,7 +4,7 @@ import {diagnosticarTitularidadeH5} from './titularidade.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const num=x=>Number.isFinite(x)?x:null;
 export function prepararEscalacaoH(c,card,ovr){
- if(c?.historia2?.motorLiga!==1||c.tecnico||c.aposentado||card?.livroH6?.atletaId!==c.museuId||card.ano!==c.ano||Object.hasOwn(card,'escalacaoH'))return card;
+ if(c?.historia2?.versao!==1||c.historia2.ativo!==true||c.historia2.motorLiga!==1||c.tecnico||c.aposentado||card?.livroH6?.atletaId!==c.museuId||card.ano!==c.ano||Object.hasOwn(card,'escalacaoH'))return card;
  const d=diagnosticarTitularidadeH5(c,ovr);if(!d||d.clube!==card.clube)return card;
  // A concorrência é um retrato do início da edição, não disponibilidade ao vivo.
  const rival=d.concorrentes.find(p=>p.disponivel);
@@ -13,11 +13,12 @@ export function prepararEscalacaoH(c,card,ovr){
 }
 export function contextoEscalacaoH(card,rodada){
  const e=card?.escalacaoH,h=card?.livroH6,l=card?.ligaPropria;
- if(e?.versao!==1||h?.versao!==1||h.conflito||e.atletaId!==h.atletaId||e.clube!==card.clube||e.ano!==card.ano||!Array.isArray(h.partidas)||!Array.isArray(l?.rodadas)||!Number.isInteger(l.indice)||l.rodadas[l.indice]?.rodada!==rodada?.rodada||!Number.isFinite(rodada.data)||!Number.isFinite(e.ovr))return null;
+ if(e?.versao!==1||h?.versao!==1||h.conflito||e.atletaId!==h.atletaId||e.clube!==card.clube||e.ano!==card.ano||!Array.isArray(h.partidas)||!Array.isArray(l?.rodadas)||!Number.isInteger(l.indice)||l.rodadas[l.indice]?.rodada!==rodada?.rodada||!Number.isFinite(rodada?.data)||!Number.isFinite(e.ovr))return null;
  const anteriores=l.rodadas.slice(0,l.indice),ids=new Map(h.partidas.filter(p=>p.competicao==='liga').map(p=>[p.id,p]));
  const fichas=anteriores.map(r=>{
   const p=ids.get(JSON.stringify([card.ano,'liga','liga|'+l.liga+'|'+r.rodada]));
-  return p?.data===r.data?p.ficha:null;
+  const f=p?.ficha;
+  return p?.data===r.data&&p.casa===(r.casa?card.clube:r.adversario)&&p.fora===(r.casa?r.adversario:card.clube)&&f&&[f.minutos,f.gols,f.assistencias].every(v=>Number.isSafeInteger(v)&&v>=0)&&f.minutos<=90?f:null;
  });
  const recentes=fichas.slice(-5),validas=recentes.filter(Boolean);
  const janela=anteriores.map((r,i)=>({r,f:fichas[i]})).filter(x=>x.r.data>rodada.data-7/30&&x.r.data<=rodada.data);

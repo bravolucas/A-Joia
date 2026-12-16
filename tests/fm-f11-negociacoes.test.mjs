@@ -82,3 +82,17 @@ test('F11: approved financial targets use real annual transfer fees and preserve
  assert.deepEqual(fecharMetasTemporadaF11(n,{clube:'Flamengo',ano:2031,interrompida:true}),{});
  assert.deepEqual(vincularOrcamentoContratoF11({...t,modalidade:'express'},o),{});
 });
+
+test('F11: academy promotion objectives count unique manual promotions in the current season',async()=>{
+ const {registrarMetaPromocoesF11,fecharMetasTemporadaF11}=await import('../src/treinador/negociacoesF11.js');
+ const t={...base().tecnico,clube:'Flamengo',desempregado:false,contratoF11:{clube:'Flamengo',anoInicio:2031,anoFimExclusivo:2033},gestao:{clube:'Flamengo',ano:2031,movimentos:[{tipo:'promocao-base',ano:2031,jogador:'a'},{tipo:'promocao-base',ano:2031,jogador:'a'},{tipo:'promocao-base',ano:2030,jogador:'b'},{tipo:'compra',ano:2031,jogador:'c'}]}};
+ const o={aprovado:true,clube:'Flamengo',ano:2031,promocoesBase:2};const n={...t,...registrarMetaPromocoesF11(t,o)};
+ assert.deepEqual(registrarMetaPromocoesF11(n,o),{});
+ const p=fecharMetasTemporadaF11(n,{clube:'Flamengo',ano:2031});assert.equal(p.metasContratoF11[0].valorApurado,1);assert.equal(p.metasContratoF11[0].status,'descumprida');
+ assert.deepEqual(fecharMetasTemporadaF11(n,{clube:'Flamengo',ano:2031,interrompida:true}),{});
+});
+test('F11: youth development uses matched identities and starting age',async()=>{
+ const {apurarEvolucaoJovensF11}=await import('../src/treinador/negociacoesF11.js');
+ const t={...base().tecnico,clube:'Flamengo',desempregado:false};const a={clube:t.clube,ano:t.ano,completo:true,atletas:[{id:'a',idade:21,ovr:60},{id:'b',idade:22,ovr:70}]};const b={...a,atletas:[{id:'a',idade:22,ovr:64},{id:'b',idade:23,ovr:80},{id:'c',idade:18,ovr:75}]};
+ assert.equal(apurarEvolucaoJovensF11(t,a,b).ganhoMedio,4);assert.equal(apurarEvolucaoJovensF11(t,a,b).atletasAvaliados,1);assert.equal(apurarEvolucaoJovensF11(t,a,{...b,completo:false}),null);
+});

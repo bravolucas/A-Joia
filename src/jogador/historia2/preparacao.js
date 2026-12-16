@@ -14,3 +14,20 @@ export function planejarPreparacaoH7({posicao,inicio,jogos,intensidade='normal',
  });
  return {tipo:'planejamento',situacao,foco,opcoesFoco:[...focos[posicao]],dias,carga:avaliarCargaSemanaF5(dias,{reabilitacao:situacao==='retorno'}),aviso:'Plano do jogo, não registro de treino executado nem avaliação médica real.'};
 }
+
+// Janela hipotética de preparação: calendário do jogo usa 28 dias por mês.
+// Somente rodadas da liga já agendadas; copa futura pode modificar o plano.
+// Não deduz estado médico a partir de uma lesão sorteada para a temporada.
+export function planejarAgendaLigaH7(c,card,proximo,{foco=null,intensidade='normal'}={}){
+ if(!card?.livroH6||card.livroH6.atletaId!==c?.museuId||card.ano!==c.ano||!Number.isFinite(proximo?.data))return null;
+ const l=card.ligaPropria;
+ if(!Array.isArray(l?.rodadas)||!Number.isInteger(l.indice)||l.indice<0||l.indice>l.rodadas.length)return null;
+ const dia=d=>Math.floor(d)*28+Math.min(27,Math.floor((d-Math.floor(d))*28+1e-8));
+ const inicio=dia(proximo.data),pendentes=l.rodadas.slice(l.indice);
+ if(pendentes.some(r=>!Number.isFinite(r?.data)))return null;
+ const jogos=pendentes.map(r=>dia(r.data)).filter(d=>d>=inicio&&d<inicio+7);
+ if(proximo.tipo==='copa'||proximo.tipo==='playoff'||proximo.tipo==='selecao')jogos.push(inicio);
+ const p=planejarPreparacaoH7({posicao:c.posicao,inicio,jogos:[...new Set(jogos)],foco,intensidade,situacao:'apto'});
+ if(!p)return null;
+ return {...p,situacao:'desconhecida',condicional:true,escopo:'agenda parcial conhecida',dias:p.dias.map(d=>({...d,mes:((Math.floor(d.dia/28)-1)%12+12)%12+1,diaMes:((d.dia%28)+28)%28+1,ano:card.ano+(Math.floor(d.dia/28)<=0?-1:Math.floor((Math.floor(d.dia/28)-1)/12))})),aviso:'Cenário hipotético se liberado para treinar. Considera a agenda conhecida, não confirma disponibilidade médica, carga executada ou lesões.'};
+}

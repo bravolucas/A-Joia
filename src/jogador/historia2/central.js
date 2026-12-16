@@ -8,6 +8,7 @@ import {projetarCicloH} from './cicloTemporada.js';
 import {coberturaCopasH6} from './coberturaCopas.js';
 import {resumirSelecaoH12} from './participacaoSelecao.js';
 import {contextoEscalacaoH} from './escalacaoLiga.js';
+import {nivelMensalH4} from './evolucaoEfetiva.js';
 const txt=x=>typeof x==='string'&&x.trim()?x:null;
 const num=x=>typeof x==='number'&&Number.isFinite(x)?x:null;
 const lista=x=>Array.isArray(x)?x:[];
@@ -59,6 +60,7 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    historico:projetarHistoricoH14(c),
    ciclo:andamento&&estado.card.livroH6?.atletaId===a.id?projetarCicloH(estado.card):null,
    cicloAnterior:ultimo?.resumoCicloH?.versao===1?ultimo.resumoCicloH:null,
+   nivelMensal:andamento&&estado.card.livroH6?.atletaId===a.id?nivelMensalH4(estado.card):null,
    preparacaoProximaLiga:andamento&&proximo?.tipo==='liga'?contextoEscalacaoH(estado.card,proximo):null,
    coberturaCopas:andamento&&estado.card.livroH6?.atletaId===a.id?coberturaCopasH6(estado.card):null,
    narrativa:{escolhas:diarioEscolhasH9(c),imprensa:imprensaH10(c),relacoes:relacoesH11(c),personalidade:txt(c.personalidade),fama:num(c.fama)},

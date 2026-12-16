@@ -2,7 +2,7 @@
 export const duracaoCopaH6=j=>j?.prorrogacao===true||j?.prorrogacao&&typeof j.prorrogacao==='object'?120:90;
 export function perfilProrrogacaoH6(card){
  const h=card?.livroH6,p=h?.perfilProducao;
- return !!(p?.modo==='ativo'&&p.prorrogacao===1&&h.versao===1&&!h.conflito&&p.atletaId===h.atletaId&&p.ano===h.ano&&h.ano===card.ano&&p.clube===h.clube&&h.clube===card.clube);
+ return !!(p?.modo==='ativo'&&p.prorrogacao===1&&h.versao===1&&!h.conflito&&p.atletaId===h.atletaId&&p.ano===h.ano&&h.ano===card.ano&&p.clube===h.clube&&h.clube===card.clube&&p.posicao===card.posicao);
 }
 export function adaptarParticipacaoCopaH6(base,duracao,saude=null){
  if(!base||![90,120].includes(duracao)||typeof base.jogou!=='boolean')return null;
@@ -21,7 +21,7 @@ export function adaptarParticipacaoCopaH6(base,duracao,saude=null){
  return {...base,minutos,entrada:duracao+1-minutos,saida:null,duracaoParticipacao:duracao};
 }
 export function elegivelPenaltiCopaH6(p){
- return p?.jogou===true&&[90,120].includes(p.duracaoParticipacao)&&p.minutos>0&&p.saida===null;
+ return !!(p?.saida===null&&intervaloCopaH6(p,p.duracaoParticipacao));
 }
 export function intervaloCopaH6(l,duracao){
  if(l?.duracaoParticipacao!==duracao||![90,120].includes(duracao)||l.jogou!==true||!Number.isSafeInteger(l.minutos)||l.minutos<1||l.minutos>duracao||typeof l.titular!=='boolean')return null;

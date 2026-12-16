@@ -35,7 +35,7 @@ export function planejarRotinaBolasParadasHistoria(elenco=[],{ofensiva='segundo-
 
 export function preferenciasBolasParadasHistoria(t){
  const p=t?.bolasParadasF46;
- return p?.clube===t?.clube&&p?.ano===t?.ano&&ROTINAS_BOLAS_PARADAS.ofensiva.includes(p.ofensiva)&&ROTINAS_BOLAS_PARADAS.defensiva.includes(p.defensiva)?p:{ofensiva:'segundo-pau',defensiva:'mista'};
+ return p&&t&&p.clube===t.clube&&p.ano===t.ano&&ROTINAS_BOLAS_PARADAS.ofensiva.includes(p.ofensiva)&&ROTINAS_BOLAS_PARADAS.defensiva.includes(p.defensiva)?p:{ofensiva:'segundo-pau',defensiva:'mista'};
 }
 export function configurarBolasParadasHistoria(c,opcoes){
  const t=c?.tecnico;

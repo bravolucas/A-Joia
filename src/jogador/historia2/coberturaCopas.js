@@ -4,14 +4,25 @@ import {registrarPartidaH6} from './participacao.js';
 const arr=x=>Array.isArray(x)?x:[];
 const txt=x=>typeof x==='string'&&x.trim();
 const inteiro=x=>Number.isSafeInteger(x)&&x>=0;
-const assinatura=j=>JSON.stringify([j.casa,j.fora,j.golsCasa,j.golsFora]);
+const duracao=j=>j?.duracao??(j?.prorrogacao===true||j?.prorrogacao&&typeof j.prorrogacao==='object'?120:90);
+const assinatura=j=>JSON.stringify([j.casa,j.fora,j.golsCasa,j.golsFora,duracao(j)]);
+const jogoValido=(j,clube)=>!!j&&txt(j.casa)&&txt(j.fora)&&j.casa!==j.fora&&[j.casa,j.fora].includes(clube)&&inteiro(j.golsCasa)&&inteiro(j.golsFora);
+function pernasValidas(j,clube){
+ const ps=j.partidas;
+ if(!jogoValido(j,clube)||!Array.isArray(ps)||ps.length!==2||ps.some(p=>!jogoValido(p,clube)||p.agregado||Object.hasOwn(p,'partidas')))return false;
+ const [a,b]=ps;
+ if(a.casa!==b.fora||a.fora!==b.casa||![a.casa,a.fora].includes(j.casa)||![a.casa,a.fora].includes(j.fora)||duracao(a)!==90)return false;
+ const gols=(p,time)=>p.casa===time?p.golsCasa:p.golsFora;
+ return gols(a,j.casa)+gols(b,j.casa)===j.golsCasa&&gols(a,j.fora)+gols(b,j.fora)===j.golsFora;
+}
 export function partidasOficiaisCopaH6(campanha,clube){
  if(!txt(campanha?.nome)||!Array.isArray(campanha.jogosUsuario)||!txt(clube))return null;
  const partidas=[];let invalidas=0;
  for(const [i,j] of campanha.jogosUsuario.entries()){
   // Um confronto agregado contém dois jogos reais, nunca um terceiro.
-  const pernas=j?.agregado===true?arr(j.partidas):[j];
-  if(j?.agregado===true&&pernas.length!==2){invalidas++;continue;}
+  const agregado=j?.agregado===true||!!j&&Object.hasOwn(j,'partidas');
+  if(agregado&&!pernasValidas(j,clube)){invalidas++;continue;}
+  const pernas=agregado?j.partidas:[j];
   for(const [p,k] of pernas.entries()){
    if(!k||!txt(k.casa)||!txt(k.fora)||k.casa===k.fora||![k.casa,k.fora].includes(clube)||!inteiro(k.golsCasa)||!inteiro(k.golsFora)){invalidas++;continue;}
    partidas.push({idOrigem:JSON.stringify(['arquivo-copa',campanha.nome,i,p]),casa:k.casa,fora:k.fora,golsCasa:k.golsCasa,golsFora:k.golsFora,prorrogacao:k.prorrogacao??false});

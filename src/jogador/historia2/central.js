@@ -2,6 +2,7 @@ import {elegivelHistoria2,projetarAtletaHistoria2} from './contratos.js';
 import {diagnosticarTitularidadeH5} from './titularidade.js';
 import {resumirLivroH6} from './participacao.js';
 import {diarioEscolhasH9,imprensaH10,relacoesH11} from './narrativa.js';
+import {consultarFormacaoH3,projetarSelecaoH12,projetarFinancasH13} from './formacaoSelecaoFinancas.js';
 const txt=x=>typeof x==='string'&&x.trim()?x:null;
 const num=x=>typeof x==='number'&&Number.isFinite(x)?x:null;
 const lista=x=>Array.isArray(x)?x:[];
@@ -14,7 +15,7 @@ export function centralHistoria2Disponivel(estado,chave,{preview=false}={}){
  return preview===true&&elegivelHistoria2(estado,chave)&&fasesCentrais.has(estado.etapa)&&
    estado.c.flags?.baseEscolhida===true&&estado.evento?.id!=='base';
 }
-export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo}={}){
+export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo,caminhoSelecao}={}){
  if(!centralHistoria2Disponivel(estado,chave,{preview}))return null;
  const c=estado.c,a=projetarAtletaHistoria2(c),ano=a.ano;
  const andamento=fasesAgenda.has(estado.etapa)&&estado.card?.ano===ano;
@@ -48,6 +49,7 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    participacao:andamento&&estado.card.livroH6?.atletaId===a.id&&estado.card.livroH6?.ano===ano?resumirLivroH6(estado.card.livroH6):null,
    ligaConfirmada:liga?{jogos:num(liga.jogos),gols:num(liga.gols),assistencias:num(liga.assist)}:null,
    temporadaAnterior:ultimo?{ano:ultimo.ano,clube:txt(ultimo.clube),jogos:num(ultimo.jogos),gols:num(ultimo.gols),assistencias:num(ultimo.assist),nota:num(ultimo.nota)}:null,
+   formacao:consultarFormacaoH3(c),selecao:projetarSelecaoH12(c,caminhoSelecao),financas:projetarFinancasH13(c),
    narrativa:{escolhas:diarioEscolhasH9(c),imprensa:imprensaH10(c),relacoes:relacoesH11(c),personalidade:txt(c.personalidade),fama:num(c.fama)},
    mensagens:mensagens.slice(0,12),totalMensagens:mensagens.length
  };

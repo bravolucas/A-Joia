@@ -21,8 +21,9 @@ export function criarCronologiaPartida(j,usuario,lances,chave,duracao=j?.prorrog
   const minuto=disponiveis.length?disponiveis[Math.floor(rng()*disponiveis.length)]:1+Math.floor(rng()*duracao);
   inserir(lado,minuto);
  }
- if(lances?.jogou&&!lances.titular&&lances.minutos>0&&lances.minutos<90&&ladoUsuario)
-  eventos.push({tipo:'entrada',lado:ladoUsuario,time:usuario,minuto:91-lances.minutos,participacao:'entrada'});
+ const entradaExplicita=lances?.duracaoParticipacao===duracao&&Number.isInteger(lances.entrada)&&lances.entrada===duracao+1-lances.minutos?lances.entrada:null;
+ if(lances?.jogou&&!lances.titular&&lances.minutos>0&&(entradaExplicita!==null||lances.minutos<90)&&ladoUsuario)
+  eventos.push({tipo:'entrada',lado:ladoUsuario,time:usuario,minuto:entradaExplicita??91-lances.minutos,participacao:'entrada'});
  if(lances?.jogou&&lances.titular===true&&Number.isInteger(lances.saida)&&lances.saida===lances.minutos&&lances.saida<duracao&&ladoUsuario)eventos.push({tipo:'substituicao',lado:ladoUsuario,time:usuario,minuto:lances.saida,participacao:'substituicao',descricao:'Você saiu de campo'});
  eventos.sort((a,b)=>a.minuto-b.minuto||(a.tipo==='entrada'?-1:b.tipo==='entrada'?1:a.tipo==='substituicao'?1:b.tipo==='substituicao'?-1:0));
  let golsCasa=0,golsFora=0;

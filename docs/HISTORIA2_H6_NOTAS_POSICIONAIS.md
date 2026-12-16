@@ -15,3 +15,13 @@
 - Reexecutar `node --test tests/historia2-notas*.test.mjs tests/historia2-estatisticas-posicionais.test.mjs`, suíte H16 e `npm run build` no checkout integral.
 - Inspecionar visualmente notas/fichas no fluxo de temporada, copas e prorrogação (desktop/mobile); comparar sementes equivalentes, inclusive saves antigos e preview desligado.
 - Próximo gate: calibrar distribuições por posição nas carreiras de longo prazo e evitar efeito não desejado sobre rankings e premiações. **Não publicar** este candidato sem testes integrados e verificação de CI do SHA final.
+
+## Histórico H14 e legado H15 (continuação)
+- Novo projetor somente leitura `historicoNotas.js`: conta partidas registradas, fichas, partidas elegíveis à avaliação (mínimo 15 minutos), avaliações H6 com proveniência válida e média por competição.
+- O denominador é o número de fichas avaliadas, não a quantidade de jogos disputados. Partida com menos de 15 minutos não produz nota zero. Ficha sem origem H6 não vira avaliação automática.
+- Arquivos oficiais conciliados e nota anual coincidente são verificações distintas. Divergência fica visível na central, mas não é corrigida automaticamente.
+- Média da carreira é ponderada pelas **avaliações individuais**, e não pela média simples de temporadas. Temporadas duplicadas são excluídas da agregação; anos sem fichas deixam a cobertura explicitamente parcial.
+- H15 congela um resumo compacto da média da carreira na aposentadoria de novas carreiras opt-in, preservando esse resumo na transição para técnico. Saves antigos não recebem dados inventados e continuam com fallback anterior.
+- UI de Histórico adiciona detalhamento por competição; UI do Legado mostra temporadas com notas, avaliadas e cobertura. Não reconta pódios, prêmios ou totais legados.
+- Testes: `tests/historia2-historico-notas.test.mjs` (6 cenários) e benchmark de 10 posições com 240 partidas determinísticas por posição, sem executar mudanças no calendário ou sorteio.
+- Pendências: homologar casos reais com copa de 120 minutos, transição automática de save, impactos indiretos em premiações, dispositivos móveis e distribuição de notas em 100 carreiras opt-in. Nenhuma publicação até os gates.

@@ -1550,7 +1550,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     ligasMundo: progressaoMundo.ligasMundo, reputacao: reputacaoNova }, rng);
   const conviteSelecao = null;
   return registrarHistoriaTecnico({ ...c, idade: idadeAtualTecnico(c) + 1, ano: c.ano + 1, tecnico: comMetas({
-    ...t, idade:idadeAtualTecnico(c)+1, carteiraTecnico:creditarTemporadaTecnico(t,temporada), salario:demitido?t.salario:reajusteTituloTecnico(t.salario??salarioTecnico(t),temporada), ano: t.ano + 1, liga: ligaSeguinte,
+    ...t, carteiraTecnico:creditarTemporadaTecnico(t,temporada), ...(demitido?liquidarRescisaoF11({...t,ano:t.ano+1,carteiraTecnico:creditarTemporadaTecnico(t,temporada)},'demissao'):{}), idade:idadeAtualTecnico(c)+1, salario:demitido?t.salario:reajusteTituloTecnico(t.salario??salarioTecnico(t),temporada), ano: t.ano + 1, liga: ligaSeguinte,
     copasEmJogo, finaisPendentes, conviteSelecao, ofertasRecentes:[...(t.ofertasRecentes||[]),...(t.propostas||[]).map(p=>p.nome)].slice(-18), rivalTecnico, temporadaPausada: null, paradaPendente: null, ultimaFinal: null, contratoCurto: null,
     ligasMundo: progressaoMundo.ligasMundo,
     participantesLiga: ligaSeguinte === ligaAtual && nomesLiga
@@ -1661,7 +1661,7 @@ function finalizarTemporadaTecnico(c, andamento, rng = sorteio) {
     ...(progressaoMundo.movimentos.length ? { movimentosMundo: progressaoMundo.movimentos } : {}),
     confrontos: andamento.confrontos || [], partidasLiga: andamento.partidasLiga||[], avaliacoes: andamento.avaliacoes };
   temporada.demitido = demitido;temporada.avaliacaoDiretoria=avaliacao;temporada.liga=ligaAtual;
-  const proximo = { ...t, idade:idadeAtualTecnico(c)+1, carteiraTecnico:creditarTemporadaTecnico(t,temporada), salario:demitido?t.salario:reajusteTituloTecnico(t.salario??salarioTecnico(t),temporada), ano: t.ano + 1, fase: 'resultado', andamento: null,
+  const proximo = { ...t, carteiraTecnico:creditarTemporadaTecnico(t,temporada), ...(demitido?liquidarRescisaoF11({...t,ano:t.ano+1,carteiraTecnico:creditarTemporadaTecnico(t,temporada)},'demissao'):{}), idade:idadeAtualTecnico(c)+1, salario:demitido?t.salario:reajusteTituloTecnico(t.salario??salarioTecnico(t),temporada), ano: t.ano + 1, fase: 'resultado', andamento: null,
     liga: ligaSeguinte, ligasMundo: progressaoMundo.ligasMundo,
     temporadas: [...t.temporadas, temporada], reuniaoPendente: false, vitorias: t.vitorias + vitorias,
     empates: t.empates + empates, derrotas: t.derrotas + derrotas,

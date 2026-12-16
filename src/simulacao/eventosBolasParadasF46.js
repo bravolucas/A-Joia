@@ -35,3 +35,18 @@ export function fatorEscanteioF46(estado,minuto,lado){
  }
  return 1;
 }
+
+export function prepararChancesF46(estado,minuto){
+ if(!estado?.bolasParadasF46)return null;
+ const rng=geradorTecnico(estado.semente+'|bolas-paradas-f46-v1|'+minuto);
+ const rotina=rotinaEmCampoF46(estado,minuto,estado.bolasParadasF46);
+ const fatores={pro:fatorEscanteioF46(estado,minuto,'pro'),contra:fatorEscanteioF46(estado,minuto,'contra')};
+ return ({lado})=>{
+  const s=rng(),origem=s<.12?'escanteio':s<.18?'falta':null;
+  if(!origem)return null;
+  const dados={origemF46:origem};
+  if(lado==='contra')dados.marcacaoF46=rotina?.defensiva??null;
+  else if(origem==='escanteio')Object.assign(dados,{rotinaF46:rotina?.ofensiva??null,cobradorSugeridoF46:rotina?.cobrador?.[0]?.id??null,alvosSugeridosF46:(rotina?.alvos||[]).map(p=>p.id)});
+  return {dados,fator:origem==='escanteio'?fatores[lado]:1};
+ };
+}

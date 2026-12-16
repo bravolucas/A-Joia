@@ -263,3 +263,13 @@ export function registrarMetaFinanceiraF11(t,orcamento){
  if(metas.some(m=>m.tipo===meta.tipo&&m.clube===meta.clube&&m.ano===meta.ano))return {};
  return {metasContratoF11:[...metas,meta]};
 }
+
+export function avaliarIndicadorFinanceiroF11(meta,balanco){
+ if(meta?.tipo==='limite-despesas')return avaliarMetaFinanceiraF11(meta,balanco);
+ const campos={'limite-folha':'folhaSalarial','limite-transferencias':'despesasTransferencias','receita-vendas':'receitasTransferencias'};
+ if(!Object.prototype.hasOwnProperty.call(campos,meta?.tipo)||meta.status!=='pendente'||meta.clube!==balanco?.clube||meta.ano!==balanco?.ano||balanco.encerrado!==true||!meta.moeda||meta.moeda!==balanco.moeda)return meta;
+ const valor=balanco[campos[meta.tipo]];
+ if(!Number.isFinite(valor)||valor<0||!Number.isFinite(meta.limite)||meta.limite<0)return meta;
+ const cumprida=meta.tipo==='receita-vendas'?valor>=meta.limite:valor<=meta.limite;
+ return {...meta,status:cumprida?'cumprida':'descumprida',valorApurado:valor};
+}

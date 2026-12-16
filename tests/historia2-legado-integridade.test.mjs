@@ -42,3 +42,9 @@ test('empréstimo ativo não duplica registro cumulativo',()=>{
 test('save antigo sem movimentações mantém listas vazias',()=>{
  const h=projetarHistoricoH14({});assert.deepEqual(h.transferencias,[]);assert.deepEqual(h.movimentosTemporarios,[]);
 });
+
+test('legado financeiro e temporário sobrevive à serialização',()=>{
+ const c={aposentado:true,museuId:'persistencia',transferencias:[{ano:2026,de:'A',para:'B',valor:12000}],movimentosTemporarios:[{ano:2027,de:'B',para:'C',tipo:'emprestimo',anos:1},{ano:2028,de:'C',para:'B',tipo:'retornoEmprestimo'}]};
+ const novo=congelarLegadoH15(c,{optIn:true});const salvo=JSON.parse(JSON.stringify(novo));
+ const l=consultarLegadoH15(salvo);assert.equal(l.transferencias[0].valor,12000);assert.equal(l.movimentosTemporarios.length,2);assert.equal(Object.hasOwn(c,'legadoH15'),false);
+});

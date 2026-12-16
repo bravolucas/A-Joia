@@ -1,3 +1,4 @@
+import {atributosBolasParadasF46} from '../treinador/atributosBolasParadasF46.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {rotinaEmCampoF46} from '../treinador/rotinasBolasParadasHistoria.js';
 // Piloto: classificação de chances existentes, sem gerar chutes extras,
@@ -21,7 +22,7 @@ export function fatorEscanteioF46(estado,minuto,lado){
  const rotina=rotinaEmCampoF46(estado,minuto,estado?.bolasParadasF46);
  if(!rotina)return 1;
  const ativos=(estado.participantes||[]).filter(p=>p.inicio<=minuto&&p.fim>=minuto&&!p.expulso&&!p.lesionado);
- const atributo=(p,k)=>[p?.atributos?.[k],p?.stats?.[k],p?.[k]].find(v=>Number.isFinite(v)&&v>=1&&v<=99);
+ const atributo=(p,k)=>atributosBolasParadasF46(p)[k];
  const nota=(papel,campos)=>{const valores=(rotina[papel]||[]).flatMap(x=>{const p=ativos.find(a=>String(a.mundoId??a.id)===x.id);return campos.map(k=>atributo(p,k));});return valores.length&&valores.every(Number.isFinite)?valores.reduce((a,b)=>a+b,0)/valores.length:null;};
  const limitar=v=>Math.max(.94,Math.min(1.06,v));
  if(lado==='pro'){

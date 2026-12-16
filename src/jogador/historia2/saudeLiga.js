@@ -8,7 +8,13 @@ const dia=d=>Math.floor(d*30+1e-7);
 const id=(card,r)=>JSON.stringify([card.ano,card.clube,card.ligaPropria.liga,r.rodada]);
 function livro(card){
  const s=card?.saudeH7,h=card?.livroH6;
- return s?.versao===1&&h?.versao===1&&s.atletaId===h.atletaId&&s.ano===card.ano&&s.clube===card.clube&&Array.isArray(s.eventos)&&Array.isArray(s.processadas)?s:null;
+ if(s?.versao!==1||h?.versao!==1||h.conflito||typeof s.atletaId!=='string'||!s.atletaId||s.atletaId!==h.atletaId||s.ano!==card.ano||h.ano!==card.ano||s.clube!==card.clube||h.clube!==card.clube||!Array.isArray(s.eventos)||!Array.isArray(s.processadas)||s.processadas.some(x=>typeof x!=='string'||!x)||new Set(s.processadas).size!==s.processadas.length)return null;
+ if(s.eventos.some((e,i)=>!e||typeof e.id!=='string'||!e.id||typeof e.nome!=='string'||!Number.isSafeInteger(e.inicio)||!Number.isSafeInteger(e.liberacao)||e.liberacao<e.inicio||i>0&&e.inicio<s.eventos[i-1].inicio||!Array.isArray(e.retornos)||e.retornos.length>2||e.retornos.some((r,j)=>!r||typeof r.id!=='string'||!r.id||!Number.isSafeInteger(r.dia)||r.dia<e.liberacao||j>0&&r.dia<e.retornos[j-1].dia||!Number.isSafeInteger(r.minutos)||r.minutos<1||r.minutos>(j===0?45:65))||new Set(e.retornos.map(r=>r.id)).size!==e.retornos.length))return null;
+ return s;
+}
+function transicaoValida(s,depois){
+ const d=livro(depois);
+ return !!d&&d.atletaId===s.atletaId&&d.ano===s.ano&&d.clube===s.clube&&JSON.stringify(d)===JSON.stringify(s);
 }
 export function iniciarSaudeH7(c,card){
  if(c?.historia2?.versao!==1||c.historia2.ativo!==true||c.historia2.motorLiga!==1||c.historia2.motorSaude!==1||c.tecnico||c.aposentado||card?.escalacaoH?.atletaId!==c.museuId||card.livroH6?.atletaId!==c.museuId||card.ano!==c.ano||Object.hasOwn(card,'saudeH7'))return card;
@@ -39,7 +45,7 @@ function sorteio(chave){
 }
 export function concluirSaudeH7(antes,depois,r,ctx,{rng}={}){
  const s=livro(antes),l=antes?.ligaPropria;
- if(!s||antes.livroH6.conflito||!n(r?.data)||l?.rodadas?.[l.indice]?.rodada!==r.rodada||l.rodadas[l.indice].data!==r.data||depois?.ligaPropria?.indice!==l.indice+1)return depois;
+ if(!s||!transicaoValida(s,depois)||!n(r?.data)||l?.rodadas?.[l.indice]?.rodada!==r.rodada||l.rodadas[l.indice].data!==r.data||depois?.ligaPropria?.indice!==l.indice+1)return depois;
  const chave=id(antes,r);if(s.processadas.includes(chave))return depois;
  const p=arr(depois.livroH6?.partidas).find(p=>p.id===JSON.stringify([antes.ano,'liga','liga|'+l.liga+'|'+r.rodada]));
  if(!p?.ficha||p.data!==r.data)return depois;
@@ -87,7 +93,7 @@ export function herdarSaudeH7(c,card){
 // Retorno por copa só conta quando uma ficha válida confirma participação.
 export function concluirRetornoCopaH7(antes,depois,data,origem){
  const s=livro(antes),h=depois?.livroH6;
- if(!s||h?.conflito||!n(data)||typeof origem!=='string'||s.processadas.includes(origem))return depois;
+ if(!s||!transicaoValida(s,depois)||!n(data)||typeof origem!=='string'||s.processadas.includes(origem))return depois;
  const p=arr(h?.partidas).find(x=>x.id===origem);
  if(!p?.ficha||p.competicao==='liga'||p.data!==data||arr(antes.livroH6.partidas).some(x=>x.id===origem))return depois;
  const d=disponibilidadeH7(antes,data),min=p.ficha.minutos;

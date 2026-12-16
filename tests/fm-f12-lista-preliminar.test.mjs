@@ -145,3 +145,25 @@ test('F12 perfil internacional preserva passagem anterior mesmo após retorno a 
  assert.deepEqual(perfilInternacionalF12(t,2),[]);assert.equal(JSON.stringify(t),antes);
  assert.deepEqual(perfilInternacionalF12({...t,modalidade:'express'},1),[]);
 });
+
+
+test('F12 recortes anuais e perfil excluem partidas com identidade repetida entre anos',async()=>{
+ const {perfilInternacionalF12}=await import('../src/treinador/estatisticasSelecaoF12.js');
+ const jogo=(id,ids=[1,2])=>({partidaId:id,casa:'Brasil',fora:'Argentina',golsCasa:1,golsFora:0,
+  lancesAtletas:[{ids,gols:[[ids[0],null,20]],minutos:ids.map(()=>90)},null]});
+ const a=(ano,jogosUsuario)=>({ano,tipoEquipe:'selecao',clube:'Brasil',convocadosSelecao:[{id:1,nac:'BRA'}],
+  torneios:[{tipo:'amistoso',nome:'Amistosos',selecao:'Brasil',jogosUsuario}]});
+ const ambigua=jogo('repetido',[1,3]);
+ const t={modalidade:'historia',motorTecnicoVersao:2,tipoEquipe:'selecao',selecao:'BRA',clube:'Brasil',
+  temporadas:[a(2030,[jogo('2030-unico'),ambigua]),a(2031,[jogo('2031-unico'),jogo('2031-unico'),ambigua])]};
+ const antes=JSON.stringify(t),geral=estatisticasSelecaoF12(t),anos=[2030,2031].map(ano=>estatisticasSelecaoF12(t,ano));
+ assert.equal(geral.partidas,2);assert.equal(geral.divergentes,1);
+ assert.deepEqual(anos.map(x=>x.partidas),[1,1]);assert.deepEqual(anos.map(x=>x.divergentes),[1,1]);
+ assert.equal(geral.atletas.find(x=>x.id==='1').gols,2);
+ assert.equal(geral.atletas.some(x=>x.id==='3'),false);
+ const [p]=perfilInternacionalF12({...t,tipoEquipe:'clube',clube:'Clube A'},1);
+ assert.equal(p.jogos,2);assert.equal(p.gols,2);assert.equal(p.minutos,180);
+ assert.deepEqual(p.temporadas.map(x=>[x.ano,x.jogos,x.gols,x.minutos]),[[2031,1,1,90],[2030,1,1,90]]);
+ assert.deepEqual(perfilInternacionalF12(t,3),[]);
+ assert.equal(JSON.stringify(t),antes);
+});

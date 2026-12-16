@@ -1,4 +1,7 @@
 import test from 'node:test';
+import {escalacaoSelecaoF12} from '../src/treinador/escalacaoSelecaoF12.js';
+import {prepararPartidaCopaHistoria,chaveCopaTecnico} from '../src/treinador/copasCarreiraTecnico.js';
+import {resolverCopaEscolhaTecnico} from '../src/treinador/tecnico.js';
 import {simularTemporadaTecnico,QUANTIDADE_DECISOES_TECNICO} from '../src/treinador/tecnico.js';
 import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
 import assert from 'node:assert/strict';
@@ -51,4 +54,39 @@ test('F12 fluxo integrado: inicia Mundial com lista manual e preserva convocaç�
  const antesErro=JSON.stringify(suspenso);
  assert.throws(()=>simularTemporadaTecnico(suspenso,()=>{throw Error('RNG não deveria ser chamado');},{copasInterativas:true}),/Revise a convocação/);
  assert.equal(JSON.stringify(suspenso),antesErro);
+});
+
+test('F12 folha internacional usa exclusivamente os convocados da edição e mantém o perfil da seleção',()=>{
+ const t={...c.tecnico,clube:'Brasil',ano:2031,formacao:'4-4-2',selecoesV2:estado};
+ const campanha={ano:2030,selecao:'Brasil',usuario:'Brasil'};
+ const antes=JSON.stringify(t),folha=escalacaoSelecaoF12(t,campanha);
+ assert.equal(folha.titulares.length,11);assert.equal(folha.vagasAbertas,0);
+ const ids=[...folha.titulares.map(x=>x.jogador.id),...folha.banco.map(x=>x.id)];
+ assert.equal(new Set(ids).size,ids.length);
+ assert.ok(ids.every(id=>estado.selecoes.BRA.convocados.some(p=>String(p.id)===id)));
+ assert.ok(!ids.includes('80'));assert.equal(JSON.stringify(t),antes);
+ assert.equal(escalacaoSelecaoF12(t,{...campanha,ano:2031}),null);
+ assert.equal(escalacaoSelecaoF12({...t,modalidade:'express'},campanha),null);
+ const pequena={...t,selecoesV2:{selecoes:{BRA:{...estado.selecoes.BRA,convocados:estado.selecoes.BRA.convocados.slice(0,5)}}}};
+ assert.equal(escalacaoSelecaoF12(pequena,campanha),null);
+});
+test('F12 primeira partida interativa registra participantes da convocação, sem usar elenco do clube',()=>{
+ const base={...structuredClone(c),nome:'Teste F12 partidas',idade:45,ano:2030,tecnico:{
+  ...c.tecnico,clube:'Brasil',liga:'selecao:CONMEBOL',elenco:90,reputacao:85,diretoria:60,torcida:55,
+  titulos:0,vitorias:0,empates:0,derrotas:0,temporadas:[],
+  decisoes:Array.from({length:QUANTIDADE_DECISOES_TECNICO},()=>({carta:'auditoria',opcao:'neutra'})),
+  classificacaoSelecao:{nac:'BRA',copa:2030,classificado:true}
+ }};
+ const x=agir(agir(base,'preencher'),'confirmar');
+ const iniciado=simularTemporadaTecnico(x,geradorTecnico('F12-partida'),{copasInterativas:true});
+ const cp=iniciado.tecnico.copasEmJogo.campeonatos[0],prep=prepararPartidaCopaHistoria(iniciado,cp);
+ assert.equal(prep.campanha,cp);assert.equal(prep.folha.titulares.length,11);
+ const salvo=JSON.parse(JSON.stringify(iniciado)),chave=chaveCopaTecnico(salvo.tecnico);
+ const jogado=resolverCopaEscolhaTecnico(salvo,chave,'controlar');
+ const jogo=jogado.tecnico.copasEmJogo.campeonatos[0].jogosUsuario[0];
+ assert.ok(jogo.partidaId);assert.ok(jogo.escalacao);const lado=jogo.casa==='Brasil'?0:1;
+ const ficha=jogo.lancesAtletas[lado];assert.ok(ficha.ids.length>=11);
+ const ids=new Set(lerPreliminarF12(x).principal);
+ assert.ok(ficha.ids.every(id=>ids.has(String(id))));
+ assert.ok(ficha.gols.every(([autor,assist])=>ids.has(String(autor))&&(assist==null||ids.has(String(assist)))));
 });

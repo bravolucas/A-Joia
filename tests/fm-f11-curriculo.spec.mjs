@@ -19,13 +19,14 @@ for(const width of [390,1366])test('F11: currículo, mercados e formação em '+
   {ano:ano-1,clube:'Portugal',tipoEquipe:'selecao',selecaoNome:'Portugal',liga:'selecao:UEFA',competicao:'Eliminatórias da Copa',jogos:5,vitorias:3,empates:1,derrotas:1}
  ];
  const compras=[{id:'licenca',ano:ano-3,clube:'Santos',preco:30,forca:0},{id:'mentoria',ano:ano-2,clube:'Santos',preco:45,forca:0}];
- c={...c,tecnico:{...t,temporadas,carteiraTecnico:{...t.carteiraTecnico,compras},anoSabatico:[{ano:ano-4,escolha:'curso',nome:'Curso'}]}};
+ c={...c,tecnico:{...t,temporadas,carteiraTecnico:{saldo:0,pagamentos:[],...t.carteiraTecnico,compras},anoSabatico:[{ano:ano-4,escolha:'curso',nome:'Curso'}]}};
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.setViewportSize({width,height:900});await page.goto(URL);
  await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
  const curriculo=page.getByRole('region',{name:'Currículo profissional'});
  async function entrar(){
   await page.getByRole('button',{name:/Continuar.*Auditoria Curriculo|Modo Treinador.*Auditoria Curriculo/}).click();
+  await expect(page.getByRole('navigation',{name:'Áreas do treinador'}),'A central precisa abrir sem erro de renderização').toBeVisible({timeout:30000});
   await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Carreira',exact:true}).click();
   await expect(curriculo).toBeVisible({timeout:30000});
  }

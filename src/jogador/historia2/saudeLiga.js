@@ -70,7 +70,7 @@ export function herdarSaudeH7(c,card){
  const anterior=arr(c?.temporadas).filter(t=>t?.ano===card.ano-1).at(-1),s=anterior?.saudeH7;
  if(s?.versao!==1||s.atletaId!==c.museuId||s.ano!==anterior.ano||!Array.isArray(s.eventos))return null;
  const e=s.eventos.at(-1);
- if(!e||!n(e.inicio)||!n(e.liberacao)||typeof e.nome!=='string'||arr(e.retornos).length>=2)return null;
+ if(!e||!n(e.inicio)||!n(e.liberacao)||e.liberacao<e.inicio||typeof e.nome!=='string'||arr(e.retornos).length>=2||arr(e.retornos).some(x=>!n(x?.dia)))return null;
  // Não reconstruir recuperação anterior com datas desconhecidas.
  const inicio=card.calendarioCopas?.dataAtual;
  const liga=card.ligaPropria?.rodadas?.[0]?.data;
@@ -89,7 +89,7 @@ export function concluirRetornoCopaH7(antes,depois,data,origem){
  const s=livro(antes),h=depois?.livroH6;
  if(!s||h?.conflito||!n(data)||typeof origem!=='string'||s.processadas.includes(origem))return depois;
  const p=arr(h?.partidas).find(x=>x.id===origem);
- if(!p?.ficha||p.data!==data||arr(antes.livroH6.partidas).some(x=>x.id===origem))return depois;
+ if(!p?.ficha||p.competicao==='liga'||p.data!==data||arr(antes.livroH6.partidas).some(x=>x.id===origem))return depois;
  const d=disponibilidadeH7(antes,data),min=p.ficha.minutos;
  if(!d||!Number.isInteger(min)||min<0||min>d.limite&&d.situacao!=='apto')return depois;
  let eventos=s.eventos;

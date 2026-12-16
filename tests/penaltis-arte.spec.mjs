@@ -49,16 +49,28 @@ for(const modo of ['jogador','treinador'])for(const width of [320,1366])for(cons
  await page.screenshot({path:`test-results/penaltis-escolha-${modo}-${width}.png`});await d.locator('.cce-opcoes button').first().click();if(!reduzir){await expect(d.locator('.cce-cinematica [data-penalti-cena="cobranca"]')).toBeVisible();await expect(d.locator('.cce-cinematica .cce-revelacao')).toContainText('%');}else await expect(d.locator('.cce-cinematica')).toHaveCount(0);await expect(d.getByRole('status')).toBeVisible();await expect(d.locator(`[data-penalti-cena="${venceu?'gol':'defesa'}"]`)).toBeVisible();await expect(d.locator('.cce-rodape button')).toBeInViewport();await expect(d.locator('.cce-resultado h3')).toBeInViewport();const titulo=await d.locator('.cce-resultado h3').boundingBox(),painel=await d.locator('.cce-corpo').boundingBox();expect(titulo.y+titulo.height).toBeLessThanOrEqual(painel.y+painel.height+1);await page.screenshot({path:`test-results/penaltis-resultado-${modo}-${width}-${venceu}.png`});await page.reload();await page.getByRole('button',{name:/Continuar · Copa Teste/}).click();await expect(d.locator(`[data-penalti-cena="${venceu?'gol':'defesa'}"]`)).toBeVisible();expect(erros).toEqual([]);
 });
 
-import {ZONAS_PENALTI} from '../src/competicoes/disputaPenaltis.js';
-for(const width of [390,1366])for(const zona of ZONAS_PENALTI)test('Trajetória real: '+zona+' em '+width+'px',async({page})=>{
- await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
- const cp=disputa(true);const c=criarJogador({nome:'Copa Teste',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',pe:'destro',numero:9,codigo:'PENAL-TRAJETORIA'});c.clubeNome='Santos';
+import {ZONAS_PENALTI,iniciarDisputa,avancarDisputa} from '../src/competicoes/disputaPenaltis.js';
+// Gera uma disputa pendente pelas funções reais, até encontrar cada resultado.
+// Nenhum placar ou resultado é fabricado; a cobrança ainda é escolhida na UI.
+function disputaComDesfecho(zona,resultado){
+ const cp=disputa(true),d=decisaoCopa(cp);
+ for(let i=0;i<500;i++){
+  const p=avancarDisputa(iniciarDisputa({seed:'TRAJETO-'+i,usuario:cp.usuario,adversario:d.adversario,forcaUsuario:d.forcaUsuario,forcaAdv:d.forcaAdv,ordem:1}));
+  const b=avancarDisputa(p,zona).batidas.find(x=>x.proprio);
+  if(b?.resultado===resultado&&(resultado!=='defesa'||b.mergulho!==zona))return {...cp,resultado:{...cp.resultado,disputaPenaltis:p}};
+ }
+ throw Error('Não encontrou desfecho '+resultado+' para '+zona);
+}
+for(const width of [390,1366])for(const zona of ZONAS_PENALTI)for(const resultado of ['gol','defesa','fora'])test('Trajetória real: '+zona+' · '+resultado+' em '+width+'px',async({page})=>{
+ await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:width===390?'reduce':'no-preference'});
+ const cp=disputaComDesfecho(zona,resultado);const c=criarJogador({nome:'Copa Teste',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',pe:'destro',numero:9,codigo:'PENAL-TRAJETORIA'});c.clubeNome='Santos';
  const card={...jogarTemporada(c).card,calendarioCopas:criarAgenda([cp],{ano:cp.ano,clube:'Santos'}),titulos:[]};
  await page.goto('http://127.0.0.1:4173/A-Joia/');await instalarSave(page,{v:1,etapa:'copasClubes',c,card},"ajoia_rapido_v1");await page.reload();await page.getByRole('button',{name:/Continuar · Copa Teste/}).click();
  const d=page.getByRole('dialog',{name:'Copa em jogo · Copa do Brasil'}),campo=d.locator('.dp-campo');
- await d.locator('.dp-ordens button').first().click();
+ await expect(campo.locator('.dp-gol button')).toHaveCount(6);
  await campo.getByRole('button',{name:'Cobrar '+zona.replace('_',' ').replace('cima','alto'),exact:true}).click();
  const bola=campo.locator('.dp-bola-animada');await expect(bola).toHaveAttribute('data-zona-chute',zona);
+ await expect(campo).toHaveAttribute('data-desfecho',resultado);
  await expect(campo.locator('.dp-gol button[data-alvo=true]')).toHaveCount(1);
  await expect(d.locator('.dp-painel')).toContainText('Resultado final dos pênaltis');
  const pos=await campo.evaluate(el=>{
@@ -67,5 +79,5 @@ for(const width of [390,1366])for(const zona of ZONAS_PENALTI)test('Trajetória 
  });
  if(pos.resultado==='fora')expect(pos.x<pos.gol.left||pos.x>pos.gol.right||pos.y<pos.gol.top||pos.y>pos.gol.bottom).toBe(true);
  else{expect(Math.abs(pos.x-pos.alvo.x)).toBeLessThan(2);expect(Math.abs(pos.y-pos.alvo.y)).toBeLessThan(2);}
- await campo.screenshot({path:'test-results/penalti-trajetoria-'+zona+'-'+width+'.png'});
+ await campo.screenshot({path:'test-results/penalti-trajetoria-'+zona+'-'+resultado+'-'+width+'.png'});
 });

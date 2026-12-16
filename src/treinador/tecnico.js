@@ -1,6 +1,6 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
-import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11} from './negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11} from './negociacoesF11.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
@@ -683,6 +683,21 @@ export function negociarContratoTecnico(c, clube, estrategia = 'prudente', rng =
     promessaContrato: estrategia === 'ambicioso' ? { clube, posicaoMaxima: 4, temporada: t.ano } : null,
     ...registrarNegociacaoF11(novo,proposta,{status:'assinada',estrategia,salario:salarioNegociadoTecnico(proposta,estrategia,clausula&&proposta.tipo!=='selecao'),clausula:clausula&&proposta.tipo!=='selecao'}),
     ultimaNegociacao: { clube, estrategia, aceita: true, clausula: !!clausula } } };
+}
+// Assinatura explícita de uma mesa concluída; usa as verificações de vaga existentes.
+export function assinarMesaF11(c, clube) {
+  const t=c?.tecnico;
+  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2)throw new Error('Negociação personalizada indisponível.');
+  const chave=t.ano+'|'+clube,mesa=t.mesasF11?.[chave];
+  const proposta=(t.propostas||[]).find(p=>p.nome===clube);
+  if(mesa?.status!=='pronta'||mesa.ano!==t.ano||mesa.clube!==clube||negociacaoAtualF11(t,clube))throw new Error('Mesa não está pronta para assinatura.');
+  const termos=validarCondicoesF11(t,proposta,mesa.condicoes);
+  if(!termos.valida)throw new Error(termos.motivo);
+  const contratado=aceitarPropostaTecnico(c,clube),novo=contratado.tecnico;
+  const contrato={clube,anoInicio:t.ano,anoFimExclusivo:t.ano+termos.duracao,duracao:termos.duracao,salario:termos.salario,clausula:termos.clausula};
+  return {...contratado,tecnico:{...novo,salario:termos.salario,contratoF11:contrato,clausulaRebaixamento:termos.clausula?{clube,ano:t.ano}:null,
+    ...registrarNegociacaoF11(novo,proposta,{status:'assinada',estrategia:'personalizada',salario:termos.salario,clausula:termos.clausula}),
+    mesasF11:{...t.mesasF11,[chave]:{...mesa,status:'assinada'}}}};
 }
 export function aceitarPropostaTecnico(c, clube) {
   if(c?.tecnico?.copasEmJogo)throw new Error('Conclua as copas antes de trocar de trabalho.');

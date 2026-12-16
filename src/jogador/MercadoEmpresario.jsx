@@ -14,7 +14,7 @@ export default function MercadoEmpresario({c,onAcao,interesses=[]}){
  const [pais,P]=useState('todos'),[liga,L]=useState('todas'),[busca,B]=useState('');
  const [pagina,G]=useState(1),[selecionado,S]=useState(''),[aviso,V]=useState('');
  const [comparados,C]=useState([]),[ocupado,O]=useState(false),trava=useRef(false);
- const preview=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('historia2')==='preview'&&!c.tecnico&&!c.aposentado;
+ const preview=typeof window!=='undefined'&&['preview','pilot'].includes(new URLSearchParams(window.location.search).get('historia2'))&&!c.tecnico&&!c.aposentado;
  const catalogo=useMemo(()=>catalogoMercadoJogador(c),[c]);
  const paises=useMemo(()=>[...new Set(catalogo.map(x=>x.pais))].sort((a,b)=>a.localeCompare(b,'pt-BR')),[catalogo]);
  const ligas=useMemo(()=>[...new Map(catalogo.filter(x=>pais==='todos'||x.pais===pais).map(x=>[x.liga,{id:x.liga,nome:x.ligaNome}])).values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')),[catalogo,pais]);

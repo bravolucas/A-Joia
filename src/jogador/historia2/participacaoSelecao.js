@@ -51,3 +51,33 @@ export function resumirSelecaoH12(card,nac){
  }
  return {ano:l.ano,nac:l.nac,escopos,conflito:l.conflito===true,escopo:'partidas internacionais registradas; não integra totais de clube nem substitui estatísticas oficiais'};
 }
+
+// Conciliação final do arquivo oficial. Partidas automáticas (ex.: bronze)
+// não ganham ficha inventada. A multiplicidade evita colapsar placares iguais.
+export function reconciliarSelecaoEncerradaH12(card,campanha){
+ const copa=card?.copa,nac=copa?.nac;
+ if(!copa?.convocado||!scopes.has(copa.tipo)||copa.tipo==='amistosos'||campanha?.fase!=='fim'||campanha.resultado||campanha.ano!==card.ano||campanha.tipo!==copa.tipo||campanha.usuario!==copa.label||!str(campanha.seed)||!Array.isArray(campanha.jogosUsuario))return card;
+ const l=livro(card,nac);if(!l||l.conflito)return card;
+ const marcar=()=>({...card,livroSelecaoH12:{...l,conflito:true}});
+ const assinatura=p=>JSON.stringify([p.adversario,p.golsPro,p.golsContra,p.duracao]);
+ const mapa=new Map(),ids=new Set();
+ for(const p of l.partidas){
+  if(!p||!str(p.id)||ids.has(p.id))return marcar();
+  ids.add(p.id);
+  if(p.tipo!==copa.tipo)continue;
+  if(p.competicao!==campanha.nome)return marcar();
+  const k=assinatura(p);if(!mapa.has(k))mapa.set(k,[]);mapa.get(k).push(p);
+ }
+ const faltantes=[];
+ for(const [i,j] of campanha.jogosUsuario.entries()){
+  const casa=str(j?.casa),fora=str(j?.fora),gc=int(j?.golsCasa),gf=int(j?.golsFora);
+  if(!casa||!fora||casa===fora||![casa,fora].includes(copa.label)||gc===null||gf===null||j.agregado===true)return marcar();
+  const p={id:JSON.stringify([card.ano,copa.tipo,campanha.seed,'arquivo-oficial',i]),tipo:copa.tipo,competicao:campanha.nome,adversario:casa===copa.label?fora:casa,golsPro:casa===copa.label?gc:gf,golsContra:casa===copa.label?gf:gc,duracao:j.prorrogacao?120:90,ficha:null,origem:'arquivo-oficial'};
+  const k=assinatura(p);
+  if(mapa.get(k)?.length)mapa.get(k).shift();else faltantes.push(p);
+ }
+ if([...mapa.values()].some(ps=>ps.length)||faltantes.some(p=>ids.has(p.id)))return marcar();
+ let novo=card;
+ for(const p of faltantes)novo=guardar(novo,nac,p);
+ return novo;
+}

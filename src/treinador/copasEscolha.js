@@ -584,7 +584,7 @@ export function escolherCopa(c,chave,opcao,partidaIA,contextoPenalti={}){
  if(d.penaltis&&c.resultado.disputaPenaltis&&!interativo)return c;
  if(interativo){
   const anterior=c.resultado.disputaPenaltis;
-  if(ordem){if(anterior)return c;disputa=avancarDisputa(iniciarDisputa({seed:chave,usuario:c.usuario,adversario:d.adversario,forcaUsuario:d.forcaUsuario,forcaAdv:d.forcaAdv,primeiro:geradorTecnico(chave+'|ordem')()<.5?'usuario':'adversario',ordem:Number(ordem[1]),perfilCobrador:contextoPenalti.perfilCobrador??null,goleiroAdv:contextoPenalti.goleiroAdv??null}));}
+  if(ordem){if(anterior)return c;disputa=avancarDisputa(iniciarDisputa({seed:chave,usuario:c.usuario,adversario:d.adversario,forcaUsuario:d.forcaUsuario,forcaAdv:d.forcaAdv,primeiro:geradorTecnico(chave+'|ordem')()<.5?'usuario':'adversario',ordem:Number(ordem[1]),perfilCobrador:contextoPenalti.perfilCobrador??null,goleiroAdv:contextoPenalti.goleiroAdv??null,semCobradorUsuario:contextoPenalti.semCobradorUsuario===true}));}
   else {if(!anterior||!ZONAS_PENALTI.includes(zona)||anterior.status!=='escolher-zona')return c;disputa=avancarDisputa(anterior,zona);}
   if(disputa.status!=='concluida')return {...c,resultado:{...c.resultado,disputaPenaltis:disputa}};
  }

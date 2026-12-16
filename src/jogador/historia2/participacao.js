@@ -2,6 +2,7 @@
 // Não sorteia, não altera placares, não substitui estatísticas anuais.
 import {perfilProducaoH6} from './producaoPartida.js';
 import {ORIGEM_NOTA_H6,resumirNotasH6} from './notaPartida.js';
+import {validarPosicionalH6,resumirPosicionalH6} from './estatisticasPosicionais.js';
 const str=x=>typeof x==='string'&&x.trim()?x:null;
 const int=x=>Number.isSafeInteger(x)&&x>=0?x:null;
 const num=x=>Number.isFinite(x)?x:null;
@@ -23,11 +24,13 @@ export function fichaParticipacaoH6(jogo,clube){
  const inicio=!l.jogou?null:titular===true?1:titular===false&&tempo===90?91-minutos:null;
  const saida=titular===true&&Number.isInteger(l.saida)&&l.saida===minutos&&l.saida<tempo?l.saida:null;
  const eventos=Array.isArray(l.eventos)?l.eventos.filter(e=>['gol','assistencia'].includes(e?.tipo)&&Number.isInteger(e.minuto)&&e.minuto>=1&&e.minuto<=tempo&&l.jogou&&(inicio===null||e.minuto>=inicio)&&(saida===null||e.minuto<=saida)).map(e=>({tipo:e.tipo,minuto:e.minuto})):null;
- // A cronologia existente não registra todas as substituições nem nota individual.
+ const posicional=l.jogou?validarPosicionalH6(l.posicional):null;
+ // A cronologia existente não registra todas as substituições.
  return {jogou:l.jogou,titular,minutos,gols,assistencias:assist,...(!l.jogou&&l.motivoAusencia==='lesao-h7'?{motivoAusencia:'lesao-h7'}:{}),
   entrada:inicio!==null&&titular===false?inicio:null,saida,
   nota:Number.isFinite(l.nota)&&l.nota>=0&&l.nota<=10?l.nota:null,
   ...(l.origemNota===ORIGEM_NOTA_H6&&l.jogou&&minutos>=15&&Number.isFinite(l.nota)&&l.nota>=3&&l.nota<=10?{origemNota:ORIGEM_NOTA_H6}:{}),
+  ...(posicional?{posicional}:{}),
   eventos:eventos&&eventos.filter(e=>e.tipo==='gol').length===gols&&eventos.filter(e=>e.tipo==='assistencia').length===assist?eventos:null};
 }
 export function registrarPartidaH6(card,jogo,idOrigem){
@@ -56,6 +59,7 @@ export function resumirLivroH6(livro){
  gols:fichas.length?fichas.reduce((n,p)=>n+p.ficha.gols,0):null,
  assistencias:fichas.length?fichas.reduce((n,p)=>n+p.ficha.assistencias,0):null,
  ...(livro.perfilProducao?.avaliacao===1?{avaliacoes:livro.conflito?null:resumirNotasH6(livro.partidas)}:{}),
+ ...(livro.perfilProducao?.posicional===1?{posicional:livro.conflito?null:resumirPosicionalH6(livro.partidas)}:{}),
  conflito:livro.conflito===true};
 }
 // A janela recebe o mapeamento de datas da edição de forma explícita.

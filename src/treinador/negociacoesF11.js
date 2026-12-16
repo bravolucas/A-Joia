@@ -290,3 +290,10 @@ export function apurarTransferenciasF11(t){
  if(registros.some(m=>m.moeda!=='EUR'||!Number.isFinite(m.valor)||m.valor<0))return null;
  return {clube:t.clube,ano:t.ano,moeda:'EUR',despesasTransferencias:registros.filter(m=>m.tipo==='compra').reduce((s,m)=>s+m.valor,0),receitasTransferencias:registros.filter(m=>m.tipo==='venda').reduce((s,m)=>s+m.valor,0)};
 }
+
+export function avaliarMetasTransferenciasF11(t,temporada){
+ if(!historia(t)||temporada?.interrompida||temporada?.clube!==t.clube||temporada?.ano!==t.ano||!Array.isArray(t.metasContratoF11))return {};
+ const balanco=apurarTransferenciasF11(t);
+ if(!balanco)return {};
+ return {metasContratoF11:t.metasContratoF11.map(m=>['limite-transferencias','receita-vendas'].includes(m.tipo)?avaliarIndicadorFinanceiroF11(m,{...balanco,encerrado:true}):m)};
+}

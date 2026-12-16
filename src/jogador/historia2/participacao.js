@@ -3,12 +3,14 @@
 const str=x=>typeof x==='string'&&x.trim()?x:null;
 const int=x=>Number.isSafeInteger(x)&&x>=0?x:null;
 const num=x=>Number.isFinite(x)?x:null;
+const duracao=j=>j?.prorrogacao===true||j?.prorrogacao&&typeof j.prorrogacao==='object'?120:90;
 export function iniciarLivroH6(c,card,{optIn=false}={}){
  if(optIn!==true||!str(c?.museuId)||c.tecnico||c.aposentado||!card||card.ano!==c.ano||!Number.isInteger(card.ano)||!str(card.clube)||Object.hasOwn(card,'livroH6'))return card;
  return {...card,livroH6:{versao:1,atletaId:c.museuId,ano:card.ano,clube:card.clube,partidas:[]}};
 }
 export function fichaParticipacaoH6(jogo,clube){
- const l=jogo?.lances,tempo=jogo?.prorrogacao===true?120:90;
+ const l=jogo?.lances,tempo=duracao(jogo);
+ if(!jogo||![jogo.casa,jogo.fora].includes(clube)||int(jogo.golsCasa)===null||int(jogo.golsFora)===null)return null;
  if(!l||typeof l.jogou!=='boolean')return null;
  const minutos=int(l.minutos),gols=int(l.gols),assist=int(l.assist);
  const doTime=jogo.casa===clube?jogo.golsCasa:jogo.golsFora;
@@ -29,7 +31,7 @@ export function registrarPartidaH6(card,jogo,idOrigem){
  if(!str(idOrigem)||jogo?.ano!==livro.ano||!str(jogo.competicao)||!str(jogo.casa)||!str(jogo.fora)||jogo.casa===jogo.fora||
  ![jogo.casa,jogo.fora].includes(livro.clube)||int(jogo.golsCasa)===null||int(jogo.golsFora)===null)return card;
  const id=JSON.stringify([livro.ano,jogo.competicao,idOrigem]);
- const registro={id,competicao:jogo.competicao,data:num(jogo.data),casa:jogo.casa,fora:jogo.fora,golsCasa:jogo.golsCasa,golsFora:jogo.golsFora,duracao:jogo.prorrogacao===true?120:90,ficha:fichaParticipacaoH6(jogo,livro.clube)};
+ const registro={id,competicao:jogo.competicao,data:num(jogo.data),casa:jogo.casa,fora:jogo.fora,golsCasa:jogo.golsCasa,golsFora:jogo.golsFora,duracao:duracao(jogo),ficha:fichaParticipacaoH6(jogo,livro.clube)};
  const anterior=livro.partidas.find(p=>p.id===id);
  // Não bloquear a carreira por uma inconsistência do piloto: preservar o
  // primeiro registro e marcar conflito para impedir qualquer consumo no H4.
@@ -54,7 +56,7 @@ export function resumirLivroH6(livro){
 // Não converte datas negativas da Europa como se fossem janeiro brasileiro.
 // Só fechar mediante calendário comprovado, sem conflito ou partidas omitidas.
 export function janelaH4DeH6(livro,{mes,desde,ate,encerrada=false,totalEsperado,treino=null,indisponibilidade=null}={}){
- if(livro?.versao!==1||livro.conflito||encerrada!==true||!Number.isInteger(mes)||mes<1||mes>12||
+ if(livro?.versao!==1||!Array.isArray(livro.partidas)||livro.conflito||encerrada!==true||!Number.isInteger(mes)||mes<1||mes>12||
  !Number.isFinite(desde)||!Number.isFinite(ate)||desde>=ate||!Number.isSafeInteger(totalEsperado)||totalEsperado<2||livro.partidas.some(p=>p.data===null))return null;
  const jogos=livro.partidas.filter(p=>p.data>=desde&&p.data<ate),fichas=jogos.filter(p=>p.ficha);
  if(jogos.length!==totalEsperado||fichas.length<2||fichas.length/jogos.length<.5)return null;

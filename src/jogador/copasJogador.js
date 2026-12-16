@@ -1,5 +1,6 @@
 import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 import {registrarPartidaH6} from './historia2/participacao.js';
+import {partidaAutomaticaH6} from './historia2/copasAutomaticas.js';
 import {producaoAtivaH6} from './historia2/producaoPartida.js';
 import {avaliarNotaH6} from './historia2/notaPartida.js';
 import {estatisticasPosicionaisH6} from './historia2/estatisticasPosicionais.js';
@@ -63,7 +64,7 @@ export function lancesJogadorCopa(card,campanha,chave,contextoLiga=null){
  const posicional=estatisticasPosicionaisH6(card,j,campanha.usuario,chave,lances);
  return comCronologiaPartida(j,campanha.usuario,{...lances,...(nota||{}),...(posicional?{posicional}:{})},chave);
 }
-export function prepararCopasJogador(c,card){
+export function prepararCopasJogador(c,card,{prepararCard}={}){
  if(card.calendarioCopas||(c.temporadas||[]).some(a=>a.ano===card.ano))return card;
  const clubes=clubesDoMundo(c,clubesParaCopas(c.ligas)),clube=clubes.find(x=>x.nome===card.clube);if(!clube)return card;
  const campeonatos=[],regiao=regiaoDaLiga(clube.liga),regional=participantesEstadual(clube),forca=Math.round(card.forcaClube??card.estadual?.forcaUsuario??clube.forca),historico=torneiosDoHistorico(c.temporadas),criar=o=>criarCampanhaCopa({usuario:clube.nome,forcaUsuario:forca,ano:card.ano,seed:`${c.codigo}|${card.ano}|${o.nome}|jogador`,historico,agendaIA:!!card.calendarioLigasExternas?.partilharCopas,...o});
@@ -79,7 +80,8 @@ export function prepararCopasJogador(c,card){
  let p=criarAgenda(campeonatos,{ano:card.ano,clube:clube.nome,liga:{nome:card.ligaNome,europa:regiao==='europa',brasil:clube.pais==='Brasil'},externos});
  // Liga no calendário: as rodadas já aparecem uma a uma; só o fim do campeonato vira marco.
  if(card.ligaPropria){const vistos=p.eventos.filter(e=>e.tipo==='liga'&&e.id!=='fim').map(e=>e.id);p=selecionarAgenda({...p,vistos:[...p.vistos,...vistos],pausa:null});}
- return sincronizarCard({...card,titulos:(card.titulos||[]).filter(t=>!['estadual','copa','continental','mundial'].includes(t.tipo)),destaques:(card.destaques||[]).filter(x=>!/^Vice-campeão da |Perdeu a final do Mundial/.test(x)),continental:null,copaNac:null,mundialRes:null,pendente:null,filaMomentos:[],calendarioCopas:p,torneios:[],estadual:regional?{nome:regional.nome,estado:regional.estado,fase:'Em disputa'}:null});
+ const inicial={...card,titulos:(card.titulos||[]).filter(t=>!['estadual','copa','continental','mundial'].includes(t.tipo)),destaques:(card.destaques||[]).filter(x=>!/^Vice-campeão da |Perdeu a final do Mundial/.test(x)),continental:null,copaNac:null,mundialRes:null,pendente:null,filaMomentos:[],calendarioCopas:p,torneios:[],estadual:regional?{nome:regional.nome,estado:regional.estado,fase:'Em disputa'}:null};
+ return sincronizarCard(typeof prepararCard==='function'?prepararCard(c,inicial):inicial);
 }
 // Recover only agendas whose saved lists explicitly confirm what remains.
 // Never fabricate a finished tournament from an absent or malformed list.
@@ -101,8 +103,24 @@ function sincronizarCard(card){
   const rodada=calendario&&prepararPartidasDeCopa(calendario,p.dataAtual,cp.nome);
   const nova=avancarCopaAutomatica(cp,rodada?.partida);
   if(rodada)card={...card,calendarioLigasExternas:{...calendario,memoria:rodada.memoria}};
+  card=registrarCopaAutomaticaH6(card,cp,nova,p.dataAtual);
   card=registrarProgressoCopa(card,nova,true);
  }
+}
+// Gera a ficha no instante da simulação automática, nunca ao recuperar um arquivo.
+export function registrarCopaAutomaticaH6(card,anterior,nova,data){
+ const p=partidaAutomaticaH6(card,anterior,nova,data);
+ if(!p)return card;
+ const saude=disponibilidadeH7(card,data),share=Number.isFinite(card.share)?card.share:.7;
+ const contexto={saude,titular:Math.max(0,Math.min(.94,share*(saude?.situacao==='retorno'?.65:1))),entrada:Math.max(0,Math.min(.98,share+.08)),carga:null};
+ const lances=lancesJogadorCopa(card,{usuario:card.clube,resultado:{jogo:p.jogo}},p.origem,contexto);
+ if(!lances)return card;
+ const j=p.jogo,pro=j.casa===card.clube?j.golsCasa:j.golsFora,contra=j.casa===card.clube?j.golsFora:j.golsCasa;
+ let k=registrarRecente(card,{ano:card.ano,data,competicao:p.competicao,tipoCompeticao:p.tipo,fase:j.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:pro>contra?'V':pro<contra?'D':'E',lances},p.origem);
+ if(!k.livroH6?.partidas.some(x=>x.id===p.id&&x.ficha))return card;
+ const atual=card.copaLances?.[p.competicao]||{jogos:0,gols:0,assist:0};
+ k={...k,copaLances:{...card.copaLances,[p.competicao]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)}}};
+ return concluirRetornoCopaH7(card,k,data,p.id);
 }
 function sincronizarData(card){
  const p=card.calendarioCopas,cp=p?.campeonatos?.[p.indice];

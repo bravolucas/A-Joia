@@ -3,6 +3,7 @@
 import {diagnosticarTitularidadeH5} from './titularidade.js';
 import {cargaClubeH7} from './cargaFisica.js';
 import {preverMicrocicloH7} from './treinoCalendario.js';
+import {nivelMensalH4} from './evolucaoEfetiva.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const num=x=>Number.isFinite(x)?x:null;
 export function prepararEscalacaoH(c,card,ovr){
@@ -30,7 +31,8 @@ export function contextoEscalacaoH(card,rodada){
  // O valor é um limite inferior observado: não presume recuperação de jogos sem ficha.
  const carga=fisico?.carga??null;
  const base=clamp(num(card.share)??.7,.05,.95);
- const disputa=e.rivalOvr===null?0:clamp((e.ovr-e.rivalOvr)*.018,-.22,.22);
+ const evolucao=nivelMensalH4(card),ovrEfetivo=clamp(e.ovr+(evolucao?.deltaOvr??0),40,99);
+ const disputa=e.rivalOvr===null?0:clamp((ovrEfetivo-e.rivalOvr)*.018,-.22,.22);
  const confianca=e.confianca===null?0:clamp((e.confianca-50)*.002,-.1,.1);
  const forma=producao===null?0:clamp((producao-.35)*.08,-.04,.10);
  const treino=preverMicrocicloH7(card,rodada);
@@ -38,7 +40,7 @@ export function contextoEscalacaoH(card,rodada){
  const ajuste=treino?.score!==null&&treino?.score!==undefined&&!treino.lacunas?clamp(treino.carga*.004,-.025,.025):0;
  const desgaste=carga===null?0:clamp(carga*.14+(fisico?.desgasteResidual??0)*.0015+ajuste,0,.24);
  return {titular:clamp(base+disputa+confianca+forma-desgaste,.08,.94),entrada:clamp(base+.18+disputa*.5-desgaste*.4,.15,.98),
-  minutosRecentes:minutos,diasDesdeLiga:dias,carga,producao,fisico,treino,treinador:e.treinador,rivalNome:e.rivalNome,escopo:'escalação de liga; concorrência inicial e carga parcial de clube'};
+  minutosRecentes:minutos,diasDesdeLiga:dias,carga,producao,fisico,treino,evolucao,ovrEfetivo,treinador:e.treinador,rivalNome:e.rivalNome,escopo:'escalação de liga; concorrência inicial e carga parcial de clube'};
 }
 export function decidirParticipacaoH(ctx,rng,{duracao=90}={}){
  if(!ctx||typeof rng!=='function'||!Number.isFinite(ctx.titular)||!Number.isFinite(ctx.entrada)||duracao!==90)return null;

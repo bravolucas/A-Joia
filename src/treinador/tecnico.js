@@ -700,7 +700,7 @@ export function assinarMesaF11(c, clube) {
   if(!termos.valida)throw new Error(termos.motivo);
   const contratado=aceitarPropostaTecnico(c,clube),novo=contratado.tecnico;
   const contrato={clube,anoInicio:t.ano,anoFimExclusivo:t.ano+termos.duracao,duracao:termos.duracao,salario:termos.salario,clausula:termos.clausula};
-  return {...contratado,tecnico:{...novo,salario:termos.salario,contratoF11:contrato,metasContratoF11:criarMetasContratoF11(novo,proposta),clausulaRebaixamento:termos.clausula?{clube,ano:t.ano}:null,
+  return {...contratado,tecnico:{...novo,salario:termos.salario,contratoF11:contrato,metasContratoF11:criarMetasContratoF11({...novo,contratoF11:contrato},proposta),clausulaRebaixamento:termos.clausula?{clube,ano:t.ano}:null,
     ...registrarNegociacaoF11(novo,proposta,{status:'assinada',estrategia:'personalizada',salario:termos.salario,clausula:termos.clausula}),
     mesasF11:{...t.mesasF11,[chave]:{...mesa,status:'assinada'}}}};
 }

@@ -20,3 +20,23 @@ test('F12 escopo e fase protegidos; indisponibilidade posterior permanece visív
  const novo={...x,tecnico:{...x.tecnico,ano:2031}};assert.equal(lerPreliminarF12(novo).principal.length,0);assert.equal(agir(novo,'principal','2'),novo);
  assert.equal(agir({...x,tecnico:{...x.tecnico,modalidade:'express'}},'preencher').tecnico.preliminarF12,x.tecnico.preliminarF12);
 });
+
+test('F12 promove suplente apto do mesmo setor somente por ação explícita e invalida confirmação',()=>{
+ let x=c;
+ for(const id of ['1','2','3','10','11','12','13','30','31','32','50','51','52'])x=agir(x,'principal',id);
+ for(const id of ['4','14','15'])x=agir(x,'suplentes',id);
+ x=agir(x,'confirmar');assert.equal(lerPreliminarF12(x).confirmada,true);
+ const y={...x,mundo:{...x.mundo,jogadores:x.mundo.jogadores.map(p=>p.id===1?{...p,suspenso:true}:p)}};
+ const r=lerPreliminarF12(y),antes=JSON.stringify(y);
+ assert.deepEqual(r.substituicoes.map(({id,suplente})=>({id,suplente})),[{id:'1',suplente:'4'}]);
+ const substituir=(c,id,suplente)=>agirPreliminarF12(c,{nac:'BRA',ano:2030,tipo:'substituir-indisponivel',id,suplente});
+ assert.equal(substituir(y,'1','14'),y);assert.equal(substituir(x,'1','4'),x);
+ const z=substituir(y,'1','4'),novo=lerPreliminarF12(z);
+ assert.equal(novo.principal.length,r.principal.length);assert.equal(novo.principal[0],'4');assert.equal(novo.suplentes.includes('4'),false);
+ assert.equal(novo.goleiros,3);assert.equal(novo.confirmada,false);assert.equal(novo.impedimento,null);
+ assert.equal(JSON.stringify(y),antes);assert.equal(substituir(z,'1','4'),z);
+ assert.equal(lerPreliminarF12(JSON.parse(JSON.stringify(z))).principal[0],'4');
+ const suspensos={...y,mundo:{...y.mundo,jogadores:y.mundo.jogadores.map(p=>p.id===4?{...p,suspenso:true}:p)}};
+ assert.equal(lerPreliminarF12(suspensos).substituicoes.length,0);assert.equal(substituir(suspensos,'1','4'),suspensos);
+ const fase={...y,tecnico:{...y.tecnico,fase:'resultado'}};assert.equal(substituir(fase,'1','4'),fase);
+});

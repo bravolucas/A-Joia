@@ -5,6 +5,7 @@ import CentralHistoria2 from './historia2/CentralHistoria2.jsx';
 import {centralHistoria2Disponivel,projetarCentralHistoria2} from './historia2/central.js';
 import {historia2Ativa} from './historia2/contratos.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
+import {registrarPrologoH3} from './historia2/formacaoSelecaoFinancas.js';
 import './Carreiras.css';
 import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
@@ -2709,7 +2710,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   },[etapa,c]);
 
   // a primeira decisão é dentro do jogo: três clubes de base para escolher
-  const criar = (dados) => { const cc = criarJogador(dados); cc.museuId = criarIdMuseu(); setEstado({ etapa: "evento", c: cc, evento: sortearEvento(cc, { somente: "base" }), resultado: null, fila: false }); };
+  const criar = (dados) => { let cc = criarJogador(dados); cc.museuId = criarIdMuseu(); if(chaveSave===SAVE_HISTORIA&&typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('historia2')==='preview')cc=registrarPrologoH3(cc,dados.prologoH3,{optIn:true}); setEstado({ etapa: "evento", c: cc, evento: sortearEvento(cc, { somente: "base" }), resultado: null, fila: false }); };
 
   const criarTecnico = ({nome, nac, pais, idade, estilo}) => setEstado(st => {
     if (st.etapa !== 'criacao') return st;
@@ -2974,7 +2975,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   // Prévia por URL, sem persistir flag ou alterar o fluxo canônico.
   const previewH2 = typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('historia2')==='preview';
   const envelopeH2=previewH2?{v:1,...estado}:null;
-  const centralH2=centralHistoria2Disponivel(envelopeH2,chaveSave,{preview:previewH2})?projetarCentralHistoria2(envelopeH2,chaveSave,{preview:true,ovr:ovrDe(c),proximo:etapa!=='evento'&&card?.ano===c.ano?proximoCompromissoJogador(card):null}):null;
+  const centralH2=centralHistoria2Disponivel(envelopeH2,chaveSave,{preview:previewH2})?projetarCentralHistoria2(envelopeH2,chaveSave,{preview:true,ovr:ovrDe(c),caminhoSelecao:caminhoSelecao(c),proximo:etapa!=='evento'&&card?.ano===c.ano?proximoCompromissoJogador(card):null}):null;
   const torneio = c && c.idade >= 18 ? (anoDeCopa(c.ano) ? "Copa do Mundo" : anoDeContinentalSelecao(c.ano) ? nomeCopaContinental(c.nac) : null) : null;
   return (
     <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : "rp rp-jogador"}>
@@ -2985,7 +2986,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {centralH2&&<CentralHistoria2 modelo={centralH2} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>}
         {etapa === "criacao" && (treinadorDireto
           ? <CriacaoTecnico onCriar={criarTecnico} salvando={salvando} />
-          : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} />)}
+          : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} previewHistoria2={previewH2&&chaveSave===SAVE_HISTORIA} />)}
         {primeiroClube&&<div className="pc-tela"><PrimeiroClube evento={evento} jogador={c} onEscolher={escolherEvento}/></div>}
         {etapa === "evento" && !primeiroClube && (
           <section className="rp-jornada" aria-label="Sua carreira e decisões">

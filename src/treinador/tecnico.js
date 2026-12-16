@@ -1,3 +1,4 @@
+import {registrarNegociacaoF11} from './negociacoesProfissionaisF11.js';
 import {preferenciasBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {avancarMissoesScoutingF7} from './scoutingHistoria.js';
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
@@ -670,19 +671,21 @@ export function negociarContratoTecnico(c, clube, estrategia = 'prudente', rng =
   const opcao = ENTREVISTAS_TECNICO.find(x => x.id === estrategia);
   if (!proposta || !opcao) throw new Error('Proposta ou estratégia inválida.');
   const risco = riscoNegociacaoTecnico(t, proposta, estrategia);
+  const termosF11={proposta,estrategia,risco,salarioPedido:salarioNegociadoTecnico(proposta,estrategia,clausula&&proposta.tipo!=='selecao'),clausula};
   if (rng() < risco) {
     return { ...c, tecnico: { ...t, propostas: t.propostas.filter(p => p.nome !== clube),
-      ultimaNegociacao: { clube, estrategia, aceita: false, motivo: 'A diretoria recusou suas condições.' } } };
+      ultimaNegociacao: { clube, estrategia, aceita: false, motivo: 'A diretoria recusou suas condições.' }, ...registrarNegociacaoF11(t,{...termosF11,aceita:false}) } };
   }
   const contratado = aceitarPropostaTecnico(c, clube);
   const novo = contratado.tecnico;
-  return { ...contratado, tecnico: { ...novo,
+  const contratadoFinal={ ...novo,
     salario: salarioNegociadoTecnico(proposta, estrategia, clausula && proposta.tipo !== 'selecao'), versaoSalario: VERSAO_SALARIO_TECNICO,
     clausulaRebaixamento: clausula && proposta.tipo !== 'selecao' ? { clube, ano: t.ano } : null,
     diretoria: limitar(novo.diretoria + opcao.bonusDiretoria, 0, 100),
     torcida: limitar(novo.torcida + opcao.bonusTorcida, 0, 100),
     promessaContrato: estrategia === 'ambicioso' ? { clube, posicaoMaxima: 4, temporada: t.ano } : null,
-    ultimaNegociacao: { clube, estrategia, aceita: true, clausula: !!clausula } } };
+    ultimaNegociacao: { clube, estrategia, aceita: true, clausula: !!clausula } };
+  return {...contratado,tecnico:{...contratadoFinal,...registrarNegociacaoF11(t,{...termosF11,aceita:true,contratado:contratadoFinal})}};
 }
 export function aceitarPropostaTecnico(c, clube) {
   if(c?.tecnico?.copasEmJogo)throw new Error('Conclua as copas antes de trocar de trabalho.');

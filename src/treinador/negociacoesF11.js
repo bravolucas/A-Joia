@@ -45,3 +45,22 @@ export function avaliarCondicoesF11(t, proposta, condicoes={}) {
  const aceita=pedido.duracao<=duracaoMaxima&&pedido.multiplicadorSalario<=teto;
  return {valida:true,status:aceita?'aceita':'contraproposta',poder,teto,duracaoMaxima,condicoes:validarCondicoesF11(t,proposta,contraproposta)};
 }
+
+// Sessão de negociação: estado serializável, sem contratar ou remover vagas.
+export function atualizarMesaF11(t, clube, acao, condicoes={}) {
+ if(!historia(t)||!['propor','aceitar','recusar'].includes(acao))return {status:'invalida'};
+ const proposta=(t.propostas||[]).find(p=>p.nome===clube);
+ if(!proposta||negociacaoAtualF11(t,clube))return {status:'indisponivel'};
+ const mesas=t.mesasF11||{};
+ const chave=t.ano+'|'+clube, atual=mesas[chave];
+ if(acao==='propor'){
+  if(atual?.status==='recusada'||atual?.status==='pronta')return {status:'encerrada'};
+  const avaliacao=avaliarCondicoesF11(t,proposta,condicoes);
+  if(!avaliacao.valida)return avaliacao;
+  const mesa={ano:t.ano,clube,status:avaliacao.status==='aceita'?'pronta':'contraproposta',condicoes:avaliacao.condicoes,rodadas:(atual?.rodadas||0)+1};
+  return {status:mesa.status,mesa,patch:{mesasF11:{...mesas,[chave]:mesa}}};
+ }
+ if(!atual||atual.status!=='contraproposta')return {status:'indisponivel'};
+ const mesa={...atual,status:acao==='aceitar'?'pronta':'recusada'};
+ return {status:mesa.status,mesa,patch:{mesasF11:{...mesas,[chave]:mesa}}};
+}

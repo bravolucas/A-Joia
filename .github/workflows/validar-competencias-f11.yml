@@ -1,0 +1,19 @@
+name: Validar experiência prática F11
+on:
+  pull_request:
+    branches: [feat/f11-historico-negociacoes]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  competencias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f11-atividades-profissionais.test.mjs tests/fm-f11-aproveitamento-base.test.mjs tests/fm-f11-fluxo-mercado.test.mjs tests/fm-f11-aproveitamento-reforcos.test.mjs tests/treinador-historia-formacao-academia.test.mjs tests/mercado-tecnico.test.mjs
+      - run: npm run build

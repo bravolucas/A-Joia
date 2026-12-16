@@ -1,5 +1,6 @@
 import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 import {registrarPartidaH6} from './historia2/participacao.js';
+import {reconciliarCopaEncerradaH6} from './historia2/coberturaCopas.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {ehClassico} from '../simulacao/classicos.js';
@@ -134,8 +135,9 @@ function registrarProgressoCopa(card,nova,selecionar){
   delete nova.dataMinimaVoltaIA;
  }
  novo.campeonatos[p.indice]=nova;
- const k={...card,calendarioCopas:novo};
+ let k={...card,calendarioCopas:novo};
  if(nova.fase==='fim'&&!nova.resultado){
+  k=reconciliarCopaEncerradaH6(k,nova);
   const ganhou=nova.campeao===card.clube;k.torneios=[...(card.torneios||[]).filter(x=>x.nome!==nova.nome), {...resumoCampanhaCopa(nova),celebrado:ganhou}];
   if(ganhou&&!k.titulos.some(x=>x.nome===nova.nome))k.titulos=[...k.titulos,{tipo:nova.tipo,nome:nova.nome}];
   if(nova.tipo==='estadual')k.estadual={...card.estadual,disputado:true,fase:nova.faseUsuario,campeao:nova.campeao,vice:nova.vice,jogos:nova.jogosUsuario};

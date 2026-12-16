@@ -1,6 +1,6 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
-import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,avaliarMetasContratoF11,arquivarMetasF11} from './negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,avaliarMetasContratoF11,arquivarMetasF11,revisarMetasF11} from './negociacoesF11.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
@@ -1243,7 +1243,7 @@ export function simularEtapaTecnico(c, rng = sorteio) {
       cumpriuObjetivo: false, posicao, pontos, vitorias: v, empates: e, derrotas: d,
       jogos: jogosDisputados, interrompida: true, demitido: true, confrontos, partidasLiga, classificacao: andamento.classificacao, avaliacoes: andamento.avaliacoes };
     const novo = { ...t, idade:idadeAtualTecnico(c)+1, carteiraTecnico:creditarSalarioTecnico(t,t.ano,t.salario??salarioTecnico(t),Math.max(1,Math.ceil(jogosDisputados/totalRodadas*12))), diretoria, torcida, demitido: true, reuniaoPendente: false, andamento: null,
-      propostasCoerentesVersao:4, fase: 'resultado', temporadas: [...t.temporadas, temporada], ...(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Array.isArray(t.metasContratoF11)?{metasContratoF11:avaliarMetasContratoF11(t.metasContratoF11,temporada)}:{}),
+      propostasCoerentesVersao:4, fase: 'resultado', temporadas: [...t.temporadas, temporada], ...(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Array.isArray(t.metasContratoF11)?{metasContratoF11:avaliarMetasContratoF11(t.metasContratoF11,temporada),...revisarMetasF11({...t,metasContratoF11:avaliarMetasContratoF11(t.metasContratoF11,temporada)},temporada)}:{}),
       vitorias: t.vitorias + v, empates: t.empates + e, derrotas: t.derrotas + d,
       propostas: gerarPropostasTecnico({ ...t, diretoria, torcida, clube: null,clubeReferencia:t.clube,temporadas:[...t.temporadas,temporada] }, rng),
       promessaContrato: null, ano: t.ano + 1 };
@@ -1560,7 +1560,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     ligasMundo: progressaoMundo.ligasMundo,
     participantesLiga: ligaSeguinte === ligaAtual && nomesLiga
       ? { liga: ligaAtual, nomes: nomesLiga } : null,
-    propostasCoerentesVersao:4, fase: 'resultado', temporadas: [...t.temporadas, temporada], ...(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Array.isArray(t.metasContratoF11)?{metasContratoF11:avaliarMetasContratoF11(t.metasContratoF11,temporada)}:{}),
+    propostasCoerentesVersao:4, fase: 'resultado', temporadas: [...t.temporadas, temporada], ...(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Array.isArray(t.metasContratoF11)?{metasContratoF11:avaliarMetasContratoF11(t.metasContratoF11,temporada),...revisarMetasF11({...t,metasContratoF11:avaliarMetasContratoF11(t.metasContratoF11,temporada)},temporada)}:{}),
     vitorias: (t.vitorias ?? 0) + vitorias, empates: (t.empates ?? 0) + empates, derrotas: (t.derrotas ?? 0) + derrotas,
     titulos: (t.titulos ?? 0) + temporada.titulosConquistados.length, demitido, propostas,
     promessaContrato: null, objetivoAtual: objetivo.nome, reputacao: reputacaoNova,
@@ -1668,7 +1668,7 @@ function finalizarTemporadaTecnico(c, andamento, rng = sorteio) {
   temporada.demitido = demitido;temporada.avaliacaoDiretoria=avaliacao;temporada.liga=ligaAtual;
   const proximo = { ...t, carteiraTecnico:creditarTemporadaTecnico(t,temporada), ...(demitido?liquidarRescisaoF11({...t,ano:t.ano+1,carteiraTecnico:creditarTemporadaTecnico(t,temporada)},'demissao'):{}), idade:idadeAtualTecnico(c)+1, salario:demitido?t.salario:reajusteTituloTecnico(t.salario??salarioTecnico(t),temporada), ano: t.ano + 1, fase: 'resultado', andamento: null,
     liga: ligaSeguinte, ligasMundo: progressaoMundo.ligasMundo,
-    temporadas: [...t.temporadas, temporada], ...(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Array.isArray(t.metasContratoF11)?{metasContratoF11:avaliarMetasContratoF11(t.metasContratoF11,temporada)}:{}), reuniaoPendente: false, vitorias: t.vitorias + vitorias,
+    temporadas: [...t.temporadas, temporada], ...(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&Array.isArray(t.metasContratoF11)?{metasContratoF11:avaliarMetasContratoF11(t.metasContratoF11,temporada),...revisarMetasF11({...t,metasContratoF11:avaliarMetasContratoF11(t.metasContratoF11,temporada)},temporada)}:{}), reuniaoPendente: false, vitorias: t.vitorias + vitorias,
     empates: t.empates + empates, derrotas: t.derrotas + derrotas,
     titulos: t.titulos + (campeao ? 1 : 0), demitido, promessaContrato: null,
     objetivoAtual: objetivo.nome, diretoria: novaConfianca, torcida: novaTorcida,

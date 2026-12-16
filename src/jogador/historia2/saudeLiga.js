@@ -1,0 +1,63 @@
+// H7 — disponibilidade experimental de liga. Datas no relógio da edição.
+// Parâmetros de balanceamento fictício; não são prognósticos médicos.
+const n=x=>Number.isFinite(x);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const arr=x=>Array.isArray(x)?x:[];
+const tipos=[{nome:'Desconforto muscular',dias:7},{nome:'Lesão muscular leve',dias:14},{nome:'Entorse',dias:21}];
+const dia=d=>Math.floor(d*30+1e-7);
+const id=(card,r)=>JSON.stringify([card.ano,card.clube,card.ligaPropria.liga,r.rodada]);
+function livro(card){
+ const s=card?.saudeH7,h=card?.livroH6;
+ return s?.versao===1&&h?.versao===1&&s.atletaId===h.atletaId&&s.ano===card.ano&&s.clube===card.clube&&Array.isArray(s.eventos)&&Array.isArray(s.processadas)?s:null;
+}
+export function iniciarSaudeH7(c,card){
+ if(c?.historia2?.versao!==1||c.historia2.ativo!==true||c.historia2.motorLiga!==1||c.historia2.motorSaude!==1||c.tecnico||c.aposentado||card?.escalacaoH?.atletaId!==c.museuId||card.livroH6?.atletaId!==c.museuId||card.ano!==c.ano||Object.hasOwn(card,'saudeH7')||card.lesao)return card;
+ return {...card,saudeH7:{versao:1,atletaId:c.museuId,ano:card.ano,clube:card.clube,idade:c.idade,cronica:c.flags?.cronica===true,eventos:[],processadas:[]}};
+}
+export function disponibilidadeH7(card,data){
+ const s=livro(card);if(!s||!n(data))return null;
+ const atual=s.eventos.at(-1),hoje=dia(data);
+ if(!atual||hoje<atual.inicio)return {situacao:'apto',limite:90,diasRestantes:0,evento:null};
+ if(hoje<atual.liberacao)return {situacao:'afastado',limite:0,diasRestantes:atual.liberacao-hoje,evento:atual.nome};
+ const retornos=arr(atual.retornos).filter(r=>r.dia<=hoje);
+ if(retornos.length<2)return {situacao:'retorno',limite:retornos.length===0?45:65,diasRestantes:0,evento:atual.nome};
+ return {situacao:'apto',limite:90,diasRestantes:0,evento:null};
+}
+export function riscoLesaoH7(card,ctx,minutos){
+ const s=livro(card);
+ if(!s||!Number.isInteger(minutos)||minutos<30||minutos>90||ctx?.saude?.situacao!=='apto')return 0;
+ const carga=n(ctx.fisico?.carga)?clamp(ctx.fisico.carga,0,1):0;
+ const treino=ctx.treino&&!ctx.treino.lacunas&&n(ctx.treino.exposicaoRisco)?clamp(ctx.treino.exposicaoRisco,0,5):0;
+ // Lacunas não significam descanso: usar apenas fatores observáveis e risco-base.
+ return clamp((.006+carga*.013+treino*.0015+(s.cronica?.004:0)+Math.max(0,(s.idade||16)-30)*.0006)*minutos/90,0,.04);
+}
+function sorteio(chave){
+ let x=2166136261;for(const c of chave)x=Math.imul(x^c.charCodeAt(0),16777619);
+ return (x>>>0)/4294967296;
+}
+export function concluirSaudeH7(antes,depois,r,ctx,{rng}={}){
+ const s=livro(antes),l=antes?.ligaPropria;
+ if(!s||antes.livroH6.conflito||!n(r?.data)||l?.rodadas?.[l.indice]?.rodada!==r.rodada||l.rodadas[l.indice].data!==r.data||depois?.ligaPropria?.indice!==l.indice+1)return depois;
+ const chave=id(antes,r);if(s.processadas.includes(chave))return depois;
+ const p=arr(depois.livroH6?.partidas).find(p=>p.id===JSON.stringify([antes.ano,'liga','liga|'+l.liga+'|'+r.rodada]));
+ if(!p?.ficha||p.data!==r.data)return depois;
+ const estado=disponibilidadeH7(antes,r.data),min=p.ficha.minutos;
+ if(!estado||!Number.isInteger(min)||min<0||min>estado.limite)return depois;
+ let eventos=s.eventos;
+ if(estado.situacao==='retorno'&&min>0){
+  const ultimo=eventos.at(-1);eventos=[...eventos.slice(0,-1),{...ultimo,retornos:[...arr(ultimo.retornos),{id:chave,dia:dia(r.data),minutos:min}]}];
+ }else if(estado.situacao==='apto'&&min>0){
+  const risco=riscoLesaoH7(antes,{...ctx,saude:estado},min);
+  const u=typeof rng==='function'?rng():sorteio(s.atletaId+'|'+chave+'|lesao');
+  if(risco>0&&u<risco){
+   const v=typeof rng==='function'?rng():sorteio(s.atletaId+'|'+chave+'|tipo');
+   const tipo=tipos[Math.min(2,Math.max(0,Math.floor(v*tipos.length)))];
+   eventos=[...eventos,{id:chave,nome:tipo.nome,inicio:dia(r.data),liberacao:dia(r.data)+tipo.dias,retornos:[]}];
+  }
+ }
+ return {...depois,saudeH7:{...s,eventos,processadas:[...s.processadas,chave]}};
+}
+export function indisponibilidadeMensalH7(card,registros){
+ if(!livro(card)||!Array.isArray(registros)||!registros.length||registros.some(p=>!p.ficha))return null;
+ return registros.filter(p=>p.ficha.motivoAusencia==='lesao-h7').length/registros.length;
+}

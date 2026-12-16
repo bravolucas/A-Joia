@@ -1,7 +1,7 @@
 name: História 2.0 — homologação H16
 on:
   pull_request:
-    branches: [main, integracao/historia-2-h16]
+    branches: [main, integracao/historia-2-h16, feat/historia-2-h5-h7-escalacao]
     paths:
       - 'src/jogador/historia2/**'
       - 'src/jogador/ModoRapido.jsx'

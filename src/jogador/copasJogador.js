@@ -69,9 +69,10 @@ export function lancesJogadorCopa(card,campanha,chave,contextoLiga=null){
  for(const e of eventos)if(!independente?.periodosH6)e.minuto=inicio+Math.floor(rng()*(fim-inicio+1));
  eventos.sort((a,b)=>a.minuto-b.minuto);
  const lances={jogou:true,titular,minutos,gols,assist,eventos,...(dinamica?{entrada:dinamica.entrada,saida:dinamica.saida}: {}),...(fixada?{duracaoParticipacao:dinamica.duracaoParticipacao}:{}),...(independente?.periodosH6?{periodosH6:true}:{})};
- const nota=avaliarNotaH6(card,j,campanha.usuario,lances);
  const posicional=estatisticasPosicionaisH6(card,j,campanha.usuario,chave,lances);
- return comCronologiaPartida(j,campanha.usuario,{...lances,...(nota||{}),...(posicional?{posicional}:{})},chave);
+ const fichaParaNota=posicional?{...lances,posicional}:lances;
+ const nota=avaliarNotaH6(card,j,campanha.usuario,fichaParaNota);
+ return comCronologiaPartida(j,campanha.usuario,{...fichaParaNota,...(nota||{})},chave);
 }
 export function prepararCopasJogador(c,card,{prepararCard}={}){
  if(card.calendarioCopas||(c.temporadas||[]).some(a=>a.ano===card.ano))return card;

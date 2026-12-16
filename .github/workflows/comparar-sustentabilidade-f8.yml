@@ -1,7 +1,7 @@
 name: Comparar sustentabilidade F8 com base publicada
 on:
   pull_request:
-    branches: [main]
+    branches: [main, audit/f8-protecao-promocao-combinadas]
     paths:
       - 'src/treinador/renovacoesPreventivasHistoria.js'
       - 'tests/fm-f8-renovacoes-preventivas.test.mjs'

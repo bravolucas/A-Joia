@@ -213,6 +213,8 @@ function registrarUniversoAno(c,ano){
  if(c.tecnico?.motorTecnicoVersao===2&&novo.tecnico?.gestao&&novo.tecnico.gestao.clube===novo.tecnico.clube){const g=novo.tecnico.gestao,fin=novo.mundo?.financasClubesV2?.[g.clube];if(fin?.ultimoAno===a.ano)novo.tecnico={...novo.tecnico,gestao:{...g,saldo:fin.saldo,tetoSalarial:fin.tetoSalarial,orcamentoInicial:fin.saldo,financasAno:a.ano}};}
  const impactoF11=impactoMetasDiretoriaF11(novo.tecnico,a);
  if(Object.keys(impactoF11).length)novo.tecnico={...novo.tecnico,...impactoF11};
+ const parecerF11=parecerContinuidadeF11(novo.tecnico);
+ if(parecerF11&&parecerF11.clube===a.clube&&!a.interrompida)novo.tecnico={...novo.tecnico,parecerContinuidadeF11:{...parecerF11,temporadaAvaliada:a.ano}};
  return atualizarProjecaoGestao(novo);
 }
 const NOMES_COMPETICOES_TECNICO = { brasileirao: 'Brasileirão', serieB: 'Brasileirão Série B', serieC: 'Brasileirão Série C', serieD: 'Brasileirão Série D', argentina: 'Liga Profesional', portugal: 'Liga Portugal', portugal2: 'Liga Portugal 2', espanha: 'La Liga', espanha2: 'LaLiga 2', inglaterra: 'Premier League', inglaterra2: 'Championship', italia: 'Serie A', italia2: 'Serie B (Itália)', alemanha: 'Bundesliga', alemanha2: '2. Bundesliga', franca: 'Ligue 1', franca2: 'Ligue 2', arabia: 'Saudi Pro League', holanda: 'Eredivisie', mls: 'MLS', turquia: 'Süper Lig', sulamericano: 'Campeonato Sul-Americano' };

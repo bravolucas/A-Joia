@@ -33,3 +33,16 @@ test('exclusividade entre clubes, orçamento, cargo e janela',()=>{
  assert.equal(negociarElencoTecnico(c,'comissao-nominal-historia',p.id,{cotacao:{...q,custo:1}}).tecnico.avisoGestao.erro,true);
  assert.equal(candidatosComissaoDisponiveisHistoria({...c,tecnico:{...t,mercadoTecnicosIA:{...t.mercadoTecnicosIA,tecnicos:{x:{atletaId:p.atletaId}}}}}).length,0);
 });
+
+test('F7: cargos consultivos contratáveis conservam orçamento e exclusividade',()=>{
+ const original=pronto();
+ for(const cargo of ['analista-desempenho','diretor-base','diretor-esportivo','especialista-bolas-paradas']){
+  const candidato={...p,id:'ex-'+cargo,atletaId:cargo,cargo};
+  const c={...original,tecnico:{...original.tecnico,mercadoTecnicosIA:{tecnicos:{},candidatosComissaoHistoria:[candidato]}}};
+  const q=consultarComissaoNominalHistoria(c,candidato.id);assert.equal(q.status,'negociavel',q.motivo);assert.ok(q.salario>0);
+  const r=negociarElencoTecnico(c,'comissao-nominal-historia',candidato.id,{cotacao:q});
+  assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);assert.equal(r.tecnico.gestao.saldo,c.tecnico.gestao.saldo-q.custo);
+  assert.equal(r.tecnico.gestao.comissao[0].id,cargo);assert.equal(bonusAuxiliarTecnico(r.tecnico),0);
+  assert.equal(negociarElencoTecnico(r,'comissao-nominal-historia',candidato.id,{cotacao:q}).tecnico.avisoGestao.erro,true);
+ }
+});

@@ -2,6 +2,7 @@ import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 import {registrarPartidaH6} from './historia2/participacao.js';
 import {producaoAtivaH6} from './historia2/producaoPartida.js';
 import {avaliarNotaH6} from './historia2/notaPartida.js';
+import {estatisticasPosicionaisH6} from './historia2/estatisticasPosicionais.js';
 import {reconciliarCopaEncerradaH6} from './historia2/coberturaCopas.js';
 import {contextoEscalacaoH,decidirParticipacaoH} from './historia2/escalacaoLiga.js';
 import {concluirMicrocicloH7} from './historia2/treinoCalendario.js';
@@ -59,7 +60,8 @@ export function lancesJogadorCopa(card,campanha,chave,contextoLiga=null){
  eventos.sort((a,b)=>a.minuto-b.minuto);
  const lances={jogou:true,titular,minutos,gols,assist,eventos,...(dinamica?{entrada:dinamica.entrada,saida:dinamica.saida}: {})};
  const nota=avaliarNotaH6(card,j,campanha.usuario,lances);
- return comCronologiaPartida(j,campanha.usuario,nota?{...lances,...nota}:lances,chave);
+ const posicional=estatisticasPosicionaisH6(card,j,campanha.usuario,chave,lances);
+ return comCronologiaPartida(j,campanha.usuario,{...lances,...(nota||{}),...(posicional?{posicional}:{})},chave);
 }
 export function prepararCopasJogador(c,card){
  if(card.calendarioCopas||(c.temporadas||[]).some(a=>a.ano===card.ano))return card;

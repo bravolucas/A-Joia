@@ -60,6 +60,16 @@ export function evoluirAtletaV2(p,{variacao=0,utilizacao=.5,estrutura=55,treino=
  const ganho=Math.min(gap,idade<=21?6:idade<=24?4:2,Math.max(0,Math.round(bruto)));
  return clamp(ovr+ganho,35,99);
 }
+// Entre jovens já elegíveis por mérito, prioriza cobertura comprovável em
+// elencos vulneráveis. Não reduz o limiar de mérito nem altera o orçamento.
+export function ordenarPromocoesMeritoF8(aptos,elenco){
+ const nota=p=>p.ovr+.35*(p.potencial-p.ovr);
+ const comparar=(a,b)=>nota(b)-nota(a)||String(a.id).localeCompare(String(b.id));
+ if(elenco.length>=22)return [...aptos].sort(comparar);
+ const falta=diagnosticarElenco(elenco,{contarSecundarias:true}).totalFaltante;
+ return aptos.map(p=>({p,ganho:falta-diagnosticarElenco([...elenco,p],{contarSecundarias:true}).totalFaltante}))
+  .sort((a,b)=>b.ganho-a.ganho||comparar(a.p,b.p)).map(x=>x.p);
+}
 export function promoverJovemBaseV2(p,ano,clube){return {...p,liga:clube.liga,clubeNome:clube.nome,anoPromocaoBase:ano,origem:'base',contrato:3,salario:salarioMensalEuro({...p,liga:clube.liga}),valor:valorMercadoEuro({...p,liga:clube.liga,contrato:3})};}
 // Avança cada academia uma vez por ano. Só atletas promovidos entram no cadastro profissional.
 export function atualizarAcademiasV2({jogadores,clubes,academias={},ano,seed='base',historia=false,promocaoAutomatica=!historia,promocaoMeritoIA=null}){
@@ -88,9 +98,9 @@ export function atualizarAcademiasV2({jogadores,clubes,academias={},ano,seed='ba
   if(historia&&novoAno&&promocaoMeritoIA&&c.nome!==promocaoMeritoIA.clubeControlado&&Number.isFinite(teto)&&Number.isFinite(saldo)&&saldo>=0){
    let folha=(folhas.get(c.nome)||0)+(promocaoMeritoIA.comissoes?.[c.nome]||0),n=0;
    const referencia=c.forcaInstitucional??c.forca??60;
-   const aptos=candidatos.filter(p=>p.idade>=18&&(p.ovr>=referencia-12||p.potencial>=referencia+6)).sort((a,b)=>(b.ovr+.35*(b.potencial-b.ovr))-(a.ovr+.35*(a.potencial-a.ovr))||String(a.id).localeCompare(String(b.id)));
-   for(const p of aptos){
-    if(n>=3||elenco.length>=30)break;
+   let aptos=candidatos.filter(p=>p.idade>=18&&(p.ovr>=referencia-12||p.potencial>=referencia+6));
+   while(aptos.length&&n<3&&elenco.length<30){
+    const p=ordenarPromocoesMeritoF8(aptos,elenco)[0];aptos=aptos.filter(x=>String(x.id)!==String(p.id));
     const atleta=promoverJovemBaseV2(p,ano,c);
     if(!Number.isFinite(atleta.salario)||folha+atleta.salario>teto)continue;
     folha+=atleta.salario;n++;candidatos=candidatos.filter(x=>x.id!==p.id);novos.push(atleta);elenco.push(atleta);

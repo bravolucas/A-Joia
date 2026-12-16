@@ -494,3 +494,12 @@ export function sugerirOfertaRenovacaoF11(t){
  const aumento=Math.min(.15,.05+Math.max(0,p.confianca-80)*.005);
  return {clube:t.clube,ano:t.ano,anoInicio:v.contrato.anoFimExclusivo,duracao:p.confianca>=90?3:2,salario:Math.round(t.salario*(1+aumento)),status:'proposta',aprovada:false};
 }
+
+export function decidirOfertaRenovacaoF11(t,acao){
+ const o=t?.ofertaRenovacaoF11,v=vigenciaContratoF11(t);
+ if(!v||v.status!=='ultimo-ano'||t.fase!=='resultado'||t.renovacaoF11||o?.status!=='proposta'||o.clube!==t.clube||o.ano!==t.ano||o.anoInicio!==v.contrato.anoFimExclusivo)return {};
+ if(acao==='recusar')return {ofertaRenovacaoF11:{...o,status:'recusada'}};
+ if(acao!=='aceitar'||!Number.isInteger(o.duracao)||o.duracao<1||o.duracao>5||!Number.isFinite(o.salario)||o.salario<=0||!Number.isFinite(t.diretoria)||t.diretoria<40)return {};
+ const contrato={clube:o.clube,anoInicio:o.anoInicio,anoFimExclusivo:o.anoInicio+o.duracao,duracao:o.duracao,salario:o.salario,clausula:v.contrato.clausula===true};
+ return {renovacaoF11:contrato,ofertaRenovacaoF11:{...o,status:'aceita',aprovada:true}};
+}

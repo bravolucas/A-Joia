@@ -52,3 +52,20 @@ test('F4.6: classificação determinística preserva placar, xG e número de cha
  const fora={...estado,participantes:estado.participantes.map(p=>p.id===1?{...p,fim:34}:p)};
  assert.notEqual(rotinaEmCampoF46(fora,35,fora.bolasParadasF46).cobrador[0].id,'1');
 });
+
+import {criarEstadoDinamicoHistoria,simularDinamicaHistoria,PARAMETROS_DISCIPLINA_HISTORIA} from '../src/simulacao/dinamicaPartidaHistoria.js';
+import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
+test('F4.6: estado automático preserva configuração e registra chances sem divergência de placar',()=>{
+ const pos=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','PD','PE','ATA'];
+ const titulares=pos.map((vaga,i)=>({vaga,jogador:{id:String(i),nome:'Atleta '+i,posicao:vaga,ovr:80,passe:80,defesa:80,fisico:80,finalizacao:80,drible:80}}));
+ const config={ofensiva:'curta',defensiva:'zona',manuais:{cobrador:['5']}};
+ const contexto={semente:'f46-auto',escalacao:{clube:'A',titulares,cadastroConfirmadoHistoria:true},pro:'A',contra:'B',bolasParadasF46:config};
+ const e=criarEstadoDinamicoHistoria(contexto);
+ assert.deepEqual(e.bolasParadasF46,config);assert.notEqual(e.bolasParadasF46,config);
+ const disciplina={...PARAMETROS_DISCIPLINA_HISTORIA,amareloPorMinuto:0,vermelhoPorMinuto:0,lesaoPorMinuto:0};
+ const a=simularDinamicaHistoria({pro:5,contra:5},geradorTecnico('f46-auto-teste'),contexto,{disciplina});
+ const b=simularDinamicaHistoria({pro:5,contra:5},geradorTecnico('f46-auto-teste'),JSON.parse(JSON.stringify(contexto)),{disciplina});
+ assert.deepEqual(a,b);assert.deepEqual(a.dinamicaHistoria.bolasParadasF46,config);
+ for(const lado of ['pro','contra'])assert.equal(a[lado],a.finalizacoes.filter(f=>f.lado===lado&&f.desfecho==='gol').length);
+ assert.ok(a.finalizacoes.some(f=>f.origemF46==='escanteio'||f.origemF46==='falta'));
+});

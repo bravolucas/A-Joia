@@ -21,9 +21,10 @@ export function projetarPosicionalTemporadaH14(t,atletaId){
  if(!txt(atletaId)||h?.versao!==1||h.conflito||h.atletaId!==atletaId||h.ano!==t.ano||h.clube!==t.clube||p?.modo!=='ativo'||p.posicional!==1||p.atletaId!==atletaId||p.ano!==t.ano||p.clube!==t.clube||p.posicao!==t.posicao||!Array.isArray(h.partidas)||!h.partidas.length)return null;
  const ids=new Set(),grupos=new Map(),ps=[];
  for(const j of h.partidas){
-  if(!j||!txt(j.id)||ids.has(j.id)||!txt(j.competicao)||j.casa===j.fora||![j.casa,j.fora].includes(t.clube)||![90,120].includes(j.duracao)||!int(j.golsCasa)||!int(j.golsFora))return null;
+  if(!j||!txt(j.id)||ids.has(j.id)||!txt(j.competicao)||!txt(j.casa)||!txt(j.fora)||j.casa===j.fora||![j.casa,j.fora].includes(t.clube)||![90,120].includes(j.duracao)||!int(j.golsCasa)||!int(j.golsFora))return null;
   ids.add(j.id);
   const f=j.ficha;
+  if(f!=null&&(typeof f!=='object'||Array.isArray(f)))return null;
   if(f&&(!int(f.minutos)||f.minutos>j.duracao||typeof f.jogou!=='boolean'||f.jogou!==(f.minutos>0)||!int(f.gols)||!int(f.assistencias)||f.gols+f.assistencias>(j.casa===t.clube?j.golsCasa:j.golsFora)||(!f.jogou&&f.gols+f.assistencias!==0)))return null;
   const pos=f?.jogou?validarPosicionalH6(f.posicional):null;
   // Não aceitar atribuição ao goleiro se o próprio registro a contradiz.

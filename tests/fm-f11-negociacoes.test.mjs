@@ -57,3 +57,14 @@ test('F11: vigência e janela de renovação respeitam ano e vínculo',async()=>
  assert.equal(vigenciaContratoF11({...t,contratoF11:undefined}),null);
  assert.equal(vigenciaContratoF11({...t,modalidade:'express'}),null);
 });
+
+test('F11: renovação preserva salário vigente e exige confiança da diretoria',async()=>{
+ const {confirmarRenovacaoF11,ativarRenovacaoF11}=await import('../src/treinador/negociacoesF11.js');
+ const t={...base().tecnico,clube:'Flamengo',desempregado:false,diretoria:70,salario:80,contratoF11:{clube:'Flamengo',anoInicio:2029,anoFimExclusivo:2032}};
+ const p={nome:'Flamengo',salario:100,elenco:80,tipo:'clube'};
+ const r=confirmarRenovacaoF11(t,p,{duracao:2});assert.equal(r.status,'confirmada');
+ const n={...t,...r.patch};assert.equal(n.salario,80);assert.deepEqual(ativarRenovacaoF11(n),{});
+ const a=ativarRenovacaoF11({...n,ano:2032});assert.equal(a.salario,100);assert.equal(a.contratoF11.anoFimExclusivo,2034);assert.equal(a.renovacaoF11,null);
+ assert.deepEqual(ativarRenovacaoF11({...n,clube:'Santos'}),{renovacaoF11:null});
+ assert.equal(confirmarRenovacaoF11({...t,diretoria:30},p).status,'recusada');
+});

@@ -4,7 +4,7 @@ import {elencoPainelTecnico} from './painelTecnico.js';
 import {perfilOlheiroNominalF7,perfilOlheiroVigenteF7,rotuloRegiaoOlheiroF7} from './perfilOlheiroF7.js';
 import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import React,{useState} from 'react';
-import {delegacaoTreinoHistoria,preparadorDelegacaoHistoria,auxiliarDelegacaoHistoria,delegacaoEscalacaoHistoria,olheiroDelegacaoHistoria,delegacaoScoutingHistoria,delegacaoTrocasHistoria} from './delegacaoHistoria.js';
+import {delegacaoTreinoHistoria,preparadorDelegacaoHistoria,auxiliarDelegacaoHistoria,delegacaoEscalacaoHistoria,olheiroDelegacaoHistoria,delegacaoScoutingHistoria,delegacaoTrocasHistoria,podeOperarComissaoHistoria} from './delegacaoHistoria.js';
 import {CARGOS_NOMINAIS_HISTORIA} from './comissaoNominalHistoria.js';
 import {mercadoProfissionaisF7} from './mercadoProfissionaisF7.js';
 import {consultarComissaoPessoalF7} from './comissaoPessoalF7.js';
@@ -20,7 +20,7 @@ export default function ComissaoNominalHistoria({c,onNegociar}){
  if(t.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!t.clube)return null;
  const lista=mercadoProfissionaisF7(c,{busca,cargo:filtroCargo,status:situacao,salarioMax:salarioMax===''?null:Number(salarioMax),somenteContrataveis,ordem}),g=t.gestao,ativos=g?.clube===t.clube&&g.ano===t.ano?comissaoAtivaGestao(g):[];
  const relatorios=relatoriosComissaoF7(c),contatos=consultarComissaoPessoalF7(c),idsContatos=new Set(contatos.map(p=>p.id));
- const delegado=delegacaoTreinoHistoria(t),preparador=preparadorDelegacaoHistoria(t),podeDelegar=['pretemporada','calendario'].includes(t.fase)&&!t.partidaManualHistoria&&!t.copasEmJogo?.pausa&&!t.demitido&&!t.desempregado&&!t.aposentado;
+ const delegado=delegacaoTreinoHistoria(t),preparador=preparadorDelegacaoHistoria(t),podeDelegar=podeOperarComissaoHistoria(t);
  const auxiliar=auxiliarDelegacaoHistoria(t),escalacaoDelegada=delegacaoEscalacaoHistoria(t);
  const trocasDelegadas=delegacaoTrocasHistoria(t);
  const olheiro=olheiroDelegacaoHistoria(t),scoutingDelegado=delegacaoScoutingHistoria(t),perfilOlheiro=perfilOlheiroVigenteF7(c);
@@ -41,11 +41,11 @@ export default function ComissaoNominalHistoria({c,onNegociar}){
  <EditorBolasParadas key={t.clube+'|'+t.ano} c={c} onNegociar={onNegociar} bloqueado={ocupado||!podeDelegar||!!t.resultadoLigaPendente}/>
  <h4>Mercado de profissionais</h4><p>Consulte profissionais livres e vínculos vigentes. Contratos de outros clubes são apenas informativos nesta etapa.</p>
  <div className="ctm-filtros-profissionais" style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'end'}}>
- <label>Nome ou clube <input type="search" value={busca} onChange={e=>B(e.target.value)} placeholder="Buscar profissional"/></label>
- <label>Cargo <select value={filtroCargo} onChange={e=>FC(e.target.value)}><option value="">Todos</option>{CARGOS_NOMINAIS_HISTORIA.map(x=><option key={x.id} value={x.id}>{x.nome}</option>)}</select></label>
- <label>Situação <select value={situacao} onChange={e=>S(e.target.value)}><option value="livre">Livres</option><option value="todos">Todos</option><option value="equipe">Minha equipe</option><option value="vinculado">Outros clubes</option><option value="conflito">Vínculo inconsistente</option></select></label>
- <label>Salário mensal máximo (€ mil) <input type="number" min="0" step="1" value={salarioMax} onChange={e=>SM(e.target.value)}/></label>
- <label>Ordenar por <select value={ordem} onChange={e=>OR(e.target.value)}><option value="nome">Nome</option><option value="salario">Menor salário</option><option value="reputacao">Maior reputação</option></select></label>
+ <label>Nome ou clube <input type="search" aria-label="Nome ou clube" value={busca} onChange={e=>B(e.target.value)} placeholder="Buscar profissional"/></label>
+ <label>Cargo <select aria-label="Cargo" value={filtroCargo} onChange={e=>FC(e.target.value)}><option value="">Todos</option>{CARGOS_NOMINAIS_HISTORIA.map(x=><option key={x.id} value={x.id}>{x.nome}</option>)}</select></label>
+ <label>Situação <select aria-label="Situação" value={situacao} onChange={e=>S(e.target.value)}><option value="livre">Livres</option><option value="todos">Todos</option><option value="equipe">Minha equipe</option><option value="vinculado">Outros clubes</option><option value="conflito">Vínculo inconsistente</option></select></label>
+ <label>Salário mensal máximo (€ mil) <input type="number" aria-label="Salário mensal máximo (€ mil)" min="0" step="1" value={salarioMax} onChange={e=>SM(e.target.value)}/></label>
+ <label>Ordenar por <select aria-label="Ordenar por" value={ordem} onChange={e=>OR(e.target.value)}><option value="nome">Nome</option><option value="salario">Menor salário</option><option value="reputacao">Maior reputação</option></select></label>
  <label><input type="checkbox" checked={somenteContrataveis} onChange={e=>SC(e.target.checked)}/> Somente contratáveis agora</label>
  <button type="button" onClick={()=>{B('');FC('');S('livre');SM('');SC(false);OR('nome');}}>Limpar filtros</button>
  </div><p aria-live="polite">{lista.length} profissional(is) encontrado(s).</p>

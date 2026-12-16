@@ -2827,13 +2827,21 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
 
   // proposta: tocar assina direto (contrato que o clube oferece); "negociar" abre a mesa
   const acaoJornada=(tipo,valor)=>{
-    if(tipo==='negociarSondagem'){
-      const contato=(c.sondagensEmpresario||[]).find(s=>s.clube===valor&&s.status==='positivo'&&s.ano<=c.ano&&s.ano>=c.ano-1);
-      if(!contato)throw new Error('Seu empresário ainda não obteve sinal verde desse clube.');
-      if(evento&&evento.id!=='propostas'&&!resultado)throw new Error('Conclua primeiro a decisão atual da carreira antes de abrir outra negociação.');
-      const ev=sortearEvento(c,{somente:'propostas'});
-      if(!ev?.opcoes?.some(op=>op.oferta?.clube===valor))throw new Error('O clube demonstrou interesse, mas ainda não formalizou uma proposta nesta janela.');
-      setEstado(st=>({...st,etapa:'evento',evento:ev,resultado:null,fila:false,auto:false}));return;
+    if(['negociarSondagem','interesse','retornos'].includes(tipo)){
+      // Resolver sobre o último estado confirmado na fila, não sobre o render.
+      return setEstado(st=>{
+        const atual=st.c;
+        if(!atual||atual.tecnico||atual.aposentado||st.etapa!=='evento')throw new Error('O mercado não está disponível nesta etapa.');
+        if(tipo==='negociarSondagem'){
+          const contato=(atual.sondagensEmpresario||[]).find(s=>s.clube===valor&&s.status==='positivo'&&s.ano<=atual.ano&&s.ano>=atual.ano-1);
+          if(!contato)throw new Error('Seu empresário ainda não obteve sinal verde desse clube.');
+          if(st.evento&&st.evento.id!=='propostas'&&!st.resultado)throw new Error('Conclua primeiro a decisão atual da carreira antes de abrir outra negociação.');
+          const ev=sortearEvento(atual,{somente:'propostas'});
+          if(!ev?.opcoes?.some(op=>op.oferta?.clube===valor))throw new Error('O clube demonstrou interesse, mas ainda não formalizou uma proposta nesta janela.');
+          return {...st,etapa:'evento',evento:ev,resultado:null,fila:false,auto:false};
+        }
+        return {...st,c:tipo==='interesse'?sinalizarInteresse(atual,valor):receberRetornosEmpresario(atual),auto:false};
+      });
     }
     if(tipo==='retorno'){const ev=sortearEvento(c,{somente:'voltarCasa'});if(!ev)throw new Error('O retorno exige condições esportivas e uma relação preservada com o clube.');setEstado(st=>({...st,evento:ev,resultado:null,auto:false}));return;}
     const fn={posicao:mudarPosicao,veterano:reinventarVeterano,assinatura:ativarAssinatura,preferencia:definirPreferenciaMercado,interesse:sinalizarInteresse,retornos:receberRetornosEmpresario}[tipo];

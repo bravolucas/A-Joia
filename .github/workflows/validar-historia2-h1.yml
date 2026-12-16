@@ -4,6 +4,8 @@ on:
     paths:
       - 'src/jogador/historia2/**'
       - 'tests/historia2-*.test.mjs'
+      - 'scripts/baseline-historia2.mjs'
+      - 'src/jogador/ModoRapido.jsx'
       - '.github/workflows/validar-historia2-h1.yml'
   workflow_dispatch:
 permissions:
@@ -17,3 +19,19 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/historia2-*.test.mjs
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/baseline-historia2.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baseline-historia2
+          path: resultados-auditoria/baseline-historia2.json
+          if-no-files-found: error

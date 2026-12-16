@@ -4,7 +4,7 @@ export const ROTINAS_BOLAS_PARADAS=Object.freeze({
  defensiva:Object.freeze(['zona','individual','mista'])
 });
 const atributo=(p,k)=>[p.atributos?.[k],p.stats?.[k],p[k]].find(v=>Number.isFinite(v)&&v>=1&&v<=99);
-export function planejarRotinaBolasParadasHistoria(elenco=[],{ofensiva='segundo-pau',defensiva='mista'}={}){
+export function planejarRotinaBolasParadasHistoria(elenco=[],{ofensiva='segundo-pau',defensiva='mista',manuais={}}={}){
  if(!ROTINAS_BOLAS_PARADAS.ofensiva.includes(ofensiva)||!ROTINAS_BOLAS_PARADAS.defensiva.includes(defensiva))return null;
  const vistos=new Set(),aptos=[];
  for(const p of elenco){
@@ -14,16 +14,18 @@ export function planejarRotinaBolasParadasHistoria(elenco=[],{ofensiva='segundo-
   vistos.add(id);aptos.push({...p,id});
  }
  const usados=new Set();
- const escolher=(campos,n=1)=>{
-  const lista=aptos.filter(p=>!usados.has(p.id)).map(p=>({id:p.id,nome:p.nome||'Atleta',valores:campos.map(k=>atributo(p,k))})).filter(p=>p.valores.every(Number.isFinite)).map(p=>({id:p.id,nome:p.nome,nota:p.valores.reduce((a,b)=>a+b,0)/campos.length})).sort((a,b)=>b.nota-a.nota||a.id.localeCompare(b.id)).slice(0,n);
-  lista.forEach(p=>usados.add(p.id));return lista;
+ const escolher=(papel,campos,n=1)=>{
+  const fixos=(Array.isArray(manuais?.[papel])?manuais[papel]:[]).map(id=>aptos.find(p=>p.id===id)).filter(Boolean).filter(p=>!usados.has(p.id)).filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,n).map(p=>({id:p.id,nome:p.nome||'Atleta',nota:null,manual:true}));
+  fixos.forEach(p=>usados.add(p.id));
+  const lista=aptos.filter(p=>!usados.has(p.id)).map(p=>({id:p.id,nome:p.nome||'Atleta',valores:campos.map(k=>atributo(p,k))})).filter(p=>p.valores.every(Number.isFinite)).map(p=>({id:p.id,nome:p.nome,nota:p.valores.reduce((a,b)=>a+b,0)/campos.length})).sort((a,b)=>b.nota-a.nota||a.id.localeCompare(b.id)).slice(0,n-fixos.length);
+  lista.forEach(p=>usados.add(p.id));return [...fixos,...lista];
  };
- const cobrador=escolher(['passe']);
- const alvos=escolher(ofensiva==='curta'?['passe','drible']:['fisico','finalizacao'],2);
- const cobertura=escolher(['defesa'],2);
+ const cobrador=escolher('cobrador',['passe']);
+ const alvos=escolher('alvos',ofensiva==='curta'?['passe','drible']:['fisico','finalizacao'],2);
+ const cobertura=escolher('cobertura',['defesa'],2);
  usados.clear();
- const marcadores=escolher(['defesa','fisico'],defensiva==='zona'?4:3);
- const rebote=escolher(['defesa'],2);
+ const marcadores=escolher('marcadores',['defesa','fisico'],defensiva==='zona'?4:3);
+ const rebote=escolher('rebote',['defesa'],2);
  return {ofensiva,defensiva,cobrador,alvos,cobertura,marcadores,rebote,consultivo:true};
 }
 
@@ -35,5 +37,12 @@ export function configurarBolasParadasHistoria(c,opcoes){
  const t=c?.tecnico;
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!t.clube||!Number.isInteger(t.ano)||t.aposentado||t.demitido||t.desempregado||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)throw Error('Configuração indisponível neste momento.');
  if(opcoes?.clube!==t.clube||opcoes?.ano!==t.ano||!ROTINAS_BOLAS_PARADAS.ofensiva.includes(opcoes.ofensiva)||!ROTINAS_BOLAS_PARADAS.defensiva.includes(opcoes.defensiva))throw Error('Rotina ou contexto inválido.');
- return {...c,tecnico:{...t,bolasParadasF46:{versao:1,clube:t.clube,ano:t.ano,ofensiva:opcoes.ofensiva,defensiva:opcoes.defensiva}}};
+ return {...c,tecnico:{...t,bolasParadasF46:{versao:1,clube:t.clube,ano:t.ano,ofensiva:opcoes.ofensiva,defensiva:opcoes.defensiva,manuais:validarManuaisBolasParadas(opcoes.manuais,opcoes.defensiva)}}};
+}
+
+export function validarManuaisBolasParadas(manuais={},defensiva='mista'){
+ const limites={cobrador:1,alvos:2,cobertura:2,marcadores:defensiva==='zona'?4:3,rebote:2},r={};
+ for(const grupo of [['cobrador','alvos','cobertura'],['marcadores','rebote']]){
+  const vistos=new Set();for(const papel of grupo){const ids=manuais?.[papel]??[];if(!Array.isArray(ids)||ids.length>limites[papel]||ids.some(id=>typeof id!=='string'||!id||vistos.has(id)||(vistos.add(id),false)))throw Error('Jogadores ou responsabilidades inválidos.');r[papel]=ids.slice();}
+ }return r;
 }

@@ -6,6 +6,7 @@ import {congelarLegadoH15,consultarLegadoH15} from './historia2/historicoLegado.
 import {centralHistoria2Disponivel,projetarCentralHistoria2} from './historia2/central.js';
 import {historia2Ativa,habilitarHistoria2} from './historia2/contratos.js';
 import {iniciarLivroH6} from './historia2/participacao.js';
+import {iniciarBaseMensalH4} from './historia2/integracaoMensal.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
 import {registrarPrologoH3} from './historia2/formacaoSelecaoFinancas.js';
 import './Carreiras.css';
@@ -2763,7 +2764,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const jogar = (cartaId = null) => {
     const base = cartaId ? escolherPretemporada(c, cartaId) : c;
     const r = jogarTemporada(base,{copasInterativas:true}), c2=r.c;
-    const k=historia2Ativa({v:1,...estado},chaveSave)?iniciarLivroH6(c2,r.card,{optIn:true}):r.card;
+    const k=historia2Ativa({v:1,...estado},chaveSave)?iniciarBaseMensalH4(base,iniciarLivroH6(c2,r.card,{optIn:true}),{optIn:true}):r.card;
     if(k.calendarioCopas||proximoCompromissoJogador(k)){seguirAgendaJogador(c2,k);return;}
     if(k.estadualEmJogo){setEstadualAberto(true);setEstado({etapa:"estadual",c:c2,card:k,ultimo:estado.ultimo,auto:false});return;}
     if (k.pendente) setEstado({ etapa: "momento", c: c2, card: k, ultimo: estado.ultimo });

@@ -1,5 +1,6 @@
 import {resumirCicloFechadoH} from './historia2/cicloTemporada.js';
 import {reconciliarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
+import {aplicarEstatisticasH6} from './historia2/estatisticasEfetivas.js';
 import {SAVE_HISTORIA} from '../simulacao/chavesCarreira.js';
 import {torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
@@ -2004,7 +2005,7 @@ export function fecharTemporada(c0, card0) { const concluida=(c0.temporadas||[])
 function fecharTemporadaBase(c0, card0) {
   const antes = c0;
   const c = clone(c0);
-  const card = normalizarTitulosCopas(clone(card0),c);
+  const card = aplicarEstatisticasH6(c,normalizarTitulosCopas(clone(card0),c));
   if(card.calendarioLigasExternas){
     Object.assign(card.classificacoesMundo,finalizarCalendarioLigasRapido(card.calendarioLigasExternas));
     delete card.calendarioLigasExternas;

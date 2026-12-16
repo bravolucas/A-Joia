@@ -306,3 +306,10 @@ export function fecharMetasTemporadaF11(t,temporada){
  const combinado={...estado,...financeiras};
  return {metasContratoF11:combinado.metasContratoF11,...revisarMetasF11(combinado,temporada)};
 }
+
+// Only an active, matching contract may receive approved annual financial objectives.
+export function vincularOrcamentoContratoF11(t,orcamento){
+ const vigencia=vigenciaContratoF11(t);
+ if(!historia(t)||!vigencia||!['vigente','ultimo-ano'].includes(vigencia.status)||t.contratoF11?.clube!==t.clube)return {};
+ return registrarIndicadoresFinanceirosF11(t,orcamento);
+}

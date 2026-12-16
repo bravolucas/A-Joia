@@ -25,3 +25,13 @@ test('F11 não concede experiência fictícia nem permite compra indevida',()=>{
  const express={...c.tecnico,modalidade:'express'};
  assert.equal(credenciaisProfissionaisF11(express),null);assert.ok(!itensLojaTecnico(express).some(x=>x.id===id));assert.throws(()=>comprarItemLojaTecnico({...c,tecnico:express},id,80,80));
 });
+
+test('F11 rejeita credencial em estado financeiro ou calendário inválido',()=>{
+ const c=criar(),id=CREDENCIAIS_F11[0].id;
+ for(const saldo of [undefined,NaN,Infinity]){
+  const t={...c.tecnico,carteiraTecnico:{...c.tecnico.carteiraTecnico,saldo}};
+  assert.throws(()=>comprarItemLojaTecnico({...c,tecnico:t},id,80,80),/inválido/);
+ }
+ assert.throws(()=>comprarItemLojaTecnico({...c,tecnico:{...c.tecnico,ano:NaN}},id,80,80),/Ano da carreira/);
+ assert.throws(()=>comprarItemLojaTecnico({...c,tecnico:{...c.tecnico,idade:85}},id,80,80),/temporada/);
+});

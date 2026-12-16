@@ -28,5 +28,6 @@ export function credenciaisProfissionaisF11(t){
 }
 export function impedimentoCredencialF11(t,id){
  if(!CREDENCIAIS_F11.some(n=>n.id===id))return null;
+ if(historiaF11(t)&&(!Number.isSafeInteger(t.ano)||t.ano<1))return 'Ano da carreira inválido';
  const r=credenciaisProfissionaisF11(t);return r?r.niveis.find(n=>n.id===id).impedimento:'Disponível apenas no Modo História V2';
 }

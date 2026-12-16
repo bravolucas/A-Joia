@@ -39,6 +39,7 @@ export function comprarItemLojaTecnico(c, id, ovrAtual, forcaAtual, salario) {
   const carteira = carteiraTecnico(t), preco = precoItemLojaTecnico(item, salario ?? t.salario);
   if (carteira.compras.some(x => x.id === id && x.ano === t.ano)) return c;
   const impedimentoF11=impedimentoCredencialF11(t,id);if(impedimentoF11)throw new Error(impedimentoF11);
+  if(CREDENCIAIS_F11.some(n=>n.id===id)&&(!Number.isFinite(carteira.saldo)||!Number.isFinite(preco)))throw new Error('Saldo pessoal ou preço inválido.');
   if (item.unicaNaCarreira && carteira.compras.some(x => x.id === id)) throw new Error('Esta melhoria só pode ser feita uma vez na carreira.');
   if (item.forca && forcaAtual>=99) throw new Error('Força máxima atingida.');
   if (item.ovr && (!Number.isFinite(ovrAtual)||ovrAtual>=99)) throw new Error('OVR máximo atingido.');

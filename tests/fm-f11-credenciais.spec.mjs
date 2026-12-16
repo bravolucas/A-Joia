@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test';
+import {instalarSave,lerSave} from './helpers/save-browser.mjs';
+import {criarJogador,VERSAO_RAPIDO} from '../src/jogador/rapido.js';
+import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico} from '../src/treinador/tecnico.js';
+import {SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
+const URL='http://127.0.0.1:4173/A-Joia/';
+for(const width of [390,1366])test('F11: credencial na loja, currículo e recarga '+width+'px',async({page},info)=>{
+ test.setTimeout(150000);
+ const nome='Auditoria Credencial',base=criarJogador({nome,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'F11-CREDENCIAL'});
+ let c=iniciarCarreiraTecnicoDireta({...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null},'equilibrado');
+ c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2}};
+ const o=c.tecnico.opcoesInicio?.[0];if(o)c=iniciarNoClubeIdolo(c,o.clube);c=prepararElencoTecnico(c);
+ const t=c.tecnico,ano=t.ano,clube=t.clube;
+ // Fixture de apresentação, não campanha jogada: requisitos explícitos.
+ c={...c,tecnico:{...t,salario:10,formacaoLoja:1,temporadas:[{ano:ano-1,clube,liga:t.liga,jogos:20,vitorias:10,empates:5,derrotas:5,posicao:5}],carteiraTecnico:{saldo:200,pagamentos:[],compras:[{id:'licenca',ano:ano-1,clube,preco:30,forca:0}]}}};
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ await page.setViewportSize({width,height:900});await page.goto(URL);
+ await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
+ async function entrar(){await page.getByRole('button',{name:/Continuar.*Auditoria Credencial|Modo Treinador.*Auditoria Credencial/}).click();}
+ await entrar();
+ await page.getByRole('button',{name:'Melhorias da carreira',exact:true}).click();
+ const loja=page.locator('.lt');
+ const inicial=loja.getByRole('article').filter({has:page.getByRole('heading',{name:'Credencial A Joia · Inicial',exact:true})});
+ const avancada=loja.getByRole('article').filter({has:page.getByRole('heading',{name:'Credencial A Joia · Avançada',exact:true})});
+ await expect(inicial.getByRole('button')).toBeEnabled();
+ await expect(avancada.getByRole('button')).toBeDisabled();
+ await inicial.getByRole('button').click();await loja.getByRole('button',{name:'Confirmar compra'}).click();
+ await expect(loja.getByRole('status')).toContainText('compra concluída');
+ await expect(inicial.getByRole('button')).toBeDisabled();
+ await expect(avancada.getByRole('button')).toBeDisabled();
+ const dados=async()=>{const s=await lerSave(page,SAVE_TREINADOR);const t=s?.c?.tecnico;return {saldo:t?.carteiraTecnico?.saldo,formacao:t?.formacaoLoja,credenciais:t?.carteiraTecnico?.compras?.filter(a=>a.id.startsWith('credencial-f11')).map(a=>a.id)};};
+ await expect.poll(dados,{timeout:30000}).toEqual({saldo:180,formacao:1,credenciais:['credencial-f11-base']});
+ await page.screenshot({path:info.outputPath('f11-loja-'+width+'.png'),fullPage:true});
+ await page.reload();await entrar();
+ await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Carreira',exact:true}).click();
+ const curriculo=page.getByRole('region',{name:'Currículo profissional'});
+ await curriculo.getByText('Credenciais profissionais de A Joia',{exact:true}).click();
+ await expect(curriculo).toContainText('Obtida em '+ano);
+ expect(await dados()).toEqual({saldo:180,formacao:1,credenciais:['credencial-f11-base']});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.screenshot({path:info.outputPath('f11-credencial-'+width+'.png'),fullPage:true});expect(erros).toEqual([]);
+});

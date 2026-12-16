@@ -64,3 +64,19 @@ export function atualizarMesaF11(t, clube, acao, condicoes={}) {
  const mesa={...atual,status:acao==='aceitar'?'pronta':'recusada'};
  return {status:mesa.status,mesa,patch:{mesasF11:{...mesas,[chave]:mesa}}};
 }
+
+// Consulta de vigência sem inferir contratos para saves antigos.
+export function vigenciaContratoF11(t){
+ const c=t?.contratoF11;
+ if(!historia(t)||!c||c.clube!==t.clube||t.desempregado||t.demitido||!Number.isInteger(t.ano)||!Number.isInteger(c.anoInicio)||!Number.isInteger(c.anoFimExclusivo)||c.anoFimExclusivo<=c.anoInicio||t.ano<c.anoInicio)return null;
+ const restantes=Math.max(0,c.anoFimExclusivo-t.ano);
+ return {status:restantes===0?'vencido':restantes===1?'ultimo-ano':'vigente',restantes,contrato:{...c}};
+}
+// Renovação explícita, somente na janela final; não altera mercado ou RNG.
+export function prepararRenovacaoF11(t,proposta,condicoes={}){
+ const vigencia=vigenciaContratoF11(t);
+ if(!vigencia||vigencia.status==='vigente'||t.fase!=='resultado'||proposta?.nome!==t.clube)return {status:'indisponivel'};
+ const avaliacao=avaliarCondicoesF11(t,proposta,condicoes);
+ if(!avaliacao.valida)return avaliacao;
+ return {...avaliacao,anoInicio:Math.max(t.ano,vigencia.contrato.anoFimExclusivo)};
+}

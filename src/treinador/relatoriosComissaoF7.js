@@ -1,3 +1,4 @@
+import {planejarRotinaBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {diagnosticoFormacaoF9} from './diagnosticoFormacaoF9.js';
 import {planejarElencoHistoria,elegivelPlanejamentoHistoria} from './planejamentoElencoHistoria.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
@@ -29,7 +30,7 @@ export function relatoriosComissaoF7(c){
   r.mercado={responsavel:esportivo.nome||'Diretor esportivo',total:plano.atual.total,proximaTemporada:plano.prox.total,fimContrato:plano.fimContrato,saidasEmprestimo:plano.saidasEmprestimo,prioridades:plano.necessidades.filter(p=>p.prioridade!=='coberta').slice(0,5).map(p=>({posicao:p.posicao,prioridade:p.prioridade,faltantes:p.faltantes,proximaFalta:p.proximaFalta}))};
  }
  const especialista=cargoAtivo(t,'especialista-bolas-paradas');
- if(especialista)r.bolasParadas={responsavel:especialista.nome||'Especialista',...sugerirCobradoresF7(elencoPainelTecnico(c))};
+ if(especialista)r.bolasParadas={responsavel:especialista.nome||'Especialista',...sugerirCobradoresF7(elencoPainelTecnico(c)),rotina:planejarRotinaBolasParadasHistoria(elencoPainelTecnico(c))};
  return r;
 }
 

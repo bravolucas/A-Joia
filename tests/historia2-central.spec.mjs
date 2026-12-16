@@ -40,6 +40,8 @@ function jogadorComHistoricoPosicional(){
  c.temporadas=[{ano,clube,posicao:c.posicao,idade:c.idade-1,ovr:60,ovrDepois:62,nota:7.5,jogos:1,gols:1,assist:0,minutos:90,titulos:[],ligaNome:'Liga de teste',porCompeticao:[{nome:'Liga de teste',origem:'fichas-h6',jogos:1,gols:1,assist:0,minutos:90}],
  livroH6:{versao:1,atletaId:c.museuId,ano,clube,perfilProducao:{versao:1,modo:'ativo',posicional:1,atletaId:c.museuId,ano,clube,posicao:c.posicao,finalizacao:60,passe:60,drible:60,defesa:40},partidas:[partida]},
  conciliacaoEstatisticasH6:{versao:1,aplicado:true,aplicavel:true,partidas:1,problemas:[],totais:{jogos:1,gols:1,assist:0,minutos:90}}}];
+ c.transferencias=[{ano,de:'Santos',para:clube,valor:12000,tipo:'venda',anos:3}];
+ c.movimentosTemporarios=[{ano,de:clube,para:'Santos',tipo:'emprestimo',anos:1}];
  return c;
 }
 for(const width of [360,390,768,1024,1366,1920])test(`H16 histórico posicional ativo em ${width}px`,async({page},info)=>{
@@ -65,6 +67,10 @@ for(const width of [360,390,768,1024,1366,1920])test(`H16 histórico posicional 
   await historico.locator('details > summary').first().click();
   await expect(historico.getByRole('heading',{name:'Estatísticas posicionais da temporada',exact:true})).toBeVisible();
   await expect(historico.getByText('Ações simuladas com cobertura conciliada da temporada.',{exact:false})).toBeVisible();
+  await expect(central.getByRole('heading',{name:'Transferências registradas',exact:true})).toBeVisible();
+  await expect(central.getByText('Maior taxa registrada',{exact:true})).toBeVisible();
+  await expect(central.getByRole('heading',{name:'Empréstimos e retornos',exact:true})).toBeVisible();
+  await expect(central.getByText('Empréstimo registrado',{exact:true})).toBeVisible();
   const tamanho=await central.evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));expect(tamanho.scroll).toBeLessThanOrEqual(tamanho.client+2);
  };
  await conferir();
@@ -72,6 +78,8 @@ for(const width of [360,390,768,1024,1366,1920])test(`H16 histórico posicional 
  await page.reload();await page.getByRole('button',{name:/Continuar · Auditoria H16/}).click();await conferir();
  const depois=await lerSave(page);
  expect(depois.c.museuId).toBe(antes.c.museuId);
+ expect(depois.c.transferencias).toEqual(antes.c.transferencias);
+ expect(depois.c.movimentosTemporarios).toEqual(antes.c.movimentosTemporarios);
  expect(depois.c.historia2).toEqual(antes.c.historia2);
  expect(depois.c.temporadas).toEqual(antes.c.temporadas);
  expect(erros).toEqual([]);

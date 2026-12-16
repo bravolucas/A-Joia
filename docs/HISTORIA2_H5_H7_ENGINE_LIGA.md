@@ -1,0 +1,7 @@
+# H5/H7 — motor experimental de participação na liga
+Base #351, 4af9783e. Branch separada para não cancelar a homologação do candidato anterior.
+- Nova carreira livre criada com ?historia2=engine recebe opt-in persistido motorLiga:1. Preview e pilot de observação continuam sem a política. A URL não migra carreira existente. Express e treinador não habilitam H1.
+- Concorrência de posição, OVR e confiança do projeto são capturados no começo da edição. Nas ligas, a chance de titularidade é ajustada pela diferença de OVR, produção recente e carga de minutos dos últimos sete dias equivalentes. A falta de ficha não é descanso. É uma política de simulação, não um diagnóstico médico.
+- Titular pode sair aos 60–80 minutos; reserva pode entrar nos últimos 15–45. Lances individuais respeitam o período em campo e os gols do clube. Cronologia registra saída; ficha H6 preserva minuto. Placar e orçamento anual de gols/assistências continuam do motor existente. Não é escalação completa de onze jogadores, nem recalcula estatísticas anuais pelas fichas.
+- Não aplica lesões, recuperação fisiológica, mudanças de OVR ou nova confiança persistente. Carga parcial de liga não inclui copas e seleção. Elenco/concorrência inicial não se atualiza a cada rodada. Não publicar.
+- Cinco testes novos, ainda sem resultado confirmado. Próximas entregas: política de escalação completa, carga intercompetição e saúde, conciliação do fechamento anual; validar carreira interativa com engine e testes de navegador.

@@ -190,3 +190,13 @@ export function perguntasEntrevistaF11(t,vaga){
  const nivel=Number.isFinite(vaga.elenco)?vaga.elenco:50;
  return [{id:'ambicao',pergunta:nivel>=80?'Como pretende lidar com a pressão por títulos?':nivel>=60?'Qual é sua ambição para o projeto esportivo?':'Como pretende construir uma equipe competitiva?',opcoes:[{id:'prudente',texto:'Construir resultados sustentáveis'},{id:'equilibrada',texto:'Evoluir com metas competitivas'},{id:'ambiciosa',texto:'Buscar grandes resultados imediatamente'}]},{id:'elenco',pergunta:'Qual será sua prioridade na gestão do elenco?',opcoes:[{id:'base',texto:'Desenvolver jovens'},{id:'equilibrio',texto:'Equilibrar experiência e juventude'},{id:'reforcos',texto:'Buscar reforços pontuais'}]},{id:'orcamento',pergunta:'Como pretende administrar os recursos disponíveis?',opcoes:[{id:'economia',texto:'Priorizar sustentabilidade financeira'},{id:'equilibrio',texto:'Investir dentro do orçamento'},{id:'investimento',texto:'Solicitar investimentos adicionais'}]}];
 }
+
+// Perfil derivado somente de indicadores disponíveis, sem presumir crise financeira.
+export function perfilDiretoriaF11(vaga,contexto={}){
+ const nivel=Number.isFinite(vaga?.elenco)?vaga.elenco:null;
+ const crise=contexto.criseFinanceira===true;
+ const acesso=contexto.acesso===true,rebaixamento=contexto.rebaixamento===true;
+ const prioridadeElenco=crise?'base':acesso||rebaixamento?'equilibrio':nivel===null?'equilibrio':nivel>=80?'reforcos':nivel<60?'base':'equilibrio';
+ const prioridadeOrcamento=crise||rebaixamento?'economia':contexto.investimentoAutorizado===true?'investimento':'equilibrio';
+ return {prioridadeElenco,prioridadeOrcamento,perfil:crise?'reestruturacao-financeira':rebaixamento?'reconstrucao':acesso?'consolidacao':nivel!==null&&nivel>=80?'competitivo':'desenvolvimento'};
+}

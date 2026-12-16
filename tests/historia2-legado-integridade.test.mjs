@@ -29,3 +29,16 @@ test('H14 rejeita fichas de tipo inválido',()=>{
 test('H14 aceita partida sem ficha individual',()=>{
  assert.notEqual(projetarPosicionalTemporadaH14(temporada({ficha:null}),'a'),null);
 });
+
+test('taxa gratuita e taxa desconhecida permanecem distintas',()=>{
+ const c={transferencias:[{ano:2026,de:'A',para:'B',valor:0},{ano:2027,de:'B',para:'C'},{ano:2028,de:'C',para:'D',valor:12000},null]};
+ const antes=JSON.stringify(c);const h=projetarHistoricoH14(c);
+ assert.deepEqual(h.transferencias.map(t=>t.valor),[0,null,12000]);assert.equal(JSON.stringify(c),antes);
+});
+test('empréstimo ativo não duplica registro cumulativo',()=>{
+ const c={movimentosTemporarios:[{ano:2026,de:'A',para:'B',tipo:'emprestimo',anos:1}],emprestimo:{inicio:2026,origem:'A',destino:'B',duracao:1}};
+ const h=projetarHistoricoH14(c);assert.equal(h.movimentosTemporarios.length,1);assert.equal(h.movimentosTemporarios[0].ativo,true);
+});
+test('save antigo sem movimentações mantém listas vazias',()=>{
+ const h=projetarHistoricoH14({});assert.deepEqual(h.transferencias,[]);assert.deepEqual(h.movimentosTemporarios,[]);
+});

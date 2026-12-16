@@ -2,6 +2,7 @@ import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 import {registrarPartidaH6} from './historia2/participacao.js';
 import {reconciliarCopaEncerradaH6} from './historia2/coberturaCopas.js';
 import {contextoEscalacaoH,decidirParticipacaoH} from './historia2/escalacaoLiga.js';
+import {concluirMicrocicloH7} from './historia2/treinoCalendario.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {ehClassico} from '../simulacao/classicos.js';
@@ -321,6 +322,7 @@ function passoJogador(card,estrategia){
    k=registrarRecente(k,{ano:card.ano,data:prox.data,competicao:'liga',rodada:prox.rodada,casa:jogo.casa,fora:jogo.fora,golsCasa:jogo.golsCasa,golsFora:jogo.golsFora,
     resultado:doTime>contra?'V':doTime<contra?'D':'E',forcaCasa:forcaDe(jogo.casa),forcaFora:forcaDe(jogo.fora),...(estrategias[prox.rodada]?{estrategia:estrategias[prox.rodada]}:{}),...(probabilidades?{probabilidades}:{}),...(lances?{lances}:{})},`liga|${l.liga}|${prox.rodada}`);
   }
+  k=concluirMicrocicloH7(card,k,prox);
   if(k.ligaPropria.indice>=l.rodadas.length)k=concluirLigaPropria(k);
   return {card:sincronizarCard(k),jogou:true,data:prox.data,tipo:'liga'};
  }

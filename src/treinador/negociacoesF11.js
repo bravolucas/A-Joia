@@ -119,7 +119,7 @@ export function liquidarRescisaoF11(t,motivo,opcoes={}){
  const chave=JSON.stringify([r.clube,t.contratoF11.anoInicio,r.ano,motivo]);
  const historico=Array.isArray(t.rescisoesF11)?t.rescisoesF11:[];
  if(historico.some(x=>x.chave===chave))return {};
- const patch={rescisoesF11:[...historico,{...r,chave}],contratoF11:null,renovacaoF11:null};
+ const patch={rescisoesF11:[...historico,{...r,chave}],contratoF11:null,renovacaoF11:null,...arquivarMetasF11(t)};
  if(r.indenizacao>0){
  const carteira=t.carteiraTecnico||{saldo:0,pagamentos:[],compras:[]};
  const pagamentos=carteira.pagamentos||[];
@@ -227,4 +227,9 @@ export function parecerMetasF11(t,clube=t?.clube){
  const cumpridas=metas.filter(m=>m.status==='cumprida').length,descumpridas=metas.filter(m=>m.status==='descumprida').length;
  const avaliadas=cumpridas+descumpridas;
  return {cumpridas,descumpridas,pendentes:metas.length-avaliadas,aproveitamento:avaliadas?cumpridas/avaliadas:null,parecer:!avaliadas?'sem-avaliacao':cumpridas>descumpridas?'favoravel':cumpridas<descumpridas?'desfavoravel':'neutro'};
+}
+
+export function arquivarMetasF11(t){
+ if(!historia(t)||!Array.isArray(t.metasContratoF11)||!t.metasContratoF11.length)return {};
+ return {historicoMetasF11:[...(Array.isArray(t.historicoMetasF11)?t.historicoMetasF11:[]),...t.metasContratoF11.map(m=>({...m,status:m.status==='pendente'?'encerrada-sem-avaliacao':m.status}))],metasContratoF11:[]};
 }

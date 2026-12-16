@@ -208,7 +208,9 @@ export function criarMetasContratoF11(t,vaga,contexto={}){
  if(!historia(t)||!vaga?.nome||!Number.isInteger(t.ano))return [];
  const perfil=perfilDiretoriaF11(vaga,contexto);
  const meta=contexto.disputaAcesso===true?{tipo:'acesso'}:perfil.perfil==='competitivo'?{tipo:'titulo-liga'}:perfil.perfil==='consolidacao'?{tipo:'permanencia'}:{tipo:'objetivo-esportivo'};
- return [{...meta,clube:vaga.nome,ano:t.ano,status:'pendente'}];
+ const contrato=t.contratoF11;
+ const fim=contrato?.clube===vaga.nome&&Number.isInteger(contrato.anoFimExclusivo)?Math.min(t.ano+5,contrato.anoFimExclusivo):t.ano+1;
+ return Array.from({length:Math.max(1,fim-t.ano)},(_,i)=>({...meta,clube:vaga.nome,ano:t.ano+i,status:'pendente'}));
 }
 export function avaliarMetasContratoF11(metas,temporada){
  return (Array.isArray(metas)?metas:[]).map(m=>{

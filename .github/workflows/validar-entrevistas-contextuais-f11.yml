@@ -1,0 +1,19 @@
+name: Validar entrevistas contextuais F11
+on:
+  pull_request:
+    branches: [feat/f11-competencias-profissionais]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  entrevistas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f11-entrevista-contextual.test.mjs tests/fm-f11-negociacoes-profissionais.test.mjs tests/contrato-tecnico.test.mjs tests/central-tecnicos-v2.test.mjs
+      - run: npm run build

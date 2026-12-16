@@ -281,3 +281,12 @@ export function registrarIndicadoresFinanceirosF11(t,orcamento){
  const novas=campos.filter(([tipo,campo])=>Number.isFinite(orcamento[campo])&&orcamento[campo]>=0&&!metas.some(m=>m.tipo===tipo&&m.clube===t.clube&&m.ano===t.ano)).map(([tipo,campo])=>({tipo,clube:t.clube,ano:t.ano,status:'pendente',limite:orcamento[campo],moeda:orcamento.moeda}));
  return novas.length?{metasContratoF11:[...metas,...novas]}:{};
 }
+
+// Transfer fees only: exclude wages, signing bonuses and unrelated cash movements.
+export function apurarTransferenciasF11(t){
+ const g=t?.gestao;
+ if(!historia(t)||!t.clube||g?.clube!==t.clube||g.ano!==t.ano||!Array.isArray(g.movimentos))return null;
+ const registros=g.movimentos.filter(m=>m.ano===t.ano&&['compra','venda'].includes(m.tipo));
+ if(registros.some(m=>m.moeda!=='EUR'||!Number.isFinite(m.valor)||m.valor<0))return null;
+ return {clube:t.clube,ano:t.ano,moeda:'EUR',despesasTransferencias:registros.filter(m=>m.tipo==='compra').reduce((s,m)=>s+m.valor,0),receitasTransferencias:registros.filter(m=>m.tipo==='venda').reduce((s,m)=>s+m.valor,0)};
+}

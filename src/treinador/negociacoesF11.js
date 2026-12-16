@@ -149,8 +149,9 @@ export function avaliarEntrevistaF11(t,vaga,respostas={}){
  // Preferências explícitas do projeto; sem dados, nenhuma penalidade inventada.
  const ajusteElenco=['base','equilibrio','reforcos'].includes(vaga.prioridadeElenco)?(elenco===vaga.prioridadeElenco?5:elenco==='equilibrio'?0:-3):0;
  const ajusteOrcamento=['economia','equilibrio','investimento'].includes(vaga.prioridadeOrcamento)?(orcamento===vaga.prioridadeOrcamento?5:orcamento==='equilibrio'?0:-3):0;
- const nota=Math.round(limite(55+(reputacao-nivel)*0.65+(desempenho-50)*0.3+ajuste+ajusteElenco+ajusteOrcamento));
- return {status:'avaliada',clube:vaga.nome,nota,reputacao,desempenho,ambicao,elenco,orcamento,ajusteElenco,ajusteOrcamento,parecer:nota>=70?'favoravel':nota>=45?'em-analise':'desfavoravel'};
+ const merito=meritoEsportivoF11(t)?.pontos??0;
+ const nota=Math.round(limite(55+(reputacao-nivel)*0.65+(desempenho-50)*0.3+ajuste+ajusteElenco+ajusteOrcamento+merito));
+ return {status:'avaliada',clube:vaga.nome,nota,reputacao,desempenho,merito,ambicao,elenco,orcamento,ajusteElenco,ajusteOrcamento,parecer:nota>=70?'favoravel':nota>=45?'em-analise':'desfavoravel'};
 }
 
 // Uma entrevista por vaga e edição; reabrir a tela não altera o parecer.

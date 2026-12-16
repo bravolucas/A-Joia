@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {iniciarSaudeH7,disponibilidadeH7,concluirSaudeH7,riscoLesaoH7,indisponibilidadeMensalH7} from '../src/jogador/historia2/saudeLiga.js';
+import {iniciarSaudeH7,disponibilidadeH7,concluirSaudeH7,riscoLesaoH7,indisponibilidadeMensalH7,herdarSaudeH7,concluirRetornoCopaH7} from '../src/jogador/historia2/saudeLiga.js';
 import {decidirParticipacaoH} from '../src/jogador/historia2/escalacaoLiga.js';
 import {escolherTreinoH7,preverMicrocicloH7} from '../src/jogador/historia2/treinoCalendario.js';
 import {iniciarLivroH6,registrarPartidaH6} from '../src/jogador/historia2/participacao.js';
@@ -47,4 +47,32 @@ test('H7 risco é limitado, determinístico, não inventa lesão em ausências',
  assert.ok(riscoLesaoH7(a,{...ctx,saude,fisico:{carga:999}},90)<=.04);
  assert.equal(jogar(a,0,0,()=>0).saudeH7.eventos.length,0);
  assert.deepEqual(jogar(a,0,90,()=>0),jogar(JSON.parse(JSON.stringify(a)),0,90,()=>0));
+});
+
+test('H7 lesão permanece em outra edição quando o relógio comprova continuidade',()=>{
+ const a=novo(),anterior={...a,saudeH7:{...a.saudeH7,eventos:[{id:'fim',nome:'Entorse',inicio:360,liberacao:381,retornos:[]}]}};
+ const c2={...c,ano:2031,temporadas:[anterior]};
+ const b=iniciarLivroH6(c2,{ano:2031,clube:'Novo',escalacaoH:{versao:1,atletaId:'saude',ano:2031,clube:'Novo'},ligaPropria:{liga:'L',rodadas:[{rodada:1,data:.4}],indice:0}},{optIn:true});
+ const herdado=herdarSaudeH7(c2,b);assert.equal(herdado.herdadoDe,2030);
+ const d=iniciarSaudeH7(c2,b);
+ assert.equal(disponibilidadeH7(d,.4).situacao,'afastado');assert.equal(disponibilidadeH7(d,.4).diasRestantes,9);
+ assert.equal(disponibilidadeH7(d,1).situacao,'retorno');assert.equal(disponibilidadeH7(d,1).limite,45);
+ assert.equal(herdarSaudeH7({...c2,museuId:'outro'},b),null);
+});
+test('H7 retorno por copa requer ficha datada nova e não cria outra lesão',()=>{
+ const a=jogar(novo(),0,90,()=>0);
+ const data=1.25,origem='copa|retorno';
+ const b=registrarPartidaH6(a,{ano:2030,competicao:'Copa',data,casa:'A',fora:'B',golsCasa:1,golsFora:0,lances:{jogou:true,titular:true,minutos:45,gols:0,assist:0,saida:45}},origem);
+ const id=JSON.stringify([2030,'Copa',origem]);
+ const d=concluirRetornoCopaH7(a,b,data,id);
+ assert.equal(d.saudeH7.eventos.length,1);assert.equal(disponibilidadeH7(d,1.4).limite,65);
+ assert.equal(concluirRetornoCopaH7(d,d,data,id),d);
+ assert.equal(concluirRetornoCopaH7(a,b,null,id),b);
+});
+test('H7 pênaltis sem cobrador disponível não pedem escolha individual',async()=>{
+ const {iniciarDisputa,avancarDisputa}=await import('../src/competicoes/disputaPenaltis.js');
+ const base={seed:'saude-penaltis',usuario:'A',adversario:'B',ordem:1,primeiro:'usuario'};
+ const d=avancarDisputa(iniciarDisputa({...base,semCobradorUsuario:true}));
+ assert.equal(d.status,'concluida');assert.ok(d.batidas.length>0);assert.ok(d.batidas.every(b=>!b.proprio));
+ assert.equal(avancarDisputa(iniciarDisputa(base)).status,'escolher-zona');
 });

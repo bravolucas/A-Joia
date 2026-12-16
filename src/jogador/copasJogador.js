@@ -3,6 +3,7 @@ import {registrarPartidaH6} from './historia2/participacao.js';
 import {reconciliarCopaEncerradaH6} from './historia2/coberturaCopas.js';
 import {contextoEscalacaoH,decidirParticipacaoH} from './historia2/escalacaoLiga.js';
 import {concluirMicrocicloH7} from './historia2/treinoCalendario.js';
+import {concluirSaudeH7} from './historia2/saudeLiga.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {ehClassico} from '../simulacao/classicos.js';
@@ -35,7 +36,7 @@ export function lancesJogadorCopa(card,campanha,chave,contextoLiga=null){
  const share=Number.isFinite(card.share)?card.share:.7;
  const dinamica=contextoLiga?decidirParticipacaoH(contextoLiga,rng):null;
  const entrou=dinamica?dinamica.jogou:rng()<=Math.min(.98,share+.08);
- if(!entrou&&!r.disputaPenaltis?.batidas.some(b=>b.proprio))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[],...(dinamica?{entrada:null,saida:null}: {})},chave);
+ if(!entrou&&!r.disputaPenaltis?.batidas.some(b=>b.proprio))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[],...(dinamica?{entrada:null,saida:null,...(dinamica.motivoAusencia?{motivoAusencia:dinamica.motivoAusencia}:{})}: {})},chave);
  const titular=dinamica?dinamica.titular:rng()<share,minutos=dinamica?dinamica.minutos:titular?90:15+Math.floor(rng()*30),fracao=minutos/90;
  const taxa=card.jogos>0?Math.min(1.2,(card.gols||0)/card.jogos):0,taxaA=card.jogos>0?Math.min(1.2,(card.assist||0)/card.jogos):0;
  const pg=Math.min(.85,Math.max(PESO_GOL[card.posicao]??.1,taxa/1.6))*fracao,pa=Math.min(.7,Math.max(PESO_ASSIST[card.posicao]??.1,taxaA/1.6))*fracao;
@@ -323,6 +324,7 @@ function passoJogador(card,estrategia){
     resultado:doTime>contra?'V':doTime<contra?'D':'E',forcaCasa:forcaDe(jogo.casa),forcaFora:forcaDe(jogo.fora),...(estrategias[prox.rodada]?{estrategia:estrategias[prox.rodada]}:{}),...(probabilidades?{probabilidades}:{}),...(lances?{lances}:{})},`liga|${l.liga}|${prox.rodada}`);
   }
   k=concluirMicrocicloH7(card,k,prox);
+  k=concluirSaudeH7(card,k,prox,contextoEscalacaoH(card,prox));
   if(k.ligaPropria.indice>=l.rodadas.length)k=concluirLigaPropria(k);
   return {card:sincronizarCard(k),jogou:true,data:prox.data,tipo:'liga'};
  }

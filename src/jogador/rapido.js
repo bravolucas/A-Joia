@@ -1,4 +1,5 @@
 import {resumirCicloFechadoH} from './historia2/cicloTemporada.js';
+import {reconciliarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
 import {SAVE_HISTORIA} from '../simulacao/chavesCarreira.js';
 import {torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
@@ -2214,14 +2215,16 @@ function fecharTemporadaBase(c0, card0) {
   // Teto suave: acima de 85 o potencial rende cada vez menos; passar de 92 exige teto alto e boas escolhas.
   const potEfetivo = Object.fromEntries(Object.entries(c.potencial || {}).map(([a, p]) => [a, p > TETO_SUAVE ? Math.round(TETO_SUAVE + (p - TETO_SUAVE) * 0.55) : p]));
   const novos = evoluirAtributos({ ...c.attrs, fintas: 3, pernaRuim: 3 }, { ...potEfetivo, fintas: 3, pernaRuim: 3 }, c.idade, personaCurva, null, reduc, fatorDes * ritmoJovem, 1 + nTit * 0.05);
-  ATTRS.forEach((a) => { c.attrs[a] = novos[a]; });
+  const conciliacaoH4=reconciliarEvolucaoH4(c,card,novos,potEfetivo);
+  if(conciliacaoH4)card.conciliacaoH4=conciliacaoH4;
+  ATTRS.forEach((a) => { c.attrs[a] = conciliacaoH4?conciliacaoH4.atributos[a]:novos[a]; });
   if (c.flags.cronica) { c.attrs.velocidade = clampR(c.attrs.velocidade - 1, 40, 99); c.attrs.fisico = clampR(c.attrs.fisico - 1, 40, 99); }
 
   // Cada variação vem com o motivo, pra o resumo explicar por que o número andou.
   const motivos = [];
   if (card.pretemporada?.deltaOvr) motivos.push({ txt: `Pré-temporada: ${card.pretemporada.nome}`, d: card.pretemporada.deltaOvr });
   const dCurva = ovrDe(c) - ovrNivelAntes;
-  if (dCurva) motivos.push({ txt: dCurva > 0 ? "Evolução natural (idade e potencial)" : "Desgaste da idade", d: dCurva });
+  if (dCurva) motivos.push({ txt: conciliacaoH4?`Evolução conciliada (${conciliacaoH4.meses} meses registrados)`:dCurva > 0 ? "Evolução natural (idade e potencial)" : "Desgaste da idade", d: dCurva });
   if (card.lesao === "ruptura de ligamento") {
     const antesL = ovrDe(c);
     c.attrs.velocidade = clampR(c.attrs.velocidade - 2, 40, 99); c.attrs.fisico = clampR(c.attrs.fisico - 1, 40, 99);

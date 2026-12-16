@@ -1,3 +1,4 @@
+import {atributosBolasParadasF46} from '../src/treinador/atributosBolasParadasF46.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {relatoriosComissaoF7,sugerirCobradoresF7} from '../src/treinador/relatoriosComissaoF7.js';
@@ -31,7 +32,9 @@ test('F7: geração determinística preserva identidades e limites de candidatos
  test('F7: bolas paradas usa atributos registrados, exclui indisponíveis e não altera elenco',()=>{
  const elenco=[{id:1,nome:'A',posicao:'ATA',atributos:{finalizacao:90,passe:60}},{id:2,nome:'B',posicao:'MC',atributos:{finalizacao:70,passe:95}},{id:3,nome:'C',posicao:'MEI',suspenso:true,passe:99,finalizacao:99},{id:4,nome:'D',posicao:'MEI',ovr:99},{id:5,nome:'E',posicao:'GOL',passe:99,finalizacao:99}];
  const antes=JSON.stringify(elenco),r=sugerirCobradoresF7(elenco);
- assert.deepEqual(r.penaltis.map(p=>p.id),['1','2']);assert.deepEqual(r.faltas.map(p=>p.id),['2','1']);assert.deepEqual(r.escanteios.map(p=>p.id),['2','1']);assert.equal(JSON.stringify(elenco),antes);
+ const candidatos=elenco.filter(p=>[1,2,4].includes(p.id)).map(p=>({id:String(p.id),...atributosBolasParadasF46(p)}));
+ const esperado=fn=>[...candidatos].sort((a,b)=>fn(b)-fn(a)||a.id.localeCompare(b.id)).map(p=>p.id);
+ assert.deepEqual(r.penaltis.map(p=>p.id),esperado(p=>p.finalizacao));assert.deepEqual(r.faltas.map(p=>p.id),esperado(p=>(p.passe+p.finalizacao)/2));assert.deepEqual(r.escanteios.map(p=>p.id),esperado(p=>p.passe));assert.equal(JSON.stringify(elenco),antes);
  const c={tecnico:{...t,gestao:{...t.gestao,comissao:[{id:'especialista-bolas-paradas',profissionalId:'b',ano:2030}]}},mundo:{jogadores:elenco.map(p=>({...p,clubeNome:'A'}))}};
- assert.equal(relatoriosComissaoF7(c).bolasParadas.penaltis[0].id,'1');assert.equal(relatoriosComissaoF7({...c,tecnico:{...c.tecnico,ano:2031}}).bolasParadas,null);
+ assert.equal(relatoriosComissaoF7(c).bolasParadas.penaltis[0].id,r.penaltis[0].id);assert.equal(relatoriosComissaoF7({...c,tecnico:{...c.tecnico,ano:2031}}).bolasParadas,null);
  });

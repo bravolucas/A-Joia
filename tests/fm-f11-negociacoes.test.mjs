@@ -68,3 +68,17 @@ test('F11: renovação preserva salário vigente e exige confiança da diretoria
  assert.deepEqual(ativarRenovacaoF11({...n,clube:'Santos'}),{renovacaoF11:null});
  assert.equal(confirmarRenovacaoF11({...t,diretoria:30},p).status,'recusada');
 });
+
+test('F11: approved financial targets use real annual transfer fees and preserve future financial goals',async()=>{
+ const {vincularOrcamentoContratoF11,fecharMetasTemporadaF11}=await import('../src/treinador/negociacoesF11.js');
+ const t={...base().tecnico,clube:'Flamengo',desempregado:false,contratoF11:{clube:'Flamengo',anoInicio:2031,anoFimExclusivo:2034},metasContratoF11:[{tipo:'titulo-liga',clube:'Flamengo',ano:2032,status:'pendente'},{tipo:'limite-folha',clube:'Flamengo',ano:2032,status:'pendente',limite:100,moeda:'EUR'}],gestao:{clube:'Flamengo',ano:2031,movimentos:[{tipo:'compra',ano:2031,valor:80,moeda:'EUR'},{tipo:'venda',ano:2031,valor:120,moeda:'EUR'},{tipo:'compra',ano:2030,valor:900,moeda:'EUR'}]}};
+ const o={clube:'Flamengo',ano:2031,aprovado:true,moeda:'EUR',limiteTransferencias:100,metaReceitaVendas:150};
+ const n={...t,...vincularOrcamentoContratoF11(t,o)};
+ assert.equal(n.metasContratoF11.length,4);assert.deepEqual(vincularOrcamentoContratoF11(n,o),{});
+ const p=fecharMetasTemporadaF11(n,{clube:'Flamengo',ano:2031,rebaixado:true});
+ assert.equal(p.metasContratoF11.find(m=>m.tipo==='limite-transferencias').status,'cumprida');
+ assert.equal(p.metasContratoF11.find(m=>m.tipo==='receita-vendas').status,'descumprida');
+ assert.equal(p.metasContratoF11[0].tipo,'acesso');assert.equal(p.metasContratoF11[1].tipo,'limite-folha');
+ assert.deepEqual(fecharMetasTemporadaF11(n,{clube:'Flamengo',ano:2031,interrompida:true}),{});
+ assert.deepEqual(vincularOrcamentoContratoF11({...t,modalidade:'express'},o),{});
+});

@@ -66,7 +66,7 @@ test('H14 média ponderada da carreira não usa média simples de temporadas',()
  assert.equal(h.notasCarreira.completa,true);
  const legado={...c,temporadas:[...c.temporadas,{ano:2032,clube:'A'}]};
  assert.equal(projetarHistoricoH14(legado).notasCarreira.completa,false);
- const repetida=acumularNotasCarreiraH14([h.temporadas[0],h.temporadas[0],h.temporadas[1]]);
+ const repetida=acumularNotasCarreiraH14([h.temporadas[1],h.temporadas[1],h.temporadas[0]]);
  assert.equal(repetida.avaliadas,1);assert.deepEqual(repetida.anosExcluidos,[2030]);
 });
 test('H15 snapshot preserva nota ponderada após transição para treinador',()=>{

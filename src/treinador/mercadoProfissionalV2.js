@@ -1,5 +1,6 @@
 // Mercado compartilhado dos treinadores v2. Escalas iniciais de design, não dados oficiais.
 import {perfilInstitucionalClube} from './perfilInstitucional.js';
+import {criteriosCandidaturaF11} from './criteriosCandidaturaF11.js';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const num=(n,d)=>Number.isFinite(n)?n:d;
 const PRINCIPAIS=new Set(['inglaterra','espanha','italia','alemanha','franca']);
@@ -133,7 +134,8 @@ export function avaliarCandidaturaTecnico({tecnico,clube,referencia,vagas}){
   const chance=clamp(.68+(12-diferenca)*.016+perfil.forma*.006+(clube.idolo?.08:0)+afinidade.nota*.006-excesso*.008-abaixo*.012,.01,.96);
   const motivo=diferenca>20?'Projeto exigente: a diretoria poderá preferir candidatos mais experientes.':diferenca<-25?'Projeto abaixo do seu prestígio: a diretoria avaliará sua adequação.':'Seu perfil pode ser avaliado pela diretoria.';
   const projeto=projetos[0]||{...clube,nivelProjeto:Math.round(nivel),afinidadeProjeto:afinidade,motivo:'Candidatura voluntária'};
-  return {status:'elegivel',chance,motivo,projeto,compatibilidade:projetos.length?'habitual':'fora-da-faixa'};
+  const compatibilidade=projetos.length?'habitual':'fora-da-faixa';
+  return {status:'elegivel',chance,motivo,projeto,compatibilidade,criteriosF11:criteriosCandidaturaF11({perfil,nivel,afinidade,compatibilidade,clube})};
  }
  if(!projetos.length)return {status:'incompativel',motivo:'O projeto está fora da faixa profissional atual.'};
  const nivel=prestigioClubeMercado(clube);

@@ -1,5 +1,7 @@
 import {diagnosticarElenco,normalizarPosicao} from '../simulacao/profundidadeElenco.js';
-import {salarioMensalEuro} from '../simulacao/economia.js';
+import {salarioMensalEuro,valorMercadoEuro,VERSAO_ECONOMIA} from '../simulacao/economia.js';
+import {promoverJovemBaseV2} from './baseFormacaoV2.js';
+import {registroCentral,podarCentral} from '../simulacao/transferenciasMundo.js';
 import {livreAptoReposicaoHistoria} from './reposicaoLivresHistoria.js';
 import {folhasSalariaisHistoria} from './emprestimoHistoria.js';
 // Planejador consultivo e determinístico. Não contrata, não promove nem
@@ -16,7 +18,8 @@ export function planejarRecuperacaoTransicaoF8({mundo,clube,clubeControlado,ano}
  const resultado={clube:nome,ano,antes,meta,folha,teto:teto??null,margemInicial:Number.isFinite(teto)?Math.max(0,teto-folha):null,acoes:[],depois:antes,motivo:null};
  if(antes>=meta){resultado.motivo='sem-emergencia';return resultado;}
  if(!Number.isFinite(teto)||!Number.isFinite(caixa)||caixa<0||teto<=folha){resultado.motivo='sem-margem-confirmada';return resultado;}
- const pool=[],vistos=new Set();
+ const pool=[],vistos=new Set(),idsAcademias=new Map();
+ for(const a of Object.values(mundo.academiasV2||{}))for(const p of a?.candidatos||[])if(p?.id!=null){const k=String(p.id);idsAcademias.set(k,(idsAcademias.get(k)||0)+1);}
  const registrar=(p,tipo)=>{
   if(p.id==null||vistos.has(String(p.id)))return;
   const salario=salarioMensalEuro({...p,liga:clube.liga});
@@ -25,15 +28,15 @@ export function planejarRecuperacaoTransicaoF8({mundo,clube,clubeControlado,ano}
  };
  // Somente jovens reais da própria academia, aptos por mérito.
  for(const p of mundo.academiasV2?.[nome]?.candidatos||[]){
-  if(!p||p.id==null||ids.has(String(p.id))||p.clubeNome!==nome||p.aposentado||p.emprestimo||p.voce||p.indisponivel||p.suspenso||p.lesao?.jogosRestantes>0||!Number.isInteger(p.idade)||p.idade<18||p.idade>20||!normalizarPosicao(p.posicao)||!Number.isFinite(p.ovr)||p.ovr<1||p.ovr>99)continue;
+  if(!p||p.id==null||ids.has(String(p.id))||idsAcademias.get(String(p.id))!==1||p.clubeNome!==nome||p.aposentado||p.emprestimo||p.voce||p.indisponivel||p.suspenso||p.lesao?.jogosRestantes>0||!Number.isInteger(p.idade)||p.idade<18||p.idade>20||!normalizarPosicao(p.posicao)||!Number.isFinite(p.ovr)||p.ovr<1||p.ovr>99)continue;
   if(p.ovr<clube.forca-12&&!(p.potencial>=clube.forca+6))continue;
   registrar(p,'promocao');
  }
  for(const p of jogadores){
-  if(!livreAptoReposicaoHistoria(p)||p.movimentos?.some(m=>m.ano===ano&&m.para&&m.de!==m.para)||p.ovr<clube.forca-23||p.ovr>clube.forca+10)continue;
+  if(idsAcademias.has(String(p.id))||!livreAptoReposicaoHistoria(p)||p.movimentos?.some(m=>m.ano===ano&&m.para&&m.de!==m.para)||p.ovr<clube.forca-23||p.ovr>clube.forca+10)continue;
   registrar(p,'livre');
  }
- let margem=teto-folha,promocoes=0;
+ let margem=teto-folha,promocoes=(mundo.academiasV2?.[nome]?.promocoes||[]).filter(p=>p.ano===ano).length;
  const cobertura=e=>diagnosticarElenco(e,{contarSecundarias:true}).totalFaltante;
  const temGoleiro=e=>e.some(p=>normalizarPosicao(p.posicao)==='GOL');
  while(elenco.length<meta){
@@ -47,4 +50,41 @@ export function planejarRecuperacaoTransicaoF8({mundo,clube,clubeControlado,ano}
  resultado.depois=elenco.length;resultado.margemFinal=margem;resultado.coberturaDepois=cobertura(elenco);resultado.goleiro=temGoleiro(elenco);
  resultado.motivo=elenco.length>=meta?'meta-numerica-atingida':'recursos-ou-atletas-insuficientes';
  return resultado;
+}
+
+// Executor isolado para a passagem ENTRE temporadas, antes do novo clube
+// preparar seu elenco. Não roda a virada anual, não altera temporadas antigas.
+// O chamador deve comprovar a transição e o contexto da janela.
+export function executarRecuperacaoTransicaoF8({mundo,clube,clubeControlado,ano}={}){
+ const nome=clube?.nome,fin=mundo?.financasClubesV2?.[nome];
+ const vazio=(motivo,plano=null)=>({mundo,plano,executadas:[],motivo});
+ if(!Number.isSafeInteger(mundo?.temporada)||mundo.temporada<0||fin?.ultimoAno!==ano-1)return vazio('contexto-financeiro-nao-confirmado');
+ const plano=planejarRecuperacaoTransicaoF8({mundo,clube,clubeControlado,ano});
+ if(!plano?.acoes.length)return vazio(plano?.motivo||'contexto-invalido',plano);
+ const academia=mundo.academiasV2?.[nome],promovidos=[],livres=new Map(),central=[],executadas=[];
+ const temporada=mundo.temporada+1;
+ for(const a of plano.acoes){
+  if(a.tipo==='promocao'){
+   const p=academia?.candidatos?.find(p=>String(p.id)===a.id);
+   if(!p)return vazio('candidato-ausente',plano);
+   const atleta=promoverJovemBaseV2(p,ano,clube);
+   if(atleta.salario!==a.salario)return vazio('salario-divergente',plano);
+   promovidos.push(atleta);
+  }else{
+   const p=mundo.jogadores.find(p=>String(p.id)===a.id);
+   if(!livreAptoReposicaoHistoria(p))return vazio('livre-indisponivel',plano);
+   const contrato=p.idade>=(normalizarPosicao(p.posicao)==='GOL'?37:35)?1:p.idade>=32?2:3;
+   const atleta={...p,clubeNome:nome,liga:clube.liga,contrato,salario:a.salario,economia:VERSAO_ECONOMIA,movimentos:[...(p.movimentos||[]),{ano,temporada,tipo:'livre',de:null,para:nome,valor:0,moeda:'EUR'}].slice(-30)};
+   atleta.valor=valorMercadoEuro(atleta);livres.set(a.id,atleta);
+   central.push(registroCentral({ano,temporada,p:atleta,de:null,para:nome,valor:0,tipo:'livre'}));
+  }
+  executadas.push(a);
+ }
+ const jogadores=mundo.jogadores.map(p=>livres.get(String(p.id))||p).concat(promovidos);
+ const ids=new Set(promovidos.map(p=>String(p.id)));
+ const novaAcademia=promovidos.length?{...academia,candidatos:academia.candidatos.filter(p=>!ids.has(String(p.id))),promocoes:[...(academia.promocoes||[]),...promovidos.map(p=>({id:p.id,nome:p.nome,posicao:p.posicao,ano,ovr:p.ovr,potencial:p.potencial,merito:true,recuperacaoF8:true}))].slice(-60)}:academia;
+ const comissao=(mundo.gestoesClubes?.[nome]?.comissao||[]).filter(p=>p.ano===ano).reduce((s,p)=>s+(Number.isFinite(p.salario)?p.salario:0),0);
+ const folhaMensal=(folhasSalariaisHistoria(jogadores,p=>p.salario??salarioMensalEuro(p)).get(nome)||0)+comissao;
+ if(folhaMensal>fin.tetoSalarial||folhaMensal!==plano.folha+executadas.reduce((s,a)=>s+a.salario,0))return vazio('folha-divergente',plano);
+ return {mundo:{...mundo,jogadores,...(promovidos.length?{academiasV2:{...mundo.academiasV2,[nome]:novaAcademia}}:{}),...(central.length?{transferencias:podarCentral([...(mundo.transferencias||[]),...central],temporada)}:{}),financasClubesV2:{...mundo.financasClubesV2,[nome]:{...fin,folhaMensal}}},plano,executadas,motivo:plano.motivo};
 }

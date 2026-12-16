@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planejarRecuperacaoTransicaoF8} from '../src/treinador/recuperacaoTransicaoF8.js';
+import {planejarRecuperacaoTransicaoF8,executarRecuperacaoTransicaoF8} from '../src/treinador/recuperacaoTransicaoF8.js';
 const clube={nome:'A',forca:50,liga:'serieD'},ano=2030;
 const p=(id,posicao,extra={})=>({id,posicao,idade:24,ovr:50,contrato:0,clubeNome:null,...extra});
 function mundo(teto=100){return {jogadores:[p('a','ZAG',{clubeNome:'A',contrato:2,salario:2}),p('b','MC',{clubeNome:'A',contrato:2,salario:2}),...['GOL','LD','LE','ZAG','VOL','MEI','PD','PE','ATA','GOL'].map((pos,i)=>p('l'+i,pos)),p('fora','ATA',{clubeNome:'B',contrato:2}),p('apos','ATA',{aposentado:true}),p('mov','ATA',{movimentos:[{ano,para:'B',de:null}]})],academiasV2:{A:{candidatos:[p('j','ATA',{idade:18,clubeNome:'A',contrato:3,potencial:65}),p('menor','ATA',{idade:17,clubeNome:'A'})]}},financasClubesV2:{A:{saldo:100,tetoSalarial:teto}},gestoesClubes:{A:{comissao:[{ano,salario:5}]}}};}
@@ -19,4 +19,25 @@ test('F8 não extrapola a meta emergencial e não inventa profissionais',()=>{
  assert.equal(executar(m).depois,2);assert.equal(executar(m).acoes.length,0);
  const n=mundo();n.jogadores=n.jogadores.map(p=>p.id.startsWith('l')?{...p,clubeNome:'A',contrato:2}:p);
  assert.equal(executar(n).motivo,'sem-emergencia');assert.equal(executar(n).acoes.length,0);
+});
+
+test('executor F8 confirma vínculos e folha, sem tocar caixa, idade ou histórico',()=>{
+ const m=mundo();m.temporada=4;m.financasClubesV2.A.ultimoAno=ano-1;m.financasClubesV2.A.historico=[{ano:ano-1,receita:100}];m.caixaClubes={A:100};
+ const antes=JSON.stringify(m),r=executarRecuperacaoTransicaoF8({mundo:m,clube,ano,clubeControlado:'B'});
+ assert.equal(r.executadas.length,9);assert.equal(r.mundo.jogadores.filter(p=>p.clubeNome==='A'&&!p.aposentado).length,11);assert.equal(r.mundo.temporada,4);assert.deepEqual(r.mundo.caixaClubes,m.caixaClubes);assert.deepEqual(r.mundo.financasClubesV2.A.historico,m.financasClubesV2.A.historico);
+ assert.equal(r.mundo.financasClubesV2.A.folhaMensal,r.plano.folha+r.executadas.reduce((s,a)=>s+a.salario,0));
+ assert.equal(r.mundo.transferencias.length,r.executadas.filter(x=>x.tipo==='livre').length);
+ assert.ok(r.mundo.transferencias.every(x=>x.ano===ano&&x.temporada===5&&x.valor===0&&x.de===null));
+ assert.equal(new Set(r.mundo.jogadores.map(p=>String(p.id))).size,r.mundo.jogadores.length);
+ assert.ok(r.mundo.academiasV2.A.candidatos.every(p=>!r.mundo.jogadores.some(j=>String(j.id)===String(p.id))));
+ assert.equal(JSON.stringify(m),antes);
+ const repetido=executarRecuperacaoTransicaoF8({mundo:r.mundo,clube,ano,clubeControlado:'B'});assert.equal(repetido.executadas.length,0);assert.equal(repetido.mundo,r.mundo);
+});
+test('executor F8 bloqueia exercício não confirmado e preserva o controle humano',()=>{
+ const m=mundo();m.temporada=4;m.financasClubesV2.A.ultimoAno=ano-2;
+ assert.equal(executarRecuperacaoTransicaoF8({mundo:m,clube,ano,clubeControlado:'B'}).mundo,m);
+ m.financasClubesV2.A.ultimoAno=ano-1;
+ assert.equal(executarRecuperacaoTransicaoF8({mundo:m,clube,ano,clubeControlado:'A'}).mundo,m);
+ m.academiasV2.A.promocoes=[1,2,3].map(id=>({id,ano}));const r=executar(m);assert.ok(r.acoes.every(a=>a.tipo!=='promocao'));
+ m.academiasV2.A.promocoes=[];m.academiasV2.B={candidatos:[{...m.academiasV2.A.candidatos[0],clubeNome:'B'}]};assert.ok(executar(m).acoes.every(a=>a.id!=='j'));
 });

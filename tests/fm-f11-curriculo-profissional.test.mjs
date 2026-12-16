@@ -14,3 +14,12 @@ test('F11 não inventa números, tipo de equipe, emprego, licenças ou campanhas
  assert.equal(r.status,'sem-clube');assert.equal(r.equipeAtual,null);assert.equal(r.campanhas[0].tipoEquipe,null);assert.equal(r.campanhas[0].aproveitamento,null);assert.equal(r.campanhas[1].aproveitamento,null);assert.equal(r.campanhas[1].situacao,'avaliacao-pendente');assert.equal(r.campanhas[2].situacao,'interrompida');assert.equal(r.campanhas[3].situacao,'demissao');assert.equal(r.campanhas.length,4);
  assert.equal(curriculoProfissionalF11({...base,clubeInicialEscolhido:false}).status,'inicio');assert.equal(curriculoProfissionalF11({...base,aposentado:true}).status,'encerrado');assert.equal(curriculoProfissionalF11({...base,modalidade:'express'}),null);assert.equal(curriculoProfissionalF11({...base,motorTecnicoVersao:1}),null);
 });
+
+test('F11 lê acesso e rebaixamento reais do motor, resolve tipo legado pelo catálogo e usa títulos oficiais',()=>{
+ const t={...base,temporadas:[{ano:2027,clube:'A',liga:'serieB',acesso:{de:'serieB',para:'brasileirao'}},{ano:2028,clube:'A',liga:'brasileirao',rebaixado:{de:'brasileirao',para:'serieB'}},{ano:2029,clube:'Portugal',selecaoNome:'Portugal',liga:'selecao:UEFA',competicao:'Eliminatórias da Copa'},{ano:2029,clube:'B',liga:'serieB',acesso:{de:'serieB',para:'serieB'}}]};
+ const titulos=[{ano:2027,clube:'A',nome:'Série B'},{ano:2027,clube:'A',nome:'Série B'},{ano:2029,clube:'Portugal',nome:'Eurocopa'},{ano:2029,clube:'C',nome:'Outra taça'}];
+ const r=curriculoProfissionalF11(t,{clubes:[{nome:'A'},{nome:'B'}],titulos});
+ assert.equal(r.campanhas.find(x=>x.ano===2027).promovido,true);assert.equal(r.campanhas.find(x=>x.ano===2027).tipoEquipe,'clube');assert.equal(r.campanhas.find(x=>x.ano===2027).titulos.join(','),'Série B');
+ assert.equal(r.campanhas.find(x=>x.ano===2028).rebaixado,true);assert.equal(r.campanhas.find(x=>x.clube==='Portugal').tipoEquipe,'selecao');assert.equal(r.campanhas.find(x=>x.clube==='Portugal').competicao,'Eliminatórias da Copa');
+ assert.equal(r.campanhas.find(x=>x.clube==='B').promovido,false);assert.equal(r.campanhas.find(x=>x.clube==='B').titulos.length,0);assert.equal(curriculoProfissionalF11(t).campanhas[0].titulos,null);
+});

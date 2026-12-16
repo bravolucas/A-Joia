@@ -23,7 +23,8 @@ export function criarCronologiaPartida(j,usuario,lances,chave,duracao=j?.prorrog
  }
  if(lances?.jogou&&!lances.titular&&lances.minutos>0&&lances.minutos<90&&ladoUsuario)
   eventos.push({tipo:'entrada',lado:ladoUsuario,time:usuario,minuto:91-lances.minutos,participacao:'entrada'});
- eventos.sort((a,b)=>a.minuto-b.minuto||(a.tipo==='entrada'?-1:b.tipo==='entrada'?1:0));
+ if(lances?.jogou&&lances.titular===true&&Number.isInteger(lances.saida)&&lances.saida===lances.minutos&&lances.saida<duracao&&ladoUsuario)eventos.push({tipo:'substituicao',lado:ladoUsuario,time:usuario,minuto:lances.saida,participacao:'substituicao',descricao:'Você saiu de campo'});
+ eventos.sort((a,b)=>a.minuto-b.minuto||(a.tipo==='entrada'?-1:b.tipo==='entrada'?1:a.tipo==='substituicao'?1:b.tipo==='substituicao'?-1:0));
  let golsCasa=0,golsFora=0;
  return eventos.map(e=>{if(e.tipo==='gol'){if(e.lado==='casa')golsCasa++;else golsFora++;}return {...e,golsCasa,golsFora};});
 }

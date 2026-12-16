@@ -48,3 +48,24 @@ for(const modo of ['jogador','treinador'])for(const width of [320,1366])for(cons
  await expect(d.locator('.cce-penalti-quadro image').first()).toHaveAttribute('clip-path',/url\(#/);const href=await d.locator('.cce-penalti-quadro image').first().getAttribute('href');expect(await page.evaluate(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im.naturalWidth);im.onerror=reject;im.src=src;}),href)).toBe(1536);
  await page.screenshot({path:`test-results/penaltis-escolha-${modo}-${width}.png`});await d.locator('.cce-opcoes button').first().click();if(!reduzir){await expect(d.locator('.cce-cinematica [data-penalti-cena="cobranca"]')).toBeVisible();await expect(d.locator('.cce-cinematica .cce-revelacao')).toContainText('%');}else await expect(d.locator('.cce-cinematica')).toHaveCount(0);await expect(d.getByRole('status')).toBeVisible();await expect(d.locator(`[data-penalti-cena="${venceu?'gol':'defesa'}"]`)).toBeVisible();await expect(d.locator('.cce-rodape button')).toBeInViewport();await expect(d.locator('.cce-resultado h3')).toBeInViewport();const titulo=await d.locator('.cce-resultado h3').boundingBox(),painel=await d.locator('.cce-corpo').boundingBox();expect(titulo.y+titulo.height).toBeLessThanOrEqual(painel.y+painel.height+1);await page.screenshot({path:`test-results/penaltis-resultado-${modo}-${width}-${venceu}.png`});await page.reload();await page.getByRole('button',{name:/Continuar · Copa Teste/}).click();await expect(d.locator(`[data-penalti-cena="${venceu?'gol':'defesa'}"]`)).toBeVisible();expect(erros).toEqual([]);
 });
+
+import {ZONAS_PENALTI} from '../src/competicoes/disputaPenaltis.js';
+for(const width of [390,1366])for(const zona of ZONAS_PENALTI)test('Trajetória real: '+zona+' em '+width+'px',async({page})=>{
+ await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
+ const cp=disputa(true);const c=criarJogador({nome:'Copa Teste',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',pe:'destro',numero:9,codigo:'PENAL-TRAJETORIA'});c.clubeNome='Santos';
+ const card={...jogarTemporada(c).card,calendarioCopas:criarAgenda([cp],{ano:cp.ano,clube:'Santos'}),titulos:[]};
+ await page.goto('http://127.0.0.1:4173/A-Joia/');await instalarSave(page,{v:1,etapa:'copasClubes',c,card},"ajoia_rapido_v1");await page.reload();await page.getByRole('button',{name:/Continuar · Copa Teste/}).click();
+ const d=page.getByRole('dialog',{name:'Copa em jogo · Copa do Brasil'}),campo=d.locator('.dp-campo');
+ await d.locator('.dp-ordens button').first().click();
+ await campo.getByRole('button',{name:'Cobrar '+zona.replace('_',' ').replace('cima','alto'),exact:true}).click();
+ const bola=campo.locator('.dp-bola-animada');await expect(bola).toHaveAttribute('data-zona-chute',zona);
+ await expect(campo.locator('.dp-gol button[data-alvo=true]')).toHaveCount(1);
+ await expect(d.locator('.dp-painel')).toContainText('Resultado final dos pênaltis');
+ const pos=await campo.evaluate(el=>{
+  const bola=el.querySelector('.dp-bola-animada circle').getBoundingClientRect(),alvo=el.querySelector('.dp-gol button[data-alvo=true]').getBoundingClientRect(),gol=el.querySelector('.dp-gol').getBoundingClientRect();
+  return {x:bola.x+bola.width/2,y:bola.y+bola.height/2,alvo:{x:alvo.x+alvo.width/2,y:alvo.y+alvo.height/2},gol:{left:gol.left,right:gol.right,top:gol.top,bottom:gol.bottom},resultado:el.dataset.desfecho};
+ });
+ if(pos.resultado==='fora')expect(pos.x<pos.gol.left||pos.x>pos.gol.right||pos.y<pos.gol.top||pos.y>pos.gol.bottom).toBe(true);
+ else{expect(Math.abs(pos.x-pos.alvo.x)).toBeLessThan(2);expect(Math.abs(pos.y-pos.alvo.y)).toBeLessThan(2);}
+ await campo.screenshot({path:'test-results/penalti-trajetoria-'+zona+'-'+width+'.png'});
+});

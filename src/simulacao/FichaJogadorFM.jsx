@@ -1,3 +1,4 @@
+import {perfilInternacionalF12} from '../treinador/estatisticasSelecaoF12.js';
 import React,{useMemo,useState} from 'react';
 import {escudoDe,bandeiraDe} from '../comum/arte.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
@@ -227,6 +228,11 @@ function Selecao({f}){
  </table></div>;
 }
 
+function PassagensInternacionaisF12({c,p,bruto}){
+ const dados=useMemo(()=>perfilInternacionalF12(c?.tecnico,bruto?.mundoId??p.mundoId??bruto?.id??p.id),[c,p,bruto]);
+ if(!dados.length)return null;
+ return <section className="fj-painel"><header><h4>Desempenho sob seu comando</h4></header><p className="fj-muted">Fichas internacionais registradas no Modo Treinador. Recorte complementar, não somado aos totais do arquivo geral.</p><div className="fj-tabela-rolagem"><table className="fj-tabela"><thead><tr><th>Seleção</th><th>Ano</th><th>J</th><th>G</th><th>A</th><th>Min.</th><th>Def.</th></tr></thead><tbody>{dados.flatMap(s=>s.temporadas.map(a=><tr key={s.selecao+'|'+a.ano}><td><LinkEntidade tipo="selecao" nome={s.clube}/></td><td>{a.ano}</td><td>{n(a.jogos)}</td><td>{n(a.gols)}</td><td>{n(a.assistencias)}</td><td>{n(a.minutos)}{a.jogosComMinutos>0&&a.jogosComMinutos<a.jogos?'*':''}</td><td>{n(a.defesas)}{a.jogosComDefesas>0&&a.jogosComDefesas<a.jogos?'*':''}</td></tr>))}</tbody></table></div><p className="fj-muted">* Registro parcial. — Informação indisponível.</p></section>;
+}
 export default function FichaJogadorFM({c,p,bruto=null,conquistas,adversarios=null,acoes=null,abaInicial='geral'}){
  const [aba,setAba]=useState(ABAS.some(([id])=>id===abaInicial)?abaInicial:'geral'),[modo,setModo]=useState('temporada');
  const f=useMemo(()=>montarFichaJogador(c,p,{bruto,conquistas}),[c,p,bruto,conquistas]);
@@ -241,7 +247,7 @@ export default function FichaJogadorFM({c,p,bruto=null,conquistas,adversarios=nu
    {aba==='estatisticas'&&<Estatisticas f={f} p={p}/>}
    {aba==='transferencias'&&<Transferencias f={f}/>}
    {aba==='trofeus'&&<Trofeus f={f}/>}
-   {aba==='selecao'&&<Selecao f={f}/>}
+   {aba==='selecao'&&<><Selecao f={f}/><PassagensInternacionaisF12 c={c} p={p} bruto={bruto}/></>}
    {aba==='adversarios'&&(adversarios||<p className="fj-vazio">Sem confrontos registrados.</p>)}
   </div>
  </article>;

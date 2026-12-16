@@ -1,6 +1,6 @@
 import test from 'node:test';
 import {rankingResultadosF12} from '../src/treinador/rankingResultadosF12.js';
-import {estatisticasSelecaoF12} from '../src/treinador/estatisticasSelecaoF12.js';
+import {estatisticasSelecaoF12,lideresInternacionaisF12} from '../src/treinador/estatisticasSelecaoF12.js';
 import {historicoConvocacoesF12} from '../src/treinador/historicoConvocacoesF12.js';
 import assert from 'node:assert/strict';
 import {agirPreliminarF12,lerPreliminarF12} from '../src/treinador/listaPreliminarF12.js';
@@ -97,4 +97,19 @@ test('F12 ranking de resultados pondera competições, preserva histórico e nã
  const futuro=rankingResultadosF12({edicoes:[...arquivo.edicoes,{...mundial,ano:2035}]},catalogo);
  assert.equal(futuro.historico.at(-1).ranking.length,0);
  assert.deepEqual(futuro.historico.slice(0,2),r.historico);
+});
+
+test('F12 líderes internacionais preservam empates, excluem zeros e distinguem minutagem incompleta',()=>{
+ const atletas=[
+  {id:'a',nome:'Ana',jogos:3,gols:4,assistencias:0,minutos:270,jogosComMinutos:3,defesas:null,jogosComDefesas:0},
+  {id:'b',nome:'Beto',jogos:4,gols:4,assistencias:2,minutos:300,jogosComMinutos:3,defesas:null,jogosComDefesas:0},
+  {id:'c',nome:'Caio',jogos:3,gols:0,assistencias:2,minutos:210,jogosComMinutos:3,defesas:8,jogosComDefesas:3}
+ ];
+ const antes=JSON.stringify(atletas),r=Object.fromEntries(lideresInternacionaisF12({atletas}).map(m=>[m.id,m]));
+ assert.deepEqual(r.gols.lideres.map(a=>a.id),['a','b']);assert.equal(r.gols.valor,4);
+ assert.deepEqual(r.assistencias.lideres.map(a=>a.id),['b','c']);
+ assert.equal(r.jogos.lideres[0].id,'b');assert.equal(r.minutos.lideres[0].id,'a');
+ assert.equal(r.defesas.lideres[0].id,'c');assert.equal(JSON.stringify(atletas),antes);
+ assert.deepEqual(lideresInternacionaisF12({atletas:[]}),[]);
+ assert.deepEqual(lideresInternacionaisF12({atletas:[{id:'d',jogos:0,gols:0,assistencias:0,minutos:0,jogosComMinutos:0,defesas:null,jogosComDefesas:0}]}),[]);
 });

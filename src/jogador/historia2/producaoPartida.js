@@ -1,4 +1,6 @@
 // H6: candidato independente para calibracao e aplicacao opt-in.
+import {periodosPlacar} from '../../comum/periodosPartida.js';
+import {intervaloCopaH6} from './prorrogacaoH6.js';
 const pesos={ATA:[.36,.14],SA:[.30,.20],PE:[.24,.24],PD:[.24,.24],ME:[.18,.22],MD:[.18,.22],MEI:[.20,.30],MC:[.10,.20],VOL:[.06,.10],ZAG:[.05,.03],LD:[.04,.12],LE:[.04,.12],ALE:[.04,.12],ALD:[.04,.12],GOL:[0,.01]};
 const valido=x=>Number.isFinite(x)&&x>=1&&x<=99;
 const inteiro=x=>Number.isSafeInteger(x)&&x>=0;
@@ -12,9 +14,9 @@ function aleatorio(chave){
  let h=2166136261;for(const x of chave)h=Math.imul(h^x.charCodeAt(0),16777619);
  return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296;};
 }
-export function simularProducaoH6(perfil,p,{forma=null}={}){
+export function simularProducaoH6(perfil,p,{forma=null,periodo=false}={}){
  const f=p?.ficha;
- if(perfil?.versao!==1||!Object.hasOwn(pesos,perfil.posicao)||!['finalizacao','passe','drible'].every(a=>valido(perfil[a]))||typeof p?.id!=='string'||![p.casa,p.fora].includes(perfil.clube)||p.casa===p.fora||!f||typeof f.jogou!=='boolean'||![90,120].includes(p.duracao)||!inteiro(f.minutos)||f.minutos>p.duracao||f.jogou!==(f.minutos>0)||!inteiro(p.golsCasa)||!inteiro(p.golsFora))return null;
+ if(perfil?.versao!==1||!Object.hasOwn(pesos,perfil.posicao)||!['finalizacao','passe','drible'].every(a=>valido(perfil[a]))||typeof p?.id!=='string'||![p.casa,p.fora].includes(perfil.clube)||p.casa===p.fora||!f||typeof f.jogou!=='boolean'||!([90,120].includes(p.duracao)||periodo&&p.duracao===30)||!inteiro(f.minutos)||f.minutos>p.duracao||f.jogou!==(f.minutos>0)||!inteiro(p.golsCasa)||!inteiro(p.golsFora))return null;
  const gp=p.casa===perfil.clube?p.golsCasa:p.golsFora;
  const [pg0,pa0]=pesos[perfil.posicao],fracao=f.minutos/p.duracao;
  const fator=Number.isFinite(forma)?clamp(1+(forma-.35)*.08,.9,1.12):1;
@@ -38,11 +40,28 @@ export function resumirProducaoH6(livro){
 
 // A chave da partida vem do mesmo motor que produz os lances. Nenhuma
 // leitura do orçamento anual ou dos gols/assistências já contabilizados.
-export function producaoAtivaH6(card,jogo,usuario,chave,minutos,contexto=null){
+export function producaoAtivaH6(card,jogo,usuario,chave,minutos,contexto=null,participacao=null){
  const h=card?.livroH6,p=h?.perfilProducao;
  if(p?.modo!=='ativo'||h.versao!==1||h.conflito||p.atletaId!==h.atletaId||p.ano!==h.ano||p.ano!==card.ano||p.clube!==h.clube||p.clube!==card.clube||p.clube!==usuario||p.posicao!==card.posicao||typeof chave!=='string'||!chave||jogo?.agregado===true)return null;
  const duracao=jogo?.prorrogacao===true||jogo?.prorrogacao&&typeof jogo.prorrogacao==='object'?120:90;
  const a=contexto?.evolucao?.atributos;
  const efetivo=a&&['finalizacao','passe','drible'].every(k=>valido(a[k]))?{...p,finalizacao:a.finalizacao,passe:a.passe,drible:a.drible}:p;
+ const periodos=p.prorrogacao===1&&participacao?periodosPlacar(jogo):null;
+ if(periodos){
+  const intervalo=intervaloCopaH6(participacao,120);
+  if(!intervalo||participacao.minutos!==minutos)return null;
+  let gols=0,assistencias=0;const eventos=[];
+  for(const fase of periodos){
+   const inicio=Math.max(fase.inicio,intervalo.inicio),fim=Math.min(fase.fim,intervalo.fim);
+   const m=Math.max(0,fim-inicio+1),id=JSON.stringify([p.ano,p.clube,chave,'periodo',fase.inicio]);
+   const resultado=simularProducaoH6(efetivo,{...jogo,...fase,id,duracao:fase.fim-fase.inicio+1,ficha:{jogou:m>0,minutos:m}},{forma:contexto?.producao,periodo:true});
+   if(!resultado)return null;
+   gols+=resultado.gols;assistencias+=resultado.assistencias;
+   const rng=aleatorio(id+'|minutos-h6');
+   for(const [tipo,n] of [['gol',resultado.gols],['assistencia',resultado.assistencias]])for(let i=0;i<n;i++)eventos.push({tipo,minuto:inicio+Math.floor(rng()*m)});
+  }
+  eventos.sort((a,b)=>a.minuto-b.minuto);
+  return {gols,assistencias,versao:1,eventos,periodosH6:true};
+ }
  return simularProducaoH6(efetivo,{...jogo,id:JSON.stringify([p.ano,p.clube,chave]),duracao,ficha:{jogou:minutos>0,minutos}},{forma:contexto?.producao});
 }

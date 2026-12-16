@@ -1,0 +1,36 @@
+// H6: candidato independente para calibracao; nunca altera lances oficiais.
+const pesos={ATA:[.36,.14],SA:[.30,.20],PE:[.24,.24],PD:[.24,.24],ME:[.18,.22],MD:[.18,.22],MEI:[.20,.30],MC:[.10,.20],VOL:[.06,.10],ZAG:[.05,.03],LD:[.04,.12],LE:[.04,.12],ALE:[.04,.12],ALD:[.04,.12],GOL:[0,.01]};
+const valido=x=>Number.isFinite(x)&&x>=1&&x<=99;
+const inteiro=x=>Number.isSafeInteger(x)&&x>=0;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+export function perfilProducaoH6(c,card){
+ const v=c?.historia2;
+ if(v?.versao!==1||v.ativo!==true||v.motorLiga!==1||v.motorEstatisticas!==1||v.motorProducao!==1||c.tecnico||c.aposentado||typeof c.museuId!=='string'||!c.museuId||card?.ano!==c.ano||!Object.hasOwn(pesos,c.posicao)||!['finalizacao','passe','drible'].every(a=>valido(c.attrs?.[a])))return null;
+ return {versao:1,atletaId:c.museuId,ano:c.ano,clube:card.clube,posicao:c.posicao,finalizacao:c.attrs.finalizacao,passe:c.attrs.passe,drible:c.attrs.drible};
+}
+function aleatorio(chave){
+ let h=2166136261;for(const x of chave)h=Math.imul(h^x.charCodeAt(0),16777619);
+ return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296;};
+}
+export function simularProducaoH6(perfil,p){
+ const f=p?.ficha;
+ if(perfil?.versao!==1||!Object.hasOwn(pesos,perfil.posicao)||!['finalizacao','passe','drible'].every(a=>valido(perfil[a]))||typeof p?.id!=='string'||![p.casa,p.fora].includes(perfil.clube)||p.casa===p.fora||!f||typeof f.jogou!=='boolean'||![90,120].includes(p.duracao)||!inteiro(f.minutos)||f.minutos>p.duracao||f.jogou!==(f.minutos>0)||!inteiro(p.golsCasa)||!inteiro(p.golsFora))return null;
+ const gp=p.casa===perfil.clube?p.golsCasa:p.golsFora;
+ const [pg0,pa0]=pesos[perfil.posicao],fracao=f.minutos/p.duracao;
+ const pg=clamp(pg0*(.5+perfil.finalizacao/100)*fracao,0,.65);
+ const pa=clamp(pa0*(.5+(perfil.passe*.75+perfil.drible*.25)/100)*fracao,0,.65-pg);
+ const rng=aleatorio(JSON.stringify([perfil.atletaId,perfil.ano,p.id,'producao-h6-v1']));
+ let gols=0,assistencias=0;
+ for(let i=0;i<gp;i++){const x=rng();if(x<pg)gols++;else if(x<pg+pa)assistencias++;}
+ return {gols,assistencias,versao:1};
+}
+export function resumirProducaoH6(livro){
+ const p=livro?.perfilProducao;
+ if(p?.versao!==1||p.atletaId!==livro.atletaId||p.ano!==livro.ano||p.clube!==livro.clube||livro.conflito||!Array.isArray(livro.partidas))return null;
+ const ids=new Set();let fichas=0,gols=0,assistencias=0,golsObservados=0,assistenciasObservadas=0;
+ for(const j of livro.partidas){if(!j||ids.has(j.id))return null;ids.add(j.id);const a=simularProducaoH6(p,j);if(!a)continue;
+  if(!inteiro(j.ficha.gols)||!inteiro(j.ficha.assistencias))return null;
+  fichas++;gols+=a.gols;assistencias+=a.assistencias;golsObservados+=j.ficha.gols;assistenciasObservadas+=j.ficha.assistencias;
+ }
+ return {versao:1,partidas:livro.partidas.length,fichas,gols,assistencias,golsObservados,assistenciasObservadas,escopo:'comparacao experimental; somente fichas conhecidas; nao altera totais oficiais'};
+}

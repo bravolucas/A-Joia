@@ -1,3 +1,4 @@
+import {vagaEmMinutoHistoria} from '../simulacao/papeisPartidaHistoria.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 export const ROTINAS_BOLAS_PARADAS=Object.freeze({
  ofensiva:Object.freeze(['primeiro-pau','segundo-pau','curta']),
@@ -47,4 +48,11 @@ export function validarManuaisBolasParadas(manuais={},defensiva='mista'){
  for(const grupo of [['cobrador','alvos','cobertura'],['marcadores','rebote']]){
   const vistos=new Set();for(const papel of grupo){const ids=manuais?.[papel]??[];if(!Array.isArray(ids)||ids.length>limites[papel]||ids.some(id=>typeof id!=='string'||!id||vistos.has(id)||(vistos.add(id),false)))throw Error('Jogadores ou responsabilidades inválidos.');r[papel]=ids.slice();}
  }return r;
+}
+
+// A prévia em jogo usa somente os participantes com intervalo vigente.
+export function rotinaEmCampoF46(estado,minuto,preferencias){
+ if(!Number.isInteger(minuto)||minuto<1||minuto>120||!preferencias)return null;
+ const ativos=(estado?.participantes||[]).filter(p=>p.id!=null&&p.inicio<=minuto&&p.fim>=minuto&&!p.expulso&&!p.lesionado).map(p=>({...p,posicao:vagaEmMinutoHistoria(p,minuto)}));
+ return planejarRotinaBolasParadasHistoria(ativos,preferencias);
 }

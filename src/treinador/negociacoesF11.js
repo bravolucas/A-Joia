@@ -109,3 +109,20 @@ export function calcularRescisaoF11(t,motivo,{clausulaRebaixamento=false}={}){
  const meses=motivo==='demissao'&&v.restantes>0&&!clausulaRebaixamento?Math.min(6,v.restantes*12):0;
  return {clube:v.contrato.clube,ano:t.ano,motivo,meses,indenizacao:Math.round(salario*meses*100)/100,clausulaExistente:clausulaRebaixamento===true};
 }
+
+// Patch idempotente: calcular antes de desvincular o treinador do clube.
+export function liquidarRescisaoF11(t,motivo,opcoes={}){
+ const r=calcularRescisaoF11(t,motivo,opcoes);
+ if(!r)return {};
+ const chave=JSON.stringify([r.clube,t.contratoF11.anoInicio,r.ano,motivo]);
+ const historico=Array.isArray(t.rescisoesF11)?t.rescisoesF11:[];
+ if(historico.some(x=>x.chave===chave))return {};
+ const patch={rescisoesF11:[...historico,{...r,chave}],contratoF11:null,renovacaoF11:null};
+ if(r.indenizacao>0){
+ const carteira=t.carteiraTecnico||{saldo:0,pagamentos:[],compras:[]};
+ const pagamentos=carteira.pagamentos||[];
+ const id='rescisaoF11|'+chave;
+ if(!pagamentos.some(x=>x.chave===id))patch.carteiraTecnico={...carteira,saldo:(carteira.saldo||0)+r.indenizacao,pagamentos:[...pagamentos,{chave:id,ano:r.ano,clube:r.clube,valor:r.indenizacao,meses:0,tipo:'indenizacao-contratual'}]};
+ }
+ return patch;
+}

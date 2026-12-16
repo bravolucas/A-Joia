@@ -56,3 +56,21 @@ test('H6 preserva defesas decisivas comprovadas mesmo com distribuição por fic
  assert.equal(a.defesasDecisivas,undefined);assert.equal(aplicarEstatisticasH6({...c,posicao:'GOL'},b),b);
  assert.ok(b.porCompeticao.every(p=>p.defesas===undefined));
 });
+
+test('H6 playoff de acesso concilia duas fichas e ignora confronto de terceiros',()=>{
+ let a=novo();
+ // Reidentifica apenas a liga do fixture para exercitar a conciliação de playoffs.
+ a={...a,posLiga:3,ligaPropria:{...a.ligaPropria,liga:'serieB'},classificacoesMundo:{serieB:a.classificacoesMundo.L},livroH6:{...a.livroH6,perfilProducao:{modo:'ativo',playoffs:1,atletaId:'stats',ano:2030,clube:'A'},partidas:a.livroH6.partidas.map(p=>p.competicao==='liga'?{...p,id:p.id.replace('liga|L|','liga|serieB|')}:p)}};
+ const ida={fase:'ida',casa:'E',fora:'A',golsCasa:1,golsFora:1},volta={fase:'volta',casa:'A',fora:'E',golsCasa:2,golsFora:0};
+ a={...a,playoffsSerieB:{regulamento:'serie-b-2026',faseRegular:38,confrontos:[{melhorCampanha:'A',adversario:'E',jogos:[ida,volta]},{melhorCampanha:'F',adversario:'G',jogos:[]}]}};
+ const registrar=(x,j,i)=>registrarPartidaH6(x,{...j,ano:2030,competicao:'Playoffs da Série B',data:12.12+i*.23,lances:{jogou:true,titular:true,minutos:90,gols:1,assist:0}},'playoff|seed|serieB|0|'+i);
+ const incompleto=registrar(a,ida,0);
+ assert.equal(conciliarEstatisticasClubeH6(incompleto).aplicavel,false);
+ const completo=registrar(incompleto,volta,1),r=conciliarEstatisticasClubeH6(completo);
+ assert.equal(r.aplicavel,true,JSON.stringify(r.problemas));
+ assert.deepEqual(r.totais,{jogos:4,gols:4,assist:1,minutos:360});
+ assert.equal(r.linhas.find(x=>x.nome==='Playoffs da Série B').jogos,2);
+ assert.deepEqual(aplicarEstatisticasH6(c,JSON.parse(JSON.stringify(completo))),aplicarEstatisticasH6(c,completo));
+ const terceiro={...a,posLiga:1,playoffsSerieB:{...a.playoffsSerieB,confrontos:[{melhorCampanha:'E',adversario:'H',jogos:[]},a.playoffsSerieB.confrontos[1]]}};
+ assert.equal(conciliarEstatisticasClubeH6(terceiro).aplicavel,true);
+});

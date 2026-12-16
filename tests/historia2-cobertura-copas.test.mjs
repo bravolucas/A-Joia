@@ -44,3 +44,23 @@ test('H6 auditoria de copas do clube não acusa partidas internacionais inválid
  assert.deepEqual(r.copas.map(t=>t.nome),['Copa']);
  assert.equal(r.copas[0].invalidas,0);
 });
+
+test('H6 reconhece agregado sem marcador e confere soma com mando invertido',()=>{
+ const ida=partida('B','A',1,2),volta=partida('A','B',3,1);
+ const agregado={...partida('A','B',5,2),partidas:[ida,volta]};
+ const cp=campanha([agregado]),r=partidasOficiaisCopaH6(cp,'A');
+ assert.equal(r.invalidas,0);assert.equal(r.partidas.length,2);
+ assert.deepEqual(r.partidas.map(p=>[p.casa,p.fora,p.golsCasa,p.golsFora]),[['B','A',1,2],['A','B',3,1]]);
+ for(const x of [{...agregado,golsCasa:6},{...agregado,partidas:[ida,ida]},{...agregado,partidas:[ida,{...volta,fora:'C'}]},{...agregado,partidas:[{...ida,prorrogacao:true},volta]}]){
+  const a=novo(),invalida=campanha([x]);assert.equal(partidasOficiaisCopaH6(invalida,'A').invalidas,1);
+  assert.equal(reconciliarCopaEncerradaH6(a,invalida),a);
+ }
+});
+test('H6 auditoria distingue placares iguais com durações diferentes',()=>{
+ const j=partida(),cp=campanha([{...j,prorrogacao:true}]);
+ const a=registrarPartidaH6(novo(),{...j,ano:2030,competicao:'Copa',data:3,lances:{jogou:true,titular:true,minutos:90,gols:1,assist:0}},'interativa');
+ const b=reconciliarCopaEncerradaH6(a,cp);
+ assert.equal(b,a);
+ const m=coberturaCopasH6({...b,torneios:[cp]}).copas[0];
+ assert.deepEqual([m.registros,m.faltantes,m.excedentes],[0,1,1]);
+});

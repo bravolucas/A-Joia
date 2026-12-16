@@ -1,6 +1,6 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
-import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,arquivarMetasF11,fecharMetasTemporadaF11} from './negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11,liquidarRescisaoF11,registrarEntrevistaF11,perfilDiretoriaF11,criarMetasContratoF11,arquivarMetasF11,fecharMetasTemporadaF11,registrarInicioFormacaoF11} from './negociacoesF11.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
@@ -2010,5 +2010,7 @@ export function resolverCopaEscolhaTecnico(c,chave,opcao,manual=null){
 export function prepararElencoTecnico(c){
  if(!c?.tecnico?.clube||c.tecnico.tipoEquipe==='selecao')return c;
  const t=c.tecnico;if(t.fase!=='pretemporada'||t.copasEmJogo||t.andamento?.jogos||t.andamento?.rodadas||t.temporadaPausada)return c;
- return prepararGestaoTecnico({...c,mundo:c.mundo||gerarMundoJogadores(geradorTecnico(`${c.codigo||c.nome}|elenco-unificado`))});
+ const preparado=prepararGestaoTecnico({...c,mundo:c.mundo||gerarMundoJogadores(geradorTecnico(`${c.codigo||c.nome}|elenco-unificado`))});
+ const inicio=registrarInicioFormacaoF11(preparado.tecnico,preparado.mundo?.jogadores);
+ return Object.keys(inicio).length?{...preparado,tecnico:{...preparado.tecnico,...inicio}}:preparado;
 }

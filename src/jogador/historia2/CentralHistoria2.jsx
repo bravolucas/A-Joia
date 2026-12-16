@@ -40,6 +40,7 @@ export default function CentralHistoria2({modelo,onFicha,onOvr,onLegado}){
   {aba==='imprensa'&&modelo.narrativa&&<Imprensa n={modelo.narrativa}/>}
   {aba==='relacoes'&&modelo.narrativa&&<Relacoes r={modelo.narrativa.relacoes}/>}
   {aba==='selecao'&&<SelecaoH12 s={modelo.selecao}/>}
+  {aba==='selecao'&&modelo.participacaoSelecao&&<article><h3>Participação internacional · {modelo.participacaoSelecao.ano}</h3><small>{modelo.participacaoSelecao.escopo}</small>{modelo.participacaoSelecao.conflito&&<p>Conflito de registro: dados experimentais não homologados.</p>}{Object.entries(modelo.participacaoSelecao.escopos).map(([tipo,e])=><details key={tipo}><summary>{({copaMundo:'Copa do Mundo',continentalSelecao:'Continental',amistosos:'Amistosos'})[tipo]} · {e.fichas}/{e.partidas} fichas</summary><Dados dados={ [['Partidas registradas',e.partidas],['Fichas disponíveis',e.fichas],['Jogos do atleta',e.jogos],['Minutos registrados',e.minutos],['Gols registrados',e.gols],['Assistências registradas',e.assistencias]]}/></details>)}</article>}
   {aba==='financas'&&<FinancasH13 f={modelo.financas}/>}
   {aba==='historico'&&<HistoricoH14 h={modelo.historico}/>}
   <footer className="h2-nav">{[[onFicha,'Ficha'],[onOvr,'Evolução'],[onLegado,'Conquistas']].filter(([fn])=>typeof fn==='function').map(([fn,n])=><button type="button" key={n} onClick={fn}>{n}</button>)}</footer>

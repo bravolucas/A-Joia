@@ -41,3 +41,31 @@ export function projetarPosicionalTemporadaH14(t,atletaId){
  });
  return {...resumo,partidas:ps.length,temporadaCompleta,taxas:taxasDaAmostra(ps,resumo),goleiroCompleto:t.posicao==='GOL'&&temporadaCompleta&&resumo.participacoes>0&&resumo.fichasGoleiro===resumo.participacoes,competicoes,escopo:'Clube; ações posicionais simuladas. Defesas somente de finalizações registradas.'};
 }
+
+// H14/H15: acumulados das amostras, sem transformar temporadas ausentes em zeros.
+export function acumularPosicionalH14(temporadas,duplicados=[]){
+ if(!Array.isArray(temporadas))return null;
+ const contagem=new Map();
+ for(const t of temporadas)if(Number.isInteger(t?.ano))contagem.set(t.ano,(contagem.get(t.ano)||0)+1);
+ const excluidos=new Set([...duplicados,...[...contagem].filter(([,n])=>n>1).map(([ano])=>ano)]);
+ const unicas=temporadas.filter(t=>Number.isInteger(t?.ano)&&!excluidos.has(t.ano));
+ const amostras=unicas.filter(t=>t.posicional?.fichasSimuladas>0);
+ if(!amostras.length)return null;
+ const soma=(ts,fn)=>{const ns=ts.map(fn).filter(int);return ns.length?ns.reduce((a,b)=>a+b,0):null;};
+ const calcular=ts=>{
+  const totais=Object.fromEntries(['passesTentados','passesCertos','desarmes','interceptacoes'].map(k=>[k,soma(ts,t=>t.posicional.totais[k])]));
+  const minutos=soma(ts,t=>t.posicional.taxas.minutosAmostra),alvos=soma(ts,t=>t.posicional.taxas.chutesNoAlvoRegistrados),defesas=soma(ts,t=>t.posicional.defesasRegistradas);
+  return {temporadas:ts.length,temporadasCompletas:ts.filter(t=>t.posicional.temporadaCompleta).length,fichas:soma(ts,t=>t.posicional.fichasSimuladas),fichasGoleiro:soma(ts,t=>t.posicional.fichasGoleiro),totais,defesasRegistradas:defesas,golsSofridosRegistrados:soma(ts,t=>t.posicional.golsSofridosRegistrados),
+   taxas:{minutosAmostra:minutos,acertoPasses:totais.passesTentados>0?arredondar(100*totais.passesCertos/totais.passesTentados,1):null,desarmes90:minutos>0?arredondar(totais.desarmes*90/minutos,2):null,interceptacoes90:minutos>0?arredondar(totais.interceptacoes*90/minutos,2):null,chutesNoAlvoRegistrados:alvos,percentualDefesas:alvos>0?arredondar(100*defesas/alvos,1):null}};
+ };
+ const grupos=new Map();
+ for(const t of amostras){const pos=t.posicao||'Desconhecida';if(!grupos.has(pos))grupos.set(pos,[]);grupos.get(pos).push(t);}
+ const porPosicao=[...grupos].sort(([a],[b])=>a.localeCompare(b)).map(([posicao,ts])=>{
+  const completas=ts.filter(t=>t.posicional.temporadaCompleta);
+  const melhor=(lista,fn)=>{const ordenadas=lista.map(t=>({ano:t.ano,clube:t.clube,valor:fn(t)})).filter(x=>int(x.valor)).sort((a,b)=>b.valor-a.valor||a.ano-b.ano);return ordenadas[0]??null;};
+  const recordes=Object.fromEntries(['passesCertos','desarmes','interceptacoes'].map(k=>[k,melhor(completas,t=>t.posicional.totais[k])]));
+  if(posicao==='GOL')recordes.defesas=melhor(completas.filter(t=>t.posicional.goleiroCompleto),t=>t.posicional.defesasRegistradas);
+  return {posicao,...calcular(ts),recordes};
+ });
+ return {versao:1,...calcular(amostras),temporadasRegistradas:contagem.size,anosExcluidos:[...excluidos].sort((a,b)=>a-b),completa:!excluidos.size&&amostras.length===unicas.length&&amostras.every(t=>t.posicional.temporadaCompleta),porPosicao,escopo:'Amostra de clubes; recordes apenas de temporadas completas. Defesas somente de jogos com finalizações verificadas.'};
+}

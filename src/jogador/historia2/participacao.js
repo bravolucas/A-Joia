@@ -18,10 +18,11 @@ export function fichaParticipacaoH6(jogo,clube){
  (l.jogou?minutos===0: minutos!==0||gols!==0||assist!==0))return null;
  const titular=l.jogou&&typeof l.titular==='boolean'?l.titular:l.jogou?null:false;
  const inicio=!l.jogou?null:titular===true?1:titular===false&&tempo===90?91-minutos:null;
- const eventos=Array.isArray(l.eventos)?l.eventos.filter(e=>['gol','assistencia'].includes(e?.tipo)&&Number.isInteger(e.minuto)&&e.minuto>=1&&e.minuto<=tempo&&l.jogou&&(inicio===null||e.minuto>=inicio)).map(e=>({tipo:e.tipo,minuto:e.minuto})):null;
+ const saida=titular===true&&Number.isInteger(l.saida)&&l.saida===minutos&&l.saida<tempo?l.saida:null;
+ const eventos=Array.isArray(l.eventos)?l.eventos.filter(e=>['gol','assistencia'].includes(e?.tipo)&&Number.isInteger(e.minuto)&&e.minuto>=1&&e.minuto<=tempo&&l.jogou&&(inicio===null||e.minuto>=inicio)&&(saida===null||e.minuto<=saida)).map(e=>({tipo:e.tipo,minuto:e.minuto})):null;
  // A cronologia existente não registra todas as substituições nem nota individual.
  return {jogou:l.jogou,titular,minutos,gols,assistencias:assist,
-  entrada:inicio!==null&&titular===false?inicio:null,saida:null,
+  entrada:inicio!==null&&titular===false?inicio:null,saida,
   nota:Number.isFinite(l.nota)&&l.nota>=0&&l.nota<=10?l.nota:null,
   eventos:eventos&&eventos.filter(e=>e.tipo==='gol').length===gols&&eventos.filter(e=>e.tipo==='assistencia').length===assist?eventos:null};
 }

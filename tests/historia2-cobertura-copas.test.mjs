@@ -34,3 +34,13 @@ test('H6 não completa campanha em aberto, inválida, de outro clube ou com exce
  assert.equal(reconciliarCopaEncerradaH6(b,cp),b);
  const m=coberturaCopasH6({...b,torneios:[cp]}).copas[0];assert.equal(m.faltantes,1);assert.equal(m.excedentes,1);
 });
+
+test('H6 auditoria de copas do clube não acusa partidas internacionais inválidas',()=>{
+ const cp=campanha([partida()]);
+ const a=reconciliarCopaEncerradaH6(novo(),cp);
+ const selecao={nome:'Copa do Mundo',tipo:'copaMundo',ano:2030,selecao:'Brasil',jogosUsuario:[partida('Brasil','Argentina')]};
+ const continental={...selecao,nome:'Continental',tipo:'continentalSelecao',selecao:undefined};
+ const r=coberturaCopasH6({...a,torneios:[cp,selecao,continental]});
+ assert.deepEqual(r.copas.map(t=>t.nome),['Copa']);
+ assert.equal(r.copas[0].invalidas,0);
+});

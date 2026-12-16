@@ -1,3 +1,4 @@
+import {resolverInscricaoF12} from './inscricaoSelecaoF12.js';
 // Estatísticas internacionais consultivas: apenas fichas registradas da própria seleção.
 // Não usa o arquivo de clubes nem preenche ausências com estimativas.
 const idValido=id=>Number.isSafeInteger(id)||typeof id==='string'&&!!id.trim();
@@ -14,12 +15,27 @@ function consolidarSelecaoF12(t){
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe!=='selecao'||!t.selecao||!t.clube)return null;
  const temporadas=Array.isArray(t.temporadas)?t.temporadas:[];
  const fontes=new Map(),anos=new Set();
+ // Inscrições F12 novas são a fonte de elegibilidade. Registros legados permanecem consultáveis.
+ const jogosElegiveis=(cp,ano)=>{
+  const jogos=Array.isArray(cp.jogosUsuario)?cp.jogosUsuario:[];
+  if(!cp.inscricaoSelecaoF12)return jogos;
+  const lista=cp.ano===ano?resolverInscricaoF12(t,{...cp,usuario:t.clube}):null;
+  const ids=lista&&new Set(lista.map(p=>String(p.id)));
+  return jogos.map(j=>{
+   if(!j)return j;
+   const lado=j.casa===t.clube?0:j.fora===t.clube?1:-1;
+   if(lado<0)return j;
+   const f=j.lancesAtletas?.[lado];
+   // Não creditar partidas sem inscrição válida ou com participantes de fora da lista.
+   return ids&&Array.isArray(f?.ids)&&f.ids.every(id=>ids.has(String(id)))?j:{...j,lancesAtletas:null};
+  });
+ };
  const chave=(ano,cp)=>JSON.stringify([ano,cp.tipo,cp.nome]);
  for(const a of temporadas){
   if(a?.tipoEquipe!=='selecao'||a.clube!==t.clube||!Number.isSafeInteger(a.ano)||!a.convocadosSelecao?.some(p=>p?.nac===t.selecao))continue;
   anos.add(a.ano);
   for(const cp of a.torneios||[])if(tipos.has(cp.tipo)&&cp.selecao===t.clube){
-   const k=chave(a.ano,cp),jogos=cp.jogosUsuario||[];
+   const k=chave(a.ano,cp),jogos=jogosElegiveis(cp,a.ano);
    fontes.set(k,{ano:a.ano,jogos:[...(fontes.get(k)?.jogos||[]),...jogos]});
   }
  }
@@ -28,14 +44,14 @@ function consolidarSelecaoF12(t){
   anos.add(agenda.ano);
   for(const cp of agenda.campeonatos||[])if(tipos.has(cp.tipo)&&cp.selecao===t.clube&&cp.usuario===t.clube&&cp.ano===agenda.ano){
    // A agenda contém a versão cumulativa mais recente; não somar seu resumo.
-   fontes.set(chave(agenda.ano,cp),{ano:agenda.ano,jogos:cp.jogosUsuario||[]});
+   fontes.set(chave(agenda.ano,cp),{ano:agenda.ano,jogos:jogosElegiveis(cp,agenda.ano)});
   }
  }
  const geral=novoRelatorio(),porAno=new Map([...anos].map(ano=>[ano,novoRelatorio()]));
  const fichas=new Map(),conflitos=new Map();
  const semFicha=ano=>{geral.semFicha++;porAno.get(ano).semFicha++;};
  for(const {ano,jogos} of fontes.values())for(const j of jogos){
-  if(!j||j.agregado||j.dinamicaHistoria?.encerramento?.antesDoInicio)continue;
+  if(!j||j.agregado||j.dinamicaHistoria?.encerramento?.antesDoInicio||!inteiro(j.golsCasa)||!inteiro(j.golsFora))continue;
   const lado=j.casa===t.clube?0:j.fora===t.clube?1:-1;if(lado<0)continue;
   const f=j.lancesAtletas?.[lado];
   if(!idValido(j.partidaId)||!Array.isArray(f?.ids)||!f.ids.length||!Array.isArray(f.gols)){semFicha(ano);continue;}

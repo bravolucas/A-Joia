@@ -236,3 +236,11 @@ export function arquivarMetasF11(t){
  if(!historia(t)||!Array.isArray(t.metasContratoF11)||!t.metasContratoF11.length)return {};
  return {historicoMetasF11:[...(Array.isArray(t.historicoMetasF11)?t.historicoMetasF11:[]),...t.metasContratoF11.map(m=>({...m,status:m.status==='pendente'?'encerrada-sem-avaliacao':m.status}))],metasContratoF11:[]};
 }
+
+// Revisar somente metas futuras, preservando resultados e objetivos da temporada em curso.
+export function revisarMetasF11(t,temporada){
+ if(!historia(t)||!temporada||temporada.interrompida||temporada.clube!==t.clube||!Number.isInteger(temporada.ano)||!Array.isArray(t.metasContratoF11))return {};
+ const tipo=temporada.rebaixado===true?'acesso':temporada.acesso===true?'permanencia':null;
+ if(!tipo)return {};
+ return {metasContratoF11:t.metasContratoF11.map(m=>m.clube===temporada.clube&&m.ano>temporada.ano&&m.status==='pendente'?{...m,tipo,revisadaEm:temporada.ano,motivoRevisao:temporada.rebaixado===true?'rebaixamento':'acesso'}:m)};
+}

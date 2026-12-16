@@ -26,3 +26,9 @@ Base main: 8be415ae8319f5ba6864493da3558f2c2ff320b8. Origem do candidato: #350, 
 
 ## Reversão
 Não alterar main neste PR draft. Se o candidato falhar, corrigir branch integrada. Só após homologação, merge controlado e verificar SHA de deploy. Para rollback de código, reverter merge aprovado (sem reverter ou sobrescrever saves dos usuários). Testar leitura de extensões antigas e futuras antes da liberação.
+
+## Rodada de integração H4–H7
+- cicloTemporada.js: baseline de atributos capturado na abertura da temporada piloto; cruzamento de cada rodada consumida com identidade, data, mando e adversário do registro H6. Janelas de mês de edição (não mês civil) fecham somente quando todas as rodadas programadas daquele intervalo foram consumidas. Exige registro de cada rodada e cobertura de fichas mínima do H4. Copas/seleções não entram no denominador. Se faltam registros, sinaliza; não inventa partidas ou minutos.
+- Tendência de titularidade das últimas cinco rodadas com pelo menos três e fichas completas. Carga observada de liga nos últimos sete dias equivalentes (conversão de 30 dias por mês simulado), sem estimar disponibilidade, fadiga, lesão ou sessões de treino.
+- Central mostra evolução fracionária projetada e estados de janelas, titularidade e carga. Fechamento anual grava resumo de auditoria e OVR real separado, sem somar saldo experimental aos atributos. Não modifica a fórmula anual nem simulação de placares. O escopo é parcial (liga somente).
+- Cinco testes novos; aguardam CI. Na revisão anterior be53b771: contratos H1, núcleo técnico e Copa do Mundo aprovados, CI geral/H16 ainda em fila ao consultar. Não afirmar aprovação deste SHA. Próximo: testar fechamento real em liga completa com piloto, corrigir cobertura de copas/seleção e implementar política de escalação/treinamento e conciliação do saldo antes de ativar efeitos.

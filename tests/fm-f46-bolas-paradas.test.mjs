@@ -23,3 +23,15 @@ test('F4.6: preferências serializáveis e restritas a clube e temporada',()=>{
  for(const patch of [{modalidade:'express'},{partidaManualHistoria:{}},{resultadoLigaPendente:true},{clube:'B'}])assert.throws(()=>configurarBolasParadasHistoria({tecnico:{...t,...patch}},op));
  assert.throws(()=>configurarBolasParadasHistoria(c,{...op,defensiva:'invalida'}));
 });
+
+test('F4.6: reserva escolhas manuais e substitui indisponíveis sem alterar preferências',()=>{
+ const manuais={alvos:['1'],cobertura:['2'],rebote:['10']};
+ const plano=planejarRotinaBolasParadasHistoria(elenco,{manuais});
+ assert.equal(plano.alvos[0].id,'1');assert.equal(plano.cobertura[0].id,'2');assert.equal(plano.rebote[0].id,'10');
+ assert.equal(plano.cobrador[0].id,'3');
+ const novo=planejarRotinaBolasParadasHistoria(elenco.map(p=>p.id===1?{...p,suspenso:true}:p),{manuais});
+ assert.ok(novo.alvos.every(p=>p.id!=='1'));assert.equal(novo.alvos.length,2);assert.deepEqual(manuais.alvos,['1']);
+ const op={clube:'A',ano:2030,ofensiva:'curta',defensiva:'mista',manuais};
+ assert.deepEqual(preferenciasBolasParadasHistoria(configurarBolasParadasHistoria({tecnico:t},op).tecnico).manuais.alvos,['1']);
+ assert.throws(()=>configurarBolasParadasHistoria({tecnico:t},{...op,manuais:{cobrador:['1'],alvos:['1']}}));
+});

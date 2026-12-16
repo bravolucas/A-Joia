@@ -17,7 +17,11 @@ function contexto(card){
  const h=card?.livroH6,l=card?.ligaPropria;
  if(h?.versao!==1||h.conflito||!Array.isArray(h.partidas)||h.ano!==card.ano||h.clube!==card.clube||!l||typeof l.liga!=='string'||!int(l.indice)||!Array.isArray(l.rodadas)||!l.rodadas.length||l.indice>l.rodadas.length)return null;
  const rodadas=l.rodadas;
+ // Um fechamento inconsistente não pode consolidar meses nem evolução.
+ if(l.concluida===true&&l.indice!==rodadas.length)return null;
  if(rodadas.some((x,i)=>!x||!int(x.rodada)||typeof x.casa!=='boolean'||typeof x.adversario!=='string'||!valido(x.data)||i>0&&x.data<rodadas[i-1].data)||new Set(rodadas.map(x=>x.rodada)).size!==rodadas.length)return null;
+ // O relógio da edição deve caber nas doze janelas do H4.
+ if(rodadas.at(-1).data>=Math.floor(rodadas[0].data)+12)return null;
  const ids=new Map(),duplicados=new Set();
  for(const p of h.partidas){if(p?.competicao!=='liga')continue;if(ids.has(p.id))duplicados.add(p.id);ids.set(p.id,p);}
  const conferidas=rodadas.slice(0,l.indice).map(x=>{

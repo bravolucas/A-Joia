@@ -29,3 +29,14 @@ test('minutagem observada identifica titular em posição coberta sem presumir d
  assert.equal(planejarRenovacoesHistoria({jogadores,clubes:[c],participacao}).get('a').titular,true);
  assert.equal(planejarRenovacoesHistoria({jogadores,clubes:[c]}).has('a'),false);
 });
+
+test('F8: renovação preventiva aproveita cobertura secundária explicitamente apta',()=>{
+ const fixos=Array.from({length:4},(_,i)=>p('fixo'+i,{contrato:3}));
+ const versatil=p('versatil',{posicoesSecundarias:[{posicao:'VOL',apto:true}]});
+ const rotulo=p('rotulo',{posicoesSecundarias:['VOL'],ovr:90});
+ const jogadores=[...fixos,versatil,rotulo],antes=JSON.stringify(jogadores);
+ const plano=planejarRenovacoesHistoria({jogadores,clubes:[c]});
+ assert.equal(plano.get('versatil')?.tipo,'prioritaria');assert.equal(plano.has('rotulo'),false);
+ assert.equal(JSON.stringify(jogadores),antes);
+ assert.deepEqual([...planejarRenovacoesHistoria({jogadores:[...jogadores].reverse(),clubes:[c]}).keys()],[...plano.keys()]);
+});

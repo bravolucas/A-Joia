@@ -6,6 +6,7 @@ import {consultarFormacaoH3,projetarSelecaoH12,projetarFinancasH13} from './form
 import {projetarHistoricoH14} from './historicoLegado.js';
 import {projetarCicloH} from './cicloTemporada.js';
 import {coberturaCopasH6} from './coberturaCopas.js';
+import {resumirSelecaoH12} from './participacaoSelecao.js';
 const txt=x=>typeof x==='string'&&x.trim()?x:null;
 const num=x=>typeof x==='number'&&Number.isFinite(x)?x:null;
 const lista=x=>Array.isArray(x)?x:[];
@@ -53,6 +54,7 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    ligaConfirmada:liga?{jogos:num(liga.jogos),gols:num(liga.gols),assistencias:num(liga.assist)}:null,
    temporadaAnterior:ultimo?{ano:ultimo.ano,clube:txt(ultimo.clube),jogos:num(ultimo.jogos),gols:num(ultimo.gols),assistencias:num(ultimo.assist),nota:num(ultimo.nota)}:null,
    formacao:consultarFormacaoH3(c),selecao:projetarSelecaoH12(c,caminhoSelecao),financas:projetarFinancasH13(c),
+   participacaoSelecao:andamento&&estado.card.livroH6?.atletaId===a.id?resumirSelecaoH12(estado.card,c.nac):ultimo?.livroH6?.atletaId===a.id?resumirSelecaoH12(ultimo,c.nac):null,
    historico:projetarHistoricoH14(c),
    ciclo:andamento&&estado.card.livroH6?.atletaId===a.id?projetarCicloH(estado.card):null,
    cicloAnterior:ultimo?.resumoCicloH?.versao===1?ultimo.resumoCicloH:null,

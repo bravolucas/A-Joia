@@ -7,7 +7,7 @@ function jogador(){
  c.museuId='audit-h16-browser';c.clubeNome='Ponte Preta';c.primeiroClube='Ponte Preta';c.flags.baseEscolhida=true;c.desafioAno=c.ano;
  return c;
 }
-for(const width of [390,1366])test(`H16 central, navegação e save legado em ${width}px`,async({page},info)=>{
+for(const width of [360,390,768,1024,1366,1920])test(`H16 central, navegação e save legado em ${width}px`,async({page},info)=>{
  test.setTimeout(120000);
  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
  const erros=[];page.on('pageerror',e=>erros.push(e.message));

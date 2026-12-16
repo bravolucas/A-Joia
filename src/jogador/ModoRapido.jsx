@@ -2772,7 +2772,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     const preparar=(atleta,card)=>iniciarSaudeH7(atleta,iniciarEvolucaoH4(atleta,prepararEscalacaoH(atleta,iniciarCicloH(atleta,iniciarLivroH6(atleta,card,{optIn:true})),ovrDe(atleta))));
     const antecipar=piloto&&base.historia2?.motorCopasAutomaticas===1;
     const r = jogarTemporada(base,{copasInterativas:true,...(antecipar?{prepararCard:preparar}:{})}), c2=r.c;
-    const k=piloto&&!antecipar?preparar(c2,r.card):r.card;
+    const k=piloto&&(!antecipar||!r.card.livroH6)?preparar(c2,r.card):r.card;
     if(k.calendarioCopas||proximoCompromissoJogador(k)){seguirAgendaJogador(c2,k);return;}
     if(k.estadualEmJogo){setEstadualAberto(true);setEstado({etapa:"estadual",c:c2,card:k,ultimo:estado.ultimo,auto:false});return;}
     if (k.pendente) setEstado({ etapa: "momento", c: c2, card: k, ultimo: estado.ultimo });

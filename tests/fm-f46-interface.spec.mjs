@@ -21,6 +21,9 @@ for(const width of [390,1366])test('F4.6: editor, escolhas manuais e recarga em 
   await expect(editor).toBeVisible({timeout:30000});
  }
  await entrar();await expect(ofensiva).toBeEnabled();await ofensiva.selectOption('curta');await defensiva.selectOption('zona');
+ await expect(cobrador).toBeVisible();
+ await expect(cobrador).toBeEnabled();
+ await expect.poll(async()=>cobrador.locator('option:not([disabled])').evaluateAll(opts=>opts.filter(o=>o.value).length),{timeout:30000,message:'O editor deve listar atletas elegíveis do elenco real'}).toBeGreaterThan(0);
  const id=await cobrador.locator('option:not([disabled])').evaluateAll(opts=>opts.find(o=>o.value)?.value);expect(id).toBeTruthy();await cobrador.selectOption(id);
  expect(await editor.getByLabel('Alvos ofensivos 1',{exact:true}).locator('option').evaluateAll((opts,id)=>opts.find(o=>o.value===id)?.disabled,id)).toBe(true);
  await editor.getByRole('button',{name:'Salvar rotinas'}).click();

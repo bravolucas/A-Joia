@@ -25,3 +25,10 @@ test('F11 preserva escopo, não reavalia passado e não usa seleções',()=>{
  const r=relatorioPromocoesF11(consolidarPromocoesF11(x,campanha,p));assert.equal(r.indeterminados,2);
  assert.equal(registrarPromocoesF11(x,movimentos).length,2);
 });
+
+test('F11 cobertura incompleta arredondada não comprova ausência de minutos',()=>{
+ const x={...t,promocoesAcompanhadasF11:registrarPromocoesF11(t,movimentos)};
+ const p=new Map([['A',{possiveis:1000,observados:999,minutos:new Map([['1',0]])}]]);
+ const r=relatorioPromocoesF11(consolidarPromocoesF11(x,campanha,p));
+ assert.equal(r.semMinutos,0);assert.equal(r.indeterminados,2);assert.equal(r.registros[0].resultado.cobertura,99);
+});

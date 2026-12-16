@@ -18,10 +18,11 @@ export function consolidarPromocoesF11(t,campanha,participacao){
  let mudou=false;
  const linhas=(Array.isArray(t.promocoesAcompanhadasF11)?t.promocoesAcompanhadasF11:[]).map(x=>{
   if(!valido(x)||x.resultado||x.ano!==campanha.ano||x.clube!==campanha.clube)return x;
-  const cobertura=confiavel?Math.round(100*ficha.observados/ficha.possiveis):null,m=confiavel?ficha.minutos.get(String(x.id)):null;
+  const integral=Boolean(confiavel&&ficha.observados===ficha.possiveis);
+  const cobertura=confiavel?(integral?100:Math.min(99,Math.floor(100*ficha.observados/ficha.possiveis))):null,m=confiavel?ficha.minutos.get(String(x.id)):null;
   // Sem cobertura integral, ausência na ficha não prova ausência em campo.
   const minutos=Number.isFinite(m)&&m>=0&&m<=ficha.observados?m:confiavel&&ficha.observados===ficha.possiveis&&m===undefined?0:null;
-  mudou=true;return {...x,resultado:{minutos,cobertura,situacao:minutos>0?'utilizado':minutos===0&&cobertura===100?'sem-minutos':'indeterminado'}};
+  mudou=true;return {...x,resultado:{minutos,cobertura,situacao:minutos>0?'utilizado':minutos===0&&integral?'sem-minutos':'indeterminado'}};
  });
  return mudou?{...t,promocoesAcompanhadasF11:linhas}:t;
 }

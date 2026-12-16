@@ -3,6 +3,8 @@ import CriacaoTecnico from '../treinador/CriacaoTecnico.jsx';
 import {SAVE_HISTORIA, SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
 import CentralHistoria2 from './historia2/CentralHistoria2.jsx';
 import {centralHistoria2Disponivel,projetarCentralHistoria2} from './historia2/central.js';
+import {historia2Ativa} from './historia2/contratos.js';
+import {detalharEscolhaH9} from './historia2/narrativa.js';
 import './Carreiras.css';
 import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
@@ -2860,6 +2862,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   };
   const aplicarEscolha = (cBase, opId, extra) => {
     const r = resolverEvento(cBase, evento, opId, extra);
+    // Captura opcional só para carreira explicitamente habilitada; preview de leitura não ativa a extensão.
+    if(historia2Ativa({v:1,...estado},chaveSave))r.c=detalharEscolhaH9(cBase,r.c,evento,evento.opcoes.find(o=>o.id===opId),{optIn:true});
     const extraEv = eventoImpasse(r.c) || (fila ? segundoEvento(r.c, evento.id) : null);
     const mudou = (r.c.emprestimo?.destino||r.c.clubeNome) !== (c.emprestimo?.destino||c.clubeNome) && evento.id !== "base";
     // o resultado vira um aviso curto no topo e o jogo segue (próxima notícia ou cartas de treino)

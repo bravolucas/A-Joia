@@ -2992,13 +2992,17 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const previewH2 = typeof window!=='undefined'&&['preview','pilot','engine'].includes(new URLSearchParams(window.location.search).get('historia2'));
   const envelopeH2=previewH2?{v:1,...estado}:null;
   const centralH2=centralHistoria2Disponivel(envelopeH2,chaveSave,{preview:previewH2})?projetarCentralHistoria2(envelopeH2,chaveSave,{preview:true,ovr:ovrDe(c),caminhoSelecao:caminhoSelecao(c),proximo:etapa!=='evento'&&card?.ano===c.ano?proximoCompromissoJogador(card):null}):null;
-  const escolherTreinoRodadaH7=(plano)=>setEstado(st=>{
-    if(!historia2Ativa({v:1,...st},chaveSave)||st.c.historia2.motorLiga!==1||st.etapa!=='calendario'||st.resultadoLiga)return st;
-    const p=proximoCompromissoJogador(st.card);
-    if(p?.tipo!=='liga')return st;
-    const k=escolherTreinoH7(st.card,p,plano);
-    return k===st.card?st:{...st,card:k};
-  });
+  const escolherTreinoRodadaH7=(plano)=>{
+    const exibida=card&&proximoCompromissoJogador(card),atletaId=c?.museuId;
+    if(exibida?.tipo!=='liga')return;
+    return setEstado(st=>{
+      if(!historia2Ativa({v:1,...st},chaveSave)||st.c.historia2.motorLiga!==1||st.c.museuId!==atletaId||st.etapa!=='calendario'||st.resultadoLiga||st.card?.ano!==card.ano||st.card?.clube!==card.clube)return st;
+      const p=proximoCompromissoJogador(st.card);
+      if(p?.tipo!=='liga'||p.rodada!==exibida.rodada||p.data!==exibida.data)return st;
+      const k=escolherTreinoH7(st.card,p,plano);
+      return k===st.card?st:{...st,card:k};
+    });
+  };
   const torneio = c && c.idade >= 18 ? (anoDeCopa(c.ano) ? "Copa do Mundo" : anoDeContinentalSelecao(c.ano) ? nomeCopaContinental(c.nac) : null) : null;
   return (
     <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : "rp rp-jogador"}>

@@ -1,6 +1,7 @@
 // H6/H14: fechamento estrito de estatísticas de clube por fichas.
 // Não reconstrói minutos ausentes, não altera campanhas nem títulos.
 import {partidasOficiaisCopaH6} from './coberturaCopas.js';
+import {resumirNotasH6,ORIGEM_NOTA_H6} from './notaPartida.js';
 const arr=x=>Array.isArray(x)?x:[];
 const int=x=>Number.isSafeInteger(x)&&x>=0;
 const txt=x=>typeof x==='string'&&x.trim();
@@ -70,9 +71,11 @@ export function aplicarEstatisticasH6(c,card){
  const v=c?.historia2;
  if(v?.versao!==1||v.ativo!==true||v.motorLiga!==1||v.motorEstatisticas!==1||c.tecnico||c.aposentado||card?.livroH6?.atletaId!==c.museuId||card.ano!==c.ano||Object.hasOwn(card,'conciliacaoEstatisticasH6'))return card;
  const a=conciliarEstatisticasClubeH6(card);
- const registro={...a,aplicado:a.aplicavel,legado:{jogos:card.jogos,gols:card.gols,assist:card.assist,nota:card.nota}};
+ const avaliacao=v.motorNotas===1&&card.livroH6.perfilProducao?.avaliacao===1?resumirNotasH6(card.livroH6.partidas):null;
+ const notaAplicada=a.aplicavel&&avaliacao?.completa===true&&avaliacao.avaliadas>0;
+ const registro={...a,aplicado:a.aplicavel,...(avaliacao?{avaliacao,notaAplicada}:{}),legado:{jogos:card.jogos,gols:card.gols,assist:card.assist,nota:card.nota}};
  if(!a.aplicavel)return {...card,conciliacaoEstatisticasH6:registro};
  // Nota e defesas continuam legadas: H6 não observa todos os lances.
  const defesasDecisivas=c.posicao==='GOL'||card.posicao==='GOL'?{defesasDecisivas:arr(card.momentos).filter(m=>m?.acertou&&(m.mini==='defesa'||m.decisaoJogo?.acao==='defender')).length}:{};
- return {...card,...a.totais,...defesasDecisivas,porCompeticao:a.linhas,conciliacaoEstatisticasH6:registro,origemNota:'simulacao-temporada'};
+ return {...card,...a.totais,...defesasDecisivas,porCompeticao:a.linhas,conciliacaoEstatisticasH6:registro,...(notaAplicada?{nota:avaliacao.media,origemNota:ORIGEM_NOTA_H6}:{origemNota:'simulacao-temporada'})};
 }

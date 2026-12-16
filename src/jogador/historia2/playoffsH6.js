@@ -19,7 +19,7 @@ export function partidaPlayoffH6(card,prox,passo){
 }
 export function arquivoPlayoffH6(card){
  const arquivo=card?.playoffsSerieB,liga=card?.ligaPropria?.liga;
- if(!arquivo)return {partidas:[],valido:true};
+ if(!arquivo)return {partidas:[],valido:!(perfilPlayoffH6(card)&&liga==='serieB'&&card.posLiga>=3&&card.posLiga<=6)};
  if(!perfilPlayoffH6(card)||arquivo.regulamento!=='serie-b-2026'||arquivo.faseRegular!==38||!Array.isArray(arquivo.confrontos)||arquivo.confrontos.length!==2)return {partidas:[],valido:false};
  const confrontos=arquivo.confrontos,clubes=confrontos.flatMap(c=>[c?.melhorCampanha,c?.adversario]);
  if(clubes.some(x=>typeof x!=='string'||!x)||new Set(clubes).size!==4)return {partidas:[],valido:false};

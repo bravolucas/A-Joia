@@ -55,3 +55,10 @@ test('legado congelado não é sobrescrito na fase treinador',()=>{
  const treinador={...jogador,tecnico:true,temporadas:[{ano:2040,jogos:50,gols:0}],transferencias:[]};
  assert.equal(congelarLegadoH15(treinador,{optIn:true}),treinador);assert.equal(JSON.stringify(treinador.legadoH15),antes);assert.equal(consultarLegadoH15(treinador).acumulado.gols,10);assert.equal(consultarLegadoH15(treinador).transferencias[0].valor,5000);
 });
+
+test('consulta de save antigo normaliza rótulos sem alterar o original',()=>{
+ const c={aposentado:true,legadoNarrativo:[null,false,{}, {nome:' '},{nome:'Herói',motivo:42},{nome:'Ídolo',motivo:'Clube'}]};
+ const antes=JSON.stringify(c);
+ assert.deepEqual(consultarLegadoH15(c).rotulos,[{nome:'Herói',motivo:null},{nome:'Ídolo',motivo:'Clube'}]);
+ assert.equal(JSON.stringify(c),antes);
+});

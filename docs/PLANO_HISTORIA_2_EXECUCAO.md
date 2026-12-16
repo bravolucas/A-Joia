@@ -45,3 +45,10 @@ Extensão aditiva opt-in, somente slot História em fase de jogador, desativada 
 Manter autoridade de rapido.js/copasJogador.js e fila de ModoRapido. Registro piloto idempotente por chave canônica; conflito rejeitado, nunca substituir resultado. Refatoração do fluxo ativo depende de baseline e testes.
 ## Gate
 Testes unitários do módulo, CI geral/build, baseline reproduzível de navegador, saves legados, equivalência nos outros modos. Não publicar nem ativar flag antes dos gates. H2 pode avançar como projeção somente leitura depois do contrato.
+
+## Rodada 2 — H1.2 e H2.1–H2.5 (candidato)
+- H1.2: script scripts/baseline-historia2.mjs e job baseline: 2 seeds, GOL/ATA, uma temporada cada, OVR, totais, títulos, tamanho JSON, tempo de motor e fechamento repetido após serialização. Não equivale a teste real de IndexedDB ou a carreira completa. Aguardando resultado do workflow.
+- H2: central.js projeta atleta, contrato, moral, confiança, próximo compromisso fornecido pelo calendário canônico, acumuladores confirmados de liga e última temporada encerrada. Não mostra projeções anuais como estatística real. Caixa de entrada de decisões, avisos, contratos e sondagens do ano; sem fabricar mensagens.
+- CentralHistoria2.jsx/CSS: visão geral, agenda, mensagens, atalhos reais de ficha/OVR/conquistas entre temporadas; prévia de leitura no ModoRapido.jsx. Só para jogador História com primeiro clube escolhido. URL ?historia2=preview; nenhuma flag persistida. Sem preview, a central não aparece. Sem nova ação sobre o motor ou modificação de dados esportivos.
+- Seis testes de projeção e isolamento adicionados à rotina dedicada. Ainda faltam validação de navegador a 390/1366, checagem de overflow, interação com janelas e autoavanço, carregamento de save real, decisão sobre integração definitiva com Diamond e remoção de duplicidade visual com a central legada.
+- H1.4/5 continuam parciais; não migrar saves automaticamente. H2 ainda é prévia e não autoriza publicação. Nenhuma aprovação de CI deve ser presumida.

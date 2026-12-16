@@ -47,6 +47,7 @@ export function imprensaH10(c,noticiasTemporada){
  for(const t of temporadas){
   const noticias=typeof noticiasTemporada==='function'?lista(noticiasTemporada(c,t)):lista(t.jornada?.noticias);
   for(const n of noticias)if(txt(n?.titulo))add(JSON.stringify(['temporada',t.ano,n.tipo,n.titulo]),t.ano,txt(n.tipo)||'temporada',n.titulo,n.detalhe,t.clube);
+  for(const titulo of lista(t.titulos))if(txt(titulo?.nome))add(JSON.stringify(['titulo',t.ano,titulo.tipo,titulo.nome]),t.ano,'conquista',titulo.nome,'Conquista registrada na temporada '+t.ano+'.',t.clube);
  }
  for(const m of lista(c.jornada?.memorias))if(['primeiro','transferencia','eco','capitao','dupla','recorde-observado','marca-historica','mentor'].includes(m?.tipo)&&txt(m.id))add('mem:'+m.id,m.ano,m.tipo,m.titulo,m.texto,m.clube);
  return itens.sort((a,b)=>b.ano-a.ano||a.id.localeCompare(b.id)).slice(0,30);

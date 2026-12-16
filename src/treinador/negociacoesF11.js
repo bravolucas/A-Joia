@@ -126,3 +126,19 @@ export function liquidarRescisaoF11(t,motivo,opcoes={}){
  }
  return patch;
 }
+
+// Entrevista determinística: avaliação, não bloqueio de candidatura.
+export function avaliarEntrevistaF11(t,vaga,respostas={}){
+ if(!historia(t)||!vaga?.nome)return {status:'indisponivel'};
+ const limite=(n)=>Math.max(0,Math.min(100,n));
+ const numero=(n,d)=>Number.isFinite(n)?n:d;
+ const reputacao=limite(numero(t.reputacao,50)),nivel=limite(numero(vaga.elenco,50));
+ const ultimas=(Array.isArray(t.temporadas)?t.temporadas:[]).slice(-3);
+ const jogos=ultimas.reduce((s,a)=>s+Math.max(0,numero(a.jogos,0)),0);
+ const pontos=ultimas.reduce((s,a)=>s+Math.max(0,numero(a.vitorias,0)*3+numero(a.empates,0)),0);
+ const desempenho=jogos?limite(100*pontos/(3*jogos)):50;
+ const ambicao=['prudente','equilibrada','ambiciosa'].includes(respostas.ambicao)?respostas.ambicao:'equilibrada';
+ const ajuste=ambicao==='ambiciosa'?(reputacao>=nivel?5:-5):ambicao==='prudente'?2:0;
+ const nota=Math.round(limite(55+(reputacao-nivel)*0.65+(desempenho-50)*0.3+ajuste));
+ return {status:'avaliada',clube:vaga.nome,nota,reputacao,desempenho,ambicao,parecer:nota>=70?'favoravel':nota>=45?'em-analise':'desfavoravel'};
+}

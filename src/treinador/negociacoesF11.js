@@ -85,11 +85,13 @@ export function prepararRenovacaoF11(t,proposta,condicoes={}){
 export function confirmarRenovacaoF11(t,proposta,condicoes={}){
  const r=prepararRenovacaoF11(t,proposta,condicoes);
  if(r.status!=='aceita')return r;
- if(!Number.isFinite(t.diretoria)||t.diretoria<45)return {status:'recusada',motivo:'A diretoria não aprovou a continuidade.'};
+ const parecer=parecerMetasF11(t);
+ const limiteDiretoria=parecer?.parecer==='favoravel'?40:parecer?.parecer==='desfavoravel'?55:45;
+ if(!Number.isFinite(t.diretoria)||t.diretoria<limiteDiretoria)return {status:'recusada',motivo:'A diretoria não aprovou a continuidade.',parecerMetas:parecer,limiteDiretoria};
  const termos=r.condicoes;
  const contrato={clube:t.clube,anoInicio:r.anoInicio,anoFimExclusivo:r.anoInicio+termos.duracao,duracao:termos.duracao,salario:termos.salario,clausula:termos.clausula};
  // Se ainda existe uma temporada contratada, preservar seu salário até a vigência nova.
- return {status:'confirmada',contrato,patch:{renovacaoF11:contrato}};
+ return {status:'confirmada',contrato,parecerMetas:parecer,limiteDiretoria,patch:{renovacaoF11:contrato}};
 }
 export function ativarRenovacaoF11(t){
  const r=t?.renovacaoF11;

@@ -1,6 +1,6 @@
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
-import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11} from './negociacoesF11.js';
+import {negociacaoAtualF11,registrarNegociacaoF11,registrosNegociacaoF11,validarCondicoesF11,ativarRenovacaoF11,vigenciaContratoF11} from './negociacoesF11.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
@@ -1679,6 +1679,13 @@ export function proximaTemporadaTecnico(c) {
   c=clonarEstado(c);
   c.tecnico={...c.tecnico,...ativarRenovacaoF11(c.tecnico)};
   const t = c.tecnico;
+  if(vigenciaContratoF11(t)?.status==='vencido'){
+    const clube=t.clube,saida={motivo:'fim-contrato',clube,tipoEquipe:t.tipoEquipe||'clube',ano:t.ano,idade:idadeAtualTecnico(c)};
+    const mercado=t.mercadoTecnicosIA?trocarClubeMercadoIA(t.mercadoTecnicosIA,clubesMercadoHistoria(t),null,t.ano):undefined;
+    const livre={...t,...desvincularAnoSemClubeHistoria(t),...(mercado?{mercadoTecnicosIA:mercado}:{}),clube:null,clubeReferencia:clube,tipoEquipe:null,selecao:null,pais:null,liga:null,salario:0,desempregado:true,demitido:false,anosDesempregado:0,ultimaSaida:saida,contratoF11:null,renovacaoF11:null,clausulaRebaixamento:null,promessaContrato:null,contratoCurto:null,participantesLiga:null,andamento:null,personagens:[],noticiasElenco:[],rivalTecnico:null,propostas:[],propostasCoerentesVersao:4};
+    livre.propostas=gerarPropostasTecnico(livre,geradorTecnico(`${t.ano}|${clube}|fim-contrato`));
+    return {...c,tecnico:livre};
+  }
   const ultima=t.temporadas?.at(-1);if(ultima&&ultima.tipoEquipe!=='selecao')registrarAnoHistoria(c,{...ultima});
   if (t.demitido || t.desempregado) throw new Error('Aceite uma proposta antes de começar a próxima temporada.');
   if(carreiraTecnicoEncerrada(t,idadeAtualTecnico(c)))throw new Error('Carreira de treinador encerrada aos 85 anos ou por aposentadoria.');

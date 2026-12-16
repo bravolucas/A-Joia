@@ -4,6 +4,7 @@ on:
     branches: [main, feat/f7-missoes-calendario, feat/f7-missoes-por-funcao, feat/f7-especializacao-olheiros, feat/f7-comissao-analise-formacao, feat/f7-diretor-esportivo-bolas-paradas, feat/f7-mercado-profissionais]
     paths:
       - 'src/treinador/scoutingHistoria.js'
+      - 'src/treinador/delegacaoHistoria.js'
       - 'src/treinador/ScoutingHistoria.jsx'
       - 'src/treinador/tecnico.js'
       - 'tests/fm-f7-missoes-calendario.test.mjs'

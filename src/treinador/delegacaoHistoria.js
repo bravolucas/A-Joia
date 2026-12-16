@@ -65,8 +65,16 @@ export function delegacaoScoutingHistoria(t){
  const p=olheiroDelegacaoHistoria(t),d=t?.delegacaoScoutingHistoria;
  return p&&d?.versao===1&&d.clube===t.clube&&d.ano===t.ano&&d.responsavel===vinculo(p)&&Number.isInteger(d.limite)&&d.limite>=1&&d.limite<=6?d:null;
 }
+// A agenda pode reservar um marco de liga futuro antes das rodadas que
+// o precedem. Ele não é uma tela de decisão atual; a comissão pode operar
+// somente se a próxima rodada conhecida vier estritamente antes do marco.
+function marcoFuturoComissao(t){
+ const a=t.copasEmJogo,p=t.temporadaPausada,i=p?.indice;
+ const data=p?.tipo==='calendario'&&Number.isInteger(i)&&i>=0&&i<p.calendario?.length?p.datas?.[i]:null;
+ return a?.calendarioVersao===1&&a.clube===t.clube&&a.ano===t.ano&&a.indice===-1&&a.pausa?.tipo==='liga'&&Number.isFinite(data)&&Number.isFinite(a.dataAtual)&&a.pausa.data===a.dataAtual&&data<a.dataAtual;
+}
 export function podeOperarComissaoHistoria(t){
- return ativo(t)&&['pretemporada','calendario'].includes(t.fase)&&!t.partidaManualHistoria&&!t.resultadoLigaPendente&&!t.copasEmJogo?.pausa&&!t.copasEmJogo?.campeonatos?.some(x=>x?.resultado);
+ return ativo(t)&&['pretemporada','calendario'].includes(t.fase)&&!t.partidaManualHistoria&&!t.resultadoLigaPendente&&(!t.copasEmJogo?.pausa||t.fase==='calendario'&&marcoFuturoComissao(t))&&!t.copasEmJogo?.campeonatos?.some(x=>x?.resultado||x?.pernaIda);
 }
 export function configurarDelegacaoScoutingHistoria(c,modo,ctx={}){
  const t=c?.tecnico;

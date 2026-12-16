@@ -25,7 +25,7 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  await painel.getByRole('button',{name:'Adicionar à lista de confiança'}).click();
  await expect(painel.getByRole('status')).toHaveText('Profissional incluído na lista de confiança.');
  await expect.poll(salvo,{timeout:30000}).toBe(true);
- await painel.getByLabel('Situação',{exact:true}).selectOption('equipe');
+ const situacao=painel.getByRole('combobox',{name:'Situação',exact:true});await expect(situacao).toBeVisible({timeout:15000});await situacao.selectOption('equipe',{timeout:15000});
  await painel.getByLabel('Nome ou clube').fill('joao auditor');
  await expect(painel.getByRole('row').filter({hasText:'João Auditor'})).toHaveCount(1);
  await page.screenshot({path:info.outputPath('f7-comissao-'+width+'.png'),fullPage:true});
@@ -34,7 +34,7 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  await painel.getByRole('button',{name:'Retirar da lista de confiança'}).click();await expect.poll(salvo,{timeout:30000}).toBe(false);
  await nav.getByRole('button',{name:'Transferências',exact:true}).click();
  const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});
- await areas.getByRole('button',{name:/Scouting|Observação|Pesquisa/}).first().click();
+ await areas.getByRole('button',{name:/^Pesquisar jogadores/}).click();
  await page.getByText(/^Missões de scouting ·/).click();
  const autorizar=page.getByRole('button',{name:'Autorizar missão de observação'});
  await expect(autorizar).toBeEnabled({timeout:30000});await autorizar.click();
@@ -43,6 +43,7 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  const fila=async()=>{const s=await lerSave(page,SAVE_TREINADOR);return s?.c?.tecnico?.scoutingHistoria?.filaF7?.length||0;};
  await expect.poll(fila,{timeout:30000}).toBe(1);
  await page.screenshot({path:info.outputPath('f7-missao-'+width+'.png'),fullPage:true});
+ await page.reload();await abrir();await nav.getByRole('button',{name:'Transferências',exact:true}).click();await areas.getByRole('button',{name:/^Pesquisar jogadores/}).click();await page.getByText(/^Missões de scouting ·/).click();await expect(cancelar).toBeVisible({timeout:15000});await expect.poll(fila,{timeout:30000}).toBe(1);
  await cancelar.click();await expect.poll(fila,{timeout:30000}).toBe(0);await expect(cancelar).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(erros).toEqual([]);
 });

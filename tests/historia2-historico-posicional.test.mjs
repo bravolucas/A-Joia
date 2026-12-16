@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projetarPosicionalTemporadaH14} from '../src/jogador/historia2/historicoPosicional.js';
+import {projetarPosicionalTemporadaH14,acumularPosicionalH14} from '../src/jogador/historia2/historicoPosicional.js';
 const posicional={versao:1,origem:'simulacao-posicional-v1',simulado:{passesTentados:20,passesCertos:17,desarmes:0,interceptacoes:0},goleiro:{origem:'finalizacoes-motor',defesas:3,golsSofridos:1,chutesNoAlvo:4}};
 const jogo=(id,competicao)=>({id,competicao,casa:'A',fora:'B',golsCasa:2,golsFora:1,duracao:90,ficha:{jogou:true,titular:true,minutos:90,gols:0,assistencias:0,posicional}});
 const novo=()=>({ano:2030,clube:'A',posicao:'GOL',ligaNome:'Liga',livroH6:{versao:1,atletaId:'x',ano:2030,clube:'A',perfilProducao:{modo:'ativo',posicional:1,atletaId:'x',ano:2030,clube:'A',posicao:'GOL'},partidas:[jogo('l','liga'),jogo('c','Copa')]},conciliacaoEstatisticasH6:{versao:1,aplicado:true,partidas:2,problemas:[],totais:{jogos:2,minutos:180,gols:0,assist:0}}});
@@ -45,4 +45,22 @@ test('H14 taxas preservam denominadores desconhecidos e cobertura de goleiro',()
  assert.equal(r.taxas.minutosAmostra,90);assert.equal(r.taxas.acertoPasses,85);
  assert.equal(r.competicoes[0].taxas.acertoPasses,null);assert.equal(r.competicoes[0].taxas.desarmes90,null);
  assert.equal(r.goleiroCompleto,false);assert.equal(r.temporadaCompleta,false);
+});
+
+const linha=(t,ano=t.ano)=>({ano,clube:t.clube,posicao:t.posicao,posicional:projetarPosicionalTemporadaH14(t,'x')});
+test('H14 carreira pondera taxas e exclui temporadas sem dados dos denominadores',()=>{
+ const a=linha(novo()),t=novo();t.livroH6.partidas[1]={...t.livroH6.partidas[1],ficha:null};
+ t.livroH6.partidas[0]={...t.livroH6.partidas[0],ficha:{...t.livroH6.partidas[0].ficha,posicional:{...posicional,simulado:{passesTentados:10,passesCertos:5,desarmes:2,interceptacoes:1}}}};
+ const b=linha(t,2031),r=acumularPosicionalH14([a,b,{ano:2032,posicao:'ATA'}]);
+ assert.equal(r.temporadasRegistradas,3);assert.equal(r.temporadas,2);assert.equal(r.temporadasCompletas,1);assert.equal(r.completa,false);
+ assert.equal(r.totais.passesTentados,50);assert.equal(r.totais.passesCertos,39);assert.equal(r.taxas.acertoPasses,78);assert.equal(r.taxas.minutosAmostra,270);
+ assert.equal(r.taxas.desarmes90,.67);assert.equal(r.defesasRegistradas,9);assert.equal(r.taxas.percentualDefesas,75);
+ assert.deepEqual(r.porPosicao[0].recordes.defesas,{ano:2030,clube:'A',valor:6});
+});
+test('H14 carreira não soma ano duplicado e separa posições',()=>{
+ const a=linha(novo()),t=novo();t.posicao='ZAG';t.livroH6.perfilProducao.posicao='ZAG';const b=linha(t,2031);
+ const r=acumularPosicionalH14([a,a,b]);assert.deepEqual(r.anosExcluidos,[2030]);assert.equal(r.temporadas,1);assert.equal(r.porPosicao[0].posicao,'ZAG');assert.equal(r.defesasRegistradas,null);assert.equal(r.completa,false);
+ assert.deepEqual(acumularPosicionalH14([a,b],[2030]),r);
+ assert.equal(acumularPosicionalH14([{ano:2029}]),null);
+ const ambos=acumularPosicionalH14([a,b]);assert.equal(ambos.completa,true);assert.deepEqual(ambos.porPosicao.map(x=>x.posicao),['GOL','ZAG']);
 });

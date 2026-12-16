@@ -428,7 +428,13 @@ export function negociarMetaFormacaoF11(t,acao,valor){
  const p=mesa.propostas.find(x=>x.tipo==='evolucao-sub21');
  if(!p||p.status==='aceita'||p.status==='recusada')return {};
  let patch={},proposta;
- if(acao==='recusar')proposta={...p,status:'recusada'};
+ if(acao==='recusar'){
+  if(p.status==='contraproposta')return {};
+  const confianca=Number.isFinite(t.diretoria)?Math.max(0,Math.min(100,t.diretoria)):null;
+  const impacto=confianca===null?0:Math.min(confianca,p.perfilDiretoria==='formador'?3:1);
+  if(confianca!==null)patch={diretoria:confianca-impacto};
+  proposta={...p,status:'recusada',impactoDiretoria:-impacto};
+ }
  else if(acao==='contrapropor'){
   if(p.status==='contraproposta'||p.ganhoOriginal!=null)return {};
   if(!Number.isFinite(valor)||valor<=0||valor>=p.ganhoMedio||valor<Math.ceil(p.ganhoMedio*.75*10)/10)return {};

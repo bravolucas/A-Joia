@@ -1,6 +1,6 @@
 // F8/F13: planejar vencimentos conjuntamente, sem consumir RNG do mercado.
 // A decisão final continua sujeita à aposentadoria, vínculo e orçamento reais.
-import {MINIMOS_ELENCO,normalizarPosicao} from '../simulacao/profundidadeElenco.js';
+import {MINIMOS_ELENCO,normalizarPosicao,diagnosticarElenco} from '../simulacao/profundidadeElenco.js';
 import {salarioMensalEuro} from '../simulacao/economia.js';
 const chave=p=>String(p.id);
 const ativo=p=>p&&p.id!=null&&!p.aposentado&&!p.voce&&p.clubeNome&&!p.emprestimo&&Number.isInteger(p.contrato)&&p.contrato>0&&Number.isFinite(p.ovr)&&Number.isFinite(p.idade);
@@ -26,6 +26,19 @@ export function planejarRenovacoesHistoria({jogadores=[],clubes=[],clubeControla
    const garantidos=ps.filter(p=>p.contrato>1).length;
    const expiram=ps.filter(p=>p.contrato===1).sort(ordenar);
    for(const p of expiram.slice(0,Math.max(0,min-garantidos)))plano.set(chave(p),{tipo:'prioritaria',titular:titular(p),posicao:pos});
+  }
+  // Complementar cobertura futura usando aptidão real, sem ampliar o plano
+  // quando não existe ganho de cobertura. Contratos prioritários existentes
+  // são mantidos; nenhum jogador é renovado aqui nem há despesa automática.
+  const projetado=elenco.filter(p=>p.contrato>1||plano.get(chave(p))?.tipo==='prioritaria');
+  const restantes=elenco.filter(p=>p.contrato===1&&!plano.has(chave(p))).sort(ordenar);
+  let falta=diagnosticarElenco(projetado,{contarSecundarias:true}).totalFaltante;
+  for(const p of restantes){
+   if(!falta)break;
+   const nova=diagnosticarElenco([...projetado,p],{contarSecundarias:true}).totalFaltante;
+   if(nova>=falta)continue;
+   plano.set(chave(p),{tipo:'prioritaria',titular:titular(p),posicao:normalizarPosicao(p.posicao)});
+   projetado.push(p);falta=nova;
   }
   // Minutagem observada também protege atletas úteis sem presumir titularidade.
   for(const p of elenco)if(p.contrato===1&&titular(p)&&!plano.has(chave(p)))plano.set(chave(p),{tipo:'ordinaria',titular:true});

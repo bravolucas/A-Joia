@@ -1,7 +1,8 @@
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
 import CriacaoTecnico from '../treinador/CriacaoTecnico.jsx';
 import {SAVE_HISTORIA, SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
-import CentralHistoria2 from './historia2/CentralHistoria2.jsx';
+import CentralHistoria2,{LegadoH15} from './historia2/CentralHistoria2.jsx';
+import {congelarLegadoH15,consultarLegadoH15} from './historia2/historicoLegado.js';
 import {centralHistoria2Disponivel,projetarCentralHistoria2} from './historia2/central.js';
 import {historia2Ativa} from './historia2/contratos.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
@@ -2922,7 +2923,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   };
   const mudarFoco = (id) => setEstado((s) => ({ ...s, c: definirFoco(s.c, id) }));
   const encerrar = () => {
-    const cc = aposentar(c);
+    let cc = aposentar(c);
+    if(chaveSave===SAVE_HISTORIA&&typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('historia2')==='preview')cc=congelarLegadoH15(cc,{optIn:true});
     cc.hall = registrarNoHall(cc);
     setEstado({ etapa: "fim", c: cc });
     const t={ano:c.ano,de:c.emprestimo?.destino||c.clubeNome,para:c.clubeNome,tipo:'aposentadoria',valor:0,encerramento:true};t.cena=cenaDespedida(cc,t);setApresentacao({c:cc,clube:clubeDe(t.de),curto:true,mudanca:t});
@@ -3041,6 +3043,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           <p>{c.tecnico.temporadas.length} temporadas · {c.tecnico.vitorias} vitórias · {c.tecnico.titulos} títulos</p>
           <button className="expresso-primario" onClick={etapa === 'fim' ? sairParaMenu : () => setLegadoTecnicoAberto(false)}>{etapa === 'fim' ? 'Voltar ao início' : 'Voltar à carreira'}</button>
         </section>}
+        {previewH2&&chaveSave===SAVE_HISTORIA&&etapa==='fim'&&!apresentacao&&c?.aposentado&&<LegadoH15 l={consultarLegadoH15(c)}/>}
         {etapa === "fim" && !treinadorDireto && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={sairParaMenu} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
         {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onConvivenciaHistoria={acao=>setEstado(st=>{const novo=agirConvivenciaHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onScoutingHistoria={acao=>setEstado(st=>{const novo=agirScoutingHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}

@@ -60,13 +60,14 @@ export function evoluirAtletaV2(p,{variacao=0,utilizacao=.5,estrutura=55,treino=
  const ganho=Math.min(gap,idade<=21?6:idade<=24?4:2,Math.max(0,Math.round(bruto)));
  return clamp(ovr+ganho,35,99);
 }
-// Entre jovens já elegíveis por mérito, prioriza cobertura comprovável em
-// elencos vulneráveis. Não reduz o limiar de mérito nem altera o orçamento.
+// Entre jovens já elegíveis por mérito, prioriza cobertura comprovável
+// sempre que existir lacuna posicional real, mesmo em plantéis com 22+ atletas.
+// Não reduz o limiar de mérito, nem altera orçamento ou limite de promoções.
 export function ordenarPromocoesMeritoF8(aptos,elenco){
  const nota=p=>p.ovr+.35*(p.potencial-p.ovr);
  const comparar=(a,b)=>nota(b)-nota(a)||String(a.id).localeCompare(String(b.id));
- if(elenco.length>=22)return [...aptos].sort(comparar);
  const falta=diagnosticarElenco(elenco,{contarSecundarias:true}).totalFaltante;
+ if(falta===0)return [...aptos].sort(comparar);
  return aptos.map(p=>({p,ganho:falta-diagnosticarElenco([...elenco,p],{contarSecundarias:true}).totalFaltante}))
   .sort((a,b)=>b.ganho-a.ganho||comparar(a.p,b.p)).map(x=>x.p);
 }

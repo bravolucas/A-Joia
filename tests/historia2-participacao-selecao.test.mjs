@@ -38,3 +38,27 @@ test('H12 sem piloto não registra nada; escopos internacionais são independent
  assert.equal(s.copaMundo.jogos,1);assert.equal(s.continentalSelecao.jogos,0);
  assert.equal(s.continentalSelecao.minutos,0);
 });
+
+test('H12 Copa de 48 seleções: mesma campanha com e sem livro piloto',async()=>{
+ const {criarJogador}=await import('../src/jogador/rapido.js');
+ const {iniciarCopaCompartilhada,escolherCopaCompartilhada,chaveCopaCompartilhada}=await import('../src/jogador/copaSelecaoCompartilhada.js');
+ const {decisaoCopa}=await import('../src/treinador/copasEscolha.js');
+ const atleta=criarJogador({nome:'Auditoria Copa H12',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',codigo:'COPA-48-H12-2030'});
+ atleta.ano=2030;atleta.idade=24;atleta.museuId='h12-copa-real';
+ const card={ano:2030,jogos:35,gols:11,assist:6,share:.8,clube:'Flamengo',posicao:'ATA',
+  selecao:{convocado:true,resultado:'Convocado',gols:0,assist:0},titulos:[],destaques:[],
+  copa:{ano:2030,nome:'Copa do Mundo',tipo:'copaMundo',nac:'BRA',label:'Brasil',fs:83,ovr:89,corte:77,titular:true,convocado:true,etapa:'grupos',fase:0,elenco:{jogadores:[]},efeitos:{moral:0,fama:0,fria:0},jogos:[],gols:0,assist:0,fim:false}};
+ let legado=iniciarCopaCompartilhada(atleta,card),piloto=iniciarLivroH6(atleta,JSON.parse(JSON.stringify(legado)),{optIn:true});
+ for(let i=0;i<90&&!legado.copa.fim;i++){
+  const d=decisaoCopa(legado.copaCompartilhada),chave=chaveCopaCompartilhada(legado);
+  const op=d?.penaltis?'canto':d?'controlar':'continuar';
+  const prox=escolherCopaCompartilhada(legado,chave,op);assert.notEqual(prox,legado);
+  legado=JSON.parse(JSON.stringify(prox));piloto=JSON.parse(JSON.stringify(escolherCopaCompartilhada(piloto,chave,op)));
+  const {livroH6,livroSelecaoH12,...resto}=piloto;assert.deepEqual(resto,legado);
+ }
+ assert.equal(legado.copa.fim,true);assert.equal(piloto.copa.fim,true);
+ const livro=piloto.livroSelecaoH12,s=resumirSelecaoH12(piloto,'BRA').escopos.copaMundo;
+ assert.equal(s.partidas,legado.copa.jogos.length);assert.equal(s.fichas,s.partidas);
+ assert.equal(s.gols,legado.copaEstatisticas.gols);assert.equal(s.assistencias,legado.copaEstatisticas.assist);
+ assert.equal(new Set(livro.partidas.map(p=>p.id)).size,s.partidas);assert.equal(livro.conflito??false,false);
+});

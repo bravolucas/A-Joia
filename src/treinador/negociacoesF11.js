@@ -200,3 +200,18 @@ export function perfilDiretoriaF11(vaga,contexto={}){
  const prioridadeOrcamento=crise||rebaixamento?'economia':contexto.investimentoAutorizado===true?'investimento':'equilibrio';
  return {prioridadeElenco,prioridadeOrcamento,perfil:crise?'reestruturacao-financeira':rebaixamento?'reconstrucao':acesso?'consolidacao':nivel!==null&&nivel>=80?'competitivo':'desenvolvimento'};
 }
+
+// Metas verificáveis; indicadores ausentes ficam pendentes, nunca contam como fracasso.
+export function criarMetasContratoF11(t,vaga,contexto={}){
+ if(!historia(t)||!vaga?.nome||!Number.isInteger(t.ano))return [];
+ const perfil=perfilDiretoriaF11(vaga,contexto);
+ const meta=contexto.disputaAcesso===true?{tipo:'acesso'}:perfil.perfil==='competitivo'?{tipo:'titulo-liga'}:perfil.perfil==='consolidacao'?{tipo:'permanencia'}:{tipo:'objetivo-esportivo'};
+ return [{...meta,clube:vaga.nome,ano:t.ano,status:'pendente'}];
+}
+export function avaliarMetasContratoF11(metas,temporada){
+ return (Array.isArray(metas)?metas:[]).map(m=>{
+ if(m.status!=='pendente'||m.clube!==temporada?.clube||m.ano!==temporada?.ano||temporada.interrompida)return m;
+ const valor=m.tipo==='acesso'?temporada.acesso:m.tipo==='titulo-liga'?temporada.campeao:m.tipo==='permanencia'?(typeof temporada.rebaixado==='boolean'?!temporada.rebaixado:undefined):m.tipo==='objetivo-esportivo'?temporada.cumpriuObjetivo:undefined;
+ return typeof valor==='boolean'?{...m,status:valor?'cumprida':'descumprida'}:m;
+ });
+}

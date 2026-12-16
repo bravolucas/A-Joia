@@ -2724,7 +2724,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     let novo={etapa:'evento',c:cc,evento:sortearEvento(cc,{somente:'base'}),resultado:null,fila:false};
     // Pilotagem explícita somente em novas carreiras livres. Nunca migrar um save existente por URL.
     if(['pilot','engine'].includes(modoH2)&&!cc.diario)novo=habilitarHistoria2({v:1,...novo},chaveSave,{optIn:true});
-    if(modoH2==='engine'&&historia2Ativa(novo,chaveSave))novo={...novo,c:{...novo.c,historia2:{...novo.c.historia2,motorLiga:1,motorEvolucao:1,motorSaude:1,motorEstatisticas:1,motorProducao:1,motorProducaoAtiva:1,motorNotas:1,motorPosicional:1}}};
+    if(modoH2==='engine'&&historia2Ativa(novo,chaveSave))novo={...novo,c:{...novo.c,historia2:{...novo.c.historia2,motorLiga:1,motorEvolucao:1,motorSaude:1,motorEstatisticas:1,motorProducao:1,motorProducaoAtiva:1,motorNotas:1,motorPosicional:1,motorCopasAutomaticas:1}}};
     return setEstado(novo);
   };
 
@@ -2768,8 +2768,11 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   // tocar numa carta de treino já joga a temporada
   const jogar = (cartaId = null) => {
     const base = cartaId ? escolherPretemporada(c, cartaId) : c;
-    const r = jogarTemporada(base,{copasInterativas:true}), c2=r.c;
-    const k=historia2Ativa({v:1,...estado},chaveSave)?iniciarSaudeH7(c2,iniciarEvolucaoH4(c2,prepararEscalacaoH(c2,iniciarCicloH(c2,iniciarLivroH6(c2,r.card,{optIn:true})),ovrDe(c2)))):r.card;
+    const piloto=historia2Ativa({v:1,...estado},chaveSave);
+    const preparar=(atleta,card)=>iniciarSaudeH7(atleta,iniciarEvolucaoH4(atleta,prepararEscalacaoH(atleta,iniciarCicloH(atleta,iniciarLivroH6(atleta,card,{optIn:true})),ovrDe(atleta))));
+    const antecipar=piloto&&base.historia2?.motorCopasAutomaticas===1;
+    const r = jogarTemporada(base,{copasInterativas:true,...(antecipar?{prepararCard:preparar}:{})}), c2=r.c;
+    const k=piloto&&!antecipar?preparar(c2,r.card):r.card;
     if(k.calendarioCopas||proximoCompromissoJogador(k)){seguirAgendaJogador(c2,k);return;}
     if(k.estadualEmJogo){setEstadualAberto(true);setEstado({etapa:"estadual",c:c2,card:k,ultimo:estado.ultimo,auto:false});return;}
     if (k.pendente) setEstado({ etapa: "momento", c: c2, card: k, ultimo: estado.ultimo });

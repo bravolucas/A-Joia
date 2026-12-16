@@ -5,7 +5,7 @@ const int=x=>Number.isSafeInteger(x)&&x>=0;
 const num=x=>Number.isFinite(x)?x:null;
 export const ORIGEM_DEFESAS_H14='finalizacoes-h6-conciliadas';
 export function aplicarDefesasConciliadasH14(c,card){
- if(c?.posicao!=='GOL'||card?.posicao!=='GOL'||c.ano!==card.ano||c.historia2?.motorPosicional!==1||!c.museuId)return card;
+ if(c?.posicao!=='GOL'||card?.posicao!=='GOL'||c.ano!==card.ano||c.tecnico||c.aposentado||c.historia2?.versao!==1||c.historia2.ativo!==true||c.historia2.motorPosicional!==1||c.historia2.motorEstatisticas!==1||!c.museuId)return card;
  const p=projetarPosicionalTemporadaH14(card,c.museuId);
  if(!p?.goleiroCompleto||!int(p.defesasRegistradas)||p.participacoes!==card.jogos||!Array.isArray(card.porCompeticao))return card;
  const nomes=new Set(p.competicoes.map(x=>x.nome));
@@ -24,8 +24,10 @@ export function aplicarDefesasConciliadasH14(c,card){
 export function auditoriaPremiosH14(c,card,entrada,{pesoTitulos,bonusFama,score,artilharia}={}){
  const h=card?.livroH6,p=h?.perfilProducao,a=card?.conciliacaoEstatisticasH6;
  if(c?.historia2?.motorProducaoAtiva!==1||p?.modo!=='ativo'||h.atletaId!==c.museuId||h.ano!==card.ano||h.clube!==card.clube||p.atletaId!==h.atletaId||p.ano!==h.ano||p.clube!==h.clube||p.posicao!==card.posicao||!entrada)return null;
- return {versao:1,escopo:'clube; fórmula comum de Bola de Ouro',origemProducao:a?.aplicado===true?'fichas-h6':'temporada-legada',origemNota:a?.aplicado===true&&a.notaAplicada===true&&card.origemNota==='participacao-h6-v1'?'fichas-h6':'temporada-legada',
-  origemDefesas:c.posicao==='GOL'?(card.origemDefesas===ORIGEM_DEFESAS_H14?ORIGEM_DEFESAS_H14:card.origemDefesas==='simulacao-temporada'?'simulacao-temporada':'origem-nao-confirmada'):null,
+ const producao=a?.aplicado===true&&['gols','assist','jogos'].every(k=>int(entrada[k])&&entrada[k]===a.totais?.[k]);
+ const nota=producao&&a.notaAplicada===true&&card.origemNota==='participacao-h6-v1'&&Number.isFinite(entrada.nota)&&entrada.nota===a.avaliacao?.media;
+ return {versao:1,escopo:'clube; fórmula comum de Bola de Ouro',origemProducao:producao?'fichas-h6':'temporada-legada',origemNota:nota?'fichas-h6':'temporada-legada',
+  origemDefesas:c.posicao==='GOL'?(card.origemDefesas===ORIGEM_DEFESAS_H14&&int(entrada.defesas)&&entrada.defesas===card.defesas?ORIGEM_DEFESAS_H14:card.origemDefesas==='simulacao-temporada'?'simulacao-temporada':'origem-nao-confirmada'):null,
   entradas:Object.fromEntries(['ovr','gols','assist','nota','ligaMult','jogos','defesas','cleanSheets'].map(k=>[k,num(entrada[k])])),
   pesoTitulos:num(pesoTitulos),bonusFama:num(bonusFama),score:num(score),
   botaOuro:artilharia&&Number.isFinite(artilharia.pontos)&&Number.isFinite(artilharia.alvo)?{pontos:artilharia.pontos,alvo:artilharia.alvo,origem:'meta-simulada-legada'}:null};

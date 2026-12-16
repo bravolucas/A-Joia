@@ -1,10 +1,16 @@
 name: História 2.0 — homologação H16
 on:
   pull_request:
-    branches: [main]
+    branches: [main, integracao/historia-2-h16]
     paths:
       - 'src/jogador/historia2/**'
       - 'src/jogador/ModoRapido.jsx'
+      - 'src/jogador/rapido.js'
+      - 'src/jogador/copasJogador.js'
+      - 'src/jogador/copaSelecaoCompartilhada.js'
+      - 'src/competicoes/disputaPenaltis.js'
+      - 'src/treinador/copasEscolha.js'
+      - 'src/comum/cronologiaPartida.js'
       - 'tests/historia2-*.spec.mjs'
       - 'scripts/auditar-historia2-h16.mjs'
       - '.github/workflows/validar-historia2-h16.yml'
@@ -39,6 +45,8 @@ jobs:
           path: test-results/
           retention-days: 14
   auditoria-natural:
+    # Baseline de 100 carreiras legadas somente no candidato contra main.
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -65,7 +73,7 @@ jobs:
           retention-days: 14
   conferir-100:
     needs: auditoria-natural
-    if: always()
+    if: always() && (github.event_name == 'workflow_dispatch' || github.base_ref == 'main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

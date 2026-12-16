@@ -6,7 +6,8 @@ const int=x=>Number.isSafeInteger(x)&&x>=0;
 const txt=x=>typeof x==='string'&&x.trim();
 const tiposClube=new Set(['copa','estadual','continental','mundial']);
 const chave=(ano,liga,r)=>JSON.stringify([ano,'liga','liga|'+liga+'|'+r.rodada]);
-const assinatura=p=>JSON.stringify([p.casa,p.fora,p.golsCasa,p.golsFora]);
+const duracaoOficial=p=>p?.prorrogacao===true||p?.prorrogacao&&typeof p.prorrogacao==='object'?120:90;
+const assinatura=(p,duracao)=>JSON.stringify([p.casa,p.fora,p.golsCasa,p.golsFora,duracao]);
 function fichaValida(p,clube){
  const f=p?.ficha,pro=p?.casa===clube?p.golsCasa:p?.golsFora;
  return !!f&&typeof f.jogou==='boolean'&&[90,120].includes(p.duracao)&&[p.golsCasa,p.golsFora,f.minutos,f.gols,f.assistencias].every(int)&&f.minutos<=p.duracao&&f.gols+f.assistencias<=pro&&(f.jogou?f.minutos>0:f.minutos===0&&f.gols===0&&f.assistencias===0);
@@ -37,7 +38,7 @@ export function conciliarEstatisticasClubeH6(card){
  const usados=new Set(),liga=[];
  for(const r of l.rodadas){
   const p=ids.get(chave(card.ano,l.liga,r)),oficial=oficiaisPorRodada.get(r.rodada);
-  if(!oficial||!p||assinatura(oficial)!==assinatura(p)||usados.has(p.id)||p.competicao!=='liga'||p.data!==r.data||p.casa!==(r.casa?card.clube:r.adversario)||p.fora!==(r.casa?r.adversario:card.clube)||!fichaValida(p,card.clube)){problemas.push('liga-sem-ficha:'+r.rodada);continue;}
+  if(!oficial||!p||assinatura(oficial,duracaoOficial(oficial))!==assinatura(p,p.duracao)||usados.has(p.id)||p.competicao!=='liga'||p.data!==r.data||p.casa!==(r.casa?card.clube:r.adversario)||p.fora!==(r.casa?r.adversario:card.clube)||!fichaValida(p,card.clube)){problemas.push('liga-sem-ficha:'+r.rodada);continue;}
   usados.add(p.id);liga.push(p);
  }
  if(liga.length===l.rodadas.length)linhas.push(linha(card.ligaNome||'Liga nacional',liga,card.clube,card.posicao));
@@ -51,9 +52,9 @@ export function conciliarEstatisticasClubeH6(card){
   if(!oficial||oficial.invalidas){problemas.push('arquivo-copa-invalido:'+t.nome);continue;}
   if(!oficial.partidas.length){problemas.push('copa-sem-arquivo:'+t.nome);continue;}
   const ps=h.partidas.filter(p=>p.competicao===t.nome),mapa=new Map();
-  for(const p of ps){const k=assinatura(p);if(!mapa.has(k))mapa.set(k,[]);mapa.get(k).push(p);}
+  for(const p of ps){const k=assinatura(p,p.duracao);if(!mapa.has(k))mapa.set(k,[]);mapa.get(k).push(p);}
   const pares=[];
-  for(const j of oficial.partidas){const p=mapa.get(assinatura(j))?.shift();if(!p||usados.has(p.id)||!fichaValida(p,card.clube)){problemas.push('copa-sem-ficha:'+t.nome);continue;}usados.add(p.id);pares.push(p);}
+  for(const j of oficial.partidas){const p=mapa.get(assinatura(j,duracaoOficial(j)))?.shift();if(!p||usados.has(p.id)||!fichaValida(p,card.clube)){problemas.push('copa-sem-ficha:'+t.nome);continue;}usados.add(p.id);pares.push(p);}
   if(pares.length===oficial.partidas.length)linhas.push(linha(t.nome,pares,card.clube,card.posicao));
  }
  if(h.partidas.some(p=>!usados.has(p.id)))problemas.push('registro-nao-conciliado');
@@ -72,5 +73,6 @@ export function aplicarEstatisticasH6(c,card){
  const registro={...a,aplicado:a.aplicavel,legado:{jogos:card.jogos,gols:card.gols,assist:card.assist,nota:card.nota}};
  if(!a.aplicavel)return {...card,conciliacaoEstatisticasH6:registro};
  // Nota e defesas continuam legadas: H6 não observa todos os lances.
- return {...card,...a.totais,porCompeticao:a.linhas,conciliacaoEstatisticasH6:registro,origemNota:'simulacao-temporada'};
+ const defesasDecisivas=c.posicao==='GOL'||card.posicao==='GOL'?{defesasDecisivas:arr(card.momentos).filter(m=>m?.acertou&&(m.mini==='defesa'||m.decisaoJogo?.acao==='defender')).length}:{};
+ return {...card,...a.totais,...defesasDecisivas,porCompeticao:a.linhas,conciliacaoEstatisticasH6:registro,origemNota:'simulacao-temporada'};
 }

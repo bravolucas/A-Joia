@@ -430,11 +430,26 @@ export function negociarMetaFormacaoF11(t,acao,valor){
  let patch={},proposta;
  if(acao==='recusar')proposta={...p,status:'recusada'};
  else if(acao==='contrapropor'){
+  if(p.status==='contraproposta'||p.ganhoOriginal!=null)return {};
   if(!Number.isFinite(valor)||valor<=0||valor>=p.ganhoMedio||valor<Math.ceil(p.ganhoMedio*.75*10)/10)return {};
-  proposta={...p,ganhoMedio:valor,status:'contraproposta'};
+  proposta={...p,ganhoOriginal:p.ganhoOriginal??p.ganhoMedio,valorContraproposta:valor,status:'contraproposta'};
  }else if(acao==='aceitar'){
+  if(p.status==='contraproposta')return {};
   patch=registrarMetaEvolucaoF11(t,{...p,aprovado:true});if(!patch.metasContratoF11)return {};
   proposta={...p,aprovado:true,status:'aceita'};
  }else return {};
  return {...patch,propostasFormacaoF11:{...mesa,propostas:mesa.propostas.map(x=>x===p?proposta:x)}};
+}
+
+export function responderContrapropostaFormacaoF11(t){
+ const mesa=t?.propostasFormacaoF11;
+ if(!historia(t)||t.fase!=='pretemporada'||mesa?.clube!==t.clube||mesa.ano!==t.ano||!Array.isArray(mesa.propostas))return {};
+ const p=mesa.propostas.find(x=>x.tipo==='evolucao-sub21'&&x.status==='contraproposta');
+ if(!p||!Number.isFinite(p.ganhoOriginal)||p.ganhoOriginal<=0||!Number.isFinite(p.valorContraproposta)||p.valorContraproposta<=0||p.valorContraproposta>=p.ganhoOriginal)return {};
+ const normal=v=>Number.isFinite(v)?Math.max(0,Math.min(100,v)):50;
+ const poder=(normal(t.reputacao)*.4+normal(t.diretoria)*.6)/100;
+ const limite=.05+.20*poder;
+ const aceita=1-p.valorContraproposta/p.ganhoOriginal<=limite+1e-9;
+ const resposta={...p,ganhoMedio:aceita?p.valorContraproposta:p.ganhoOriginal,status:'respondida',parecerDiretoria:aceita?'favoravel':'desfavoravel'};
+ return {propostasFormacaoF11:{...mesa,propostas:mesa.propostas.map(x=>x===p?resposta:x)}};
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {iniciarLivroH6} from '../src/jogador/historia2/participacao.js';
-import {registrarSelecaoCompartilhadaH12,registrarAmistososH12,resumirSelecaoH12} from '../src/jogador/historia2/participacaoSelecao.js';
+import {registrarSelecaoCompartilhadaH12,registrarAmistososH12,resumirSelecaoH12,reconciliarSelecaoEncerradaH12} from '../src/jogador/historia2/participacaoSelecao.js';
 const c={museuId:'selecao-audit',ano:2030};
 const novo=()=>iniciarLivroH6(c,{ano:2030,clube:'Flamengo',copa:{convocado:true,nac:'BRA',label:'Brasil',tipo:'copaMundo'}},{optIn:true});
 const campanha=()=>({ano:2030,tipo:'copaMundo',nome:'Copa do Mundo',seed:'copa-audit',usuario:'Brasil',resultado:{jogo:{casa:'Brasil',fora:'Argentina',golsCasa:2,golsFora:1},penaltisPendentes:false}});
@@ -58,7 +58,30 @@ test('H12 Copa de 48 seleções: mesma campanha com e sem livro piloto',async()=
  }
  assert.equal(legado.copa.fim,true);assert.equal(piloto.copa.fim,true);
  const livro=piloto.livroSelecaoH12,s=resumirSelecaoH12(piloto,'BRA').escopos.copaMundo;
- assert.equal(s.partidas,legado.copa.jogos.length);assert.equal(s.fichas,s.partidas);
+ assert.equal(s.partidas,legado.copa.jogos.length);
+ const automaticas=legado.copa.jogos.filter(j=>j.fase==='Disputa do terceiro lugar').length;
+ assert.equal(s.fichas,s.partidas-automaticas);
+ assert.equal(livro.partidas.filter(p=>p.origem==='arquivo-oficial'&&p.ficha===null).length,automaticas);
  assert.equal(s.gols,legado.copaEstatisticas.gols);assert.equal(s.assistencias,legado.copaEstatisticas.assist);
  assert.equal(new Set(livro.partidas.map(p=>p.id)).size,s.partidas);assert.equal(livro.conflito??false,false);
+});
+
+test('H12 bronze automático mantém placar oficial e ficha desconhecida',()=>{
+ const cp=campanha(),a=registrarSelecaoCompartilhadaH12(novo(),cp,'jogo1',ficha);
+ const fim={...cp,fase:'fim',resultado:null,jogosUsuario:[cp.resultado.jogo,{casa:'França',fora:'Brasil',golsCasa:1,golsFora:2,fase:'Disputa do terceiro lugar'}]};
+ const b=reconciliarSelecaoEncerradaH12(a,fim),s=resumirSelecaoH12(b,'BRA').escopos.copaMundo;
+ assert.deepEqual(s,{partidas:2,fichas:1,jogos:1,minutos:90,gols:1,assistencias:1});
+ assert.equal(b.livroSelecaoH12.partidas[1].ficha,null);
+ assert.equal(b.livroSelecaoH12.partidas[1].adversario,'França');
+ assert.equal(b.livroH6,a.livroH6);
+ assert.equal(reconciliarSelecaoEncerradaH12(b,fim),b);
+ assert.deepEqual(reconciliarSelecaoEncerradaH12(JSON.parse(JSON.stringify(b)),fim),b);
+});
+test('H12 arquivo oficial divergente marca conflito e não recupera estatísticas',()=>{
+ const cp=campanha(),a=registrarSelecaoCompartilhadaH12(novo(),cp,'jogo1',ficha);
+ const fim={...cp,fase:'fim',resultado:null,jogosUsuario:[{...cp.resultado.jogo,golsCasa:3}]};
+ const b=reconciliarSelecaoEncerradaH12(a,fim);
+ assert.equal(b.livroSelecaoH12.conflito,true);
+ assert.equal(b.livroSelecaoH12.partidas,a.livroSelecaoH12.partidas);
+ assert.equal(reconciliarSelecaoEncerradaH12(a,{...fim,fase:'mata'}),a);
 });

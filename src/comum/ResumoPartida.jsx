@@ -1,3 +1,4 @@
+import {estatisticasBolasParadasF46} from '../simulacao/eventosBolasParadasF46.js';
 import React from 'react';
 import {coresDaPartida} from './coresPartida.js';
 import {resumoPartida} from './cronologiaPartida.js';
@@ -11,6 +12,7 @@ const ICONES={gol:'⚽',entrada:'↗',substituicao:'↔',var:'📺',amarelo:'�
 
 export function FichaEquipeHistoria({jogo}){
  const resumo=estatisticasFinalizacoes(jogo);
+ const bolasParadas=estatisticasBolasParadasF46(jogo);
  const lado=jogo.escalacao?.clube===jogo.casa?0:1;
  const ficha=jogo.lancesAtletas?.[lado];
  return <>
@@ -18,6 +20,7 @@ export function FichaEquipeHistoria({jogo}){
    <header><strong>CHANCES CRIADAS</strong><small>xG: soma das probabilidades de gol das finalizações</small></header>
    <div className="resumo-chances-times">{resumo.map((r,i)=><div key={r.time} data-lado={i?'fora':'casa'}><strong>{r.time}</strong><dl><div><dt>Finalizações</dt><dd>{r.finalizacoes}</dd></div><div><dt>No alvo</dt><dd>{r.noAlvo}</dd></div><div><dt>xG</dt><dd>{r.xg.toFixed(2)}</dd></div></dl></div>)}</div>
   </section>}
+  {bolasParadas&&<section className="resumo-chances" aria-label="Estatísticas de bolas paradas"><header><strong>BOLAS PARADAS</strong><small>Finalizações classificadas pelo piloto F4.6; não representam o total de cobranças.</small></header><div className="resumo-chances-times">{bolasParadas.map((r,i)=><div key={r.time} data-lado={i?'fora':'casa'}><strong>{r.time}</strong>{[['escanteios','Escanteios'],['faltas','Faltas']].map(([id,nome])=><React.Fragment key={id}><h4>{nome}</h4><dl><div><dt>Finalizações</dt><dd>{r[id].finalizacoes}</dd></div><div><dt>Gols</dt><dd>{r[id].gols}</dd></div><div><dt>xG</dt><dd>{r[id].xg.toFixed(2)}</dd></div></dl></React.Fragment>)}</div>)}</div></section>}
   {jogo.participantesHistoria?.length>0&&ficha&&<details className="resumo-ficha-equipe"><summary>Participação · {jogo.escalacao.clube}</summary>
    <div className="resumo-tabela-scroll"><table><caption>Jogadores que entraram em campo</caption><thead><tr><th scope="col">Atleta</th><th scope="col">Min</th><th scope="col">G</th><th scope="col">A</th><th scope="col">Nota</th></tr></thead><tbody>{jogo.participantesHistoria.map(p=>{
     const a=atuacaoDoAtleta(ficha,p.id);return <tr key={p.id}><th scope="row">{p.nome}<small>{p.vaga} · {p.titular?'Titular':`Entrou aos ${p.inicio}′`}{p.fim<(jogo.dinamicaHistoria?.encerramento?jogo.dinamicaHistoria.encerramento.minuto-1:jogo.prorrogacao?120:90)?` · ${p.expulso?'Expulso':p.lesionado?'Lesionado':'Saiu'} aos ${p.fim+1}′`:''}{a?.amarelos>0?` · 🟨 ${a.amarelos}`:''}{a?.vermelhos>0?' · 🟥':''}</small></th><td>{a?.minutos??'—'}</td><td>{a?.gols??0}</td><td>{a?.assistencias??0}</td><td>{Number.isFinite(a?.nota)?a.nota.toFixed(1):'—'}</td></tr>;

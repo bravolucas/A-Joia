@@ -60,8 +60,8 @@ jobs:
           path: test-results/
           retention-days: 14
   auditoria-natural:
-    # Baseline de 100 carreiras legadas somente no candidato contra main.
-    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
+    # Baseline de 100 carreiras legadas também na branch intermediária de homologação.
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || github.base_ref == 'feat/historia-2-h5-h7-escalacao'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -88,7 +88,7 @@ jobs:
           retention-days: 14
   conferir-100:
     needs: auditoria-natural
-    if: always() && (github.event_name == 'workflow_dispatch' || github.base_ref == 'main')
+    if: always() && (github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || github.base_ref == 'feat/historia-2-h5-h7-escalacao')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

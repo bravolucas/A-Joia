@@ -1,10 +1,11 @@
+import {atributosBolasParadasF46} from './atributosBolasParadasF46.js';
 import {vagaEmMinutoHistoria} from '../simulacao/papeisPartidaHistoria.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 export const ROTINAS_BOLAS_PARADAS=Object.freeze({
  ofensiva:Object.freeze(['primeiro-pau','segundo-pau','curta']),
  defensiva:Object.freeze(['zona','individual','mista'])
 });
-const atributo=(p,k)=>[p.atributos?.[k],p.stats?.[k],p[k]].find(v=>Number.isFinite(v)&&v>=1&&v<=99);
+const atributo=(p,k)=>p.atributosF46?.[k];
 export function planejarRotinaBolasParadasHistoria(elenco=[],{ofensiva='segundo-pau',defensiva='mista',manuais={}}={}){
  if(!ROTINAS_BOLAS_PARADAS.ofensiva.includes(ofensiva)||!ROTINAS_BOLAS_PARADAS.defensiva.includes(defensiva))return null;
  const vistos=new Set(),aptos=[];
@@ -12,7 +13,7 @@ export function planejarRotinaBolasParadasHistoria(elenco=[],{ofensiva='segundo-
   if(!p||p.aposentado||p.indisponivel||p.suspenso||p.lesao?.jogosRestantes>0||(p.mundoId==null&&p.id==null))continue;
   const id=String(p.mundoId??p.id),pos=normalizarPosicao(p.posicao);
   if(!pos||pos==='GOL'||vistos.has(id))continue;
-  vistos.add(id);aptos.push({...p,id});
+  vistos.add(id);aptos.push({...p,id,atributosF46:atributosBolasParadasF46(p)});
  }
  const usados=new Set();
  let grupo=['cobrador','alvos','cobertura'];

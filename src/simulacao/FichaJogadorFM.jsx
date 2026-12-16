@@ -221,17 +221,39 @@ function Trofeus({f}){
 }
 
 function Selecao({f}){
- if(!f.selecoes.length)return <p className="fj-vazio">Sem jogos por seleção registrados no arquivo deste save.</p>;
+ if(!f.selecoes.length)return <p className="fj-vazio">O arquivo geral ainda não contém jogos por seleção.</p>;
  return <div className="fj-tabela-rolagem"><table className="fj-tabela">
   <thead><tr><th className="fj-col-clube">Seleção</th><th>Período</th><th>J</th><th>G</th><th>A</th><th>Títulos</th></tr></thead>
   <tbody>{f.selecoes.map(s=><tr key={s.pais}><td className="fj-col-clube"><LinkEntidade tipo="selecao" nome={s.pais}/></td><td>{s.inicio===s.fim?s.inicio??'—':`${s.inicio}–${s.fim}`}</td><td>{n(s.jogos)}</td><td>{n(s.gols)}</td><td>{n(s.assist)}</td><td>{s.titulos.length?s.titulos.map(t=>`${t.nome} ${t.ano}`).join(', '):'—'}</td></tr>)}</tbody>
  </table></div>;
 }
 
+function MetricaInternacional({valor,registrados,jogos}){
+ const parcial=registrados>0&&registrados<jogos;
+ return <span title={registrados>0?`${registrados} de ${jogos} partidas com registro`:'Sem registro nesta passagem'}>{n(valor)}{parcial?'*':''}</span>;
+}
+
 function PassagensInternacionaisF12({c,p,bruto}){
  const dados=useMemo(()=>perfilInternacionalF12(c?.tecnico,bruto?.mundoId??p.mundoId??bruto?.id??p.id),[c,p,bruto]);
  if(!dados.length)return null;
- return <section className="fj-painel"><header><h4>Desempenho sob seu comando</h4></header><p className="fj-muted">Fichas internacionais registradas no Modo Treinador. Recorte complementar, não somado aos totais do arquivo geral.</p><div className="fj-tabela-rolagem"><table className="fj-tabela"><thead><tr><th>Seleção</th><th>Ano</th><th>J</th><th>G</th><th>A</th><th>Min.</th><th>Def.</th></tr></thead><tbody>{dados.flatMap(s=>s.temporadas.map(a=><tr key={s.selecao+'|'+a.ano}><td><LinkEntidade tipo="selecao" nome={s.clube}/></td><td>{a.ano}</td><td>{n(a.jogos)}</td><td>{n(a.gols)}</td><td>{n(a.assistencias)}</td><td>{n(a.minutos)}{a.jogosComMinutos>0&&a.jogosComMinutos<a.jogos?'*':''}</td><td>{n(a.defesas)}{a.jogosComDefesas>0&&a.jogosComDefesas<a.jogos?'*':''}</td></tr>))}</tbody></table></div><p className="fj-muted">* Registro parcial. — Informação indisponível.</p></section>;
+ const numeros=a=><><td>{n(a.jogos)}</td><td>{n(a.gols)}</td><td>{n(a.assistencias)}</td>
+  <td><MetricaInternacional valor={a.minutos} registrados={a.jogosComMinutos} jogos={a.jogos}/></td>
+  <td><MetricaInternacional valor={a.defesas} registrados={a.jogosComDefesas} jogos={a.jogos}/></td></>;
+ return <section className="fj-painel">
+  <header><h4>Desempenho sob seu comando</h4></header>
+  <p className="fj-muted">Partidas registradas enquanto você treinava a seleção. Este recorte não é somado ao arquivo geral.</p>
+  <div className="fj-grade">
+   {dados.map(s=><div key={JSON.stringify([s.selecao,s.clube])} className="fj-painel fj-painel-largo">
+    <header><h4 className="fj-clube"><Bandeira nac={s.selecao}/><LinkEntidade tipo="selecao" nome={s.clube}/></h4><small>{s.temporadas.length} temporada(s) com partidas</small></header>
+    <div className="fj-tabela-rolagem"><table className="fj-tabela" aria-label={`Partidas registradas por temporada — ${s.clube}`}>
+     <thead><tr><th scope="col">Ano</th><th scope="col" title="Jogos">J</th><th scope="col" title="Gols">G</th><th scope="col" title="Assistências">A</th><th scope="col" title="Minutos">Min.</th><th scope="col" title="Defesas">Def.</th></tr></thead>
+     <tbody>{s.temporadas.map(a=><tr key={a.ano}><td>{a.ano}</td>{numeros(a)}</tr>)}</tbody>
+     <tfoot><tr><td>Total</td>{numeros(s)}</tr></tfoot>
+    </table></div>
+   </div>)}
+  </div>
+  <p className="fj-muted">* Registro parcial. — Informação indisponível.</p>
+ </section>;
 }
 export default function FichaJogadorFM({c,p,bruto=null,conquistas,adversarios=null,acoes=null,abaInicial='geral'}){
  const [aba,setAba]=useState(ABAS.some(([id])=>id===abaInicial)?abaInicial:'geral'),[modo,setModo]=useState('temporada');

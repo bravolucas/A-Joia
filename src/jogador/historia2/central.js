@@ -60,6 +60,7 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    historico:projetarHistoricoH14(c),
    ciclo:andamento&&estado.card.livroH6?.atletaId===a.id?projetarCicloH(estado.card):null,
    cicloAnterior:ultimo?.resumoCicloH?.versao===1?ultimo.resumoCicloH:null,
+   estatisticasConciliadas:ultimo?.conciliacaoEstatisticasH6?.versao===1?ultimo.conciliacaoEstatisticasH6:null,
    nivelMensal:andamento&&estado.card.livroH6?.atletaId===a.id?nivelMensalH4(estado.card):null,
    preparacaoProximaLiga:andamento&&proximo?.tipo==='liga'?contextoEscalacaoH(estado.card,proximo):null,
    coberturaCopas:andamento&&estado.card.livroH6?.atletaId===a.id?coberturaCopasH6(estado.card):null,

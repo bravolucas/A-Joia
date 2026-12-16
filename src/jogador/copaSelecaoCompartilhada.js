@@ -9,7 +9,7 @@ import {classificadosCopaDoMundo,participantesContinentalSelecoes} from '../comp
 import {CONFEDERACAO_POR_NACAO} from '../dados/data.js';
 import {criarCampanhaCopa,decisaoCopa,escolherCopa,continuarCopa,resumoCampanhaCopa} from '../treinador/copasEscolha.js';
 import {lancesJogadorCopa} from './copasJogador.js';
-import {registrarSelecaoCompartilhadaH12} from './historia2/participacaoSelecao.js';
+import {registrarSelecaoCompartilhadaH12,reconciliarSelecaoEncerradaH12} from './historia2/participacaoSelecao.js';
 
 const selecionar=(c,card)=>{
  const ehMundo=card.copa.tipo==='copaMundo',nac=c.nac;
@@ -60,6 +60,7 @@ export function escolherCopaCompartilhada(card,chave,opcao){
   }
  }
  if(nova.fase!=='fim'||nova.resultado)return atualizado;
+ atualizado=reconciliarSelecaoEncerradaH12(atualizado,nova);
  const ganhou=nova.campeao===nova.usuario;
  const jogos=nova.jogosUsuario||[];
  const selecionado=card.selecao||{};

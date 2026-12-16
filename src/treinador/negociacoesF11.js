@@ -487,3 +487,10 @@ export function parecerContinuidadeF11(t){
  else if(v.status==='ultimo-ano')parecer='avaliar-renovacao';
  return {clube:t.clube,ano:t.ano,confianca,parecer,metas,automatico:false};
 }
+
+export function sugerirOfertaRenovacaoF11(t){
+ const v=vigenciaContratoF11(t),p=parecerContinuidadeF11(t);
+ if(!v||v.status!=='ultimo-ano'||p?.parecer!=='recomendar-renovacao'||t.renovacaoF11||!Number.isFinite(t.salario)||t.salario<=0)return null;
+ const aumento=Math.min(.15,.05+Math.max(0,p.confianca-80)*.005);
+ return {clube:t.clube,ano:t.ano,anoInicio:v.contrato.anoFimExclusivo,duracao:p.confianca>=90?3:2,salario:Math.round(t.salario*(1+aumento)),status:'proposta',aprovada:false};
+}

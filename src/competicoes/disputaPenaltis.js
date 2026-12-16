@@ -1,7 +1,13 @@
-import {geradorTecnico} from '../treinador/momentosTecnico.js';
+import {hashTecnico} from '../treinador/momentosTecnico.js';
 export const ZONAS_PENALTI=['esquerda_cima','meio_cima','direita_cima','esquerda_baixo','meio_baixo','direita_baixo'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Cada lado faz uma única escolha, sem ajuste posterior de probabilidade.
+// Mistura local de sementes: evita correlação entre índices consecutivos de
+// cobrança, sem alterar o gerador global nem a reprodução a partir do save.
+export function geradorPenalti(seed){
+ let h=hashTecnico(seed);
+ return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^(h>>>15),1|h);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296;};
+}
 const sortearZona=rng=>ZONAS_PENALTI[Math.min(5,Math.max(0,Math.floor(rng()*6)))];
 export function resolverCobranca({alvo,rng}){
  if(!ZONAS_PENALTI.includes(alvo))throw Error('Zona inválida');
@@ -27,9 +33,9 @@ function proxima(p){
  return {lado,ordem:1+p.batidas.filter(x=>x.lado===lado).length};
 }
 function bater(p,alvo,proprio){
- const prox=proxima(p),rng=geradorTecnico(p.seed+'|cobranca|'+p.batidas.length);
+ const prox=proxima(p),rng=geradorPenalti(p.seed+'|cobranca|'+p.batidas.length);
  const u=prox.lado==='usuario';
- const batida={...prox,...(proprio&&p.perfilCobrador?.nome?{cobrador:p.perfilCobrador.nome}:{}),...resolverCobranca({alvo:alvo||sortearZona(geradorTecnico(p.seed+'|alvo|'+p.batidas.length)),rng}),proprio};
+ const batida={...prox,...(proprio&&p.perfilCobrador?.nome?{cobrador:p.perfilCobrador.nome}:{}),...resolverCobranca({alvo:alvo||sortearZona(geradorPenalti(p.seed+'|alvo|'+p.batidas.length)),rng}),proprio};
  const novo={...p,batidas:[...p.batidas,batida],placarUsuario:p.placarUsuario+(u&&batida.resultado==='gol'?1:0),placarAdversario:p.placarAdversario+(!u&&batida.resultado==='gol'?1:0)};
  const vencedor=situacaoDisputa(novo);
  return vencedor?{...novo,status:'concluida',vencedor:vencedor==='usuario'?p.usuario:p.adversario}:novo;

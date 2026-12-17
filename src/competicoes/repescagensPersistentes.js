@@ -33,3 +33,12 @@ export function provaTerceirosLibertadoresHistoria(t,ano){
  }
  return terceiros;
 }
+
+// Participação comprovada, não o pool de candidatos ao sorteio.
+export function inscritosEdicao(t){
+ return new Set([t?.campeao,t?.vice,...(t?.grupos||[]).flatMap(g=>(g.classificacao||[]).map(x=>x.nome)),
+ ...(t?.classificacao||[]).map(x=>x.nome),...(t?.gruposSorteados||[]).flatMap(g=>g.times||[]),
+ ...(t?.fases||[]).flatMap(f=>(f.jogos||[]).flatMap(j=>[j.casa,j.fora])),
+ ...(t?.jogosLiga||[]).flatMap(j=>[j.casa,j.fora]),...(t?.jogosUsuario||[]).flatMap(j=>[j.casa,j.fora]),
+ ...(t?.classificadosRepescagem||[])].filter(n=>typeof n==='string'&&n));
+}

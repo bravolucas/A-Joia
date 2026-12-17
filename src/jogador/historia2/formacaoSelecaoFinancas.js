@@ -75,3 +75,11 @@ export function resultadoBaseH3(c){
  const media=sessoes.length===3?Math.round(sessoes.reduce((a,s)=>a+s.nota,0)/3):null;
  return {sessoes:sessoes.map(s=>({...s})),restantes:3-sessoes.length,media,resultado:media===null?'em-avaliacao':media>=65?'aprovado':'em-desenvolvimento'};
 }
+
+// Interesse indicativo sobre oportunidades existentes; não cria contratos nem elimina opções.
+export function interesseClubeBaseH3(c,forca){
+ const r=resultadoBaseH3(c);
+ if(r?.media==null||!Number.isFinite(forca)||forca<0||forca>100)return null;
+ const diferenca=r.media-forca;
+ return diferenca>=5?'alto':diferenca>=-8?'moderado':'baixo';
+}

@@ -1,3 +1,4 @@
+import {planejarElencoHistoria} from './planejamentoElencoHistoria.js';
 import {diaMedicoHistoria} from './departamentoMedicoHistoria.js';
 import {funcoesAtletaF1} from '../simulacao/funcoesAtletaF1.js';
 import {opcoesAprendizadoPosicionalF5,escolherPosicaoAprendidaF5} from '../simulacao/aprendizadoPosicionalF5.js';
@@ -95,4 +96,16 @@ export function posicoesEvolucaoF5(t,jogadores,ano,clube){
   if(pos)mapa.set(id(p),pos);
  }
  return mapa;
+}
+
+// Sugestões consultivas: não substituem focos já escolhidos nem creditam sessões.
+export function recomendarFocosSucessaoF5(c){
+ const t=c?.tecnico;if(!elegivel(t))return [];
+ const elenco=(Array.isArray(c?.mundo?.jogadores)?c.mundo.jogadores:[]).filter(p=>p&&!p.aposentado&&!p.voce&&p.clubeNome===t.clube&&(p.mundoId??p.id)!=null);
+ const plano=planejarElencoHistoria(t,elenco),porId=new Map(elenco.map(p=>[id(p),p]));
+ return (plano?.desenvolvimento||[]).flatMap(meta=>{
+  const p=porId.get(meta.atleta.id);if(!p)return [];
+  const opcoes=opcoesFocoIndividualF5(p);if(!opcoes.length)return [];
+  return [{...meta,opcoes,focoAtual:consultarFocoIndividualF5(c,p)}];
+ });
 }

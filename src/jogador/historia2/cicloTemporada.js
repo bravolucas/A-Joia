@@ -58,7 +58,11 @@ export function projetarCicloH(card){
  const ultima=conferidas.at(-1)?.rodada.data;
  const semana=valido(ultima)?conferidas.filter(x=>x.rodada.data>ultima-7/30&&x.rodada.data<=ultima):[];
  const completas=semana.length>0&&semana.every(x=>int(x.registro?.ficha?.minutos)&&x.registro.ficha.minutos<=90);
- return {escopo:'liga do clube; calendário simulado, sem copas ou seleção',janelas,projecao:livro?projetarEvolucaoH4(livro):null,
+ const minutos=conferidas.map(x=>x.registro?.ficha?.minutos);
+ const cobertura=conferidas.length>0&&minutos.every(x=>int(x)&&x<=90);
+ const proxima=rodadas[l.indice];
+ const acompanhamento={rodadasRestantes:rodadas.length-l.indice,minutosTemporadaLiga:cobertura?minutos.reduce((s,x)=>s+x,0):null,proximaPartida:proxima?{adversario:proxima.adversario,casa:proxima.casa,data:proxima.data}:null,intervaloAteProximaDias:proxima&&valido(ultima)?Math.round((proxima.data-ultima)*30):null};
+ return {escopo:'liga do clube; calendário simulado, sem copas ou seleção',acompanhamento,janelas,projecao:livro?projetarEvolucaoH4(livro):null,
   titularidade:{amostra:recentes.length,fichas:conhecidos.length,titularidades:conhecidos.length&&conhecidos.every(x=>typeof x.titular==='boolean')?titularidades:null,status},
   carga:{partidasLiga:semana.length,fichas:semana.filter(x=>x.registro?.ficha).length,minutosLiga:completas?semana.reduce((s,x)=>s+x.registro.ficha.minutos,0):null,intervalo:'7 dias equivalentes (mês de edição = 30 dias)',disponibilidade:null}};
 }

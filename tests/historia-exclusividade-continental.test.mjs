@@ -47,9 +47,9 @@ test('100 edições anuais em 10 sequências: IA, vagas de campeões, repescagem
   }
  }
 });
-test('agenda do jogador: Libertadores externa da Sula e repescagem local gravadas sem nova edição',()=>{
+test('100 agendas do jogador (amostra que reproduzia o bug): repescagem e arquivo sem nova edição',()=>{
  let repescados=0,sulas=0;
- for(let i=0;i<20;i++){
+ for(let i=0;i<100;i++){
   const ano=2026+i%5,vagas=calcularVagasRapidas({ano:ano-1});
   const comp=i%2?'libertadores':'sulamericana';
   const clube=catalogo.find(x=>vagas[x.nome]?.competicao===comp&&x.liga==='brasileirao').nome;
@@ -77,5 +77,5 @@ test('agenda do jogador: Libertadores externa da Sula e repescagem local gravada
    const antes=JSON.stringify(salvo.historiaFutebol);registrarAnoHistoria(salvo,card);assert.equal(JSON.stringify(salvo.historiaFutebol),antes);
   }
  }
- assert.equal(sulas,10);assert.ok(repescados>0,'amostra precisa conter repescagem local');
+ assert.equal(sulas,50);assert.ok(repescados>0,'amostra precisa conter repescagem local');
 });

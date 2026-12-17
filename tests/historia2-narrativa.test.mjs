@@ -46,3 +46,11 @@ test('H9-H11 projeção isolada no História, sem mudança no save',()=>{
  const m=projetarCentralHistoria2(s,SAVE_HISTORIA,{preview:true,ovr:70});
  assert.equal(m.narrativa.escolhas.length,1);assert.equal(m.narrativa.fama,30);assert.equal(JSON.stringify(s),antes);
 });
+
+test('H9-H11 toleram carreira ausente e identidade numérica legada',()=>{
+ assert.deepEqual(diarioEscolhasH9(null),[]);assert.deepEqual(imprensaH10(null),[]);
+ const s=c();s.mundoId='7';s.mundo={jogadores:[{id:7,nome:'Atleta',clubeNome:'A'},{id:8,nome:'Colega',clubeNome:'A'}]};
+ assert.deepEqual(relacoesH11(s).companheiros.map(p=>p.id),['8']);
+ s.jornada.ecos[0].ano=2028;assert.equal(diarioEscolhasH9(s)[0].eco,null);
+ s.jornada.memorias.push({id:'eco:escolha:2029:treino',tipo:'eco',ano:2028,texto:'Inválido'});assert.equal(diarioEscolhasH9(s)[0].eco,null);
+});

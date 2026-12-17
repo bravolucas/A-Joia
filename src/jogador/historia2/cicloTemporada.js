@@ -19,7 +19,7 @@ function contexto(card){
  const rodadas=l.rodadas;
  // Um fechamento inconsistente não pode consolidar meses nem evolução.
  if(l.concluida===true&&l.indice!==rodadas.length)return null;
- if(rodadas.some((x,i)=>!x||!int(x.rodada)||typeof x.casa!=='boolean'||typeof x.adversario!=='string'||!valido(x.data)||i>0&&x.data<rodadas[i-1].data)||new Set(rodadas.map(x=>x.rodada)).size!==rodadas.length)return null;
+ if(rodadas.some((x,i)=>!x||!int(x.rodada)||typeof x.casa!=='boolean'||typeof x.adversario!=='string'||!x.adversario.trim()||x.adversario===card.clube||!valido(x.data)||i>0&&x.data<rodadas[i-1].data)||new Set(rodadas.map(x=>x.rodada)).size!==rodadas.length)return null;
  // O relógio da edição deve caber nas doze janelas do H4.
  if(rodadas.at(-1).data>=Math.floor(rodadas[0].data)+12)return null;
  const ids=new Map(),duplicados=new Set();
@@ -57,7 +57,7 @@ export function projetarCicloH(card){
  // Carga de jogos documentada na liga, sem inferir lesão, liberação ou treino.
  const ultima=conferidas.at(-1)?.rodada.data;
  const semana=valido(ultima)?conferidas.filter(x=>x.rodada.data>ultima-7/30&&x.rodada.data<=ultima):[];
- const completas=semana.length>0&&semana.every(x=>x.registro?.ficha);
+ const completas=semana.length>0&&semana.every(x=>int(x.registro?.ficha?.minutos)&&x.registro.ficha.minutos<=90);
  return {escopo:'liga do clube; calendário simulado, sem copas ou seleção',janelas,projecao:livro?projetarEvolucaoH4(livro):null,
   titularidade:{amostra:recentes.length,fichas:conhecidos.length,titularidades:conhecidos.length&&conhecidos.every(x=>typeof x.titular==='boolean')?titularidades:null,status},
   carga:{partidasLiga:semana.length,fichas:semana.filter(x=>x.registro?.ficha).length,minutosLiga:completas?semana.reduce((s,x)=>s+x.registro.ficha.minutos,0):null,intervalo:'7 dias equivalentes (mês de edição = 30 dias)',disponibilidade:null}};

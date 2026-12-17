@@ -53,6 +53,14 @@ Quando o usuário envia mais uma solicitação durante o trabalho, incorporá-la
 - As vitrines tiveram ajuste de escala para as taças permanecerem dentro do vidro, inclusive no celular.
 - Pedidos visuais anteriores incluíram variações de companheiros e técnicos, modelos de camisas de seleção, taça intercontinental, suporte da Bola de Ouro e correção do goleiro quadruplicado nas faltas. Ao mexer nessas áreas, conferir o código e as referências existentes, sem presumir que todo pedido antigo precisa ser refeito.
 
+## Lote de 10/12/2026 — ficha FM e plano do Treinador FM
+
+- PR #232 (ramo `claude/tecnico-historia-fm-diagnostico-nnbw6o`): integra os capítulos 1–6 do Treinador História (#256) à main, cria `docs/PLANO_TREINADOR_FM.md` (Fase 0) e a ficha de jogador FM (`src/simulacao/FichaJogadorFM.jsx`, `fichaJogadorFM.js`, `FichaJogadorFM.css`).
+- Ficha: só leitura do save; testes `tests/ficha-jogador-fm.test.mjs` e `tests/ficha-jogador-fm.spec.mjs` (390 px e 1366 px). Capturas em `docs/ficha-jogador-fm/`.
+- Fases F1–F10 do Treinador FM aguardam o dossiê `docs/DOSSIE_FOOTBALL_MANAGER.md` (não está no repositório) e a decisão sobre carreiras em andamento.
+- Pendência conhecida: partidas do usuário no calendário do técnico usam sorteio sem semente (`avancarCalendarioTecnico`), tratada na F1 do plano.
+- `docs/EXECUCAO_FICHA_JOGADOR_FM.md` é temporário: apagar depois da publicação conferida.
+
 ## Últimas publicações confirmadas antes deste lote
 
 | Commit | Alteração |

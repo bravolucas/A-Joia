@@ -2,6 +2,39 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 10/12/2026 — Ficha de jogador no padrão Football Manager + integração do Treinador História
+
+- **Ficha de jogador nova** (seu jogador, atletas reais do jogo e jogadores criados ao longo da carreira), aberta pela História do futebol → Jogadores:
+  - cabeçalho com OVR, posição, nacionalidade, clube, situação, valor de mercado, salário, contrato e resumo da carreira;
+  - abas **Visão geral, Histórico, Estatísticas, Transferências, Troféus, Seleção e Adversários**;
+  - histórico por temporada, por clube e por competição, com linha de **Total**;
+  - gráficos de jogos/gols por temporada e da evolução do OVR; linha do tempo de transferências com soma e maior taxa; troféus agrupados com anos e clubes; marcos da carreira.
+- A ficha só **lê** o save: nada é gravado e nada é inventado. Quando falta um dado, aparece "—" ou um aviso de que ainda não há registro.
+- Jogadores do mundo sem economia salva passam a mostrar valor e salário pela mesma fórmula do elenco; nomes de liga aparecem por extenso (ex.: "La Liga").
+- **Treinador História:** entram na main os capítulos 1–6 (PR #256, já validados na CI do ramo de integração), mais o plano FM (`docs/PLANO_TREINADOR_FM.md`) e o script de medição `scripts/medir-treinador-historia.mjs`.
+- Correção: chave duplicada `viceFinal` no fechamento da Copa do Mundo (Carreira completa), sem mudança de comportamento.
+
+## 28/11/2026 — Calendário contínuo da temporada (Modo Rápido: jogador e treinador)
+
+- Liga e copas agora dividem o mesmo calendário, com datas: cada rodada do campeonato nacional é um compromisso, entre os jogos do estadual, da copa nacional, do continental e do Mundial.
+- Em cada partida da liga dá para **jogar** escolhendo a estratégia (manter o plano, buscar a vitória ou proteger a equipe), **pular a próxima partida** (estratégia padrão) ou **ir para um dia** do calendário: tudo até lá é simulado sem paradas, com a estratégia padrão, e o jogo volta a você naquele dia. Também há "simular até o fim da temporada".
+- As copas seguem com as telas de estratégia de sempre; pelo calendário também dá para pulá-las com a estratégia padrão ("Controlar o jogo").
+- O mundo anda junto: as outras ligas (Europa, América do Sul, Ásia, MLS…) avançam a cada data, com classificação parcial, líderes e notícias em "Pelo mundo".
+- No modo jogador, a liga do seu clube passa a ser disputada rodada a rodada (antes o resultado do ano saía pronto no início); a posição final e o título vêm da tabela jogada. Seus lances aparecem nos últimos resultados. Desafios decisivos e jogos da seleção continuam abrindo a tela própria.
+- No modo treinador, pedir demissão no meio do calendário registra a temporada interrompida com os jogos já disputados.
+
+## 28/11/2026 — Arquivo histórico gravado uma vez por temporada
+
+- O arquivo histórico (universo, 55 MB numa carreira de 24 anos) passa a ficar em registro próprio do IndexedDB e só é regravado quando muda — no fechamento da temporada. Cada clique grava apenas o resto da carreira: escolher a camisa caiu de ~4,9 s para ~1,9 s até salvar.
+- Telas de camisa, posição, jornada e elenco da seleção deixaram de duplicar a carreira inteira (com o arquivo) a cada ação.
+- Saves antigos, com o arquivo embutido, continuam abrindo; a separação acontece na próxima gravação.
+
+## 28/11/2026 — Carreiras longas sem recarregar a página
+
+- Em carreiras longas (24 temporadas, save de ~95 MB) a aba estourava a memória no celular e o navegador recarregava a página em loop. O arquivo histórico (universo) agora é compartilhado entre as cópias em memória em vez de duplicado a cada leitura e gravação: memória estável de 572 MB para ~296 MB e abertura de 11,8 s para 6,4 s.
+- Correção de bug: estatísticas de seleção do arquivo histórico eram alteradas no lugar ao registrar um ano novo (refazer um fechamento podia contar jogos/gols em dobro).
+- Telas da camisa da seleção e da escolha do plano de chegada deixaram de copiar a carreira inteira.
+
 ## 21/11/2026 — Títulos da seleção separados dos títulos do clube (modo rápido)
 
 - Copa do Mundo e continental de seleções não aparecem mais como taça do clube na tabela ano a ano: ganham marcador próprio com a bandeira.

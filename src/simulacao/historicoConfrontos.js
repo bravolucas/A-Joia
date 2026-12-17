@@ -1,3 +1,4 @@
+import {indexarLances,retirarLances,atuacaoDoAtleta} from './lancesMundo.js';
 import {LIGAS} from '../dados/data.js';
 
 /** Lê o arquivo compacto sem acoplar o histórico ao motor de simulação. */
@@ -199,7 +200,23 @@ export function partidasDoAtleta(c, jogadorId = 'voce') {
   const mapa = new Map();
   // Preferir os registros já gravados: uma temporada não deve ser contada duas vezes.
   for (const j of [...diretas,...arquivo]) if (j?.clube && j?.adversario) mapa.set(j.id,j);
-  if(!mapa.size && String(jogadorId)!=='voce'){
+  if(String(jogadorId)!=='voce'){
+    const id=String(jogadorId),edicoesComLances=new Set();
+    const historico=u.atletas?.[id]?.historico||[];
+    const anos=new Set(historico.map(l=>Array.isArray(l)?l[0]:l.ano));
+    const competicoesPorAno=new Set(historico.flatMap(l=>(Array.isArray(l)?l[10]||[]:l.porCompeticao||[]).map(t=>`${Array.isArray(l)?l[0]:l.ano}|${Array.isArray(t)?t[0]:t.nome}`)));
+    for(const e of u.edicoes||[]){
+      if(!e.lancesAtletas||!anos.has(e.ano)||!competicoesPorAno.has(`${e.ano}|${e.nome}`))continue;
+      edicoesComLances.add(`${e.ano}|${e.nome}`);
+      const lances=indexarLances(e);
+      for(const [i,j] of jogosDaEdicao(e).entries()){
+        const lados=retirarLances(lances,j);if(!lados)continue;
+        for(let lado=0;lado<2;lado++){
+          const stats=atuacaoDoAtleta(lados[lado],id);if(!stats)continue;
+          mapa.set(idJogo(e.ano,e.nome,j,i),{...j,id:idJogo(e.ano,e.nome,j,i),ano:e.ano,competicao:e.nome,clube:lado?j.fora:j.casa,adversario:lado?j.casa:j.fora,participou:true,...stats,origem:'lances-arquivados'});
+        }
+      }
+    }
     // Atletas do mundo já guardam totais por competição em cada ano.
     // Repartição sob demanda é determinística e usa só placares arquivados;
     // não replica milhões de registros de partidas no armazenamento do celular.
@@ -211,7 +228,7 @@ export function partidasDoAtleta(c, jogadorId = 'voce') {
       const porCompeticao=comps.map(t=>Array.isArray(t)?{
         nome:t[0],jogos:t[1],gols:t[2],assist:t[3],defesas:t[4],cleanSheets:t[5]
       }:t);
-      for(const j of partidasDistribuidasModoRapido(u,{ano,clube,porCompeticao}))
+      for(const j of partidasDistribuidasModoRapido(u,{ano,clube,porCompeticao:porCompeticao.filter(t=>!edicoesComLances.has(`${ano}|${t.nome}`)&&!arquivo.some(j=>j.ano===ano&&j.competicao===t.nome))}))
         mapa.set(j.id,j);
     }
   }

@@ -1,3 +1,4 @@
+import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
 /**
  * Copa de seleções no modo rápido: usa EXATAMENTE o motor das outras copas.
  * A convocação continua sendo um evento da carreira; depois dela a campanha
@@ -21,9 +22,9 @@ const selecionar=(c,card)=>{
 export function iniciarCopaCompartilhada(c,card){
  if(!card?.copa?.convocado||card.copa.fim||card.copaCompartilhada||card.copa.jogos?.length||card.copa.etapa!=='grupos')return card;
  const k=card.copa,usuario=k.label;
- const participantes=selecionar(c,card).map(n=>({nome:n.nome||n.label,nac:n.nac||n.id,forca:Number(n.elenco??n.forcaSelecao??n.forca??65)}));
+ const participantes=selecionar(c,card).map(n=>({nome:n.nome||n.label,nac:n.nac||n.id,confederacao:n.confederacao||CONFEDERACAO_POR_NACAO[n.nac||n.id],forca:Number(n.elenco??n.forcaSelecao??n.forca??65)}));
  const jaTem=participantes.some(p=>p.nac===c.nac);
- if(!jaTem)participantes[participantes.length-1]={nome:usuario,nac:c.nac,forca:k.fs};
+ if(!jaTem)participantes[participantes.length-1]={nome:usuario,nac:c.nac,confederacao:CONFEDERACAO_POR_NACAO[c.nac],forca:k.fs};
  const campanha=criarCampanhaCopa({
   nome:k.nome,tipo:k.tipo,usuario,
   forcaUsuario:Math.max(35,Math.min(100,k.fs+(k.titular?Math.max(-2,Math.min(3,(k.ovr-k.fs)*.25)):0))),
@@ -41,12 +42,14 @@ export function escolherCopaCompartilhada(card,chave,opcao){
  const d=decisaoCopa(antiga);
  const esperada=d?.chave||`${antiga.seed}|resultado|${antiga.etapa}`;
  if(chave!==esperada)return card;
- let nova=opcao==='continuar'?continuarCopa(antiga):escolherCopa(antiga,chave,opcao);
+ let nova=opcao==='continuar'?continuarCopa(antiga):escolherCopa(antiga,chave,opcao,undefined,perfilPenaltiDoCard(card,d?.adversario));
  if(nova===antiga)return card;
  let atualizado={...card,copaCompartilhada:nova};
  // A partida do jogador também precisa ficar no histórico: o resultado não é
  // contabilizado de novo ao clicar em Continuar ou ao recarregar o save.
  if(opcao!=='continuar'&&nova.resultado&&!nova.resultado.penaltisPendentes&&(!antiga.resultado||antiga.resultado.penaltisPendentes)){
+  const disputa=nova.resultado.disputaPenaltis,batida=disputa?.batidas.find(x=>x.proprio);
+  if(batida)atualizado.penaltisIndividuais=[...(card.penaltisIndividuais||[]),{ano:card.ano,competicao:nova.nome,fase:nova.resultado.fase,adversario:disputa.adversario,selecao:true,...batida}];
   const lances=lancesJogadorCopa(card,nova,chave);
   if(lances){nova={...nova,resultado:{...nova.resultado,lancesJogador:lances}};
    const anterior=card.copaEstatisticas||{jogos:0,gols:0,assist:0};
@@ -60,7 +63,7 @@ export function escolherCopaCompartilhada(card,chave,opcao){
  const k={...card.copa,fim:true,etapa:'fim',campeao:ganhou,convocado:true,
   jogos:jogos.map(j=>({fase:j.fase,adv:{label:j.casa===nova.usuario?j.fora:j.casa},gp:j.casa===nova.usuario?j.golsCasa:j.golsFora,gc:j.casa===nova.usuario?j.golsFora:j.golsCasa})),
  };
- const resumo=resumoCampanhaCopa(nova),est=card.copaEstatisticas||{jogos:0,gols:0,assist:0};
+ const resumo=resumoCampanhaCopa(nova),est=atualizado.copaEstatisticas||{jogos:0,gols:0,assist:0};
  k.gols=est.gols;k.assist=est.assist;
  atualizado={...atualizado,copa:k,
   selecao:{...selecionado,convocado:true,campeao:ganhou,resultado:nova.faseUsuario,

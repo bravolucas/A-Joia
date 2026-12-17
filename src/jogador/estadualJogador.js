@@ -1,3 +1,4 @@
+import {lancesJogadorCopa} from './copasJogador.js';
 import {CLUBES} from '../dados/data.js';
 import {participantesEstadual} from '../competicoes/estaduaisRapidos.js';
 import {criarCampanhaCopa,decisaoCopa,escolherCopa,continuarCopa} from '../treinador/copasEscolha.js';
@@ -12,7 +13,11 @@ export function prepararEstadualJogador(c,card){
 export function chaveEstadualJogador(card){const c=card.estadualEmJogo;return c?(decisaoCopa(c)?.chave||`${c.seed}|${c.fase}|resultado|${c.etapa}`):null;}
 export function escolherEstadualJogador(card,chave,opcao){
  const cp=card.estadualEmJogo;if(!cp||chaveEstadualJogador(card)!==chave)return card;
- const nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao);if(nova===cp)return card;
+ let nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao);if(nova===cp)return card;
+ if(nova.resultado&&!nova.resultado.penaltisPendentes&&!nova.resultado.lancesJogador&&opcao!=='continuar'){
+  const lances=lancesJogadorCopa(card,nova,chave);
+  if(lances){nova={...nova,resultado:{...nova.resultado,lancesJogador:lances}};const atual=card.copaLances?.[nova.nome]||{jogos:0,gols:0,assist:0};card={...card,copaLances:{...card.copaLances,[nova.nome]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)}}};}
+ }
  if(nova.fase==='fim'&&!nova.resultado&&cp.fase!=='fim')return {...card,estadualEmJogo:nova};
  if(nova.fase!=='fim'||nova.resultado)return {...card,estadualEmJogo:nova};
  const titulos=(card.titulos||[]).filter(t=>t.tipo!=='estadual');if(nova.campeao===card.clube)titulos.push({tipo:'estadual',nome:nova.nome});

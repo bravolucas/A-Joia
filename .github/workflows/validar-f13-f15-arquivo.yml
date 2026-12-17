@@ -1,0 +1,24 @@
+name: Validar F13 F14 F15
+on:
+  pull_request:
+    paths:
+      - 'src/simulacao/feedHistoria.js'
+      - 'src/simulacao/analiseFinalizacoesF14.js'
+      - 'src/simulacao/recordesTitulosF15.js'
+      - 'src/simulacao/MundoVivo.jsx'
+      - 'tests/fm-f13-f15-arquivo.test.mjs'
+      - '.github/workflows/validar-f13-f15-arquivo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arquivo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f13-f15-arquivo.test.mjs

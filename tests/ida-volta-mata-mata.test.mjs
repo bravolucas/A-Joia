@@ -33,9 +33,9 @@ test('motor interativo: chaves da IA e confronto do usuário em ida e volta, fin
  const final=c.fases.find(f=>f.fase==='Final');if(final)assert.ok(final.jogos.every(j=>!j.partidas),'final em jogo único');
 });
 
-test('Copa do Brasil: dois jogos a partir de 32 clubes, inclusive na final; FA Cup segue em jogo único',()=>{
+test('Copa do Brasil: dois jogos de 32 até semifinais, final única; FA Cup segue em jogo único',()=>{
  const cb=simularCampanhaCopa({nome:'Copa do Brasil',tipo:'copa',usuario:'Flamengo',forcaUsuario:99,clubes:clubes(['brasileirao','serieB','serieC']),ano:2030,formato:'mata',entrada:'preliminar'});
- for(const f of cb.fases){const dois=['Pré-oitavas','Oitavas de final','Quartas de final','Semifinal','Final'].includes(f.fase);for(const j of f.jogos)assert.equal(!!j.partidas,dois,`${f.fase}`);}
+ for(const f of cb.fases){const dois=['Pré-oitavas','Oitavas de final','Quartas de final','Semifinal'].includes(f.fase);for(const j of f.jogos)assert.equal(!!j.partidas,dois,`${f.fase}`);}
  const fa=simularCampanhaCopa({nome:'FA Cup',tipo:'copa',usuario:'Arsenal',forcaUsuario:90,clubes:clubes(['inglaterra','inglaterra2']),ano:2030,formato:'mata'});
  assert.ok(fa.fases.every(f=>f.jogos.every(j=>!j.partidas)));
 });
@@ -95,4 +95,20 @@ test('simulação automática antiga: Copa do Brasil em ida e volta',async()=>{
  const {CLUBES_CONVITES_TECNICO}=await import('../src/treinador/tecnico.js');const rng=geradorTecnico('antigo');
  const cb=simularCopaNacionalTecnico({clubes:CLUBES_CONVITES_TECNICO,nomeUsuario:'Flamengo',pais:'Brasil',forcaUsuario:85,nome:'Copa do Brasil',rng});
  const jogos=(cb.fases||[]).flatMap(f=>f.jogos||[]);assert.ok(jogos.some(j=>j.partidas?.length===2),'Copa do Brasil com jogos de ida e volta');
+});
+
+import {temProrrogacao} from '../src/competicoes/motorPartida.js';
+test('regulamentos versionados: Copa do Brasil 2026+, Coppa Italia e AFC',()=>{
+ for(const tamanho of [64,32,16,8,4,2]){
+  assert.equal(idaEVolta({nome:'Copa do Brasil',tamanho,ano:2026}),tamanho>=4&&tamanho<=32);
+  assert.equal(idaEVolta({nome:'Coppa Italia',tamanho,ano:2026}),tamanho===4);
+  assert.equal(idaEVolta({nome:'Champions Asiática',tamanho,ano:2026}),tamanho>8);
+ }
+ assert.equal(temProrrogacao({nome:'Copa do Brasil',ano:2026,final:true}),false);
+ assert.equal(temProrrogacao({nome:'Coppa Italia',ano:2026}),false);
+ assert.equal(temProrrogacao({nome:'Coppa Italia',ano:2026,idaVolta:true}),true);
+ assert.equal(temProrrogacao({nome:'Coppa Italia',ano:2026,final:true}),true);
+ const c=criarCampanhaCopa({nome:'Copa do Brasil',tipo:'copa',usuario:'A',forcaUsuario:80,clubes:[{nome:'A',forca:80},{nome:'B',forca:80}],ano:2026,formato:'mata'});
+ assert.equal(decisaoCopa(c).perna,null);const legado=structuredClone(c);delete legado.regrasMataMataVersao;assert.equal(decisaoCopa(legado).perna,'ida');
+ let empate=false;for(let i=0;i<80;i++){const x={...c,seed:'final-unica-'+i};const d=decisaoCopa(x),r=escolherCopa(x,d.chave,'controlar');assert.ok(!r.resultado.jogo.partidas&&!r.resultado.jogo.prorrogacao);if(r.resultado.penaltisPendentes)empate=true;}assert.ok(empate);
 });

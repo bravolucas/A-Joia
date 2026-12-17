@@ -1,0 +1,48 @@
+name: Auditar História 45 temporadas e persistência
+on:
+  pull_request:
+    branches: ['feat/historia-capitulo5-universo']
+    paths:
+      - '.github/workflows/auditar-historia-45-temporadas.yml'
+      - 'src/simulacao/arquivoHistoricoGzip.js'
+      - 'src/simulacao/armazenamentoMundo.js'
+      - 'tests/historia-formacao-30-indexeddb.spec.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  carreira:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        origem: [direta, legado]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      HISTORIA_BROWSER_ANOS: 45
+      HISTORIA_BROWSER_ORIGEM: ${{ matrix.origem }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test esbuild
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Medir 45 temporadas e recargas reais no Chromium
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p auditoria
+          npx playwright test tests/historia-formacao-30-indexeddb.spec.mjs --workers=1 --reporter=list | tee auditoria/carreira.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historia-45-${{ matrix.origem }}
+          path: |
+            test-results/
+            auditoria/
+          if-no-files-found: warn
+          retention-days: 14

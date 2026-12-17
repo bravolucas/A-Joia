@@ -1,0 +1,17 @@
+/* The approved player is transparent; every competition supplies its own stadium,
+   palette and graphical treatment. No result/simulation logic in this scene. */
+.vice-final{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:end;width:100%;min-height:218px;height:clamp(218px,38vh,330px);border-radius:16px;margin:16px auto;max-width:660px;border:1px solid color-mix(in srgb,var(--vice-cor) 45%,transparent);background:var(--vice-fundo);color:#fff;box-shadow:0 12px 30px #0005;text-align:center}
+.vice-final-foto{position:absolute;inset:0;z-index:-4;filter:saturate(.75) brightness(.69);opacity:.85}
+.vice-final-luzes{position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at var(--vice-foco) 0%,color-mix(in srgb,var(--vice-cor) 55%,transparent),transparent 58%),radial-gradient(ellipse at 100% 30%,color-mix(in srgb,var(--vice-variante) 25%,transparent),transparent 67%),linear-gradient(180deg,color-mix(in srgb,var(--vice-fundo) 40%,transparent),transparent 52%,#050a16d9)}
+.vice-final-luzes:after{content:"";position:absolute;inset:0;opacity:.45;background:repeating-linear-gradient(var(--vice-angulo),transparent 0 calc(var(--vice-passo) - 1px),color-mix(in srgb,var(--vice-cor) 24%,transparent) calc(var(--vice-passo) - 1px) var(--vice-passo));mask-image:linear-gradient(#000,transparent 77%)}
+.vice-final[data-motivo=estrelas] .vice-final-luzes:after{background:repeating-conic-gradient(from var(--vice-angulo) at var(--vice-foco) 0%,transparent 0 28deg,#b1d4ff45 28deg 30deg,transparent 30deg 45deg)}
+.vice-final[data-motivo=gloria] .vice-final-luzes:after{background:repeating-conic-gradient(from var(--vice-angulo) at var(--vice-foco) 0%,transparent 0 8deg,#ffe1a74d 8deg 9deg,transparent 9deg 15deg)}
+.vice-final[data-motivo=orbita] .vice-final-luzes:after{background:repeating-radial-gradient(ellipse at var(--vice-foco) 20%,transparent 0 calc(var(--vice-passo) - 2px),color-mix(in srgb,var(--vice-cor) 28%,transparent) calc(var(--vice-passo) - 2px) var(--vice-passo))}
+.vice-final-piso{position:absolute;inset:auto 0 0;height:45%;z-index:-2;background:linear-gradient(0deg,#060b15 0%,#061123a6 45%,transparent)}
+.vice-final-personagem{display:block;width:min(100%,260px);height:100%;min-height:0;filter:drop-shadow(0 8px 12px #000a);pointer-events:none}
+.vice-final-personagem img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.vice-final-legenda{padding:0 12px 12px;display:grid;gap:3px;text-shadow:0 2px 8px #000}
+.vice-final-legenda small{color:var(--vice-cor);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.vice-final-legenda strong{color:#fff;letter-spacing:.06em;font-size:clamp(18px,4vw,26px);line-height:1.08}
+.vice-final-legenda span{font-size:11px;color:#d6dce7}
+@media(max-width:380px){.vice-final{height:218px;margin:10px auto}.vice-final-legenda{padding-bottom:8px}}

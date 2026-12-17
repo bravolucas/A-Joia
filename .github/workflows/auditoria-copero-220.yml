@@ -1,0 +1,44 @@
+name: Auditoria de dificuldade Copero 220
+on:
+  push:
+    branches: [copero/fluxo-anual-220]
+    paths:
+      - scripts/auditar-dificuldade-treinador.mjs
+      - .github/workflows/auditoria-copero-220.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  treinador:
+    strategy:
+      fail-fast: false
+      matrix:
+        liga: [brasileirao, espanha]
+        motor: [legado, anual]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/auditoria-dificuldade-treinador.test.mjs
+      - name: Comparar 36 temporadas por motor e liga
+        run: |
+          node scripts/auditar-dificuldade-treinador.mjs --liga=${{ matrix.liga }} --motor=${{ matrix.motor }} --amostras=12 --semente=2026 --json > resultado.json
+          cat resultado.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dificuldade-${{ matrix.liga }}-${{ matrix.motor }}
+          path: resultado.json
+  express:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/express-balanceamento.test.mjs tests/express-evolucao-v6.test.mjs tests/express-longevidade.test.mjs

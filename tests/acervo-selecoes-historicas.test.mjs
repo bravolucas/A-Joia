@@ -8,9 +8,9 @@ import {INVENTARIO_CLUBES_HISTORICOS,INVENTARIO_SELECOES_HISTORICAS,
  TOTAL_ENTIDADES_HISTORICAS,coberturaHistoricaDe} from '../src/dados/coberturaAcervoHistorico.js';
 import {consultarRecordesFutebol} from '../src/historia/recordesFutebol.js';
 
-test('o inventario inclui todos os clubes jogáveis, extras e as 83 seleções',()=>{
- assert.equal(NACIONALIDADES.length,83);
- assert.equal(TOTAL_ENTIDADES_HISTORICAS.selecoes,83);
+test('o inventario inclui todos os clubes jogáveis, extras e as 86 seleções',()=>{
+ assert.equal(NACIONALIDADES.length,86);
+ assert.equal(TOTAL_ENTIDADES_HISTORICAS.selecoes,86);
  assert.ok(TOTAL_ENTIDADES_HISTORICAS.clubes>=CLUBES.length);
  for(const clube of CLUBES)assert.ok(coberturaHistoricaDe('clube',clube.nome));
  for(const selecao of NACIONALIDADES){
@@ -18,8 +18,8 @@ test('o inventario inclui todos os clubes jogáveis, extras e as 83 seleções',
   assert.ok(acervoSelecaoHistoricoDe(selecao.label));
  }
  assert.equal(new Set(INVENTARIO_CLUBES_HISTORICOS.map(c=>c.nome)).size,INVENTARIO_CLUBES_HISTORICOS.length);
- assert.equal(INVENTARIO_SELECOES_HISTORICAS.length,83);
- assert.equal(Object.keys(ACERVO_SELECOES_HISTORICAS).length,83);
+ assert.equal(INVENTARIO_SELECOES_HISTORICAS.length,86);
+ assert.equal(Object.keys(ACERVO_SELECOES_HISTORICAS).length,86);
  assert.ok(Object.keys(ACERVO_CLUBES_HISTORICOS).length>=245,'preservar a cobertura já documentada sem contagem antiga');
  assert.ok(TOTAL_SELECOES_COM_FICHA>=20);
  assert.equal(coberturaHistoricaDe('clube','Clube inventado'),null);

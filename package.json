@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
-    "test:rapido": "node scripts/testes-rapidos.mjs"
+    "test:rapido": "node scripts/testes-rapidos.mjs",
+    "validar:personagens": "node scripts/validar-personagens.mjs"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
@@ -28,5 +29,9 @@
     "tailwindcss": "^3.4.14",
     "vite": "^5.4.10",
     "vite-plugin-pwa": "^1.0.3"
+  },
+  "overrides": {
+    "@babel/core": "7.29.19",
+    "@babel/helpers": "7.29.19"
   }
 }

@@ -1,0 +1,24 @@
+name: Validar aprendizado posicional F5
+on:
+  pull_request:
+    branches: [feat/f5-planos-individuais-funcao, main]
+    paths:
+      - 'src/simulacao/aprendizadoPosicionalF5.js'
+      - 'src/treinador/focoIndividualF5.js'
+      - 'tests/fm-f5-aprendizado-posicional.test.mjs'
+      - '.github/workflows/validar-aprendizado-posicional-f5.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f5-aprendizado-posicional.test.mjs tests/fm-f5-foco-individual.test.mjs tests/fm-f5-exposicao-individual.test.mjs tests/fm-f5-microciclo-integrado.test.mjs
+      - run: npm run build

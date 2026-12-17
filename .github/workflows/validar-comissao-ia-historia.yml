@@ -1,0 +1,19 @@
+name: Validar comissão IA História
+on:
+  pull_request:
+    branches: ['feat/historia-capitulo3-formacao']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comissao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/treinador-historia-formacao*.test.mjs tests/treinador-historia-v2-carreira-real.test.mjs
+      - run: npm run build

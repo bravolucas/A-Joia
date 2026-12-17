@@ -1,0 +1,59 @@
+name: Integração final Express e reparos visuais
+on:
+  push:
+    branches: [express/qa-visual-final]
+    paths:
+      - scripts/qa-reparos-localizados.py
+      - .github/workflows/integracao-final-express.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: integracao-final-express
+  cancel-in-progress: false
+jobs:
+  integrar:
+    if: github.ref == 'refs/heads/express/qa-visual-final'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow numpy scipy
+      - run: python scripts/qa-reparos-localizados.py
+      - name: Integrar somente arquivos experimentais de jogo já testados
+        run: |
+          git fetch origin express/auditoria-estatistica-copero
+          git cat-file -e 469669a5f2e768185f539af3af57324cdbae0bd9^{commit}
+          git checkout 469669a5f2e768185f539af3af57324cdbae0bd9 -- src/jogador/express/atleta.js src/jogador/express/carreira.js src/jogador/express/situacoes.js src/jogador/express/ExpressTemporada.css src/jogador/ModoExpressAnual.jsx tests/express-longevidade.test.mjs tests/express-situacoes.test.mjs tests/express-situacoes-interface.spec.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run validar:personagens
+      - run: node --test tests/express-*.test.mjs tests/calibracao-identidades.test.mjs tests/identidade-cenas-carreira.test.mjs
+      - run: npm install --no-save @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Validar versão unificada em navegador
+        run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on --timeout 60000 http://127.0.0.1:4173/A-Joia/
+          AJOIA_EXIGIR_DEZ_MODELOS=1 npx playwright test tests/express-situacoes-interface.spec.mjs tests/express-acervo-interface.spec.mjs tests/express-v5-revisao-cartas.spec.mjs --workers=2 --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validacao-express-unificada
+          path: test-results/
+          if-no-files-found: ignore
+      - name: Registrar versão unificada somente após testes aprovados
+        run: |
+          git add -- arte/jornada/personagens/identidades/modelo-01/silencio.webp arte/jornada/personagens/identidades/modelo-01/frustracao-maos-cabeca.webp arte/jornada/personagens/identidades/modelo-01/determinacao.webp
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -m "Integrar motor Express validado e reparos localizados de imagem"
+          git push origin HEAD:refs/heads/express/qa-visual-final

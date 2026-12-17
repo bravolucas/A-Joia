@@ -7,7 +7,7 @@
 import {paisClubeSul} from './clubesInternacionais.js';
 
 /** Países-sede da Copa do Mundo: classificados e cabeças de chave do pote 1. */
-export const SEDES_COPA = {2026: ['EUA', 'MEX', 'CAN'], 2030: ['ESP', 'POR', 'MAR'], 2034: ['ARS']};
+export const SEDES_COPA = {2026: ['EUA', 'MEX', 'CAN'], 2030: ['ESP', 'POR', 'MAR', 'ARG', 'PAR', 'URU'], 2034: ['ARS']};
 export const sedesDaCopa = ano => SEDES_COPA[ano] || [];
 
 export function embaralhar(lista, rng) {
@@ -60,7 +60,7 @@ export function montarPotes(times, nPotes, opcoes = {}) {
  * do mesmo país por grupo (1 por padrão). Se o regulamento não couber no
  * conjunto de clubes (ex.: todos do mesmo país), a restrição é relaxada.
  */
-export function sortearGrupos(potes, {rng, pais = t => t?.pais, limitePais = () => 1} = {}) {
+export function sortearGrupos(potes, {rng, pais = t => t?.pais, limitePais = () => 1, fixos = {}} = {}) {
   const nGrupos = Math.max(...potes.map(p => p.length)), contagem = new Map();
   for (const t of potes.flat()) { const p = pais(t); if (p) contagem.set(p, (contagem.get(p) || 0) + 1); }
   // País com mais clubes que grupos divide-os da forma mais espalhada possível.
@@ -71,6 +71,8 @@ export function sortearGrupos(potes, {rng, pais = t => t?.pais, limitePais = () 
       const ordem = embaralhar(pote, rng), ocupados = new Set();
       const cabe = (t, g) => {
         if (ocupados.has(g)) return false;
+        const fixo=fixos[nomeDe(t)];if(fixo!==undefined&&fixo!==g)return false;
+        if(grupos[g].length===0&&Object.entries(fixos).some(([n,pos])=>pos===g&&n!==nomeDe(t)))return false;
         const p = pais(t);
         return !p || grupos[g].filter(x => pais(x) === p).length < limite(p) + folga;
       };
@@ -157,7 +159,21 @@ export function sortearFaseLiga(potes, {rng, pais = t => t?.pais, porPote = 2, m
     for (let r = 0; r < 25 && !adj; r++) adj = montar(respeitar, limite);
     if (adj) break;
   }
-  const jogos = orientarMetadeEmCasa(adj);
+  // Each pair of pots forms a degree-two graph. Orient its cycles separately
+  // so every club has exactly one home and one away fixture against each pot.
+  // Keep the general fallback for incomplete legacy fields.
+  const potesPorTime=new Map(potes.flatMap((p,i)=>p.map(t=>[indice.get(nomeDe(t)),i])));
+  let jogos;
+  if(porPote===2&&potes.every(p=>p.length===potes[0].length)&&adj.every(a=>a.size===2*potes.length)){
+    jogos=[];
+    for(let i=0;i<potes.length;i++)for(let j=i;j<potes.length;j++){
+      const bloco=adj.map((v,a)=>new Set([...v].filter(b=>{
+        const x=potesPorTime.get(a),y=potesPorTime.get(b);
+        return x===i&&y===j||x===j&&y===i;
+      })));
+      jogos.push(...orientarMetadeEmCasa(bloco));
+    }
+  }else jogos=orientarMetadeEmCasa(adj);
   const rodadas = dividirEmRodadas(jogos, n, rng);
   return {rodadas: rodadas.map(r => r.map(([c, f]) => ({casa: nomeDe(times[c]), fora: nomeDe(times[f])})))};
 }
@@ -387,9 +403,9 @@ export function chaveCopa48(grupos, terceirosClassificados) {
 }
 
 /** Oito melhores terceiros: pontos, saldo, gols marcados. */
-export function melhoresTerceiros(grupos, quantos = 8) {
+export function melhoresTerceiros(grupos, quantos = 8, ranking = {}) {
   return grupos.map(g => g.classificacao?.[2]).filter(Boolean)
-    .sort((a, b) => b.pontos - a.pontos || b.saldoGols - a.saldoGols || b.golsPro - a.golsPro || a.nome.localeCompare(b.nome))
+    .sort((a, b) => b.pontos - a.pontos || b.saldoGols - a.saldoGols || b.golsPro - a.golsPro || (b.conduta??0)-(a.conduta??0) || (ranking[b.nome]??0)-(ranking[a.nome]??0) || a.nome.localeCompare(b.nome))
     .slice(0, quantos).map(x => x.nome);
 }
 

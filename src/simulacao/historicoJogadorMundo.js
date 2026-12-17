@@ -27,6 +27,7 @@ export function registrarHistoricoTemporada(jogador, {
     inteiro(jogador.ovr), inteiro(jogador.jogos), inteiro(jogador.gols),
     inteiro(jogador.assist), notaSegura(jogador.nota),
   ];
+  if(Array.isArray(jogador.porClubeTemporada)&&jogador.porClubeTemporada.length>1)registro.push(jogador.porClubeTemporada.map(r=>[...r]));
   // Caminho comum: as temporadas entram em ordem crescente. Evita filtrar
   // todo o histórico de milhares de atletas a cada avanço anual.
   const ultima = anteriores.at(-1);
@@ -46,9 +47,10 @@ export function lerHistoricoTemporadas(jogador) {
   return jogador.historicoTemporadas
     .filter(r => Array.isArray(r) && r.length >= 11)
     .map(([temporada, ano, clube, liga, idadeInicial, ovrInicial,
-      ovrFinal, jogos, gols, assistencias, nota]) => ({
+      ovrFinal, jogos, gols, assistencias, nota, clubes]) => ({
       temporada, ano, clube, liga, idadeInicial, ovrInicial,
       ovrFinal, jogos, gols, assistencias, nota,
+      ...(Array.isArray(clubes)&&clubes.length>1?{clubes:clubes.map(([clube,jogos,gols,assistencias])=>({clube,jogos,gols,assistencias}))}:{})
     }));
 }
 
@@ -92,26 +94,26 @@ export function lerMovimentacoesJogador(jogador) {
 }
 
 /**
- * Títulos coletivos só são creditados a atletas que disputaram partidas da
- * competição pelo clube campeão na temporada correspondente.
+ * História V2 também aceita vínculo de elenco comprovado, sem minutos.
+ * Outros modos conservam o requisito de participação em partidas.
  *
  * Tupla: [temporada, ano, tipo, competicao, clube].
  * Os campeões vêm do calendário oficial do mundo, não de sorteios do atleta.
  */
 export const LIMITE_TITULOS_JOGADOR = 120;
 
-export function creditarTitulosAtleta(jogador, campeoes = [], temporada, clubesDisputados) {
+export function creditarTitulosAtleta(jogador, campeoes = [], temporada, clubesDisputados, elencoCampeao=null) {
   if (!Number.isSafeInteger(temporada) || temporada < 1 ||
       !Array.isArray(campeoes) || !campeoes.length) return jogador;
   const historico = jogador?.historicoTemporadas?.find(
     r => Array.isArray(r) && r[0] === temporada
   );
   const clubeTemporada = historico?.[2] ?? jogador?.clubeTemporada;
-  if (!clubeTemporada) return jogador;
+  if (!clubeTemporada && !elencoCampeao?.size) return jogador;
   const disputadas = new Set((jogador.porCompeticao || [])
     .filter(c => c && c.jogos > 0 && c.nome)
     .map(c => c.nome));
-  if (!disputadas.size) return jogador;
+  if (!disputadas.size && !elencoCampeao?.size) return jogador;
 
   const atuais = Array.isArray(jogador.titulosConquistados)
     ? jogador.titulosConquistados : [];
@@ -119,8 +121,10 @@ export function creditarTitulosAtleta(jogador, campeoes = [], temporada, clubesD
     .map(r => [r[0], r[2], r[3], r[4]].join('|')));
   const novos = [];
   for (const titulo of campeoes) {
-    if (!titulo?.nome || !disputadas.has(titulo.nome)) continue;
-    if (clubesDisputados ? !clubesDisputados.has(`${titulo.nome}|${titulo.clube}`) : titulo.clube !== clubeTemporada) continue;
+    if (!titulo?.nome) continue;
+    const vinculo=`${titulo.nome}|${titulo.clube}`;
+    const jogou=disputadas.has(titulo.nome)&&(clubesDisputados?clubesDisputados.has(vinculo):titulo.clube===clubeTemporada);
+    if (!jogou&&!elencoCampeao?.has(vinculo)) continue;
     const chave = [temporada, titulo.tipo, titulo.nome, titulo.clube].join('|');
     if (chaves.has(chave)) continue;
     chaves.add(chave);

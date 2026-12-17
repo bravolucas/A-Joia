@@ -296,6 +296,8 @@ export const NACIONALIDADES = [
   // ---- OFC ----
   { id: "NZL", label: "Nova Zelândia", forcaSelecao: 65 },
   { id:'FIJ',label:'Fiji',forcaSelecao:53 },{ id:'SOL',label:'Ilhas Salomão',forcaSelecao:54 },{ id:'TAH',label:'Taiti',forcaSelecao:55 },{ id:'VAN',label:'Vanuatu',forcaSelecao:51 },{ id:'PNG',label:'Papua-Nova Guiné',forcaSelecao:51 },{ id:'NCL',label:'Nova Caledônia',forcaSelecao:52 },{ id:'SAM',label:'Samoa',forcaSelecao:45 },
+  // Novas seleções: força inicial provisória do jogo, não ranking oficial.
+  {id:'UKR',label:'Ucrânia',forcaSelecao:76},{id:'GEO',label:'Geórgia',forcaSelecao:70},{id:'UZB',label:'Uzbequistão',forcaSelecao:70},
 ];
 
 export const PERSONALIDADES = [
@@ -1076,7 +1078,7 @@ export const CLUBES = [
 
 /* Jogadores reais cruzados de uma base externa (planilha do usuário) — usados
    como elenco real desses clubes específicos em vez de gerar nomes aleatórios.
-   Idade/potencial continuam sorteados a cada nova carreira, só nome/time/posição/OVR são fixos. */
+   O mundo combina esta base com o cadastro de nacionalidades auditado por nome e clube. */
 export const JOGADORES_REAIS_BASE = [
   { nome: "Mycael", time: "Athletico-PR", posicao: "GOL", ovr: 60 },
   { nome: "Santos", time: "Athletico-PR", posicao: "GOL", ovr: 72 },
@@ -1128,7 +1130,7 @@ export const JOGADORES_REAIS_BASE = [
   { nome: "Alexsander", time: "Atlético-MG", posicao: "VOL", ovr: 81 },
   { nome: "Igor Toledo", time: "Atlético-MG", posicao: "VOL", ovr: 61 },
   { nome: "Patrick", time: "Atlético-MG", posicao: "VOL", ovr: 61 },
-  { nome: "Alan Franco", time: "Atlético-MG", posicao: "MC", ovr: 78, nac: "ARG" },
+  { nome: "Alan Franco", time: "Atlético-MG", posicao: "MC", ovr: 78, nac: "EQU" },
   { nome: "Maycon", time: "Atlético-MG", posicao: "MC", ovr: 70 },
   { nome: "Índio", time: "Atlético-MG", posicao: "MC", ovr: 61 },
   { nome: "Victor Hugo", time: "Atlético-MG", posicao: "MEI", ovr: 68 },
@@ -3405,7 +3407,7 @@ export const PESO_OSTENTACAO = { Joias: 3.2, Garagem: 2.4, Luxo: 3.6, "Imóveis"
 
 export const EFEITO_FISICO_BENS = { casaCT: -0.35, academiaParticular: -0.3, coberturaLuxo: 0.2, iate: 0.25, boate: 0.4 };
 
-export const FORMACAO_433 = ["GOL", "LD", "ZAG", "ZAG", "LE", "VOL", "MC", "MEI", "PD", "ATA", "PE"];
+export {FORMACAO_433} from './formacoesBase.js';
 
 export const ESTILOS_TECNICO = [
   { id: "ofensivo", nome: "Ofensivo", icone: "⚔️", cor: "#D6483F", valoriza: ["finalizacao", "drible", "velocidade"],
@@ -3469,7 +3471,7 @@ export const NOMES_MUNDO = {
   POR: { pri: ["Diogo", "Tomás", "Rúben", "Gonçalo", "Afonso", "Rodrigo", "Duarte", "Vasco", "Nuno", "Bernardo"], sob: ["Ferreira", "Cardoso", "Pinto", "Machado", "Coelho", "Antunes", "Faria", "Matos", "Neves", "Correia"] },
 };
 
-export const NACS_MUNDO = ["BRA", "ARG", "ESP", "FRA", "ENG", "ALE", "ITA", "POR", "HOL", "BEL", "URU", "COL", "CRO", "MAR", "JAP", "EUA", "MEX", "SNE", "SUI", "DIN", "EQU", "COR", "NIG", "CMR", "ALG", "CSC", "CRC", "PAR", "CHI", "PER", "BOL", "POL", "SUE", "AUT", "HUN", "TCH", "SER", "RUS", "ESC", "GAL", "IRN", "IRL", "ROM", "BUL", "GRE", "TUR", "SVK", "SLO", "BOS", "ISL", "NOR", "ISR", "ARS", "IRA", "AUS", "QAT", "CHN", "IRQ", "CDN", "KUW", "EAU", "EGI", "TUN", "GAN", "AFS", "ANG", "TOG", "RDC", "CAN", "JAM", "HON", "PAN", "TRI", "HAI", "ELS", "NZL"];
+export const NACS_MUNDO = ["BRA", "ARG", "ESP", "FRA", "ENG", "ALE", "ITA", "POR", "HOL", "BEL", "URU", "COL", "CRO", "MAR", "JAP", "EUA", "MEX", "SNE", "SUI", "DIN", "EQU", "COR", "NIG", "CMR", "ALG", "CSC", "CRC", "PAR", "CHI", "PER", "BOL", "POL", "SUE", "AUT", "HUN", "TCH", "SER", "RUS", "ESC", "GAL", "IRN", "IRL", "ROM", "BUL", "GRE", "TUR", "SVK", "SLO", "BOS", "ISL", "NOR", "ISR", "ARS", "IRA", "AUS", "QAT", "CHN", "IRQ", "CDN", "KUW", "EAU", "EGI", "TUN", "GAN", "AFS", "ANG", "TOG", "RDC", "CAN", "JAM", "HON", "PAN", "TRI", "HAI", "ELS", "NZL", "UKR", "GEO", "UZB"];
 
 /* Confederação de cada seleção — usada pra sortear adversário de eliminatórias
    sempre dentro do mesmo continente (na vida real ninguém disputa eliminatória
@@ -3478,8 +3480,8 @@ export const CONFEDERACAO_POR_NACAO = {
   BRA: "CONMEBOL", ARG: "CONMEBOL", URU: "CONMEBOL", COL: "CONMEBOL", PAR: "CONMEBOL", CHI: "CONMEBOL", PER: "CONMEBOL", EQU: "CONMEBOL", BOL: "CONMEBOL",
   FRA: "UEFA", ESP: "UEFA", POR: "UEFA", ENG: "UEFA", ITA: "UEFA", ALE: "UEFA", HOL: "UEFA", BEL: "UEFA", CRO: "UEFA", SUI: "UEFA", DIN: "UEFA",
   POL: "UEFA", SUE: "UEFA", AUT: "UEFA", HUN: "UEFA", TCH: "UEFA", SER: "UEFA", RUS: "UEFA", ESC: "UEFA", GAL: "UEFA", IRN: "UEFA", IRL: "UEFA",
-  ROM: "UEFA", BUL: "UEFA", GRE: "UEFA", TUR: "UEFA", SVK: "UEFA", SLO: "UEFA", BOS: "UEFA", ISL: "UEFA", NOR: "UEFA", ISR: "UEFA",
-  JAP: "AFC", COR: "AFC", ARS: "AFC", IRA: "AFC", AUS: "AFC", QAT: "AFC", CHN: "AFC", IRQ: "AFC", CDN: "AFC", KUW: "AFC", EAU: "AFC",
+  ROM: "UEFA", BUL: "UEFA", GRE: "UEFA", TUR: "UEFA", SVK: "UEFA", SLO: "UEFA", BOS: "UEFA", ISL: "UEFA", NOR: "UEFA", ISR: "UEFA", UKR: "UEFA", GEO: "UEFA",
+  JAP: "AFC", COR: "AFC", ARS: "AFC", IRA: "AFC", AUS: "AFC", QAT: "AFC", CHN: "AFC", IRQ: "AFC", CDN: "AFC", KUW: "AFC", EAU: "AFC", UZB: "AFC",
   MAR: "CAF", SNE: "CAF", NIG: "CAF", CMR: "CAF", ALG: "CAF", CSC: "CAF", EGI: "CAF", TUN: "CAF", GAN: "CAF", AFS: "CAF", ANG: "CAF", TOG: "CAF", RDC: "CAF",
   EUA: "CONCACAF", MEX: "CONCACAF", CRC: "CONCACAF", CAN: "CONCACAF", JAM: "CONCACAF", HON: "CONCACAF", PAN: "CONCACAF", TRI: "CONCACAF", HAI: "CONCACAF", ELS: "CONCACAF",
   NZL: "OFC", FIJ:"OFC",SOL:"OFC",TAH:"OFC",VAN:"OFC",PNG:"OFC",NCL:"OFC",SAM:"OFC",

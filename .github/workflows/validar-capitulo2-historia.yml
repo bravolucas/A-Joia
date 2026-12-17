@@ -1,0 +1,89 @@
+name: Validar Capítulo 2 História
+on:
+  pull_request:
+    branches: ['feat/historia-preparo-adversario', 'audit/historia-candidato-integrado']
+    paths:
+      - 'src/treinador/planejamentoElencoHistoria.js'
+      - 'src/treinador/planejamentoElencosIA.js'
+      - 'tests/planejamento-elencos-treinador-v2.test.mjs'
+      - 'src/treinador/PlanejamentoElencoHistoria.*'
+      - 'src/treinador/CentroTreinador.jsx'
+      - 'src/treinador/RecrutamentoHistoria.*'
+      - 'src/treinador/janelaRecrutamentoHistoria.js'
+      - 'src/treinador/sincronizarMercadoHistoria.js'
+      - 'src/treinador/ajustesSalariaisHistoria.js'
+      - 'src/treinador/financasClubesV2.js'
+      - 'src/treinador/inscricoesMercadoHistoria.js'
+      - 'src/treinador/copasCarreiraTecnico.js'
+      - 'src/treinador/escalacaoHistoricaTecnico.js'
+      - 'src/simulacao/estatisticasMundo.js'
+      - 'src/simulacao/historicoJogadorMundo.js'
+      - 'src/treinador/GestaoElenco.jsx'
+      - 'src/jogador/decisoesLigasRapidas.js'
+      - 'src/treinador/CentralTransferencias.jsx'
+      - 'src/treinador/CarreiraTecnico.jsx'
+      - 'src/treinador/scoutingHistoria.js'
+      - 'src/treinador/mercadoTecnico.js'
+      - 'src/treinador/contratoScoutingHistoria.js'
+      - 'src/treinador/emprestimoHistoria.js'
+      - 'src/comum/lib.js'
+      - 'src/treinador/convivenciaHistoria.js'
+      - 'src/treinador/ConvivenciaHistoria.jsx'
+      - 'src/treinador/tecnico.js'
+      - 'src/simulacao/elencoUnificado.js'
+      - 'src/treinador/ScoutingHistoria.*'
+      - 'src/jogador/ModoRapido.jsx'
+      - 'tests/treinador-historia-recrutamento*.test.mjs'
+      - 'tests/mercado-pesquisa-global.spec.mjs'
+      - '.github/workflows/validar-capitulo2-historia.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: capitulo2-historia-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  recrutamento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testes puros de termos contratuais antes de instalar dependências
+        run: node --test tests/treinador-historia-recrutamento-contratos.test.mjs tests/treinador-historia-recrutamento-convivencia.test.mjs
+      - name: Instalar dependências (até 3 tentativas)
+        run: |
+          for tentativa in 1 2 3; do
+            if npm install --no-package-lock --no-audit --no-fund; then exit 0; fi
+            if [ "$tentativa" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
+      - run: node --test tests/treinador-historia-recrutamento*.test.mjs tests/elenco-unificado.test.mjs tests/mercado-tecnico.test.mjs tests/express-mercado.test.mjs tests/planejamento-elencos-treinador-v2.test.mjs tests/mercado-elencos-minimos.test.mjs tests/financas-clubes-v2.test.mjs
+      - run: npm run build
+
+  mercado-navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Pesquisa e negociação no Manager real
+        shell: bash
+        run: |
+          set -euo pipefail
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/mercado-pesquisa-global.spec.mjs --workers=2 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mercado-pesquisa-visual
+          path: test-results/

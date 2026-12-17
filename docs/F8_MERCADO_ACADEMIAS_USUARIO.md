@@ -1,0 +1,5 @@
+# F8 — Mercado de empréstimos de jovens da base pelo usuário
+
+Dependência #299. Nova aba na Central de recrutamento com pesquisa nominal e filtros por posição, clube e idade. Lista candidatos externos de 18–20 anos com vínculo de pelo menos dois anos; não expõe OVR/potencial ocultos. Consultas validam a janela de pré-temporada, identidade, cadastro, limite de 30, reserva mínima de três jovens na origem e orçamento de ambos os clubes. Negociação sem taxa, salário dividido 50/100%, retorno profissional após uma temporada. Revalida cotação e preserva histórico e identidade. Registra a operação na central e na gestão, atualiza folha e projeção sem débito de transferência. Não é garantia de aceitação e não amplia a janela intermediária. A reserva prudencial do proprietário considera cessões anteriores ainda ativas. Não altera o modo Express.
+
+Primeira entrega manual: recebimento de atletas externos, não cessão voluntária da própria academia. Testes, conferência visual e validação de retorno em carreira completa pendentes. Integrar com #298/#300 (mercadoTecnico.js) e #282 (lib.js) mantendo as alterações das duas frentes.

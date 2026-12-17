@@ -1,0 +1,6 @@
+.ctm-agenda-universo ol{list-style:none;padding:0;margin:0}
+.ctm-agenda-universo li{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr) auto;align-items:center;gap:.75rem;padding:.7rem 0;border-bottom:1px solid rgba(127,127,127,.22)}
+.ctm-agenda-universo li div{min-width:0;overflow-wrap:anywhere}
+.ctm-agenda-universo li small{display:block;opacity:.8}
+.ctm-agenda-universo li time,.ctm-agenda-universo li>span{font-size:.75rem}
+@media(max-width:480px){.ctm-agenda-universo li{grid-template-columns:75px minmax(0,1fr)}.ctm-agenda-universo li>span{grid-column:2}}

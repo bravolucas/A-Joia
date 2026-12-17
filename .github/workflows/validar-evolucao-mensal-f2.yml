@@ -1,0 +1,25 @@
+name: Validar evolução mensal F2
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/simulacao/desenvolvimentoAtletaHistoria.js'
+      - 'src/comum/lib.js'
+      - 'tests/fm-f2-evolucao-mensal.test.mjs'
+      - '.github/workflows/validar-evolucao-mensal-f2.yml'
+      - 'package.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evolucao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f2-evolucao-mensal.test.mjs tests/fm-f1-f2-integracao.test.mjs tests/fm-f1-f2-personalidade-aposentadoria.test.mjs tests/fm-f2-f5-acompanhamento.test.mjs tests/treinador-historia-formacao-evolucao.test.mjs
+      - run: npm run build

@@ -21,8 +21,13 @@ test('cada carta oferecida persiste a mesma probabilidade usada no sorteio e nã
  assert.deepEqual(c,antes);assert.throws(()=>escolherCopa(c,d.chave,'inexistente'));
 });
 test('pênaltis têm três opções variadas e chance persistida ao retomar',()=>{
- let c;for(let i=0;i<100;i++){let cp={...campanha(),seed:'PENAL-'+i};const ida=decisaoCopa(cp);cp=escolherCopa(cp,ida.chave,'controlar');assert.equal(cp.resultado.penaltisPendentes,false,'a ida não pode antecipar pênaltis');cp=continuarCopa(cp);const volta=decisaoCopa(cp);cp=escolherCopa(cp,volta.chave,'controlar');if(cp.resultado.penaltisPendentes){c=cp;break;}}
+ let c;for(let i=0;i<100;i++){let cp={...campanha(),seed:'PENAL-'+i};delete cp.regrasMataMataVersao;const ida=decisaoCopa(cp);cp=escolherCopa(cp,ida.chave,'controlar');assert.equal(cp.resultado.penaltisPendentes,false,'a ida não pode antecipar pênaltis');cp=continuarCopa(cp);const volta=decisaoCopa(cp);cp=escolherCopa(cp,volta.chave,'controlar');if(cp.resultado.penaltisPendentes){c=cp;break;}}
  assert.ok(c);const d=decisaoCopa(c),opcoes=escolhasCopa(c,d).opcoes;assert.equal(new Set(opcoes.map(x=>x.id)).size,3);
  for(const op of opcoes){const r=escolherCopa(c,d.chave,op.id);assert.equal(r.resultado.revelacao.probabilidades.classificacao,chancePenaltis(d.forcaUsuario,d.forcaAdv,op.id,d.final));assert.equal(r.resultado.penaltisPendentes,false);}
  assert.equal(NOVOS_PENALTIS.length,6);
+});
+
+test('final única da Copa do Brasil 2026+: pênaltis após empate e sem exigir volta',()=>{
+ let c;for(let i=0;i<150;i++){const cp={...campanha(),seed:'FINAL-UNICA-'+i};const d=decisaoCopa(cp);assert.equal(d.perna,null);const r=escolherCopa(cp,d.chave,'controlar');assert.equal(!!r.resultado.jogo.prorrogacao,false);if(r.resultado.penaltisPendentes){c=r;break;}}
+ assert.ok(c);const d=decisaoCopa(c);assert.ok(d.penaltis);const op=escolhasCopa(c,d).opcoes[0];const r=escolherCopa(c,d.chave,op.id);assert.equal(r.fase,'fim');assert.ok(r.campeao);assert.equal(r.resultado.revelacao.probabilidades.classificacao,chancePenaltis(d.forcaUsuario,d.forcaAdv,op.id,d.final));
 });

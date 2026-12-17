@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund --no-package-lock
       - name: Verificar testes do acervo por lote e deduplicacao
         shell: bash
         run: |

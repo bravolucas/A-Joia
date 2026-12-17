@@ -22,7 +22,7 @@ export const UPS_JOGADOR = [
   {id:'up-cabeca',nome:'UP de confiança',icone:'🧠',custo:90,desc:'+5 de estado mental no fechamento da campanha.',moralAno:5,familia:'cabeca',duracao:1},
   {id:'up-vitrine',nome:'UP de exposição',icone:'📸',custo:110,desc:'+3 de fama no fechamento da campanha.',famaAno:3,familia:'vitrine',duracao:1},
   {id:'up-ciclo-evolucao',nome:'Ciclo de evolução',icone:'🏋️',custo:400,desc:'Evolução 8% mais rápida durante três temporadas.',evolucao:1.08,familia:'evolucao',duracao:3},
-  {id:'up-classico',nome:'UP de clássico',icone:'⚔️',custo:130,desc:'O clássico decisivo entra na sua temporada e, se você decidir, a torcida dá +5 extra.',classicoGarantido:1,torcidaClassico:5,familia:'classico',duracao:1},
+  {id:'up-classico',nome:'UP de clássico',icone:'⚔️',custo:130,desc:'+5 de bônus de torcida ao vencer um clássico real com participação em campo.',classicoGarantido:1,torcidaClassico:5,familia:'classico',duracao:1},
   {id:'up-selecao',nome:'UP de vitrine na seleção',icone:'🏳️',custo:160,desc:'Jogos assistidos pela comissão técnica: referência de OVR da convocação 1 ponto menor nesta temporada.',selecaoCorte:1,familia:'selecao',duracao:1,idadeMin:18},
   {id:'up-olheiro',nome:'UP de olheiro pessoal',icone:'🔭',custo:120,desc:'Um olheiro divulga seus números: +1 proposta na janela e +2 clubes observando.',ofertasExtra:1,interesseExtra:2,familia:'mercado',duracao:1,idadeMin:18},
   {id:'up-ciclo-fisico',nome:'Ciclo de preparação física',icone:'🩺',custo:350,desc:'Risco de lesão 15% menor durante três temporadas.',lesaoMult:.85,familia:'fisico',duracao:3},

@@ -1,11 +1,5 @@
 /* O celular mantém o fluxo vertical; o computador ganha áreas de trabalho. */
 @media (min-width: 1024px) {
-  .rp .inicio-main{max-width:1160px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px 36px;align-items:start;padding-top:28px}
-  .inicio-main>div:first-child{grid-column:1/-1}
-  .inicio-hero{grid-column:1;grid-row:2/7;align-self:stretch;display:flex;align-items:center;justify-content:center;min-height:590px}
-  .inicio-hero>div.relative{width:100%;padding:48px 24px}
-  .inicio-ritmo,.inicio-main>button,.inicio-main>div:not(:first-child){grid-column:2}
-  .inicio-main>p{grid-column:1/-1;max-width:860px;justify-self:center;margin-top:16px}
   .rp-jogador>header>div{max-width:1160px}
   .rp-jornada{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start;gap:24px;max-width:1160px;margin:24px auto;padding:0 16px}
   .rp-jornada>div{max-width:none;width:100%;padding:0;margin:0;min-width:0}

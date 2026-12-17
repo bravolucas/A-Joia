@@ -1,3 +1,6 @@
+import {CHAVE_MUSEU,CATEGORIAS,texto,numero,armazenamentoMuseu,museuVazio,historiaSegura,validarMuseu,lerMuseu} from './leituraMuseu.js';
+export {CHAVE_MUSEU,museuVazio,validarMuseu,lerMuseu} from './leituraMuseu.js';
+import {SAVES_DE_CARREIRA} from '../simulacao/chavesCarreira.js';
 import {consultarPersistente} from '../simulacao/armazenamentoMundo.js';
 import { equipeTituloTecnico } from '../treinador/selecoesTecnico.js';
 import {compararMarcasCopas,marcaLegadaKlose} from '../jogador/recordesHistoricos.js';
@@ -6,16 +9,10 @@ import { competicaoDoTitulo } from '../comum/tacas.js';
 import { slugCompeticao } from '../comum/arteCompeticoes.js';
 import { metasCarreiraTecnico } from '../treinador/momentosTecnico.js';
 
-export const CHAVE_MUSEU = 'ajoia_museu_v1';
 const COPAS_MUSEU = { brasileirao: 'Copa do Brasil', serieB: 'Copa do Brasil', ...Object.fromEntries(Object.entries(COMPS_PAIS).map(([id, comp]) => [id, comp.copa])) };
-const CATEGORIAS = ['tacas', 'camisas', 'feitos'];
 const PREMIO = /bola.?ouro|bota.?ouro|yashin|artilheiro|premio|melhor|revelacao/i;
-const texto = x => typeof x === 'string' ? x.slice(0, 180) : '';
-const numero = x => Number.isFinite(+x) ? Math.max(0, +x) : 0;
 let sequencia = 0;
-const armazenamentoMuseu = () => { try { return globalThis.localStorage; } catch { return null; } };
 export const criarIdMuseu = () => globalThis.crypto?.randomUUID?.() || `carreira-${Date.now()}-${++sequencia}`;
-export const museuVazio = () => ({ versao: 1, tacas: {}, camisas: {}, feitos: {} });
 
 export function competenciaMuseu(valor) {
   const nome = texto(valor).replace(/^Campe[ãa]o(?:\s+d[oa]s?|\s+de)?\s+/i, '').replace(/^(Copa do Mundo)\s*\([^)]*\)$/i, '$1').trim();
@@ -47,7 +44,7 @@ export const FEITOS_MUSEU = [
   ...metasCarreiraTecnico().map(m => ({ id: `tecnico-${m.id}`, nome: `${m.nome} · técnico`, descricao: `Como treinador: ${m.descricao}`, icone: '📋' })),
 ];
 
-const nomesCatalogo = [...Object.values(LIGAS).filter(x => !x.naoJogavel).map(x => x.nome), ...Object.values(COMPS_PAIS).flatMap(Object.values), ...Object.values(ESTADUAIS).map(x => x.nome), 'Copa do Brasil', 'Copa do Mundo', 'Mundial de Clubes', 'Mundial de Clubes FIFA', 'Copa Intercontinental', 'Copa Intercontinental FIFA', 'Libertadores', 'Copa Sul-Americana', 'Copa América', 'Eurocopa', 'Copa Ouro', 'Copa Africana de Nações', 'Copa da Ásia', 'Copa das Nações da OFC'];
+const nomesCatalogo = [...Object.values(LIGAS).filter(x => !x.naoJogavel).map(x => x.nome), ...Object.values(COMPS_PAIS).flatMap(Object.values), ...Object.values(ESTADUAIS), 'Copa do Brasil', 'Copa do Mundo', 'Mundial de Clubes', 'Mundial de Clubes FIFA', 'Copa Intercontinental', 'Copa Intercontinental FIFA', 'Libertadores', 'Copa Sul-Americana', 'Europa League', 'Conference League', 'Copa América', 'Eurocopa', 'Copa Ouro', 'Copa Africana de Nações', 'Copa da Ásia', 'Copa das Nações da OFC'];
 export const TACAS_MUSEU = [...new Map(nomesCatalogo.filter(x => typeof x === 'string').map(nome => { const c = competenciaMuseu(nome); return [c.id, { ...c, descricao: `Conquiste a competição ${c.nome} como jogador ou treinador.` }]; })).values()];
 export const CAMISAS_MUSEU = CLUBES.map(c => ({ id: `camisa-${slugCompeticao(c.nome)}`, nome: c.nome, cor: c.cor || '#12A876', descricao: `Dispute ao menos uma temporada pelo ${c.nome}. Com 75 de aprovação da torcida, ela vira camisa de ídolo.` }));
 
@@ -134,22 +131,7 @@ export function extrairConquistasMuseu(c, { modo = 'rapido', temporadas = [] } =
   return registros;
 }
 
-function historiaSegura(h){if(!h||typeof h!=='object')return undefined;return{anos:(Array.isArray(h.anos)?h.anos:[]).filter(Number.isFinite).slice(0,60),numeros:(Array.isArray(h.numeros)?h.numeros:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=99).slice(0,30),posicoes:(Array.isArray(h.posicoes)?h.posicoes:[]).filter(x=>typeof x==='string').map(texto).slice(0,15),feito:texto(h.feito),...(h.idolo===true?{idolo:true}:{})};}
 function unirHistorias(a,b){const x=historiaSegura(a),y=historiaSegura(b);if(!x)return y;if(!y)return x;return{anos:[...new Set([...x.anos,...y.anos])].sort((a,b)=>a-b).slice(-60),numeros:[...new Set([...x.numeros,...y.numeros])].slice(0,30),posicoes:[...new Set([...x.posicoes,...y.posicoes])].slice(0,15),feito:Math.max(...y.anos,0)>=Math.max(...x.anos,0)?y.feito||x.feito:x.feito,...(x.idolo||y.idolo?{idolo:true}:{})};}
-export function validarMuseu(dados) {
-  if (!dados || dados.versao !== 1 || !CATEGORIAS.every(k => dados[k] && typeof dados[k] === 'object' && !Array.isArray(dados[k]))) throw new Error('Esse arquivo não é uma coleção válida do A-Joia.');
-  const seguro = museuVazio();
-  for (const cat of CATEGORIAS) for (const [id, item] of Object.entries(dados[cat])) {
-    if (!/^[a-z0-9-]+$/.test(id) || ['__proto__', 'constructor', 'prototype'].includes(id) || !item || typeof item.fontes !== 'object' || !item.fontes) continue;
-    const fontes = {};
-    for (const [fonte, registro] of Object.entries(item.fontes)) if (/^(rapido|completo):/.test(fonte) && registro && numero(registro.quantidade) > 0) fontes[fonte] = { quantidade: Math.floor(numero(registro.quantidade)), atleta: texto(registro.atleta), papel: registro.papel === 'Treinador' ? 'Treinador' : 'Jogador', clube: texto(registro.clube), ano: texto(String(registro.ano ?? '')), ...(registro.historia?{historia:historiaSegura(registro.historia)}:{}) };
-    if (Object.keys(fontes).length) seguro[cat][id] = { id, nome: texto(item.nome), tipo: texto(item.tipo), desbloqueadoEm: texto(item.desbloqueadoEm), fontes };
-  }
-  return seguro;
-}
-export function lerMuseu(storage = armazenamentoMuseu()) {
-  try { const raw = storage?.getItem(CHAVE_MUSEU); return raw ? validarMuseu(JSON.parse(raw)) : museuVazio(); } catch { return museuVazio(); }
-}
 export function mesclarMuseu(atual, registros, agora = new Date().toISOString()) {
   const proximo = validarMuseu(atual);
   for (const r of registros) {
@@ -182,16 +164,20 @@ export function importarMuseu(dados, storage = armazenamentoMuseu()) {
   storage.setItem(CHAVE_MUSEU, JSON.stringify(museu));
   return museu;
 }
-export function sincronizarMuseuDosSaves(storage = armazenamentoMuseu()) {
+export function sincronizarMuseuDosSaves(storage = armazenamentoMuseu(), chaves = null) {
   let ok = true;
   try {
     if (!storage) return false;
     const colecao = storage.getItem(CHAVE_MUSEU);
     if (colecao) validarMuseu(JSON.parse(colecao));
-    let rapido;
-    try { rapido = consultarPersistente('ajoia_rapido_v1',storage); } catch { rapido = null; }
-    if (rapido?.c) ok = registrarMuseu(rapido.c, {}, storage).ok && ok;
+    for (const chave of SAVES_DE_CARREIRA) {
+      if(chaves&&!chaves.includes(chave))continue;
+      let salvo;
+      try { salvo = consultarPersistente(chave, storage); } catch { continue; }
+      if (salvo?.c) ok = registrarMuseu(salvo.c, {}, storage).ok && ok;
+    }
     for (const slot of ['auto', '1', '2', '3', '4', '5']) {
+      if(chaves&&!chaves.includes(`ajoia_save_${slot}`))continue;
       let salvo;
       try { salvo = consultarPersistente(`ajoia_save_${slot}`,storage); } catch { continue; }
       if (salvo?.carreira || salvo?.fim?.c) ok = registrarMuseu({ ...(salvo.fim?.c || salvo.carreira), nome: salvo.nome || salvo.fim?.c?.nome || salvo.carreira?.nome }, { modo: 'completo', temporadas: salvo.temporadas || [] }, storage).ok && ok;

@@ -1,4 +1,5 @@
 import React,{useMemo,useState} from 'react';
+import {rivalidadesF13} from './rivalidadesF13.js';
 import {partidasHistoricas,partidasDoAtleta,resumoConfrontosClubes,resumoConfrontosAtleta} from './historicoConfrontos.js';
 import {rivaisClassicos} from './classicos.js';
 import {escudoDe} from '../comum/arte.js';
@@ -60,12 +61,15 @@ function Rivais({partidas,lado,individual,onEscolher}){
    const x=mapa.get(rival)||{nome:rival,jogos:0,V:0,E:0,D:0,gols:0,classico:classicos.has(rival)};
    x.jogos++;x[r]++;x.gols+=Number(j.gols)||0;mapa.set(rival,x);
   }
-  return [...mapa.values()].sort((a,b)=>b.classico-a.classico||b.jogos-a.jogos).slice(0,10);
+  // F13.4: intensidade construída pelos próprios resultados do save.
+  const construidas=individual?new Map():rivalidadesF13(partidas,lado);
+  for(const x of mapa.values())x.construida=construidas.get(x.nome)?.nivel||null,x.decisivos=construidas.get(x.nome)?.decisivos||0;
+  return [...mapa.values()].sort((a,b)=>b.classico-a.classico||(b.construida==='alta')-(a.construida==='alta')||b.jogos-a.jogos).slice(0,10);
  },[partidas,lado,individual]);
  if(!lista.length)return null;
  return <section className="cf-rivais" aria-label="Rivais mais enfrentados"><h4>{individual?'Adversários mais enfrentados':'Rivais mais enfrentados'}</h4>
   <ul>{lista.map(x=><li key={x.nome}><button type="button" onClick={()=>onEscolher(x.nome)}>
-   <img src={escudoDe(x.nome)} alt=""/><span><strong>{x.nome}</strong>{x.classico&&<em>Clássico</em>}<small>{x.jogos} jogos · {x.V}V {x.E}E {x.D}D{individual&&x.gols?` · ${x.gols} gols`:''}</small></span>
+   <img src={escudoDe(x.nome)} alt=""/><span><strong>{x.nome}</strong>{x.classico&&<em>Clássico</em>}{x.construida&&<em title="Construída pelos confrontos deste save: frequência, equilíbrio e jogos decisivos">{x.construida==='alta'?'Rivalidade em alta':'Rivalidade em formação'}</em>}<small>{x.jogos} jogos · {x.V}V {x.E}E {x.D}D{x.decisivos?` · ${x.decisivos} decisivo${x.decisivos>1?'s':''}`:''}{individual&&x.gols?` · ${x.gols} gols`:''}</small></span>
    <i className="cf-mini" aria-hidden="true"><b className="cf-v" style={{flexGrow:x.V}}/><b className="cf-e" style={{flexGrow:x.E}}/><b className="cf-d" style={{flexGrow:x.D}}/></i>
   </button></li>)}</ul></section>;
 }

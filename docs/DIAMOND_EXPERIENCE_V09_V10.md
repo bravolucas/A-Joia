@@ -1,0 +1,6 @@
+# Diamond Experience — V09/V10
+Direção: realismo editorial esportivo, FIFA/EA FC carreira como referência, sem copiar assets. 
+V09: placar manual com escudos locais quando disponíveis, cabeçalho fotográfico de estádio, números e contraste, controles táticos, cronologia e participação, classificação da liga e resultados. Não modifica eventos, probabilidades, escalação ou sequência de ações. 
+V10: cabeçalho da academia com foto local de CT, tabela e ações existentes, médico com painel sóbrio sem foto nova, perfil de formação e cartas de treino com foco na descrição. Não altera promoção, investimentos, lesões ou desenvolvimento.
+Correção V08: o componente MarcaLigaDiamond antes usava imagemLogoLiga, que é uma URL externa. Agora usa logoCompeticao, imagem local da taça, quando disponível. A liga continua identificada pelo nome e cor. A implementação legada de PartidaLiga não foi alterada.
+As imagens existentes de estádio/CT são provisórias. Nenhum novo asset gerado ou licenciado. O lote R01–R12 segue pendente. V01–V10 iniciados; nenhuma etapa homologada integralmente. Piloto opt-in no tema diamante. A abertura não é alterada. CSS e componentes ainda precisam de build, comparação visual e testes mobile. 

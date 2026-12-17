@@ -1,0 +1,1684 @@
+[
+  {
+    "model": "modelo-01",
+    "pose": "aplausos",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "apresentacao-camisa",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "bola-ouro-a",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "conducao-bola",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-01",
+    "pose": "conducao-capitao",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-01",
+    "pose": "corrida-comemoracao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "derrota",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-01",
+    "pose": "despedida-chuteiras",
+    "detached_pixels": 5,
+    "components": 5
+  },
+  {
+    "model": "modelo-01",
+    "pose": "determinacao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "drible-lateral",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "frustracao-maos-cabeca",
+    "detached_pixels": 0,
+    "components": 1,
+    "removed_pixels": 0
+  },
+  {
+    "model": "modelo-01",
+    "pose": "gala-aceno",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-01",
+    "pose": "gala-aplausos",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "gala-confianca",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "gala-decepcao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "gala-gratidao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "gala-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "gala-segundo-lugar",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "gol-deslizando",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "jogador-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "mao-no-peito",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "reabilitacao",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-01",
+    "pose": "saudacao-agasalho",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "silencio",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "treinador-prancheta",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "treino-concentracao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "vitoria",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-01",
+    "pose": "vitoria-ajoelhado",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-02",
+    "pose": "aplausos",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-02",
+    "pose": "apresentacao-camisa",
+    "detached_pixels": 2,
+    "components": 2
+  },
+  {
+    "model": "modelo-02",
+    "pose": "bola-ouro-a",
+    "detached_pixels": 13,
+    "components": 5
+  },
+  {
+    "model": "modelo-02",
+    "pose": "conducao-bola",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-02",
+    "pose": "conducao-capitao",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-02",
+    "pose": "corrida-comemoracao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-02",
+    "pose": "derrota",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-02",
+    "pose": "despedida-chuteiras",
+    "detached_pixels": 64,
+    "components": 8
+  },
+  {
+    "model": "modelo-02",
+    "pose": "determinacao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-02",
+    "pose": "drible-lateral",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-02",
+    "pose": "frustracao-maos-cabeca",
+    "detached_pixels": 3,
+    "components": 2
+  },
+  {
+    "model": "modelo-02",
+    "pose": "gala-aceno",
+    "detached_pixels": 12,
+    "components": 9
+  },
+  {
+    "model": "modelo-02",
+    "pose": "gala-aplausos",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-02",
+    "pose": "gala-confianca",
+    "detached_pixels": 5,
+    "components": 4
+  },
+  {
+    "model": "modelo-02",
+    "pose": "gala-decepcao",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-02",
+    "pose": "gala-gratidao",
+    "detached_pixels": 3,
+    "components": 2
+  },
+  {
+    "model": "modelo-02",
+    "pose": "gala-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-02",
+    "pose": "gala-segundo-lugar",
+    "detached_pixels": 4,
+    "components": 3
+  },
+  {
+    "model": "modelo-02",
+    "pose": "gol-deslizando",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-02",
+    "pose": "jogador-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-02",
+    "pose": "mao-no-peito",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-02",
+    "pose": "reabilitacao",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-02",
+    "pose": "saudacao-agasalho",
+    "detached_pixels": 13,
+    "components": 10
+  },
+  {
+    "model": "modelo-02",
+    "pose": "silencio",
+    "detached_pixels": 8,
+    "components": 4
+  },
+  {
+    "model": "modelo-02",
+    "pose": "treinador-prancheta",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-02",
+    "pose": "treino-concentracao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-02",
+    "pose": "vitoria",
+    "detached_pixels": 23,
+    "components": 6
+  },
+  {
+    "model": "modelo-02",
+    "pose": "vitoria-ajoelhado",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-03",
+    "pose": "aplausos",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-03",
+    "pose": "apresentacao-camisa",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-03",
+    "pose": "bola-ouro-a",
+    "detached_pixels": 7,
+    "components": 4
+  },
+  {
+    "model": "modelo-03",
+    "pose": "conducao-bola",
+    "detached_pixels": 10088,
+    "components": 5
+  },
+  {
+    "model": "modelo-03",
+    "pose": "conducao-capitao",
+    "detached_pixels": 6,
+    "components": 4
+  },
+  {
+    "model": "modelo-03",
+    "pose": "corrida-comemoracao",
+    "detached_pixels": 16,
+    "components": 7
+  },
+  {
+    "model": "modelo-03",
+    "pose": "derrota",
+    "detached_pixels": 4,
+    "components": 4
+  },
+  {
+    "model": "modelo-03",
+    "pose": "despedida-chuteiras",
+    "detached_pixels": 13,
+    "components": 7
+  },
+  {
+    "model": "modelo-03",
+    "pose": "determinacao",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-03",
+    "pose": "drible-lateral",
+    "detached_pixels": 5,
+    "components": 6
+  },
+  {
+    "model": "modelo-03",
+    "pose": "frustracao-maos-cabeca",
+    "detached_pixels": 4,
+    "components": 4
+  },
+  {
+    "model": "modelo-03",
+    "pose": "gala-aceno",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-03",
+    "pose": "gala-aplausos",
+    "detached_pixels": 14,
+    "components": 3
+  },
+  {
+    "model": "modelo-03",
+    "pose": "gala-confianca",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-03",
+    "pose": "gala-decepcao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-03",
+    "pose": "gala-gratidao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-03",
+    "pose": "gala-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-03",
+    "pose": "gala-segundo-lugar",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-03",
+    "pose": "gol-deslizando",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-03",
+    "pose": "jogador-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-03",
+    "pose": "mao-no-peito",
+    "detached_pixels": 5,
+    "components": 4
+  },
+  {
+    "model": "modelo-03",
+    "pose": "reabilitacao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-03",
+    "pose": "saudacao-agasalho",
+    "detached_pixels": 32,
+    "components": 18
+  },
+  {
+    "model": "modelo-03",
+    "pose": "silencio",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-03",
+    "pose": "treinador-prancheta",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-03",
+    "pose": "treino-concentracao",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-03",
+    "pose": "vitoria",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-03",
+    "pose": "vitoria-ajoelhado",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-04",
+    "pose": "aplausos",
+    "detached_pixels": 5,
+    "components": 6
+  },
+  {
+    "model": "modelo-04",
+    "pose": "apresentacao-camisa",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-04",
+    "pose": "bola-ouro-a",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "conducao-bola",
+    "detached_pixels": 10736,
+    "components": 4
+  },
+  {
+    "model": "modelo-04",
+    "pose": "conducao-capitao",
+    "detached_pixels": 7,
+    "components": 7
+  },
+  {
+    "model": "modelo-04",
+    "pose": "corrida-comemoracao",
+    "detached_pixels": 14,
+    "components": 6
+  },
+  {
+    "model": "modelo-04",
+    "pose": "derrota",
+    "detached_pixels": 16,
+    "components": 10
+  },
+  {
+    "model": "modelo-04",
+    "pose": "despedida-chuteiras",
+    "detached_pixels": 16,
+    "components": 11
+  },
+  {
+    "model": "modelo-04",
+    "pose": "determinacao",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-04",
+    "pose": "drible-lateral",
+    "detached_pixels": 4,
+    "components": 5
+  },
+  {
+    "model": "modelo-04",
+    "pose": "frustracao-maos-cabeca",
+    "detached_pixels": 1,
+    "components": 2,
+    "removed_pixels": 12197
+  },
+  {
+    "model": "modelo-04",
+    "pose": "gala-aceno",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "gala-aplausos",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "gala-confianca",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "gala-decepcao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "gala-gratidao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "gala-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "gala-segundo-lugar",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "gol-deslizando",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-04",
+    "pose": "jogador-neutro",
+    "detached_pixels": 8,
+    "components": 4
+  },
+  {
+    "model": "modelo-04",
+    "pose": "mao-no-peito",
+    "detached_pixels": 4,
+    "components": 3
+  },
+  {
+    "model": "modelo-04",
+    "pose": "reabilitacao",
+    "detached_pixels": 4,
+    "components": 3
+  },
+  {
+    "model": "modelo-04",
+    "pose": "saudacao-agasalho",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-04",
+    "pose": "silencio",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "treinador-prancheta",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "treino-concentracao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-04",
+    "pose": "vitoria",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-04",
+    "pose": "vitoria-ajoelhado",
+    "detached_pixels": 14,
+    "components": 5
+  },
+  {
+    "model": "modelo-05",
+    "pose": "aplausos",
+    "detached_pixels": 2,
+    "components": 2
+  },
+  {
+    "model": "modelo-05",
+    "pose": "apresentacao-camisa",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-05",
+    "pose": "bola-ouro-a",
+    "detached_pixels": 7,
+    "components": 5
+  },
+  {
+    "model": "modelo-05",
+    "pose": "conducao-bola",
+    "detached_pixels": 11187,
+    "components": 4
+  },
+  {
+    "model": "modelo-05",
+    "pose": "conducao-capitao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-05",
+    "pose": "corrida-comemoracao",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-05",
+    "pose": "derrota",
+    "detached_pixels": 30,
+    "components": 4
+  },
+  {
+    "model": "modelo-05",
+    "pose": "despedida-chuteiras",
+    "detached_pixels": 6,
+    "components": 5
+  },
+  {
+    "model": "modelo-05",
+    "pose": "determinacao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-05",
+    "pose": "drible-lateral",
+    "detached_pixels": 6,
+    "components": 3
+  },
+  {
+    "model": "modelo-05",
+    "pose": "frustracao-maos-cabeca",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-05",
+    "pose": "gala-aceno",
+    "detached_pixels": 29,
+    "components": 12
+  },
+  {
+    "model": "modelo-05",
+    "pose": "gala-aplausos",
+    "detached_pixels": 6,
+    "components": 3
+  },
+  {
+    "model": "modelo-05",
+    "pose": "gala-confianca",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-05",
+    "pose": "gala-decepcao",
+    "detached_pixels": 2,
+    "components": 2
+  },
+  {
+    "model": "modelo-05",
+    "pose": "gala-gratidao",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-05",
+    "pose": "gala-neutro",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-05",
+    "pose": "gala-segundo-lugar",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-05",
+    "pose": "gol-deslizando",
+    "detached_pixels": 2,
+    "components": 2
+  },
+  {
+    "model": "modelo-05",
+    "pose": "jogador-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-05",
+    "pose": "mao-no-peito",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-05",
+    "pose": "reabilitacao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-05",
+    "pose": "saudacao-agasalho",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-05",
+    "pose": "silencio",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-05",
+    "pose": "treinador-prancheta",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-05",
+    "pose": "treino-concentracao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-05",
+    "pose": "vitoria",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-05",
+    "pose": "vitoria-ajoelhado",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-06",
+    "pose": "aplausos",
+    "detached_pixels": 11,
+    "components": 7
+  },
+  {
+    "model": "modelo-06",
+    "pose": "apresentacao-camisa",
+    "detached_pixels": 20,
+    "components": 5
+  },
+  {
+    "model": "modelo-06",
+    "pose": "bola-ouro-a",
+    "detached_pixels": 2,
+    "components": 2
+  },
+  {
+    "model": "modelo-06",
+    "pose": "conducao-bola",
+    "detached_pixels": 10787,
+    "components": 10
+  },
+  {
+    "model": "modelo-06",
+    "pose": "conducao-capitao",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-06",
+    "pose": "corrida-comemoracao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-06",
+    "pose": "derrota",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-06",
+    "pose": "despedida-chuteiras",
+    "detached_pixels": 17,
+    "components": 7
+  },
+  {
+    "model": "modelo-06",
+    "pose": "determinacao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-06",
+    "pose": "drible-lateral",
+    "detached_pixels": 10624,
+    "components": 3
+  },
+  {
+    "model": "modelo-06",
+    "pose": "frustracao-maos-cabeca",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-06",
+    "pose": "gala-aceno",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-06",
+    "pose": "gala-aplausos",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-06",
+    "pose": "gala-confianca",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-06",
+    "pose": "gala-decepcao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-06",
+    "pose": "gala-gratidao",
+    "detached_pixels": 58,
+    "components": 4
+  },
+  {
+    "model": "modelo-06",
+    "pose": "gala-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-06",
+    "pose": "gala-segundo-lugar",
+    "detached_pixels": 77,
+    "components": 7
+  },
+  {
+    "model": "modelo-06",
+    "pose": "gol-deslizando",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-06",
+    "pose": "jogador-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-06",
+    "pose": "mao-no-peito",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-06",
+    "pose": "reabilitacao",
+    "detached_pixels": 5,
+    "components": 5
+  },
+  {
+    "model": "modelo-06",
+    "pose": "saudacao-agasalho",
+    "detached_pixels": 40,
+    "components": 9
+  },
+  {
+    "model": "modelo-06",
+    "pose": "silencio",
+    "detached_pixels": 8,
+    "components": 3
+  },
+  {
+    "model": "modelo-06",
+    "pose": "treinador-prancheta",
+    "detached_pixels": 16,
+    "components": 3
+  },
+  {
+    "model": "modelo-06",
+    "pose": "treino-concentracao",
+    "detached_pixels": 6,
+    "components": 5
+  },
+  {
+    "model": "modelo-06",
+    "pose": "vitoria",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-06",
+    "pose": "vitoria-ajoelhado",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-07",
+    "pose": "aplausos",
+    "detached_pixels": 5,
+    "components": 3
+  },
+  {
+    "model": "modelo-07",
+    "pose": "apresentacao-camisa",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-07",
+    "pose": "bola-ouro-a",
+    "detached_pixels": 38,
+    "components": 4
+  },
+  {
+    "model": "modelo-07",
+    "pose": "conducao-bola",
+    "detached_pixels": 6,
+    "components": 6
+  },
+  {
+    "model": "modelo-07",
+    "pose": "conducao-capitao",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-07",
+    "pose": "corrida-comemoracao",
+    "detached_pixels": 14,
+    "components": 6
+  },
+  {
+    "model": "modelo-07",
+    "pose": "derrota",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-07",
+    "pose": "despedida-chuteiras",
+    "detached_pixels": 14,
+    "components": 7
+  },
+  {
+    "model": "modelo-07",
+    "pose": "determinacao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-07",
+    "pose": "drible-lateral",
+    "detached_pixels": 6,
+    "components": 5
+  },
+  {
+    "model": "modelo-07",
+    "pose": "frustracao-maos-cabeca",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-07",
+    "pose": "gala-aceno",
+    "detached_pixels": 21,
+    "components": 11
+  },
+  {
+    "model": "modelo-07",
+    "pose": "gala-aplausos",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-07",
+    "pose": "gala-confianca",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-07",
+    "pose": "gala-decepcao",
+    "detached_pixels": 2,
+    "components": 2
+  },
+  {
+    "model": "modelo-07",
+    "pose": "gala-gratidao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-07",
+    "pose": "gala-neutro",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-07",
+    "pose": "gala-segundo-lugar",
+    "detached_pixels": 5,
+    "components": 2
+  },
+  {
+    "model": "modelo-07",
+    "pose": "gol-deslizando",
+    "detached_pixels": 7,
+    "components": 6
+  },
+  {
+    "model": "modelo-07",
+    "pose": "jogador-neutro",
+    "detached_pixels": 42,
+    "components": 11
+  },
+  {
+    "model": "modelo-07",
+    "pose": "mao-no-peito",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-07",
+    "pose": "reabilitacao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-07",
+    "pose": "saudacao-agasalho",
+    "detached_pixels": 14,
+    "components": 8
+  },
+  {
+    "model": "modelo-07",
+    "pose": "silencio",
+    "detached_pixels": 20,
+    "components": 9
+  },
+  {
+    "model": "modelo-07",
+    "pose": "treinador-prancheta",
+    "detached_pixels": 23,
+    "components": 9
+  },
+  {
+    "model": "modelo-07",
+    "pose": "treino-concentracao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-07",
+    "pose": "vitoria",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-07",
+    "pose": "vitoria-ajoelhado",
+    "detached_pixels": 12,
+    "components": 7
+  },
+  {
+    "model": "modelo-08",
+    "pose": "aplausos",
+    "detached_pixels": 9,
+    "components": 4
+  },
+  {
+    "model": "modelo-08",
+    "pose": "apresentacao-camisa",
+    "detached_pixels": 13,
+    "components": 3
+  },
+  {
+    "model": "modelo-08",
+    "pose": "bola-ouro-a",
+    "detached_pixels": 5,
+    "components": 3
+  },
+  {
+    "model": "modelo-08",
+    "pose": "conducao-bola",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-08",
+    "pose": "conducao-capitao",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-08",
+    "pose": "corrida-comemoracao",
+    "detached_pixels": 13,
+    "components": 9
+  },
+  {
+    "model": "modelo-08",
+    "pose": "derrota",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-08",
+    "pose": "despedida-chuteiras",
+    "detached_pixels": 4,
+    "components": 2
+  },
+  {
+    "model": "modelo-08",
+    "pose": "determinacao",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-08",
+    "pose": "drible-lateral",
+    "detached_pixels": 11038,
+    "components": 5
+  },
+  {
+    "model": "modelo-08",
+    "pose": "frustracao-maos-cabeca",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-08",
+    "pose": "gala-aceno",
+    "detached_pixels": 4,
+    "components": 3
+  },
+  {
+    "model": "modelo-08",
+    "pose": "gala-aplausos",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-08",
+    "pose": "gala-confianca",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-08",
+    "pose": "gala-decepcao",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-08",
+    "pose": "gala-gratidao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-08",
+    "pose": "gala-neutro",
+    "detached_pixels": 2,
+    "components": 2
+  },
+  {
+    "model": "modelo-08",
+    "pose": "gala-segundo-lugar",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-08",
+    "pose": "gol-deslizando",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-08",
+    "pose": "jogador-neutro",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-08",
+    "pose": "mao-no-peito",
+    "detached_pixels": 13,
+    "components": 3
+  },
+  {
+    "model": "modelo-08",
+    "pose": "reabilitacao",
+    "detached_pixels": 5,
+    "components": 5
+  },
+  {
+    "model": "modelo-08",
+    "pose": "saudacao-agasalho",
+    "detached_pixels": 19,
+    "components": 10
+  },
+  {
+    "model": "modelo-08",
+    "pose": "silencio",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-08",
+    "pose": "treinador-prancheta",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-08",
+    "pose": "treino-concentracao",
+    "detached_pixels": 8,
+    "components": 6
+  },
+  {
+    "model": "modelo-08",
+    "pose": "vitoria",
+    "detached_pixels": 11,
+    "components": 6
+  },
+  {
+    "model": "modelo-08",
+    "pose": "vitoria-ajoelhado",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-09",
+    "pose": "aplausos",
+    "detached_pixels": 5,
+    "components": 5
+  },
+  {
+    "model": "modelo-09",
+    "pose": "apresentacao-camisa",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-09",
+    "pose": "bola-ouro-a",
+    "detached_pixels": 2,
+    "components": 2
+  },
+  {
+    "model": "modelo-09",
+    "pose": "conducao-bola",
+    "detached_pixels": 9137,
+    "components": 8
+  },
+  {
+    "model": "modelo-09",
+    "pose": "conducao-capitao",
+    "detached_pixels": 5,
+    "components": 6
+  },
+  {
+    "model": "modelo-09",
+    "pose": "corrida-comemoracao",
+    "detached_pixels": 22,
+    "components": 8
+  },
+  {
+    "model": "modelo-09",
+    "pose": "derrota",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-09",
+    "pose": "despedida-chuteiras",
+    "detached_pixels": 7,
+    "components": 7
+  },
+  {
+    "model": "modelo-09",
+    "pose": "determinacao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-09",
+    "pose": "drible-lateral",
+    "detached_pixels": 8,
+    "components": 6
+  },
+  {
+    "model": "modelo-09",
+    "pose": "frustracao-maos-cabeca",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-09",
+    "pose": "gala-aceno",
+    "detached_pixels": 12,
+    "components": 6
+  },
+  {
+    "model": "modelo-09",
+    "pose": "gala-aplausos",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-09",
+    "pose": "gala-confianca",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-09",
+    "pose": "gala-decepcao",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-09",
+    "pose": "gala-gratidao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-09",
+    "pose": "gala-neutro",
+    "detached_pixels": 8,
+    "components": 2
+  },
+  {
+    "model": "modelo-09",
+    "pose": "gala-segundo-lugar",
+    "detached_pixels": 8,
+    "components": 8
+  },
+  {
+    "model": "modelo-09",
+    "pose": "gol-deslizando",
+    "detached_pixels": 10,
+    "components": 7
+  },
+  {
+    "model": "modelo-09",
+    "pose": "jogador-neutro",
+    "detached_pixels": 5,
+    "components": 4
+  },
+  {
+    "model": "modelo-09",
+    "pose": "mao-no-peito",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-09",
+    "pose": "reabilitacao",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-09",
+    "pose": "saudacao-agasalho",
+    "detached_pixels": 17,
+    "components": 7
+  },
+  {
+    "model": "modelo-09",
+    "pose": "silencio",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-09",
+    "pose": "treinador-prancheta",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-09",
+    "pose": "treino-concentracao",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-09",
+    "pose": "vitoria",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-09",
+    "pose": "vitoria-ajoelhado",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-10",
+    "pose": "aplausos",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-10",
+    "pose": "apresentacao-camisa",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-10",
+    "pose": "bola-ouro-a",
+    "detached_pixels": 3,
+    "components": 3
+  },
+  {
+    "model": "modelo-10",
+    "pose": "conducao-bola",
+    "detached_pixels": 10432,
+    "components": 7
+  },
+  {
+    "model": "modelo-10",
+    "pose": "conducao-capitao",
+    "detached_pixels": 7,
+    "components": 5
+  },
+  {
+    "model": "modelo-10",
+    "pose": "corrida-comemoracao",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-10",
+    "pose": "derrota",
+    "detached_pixels": 6,
+    "components": 5
+  },
+  {
+    "model": "modelo-10",
+    "pose": "despedida-chuteiras",
+    "detached_pixels": 28,
+    "components": 5
+  },
+  {
+    "model": "modelo-10",
+    "pose": "determinacao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-10",
+    "pose": "drible-lateral",
+    "detached_pixels": 12157,
+    "components": 3
+  },
+  {
+    "model": "modelo-10",
+    "pose": "frustracao-maos-cabeca",
+    "detached_pixels": 4,
+    "components": 3
+  },
+  {
+    "model": "modelo-10",
+    "pose": "gala-aceno",
+    "detached_pixels": 11,
+    "components": 9
+  },
+  {
+    "model": "modelo-10",
+    "pose": "gala-aplausos",
+    "detached_pixels": 3,
+    "components": 4
+  },
+  {
+    "model": "modelo-10",
+    "pose": "gala-confianca",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-10",
+    "pose": "gala-decepcao",
+    "detached_pixels": 13,
+    "components": 8
+  },
+  {
+    "model": "modelo-10",
+    "pose": "gala-gratidao",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-10",
+    "pose": "gala-neutro",
+    "detached_pixels": 5,
+    "components": 3
+  },
+  {
+    "model": "modelo-10",
+    "pose": "gala-segundo-lugar",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-10",
+    "pose": "gol-deslizando",
+    "detached_pixels": 13,
+    "components": 11
+  },
+  {
+    "model": "modelo-10",
+    "pose": "jogador-neutro",
+    "detached_pixels": 1,
+    "components": 2
+  },
+  {
+    "model": "modelo-10",
+    "pose": "mao-no-peito",
+    "detached_pixels": 2,
+    "components": 3
+  },
+  {
+    "model": "modelo-10",
+    "pose": "reabilitacao",
+    "detached_pixels": 53,
+    "components": 29
+  },
+  {
+    "model": "modelo-10",
+    "pose": "saudacao-agasalho",
+    "detached_pixels": 22,
+    "components": 7
+  },
+  {
+    "model": "modelo-10",
+    "pose": "silencio",
+    "detached_pixels": 0,
+    "components": 1
+  },
+  {
+    "model": "modelo-10",
+    "pose": "treinador-prancheta",
+    "detached_pixels": 7,
+    "components": 6
+  },
+  {
+    "model": "modelo-10",
+    "pose": "treino-concentracao",
+    "detached_pixels": 18,
+    "components": 12
+  },
+  {
+    "model": "modelo-10",
+    "pose": "vitoria",
+    "detached_pixels": 11,
+    "components": 8
+  },
+  {
+    "model": "modelo-10",
+    "pose": "vitoria-ajoelhado",
+    "detached_pixels": 36,
+    "components": 18
+  }
+]

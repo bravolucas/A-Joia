@@ -1,3 +1,5 @@
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
+import {mostrarRivalidadeDiamond} from '../comum/diamond/cenariosExperienciaDiamond.js';
 import {dadosVaga} from '../competicoes/vagasInternacionais.js';
 /* Telas dos momentos da carreira de treinador: finais, parada da temporada,
    convite da seleção, resumo do ano, demissão, ano sem clube, rival e metas. */
@@ -92,6 +94,7 @@ export function PainelParada({ p, onEscolher, ocupado }) {
 function PainelClassico({ p, onEscolher, ocupado }) {
   const r = p.rival;
   return <>
+    {mostrarRivalidadeDiamond(p)&&<CenarioDiamond id="r41-rivalidade"/>}
     <span className="mt-eyebrow">RODADA {p.rodada} · CLÁSSICO</span>
     <h2>Clássico contra {r.nome}</h2>
     <p>{p.casa ? 'Em casa' : 'Fora de casa'} contra o {r.clube}.{r.rivalDeGeracao ? ' A rivalidade vem dos tempos de jogador.' : ''} O técnico rival {r.v + r.e + r.d ? `tem ${r.d}V ${r.e}E ${r.v}D contra você` : 'nunca enfrentou você'}. A torcida só fala desse jogo.</p>
@@ -145,12 +148,11 @@ export function PopUpCopaSelecao({ torneio, onFechar }) {
 }
 
 /* ---------- Resumo da temporada ---------- */
-export function PopUpResumo({ temporada: a, metasNovas = [], rival, onFechar }) {
+export function PopUpResumo({ temporada: a, metasNovas = [], rival, onFechar, embutido = false }) {
   const tabela = a.classificacao || [];
   const minha = tabela.find(x => x.meuClube);
   const top = tabela.slice(0, 5);
-  return <JanelaTreinador titulo={`Resumo da temporada ${a.ano}`} onFechar={onFechar} classe="mt-modal">
-    <div className="ct-event-content mt-summary">
+  const conteudo = <div className="ct-event-content mt-summary">
       <div className="ct-event-club"><Escudo nome={a.clube} size={30} /><strong><LinkEntidade tipo={a.tipoEquipe==='selecao'?'selecao':'clube'} nome={a.clube}/></strong></div>
       <p className="mt-note">{a.formato}</p><p className={a.cumpriuObjetivo ? 'ct-positive' : 'ct-warning'}>Meta: {a.objetivo} · {a.cumpriuObjetivo ? 'cumprida' : 'não cumprida'}</p>
       <div className="mt-table">{top.map(l => <div key={l.nome} className={l.meuClube ? 'mt-me' : ''}><span>{l.posicao}</span><strong><LinkEntidade tipo={a.tipoEquipe==='selecao'?'selecao':'clube'} nome={l.nome}/></strong><span>{l.pontos} pts</span></div>)}
@@ -165,16 +167,16 @@ export function PopUpResumo({ temporada: a, metasNovas = [], rival, onFechar }) 
       {a.rival && <p className="mt-note">Duelo com {a.rival.nome} ({a.rival.clube}): {a.rival.v}V {a.rival.e}E {a.rival.d}D{a.rival.campeao ? ' · ele foi campeão' : ''}{rival ? ` · no total ${rival.v}V ${rival.e}E ${rival.d}D` : ''}</p>}
       {metasNovas.length > 0 && <div className="mt-goals-new">{metasNovas.map(m => <span key={m.id}>🏅 Meta cumprida: {m.nome}</span>)}</div>}
       {!!a.recordesEventos?.length&&<div className="mt-goals-new" aria-label="Recordes da temporada">{a.recordesEventos.map(e=><span key={e.id}>🏆 {e.titulo} · {e.valor} (antes: {e.anterior})</span>)}</div>}
-      <button className="ct-primary" onClick={onFechar}>Continuar<span aria-hidden="true">→</span></button>
-    </div>
-  </JanelaTreinador>;
+      {!embutido&&<button className="ct-primary" onClick={onFechar}>Continuar<span aria-hidden="true">→</span></button>}
+    </div>;
+  return embutido ? conteudo : <JanelaTreinador titulo={`Resumo da temporada ${a.ano}`} onFechar={onFechar} classe="mt-modal">{conteudo}</JanelaTreinador>;
 }
 
 /* ---------- Demissão e ano sem clube ---------- */
 export function PopUpDemissao({ temporada: a, t, onFechar }) {
   return <JanelaTreinador titulo="Fim de ciclo" onFechar={onFechar} classe="mt-modal">
     <div className="ct-event-content mt-fired">
-      <div className="vf-hero-diretoria" style={{ backgroundImage: `url(${CENARIOS.diretoriaMobile})` }} />
+      {t.modalidade==='historia'&&t.motorTecnicoVersao===2?<CenarioDiamond id="r38-demissao" fallback={<div className="vf-hero-diretoria" style={{ backgroundImage: `url(${CENARIOS.diretoriaMobile})` }} />}/>:<div className="vf-hero-diretoria" style={{ backgroundImage: `url(${CENARIOS.diretoriaMobile})` }} />}
       <span className="mt-eyebrow">{a.interrompida ? 'NO MEIO DA TEMPORADA' : `FIM DA TEMPORADA ${a.ano}`}</span>
       <h3>Você foi demitido</h3>
       <div className="ct-event-club"><Escudo nome={a.clube} size={30} /><strong><LinkEntidade tipo={a.tipoEquipe==='selecao'?'selecao':'clube'} nome={a.clube}/></strong></div>

@@ -1,0 +1,44 @@
+name: QA visual final V5
+on:
+  push:
+    branches: [express/qa-visual-final]
+    paths:
+      - scripts/qa-visual-final.py
+      - .github/workflows/qa-visual-final.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  revisao:
+    if: github.ref == 'refs/heads/express/qa-visual-final'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow numpy scipy
+      - run: python scripts/qa-visual-final.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run validar:personagens
+      - run: node --test tests/calibracao-identidades.test.mjs tests/express-visual-integracao.test.mjs tests/identidade-cenas-carreira.test.mjs
+      - run: GITHUB_PAGES=true npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revisao-visual-integral
+          path: qa-visual/
+      - name: Registrar somente os dois recortes reparados e folhas de inspeção
+        run: |
+          git add -- arte/jornada/personagens/identidades/modelo-01/frustracao-maos-cabeca.webp arte/jornada/personagens/identidades/modelo-04/frustracao-maos-cabeca.webp
+          mkdir -p docs/qa-visual
+          cp qa-visual/* docs/qa-visual/
+          git add -f docs/qa-visual/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -m "Reparar dois recortes e registrar folhas de QA V5"
+          git push origin HEAD:refs/heads/express/qa-visual-final

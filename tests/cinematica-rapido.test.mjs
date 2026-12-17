@@ -19,7 +19,7 @@ test('anúncio do novo clube preserva opção de pular e conclusão', () => {
 // arena-minigames.spec.mjs, incluindo foco, escolha e callback real.
 
 test('animações da bola respeitam movimento reduzido', () => {
-  assert.match(componentes, /prefers-reduced-motion:reduce/);
+  assert.match(componentes, /prefers-reduced-motion:\s*reduce/);
   assert.match(componentes, /pen-bola-reduzida/);
-  assert.match(rapido, /prefers-reduced-motion:reduce/);
+  assert.match(rapido, /prefers-reduced-motion:\s*reduce/);
 });

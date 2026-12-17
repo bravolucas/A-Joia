@@ -1,0 +1,5 @@
+# F8 — Contratos de agentes livres História V2
+
+Taxa de transferência zero, salário de referência calculado pela liga de destino (inclusive quando o salário anterior era zero), luvas negociáveis e prazo de 1–5 anos. O custo inicial corresponde somente às luvas; o compromisso nominal inclui os salários de todo o contrato. Não há pagamento ao ex-clube. Cotação e confirmação exigem contrato zero e revalidam orçamento e teto. A rota rápida de contratação também usa a cotação. O mercado legado mantém o comportamento anterior. Na janela intermediária permanecem as restrições de sincronização e elegibilidade existentes; não amplia o calendário nesta entrega.
+
+Inclui UI de scouting sem campo de taxa editável para livres, registro de negócio sem taxa e de luvas nos movimentos do atleta, e testes de contrato, precificação e janela intermediária. Não implementa empréstimos de academia nesta entrega. PR #293 também altera ScoutingHistoria.jsx; conferir integração das áreas distintas antes de mesclar. Validação automatizada e visual pendentes.

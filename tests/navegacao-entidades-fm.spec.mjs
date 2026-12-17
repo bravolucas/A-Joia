@@ -27,7 +27,7 @@ test('navegar entre clube, competição e jogador sem perder o retorno à carrei
  await instalarSave(page,{v:1,etapa:'tecnico',c:carreiraFixture()});
  await page.reload();
  await page.getByRole('button',{name:/Continuar · Navegador FM/}).click();
- const linkClube=page.locator('.ctm-sidebar-club .ajoia-entity-link');
+ const linkClube=page.locator('.ct-annual-header-club .ajoia-entity-link');
  await expect(linkClube).toHaveText('Santos');
  await linkClube.click();
  const historia=page.getByRole('dialog',{name:'História do futebol'});
@@ -56,11 +56,13 @@ test('navegar entre clube, competição e jogador sem perder o retorno à carrei
  await expect(historia.locator('.fm27-player-sheet')).toContainText('Navegador FM');
  await historia.getByRole('button',{name:'Jogadores',exact:true}).click();
  await expect(historia.locator('.fm27-player-sheet')).toContainText('Navegador FM');
- await expect(historia.getByRole('button',{name:'Carreira',exact:true})).toBeVisible();
- await historia.getByRole('button',{name:'Carreira',exact:true}).click();
- await expect(historia.locator('.fm27-player-body')).toContainText('Carreira por temporada');
+ const secoes=historia.getByRole('navigation',{name:'Seções do jogador'});
+ await expect(secoes.getByRole('button',{name:'Histórico',exact:true})).toBeVisible();
+ await secoes.getByRole('button',{name:'Histórico',exact:true}).click();
+ await expect(historia.getByRole('button',{name:'Por temporada',exact:true})).toBeVisible();
+ await expect(historia.locator('.fm27-player-sheet')).toContainText('As temporadas aparecem conforme a carreira avançar.');
  await historia.getByRole('button',{name:'Fechar história'}).click();
  await expect(historia).toHaveCount(0);
- await expect(page.locator('.ctm-sidebar-club')).toBeVisible();
+ await expect(page.locator('.ct-annual-header-club')).toBeVisible();
  expect(erros).toEqual([]);
 });

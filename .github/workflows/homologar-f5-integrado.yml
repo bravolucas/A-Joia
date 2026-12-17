@@ -1,0 +1,43 @@
+name: Homologar treinamento integrado F5
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/treinador/focoIndividualF5.js'
+      - 'src/treinador/treinamentoHistoria.js'
+      - 'src/treinador/treinoSemanalF5.js'
+      - 'src/treinador/PerfilFormacaoHistoria.jsx'
+      - 'src/treinador/PainelMedicoHistoria.jsx'
+      - 'src/simulacao/perfilAtletaHistoria.js'
+      - 'tests/fm-f5-*.mjs'
+      - 'package.json'
+      - '.github/workflows/homologar-f5-integrado.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  treino:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Regras, exposição, especialização e compatibilidade
+        run: node --test tests/fm-f5-foco-individual.test.mjs tests/fm-f5-exposicao-individual.test.mjs tests/fm-f5-microciclo-integrado.test.mjs tests/fm-f2-f5-acompanhamento.test.mjs tests/fm-f1-f2-integracao.test.mjs tests/treinador-historia-treinamento.test.mjs
+      - run: npm install --no-save @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Persistência do foco individual em 390 e 1366 px
+        run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/ajoia-preview.log 2>&1 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/fm-f5-interface.spec.mjs --workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f5-capturas
+          path: test-results/
+          if-no-files-found: warn

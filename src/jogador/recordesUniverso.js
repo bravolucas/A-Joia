@@ -17,10 +17,16 @@ export function atualizarRecordesUniverso(c,card,mundoAntes){
   for(const t of c.temporadas||[]){const r={...t,clube:t.clube,liga:t.ligaId,atleta:c.nome,voce:true};if(valido(r)){b.desde=Math.min(b.desde,t.ano);registrar(b,r);}}
  }
  const anteriores=new Map((mundoAntes?.jogadores||[]).map(p=>[p.id,p]));
+ // A tabela disputada no ano prevalece sobre o cadastro estático: um clube
+ // pode ter subido ou descido de divisão desde o início da carreira.
+ const ligasDisputadas=new Map();
+ for(const [liga,edicao] of Object.entries(card.classificacoesMundo||{})){
+  for(const linha of edicao.classificacao||[])if(linha?.nome&&!ligasDisputadas.has(linha.nome))ligasDisputadas.set(linha.nome,liga);
+ }
  for(const p of c.mundo?.jogadores||[]){
   const antes=anteriores.get(p.id);if(!antes||antes.aposentado)continue;
   // O motor pode transferir o atleta após a temporada; os números pertencem ao clube anterior.
-  const clube=antes.clubeNome,liga=CLUBES.find(x=>x.nome===clube)?.liga||antes.liga;
+  const clube=antes.clubeNome,liga=ligasDisputadas.get(clube)||p.ligaTemporada||antes.liga||CLUBES.find(x=>x.nome===clube)?.liga;
   const r={...p,clube,liga,atleta:p.nome,ano:card.ano};if(valido(r))registrar(b,r);
  }
  const eu={...card,clube:card.clube,liga:card.ligaId,atleta:c.nome,voce:true},novos=[];

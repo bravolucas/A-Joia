@@ -10,7 +10,7 @@
  */
 import { pathToFileURL } from 'node:url';
 import {
-  CLUBES_CONVITES_TECNICO, iniciarCarreiraTecnico, jogarTemporadaExpressaTecnico,
+  CLUBES_CONVITES_TECNICO, iniciarCarreiraTecnico, jogarTemporadaExpressaTecnico, simularAnoCompletoTecnico,
   competicaoTemporadaTecnico,
 } from '../src/treinador/tecnico.js';
 
@@ -63,18 +63,19 @@ export function resumirAmostras(amostras = []) {
 }
 
 function argumentos(argv) {
-  const config = { liga: 'brasileirao', amostras: 12, semente: 2026, json: false };
+  const config = { liga: 'brasileirao', amostras: 12, semente: 2026, json: false, motor: 'legado' };
   for (const item of argv) {
     if (item === '--json') { config.json = true; continue; }
     const [k, ...partes] = item.split('='), valor = partes.join('=');
     if (k === '--liga') config.liga = valor;
     else if (k === '--amostras') config.amostras = Number(valor);
     else if (k === '--semente') config.semente = Number(valor);
+    else if (k === '--motor') config.motor = valor;
     else throw new Error('Parâmetro desconhecido: ' + item);
   }
-  if (!config.liga || !Number.isInteger(config.amostras) || config.amostras < 1 || config.amostras > 200 ||
+  if (!['legado','anual'].includes(config.motor) || !config.liga || !Number.isInteger(config.amostras) || config.amostras < 1 || config.amostras > 200 ||
       !Number.isSafeInteger(config.semente) || config.semente < 0) {
-    throw new Error('Use --liga=... --amostras=1..200 --semente=inteiro-positivo [--json].');
+    throw new Error('Use --liga=... --amostras=1..200 --semente=inteiro-positivo [--motor=legado|anual] [--json].');
   }
   return config;
 }
@@ -96,7 +97,7 @@ export function contarOutrosTitulos(temporada = {}) {
 // Sem variar o ano, 50 amostras independentes repetem exatamente a mesma
 // edição da competição, independentemente da semente externa passada à liga.
 export const anoAmostra = indice => 2030 + indice;
-function simularUmaTemporada(clube, semente, indice) {
+function simularUmaTemporada(clube, semente, indice, motor) {
   const atleta = {
     nome: 'Auditoria ' + indice, idade: 40, ano: anoAmostra(indice), aposentado: true,
     clubeNome: clube.nome, temporadas: [], totais: {}, legado: { pontos: 600 },
@@ -111,7 +112,9 @@ function simularUmaTemporada(clube, semente, indice) {
     },
   };
   // A mesma semente é utilizada nas três faixas para comparação pareada.
-  const resultado = jogarTemporadaExpressaTecnico(base, null, rngSemente(semente));
+  const rng = rngSemente(semente);
+  const resultado = motor === 'anual' ? simularAnoCompletoTecnico(base, {}, rng) : jogarTemporadaExpressaTecnico(base, null, rng);
+  if (motor === 'anual' && (resultado.tecnico.fase !== 'resultado' || resultado.tecnico.copasEmJogo || resultado.tecnico.temporadaPausada)) throw new Error('Fluxo anual deixou uma temporada incompleta.');
   const temporada = resultado.tecnico?.temporadas?.at(-1);
   if (!temporada || resultado.tecnico.temporadas.length !== 1 ||
       !Number.isFinite(temporada.posicao) || !Number.isFinite(temporada.pontos)) {
@@ -127,18 +130,20 @@ function simularUmaTemporada(clube, semente, indice) {
   };
 }
 
-export async function auditar({ liga = 'brasileirao', amostras = 12, semente = 2026 } = {}) {
+export async function auditar({ liga = 'brasileirao', amostras = 12, semente = 2026, motor = 'legado' } = {}) {
+  if (!['legado','anual'].includes(motor)) throw new Error('Motor inválido.');
   const clubes = selecionarFaixas(CLUBES_CONVITES_TECNICO, liga);
   const series = clubes.map(clube => ({ faixa: clube.faixa, clube: clube.nome, forca: clube.elenco, dados: [] }));
   for (let i = 0; i < amostras; i++) {
     // Uma semente por repetição, igual para cada faixa, e progressão previsível.
     const seed = (semente + Math.imul(i + 1, 7919)) >>> 0;
     for (let j = 0; j < clubes.length; j++) {
-      series[j].dados.push(simularUmaTemporada(clubes[j], seed, i));
+      series[j].dados.push(simularUmaTemporada(clubes[j], seed, i, motor));
     }
   }
   return {
     metodo: 'motor real do Modo Treinador, uma temporada por carreira, ritmo expresso, sem decisão opcional',
+    motor,
     liga, semente, repeticoesPorFaixa: amostras,
     anosSimulados: {primeiro: anoAmostra(0), ultimo: anoAmostra(amostras - 1)},
     aviso: 'Amostragem exploratória, não prova de realismo; para comparação publicar parâmetros idênticos antes/depois.',

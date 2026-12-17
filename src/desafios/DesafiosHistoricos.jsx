@@ -1,6 +1,6 @@
 import React,{useRef,useState} from 'react';
 import CarreiraTecnico from '../treinador/CarreiraTecnico.jsx';
-import {ESTILO_BASE} from '../jogador/ModoRapido.jsx';
+import {ESTILO_BASE} from '../comum/EstiloRapido.jsx';
 import {escudoDe,CENARIOS} from '../comum/arte.js';
 import {DESAFIOS_HISTORICOS,carregarDesafiosHistoricos,salvarDesafiosConfirmados,iniciarDesafioHistorico,atualizarDesafioHistorico} from './desafiosHistoricos.js';
 import {jogarTemporadaExpressaTecnico,escolherPretemporadaRapidaTecnico,responderIntervencaoTecnico} from '../treinador/tecnico.js';

@@ -33,7 +33,7 @@ for(const width of [390,1366])test(`elenco unificado: contratação, mundo, vend
  await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Visão geral',exact:true}).click();await page.getByRole('button',{name:'Ver história do Avaí',exact:true}).click();
  const historia=page.getByRole('dialog',{name:'História do futebol'});await historia.getByRole('button',{name:'Jogadores',exact:true}).click();
  await historia.getByLabel('Buscar jogador',{exact:true}).fill(nome);await historia.locator(`.mv-atletas button[data-atleta="${id}"]`).click();
- const ficha=historia.getByRole('article',{name:`Ficha de ${nome}`});await ficha.getByRole('button',{name:'Transferências'}).click();await expect(ficha.getByRole('table')).toContainText(vendido.clube);await expect(ficha).toContainText('Contrato: 3 temporada(s)');
+ const ficha=historia.getByRole('article',{name:`Ficha de ${nome}`});await ficha.getByRole('navigation',{name:'Seções do jogador'}).getByRole('button',{name:'Transferências',exact:true}).click();await expect(ficha.locator('.fj-transferencias')).toContainText(vendido.clube);await expect(ficha).toContainText('3 temporadas');
  await page.screenshot({path:`test-results/elenco-unificado-${width}.png`,animations:'disabled'});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(erros).toEqual([]);
 });
 

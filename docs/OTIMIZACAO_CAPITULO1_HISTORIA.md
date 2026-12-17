@@ -1,0 +1,9 @@
+# Otimização do capítulo 1 — História
+- Calendário: monta a súmula recente apenas quando o usuário abre os detalhes, desmontando ao fechar. Chave estável por partida, evita reaproveitar estado visual de outra partida.
+- Central do treinador: memoiza dados do calendário e prévias de liga/copa por identidade do estado e visibilidade; reaproveita o mesmo objeto de calendário em vez de recalcular no JSX. Sessões manuais não recalculam a prévia. Pressupõe atualizações imutáveis do estado, como nas ações atuais.
+- Motor: percorre cartões uma vez, busca última instrução de trás para frente e verifica improvisação sem criar arrays intermediários; mesmos parâmetros e ordem aritmética.
+- Arquivo de edições do mundo: codec v1 retira somente a escalação interna da dinâmica se JSON idêntico à escalação externa. Na leitura restaura o campo; registros antigos sem marcador são mantidos, diferenças não são descartadas, sessão em andamento não é compactada. Mantém o LZString já existente, a súmula e pênaltis.
+## Medição isolada
+1.000 registros sintéticos reconstruídos sem perda (comparação estrutural após serialização). 6.125.890 → 4.476.890 caracteres de JSON bruto dos registros, redução de 26,92%. Não corresponde ao tamanho do save completo, bytes do IndexedDB ou tamanho pós-LZString. Não extrapolar a medição para carreiras reais.
+## Validação
+Quatro novos testes automatizados: ida/volta do codec, diferenças e legado, arquivo integrado nativo e equivalência aritmética das taxas. CI e homologação visual/IndexedDB ainda pendentes. Sem migração de saves antigos ou alterações de regras esportivas intencionais. Medir tempos de CPU/render, compressão real e carreiras longas antes de declarar ganho de desempenho global. A calibração independente por confronto e demais ligas também permanece pendente.

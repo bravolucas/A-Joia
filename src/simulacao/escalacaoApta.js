@@ -18,7 +18,7 @@ export function podeAtuarNaVaga(jogador,posicao) {
  * A busca por caminho alternativo resolve conflitos entre duas vagas que
  * disputam o mesmo atleta polivalente.
  */
-export function escalarVagasAptas(jogadores=[],vagas=[],{improvisar=false}={}) {
+export function escalarVagasAptas(jogadores=[],vagas=[],{improvisar=false,ajustePontuacao=null}={}) {
  const atletas=jogadores.filter(Boolean);
  const porVaga=vagas.map((v,i)=>({
    posicao:normalizarPosicao(v),
@@ -29,8 +29,9 @@ export function escalarVagasAptas(jogadores=[],vagas=[],{improvisar=false}={}) {
    const jogador=atletas[i];
    if(!podeAtuarNaVaga(jogador,vaga.posicao))continue;
    const principal=normalizarPosicao(jogador.posicao)===vaga.posicao;
-   const pontuacao=(Number(jogador.ovr)||0)+(jogador.voce?((jogador.titularidade??100)-70)*0.25:0);
-   vaga.candidatos.push({i,principal,pontuacao});
+   const pontuacao=(Number.isFinite(jogador.ovrEfetivoHistoria)?jogador.ovrEfetivoHistoria:Number(jogador.ovr)||0)+(jogador.voce?((jogador.titularidade??100)-70)*0.25:0);
+   const ajuste=typeof ajustePontuacao==='function'?ajustePontuacao(jogador):0;
+   vaga.candidatos.push({i,principal,pontuacao:pontuacao+(Number.isFinite(ajuste)?ajuste:0)});
  }
  for(const vaga of porVaga)vaga.candidatos.sort((a,b)=>
    Number(b.principal)-Number(a.principal)||b.pontuacao-a.pontuacao||a.i-b.i

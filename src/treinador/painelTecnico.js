@@ -23,12 +23,17 @@ export function jogosPainelTecnico(t={}){
  return jogos;
 }
 export function proximoJogoPainel(t={}){
+ // Calendário contínuo: a próxima rodada da liga vem antes quando a data dela é anterior.
+ const pl=t.fase==='calendario'&&t.temporadaPausada?.tipo==='calendario'?t.temporadaPausada:null,adv=pl?.calendario?.[pl.indice];
+ if(adv&&!adv.folga&&(!t.copasEmJogo||pl.datas[pl.indice]<=t.copasEmJogo.dataAtual||t.copasEmJogo.pausa))return {clube:t.clube,adversario:adv.nome,competicao:nomeLigaPainel(t),fase:`Rodada ${pl.indice+1}`,ano:t.ano};
  const cp=t.copasEmJogo?.campeonatos?.[t.copasEmJogo.indice];
  if(!cp||t.copasEmJogo.pausa)return null;
  const d=decisaoCopa(cp);return d?{clube:cp.usuario,adversario:d.adversario,competicao:cp.nome,fase:d.fase,ano:cp.ano}:null;
 }
 export function elencoPainelTecnico(c={}){
  const t=c.tecnico||{},mundo=c.mundo?.jogadores||[],porId=new Map(mundo.map(p=>[String(p.id),p]));
+ const convocados=t.motorTecnicoVersao===2&&t.tipoEquipe==='selecao'?t.selecoesV2?.selecoes?.[t.selecao]?.convocados:null;
+ if(convocados)return convocados.map(p=>({...porId.get(String(p.id)),...p})).sort((a,b)=>b.ovr-a.ovr);
  const g=t.gestao,origem=g?.clube===t.clube&&g.elenco?.length?g.elenco.map(p=>({...porId.get(String(p.mundoId)),...p,ovr:p.qualidade??p.ovr})):mundo.filter(p=>!p.aposentado&&(t.tipoEquipe==='selecao'?p.nac===(t.selecao||t.nac||NACIONALIDADES.find(n=>n.label===t.clube)?.id):p.clubeNome===t.clube));
  return origem.map(p=>({...p,posicao:p.posicao||p.setor||'—',ovr:numero(p.ovr??p.qualidade),idade:numero(p.idade)})).sort((a,b)=>(b.ovr??0)-(a.ovr??0)||(a.nome||'').localeCompare(b.nome||'','pt-BR'));
 }

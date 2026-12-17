@@ -1,0 +1,64 @@
+import {test,expect} from '@playwright/test';
+import {dispensarCelebracaoExpress} from './helpers/celebracao-express.mjs';
+import {instalarSave,lerSave} from './helpers/save-browser.mjs';
+import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
+import {criarCarreiraExpress,avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
+import {CLUBES,LIGAS,POSICOES,NACIONALIDADES,CONFEDERACAO_POR_NACAO} from '../src/dados/data.js';
+const url='http://127.0.0.1:4173/A-Joia/';
+const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,anoInicio:2026,selecoes:NACIONALIDADES.map(n=>({nome:n.label,nac:n.id,forca:n.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[n.id]||'UEFA'}))};
+function criar(posicao){
+ const base=criarCarreiraExpress({codigo:'browser-contextual-'+posicao,nome:'Atleta Contextual',nac:'BRA',posicao},cat);
+ return avancarCarreiraExpress(base,{tipo:'clube',clube:base.ofertas[0].clube},cat);
+}
+for(const width of [320,390,1366])for(const posicao of ['ATA','GOL'])test('Express retoma save na decisão anterior '+posicao+' '+width+'px',async({page},info)=>{
+ test.setTimeout(90000);
+ const estado=criar(posicao),erros=[];
+ page.on('pageerror',e=>erros.push(e.message));
+ await page.setViewportSize({width,height:850});await page.goto(url);await instalarSave(page,estado,SAVE_EXPRESS_ANUAL);await page.reload();
+ const entrar=()=>page.getByRole('button',{name:/Modo Express.*Atleta Contextual/}).click();
+ await entrar();
+ const simular=page.getByRole('button',{name:'Simular temporada no '+estado.clube});
+ await expect(simular).toBeVisible();
+ await expect(page.getByRole('region',{name:'Trajetória recente'})).toBeVisible();
+ await page.reload();await entrar();
+ await expect(simular).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await info.attach('retomada',{body:await simular.screenshot({animations:'disabled'}),contentType:'image/png'});
+ await simular.click();
+ await dispensarCelebracaoExpress(page);
+ await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible({timeout:30000});
+ await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.length).toBe(1);
+ await page.reload();await entrar();
+ await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
+ await page.getByText('Conquistas e resultados',{exact:true}).click();
+ await expect(page.getByRole('region',{name:'Campanhas da temporada'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
+ await expect(page.getByRole('button',{name:/Próxima temporada/})).toHaveCount(0);
+ await expect(page.getByRole('region',{name:'Trajetória recente'})).toContainText(estado.clube);
+ await page.getByRole('button',{name:'Ver histórico completo',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Histórico da carreira'})).toBeVisible();
+ await page.getByRole('button',{name:'Cartas',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Coleção de cartas'})).toBeVisible();
+ await page.getByRole('button',{name:'Carreira',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
+ await expect(page.locator('.ex-oferta')).not.toHaveCount(0);
+ await page.getByRole('region',{name:'Propostas da próxima temporada'}).getByRole('button').first().click();
+ await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.length).toBe(2);
+ await expect(simular).toHaveCount(0);
+ expect(erros).toEqual([]);
+});
+
+for(const width of [320,390,1366])test('Express histórico integral e seleção separados '+width+'px',async({page})=>{
+ const base=criar('ATA');
+ const temporadas=Array.from({length:8},(_,i)=>({ano:2026+i,idade:16+i,clube:base.clube,ovrAntes:60+i,ovrDepois:61+i,jogos:40,gols:10,assist:5,nota:7,papel:'Titular',titulos:[],campanhas:[]}));
+ temporadas[4]={...temporadas[4],jogos:45,gols:13,assist:7,selecao:{nome:'Copa do Mundo',convocado:true},porCompeticao:[{nome:'Liga',jogos:40,gols:10,assist:5},{nome:'Copa do Mundo',jogos:5,gols:3,assist:2}],campanhas:[{nome:'Copa do Mundo',tipo:'selecao',resultado:'Campeão'}],titulos:[{nome:'Copa do Mundo',tipo:'selecao'}]};
+ const estado={...base,ano:2034,perfil:{...base.perfil,idade:24,ovr:68},temporadas};
+ await page.setViewportSize({width,height:850});await page.goto(url);await instalarSave(page,estado,SAVE_EXPRESS_ANUAL);await page.reload();
+ await page.getByRole('button',{name:/Modo Express.*Atleta Contextual/}).click();
+ const tabela=page.getByRole('table',{name:'Temporadas por clubes'}),selecao=page.getByRole('region',{name:'Estatísticas da seleção'});
+ await expect(tabela.locator('tbody tr')).toHaveCount(8);
+ await expect(tabela).toContainText('2026');await expect(tabela).toContainText('2033');
+ await expect(selecao).toContainText('1 convocação');await expect(selecao).toContainText('2030');await expect(selecao).toContainText('5 J');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.reload();await page.getByRole('button',{name:/Modo Express.*Atleta Contextual/}).click();await expect(tabela).toContainText('2026');
+});

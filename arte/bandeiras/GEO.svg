@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><path fill="#fff" d="M0 0h600v400H0z"/><path fill="#da291c" d="M270 0h60v400h-60zM0 170h600v60H0z"/><g fill="#da291c"><path id="c" d="M135 48q15 6 30 0l-3 40 40-3q-6 15 0 30l-40-3 3 40q-15-6-30 0l3-40-40 3q6-15 0-30l40 3z"/><use href="#c" x="300"/><use href="#c" y="200"/><use href="#c" x="300" y="200"/></g></svg>

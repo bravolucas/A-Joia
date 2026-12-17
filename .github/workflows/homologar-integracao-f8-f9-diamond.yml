@@ -1,0 +1,54 @@
+name: Homologar integração F8 F9 Diamond
+on:
+  push:
+    branches: [integracao/f8-f9-diamond]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integracao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Regressões específicas F8 F9 e Diamond
+        run: |
+          node --test tests/fm-f8-auditoria-elencos.test.mjs tests/fm-f8-protecoes-mercado.test.mjs tests/fm-f8-reposicao-livres.test.mjs tests/fm-f8-alerta-vencimentos.test.mjs tests/fm-f9-filtros-academia.test.mjs tests/diamond-v12-guardrails.test.mjs tests/diamond-cenarios.test.mjs tests/diamond-direitos-imagens.test.mjs tests/diamond-experience.test.mjs tests/diamond-icones-menu.test.mjs
+      - run: npm run build
+      - name: Publicar build apenas como artefato de homologação
+        uses: actions/upload-artifact@v4
+        with:
+          name: ajoia-f8-f9-diamond-preview
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Capturar e verificar menus e central do treinador
+        env:
+          AJOIA_PREVIEW_URL: http://127.0.0.1:4173/A-Joia
+        run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/ajoia-preview.log 2>&1 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/diamond-menu-homologacao.spec.mjs tests/centro-treinador.spec.mjs tests/mercado-pesquisa-global.spec.mjs --workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diamond-capturas-menu
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 7

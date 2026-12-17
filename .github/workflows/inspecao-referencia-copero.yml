@@ -1,0 +1,74 @@
+name: Inspecionar referência pública Copero 220
+on:
+  push:
+    branches: [copero/fluxo-anual-220]
+    paths:
+      - .github/workflows/inspecao-referencia-copero.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Registrar telas públicas sem login
+        run: |
+          mkdir -p referencia
+          cat > observar.mjs <<'EOF'
+          import {chromium} from 'playwright';
+          import {writeFileSync} from 'node:fs';
+          const browser=await chromium.launch({headless:true});
+          const origem='https://copero.com.ar';
+          const url=origem+'/juegos/simulador-carrera?v=5';
+          const relatorio=[];
+          for(const width of [390,1366]){
+            const page=await browser.newPage({viewport:{width,height:850},locale:'es-AR'});
+            let etapa='inicio';
+            async function registrar(){
+              const dados=await page.evaluate(()=>({
+                url:location.href,
+                titulo:document.title,
+                texto:document.body.innerText.slice(0,6500),
+                controles:[...document.querySelectorAll('button,input,select,[role=button]')].filter(e=>e.getClientRects().length).map(e=>({tag:e.tagName,texto:(e.innerText||e.getAttribute('aria-label')||e.getAttribute('placeholder')||'').trim().slice(0,160),tipo:e.getAttribute('type'),desabilitado:!!e.disabled})).slice(0,80)
+              }));
+              relatorio.push({width,etapa,...dados});
+              console.log(JSON.stringify({width,etapa,...dados}));
+              await page.screenshot({path:'referencia/'+width+'-'+etapa+'.png',fullPage:true});
+            }
+            try{
+              const resposta=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+              if(!resposta?.ok()||new URL(page.url()).origin!==origem)throw Error('HTTP '+resposta?.status()+' / '+page.url());
+              await page.getByRole('button',{name:/express|exprés/i}).first().waitFor({timeout:15000});
+              await registrar();
+              await page.getByRole('button',{name:/express|exprés/i}).first().click();
+              etapa='express';
+              await registrar();
+              const iniciar=page.getByRole('button',{name:/start career|comenzar carrera|iniciar carrera|empezar carrera/i}).first();
+              if(await iniciar.isVisible()&&await iniciar.isEnabled()){
+                await iniciar.click();
+                await page.waitForTimeout(1500);
+                if(new URL(page.url()).origin!==origem)throw Error('Navegação fora da origem permitida');
+                etapa='primeira-escolha';
+                await registrar();
+              }
+            }catch(e){relatorio.push({width,etapa,erro:e.message});console.log('BLOQUEIO',width,etapa,e.message);}
+            finally{await page.close();}
+          }
+          await browser.close();
+          writeFileSync('referencia/observacoes.json',JSON.stringify(relatorio,null,2));
+          if(!relatorio.some(r=>r.etapa==='express'&&!r.erro))process.exitCode=1;
+          EOF
+          node observar.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: referencia-publica-copero
+          path: referencia/
+          if-no-files-found: warn
+          retention-days: 14

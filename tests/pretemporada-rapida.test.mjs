@@ -66,7 +66,7 @@ test('moral afeta confrontos; convites legados são migrados uma única vez',asy
  assert.deepEqual(c,antes);assert.ok(novo.tecnico.propostas.every(p=>p.motivo&&Number.isFinite(p.coerencia)));
  assert.equal(atualizarPropostasCoerentesTecnico(novo),novo);
  assert.deepEqual(atualizarPropostasCoerentesTecnico(c),novo);
- const semOfertas={...c,tecnico:{...c.tecnico,propostas:[]}};const migrado=atualizarPropostasCoerentesTecnico(semOfertas);assert.equal(migrado.tecnico.propostasCoerentesVersao,3);assert.equal(atualizarPropostasCoerentesTecnico(migrado),migrado);
+ const semOfertas={...c,tecnico:{...c.tecnico,propostas:[]}};const migrado=atualizarPropostasCoerentesTecnico(semOfertas);assert.equal(migrado.tecnico.propostasCoerentesVersao,4);assert.equal(atualizarPropostasCoerentesTecnico(migrado),migrado);
 });
 
 test('aporte não confisca receita de venda e as dez variações aparecem ao longo da carreira',async()=>{

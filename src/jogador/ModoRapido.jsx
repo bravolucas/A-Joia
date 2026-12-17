@@ -1,5 +1,10 @@
+import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
+import CriacaoTecnico from '../treinador/CriacaoTecnico.jsx';
+import {SAVE_HISTORIA, SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
+import './Carreiras.css';
+import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
-import {prepararElencoTecnico} from '../treinador/tecnico.js';
+import {prepararElencoTecnico,candidatarTecnico} from '../treinador/tecnico.js';
 import {negociarElencoTecnico} from '../treinador/mercadoTecnico.js';
 import {RevelacaoTela} from '../comum/efeitos/Movimento.jsx';
 import {BotaoMuseuPessoal,MuseuFimCarreira} from '../museu/MuseuPessoal.jsx';
@@ -14,8 +19,10 @@ import {definirPlanoEspaco,patamarCarreira} from './projetosCarreira.js';
 import DecisaoDeJogo from './DecisaoDeJogo.jsx';
 import {prepararDecisaoJogo} from './decisaoDeJogo.js';
 import {contextoAgenda} from '../competicoes/calendarioCopas.js';
-import {atualizarFluxoCopasJogador,etapaAgendaJogador,registrarLanceLegadoJogador,chaveCopaJogador,escolherCopaJogador,concluirEventoJogador} from './copasJogador.js';
+import {limparClassicosAvulsos,atualizarFluxoCopasJogador,etapaAgendaJogador,registrarLanceLegadoJogador,chaveCopaJogador,escolherCopaJogador,concluirEventoJogador,avancarCalendarioJogador,dadosCalendarioJogador,proximoCompromissoJogador} from './copasJogador.js';
+import CalendarioTemporada from '../treinador/CalendarioTemporada.jsx';
 import CopaEscolha,{MarcoLiga} from '../treinador/CopaEscolha.jsx';
+import PartidaLiga from '../treinador/PartidaLiga.jsx';
 import {iniciarCopaCompartilhada,escolherCopaCompartilhada,chaveCopaCompartilhada} from './copaSelecaoCompartilhada.js';
 import {chaveEstadualJogador,escolherEstadualJogador} from './estadualJogador.js';
 import {resolverCopaEscolhaTecnico} from '../treinador/tecnico.js';
@@ -49,10 +56,16 @@ import { JogadorCampo, RetratoApresentacao, CamisaPremium, SuperficieMini, useCe
 import { criarIdMuseu } from '../museu/museu.js';
 import Icone from "../comum/Icone.jsx";
 import CarreiraTecnico from "../treinador/CarreiraTecnico.jsx";
-import { carreiraTecnicoEncerrada, pedirDemissaoTecnico, aposentarTecnico, responderParadaTecnico, resolverFinalTecnico, responderConviteSelecaoTecnico, comprarMelhoriaTecnico, iniciarCarreiraTecnico, iniciarNoClubeIdolo, atualizarPropostasCoerentesTecnico, escolherPretemporadaRapidaTecnico, responderIntervencaoTecnico, tomarDecisaoTecnico, negociarContratoTecnico, passarAnoDesempregado, simularEtapaTecnico, reuniaoEmergenciaTecnico, proximaTemporadaTecnico, jogarTemporadaExpressaTecnico } from "../treinador/tecnico.js";
+import {agirScoutingHistoria} from "../treinador/scoutingHistoria.js";
+import {agirConvivenciaHistoria} from "../treinador/convivenciaHistoria.js";
+import { carreiraTecnicoEncerrada, pedirDemissaoTecnico, aposentarTecnico, responderParadaTecnico, resolverFinalTecnico, responderConviteSelecaoTecnico, comprarMelhoriaTecnico, iniciarCarreiraTecnico, iniciarCarreiraTecnicoDireta, iniciarNoClubeIdolo, atualizarPropostasCoerentesTecnico, escolherPretemporadaRapidaTecnico, responderIntervencaoTecnico, tomarDecisaoTecnico, negociarContratoTecnico, passarAnoDesempregado, simularEtapaTecnico, reuniaoEmergenciaTecnico, proximaTemporadaTecnico, jogarTemporadaExpressaTecnico, iniciarCalendarioTecnico, avancarCalendarioTecnico, simularAnoCompletoTecnico } from "../treinador/tecnico.js";
 import Lottie from "../comum/Lottie.jsx";
-import { tocar, apito, torcida, somLigado, alternarSom } from "../comum/som.js";
-import React, { useEffect, useRef, useState } from "react";
+import { tocar, apito, torcida } from "../comum/som.js";
+import { ESTILO_BASE, BotaoSom } from "../comum/EstiloRapido.jsx";
+export { ESTILO_BASE, BotaoSom };
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { clonarEstado } from "../simulacao/clonarEstado.js";
+const SEM_ELENCO = Object.freeze([]);
 import { createPortal } from "react-dom";
 import confetti from "canvas-confetti";
 import { ARTE, ARTE_EVENTO, logoCompeticao, bandeiraDe, escudoDe } from "../comum/arte.js";
@@ -64,7 +77,7 @@ import {
   criarJogador, jogarTemporada, aplicarMomento, fecharTemporada, sortearEvento, resolverEvento, janelaExtra,
   precisaEscolherTraco, opcoesDeTraco, escolherTraco, tracoDe, podeAposentar, aposentadoriaForcada, aposentar,
   calcularLegado, NIVEIS_LEGADO, statusNoClube, valorMercado, formatarValor, ovrDe, clubeDe, ligaDe, posicaoDe, nacDe, personaDe,
-  textoCompartilhar, salvarRapidoConfirmado, carregarRapido, apagarRapido, NACS_DESTAQUE, IDADES_TRACO, anoDeCopa, anoDeContinentalSelecao,
+  textoCompartilhar, salvarRapidoConfirmado, carregarRapido, NACS_DESTAQUE, IDADES_TRACO, anoDeCopa, anoDeContinentalSelecao,
   nomeCopaContinental, chancePenalti, ORIGENS_RAPIDO, origemDe, FOCOS, focoDe, definirFoco,
   escolherPretemporada,
   iniciarNegociacao, ajustarNegociacao, fecharNegociacao, CAMPOS_NEGOCIACAO, fama_negociador,
@@ -77,126 +90,7 @@ import {
 
 /* Estilo do seletor de modos e do Modo Rápido. Inclui as animações que as
    cenas reaproveitadas do Modo Carreira (apresentação no clube, confete) usam. */
-export const ESTILO_BASE = `
-.rp-pen-cena { position:relative; overflow:hidden; border-radius:14px; transform-origin:center 55%; }
-.rp-pen-acao { animation: rpPenImpacto 700ms cubic-bezier(.2,.7,.2,1) both; }
-.rp-pen-flash { animation: rpPenFlash 850ms ease-out both; }
-@keyframes rpPenImpacto { 0% { transform:scale(1); } 28% { transform:scale(1.025); } 100% { transform:scale(1); } }
-@keyframes rpPenFlash { 0% { opacity:0; } 28% { opacity:1; } 100% { opacity:0; } }
-@media (prefers-reduced-motion:reduce) { .rp-pen-acao, .rp-pen-flash { animation:none; } }
 
-
-.rp{min-height:100vh;background:#071321;color:#E1E6E3;font-family:'Inter',ui-sans-serif,system-ui,sans-serif;}
-.rp .display{font-family:'Oswald',sans-serif;}
-.rp .font-stat{font-family:'bebas-neue','Oswald',sans-serif;letter-spacing:.02em;font-synthesis:none;}
-.font-sport{font-family:'Inter',sans-serif;}
-.rp-painel{background:rgba(16,35,55,0.72);border:1px solid rgba(255,255,255,0.08);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,0.35);}
-.rp-btn{transition:transform .2s ease,box-shadow .2s ease,background .2s ease;border-radius:14px;font-weight:700;min-height:52px;}
-.rp-btn:hover{transform:translateY(-1px);} .rp-btn:active{transform:scale(.98);}
-.rp-btn:disabled{opacity:.4;transform:none;cursor:not-allowed;}
-.rp-prim{background:#9BDEFF;color:#082036;} .rp-prim:hover{background:#BCEAFF;box-shadow:0 0 18px rgba(155,222,255,.45);}
-.rp-ouro{background:linear-gradient(90deg,#D8B44A,#F5D77A);color:#1A1405;} .rp-ouro:hover{box-shadow:0 0 22px rgba(216,180,74,.5);}
-.rp-sec{background:rgba(16,35,55,.8);border:1px solid #30475D;color:#F2F5F3;} .rp-sec:hover{border-color:#9BDEFF;}
-.rp-opcao{background:rgba(16,35,55,.8);border:1px solid #30475D;border-radius:16px;text-align:left;transition:all .2s ease;}
-.rp-opcao:hover{border-color:#9BDEFF;background:rgba(155,222,255,.08);transform:translateY(-1px);}
-.rp-opcao.sel{border-color:#9BDEFF;background:rgba(155,222,255,.14);box-shadow:0 0 0 1px #9BDEFF inset;}
-.rp-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;}
-.rp-entra{animation:rpEntra .35s ease-out both;}
-.rp-sobe{animation:rpSobe .6s cubic-bezier(.2,.8,.2,1) both;}
-@keyframes rpEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes rpSobe{from{opacity:0;transform:translateY(40px) scale(.85)}to{opacity:1;transform:none}}
-@keyframes rpBrilho{0%,100%{box-shadow:0 0 18px rgba(216,180,74,.25)}50%{box-shadow:0 0 42px rgba(216,180,74,.6)}}
-@keyframes rpRaios{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-@keyframes rpPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-.rp-carta{animation:rpBrilho 3s ease-in-out infinite;}
-.rp-goleiro{transition:transform .45s cubic-bezier(.2,.8,.2,1);}
-.rp-bracos{transition:opacity .2s ease;}
-@keyframes rpRede{0%{transform:scale(.3);opacity:0}35%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:.85}}
-.rp-rede{animation:rpRede .6s .45s both;transform-box:fill-box;transform-origin:center;}
-@keyframes rpFaisca{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}
-.rp-faisca{animation:rpFaisca .5s .4s both;transform-box:fill-box;transform-origin:center;}
-.rp-bola{transition:transform .5s cubic-bezier(.2,.8,.2,1);}
-.glass{background:rgba(16,35,55,0.92);border:1px solid rgba(255,255,255,0.08);box-shadow:0 8px 30px rgba(0,0,0,0.35);}
-.hud-btn{transition:all .3s ease;width:100%;} .btn-gold{background:linear-gradient(90deg,#D8B44A,#F5D77A);color:#1A1405;}
-@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(420px) rotate(360deg);opacity:0}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes popIn{0%{opacity:0;transform:scale(0.95) translateY(8px)}100%{opacity:1;transform:scale(1) translateY(0)}}
-@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes jerseyRise{0%{opacity:0;transform:translateY(60px) scale(0.7);filter:brightness(0.5)}70%{filter:brightness(1.3)}100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}}
-@keyframes spotlightPulse{0%,100%{opacity:0.35;transform:scale(0.9)}50%{opacity:0.7;transform:scale(1.15)}}
-@keyframes cameraFlashRandom{0%,100%{opacity:0}10%{opacity:1}20%{opacity:0}}
-@keyframes ceremonyGlow{0%,100%{box-shadow:0 0 10px rgba(216,180,74,0.35)}50%{box-shadow:0 0 22px rgba(216,180,74,0.75)}}
-@keyframes flipOut{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@keyframes flipIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-/* visual neutro estilo Copero: Inter, cinza-grafite, pílulas */
-.cp{font-family:'Inter',system-ui,sans-serif;font-feature-settings:'tnum' 1;letter-spacing:-0.01em;}
-.cp-card{background:#161618;border:1px solid #2A2A2E;border-radius:20px;}
-.cp-pill{border-radius:999px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 22px;transition:transform .15s ease,background .15s ease;font-family:'Inter',system-ui,sans-serif;}
-.cp-pill:active{transform:scale(.98);}
-.cp-branca{background:#FFFFFF;color:#0B0B0C;} .cp-branca:hover{background:#E9E9EB;}
-.cp-contorno{background:transparent;color:#F4F4F5;border:1px solid #3F3F46;} .cp-contorno:hover{border-color:#71717A;}
-.cp-seg{display:flex;gap:6px;background:#161618;border:1px solid #2A2A2E;border-radius:999px;padding:4px;}
-.cp-seg button{flex:1;border-radius:999px;min-height:40px;font-weight:700;font-size:15px;color:#A1A1AA;transition:all .15s ease;}
-.cp-seg button[aria-pressed=true]{background:#F4F4F5;color:#0B0B0C;}
-.cp-ovr{background:linear-gradient(160deg,#FB923C,#EA580C);color:#fff;}
-@keyframes cpFundo{0%{opacity:0}12%{opacity:1}72%{opacity:1}100%{opacity:0}}
-.cp-fundo{position:fixed;inset:0;background:rgba(5,5,6,.6);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);z-index:58;}
-.cp-fundo-voo{animation:cpFundo 2.2s ease both;pointer-events:none;}
-@keyframes cpToast{0%{opacity:0;transform:translate(-50%,-14px)}10%{opacity:1;transform:translate(-50%,0)}88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
-.cp-toast{position:fixed;left:50%;top:96px;width:min(92vw,520px);z-index:57;animation:cpToast 3.4s ease both;}
-@keyframes cpSurge{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
-.cp-surge{animation:cpSurge .35s cubic-bezier(.2,.8,.2,1) both;}
-/* painel de carreira (estilo Copero) */
-@keyframes rpDelta{0%{opacity:0;transform:translate(-50%,6px) scale(.7)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}80%{opacity:1;transform:translate(-50%,-22px) scale(1)}100%{opacity:0;transform:translate(-50%,-34px) scale(.9)}}
-.rp-delta{position:absolute;left:50%;top:-6px;animation:rpDelta 1.6s ease-out both;pointer-events:none;}
-@keyframes rpOvrBrilho{0%{box-shadow:0 0 0 0 var(--brilho)}30%{box-shadow:0 0 0 6px var(--brilho),0 0 30px var(--brilho)}100%{box-shadow:0 0 0 0 transparent}}
-.rp-ovr-brilho{animation:rpOvrBrilho 1.4s ease-out;}
-@keyframes rpLinhaNova{from{background:rgba(216,180,74,.22)}to{background:transparent}}
-.rp-linha-nova{animation:rpLinhaNova 2.2s ease-out;}
-/* taça voando até o contador */
-@keyframes rpTacaVoa{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}24%{transform:translate(-50%,-50%) scale(1)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:.4;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.14)}}
-.rp-taca-voa{position:fixed;left:50%;top:46%;animation:rpTacaVoa 2.2s cubic-bezier(.5,0,.3,1) both;z-index:60;pointer-events:none;}
-@keyframes rpLegenda{0%,10%{opacity:0;transform:translateY(8px)}20%,66%{opacity:1;transform:none}80%,100%{opacity:0}}
-.rp-legenda{animation:rpLegenda 2.2s ease both;}
-@keyframes rpContador{0%,100%{transform:scale(1)}40%{transform:scale(1.35)}}
-.rp-contador{animation:rpContador .5s ease-out;}
-@keyframes rpFogo{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) scale(1);opacity:0}}
-.rp-fogo{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:99px;animation:rpFogo .9s ease-out both;}
-@keyframes rpBarra{from{width:0}to{width:100%}}
-.rp-barra{animation:rpBarra var(--dur) linear both;}
-@keyframes rpSelo{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-10px)}}
-.rp-selo{position:fixed;left:50%;top:120px;animation:rpSelo 2.4s ease-out both;z-index:55;pointer-events:none;}
-/* cartas da pré-temporada viradas e reveladas */
-.rp-flip{perspective:900px;}
-.rp-flip-in{transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);position:relative;}
-.rp-flip-in.virada{transform:rotateY(180deg);}
-/* apresentação no clube grande */
-@keyframes apSobe{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
-@keyframes apCamisa{0%{opacity:0;transform:translateY(36px) scale(.75) rotate(-8deg)}70%{opacity:1;transform:translateY(-6px) scale(1.04) rotate(1deg)}100%{opacity:1;transform:none}}
-@keyframes apTexto{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes apFlash{0%,100%{opacity:0}6%{opacity:.95}14%{opacity:0}}
-.ap-sobe{animation:apSobe .7s cubic-bezier(.2,.8,.2,1) both;}
-.ap-camisa{animation:apCamisa .9s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:50% 100%;}
-.ap-texto{animation:apTexto .5s ease-out both;}
-@keyframes apHolofote{0%,100%{opacity:.55}50%{opacity:.9}}
-.ap-holofote{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);mix-blend-mode:screen;animation:apHolofote 3.2s ease-in-out infinite;pointer-events:none;}
-@keyframes apBrilho{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
-.ap-brilho{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);animation:apBrilho 4.5s ease-in-out 1s infinite;pointer-events:none;}
-.ap-flash{position:absolute;width:70px;height:70px;border-radius:999px;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.5) 30%,transparent 70%);animation:apFlash 2.6s ease-out infinite;pointer-events:none;}
-.rp-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;}
-.rp-verso{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;}
-/* pop-ups de tela cheia (fim de temporada, resultado, desafio) */
-@keyframes cpPop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
-.cp-pop{animation:cpPop .5s cubic-bezier(.2,.8,.2,1) both;}
-@keyframes cpBrilhoRes{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 22px var(--brilho))}}
-.cp-brilho-res{animation:cpBrilhoRes 1.6s ease-in-out 2;}
-/* galeria do fim de carreira (estilo Copero no computador) */
-.cp-galeria{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));}
-@media(min-width:640px){.cp-galeria{grid-template-columns:repeat(3,minmax(0,1fr));}}
-@media(min-width:1024px){.cp-galeria{grid-template-columns:repeat(var(--cols),minmax(0,1fr));}}
-.cp-topo-fim{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);}
-@media(min-width:900px){.cp-topo-fim{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);}}
-`;
 
 const ATTR_LABEL = { velocidade: "VEL", finalizacao: "FIN", passe: "PAS", drible: "DRI", defesa: "DEF", fisico: "FIS" };
 const ROTULO_TIPO = { estadual:"Estaduais", liga: "Ligas nacionais", copa: "Copas nacionais", continental: "Continentais", mundial: "Mundiais de Clubes", copaMundo: "Copas do Mundo", continentalSelecao: "Copas continentais (seleção)", bolaOuro: "Bolas de Ouro", botaOuro: "Botas de Ouro", segunda: "Segundas divisões" };
@@ -320,12 +214,7 @@ export function festejar(tipo = "titulo", cores = ["#EBC557", "#FFFFFF", "#9BDEF
 }
 
 /* liga e desliga os sons do jogo */
-export function BotaoSom({ compacto = false }) {
-  const [on, setOn] = useState(somLigado());
-  const trocar = () => { const n = alternarSom(); setOn(n); if (n) tocar("confirma", 0.4); };
-  if (compacto) return <button onClick={trocar} className="w-10 h-10 rounded-full flex items-center justify-center bg-white/5 border border-white/10 text-[18px]" aria-label={on ? "Desligar sons" : "Ligar sons"} aria-pressed={on}>{on ? "🔊" : "🔇"}</button>;
-  return <button onClick={trocar} className="rp-btn rp-sec text-[15px]" aria-pressed={on}>{on ? "🔊 Sons ligados" : "🔇 Sons desligados"}</button>;
-}
+
 
 /* vibração curta no celular (onde o navegador permite) */
 export const vibrar = (p = 30) => { try { navigator.vibrate?.(p); } catch { /* sem suporte */ } };
@@ -366,7 +255,7 @@ function AvatarJogador({ clube, size = 72, numero = null }) {
 /* camisa de costas nas cores do clube, com o sobrenome e o número (cartão do topo) */
 function CamisaMini({ cor="#9BDEFF", clube, nome="", numero=9, size=44 }) {return <span style={{width:size,height:size,display:'inline-block',flexShrink:0}}><CamisaPremium nome={clube} cor={cor} numero={numero} sobrenome={nome.trim().split(/\s+/).at(-1).toUpperCase()}/></span>;}
 
-function CartaoCarreira({ c, onEstante, onFicha, onOvr, contadorPulsa, recorde, etapa }) {
+function CartaoCarreira({ c, onSair, onEstante, onFicha, onOvr, contadorPulsa, recorde, etapa }) {
   const ovr = ovrDe(c);
   const [mostrado, delta] = useOvrAnimado(ovr);
   useEffect(() => { if (delta?.d > 0) vibrar(25); }, [delta?.k]);
@@ -414,6 +303,9 @@ function CartaoCarreira({ c, onEstante, onFicha, onOvr, contadorPulsa, recorde, 
         </div>
       </div>
       {!semClube&&<Idolatria c={c} compacto/>}
+      <div className="mx-auto max-w-xl px-3">
+        <button onClick={onSair} className="min-h-[44px] text-xs font-semibold text-[#B9DEFF]"><span aria-hidden="true">← </span>Voltar ao menu</button>
+      </div>
     <FasesTemporada etapa={etapa}/></header>
   );
 }
@@ -575,7 +467,7 @@ function Cabecalho({ c, onSair, onEstante, treinador = false, etapa }) {
             <span className="font-stat text-[15px]">{nTrofeus}</span>
           </button>
         )}
-        {!c && <span className="ml-auto font-semibold text-xs uppercase tracking-[0.2em] text-[#9EB5C9]">{treinador ? 'Modo Treinador' : 'Modo Rápido'}</span>}
+        {!c && <span className="ml-auto font-semibold text-xs uppercase tracking-[0.2em] text-[#9EB5C9]">{treinador ? 'Modo Treinador' : 'Modo História'}</span>}
       </div>
       {c && <div className="max-w-xl mx-auto px-4 pb-2"><LinhaDoTempo c={c} /></div>}
     <FasesTemporada etapa={etapa}/></header>
@@ -850,7 +742,7 @@ function SlideTitulo({ c, card, titulo }) {
 
 function SlideBolaDeOuro({ c, card }) {
   // O ranking vem da temporada; a cena apenas apresenta a colocação já apurada.
-  return <CerimoniaBola nome={c.nome} posicao={card.bola?.pos} finalistas={card.bola?.top||[]} ano={card.ano}/>;
+  return <CerimoniaBola idade={c.idade} aparencia={c.aparencia} nome={c.nome} posicao={card.bola?.pos} finalistas={card.bola?.top||[]} ano={card.ano}/>;
 }
 
 /* Cerimônia da Bola de Ouro: quando você fica entre os três, o pódio é revelado do 3º ao 1º. */
@@ -1749,6 +1641,10 @@ function PecaTemporada({ s, anterior, size = 36 }) {
   );
 }
 
+function HistoricoPenaltis({temporadas}){
+ const p=resumoPenaltis(temporadas);if(!p.cobrados)return null;
+ return <details className="mt-4 rounded-xl border border-white/10 bg-[#10223A] p-3"><summary className="cursor-pointer font-semibold text-white">Pênaltis em disputas · {p.convertidos}/{p.cobrados} ({p.aproveitamento}%)</summary><p className="text-xs text-[#9EB5C9] mt-2">{p.defendidos} defendidos · {p.fora} para fora · não contam como gols oficiais.</p><div className="mt-2 grid gap-1">{p.batidas.slice().reverse().map((b,i)=><div key={i} className="flex flex-wrap justify-between gap-2 text-xs text-[#C9D9E8]"><span>{b.ano} · {b.competicao} · {b.adversario}</span><strong>{b.ordem}º · {b.resultado==='gol'?'Convertido':b.resultado==='defesa'?'Defendido':'Para fora'}</strong></div>)}</div></details>;
+}
 function FaixaTemporadas({ c }) {
   const leg = [
     [<BolaDourada size={14} />, "Bola de Ouro"], [<TacaCompeticao tipo="liga" size={12} />, "título"], [<Escudo nome={clubeDaVida(c)} size={14} />, "clube novo"],
@@ -1822,7 +1718,7 @@ function CartaFinal({ c }) {
             </div>
           </div>
         )}
-        <div className="text-[11px] tracking-[0.2em] uppercase text-[#7F918A] mt-4 text-center">A JOIA · Modo Rápido · {c.temporadas[0]?.ano}–{c.ano - 1}</div>
+        <div className="text-[11px] tracking-[0.2em] uppercase text-[#7F918A] mt-4 text-center">A JOIA · Modo História · {c.temporadas[0]?.ano}–{c.ano - 1}</div>
         {c.codigo && <div className="text-[11px] tracking-[0.2em] uppercase text-[#7F918A] text-center mt-0.5">{c.diario ? `Carreira do Dia ${dataDoCodigo(c.codigo)}` : `Código ${c.codigo}`}</div>}
       </div>
     </div>
@@ -2198,6 +2094,7 @@ function TelaFim({ c, onNova, onSair, onPosCarreira, onComecarTecnico }) {
       <div className="rp-painel p-4">
         <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#9EB5C9] mb-3">Temporada a temporada</div>
         <FaixaTemporadas c={c} />
+        <HistoricoPenaltis temporadas={c.temporadas}/>
         <button onClick={copiar} className="text-[14px] font-bold text-[#9EB5C9] min-h-[40px] mt-1">{copiado ? "Resumo completo copiado!" : "Copiar resumo completo em texto"}</button>
       </div>
 
@@ -2327,15 +2224,16 @@ function useContagem(de, para, atraso = 350, dur = 900) {
   }, [de, para, atraso, dur]);
   return v;
 }
-function TelaCheia({ rotulo, cor = "#3F3F46", children, botao = "Continuar", onFechar, bloqueado = false, centro = true, classe = "" }) {
+function TelaCheia({ rotulo, cor = "#3F3F46", children, botao = "Continuar", onFechar, bloqueado = false, centro = true, classe = "", ocupado=false }) {
   useEffect(() => bloquearRolagem(document.body), []);
   return createPortal(
     <div className={`cp ${classe} fixed inset-0 z-[70] overflow-y-auto cp-surge janela-tela-cheia`} role="dialog" aria-modal="true" aria-label={rotulo} data-pop=""
       style={{ background: `radial-gradient(130% 55% at 50% 0%, ${cor}55, #0B0B0C 62%), #0B0B0C` }}>
       <div className="janela-estrutura max-w-md mx-auto px-4 pt-6 pb-5 flex flex-col">
         <header className="janela-contexto">{rotulo}</header>
+        {botao==="Pular sorteio"&&<div className="sticky top-0 z-20 py-2 bg-[#0B0B0C] rounded-xl"><button type="button" disabled={ocupado} onClick={onFechar} className="cp-pill cp-branca cp-pular text-[16px] w-full shrink-0">{botao}</button></div>}
         <div className={`janela-conteudo flex-1 flex flex-col gap-3 ${centro ? "justify-center" : ""}`}>{children}</div>
-        <button onClick={onFechar} className={`cp-pill cp-branca text-[16px] w-full mt-5 shrink-0 ${bloqueado ? "cp-pular" : ""}`}>{botao}</button>
+        {botao!=="Pular sorteio"&&<button disabled={ocupado} onClick={onFechar} className={`cp-pill cp-branca text-[16px] w-full mt-5 shrink-0 ${bloqueado ? "cp-pular" : ""}`}>{botao}</button>}
       </div>
     </div>,
     document.body,
@@ -2549,15 +2447,22 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
   const info = opcoesCopa(c, card);
   const [jogada, setJogada] = useState(jogadaSalva||null); // resultado fica salvo antes de continuar
   const [revelado, setRevelado] = useState(!!jogadaSalva);
+  const [gravando,setGravando]=useState(false);
+  const [avancando,setAvancando]=useState(false);
+  const avancou=useRef(false);
   const escolhaFeita=useRef(!!jogadaSalva);
   const efeitoResultado=useRef(!!jogadaSalva);
   const taca = logoCompeticao(k.nome||"Copa do Mundo");
   useEffect(() => { torcida(1.4, 0.1); }, []);
-  const escolher = (op) => {
-    if(escolhaFeita.current)return;escolhaFeita.current=true;
-    vibrar(15); tocar("clique");
-    const r = {...jogarCopa(c, card, op.id),op};
-    setJogada(r);onRegistrar(r);setRevelado(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false);
+  const escolher = async (op) => {
+    if(escolhaFeita.current)return;escolhaFeita.current=true;setGravando(true);
+    try{
+      vibrar(15);tocar("clique");
+      const r={...jogarCopa(c,card,op.id),op};
+      const ok=await onRegistrar(r);
+      if(ok===false){escolhaFeita.current=false;return;}
+      setJogada(r);setRevelado(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false);
+    }catch{escolhaFeita.current=false;}finally{setGravando(false);}
   };
   const revelar = () => {
     if(efeitoResultado.current)return;
@@ -2568,7 +2473,14 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
     if (v && jogada.card.copa.campeao) { torcida(3, 0.25); festejar("chuva", ["#EBC557", "#FFFFFF", "#9BDEFF"]); }
     else if (v) torcida(1.8, 0.18);
   };
-  const seguir = () => { const novo = jogada.card; setJogada(null); onAvancar(novo); };
+  const seguir=async()=>{
+    if(avancou.current||!jogada)return;avancou.current=true;setAvancando(true);
+    try{
+      // Keep the result mounted until the saved next round replaces this component.
+      // Clearing it here briefly exposed the previous round during IndexedDB writes.
+      await onAvancar(jogada.card);
+    }finally{avancou.current=false;setAvancando(false);}
+  };
   const faseAtual = k.etapa === "convocacao" ? -1 : k.etapa === "grupos" ? 0 : k.fase;
   const chancesDe = (op, r) => k.etapa==="grupos" ? [{p:op.p,d:1,marca:"Vitória"},{p:empateGrupo(op.p),d:0,marca:"Empate"},{p:Math.max(0,1-op.p-empateGrupo(op.p)),d:-1,marca:"Derrota"}].filter(x=>x.p>0) : (op.p >= 1 ? [{ p: 1, d: 1, marca: r.venceu ? "Vitória" : "Vence" }]
     : [{ p: op.p, d: 1, marca: k.etapa === "convocacao" ? "Convocado" : "Vence" }, { p: 1 - op.p, d: -1, marca: k.etapa === "convocacao" ? "Fora" : "Cai" }]);
@@ -2635,10 +2547,10 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
           <p className="text-[14px] text-[#D4D4D8] px-1 mt-1"><TextoComLinks>{info.texto}</TextoComLinks></p>
           <div className="flex flex-col gap-2 mt-2.5">
             {info.opcoes.map((o) => {
-              if (o.p == null) return <button key={o.id} onClick={() => escolher(o)} className="rp-btn rp-ouro display text-[14px] tracking-wide flex items-center justify-center gap-2"><Icone e={o.icone} size={20} /> {o.nome}</button>;
+              if (o.p == null) return <button key={o.id} disabled={gravando||!!jogada} onClick={() => escolher(o)} className="rp-btn rp-ouro display text-[14px] tracking-wide flex items-center justify-center gap-2"><Icone e={o.icone} size={20} /> {o.nome}</button>;
               const f = FAIXA_COPA[o.faixa] || FAIXA_COPA.baixo;
               return (
-                <button key={o.id} onClick={() => escolher(o)} className="text-left rounded-2xl bg-[#1C1C1F] border border-[#2A2A2E] hover:border-[#52525B] px-3 py-2.5 transition-colors" style={o.faixa === "ouro" ? { borderColor: "rgba(235,197,87,.5)", background: "linear-gradient(160deg, rgba(235,197,87,.12), #1C1C1F 70%)" } : undefined}
+                <button key={o.id} disabled={gravando||!!jogada} onClick={() => escolher(o)} className="text-left rounded-2xl bg-[#1C1C1F] border border-[#2A2A2E] hover:border-[#52525B] px-3 py-2.5 transition-colors" style={o.faixa === "ouro" ? { borderColor: "rgba(235,197,87,.5)", background: "linear-gradient(160deg, rgba(235,197,87,.12), #1C1C1F 70%)" } : undefined}
                   aria-label={`${o.nome}: ${Math.round(o.p * 100)}% de chance`}>
                   <div className="flex items-center gap-2.5">
                     <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${f.cor}14`, border: `1px solid ${f.cor}33` }}><Icone e={o.icone} size={22} cor={f.cor} /></span>
@@ -2663,7 +2575,7 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
 
       {/* resultado da escolha */}
       {jogada && (
-        <TelaCheia classe={cenaConvocacao?'cp-resultado-copa cp-convocacao-pop':'cp-resultado-copa'} rotulo={`${k.nome||"Copa do Mundo"} ${k.ano}`} cor={corTela} centro botao={revelado ? "Continuar" : cenaConvocacao ? "Pular cerimônia" : "Pular sorteio"} bloqueado={!revelado} onFechar={() => (revelado ? seguir() : revelar())}>
+        <TelaCheia classe={cenaConvocacao?'cp-resultado-copa cp-convocacao-pop':'cp-resultado-copa'} rotulo={`${k.nome||"Copa do Mundo"} ${k.ano}`} cor={corTela} centro botao={revelado ? "Continuar" : cenaConvocacao ? "Pular cerimônia" : "Pular sorteio"} bloqueado={!revelado} ocupado={avancando||gravando} onFechar={() => (revelado ? seguir() : revelar())}>
           {cenaConvocacao ? <ConvocacaoSelecaoCinema jogador={c} copa={k} resultado={r} revelado={revelado} onRevelar={revelar}/> : <>
           <div className="cp-copa-intro flex flex-col items-center text-center pt-2">
             <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.2em] text-[#A1A1AA]"><Bandeira nac={k.nac} size={16} /> {k.nome||"Copa do Mundo"} {k.ano}</div>
@@ -2706,13 +2618,33 @@ function AutoAvanco({ c, ms, onAgora, onPausar }) {
   );
 }
 
-export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: comecarDoZero = false }) {
+export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: comecarDoZero = false, treinadorDireto = false }) {
   // fluxo: criação → oferta de base → treino → lances/Copa → fechamento salvo → próxima ação
   //        → (traço) → (coletiva) → decisão/mercado nos anos de decisão; nos outros, a temporada rola sozinha
-  const [estado, alterarEstado] = useState(() => atualizarFluxoCopasJogador((comecarDoZero ? null : carregarRapido()) || { etapa: "criacao" }));
+  const chaveSave = treinadorDireto ? SAVE_TREINADOR : SAVE_HISTORIA;
+  const [estado, alterarEstado] = useState(() => {
+    const salvo = comecarDoZero ? null : carregarRapido(chaveSave);
+    if (!salvo) return {etapa: 'criacao'};
+    const classificado=salvo.c?.tecnico&&!salvo.c.tecnico.modalidade?{...salvo,c:{...salvo.c,tecnico:{...salvo.c.tecnico,modalidade:'historia',origem:treinadorDireto?'treinador-independente':'historia-jogador'}}}:salvo;
+    if (treinadorDireto) {
+      // Saves antigos podiam guardar a consulta ao legado como fim de uma carreira ativa.
+      if (classificado.etapa === 'fim' && !carreiraTecnicoEncerrada(classificado.c.tecnico, classificado.c.idade)) {
+        return {...classificado, etapa: 'tecnico'};
+      }
+      return classificado;
+    }
+    const historia = limparClassicosAvulsos({
+      ...classificado,
+      ...(classificado.etapa === 'evento' && classificado.c.ritmo !== ritmoInicial ? {auto: false} : {}),
+      c: {...classificado.c, ritmo: ritmoInicial},
+    });
+    return historia.resultadoLiga && historia.card ? historia : atualizarFluxoCopasJogador(historia);
+  });
   const [estanteAberta, setEstanteAberta] = useState(false);
+  const [legadoTecnicoAberto, setLegadoTecnicoAberto] = useState(false);
   const [solicitacaoMuseuFinal,setSolicitacaoMuseuFinal]=useState(0);
   const [estadualAberto,setEstadualAberto]=useState(true);
+  const [ligaMinimizada,setLigaMinimizada]=useState(null);
   const [apresentacao, setApresentacao] = useState(null);
   const [apresentacaoSelecao,setApresentacaoSelecao]=useState(null);
   const [patrimonioAberto, setPatrimonioAberto] = useState(false);
@@ -2723,15 +2655,16 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const [popup, setPopup] = useState(null); // resultado de decisão ou desafio
   const [erroSave,ERRO_SAVE]=useState(null),[salvando,SALVANDO]=useState(false);
   const estadoAtual=useRef(estado),filaDeEstados=useRef(Promise.resolve());
+  const sairParaMenu = () => filaDeEstados.current.then(onSair);
   function setEstado(valor){
     const aplicar=async()=>{
-      const proximo=typeof valor==='function'?valor(estadoAtual.current):valor;
-      if(proximo===estadoAtual.current)return;
-      SALVANDO(true);
       try{
-        if(proximo.etapa==='criacao')apagarRapido();else await salvarRapidoConfirmado(proximo);
-        estadoAtual.current=proximo;alterarEstado(proximo);ERRO_SAVE(null);
-      }catch(erro){ERRO_SAVE(erro.message||'Não foi possível salvar o progresso. Tente novamente.');}
+        const proximo=typeof valor==='function'?valor(estadoAtual.current):valor;
+        if(proximo===estadoAtual.current)return true;
+        SALVANDO(true);
+        if (proximo.etapa !== 'criacao') await salvarRapidoConfirmado(proximo, chaveSave);
+        estadoAtual.current=proximo;alterarEstado(proximo);ERRO_SAVE(null);return true;
+      }catch(erro){ERRO_SAVE(erro.message||'Não foi possível salvar o progresso. Tente novamente.');return false;}
       finally{SALVANDO(false);}
     };
     filaDeEstados.current=filaDeEstados.current.then(aplicar,aplicar);
@@ -2745,13 +2678,16 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   }
   const fechou=useRef(null);
   const { etapa, c, card, evento, resultado, opcoesTraco, fila } = estado;
+  const proximaLiga=card?.ligaPropria&&etapa==='calendario'?proximoCompromissoJogador(card):null;
+  const chaveLiga=(proximaLiga?.tipo==='playoff'||proximaLiga?.tipo==='liga'&&!proximaLiga.automatica&&card?.calendarioLigasExternas)?`${card.ano}|${card.clube}|${proximaLiga.rodada}`:null;
+  const ligaAberta=!!chaveLiga&&ligaMinimizada!==chaveLiga;
 
   useEffect(() => {
-    if(estadoAtual.current.etapa==='criacao'){apagarRapido();return;}
+    if (estadoAtual.current.etapa === 'criacao') return;
     SALVANDO(true);
-    filaDeEstados.current=salvarRapidoConfirmado(estadoAtual.current).catch(erro=>ERRO_SAVE(erro.message||'Não foi possível salvar o progresso.')).finally(()=>SALVANDO(false));
+    filaDeEstados.current=salvarRapidoConfirmado(estadoAtual.current, chaveSave).catch(erro=>ERRO_SAVE(erro.message||'Não foi possível salvar o progresso.')).finally(()=>SALVANDO(false));
   }, []);
-  useEffect(()=>{const ouvir=e=>{if(e.detail.chave==='ajoia_rapido_v1')ERRO_SAVE(e.detail.erro);};window.addEventListener('ajoia-salvamento',ouvir);return()=>window.removeEventListener('ajoia-salvamento',ouvir);},[]);
+  useEffect(()=>{const ouvir=e=>{if(e.detail.chave===chaveSave)ERRO_SAVE(e.detail.erro);};window.addEventListener('ajoia-salvamento',ouvir);return()=>window.removeEventListener('ajoia-salvamento',ouvir);},[chaveSave]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [etapa]);
   useEffect(()=>{
     if(etapa!=='tecnico')return;
@@ -2771,15 +2707,26 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   // a primeira decisão é dentro do jogo: três clubes de base para escolher
   const criar = (dados) => { const cc = criarJogador(dados); cc.museuId = criarIdMuseu(); setEstado({ etapa: "evento", c: cc, evento: sortearEvento(cc, { somente: "base" }), resultado: null, fila: false }); };
 
+  const criarTecnico = ({nome, nac, pais, idade, estilo}) => setEstado(st => {
+    if (st.etapa !== 'criacao') return st;
+    const base = criarJogador({nome, nac, posicao: 'MC', ritmo: 'intenso'});
+    const perfil = {...base, idade, paisInicioTecnico: pais, clubeNome: null, primeiroClube: null,
+      torcida: {}, jornada: undefined, rival: null, museuId: criarIdMuseu()};
+    const carreira=iniciarCarreiraTecnicoDireta(perfil,estilo);
+    return {etapa:'tecnico',c:{...carreira,tecnico:{...carreira.tecnico,motorTecnicoVersao:2}}};
+  });
+
   // depois da temporada: estouros visuais e o caminho até a próxima ação
-  const aposFechar = (antes, f) => {
+  const aposFechar = async (antes, f) => {
     const chave=`${f.c.museuId||f.c.codigo}:${f.card.ano}`;if(fechou.current===chave)return;fechou.current=chave;
+    // A trava definitiva só vale depois de confirmar a gravação do fechamento.
+    const salvo=await setEstado({etapa:"fechamento",c:f.c,card:f.card,ultimo:f.card,auto:false});
+    if(!salvo){if(fechou.current===chave)fechou.current=null;return;}
     if(f.card.jornada?.memorias?.some(m=>m.id==='primeiro:convocacao'||m.id==='primeiro:estreia-selecao'))setApresentacaoSelecao({c:f.c,estreia:f.card.jornada.memorias.some(m=>m.id==='primeiro:estreia-selecao')});
     if (f.card.ovrDepois > (antes.picoOvr || 0) && antes.temporadas.length > 0) setRecorde(Date.now());
     if (f.card.ovrDepois >= 90 && f.card.ovrDepois > (antes.picoOvr || 0)) setTimeout(() => festejar("estrelas", ["#FB923C", "#FFFFFF", "#EBC557"]), 2600);
     if (f.card.titulos.length) vibrar([30, 60, 30]);
     if(antes.emprestimo&&!f.c.emprestimo){const m=f.c.jornada?.ultimaMudanca;setApresentacao({c:f.c,mudanca:m,clube:clubeDe(f.c.clubeNome),curto:true,deOnde:clubeDe(m?.de),contrato:f.c.contrato,valor:0});}
-    setEstado({etapa:"fechamento",c:f.c,card:f.card,ultimo:f.card,auto:false});
   };
   const posTemporada = (cc, k) => {
     const forcada = aposentadoriaForcada(cc);
@@ -2801,18 +2748,45 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const jogar = (cartaId = null) => {
     const base = cartaId ? escolherPretemporada(c, cartaId) : c;
     const r = jogarTemporada(base,{copasInterativas:true}), c2=r.c, k=r.card;
-    if(k.calendarioCopas){seguirAgendaJogador(c2,k);return;}
+    if(k.calendarioCopas||proximoCompromissoJogador(k)){seguirAgendaJogador(c2,k);return;}
     if(k.estadualEmJogo){setEstadualAberto(true);setEstado({etapa:"estadual",c:c2,card:k,ultimo:estado.ultimo,auto:false});return;}
     if (k.pendente) setEstado({ etapa: "momento", c: c2, card: k, ultimo: estado.ultimo });
     else if (copaPendente(k)) setEstado({ etapa: "copa", c: c2, card: k, ultimo: estado.ultimo });
     else aposFechar(c, fecharTemporada(c2, k));
   };
   const seguirAgendaJogador=(atleta,k)=>{
+    if(k.ligaPropria?.simulacaoLiga==='principais')k=avancarCalendarioJogador(k,{modo:'principais'});
     const p=k.calendarioCopas;
-    if(!p){aposFechar(c,fecharTemporada(atleta,k));return;}
+    if(!p&&!proximoCompromissoJogador(k)){try{aposFechar(c,fecharTemporada(atleta,k));}catch(erro){ERRO_SAVE(erro.message||'Não foi possível encerrar a temporada.');}return;}
     const etapa=etapaAgendaJogador(k);
     setEstadualAberto(true);setEstado({etapa,c:atleta,card:k,ultimo:estado.ultimo,auto:false});
   };
+  const retomadaSemEvento=useRef(null);
+  useEffect(()=>{
+    if(etapa!=='retomarTemporada'||!c||!card||retomadaSemEvento.current===card)return;
+    retomadaSemEvento.current=card;seguirAgendaJogador(c,card);
+  },[etapa,c,card]);
+  const acaoCalendarioJogador=acao=>{
+    if(salvando||estado.resultadoLiga)return;
+    try{
+      if(acao.modo==='ritmoLiga'){
+        const k=avancarCalendarioJogador(card,acao);if(k===card)return;
+        autoLigaRef.current=null;setLigaMinimizada(null);
+        seguirAgendaJogador({...c,simulacaoLiga:acao.ritmo},k);return;
+      }
+      const antes=proximoCompromissoJogador(card);
+      const k=avancarCalendarioJogador(card,acao),prox=proximoCompromissoJogador(k);
+      if(acao.modo==='jogar'&&(antes?.tipo==='playoff'&&k!==card||antes?.tipo==='liga'&&k.ligaPropria?.indice>card.ligaPropria.indice)){
+        const j=k.calendarioRecentes?.find(x=>x.competicao===(antes.tipo==='playoff'?'Playoffs da Série B':'liga')&&x.rodada===antes.rodada&&x.ano===card.ano);
+        if(j)return setEstado({...estado,etapa:'calendario',card:k,resultadoLiga:{...j,...(antes.motivoImportancia?{motivoImportancia:antes.motivoImportancia}:{})},auto:false});
+      }
+      if(k!==card||!prox||acao.modo==='principais'||['momento','selecao'].includes(prox.tipo)){seguirAgendaJogador(c,k);return;}
+      if(acao.modo!=='ate'||prox.data<acao.data)ERRO_SAVE('Não foi possível avançar este compromisso. Seu progresso foi preservado; tente novamente.');
+    }catch(erro){ERRO_SAVE(erro.message||'Não foi possível simular o calendário. Seu progresso foi preservado.');}
+  };
+  const autoLigaRef=useRef(null);
+  const autoLigaChave=proximaLiga?.automatica?`${card.ano}|${card.clube}|${proximaLiga.rodada}`:null;
+  useEffect(()=>{if(!autoLigaChave||salvando||estado.resultadoLiga||autoLigaRef.current===autoLigaChave)return;autoLigaRef.current=autoLigaChave;acaoCalendarioJogador({modo:'principais'});},[autoLigaChave,salvando,estado.resultadoLiga]);
   const responderCopaJogador=(chave,opcao)=>{const k=escolherCopaJogador(card,chave,opcao);if(k!==card)seguirAgendaJogador(c,k);};
   const responderEstadual=(chave,opcao)=>{
     if(card.calendarioCopas){responderCopaJogador(chave,opcao);return;}
@@ -2835,10 +2809,10 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const avancarCopa = (original) => {
     setEstadualAberto(true);
     const k=original.copa?.convocado&&!original.copa?.fim?iniciarCopaCompartilhada(c,original):original;
-    if(card.calendarioCopas){if(!k.pendente&&!copaPendente(k))seguirAgendaJogador(c,concluirEventoJogador(k));else setEstado({etapa:k.pendente?'momento':'copa',c,card:k,ultimo:estado.ultimo,auto:false});return;}
-    if (k.pendente) setEstado({ etapa: "momento", c, card: k, ultimo: estado.ultimo });
-    else if (copaPendente(k)) setEstado({ etapa: "copa", c, card: k, ultimo: estado.ultimo });
-    else aposFechar(c, fecharTemporada(c, k));
+    if(card.calendarioCopas){if(!k.pendente&&!copaPendente(k))return seguirAgendaJogador(c,concluirEventoJogador(k));return setEstado({etapa:k.pendente?'momento':'copa',c,card:k,ultimo:estado.ultimo,auto:false});}
+    if (k.pendente) return setEstado({ etapa: "momento", c, card: k, ultimo: estado.ultimo });
+    if (copaPendente(k)) return setEstado({ etapa: "copa", c, card: k, ultimo: estado.ultimo });
+    return aposFechar(c, fecharTemporada(c, k));
   };
   const responderCopaSelecao=(chave,opcao)=>{
     const k=escolherCopaCompartilhada(card,chave,opcao);
@@ -2939,14 +2913,21 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
     const t={ano:c.ano,de:c.emprestimo?.destino||c.clubeNome,para:c.clubeNome,tipo:'aposentadoria',valor:0,encerramento:true};t.cena=cenaDespedida(cc,t);setApresentacao({c:cc,clube:clubeDe(t.de),curto:true,mudanca:t});
   };
   const nova = () => {setSolicitacaoMuseuFinal(0);setEstado({ etapa: "criacao" });};
-  const comecarTecnico = () => {setSolicitacaoMuseuFinal(0);setEstado((st) => ({ ...st, etapa: "tecnico", c: iniciarCarreiraTecnico(st.c) }));};
+  const comecarTecnico = () => {setSolicitacaoMuseuFinal(0);setEstado((st) => ({ ...st, etapa: "tecnico", c: st.c.tecnico?st.c:(()=>{const carreira=iniciarCarreiraTecnico(st.c);return {...carreira,tecnico:{...carreira.tecnico,motorTecnicoVersao:2}};})() }));};
 
   const infoChegada=c&&c.camisas?.clubes?.[c.emprestimo?.destino||c.clubeNome]&&c.flags?.baseEscolhida&&!c.tecnico&&!c.aposentado&&etapa==='evento'&&evento?.id!=='base'?camisaInfo(c):null;
   const faltaPlano=!!(infoChegada&&infoChegada.chegada>0&&!c.jornada?.espacoClubes?.[c.emprestimo?.destino||c.clubeNome]?.plano&&c.lojaAnoEmCurso!==c.ano);
   const clubePendente=!!(infoChegada&&(!infoChegada.escolhido||faltaPlano));
   const chegadaSelecaoAtiva=!!(c&&!c.tecnico&&!c.aposentado&&(apresentacaoSelecao||(etapa==='copa'&&card?.copa?.convocado)||(etapa==='momento'&&card?.pendente?.tipo==='selecao')));
-  const cDaSelecao=chegadaSelecaoAtiva&&(!c.camisas?.selecao||c.camisas.selecao.nac!==c.nac)?structuredClone(c):c;
-  if(chegadaSelecaoAtiva&&(!cDaSelecao.camisas?.selecao||cDaSelecao.camisas.selecao.nac!==c.nac))prepararCamisaSelecao(cDaSelecao,card?.copa?.elenco?.jogadores||card?.selecao?.elenco?.jogadores||c.jornada?.elencoSelecao?.jogadores||[]);
+  // Cópia só quando a camisa da seleção ainda precisa ser preparada, e uma vez por
+  // estado: antes era um structuredClone da carreira inteira (arquivo histórico
+  // incluído) a cada renderização, o que pesava muito em carreiras longas.
+  const precisaKitSelecao=chegadaSelecaoAtiva&&(!c.camisas?.selecao||c.camisas.selecao.nac!==c.nac);
+  const elencoSelecaoChegada=card?.copa?.elenco?.jogadores||card?.selecao?.elenco?.jogadores||c?.jornada?.elencoSelecao?.jogadores||SEM_ELENCO;
+  const cDaSelecao=useMemo(()=>{
+    if(!precisaKitSelecao)return c;
+    const copia=clonarEstado(c);prepararCamisaSelecao(copia,elencoSelecaoChegada);return copia;
+  },[c,precisaKitSelecao,elencoSelecaoChegada]);
   const temChegadaSelecao=!!(chegadaSelecaoAtiva&&cDaSelecao.camisas?.selecao&&!cDaSelecao.camisas.selecao.escolhido);
   const chegadaPendente=clubePendente||temChegadaSelecao;
   const receberNumero=(numero,alvo='clube')=>{
@@ -2957,7 +2938,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   const receberPlano=id=>{const novo=definirPlanoEspaco(c,id);setEstado(st=>({...st,c:novo,auto:false}));setApresentacao(v=>v?{...v,c:novo}:v);};
 
   // pausas automáticas: qualquer gaveta ou cena aberta segura o relógio
-  const pausado = salvando || chegadaPendente || !!gaveta || estanteAberta || patrimonioAberto || !!apresentacao || !!popup || ["fechamento","bolaOuro","estadual","copasClubes","calendarioLiga"].includes(etapa) || !!apresentacaoSelecao;
+  const pausado = ligaAberta || !!estado.resultadoLiga || salvando || chegadaPendente || !!gaveta || estanteAberta || patrimonioAberto || !!apresentacao || !!popup || ["fechamento","bolaOuro","estadual","copasClubes","calendarioLiga"].includes(etapa) || !!apresentacaoSelecao;
   const ESPERA_AUTO = 1900;
   const espera = estado.manchete ? 4600 : 2800;
   useEffect(() => {
@@ -2980,14 +2961,16 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
   return (
     <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : "rp rp-jogador"}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
-      {painel ? <CartaoCarreira c={c} etapa={etapa} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
-        : <Cabecalho etapa={etapa} treinador={etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={onSair} onEstante={() => setEstanteAberta(true)} />}
+      {painel ? <CartaoCarreira c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
+        : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
-        {etapa === "criacao" && <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} />}
+        {etapa === "criacao" && (treinadorDireto
+          ? <CriacaoTecnico onCriar={criarTecnico} salvando={salvando} />
+          : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} />)}
         {primeiroClube&&<div className="pc-tela"><PrimeiroClube evento={evento} jogador={c} onEscolher={escolherEvento}/></div>}
         {etapa === "evento" && !primeiroClube && (
           <section className="rp-jornada" aria-label="Sua carreira e decisões">
-            <TabelaCarreira c={c} />
+            <div className="dx-coluna-trajetoria"><PainelCarreiraDiamond c={c} clube={c.clubeNome?clubeDe(c.emprestimo?.destino||c.clubeNome):null} nacionalidade={nacDe(c.nac).label} numero={numeroDe(c)} ovr={ovrDe(c)} posicao={posicaoDe(c.posicao).label}/><TabelaCarreira c={c} /></div>
             <div className="rp-proxima max-w-xl mx-auto px-3 pt-2.5 flex flex-col gap-2.5">
               <header className="rp-proximo-passo"><span className="rp-etiqueta">Temporada {c.ano}</span><h1>{estado.forcada ? "Hora de encerrar o ciclo" : estado.desafioResultado ? "Resultado do desafio" : resultado ? "Decisão tomada" : evento ? "Sua próxima decisão" : desafioPendente(c) ? "Desafio da temporada" : estado.auto ? "Temporada em andamento" : "Prepare sua temporada"}</h1><p>{estado.forcada ? "Confira o aviso e veja o legado da sua carreira." : estado.desafioResultado ? "Veja o que mudou e siga para preparar a temporada." : resultado ? "Confira o resultado da sua escolha antes de seguir." : evento ? "Compare as opções abaixo e escolha o próximo passo." : desafioPendente(c) ? "Uma escolha, um resultado. Tudo acontece aqui." : estado.auto ? "Acompanhe a simulação ou avance quando quiser." : "Escolha um treino abaixo para começar. O histórico fica disponível para consulta."}</p></header>
               <button className="lj-atalho" onClick={()=>setPatrimonioAberto(true)}><span>Loja do jogador<small>{upsAtivosJogador(c).length} UPs ativos · melhorias permanentes e temporárias</small></span><strong>{formatarValor(c.patrimonio||0)} →</strong></button>
@@ -3020,38 +3003,53 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
           </section>
         )}
         {etapa === "negociacao" && estado.neg && <TelaNegociacao c={c} n={estado.neg} onAjustar={ajustarNeg} onAssinar={assinar} onSair={sairNeg} />}
-        {(['estadual','copasClubes','calendarioLiga'].includes(etapa))&&<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>}
+        {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className="max-w-xl mx-auto rp-painel p-4"><CalendarioTemporada modoJogador dados={dadosCalendarioJogador(card)} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirLiga={()=>setLigaMinimizada(null)} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && !estadualAberto && <section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">Copa de seleções</h2><p className="my-3 text-sm">O sorteio, o chaveamento e suas estratégias estão salvos.</p><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>Retomar Copa do Mundo →</button></section>}
         {etapa === "copa" && (!card?.copaCompartilhada||card.copa.fim) && card?.copa && <TelaCopa key={`${card.copa.etapa}:${card.copa.fase}:${card.copa.jogos.length}`} c={c} card={card} jogadaSalva={estado.copaJogada} onRegistrar={jogada=>setEstado(st=>({...st,copaJogada:jogada,auto:false}))} onAvancar={avancarCopa} />}
-        {etapa === "momento" && <TelaMomento key={`${card.ano}:${(card.momentos || []).length}`} c={c} momento={card.pendente} onReacao={tipo=>setEstado(st=>({...st,c:reagirReencontro(st.c,{...st.card.pendente,adversario:contextoMomento(st.c,st.card.pendente).adversario},tipo)}))} onRegistrar={r=>setEstado(st=>({...st,auto:false,card:{...st.card,pendente:{...st.card.pendente,mini:r.mini,decisaoJogo:r,lance:{...(st.card.pendente.lance||{}),disputa:false,minuto:st.card.pendente.lance?.minuto||89,gp:st.card.pendente.lance?.gp||0,gc:st.card.pendente.lance?.gc||0}}}}))} onFim={fimMomento} />}
+        {etapa === "retomarTemporada" && <section className="max-w-xl mx-auto rp-painel p-5"><button className="rp-btn rp-ouro" disabled={salvando} onClick={()=>seguirAgendaJogador(c,card)}>Continuar temporada →</button></section>}
+        {etapa === "momento" && card?.pendente && <TelaMomento key={`${card.ano}:${(card.momentos || []).length}`} c={c} momento={card.pendente} onReacao={tipo=>setEstado(st=>({...st,c:reagirReencontro(st.c,{...st.card.pendente,adversario:contextoMomento(st.c,st.card.pendente).adversario},tipo)}))} onRegistrar={r=>setEstado(st=>({...st,auto:false,card:{...st.card,pendente:{...st.card.pendente,mini:r.mini,decisaoJogo:r,lance:{...(st.card.pendente.lance||{}),disputa:false,minuto:st.card.pendente.lance?.minuto||89,gp:st.card.pendente.lance?.gp||0,gc:st.card.pendente.lance?.gc||0}}}}))} onFim={fimMomento} />}
 
         {etapa === "festa" && <TelaFesta c={c} card={card} onFim={() => { if (estado.retorno) setEstado({ ...estado.retorno, voar: false }); else setEstado({etapa:"fechamento",c,card,ultimo:card,auto:false}); }} />}
         {etapa === "resumo" && <TelaResumo c={c} card={card} voar={!!estado.voar} onPousou={() => setContadorPulsa((x) => x + 1)} onContinuar={continuar} onAposentar={encerrar} onRever={() => setEstado({etapa:"fechamento",c,card,retorno:estado,auto:false})} />}
         {etapa === "coletiva" && estado.coletiva && <TelaColetiva c={c} coletiva={estado.coletiva} resposta={estado.resposta} onResponder={responder} onSeguir={() => abrirJanela(c, estado.ultimo, false)} />}
         {etapa === "traco" && <TelaTraco c={c} opcoes={(opcoesTraco || []).map(tracoDe).filter(Boolean)} onEscolher={escolherT} />}
-        {etapa === "fim" && !apresentacao && <MuseuFimCarreira c={c} fase={c.tecnico&&carreiraTecnicoEncerrada(c.tecnico,c.idade)?"treinador":"jogador"} automatico={!c.tecnico||carreiraTecnicoEncerrada(c.tecnico,c.idade)} solicitacao={solicitacaoMuseuFinal}/>}
-        {etapa === "fim" && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={onSair} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
-        {etapa === "tecnico" && <CarreiraTecnico c={c} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
+        {etapa === "fim" && !apresentacao && <MuseuFimCarreira c={c} chaveSave={chaveSave} fase={c.tecnico&&carreiraTecnicoEncerrada(c.tecnico,c.idade)?"treinador":"jogador"} automatico={!c.tecnico||carreiraTecnicoEncerrada(c.tecnico,c.idade)} solicitacao={solicitacaoMuseuFinal}/>}
+        {treinadorDireto && (etapa === "fim" || legadoTecnicoAberto) && <section className="expresso-painel treinador-criacao">
+          <span className="expresso-kicker">Legado no banco</span>
+          <h1>{c.nome}</h1>
+          <p>{c.tecnico.temporadas.length} temporadas · {c.tecnico.vitorias} vitórias · {c.tecnico.titulos} títulos</p>
+          <button className="expresso-primario" onClick={etapa === 'fim' ? sairParaMenu : () => setLegadoTecnicoAberto(false)}>{etapa === 'fim' ? 'Voltar ao início' : 'Voltar à carreira'}</button>
+        </section>}
+        {etapa === "fim" && !treinadorDireto && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={sairParaMenu} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
+        {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onConvivenciaHistoria={acao=>setEstado(st=>{const novo=agirConvivenciaHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onScoutingHistoria={acao=>setEstado(st=>{const novo=agirScoutingHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}
-          onEscolhaRapida={(chave,op) => setEstado(st => ({...st,c:escolherPretemporadaRapidaTecnico(st.c,chave,op,undefined,{interativo:true,copasInterativas:true})}))}
+          onEscolhaRapida={(chave,op) => setEstado(st => ({...st,c:escolherPretemporadaRapidaTecnico(st.c,chave,op,undefined,{interativo:true,copasInterativas:true,calendario:true})}))}
           onParada={(chave, op) => setEstado(st => ({ ...st, c: responderParadaTecnico(st.c, chave, op) }))}
           onFinal={(nome, op) => setEstado(st => ({ ...st, c: resolverFinalTecnico(st.c, nome, op) }))}
           onConviteSelecao={aceitar => setEstado(st => ({ ...st, c: responderConviteSelecaoTecnico(st.c, aceitar, { interativo: true, copasInterativas: true }) }))}
           onIntervir={(chave, escolha) => setEstado(st => ({ ...st, c: responderIntervencaoTecnico(st.c, chave, escolha) }))}
           onDecisao={(id) => setEstado((st) => ({ ...st, c: id ? tomarDecisaoTecnico(st.c, id) : st.c }))}
-          onSimularTemporada={(id) => setEstado((st) => ({ ...st, c: jogarTemporadaExpressaTecnico(st.c, id ?? null, undefined, { interativo: true, copasInterativas: true }) }))}
+          onSimularTemporada={(id) => setEstado((st) => ({ ...st, c: iniciarCalendarioTecnico(st.c, id ?? null) }))}
+          onSimularAno={(escolha) => setEstado(st => ({...st,c:simularAnoCompletoTecnico(st.c,escolha)}))}
+          onCalendario={(acao) => setEstado((st) => ({ ...st, c: avancarCalendarioTecnico(st.c, acao) }))}
           onReuniao={(id) => setEstado((st) => ({ ...st, c: reuniaoEmergenciaTecnico(st.c, id) }))}
           onJogar={() => setEstado((st) => ({ ...st, c: simularEtapaTecnico(st.c) }))}
           onEscolherClubeInicial={(nome) => setEstado((st) => ({ ...st, c: iniciarNoClubeIdolo(st.c, nome) }))}
           onEsperar={(escolha) => setEstado((st) => ({ ...st, c: passarAnoDesempregado(st.c, undefined, escolha) }))}
           onAceitarProposta={(nome, estrategia, opcoes) => setEstado((st) => { const negociado = negociarContratoTecnico(st.c, nome, estrategia, undefined, opcoes); if (!negociado.tecnico.ultimaNegociacao?.aceita) return { ...st, c: negociado }; return { ...st, c: proximaTemporadaTecnico(negociado) }; })}
           onAvancar={() => setEstado((st) => ({ ...st, c: proximaTemporadaTecnico(st.c) }))}
-          onAvancarESimular={() => setEstado((st) => ({ ...st, c: jogarTemporadaExpressaTecnico(proximaTemporadaTecnico(st.c), null, undefined, { interativo: true, copasInterativas: true }) }))}
+          onAvancarESimular={() => setEstado((st) => ({ ...st, c: jogarTemporadaExpressaTecnico(proximaTemporadaTecnico(st.c), null, undefined, { interativo: true, copasInterativas: true, calendario: true }) }))}
           onPedirDemissao={()=>setEstado(st=>({...st,c:pedirDemissaoTecnico(st.c)}))}
           onAposentar={()=>setEstado(st=>({...st,c:aposentarTecnico(st.c)}))}
-          onLegado={() => setEstado((st) => ({ ...st, etapa: "fim" }))}
-          onSair={onSair} />}
+          rotuloLegado={treinadorDireto ? 'Ver legado como treinador' : undefined}
+          onLegado={() => {
+            if (treinadorDireto && !carreiraTecnicoEncerrada(c.tecnico, c.idade)) {
+              setLegadoTecnicoAberto(true);
+              window.scrollTo(0, 0);
+            } else setEstado(st => ({...st, etapa: 'fim'}));
+          }}
+          onSair={sairParaMenu} />}
       </RevelacaoTela>
       {selo && <div key={selo.k} className="rp-selo display text-[22px] px-5 py-2 rounded-2xl" style={{ background: "#071321", color: selo.cor, border: `2px solid ${selo.cor}`, boxShadow: `0 0 30px ${selo.cor}66` }}>{selo.txt}</div>}
       {gaveta === "ficha" && c && (
@@ -3068,7 +3066,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
             <span className="text-[15px] font-bold text-[#EBC557]">Ver loja →</span>
           </button>
           <BotaoSom />
-          <button onClick={onSair} className="rp-btn rp-sec text-[15px]">Voltar ao menu (o jogo fica salvo)</button>
+          <button onClick={sairParaMenu} className="rp-btn rp-sec text-[15px]">Voltar ao menu (o jogo fica salvo)</button>
         </Gaveta>
       )}
       {gaveta === "ovr" && c && (
@@ -3081,13 +3079,14 @@ export default function ModoRapido({ onSair, ritmoInicial = "normal", nova: come
           <TelaResumo c={c} card={ultimo} gaveta onRever={() => { setGaveta(null); setEstado((st) => ({ etapa: "fechamento", c: st.c, card: ultimo, retorno: st,auto:false })); }} />
         </Gaveta>
       )}
+      {card?.ligaPropria&&(estado.resultadoLiga||(ligaAberta&&['liga','playoff'].includes(proximoCompromissoJogador(card)?.tipo)))&&<PartidaLiga key={estado.resultadoLiga?`resultado-${estado.resultadoLiga.ano}-${estado.resultadoLiga.rodada}`:'pre-jogo'} dados={dadosCalendarioJogador(card)} resultado={estado.resultadoLiga} ocupado={salvando} onEscolher={estrategia=>acaoCalendarioJogador({modo:'jogar',estrategia})} onFechar={()=>{if(estado.resultadoLiga){setLigaMinimizada(null);seguirAgendaJogador(c,card);}else setLigaMinimizada(chaveLiga);}}/>}
       {etapa==='calendarioLiga'&&card?.calendarioCopas?.pausa&&estadualAberto&&<MarcoLiga agenda={card.calendarioCopas} temporada={card} ligasExternas={<LigasEmDisputa estado={card.calendarioLigasExternas}/>} onContinuar={()=>responderCopaJogador(chaveCopaJogador(card),'continuar')} onMinimizar={()=>setEstadualAberto(false)}/>}
       {etapa==='copasClubes'&&card?.calendarioCopas&&estadualAberto&&<CopaEscolha modoJogador calendario={contextoAgenda(card.calendarioCopas)} campanha={card.calendarioCopas.campeonatos[card.calendarioCopas.indice]} chave={chaveCopaJogador(card)} onEscolher={responderCopaJogador} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
       {etapa==='estadual'&&card?.estadualEmJogo&&estadualAberto&&<CopaEscolha modoJogador calendario={contextoAgenda(card.calendarioCopas)} campanha={card.estadualEmJogo} chave={card.calendarioCopas?chaveCopaJogador(card):chaveEstadualJogador(card)} onEscolher={responderEstadual} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
       {chegadaPendente&&!popup&&<ChegadaCarreira key={clubePendente?'clube':'selecao'} c={clubePendente?c:cDaSelecao} alvo={clubePendente?'clube':'selecao'} precisaNumero={clubePendente?!infoChegada.escolhido:true} onNumero={receberNumero} onPlano={receberPlano}/>}
       {estanteAberta && c && <Estante c={c} onFechar={() => setEstanteAberta(false)} />}
       {patrimonioAberto && c && <Patrimonio c={c} etapa={etapa} onComprar={comprar} onFechar={() => setPatrimonioAberto(false)} />}
-      {apresentacao && !chegadaPendente && <CenasClube c={apresentacao.c||c} mudanca={apresentacao.mudanca} onFim={()=>setApresentacao(null)}>{fechar=>apresentacao.curto?<ApresentacaoNovoClube clube={apresentacao.clube} nome={c.nome} numero={numeroDe(c)} posicao={posicaoDe(c.posicao).label} idade={c.idade} grandeChegada={apresentacao.grande} curto={apresentacao.curto} deOnde={apresentacao.deOnde} contrato={apresentacao.contrato} valor={apresentacao.valor} onConcluir={fechar}/>:<ApresentacaoGrande fama={c.fama} clube={apresentacao.clube} nome={c.nome} numero={numeroDe(c)} posicao={posicaoDe(c.posicao).label} idade={c.idade} deOnde={apresentacao.deOnde} contrato={apresentacao.contrato} valor={apresentacao.valor} onConcluir={fechar}/>}</CenasClube>}
+      {apresentacao && !chegadaPendente && <CenasClube c={apresentacao.c||c} mudanca={apresentacao.mudanca} onFim={()=>setApresentacao(null)}>{fechar=>apresentacao.curto?<ApresentacaoNovoClube aparencia={c.aparencia} clube={apresentacao.clube} nome={c.nome} numero={numeroDe(c)} posicao={posicaoDe(c.posicao).label} idade={c.idade} grandeChegada={apresentacao.grande} curto={apresentacao.curto} deOnde={apresentacao.deOnde} contrato={apresentacao.contrato} valor={apresentacao.valor} onConcluir={fechar}/>:<ApresentacaoGrande aparencia={c.aparencia} fama={c.fama} clube={apresentacao.clube} nome={c.nome} numero={numeroDe(c)} posicao={posicaoDe(c.posicao).label} idade={c.idade} deOnde={apresentacao.deOnde} contrato={apresentacao.contrato} valor={apresentacao.valor} onConcluir={fechar}/>}</CenasClube>}
       {["fechamento","bolaOuro"].includes(etapa)&&card&&c&&!apresentacao&&<PopupTemporada key={card.ano} c={c} card={card} celebracaoIndice={estado.celebracaoIndice||0} onCelebracao={indice=>setEstado(st=>({...st,etapa:"fechamento",celebracaoIndice:indice,auto:false}))} onFechar={()=>{if(estado.retorno){return setEstado(estado.retorno);}if(card.titulos.length){setContadorPulsa(x=>x+1);vibrar(20);}return posTemporada(c,card);}}/>}
       {apresentacaoSelecao&&!apresentacao&&!chegadaPendente&&!["fechamento","bolaOuro","estadual","copasClubes","calendarioLiga"].includes(etapa)&&!popup&&<PrimeiraSelecao c={apresentacaoSelecao.c} estreia={apresentacaoSelecao.estreia} onFim={()=>setApresentacaoSelecao(null)}/>}
       {popup && !["fechamento","bolaOuro","estadual","copasClubes","calendarioLiga"].includes(etapa) && <PopupResultado key={popup.k} info={popup} onFechar={() => setPopup(null)} />}

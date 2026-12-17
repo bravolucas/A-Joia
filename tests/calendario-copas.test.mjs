@@ -10,7 +10,7 @@ import {criarMundialAnual,criarMundial32,eCampeaoPrincipal} from '../src/competi
 import {dataCopa,criarAgenda,rotuloData} from '../src/competicoes/calendarioCopas.js';
 import {temaCopa} from '../src/competicoes/temasCopas.js';
 import {criarJogador,jogarTemporada,aplicarMomento,fecharTemporada} from '../src/jogador/rapido.js';
-import {prepararCopasJogador,chaveCopaJogador,escolherCopaJogador,concluirEventoJogador} from '../src/jogador/copasJogador.js';
+import {prepararCopasJogador,chaveCopaJogador,escolherCopaJogador,concluirEventoJogador,proximoCompromissoJogador,avancarCalendarioJogador} from '../src/jogador/copasJogador.js';
 import * as T from '../src/treinador/tecnico.js';
 import {chaveCopaTecnico} from '../src/treinador/copasCarreiraTecnico.js';
 const brasil=CLUBES.filter(x=>['brasileirao','serieB'].includes(x.liga));
@@ -66,8 +66,18 @@ test('Modo Rápido preserva calendário, súmulas e estatísticas após retomar 
  assert.equal(card.calendarioLigasExternas.ligas.inglaterra.progresso<1,true);
  assert.equal(card.calendarioLigasExternas.ligas.argentina,undefined);
  let parcial;
- for(let passos=0;card.calendarioCopas&&passos<250;passos++){
+ for(let passos=0;card.calendarioCopas&&passos<400;passos++){
   const p=card.calendarioCopas;
+  // Calendário contínuo: as rodadas do Flamengo entram nas mesmas datas das copas.
+  if(proximoCompromissoJogador(card)?.tipo==='liga'){
+   const l=card.ligaPropria;
+   if(l.indice===Math.floor(l.rodadas.length/2)&&!parcial){
+    parcial=card.calendarioLigasExternas.ligas.argentina;
+    assert.ok(parcial.classificacao.every(t=>t.jogos>0&&t.jogos<lote.argentina.classificacao[0].jogos));
+    card=JSON.parse(JSON.stringify(card));
+   }
+   card=avancarCalendarioJogador(card,{modo:'pular'});continue;
+  }
   if(p.pausa?.id==='metade'){
    parcial=card.calendarioLigasExternas.ligas.argentina;
    assert.ok(parcial.classificacao.every(t=>t.jogos>0&&t.jogos<lote.argentina.classificacao[0].jogos));
@@ -213,4 +223,32 @@ test('minutos observados aceleram o jovem e acesso abre projeto que dura três t
  const segundo=prepararProjetosClubes({jogadores,projetosClubes:primeiro},clubes,{},2031,{Promovido:100});
  assert.equal(segundo.Promovido.desde,2030);
  assert.equal(segundo.Promovido.objetivo,'permanência');
+});
+
+test('treinador: agenda encerrada antes da liga preserva a edição disputada sem sortear novas copas',async()=>{
+ const {aplicarCopaTecnico}=await import('../src/treinador/copasCarreiraTecnico.js');
+ const {resumoCampanhaCopa}=await import('../src/treinador/copasEscolha.js');
+ const {geradorTecnico}=await import('../src/treinador/momentosTecnico.js');
+ let c=T.iniciarCarreiraTecnico({nome:'Calendário finalizado',ano:2030,idade:40,aposentado:true,legado:{pontos:500},temporadas:[]});
+ c.tecnico={...c.tecnico,clube:'Flamengo',pais:'Brasil',liga:'brasileirao',clubeInicialEscolhido:true,decisoes:Array(4).fill({}),elenco:90};
+ const rng=geradorTecnico('AGENDA-FECHADA-2030');
+ c=T.simularTemporadaTecnico(c,rng,{calendario:true,copasInterativas:true});
+ assert.equal(c.tecnico.fase,'calendario');
+ const cp=simularCampanhaCopa({nome:'Copa do Brasil',tipo:'copa',usuario:'Flamengo',forcaUsuario:90,ano:2030,clubes:brasil,formato:'mata',seed:'COPA-PRESERVADA'});
+ const esperado=JSON.parse(JSON.stringify(resumoCampanhaCopa(cp)));
+ const marco={id:'fim',tipo:'liga',data:12.05};
+ c={...c,tecnico:{...c.tecnico,copasEmJogo:{calendarioVersao:1,ano:c.tecnico.ano,clube:'Flamengo',campeonatos:[cp],concluidas:[0],eventos:[marco],vistos:[],indice:-1,pausa:marco,dataAtual:marco.data}}};
+ c=aplicarCopaTecnico(c,chaveCopaTecnico(c.tecnico),'continuar');
+ assert.equal(c.tecnico.copasEmJogo,null);
+ assert.deepEqual(JSON.parse(JSON.stringify(c.tecnico.temporadaPausada.torneiosCalendario)),[esperado]);
+ c=T.simularTemporadaTecnico(JSON.parse(JSON.stringify(c)),rng,{calendario:true,pararNaRodada:1});
+ assert.deepEqual(JSON.parse(JSON.stringify(c.tecnico.temporadaPausada.torneiosCalendario)),[esperado]);
+ c=T.simularTemporadaTecnico(c,rng,{calendario:true,pararNaRodada:Infinity});
+ assert.equal(c.tecnico.fase,'resultado');
+ const a=c.tecnico.temporadas.at(-1);
+ assert.deepEqual(JSON.parse(JSON.stringify(a.torneios)),[esperado]);
+ assert.equal(a.titulosConquistados.filter(n=>n==='Copa do Brasil').length,esperado.campeao==='Flamengo'?1:0);
+ assert.equal(c.tecnico.temporadas.length,1);
+ assert.equal(c.tecnico.copasEmJogo,null);
+ assert.equal(c.tecnico.finaisPendentes.length,0);
 });

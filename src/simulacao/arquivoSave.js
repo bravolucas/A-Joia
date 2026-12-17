@@ -2,7 +2,7 @@ import LZString from 'lz-string';
 const MARCA='ajoia-arquivo-lz1';
 /** Compacta apenas o arquivo crescente. A carreira e os saves antigos continuam JSON. */
 export function serializarCarreira(valor){
- return JSON.stringify(valor,(chave,v)=>((chave==='universo'&&v?.versao)||(chave==='mundo'&&v?.jogadores)||(chave==='historiaFutebol'&&v?.atletas))?{formato:MARCA,dados:LZString.compressToUTF16(JSON.stringify(v))}:v);
+ return JSON.stringify(valor,(chave,v)=>((chave==='universo'&&v?.versao)||(chave==='mundo'&&v?.jogadores)||(chave==='historiaFutebol'&&v?.atletas)||(chave==='tecnicoExpress'&&(v?.universoCompacto||v?.mercadoTecnicosIA)))?{formato:MARCA,dados:LZString.compressToUTF16(JSON.stringify(v))}:v);
 }
 export function lerCarreira(texto){
  return JSON.parse(texto,(chave,v)=>{

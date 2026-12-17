@@ -1,0 +1,3 @@
+# Vice-campeonato — animação cinematográfica
+O GIF transparente aprovado em conversa tem 8 quadros, 443 × 443 px, 300 ms por quadro. A versão de jogo remove a extensão de loop infinito; o quadro final permanece visível. A versão estática usa o oitavo quadro para a preferência de movimento reduzido. O personagem é o recorte original aprovado, com uniforme azul e branco fixo nesta primeira versão.
+A cena é inserida após o resultado confirmado de uma copa no modo rápido jogador. O estádio, cor, padrão e iluminação dependem da competição. Não é mostrada em eliminações anteriores à final, jogos de ida, pênaltis pendentes, títulos ou modo treinador.

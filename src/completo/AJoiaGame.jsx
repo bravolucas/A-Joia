@@ -1,3 +1,8 @@
+import ResumoPartida from '../comum/ResumoPartida.jsx';
+import {fichaAoVivo} from '../comum/cronologiaPartida.js';
+import CenaViceFinal from '../treinador/CenaViceFinal.jsx';
+import SeletorAparencia from '../comum/SeletorAparencia.jsx';
+import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
 import {avaliarClubeNoMundo} from '../simulacao/forcaEquipe.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
 import {registrarFormaDaLiga,simularPlacarDeLiga} from '../treinador/classificacoesMundoTecnico.js';
@@ -16,6 +21,8 @@ import {RevelacaoTela} from '../comum/efeitos/Movimento.jsx';
 import {creditarTorneiosSelecao,resumoSelecaoTemporada} from './estatisticasSelecao.js';
 import {fasesMataSelecao} from '../competicoes/fasesSelecoes.js';
 import CerimoniaBola from '../comum/CerimoniaBola.jsx';
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
+import {mostrarPremiacaoIndividualDiamond} from '../comum/diamond/cenariosExperienciaDiamond.js';
 import {MuseuFimCarreira} from '../museu/MuseuPessoal.jsx';
 import {registrarAnoHistoria,simularDefesas,registrarAtletasObservados} from '../historia/historiaFutebol.js';
 import {detectarQuebrasRecordesFutebol,escoposRecordesDaTemporada,guardarQuebrasRecordesFutebol} from '../historia/noticiasRecordes.js';
@@ -29,13 +36,13 @@ import React, { useState, useMemo, useEffect } from "react";
 import { ARTE } from "../comum/arte.js";
 import { TacaCompeticao } from "../comum/trofeus.jsx";
 import { competicaoDoTitulo } from "../comum/tacas.js";
-import { montarSave, resumoDoSave, salvarLocal, carregarLocal, apagarLocal, listarSaves, existeAlgumSave, baixarSave, lerArquivoSave, formatarData, normalizarSave, definirLabelSlot, SLOTS } from "./save.js";
+import { montarSave, resumoDoSave, salvarLocal, carregarLocal, apagarLocal, listarSaves, listarSavesSeletivos, carregarLocalSeletivo, salvarLocalSeletivo, apagarLocalSeletivo, aguardarSavesSeletivos, existeAlgumSave, baixarSave, lerArquivoSave, formatarData, normalizarSave, definirLabelSlot, SLOTS } from "./save.js";
 import { ANO_INICIO, anoInicioCarreira, anoTemporadaCarreira, APELIDOS_TORCIDA, ATTR_SLOTS, CAMINHOS_POS_CARREIRA, CATEGORIAS_HISTORICO, CLUBES, COMPETICOES_SELECAO, COMPS_PAIS, CONFEDERACAO_POR_NACAO, COSMETICOS, CRITERIOS_MEMORAVEL, DECISOES_JOGO, EIXOS_APROVACAO, EMPRESARIOS, EMOJI_NACIONALIDADE, ESPECIALIDADES_LISTA, ESTADUAIS, FAN_MSGS_NEG, FAN_MSGS_POS, FASES_COPA_MUNDO, FASES_COPINHA, FASES_POR_COMPETICAO, FUNCOES_ELENCO, JOGOS_FASE_CONTINENTAL, LANCES_POR_POSICAO, LENDAS, LIGAS, LOJA_ITENS, MARCOS_ESPECIAIS, METAS_COMPETICAO, NACIONALIDADES, NIVEIS, NIVEIS_INSIGNIA, NUM_ATTRS, OFERTAS_PATROCINIO, ORIGENS, PALMARES_HISTORICO, PAPEIS_TATICOS, PEDIDOS_DIRETORIA, PEDIDOS_TECNICO, PERSONALIDADES, PESO_OSTENTACAO, POSICOES, POSTURAS_JOGO, POS_GRUPO, PREPARACOES_SEMANA, REGRAS_CARTAO, RESPOSTAS_FA, RESPOSTAS_HATER, RIVAIS_PREMIO, ROTINAS_FISICAS, TIPOS_MARCO, TIPOS_NOTICIA, TIPOS_RELACAO, TONS_COLETIVA, TRAITS_DISPONIVEIS, multEfeitoInsignia, nomeDosTitulos, palmaresInicialDe, somaEfeitoInsignia } from "../dados/data.js";
 import { nomeMundo, agregarPorCompeticao, ajustarMeta, ajustesDoContexto, aplicarCartao, aplicarEfeitoCosmetico, aplicarEfeitosVestiario, aplicarLesao, aplicarPreparacaoSemana, artilhariaLiga, attrsIniciais, atualizarTraits, avaliarApelido, avaliarConvocacao, avaliarMetaIndividual, avaliarMetasCompeticao, avaliarPermanenciaTecnico, avaliarPremios, bonusEspecialidades, bonusParceria, bonusTraitsMataMata, calcOVR, calcularSucessoDecisivo, calcularSucessoFalta, canticoDoApelido, categorizarEvento, chanceFaseCopaMundo, chanceFaseGenerica, checarMarcosEspeciais, clamp, clampR, clubeAtual, competicaoSelecaoDoAno, concorrentesSelecao, continentalDaSelecao, definirImportanciaPartida, descreverMetaPromessa, detectarJogosMemoraveis, distribuirRodadasNaJanela, dividirPorCompeticao, efeitosOstentacao, ehClassicoReal, emojiClube, empresarioPorId, encaixeNoEstilo, escalacaoProvavel, escolherRivalDoMundo, especialidadesIniciais, estadoInicialClubes, estiloTecnico, evoluirAtributos, evoluirElenco, faixaValor, fatorDesempenhoTemporada, fatorTitulosTemporada, forcaEfetivaClube, formatarDinheiro, gerarChegadaClube, gerarColetivaPosJogo, gerarContextoLance, gerarElenco, gerarEventoAmbiente, gerarMetaIndividual, gerarMetasCompeticao, gerarMundoJogadores, gerarNoticias, gerarPlacar, gerarPromessaTecnico, gerarRecordeClube, gerarRelacoesVestiario, gerarRoteiroPartida, gerarTecnico, gerarTecnicoSelecao, girarLigas, imagemPost, janelasPorLiga, labelFaseCopaMundo, labelFaseGenerica, ligasOrdenadas, logHist, marcasDeGolAtingidas, melhoresEPioresConfrontos, nacDe, nivelDaInsignia, nivelFragilidade, noticia, ovrHexGradiente, palmaresDoClube, patrocinadoresDisponiveis, pick, poisson, pontosCampanhaCopa, poolRivalPorOvr, potencialDaOrigem, precoAjustado, promessaPorId, PIRAMIDE_LIGAS, rand, rankingBolaDeOuro, pesoTitulosBolaDeOuro, rankingPorPosicao, registrarConfrontos, registrarMarco, resolverLance, resumoConfronto, riscoLesao, rodarEventoClube, salarioClube, scoreInteresseClube, seguidoresBase, simularSelecao, simularTemporada, simularTemporadaMundo, situacaoAtual, sortearAdversario, sortearCartoes, sortearClima, sortearConcorrente, sortearFormacao, sortearPorInteresse, sortearRival, statsNoClube, statsSelecao, statusNoTime, statusSelecao, temporadaLabel, tierDoTeste, tierInfo, tierTorcida, tipoResultadoFalta, todosEmpresarios, valorDeMercado, valorMundo, veredito } from "../comum/lib.js";
 import { AttrBarDelta, AttrRadar, BallIcon, ApresentacaoNovoClube, Button, CalendarioTemporadaPopup, Card, CartaoCarreira,
   CenaAposentadoria, CenaAssinaturaContrato, CenaDespedidaClube, CenaEstreia, CenaLesaoGrave, CenaLevantarTaca, CenaRivalidade, ClubDot, ComparadorTemporadas, Confetti, CountUp, CurvaEvolucao, DadoIcon, Diamond, Gema, FichaPartida, FreeKickMini, GoalMini, GraficoEvolucaoCarreira, JogadorCard, LeitorNoticia, PasseMini, PlayerFutCard, PodiumBolaDeOuro, PopupConvocacao, PopupOverlay, SilhuetaJogador, Sparkle, TelaPartidaAoVivo, TimelineCarreira, TimingBar, TrophyIcon } from "../comum/components.jsx";
 
-export default function AJoiaGame() {
+export default function AJoiaGame({onSair,aberturaSeletiva=false} = {}) {
   const [stage, setStage] = useState("intro");
   const [introFase, setIntroFase] = useState("splash");
   const [zoomingIntro, setZoomingIntro] = useState(false);
@@ -46,6 +53,7 @@ export default function AJoiaGame() {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [stage, introFase]);
   const [nome, setNome] = useState("");
+  const [aparencia,setAparencia]=useState(()=>normalizarAparencia());
   const [formEtapa, setFormEtapa] = useState(0);
   const [posicao, setPosicao] = useState(null);
   const [nacionalidade, setNacionalidade] = useState("BRA");
@@ -331,7 +339,7 @@ function gerarBloqueadosNumero() { const s = new Set(); while (s.size < 18) s.ad
     draftSlots.forEach((s) => { if (s.valor) attrsIni[s.attr] = clampR(attrsIni[s.attr] + s.valor, 40, 99); });
     const persona = PERSONALIDADES.find((p) => p.id === personalidade) || PERSONALIDADES[3];
     const c = {
-      museuId: criarIdMuseu(), ajustesCadastro: {[AJUSTE_FORTALEZA]:true},
+      aparencia:normalizarAparencia(aparencia), museuId: criarIdMuseu(), ajustesCadastro: {[AJUSTE_FORTALEZA]:true},
       attrs: attrsIni, attrsAnteriores: { ...attrsIni }, potencial: potencialFinal, posicao, personalidade, nacionalidade, clubeCoracao, pernaDominante, origem: origem?.id,
       anoInicio: ANO_INICIO, idade: 16, clube: clubeEscolhido, forma: 0, anoNoClube: 0,
       gols: 0, assist: 0, melhorEmCampo: 0, titulos: 0, bolasDeOuro: 0, premiosIndividuais: 0, copasDoMundo: 0,
@@ -1380,7 +1388,7 @@ function concluirPartidaContinentalClube(c, ctx, resultado, golsMinha, assistMin
   if (faseIdx >= fases.length) {
     card.continental = { nome: nomeCompeticao, resultado: passou ? "CAMPEÃO" : "Vice", titulo: passou, adversario, placar: placarFinal };
     setCarreira(c);
-    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarFinal} contra o ${adversario}. ${passou ? "Você é CAMPEÃO CONTINENTAL!" : "Perdeu a decisão."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao });
+    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarFinal} contra o ${adversario}. ${passou ? "Você é CAMPEÃO CONTINENTAL!" : "Perdeu a decisão."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao, viceFinal: !passou, penaltisVice: !passou && totalMeu === totalAdv });
     return;
   }
   if (!passou) {
@@ -1414,7 +1422,7 @@ function concluirCopaPersistente(c,ctx,resultado,golsMinha,assistMinha){
   }else{
     const titulo=r.resumo.campeao===c.clube.nome;
     card[campo]={nome:nomeCompeticao,resultado:r.resumo.faseUsuario,titulo,adversario:ctx.adversario,placar:`${resultado.golsMeu}-${resultado.golsAdv}`};
-    setCompeticaoResultado({titulo:`${nomeCompeticao} encerrada`,texto:`${r.resumo.faseUsuario}. Campeão: ${r.resumo.campeao}. Os resultados da edição ficam no arquivo do mundo.`,icone:titulo?'🏆':'🏟️',epico:true,venceu:titulo,nomeCompeticao});
+    setCompeticaoResultado({titulo:`${nomeCompeticao} encerrada`,texto:`${r.resumo.faseUsuario}. Campeão: ${r.resumo.campeao}. Os resultados da edição ficam no arquivo do mundo.`,icone:titulo?'🏆':'🏟️',epico:true,venceu:titulo,nomeCompeticao,viceFinal:!titulo&&r.resumo.vice===c.clube.nome&&!!r.resumo.campeao,penaltisVice:!!r.resumo.jogosUsuario?.at(-1)?.penaltis,tipoViceFinal:tipo});
   }
   setCarreira(c);
 }
@@ -1449,7 +1457,7 @@ function concluirPartidaMataMata(c, ctx, resultado, golsMinha, assistMinha) {
   if (ehFinal) {
     card[campo] = { nome: nomeCompeticao, resultado: passou ? "CAMPEÃO" : "Vice", titulo: passou, adversario, placar: placarFinal };
     setCarreira(c);
-    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarFinal} contra o ${adversario}. ${passou ? "Você decidiu o título nos momentos finais!" : "Perdeu a final por pouco."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao });
+    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarFinal} contra o ${adversario}. ${passou ? "Você decidiu o título nos momentos finais!" : "Perdeu a final por pouco."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao, viceFinal: !passou, penaltisVice: !passou && totalMeu === totalAdv });
     return;
   }
   if (!passou) {
@@ -1525,7 +1533,7 @@ function concluirPartidaCopaDoMundo(c, ctx, resultado, golsMinha, assistMinha) {
     card.copaResultado = passou ? { resultado: "CAMPEÃO DO MUNDO", titulo: true, adversario, placar: placarTxt } : { resultado: "Vice-campeão do Mundo", titulo: false, adversario, placar: placarTxt };
     logHist(c, `Copa do Mundo — Final x ${adversario}: ${passou ? "vitória" : "derrota"} por ${placarTxt}${passou ? " — CAMPEÃO DO MUNDO!" : ""}.`);
     setCarreira(c);
-    setCompeticaoResultado({ titulo: passou ? "🏆 FINAL DA COPA DO MUNDO — CAMPEÃO!" : "Final da Copa do Mundo — Vice", texto: `${passou ? "Vitória" : "Derrota"} por ${placarTxt} contra ${adversario}. ${passou ? `Glória eterna! ${nac.label} é CAMPEÃ DO MUNDO com você em campo!` : "Perdeu a final. Vice-campeão do mundo."}`, icone: passou ? "🏆" : "🥈", epico: true, venceu: passou, nomeCompeticao: "Copa do Mundo" });
+    setCompeticaoResultado({ titulo: passou ? "🏆 FINAL DA COPA DO MUNDO — CAMPEÃO!" : "Final da Copa do Mundo — Vice", texto: `${passou ? "Vitória" : "Derrota"} por ${placarTxt} contra ${adversario}. ${passou ? `Glória eterna! ${nac.label} é CAMPEÃ DO MUNDO com você em campo!` : "Perdeu a final. Vice-campeão do mundo."}`, icone: passou ? "🏆" : "🥈", epico: true, venceu: passou, nomeCompeticao: "Copa do Mundo", viceFinal: !passou });
     return;
   }
 
@@ -1668,7 +1676,7 @@ function concluirPartidaContinentalSelecao(c, ctx, resultado, golsMinha, assistM
     card.continentalSelecaoResultado = { nome: nomeCompeticao, resultado: passou ? "CAMPEÃO" : "Vice", titulo: passou, adversario, placar: placarTxt };
     logHist(c, `${nomeCompeticao} — Final x ${adversario}: ${passou ? "vitória" : "derrota"} por ${placarTxt}${passou ? " — CAMPEÃO!" : ""}.`);
     setCarreira(c);
-    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarTxt} contra ${adversario}. ${passou ? `${nac.label} é campeã com você em campo!` : "Perdeu a final."}`, icone: passou ? "🏆" : "🥈", epico: true, venceu: passou, nomeCompeticao });
+    setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placarTxt} contra ${adversario}. ${passou ? `${nac.label} é campeã com você em campo!` : "Perdeu a final."}`, icone: passou ? "🏆" : "🥈", epico: true, venceu: passou, nomeCompeticao, viceFinal: !passou });
     return;
   }
   const passou = resultado.resultado === "V" || (resultado.resultado === "E" && Math.random() < 0.5);
@@ -1902,7 +1910,7 @@ function resolverTemporada(c, extraStats) {
       }
       const nomeEstagio = info.estagio === "final" ? "Final" : info.estagio === "quartas" ? "Quartas de Final" : "Semifinal";
       logHist(c, `${info.nome} — ${nomeEstagio} x ${info.adversario}: ${decisaoOk ? "vitória" : "derrota"} por ${placar}.`);
-      setCompeticaoResultado({ titulo: `${info.nome} — ${nomeEstagio}`, texto: `${decisaoOk ? "Vitória" : "Derrota"} por ${placar} contra o ${info.adversario}. ${decisaoOk ? "Grande decisão sua na hora certa!" : "Não foi dessa vez."}`, icone: decisaoOk ? "🏆" : "😔", epico: info.estagio === "final", venceu: decisaoOk, nomeCompeticao: info.nome });
+      setCompeticaoResultado({ titulo: `${info.nome} — ${nomeEstagio}`, texto: `${decisaoOk ? "Vitória" : "Derrota"} por ${placar} contra o ${info.adversario}. ${decisaoOk ? "Grande decisão sua na hora certa!" : "Não foi dessa vez."}`, icone: decisaoOk ? "🏆" : "😔", epico: info.estagio === "final", venceu: decisaoOk, viceFinal: info.estagio === 'final' && !decisaoOk, nomeCompeticao: info.nome });
     } else if (item.tipo === "ligaTitulo") {
       if (card.posLiga === 2 && decisaoOk) { card.posLiga = 1; card.campeaoLiga = true; }
       else if (card.posLiga === 1 && !decisaoOk) { card.posLiga = 2; card.campeaoLiga = false; }
@@ -2020,7 +2028,7 @@ function resolverTemporada(c, extraStats) {
     if (faseIdx >= fases.length) {
       card[campo] = { nome: nomeCompeticao, resultado: passou ? "CAMPEÃO" : "Vice", titulo: passou, adversario, placar };
       logHist(c, `${nomeCompeticao} — Final x ${adversario}: ${passou ? "vitória" : "derrota"} por ${placar}${passou ? " — CAMPEÃO!" : ""}.`);
-      setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placar} contra o ${adversario}. ${passou ? "Você decidiu o título nos momentos finais!" : "Perdeu a final por pouco."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao });
+      setCompeticaoResultado({ titulo: `${nomeCompeticao} — Final`, texto: `${passou ? "Vitória" : "Derrota"} por ${placar} contra o ${adversario}. ${passou ? "Você decidiu o título nos momentos finais!" : "Perdeu a final por pouco."}`, icone: passou ? "🏆" : "😔", epico: true, venceu: passou, nomeCompeticao, viceFinal: !passou });
       setCompeticaoCtx({ c, card });
       return;
     }
@@ -2634,13 +2642,13 @@ function resolverTemporada(c, extraStats) {
     setTemporadas((t) => [...t, registro]);
     // autosave: a virada de temporada é o ponto mais seguro pra gravar
     setTimeout(async () => {
-      const r = salvarLocal("auto", montarSave({
+      const r = await (aberturaSeletiva?salvarLocalSeletivo:salvarLocal)("auto", montarSave({
         stage: "carreira", nome, posicao, nacionalidade, personalidade, pernaDominante, clubeCoracao,
         potencial, origemId: c.origem || null, carreira: c,
         temporadas: [...temporadas, registro], mundo: mundoAtualizado || mundo, fim: null, aba, modoSimulacao,
       }));
       if(r.pendente){try{await r.pendente;}catch(e){setAvisoSave({erro:true,txt:e.message||"Não foi possível salvar."});return;}}
-      if (r.ok) { setTemSave(true); setAvisoSave({ erro: false, txt: "Progresso salvo automaticamente." }); setTimeout(() => setAvisoSave(null), 2500); }
+      if (r.ok) { setTemSave(true); setAvisoSave({ erro: false, txt: "Progresso salvo automaticamente." }); setTimeout(() => setAvisoSave(null), 2500); } else if(aberturaSeletiva) setAvisoSave({erro:true,txt:r.erro});
     }, 0);
 
     // ---- INBOX: as notícias da temporada ----
@@ -3099,6 +3107,10 @@ function resolverTemporada(c, extraStats) {
 
     const golsMinha = eventos.filter((e) => e.tipo === "gol" && e.meu).length;
     const assistMinha = eventos.filter((e) => e.tipo === "gol" && e.assist).length;
+    const equipeResumo=ehJogoDeSelecao?nacDe(c.nacionalidade)?.label:c.clube.nome;
+    const jogoResumo={casa:ctx.souCasa?equipeResumo:ctx.adversario,fora:ctx.souCasa?ctx.adversario:equipeResumo,golsCasa:ctx.souCasa?estado.golsMeu:estado.golsAdv,golsFora:ctx.souCasa?estado.golsAdv:estado.golsMeu};
+    const minutoSaida=eventos.find(e=>e.tipo==='substituicao'&&e.meu)?.minuto;
+    const lances=fichaAoVivo(jogoResumo,equipeResumo,eventos,{jogou:true,titular:true,minutos:minutoSaida??90,gols:golsMinha,assist:assistMinha});
     const resultado = estado.golsMeu > estado.golsAdv ? "V" : estado.golsMeu === estado.golsAdv ? "E" : "D";
     const cartaoEvento = eventos.find((e) => e.cartao);
     const vermelho = !!cartaoEvento?.vermelho;
@@ -3140,7 +3152,7 @@ function resolverTemporada(c, extraStats) {
         fora: ctx.souCasa ? ctx.adversario : (ehJogoDeSelecao ? nacDe(c.nacionalidade).label : c.clube.nome),
         golsCasa: ctx.souCasa ? estado.golsMeu : estado.golsAdv,
         golsFora: ctx.souCasa ? estado.golsAdv : estado.golsMeu,
-        gols: golsMinha, assist: assistMinha, nota, ...ctx.copa.estatisticasGoleiro,
+        gols: golsMinha, assist: assistMinha, nota, lances, ...ctx.copa.estatisticasGoleiro,
       }];
       setCompeticaoCtx(atual=>atual?{...atual,c,card:ctx.copa.card}:atual);
       setPartidaAoVivo(null);
@@ -3149,6 +3161,7 @@ function resolverTemporada(c, extraStats) {
       else if (ctx.copa.tipo === "selecaoSequencia") concluirSequenciaSelecao(c, ctx, resultado, golsMinha, assistMinha);
       else if (ctx.copa.tipo === "continentalClube") concluirPartidaContinentalClube(c, ctx, { resultado, golsMeu: estado.golsMeu, golsAdv: estado.golsAdv }, golsMinha, assistMinha);
       else concluirPartidaMataMata(c, ctx, { resultado, golsMeu: estado.golsMeu, golsAdv: estado.golsAdv }, golsMinha, assistMinha);
+      setCompeticaoResultado(atual=>atual?{...atual,resumoAoVivo:{jogo:jogoResumo,usuario:equipeResumo,lances}}:atual);
       return;
     }
 
@@ -3167,7 +3180,7 @@ function resolverTemporada(c, extraStats) {
       casa: ctx.souCasa, competicao: "liga", classico: ctx.classico, postura: post,
       amarelo, vermelho, segundoAmarelo,
       suspensaoGerada: susp.suspendeu, motivoSuspensao: susp.motivo,
-      nota: clamp(nota - (vermelho ? 1.2 : 0), 4.5, 10), eventos,
+      nota: clamp(nota - (vermelho ? 1.2 : 0), 4.5, 10), eventos, lances,
     };
 
     logHist(c, `${resultado === "V" ? "✅" : resultado === "E" ? "➖" : "❌"} ${resultado === "V" ? "Venceu" : resultado === "E" ? "Empatou com" : "Perdeu para"} o ${ctx.adversario} por ${Math.max(estado.golsMeu, estado.golsAdv)}x${Math.min(estado.golsMeu, estado.golsAdv)}${golsMinha ? ` — ${golsMinha} gol(s) seu(s)` : ""}${assistMinha ? `, ${assistMinha} assistência(s)` : ""}.`);
@@ -4039,7 +4052,7 @@ function resolverTemporada(c, extraStats) {
     return { ...noticia(tipo, titulo, corpo, prioridade), idade: c.idade, temporada: temporadaLabel(c.idade, anoInicioCarreira(c)), clube: c.clube?.nome, clubeObj: c.clube };
   }
   // ao abrir o jogo, descobre se existe carreira salva (pra mostrar "Continuar")
-  useEffect(() => { setTemSave(existeAlgumSave()); }, []);
+  useEffect(() => { setTemSave(aberturaSeletiva?listarSavesSeletivos().some(x=>x.existe):existeAlgumSave()); }, [aberturaSeletiva]);
 
   /* ===================== SALVAR E CARREGAR ===================== */
   function estadoAtualParaSave() {
@@ -4051,9 +4064,9 @@ function resolverTemporada(c, extraStats) {
   }
   async function salvarJogo(slot) {
     if (!carreira && !fim) { setAvisoSave({ erro: true, txt: "Não há carreira pra salvar ainda." }); return; }
-    const r = salvarLocal(slot, estadoAtualParaSave());
+    const r = await (aberturaSeletiva?salvarLocalSeletivo:salvarLocal)(slot, estadoAtualParaSave());
     if(r.pendente){try{await r.pendente;}catch(e){setAvisoSave({erro:true,txt:e.message||"Não foi possível salvar."});return;}}
-    setTemSave(existeAlgumSave());
+    setTemSave(aberturaSeletiva?listarSavesSeletivos().some(x=>x.existe):existeAlgumSave());
     setAvisoSave(r.ok
       ? { erro: false, txt: slot === "auto" ? "Progresso salvo automaticamente." : `Carreira salva no espaço ${slot}.` }
       : { erro: true, txt: r.erro });
@@ -4065,6 +4078,7 @@ function resolverTemporada(c, extraStats) {
     if (!saveBruto) return;
     const save = normalizarSave(saveBruto); // completa campos que faltarem
     setNome(save.nome || "");
+    setAparencia(normalizarAparencia(save.carreira?.aparencia||save.fim?.c?.aparencia||save.aparencia));
     setPosicao(save.posicao || null);
     setNacionalidade(save.nacionalidade || "BRA");
     setPersonalidade(save.personalidade || null);
@@ -4089,10 +4103,23 @@ function resolverTemporada(c, extraStats) {
     setAvisoSave({ erro: false, txt: "Carreira carregada." });
     setTimeout(() => setAvisoSave(null), 3000);
   }
-  function carregarJogo(slot) {
-    const save = carregarLocal(slot);
-    if (!save) { setAvisoSave({ erro: true, txt: "Esse espaço está vazio." }); return; }
-    aplicarSave(save);
+  async function apagarJogo(slot) {
+    if(!confirm("Apagar essa carreira salva?"))return;
+    const r=aberturaSeletiva?await apagarLocalSeletivo(slot):{ok:apagarLocal(slot)};
+    setTemSave(aberturaSeletiva?listarSavesSeletivos().some(x=>x.existe):existeAlgumSave());
+    setAvisoSave({erro:!r.ok,txt:r.ok?"Save apagado.":r.erro||"Não foi possível apagar o save."});
+    setTimeout(()=>setAvisoSave(null),2500);
+  }
+  async function sairCompleto(){
+    if(aberturaSeletiva)await aguardarSavesSeletivos();
+    onSair?.();
+  }
+  async function carregarJogo(slot) {
+    try {
+      const save = aberturaSeletiva?await carregarLocalSeletivo(slot):carregarLocal(slot);
+      if (!save) { setAvisoSave({ erro: true, txt: "Esse espaço está vazio ou indisponível." }); return; }
+      aplicarSave(save);
+    } catch(e) { setAvisoSave({erro:true,txt:e.message||"Não foi possível abrir a carreira."}); }
   }
   async function importarSaveDeArquivo(file) {
     try {
@@ -4385,10 +4412,12 @@ function resolverTemporada(c, extraStats) {
         )}
 
         {stage === "intro" && introFase === "titulo" && (() => {
-          const resumoAuto = temSave ? resumoDoSave(carregarLocal("auto")) : null;
-          const irParaFormulario = () => { setFormEtapa(0); setIntroFase("form"); };
+          const resumoAuto = temSave ? (aberturaSeletiva?listarSavesSeletivos().find(x=>x.slot==="auto"&&!x.protegido)?.resumo:resumoDoSave(carregarLocal("auto"))) : null;
+          const irParaFormulario = () => { setAparencia(normalizarAparencia()); setFormEtapa(0); setIntroFase("form"); };
           return (
             <div className="tela-titulo fixed inset-0 z-50 overflow-y-auto">
+              {onSair && <button onClick={sairCompleto} className="absolute z-10 top-2 left-3 min-h-[44px] px-2 text-sm text-[#B9DEFF]"><span aria-hidden="true">← </span>Voltar ao menu</button>}
+
               <div aria-hidden="true" className="tela-titulo-brilho" />
               <div className="relative min-h-full flex flex-col md:flex-row md:items-center md:justify-center md:gap-24 px-6 pt-16 pb-8 md:px-12 md:py-12">
                 <div className="flex-1 md:flex-none flex flex-col items-center md:items-start justify-center gap-5 md:gap-7 text-center md:text-left">
@@ -4449,6 +4478,7 @@ function resolverTemporada(c, extraStats) {
                   <div className="animate-[fadeIn_0.3s_ease-out]">
                     <div className="text-sm text-zinc-300 mb-3">Qual o nome do seu jogador?</div>
                     <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome do jogador" autoFocus className="w-full bg-zinc-800 border border-zinc-700 rounded-sm px-4 py-3 text-sm outline-none focus:border-emerald-500" />
+                    <SeletorAparencia valor={aparencia} onChange={setAparencia}/>
                   </div>
                 )}
                 {formEtapa === 1 && (
@@ -4817,6 +4847,7 @@ function resolverTemporada(c, extraStats) {
                         <div className="mt-3 pt-2.5 border-t border-white/10">
                           {ta ? (<>
                             <div className="text-xs text-zinc-400">Último jogo: {carreira.temporadaAndamento.ultimoResultado ? `${carreira.temporadaAndamento.ultimoResultado.golsMeu}x${carreira.temporadaAndamento.ultimoResultado.golsAdv} x ${carreira.temporadaAndamento.ultimoResultado.adversario}` : "—"}</div>
+                            {carreira.temporadaAndamento.ultimoResultado&&<button type="button" className="text-[11px] text-sky-300 underline mt-1" onClick={()=>setFichaJogo(carreira.temporadaAndamento.ultimoResultado)}>Ver resumo da última partida</button>}
                             {carreira.temporadaAndamento.ultimoResultado && (carreira.temporadaAndamento.ultimoResultado.golsMinha > 0 || carreira.temporadaAndamento.ultimoResultado.assistMinha > 0) && (
                               <div className="text-[10px] text-emerald-400 mt-0.5">{carreira.temporadaAndamento.ultimoResultado.golsMinha > 0 ? `⚽${carreira.temporadaAndamento.ultimoResultado.golsMinha} ` : ""}{carreira.temporadaAndamento.ultimoResultado.assistMinha > 0 ? `🎯${carreira.temporadaAndamento.ultimoResultado.assistMinha}` : ""}</div>
                             )}
@@ -5794,19 +5825,20 @@ function resolverTemporada(c, extraStats) {
                   <PopupOverlay>
                     {competicaoResultado.epico ? (
                       <Card padded={false} className={`overflow-hidden text-center ${competicaoResultado.venceu ? "border-amber-400/60" : "border-zinc-600/60"}`}>
-                        <div className="relative h-24" style={{
+                        {competicaoResultado.viceFinal ? <CenaViceFinal campanha={{nome:competicaoResultado.nomeCompeticao,tipo:competicaoResultado.tipoViceFinal,resultado:{jogo:{penaltis:competicaoResultado.penaltisVice}}}}/> : <div className="relative h-24" style={{
                           background: competicaoResultado.venceu
                             ? `radial-gradient(circle at 20% 30%, rgba(255,210,110,0.4) 0%, transparent 8%), radial-gradient(circle at 55% 55%, rgba(255,255,255,0.3) 0%, transparent 6%), radial-gradient(circle at 80% 30%, rgba(255,210,110,0.35) 0%, transparent 7%), linear-gradient(180deg, #3a2a08 0%, #1a1306 100%)`
                             : `linear-gradient(180deg, #232527 0%, #131415 100%)`,
                         }}>
                           <div className="absolute inset-0 flex items-center justify-center text-4xl">{competicaoResultado.icone}</div>
                           {competicaoResultado.venceu && <div className="absolute inset-0 shimmer-bg pointer-events-none" />}
-                        </div>
+                        </div>}
                         <div className="p-5">
                           <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-sport mb-1">📰 Edição especial · {competicaoResultado.nomeCompeticao}</div>
                           <div className={`display font-bold text-lg leading-tight mb-2 ${competicaoResultado.venceu ? "text-amber-400" : "text-zinc-400"}`}>{competicaoResultado.titulo}</div>
                           <p className="text-xs text-zinc-400 mb-3">{competicaoResultado.texto}</p>
 
+                          {competicaoResultado.resumoAoVivo&&<ResumoPartida {...competicaoResultado.resumoAoVivo} penaltis={competicaoResultado.penaltisVice}/>}
                           <Button onClick={avancarFilaCompeticoes}>Continuar</Button>
                         </div>
                       </Card>
@@ -5815,7 +5847,8 @@ function resolverTemporada(c, extraStats) {
                         <div className="text-3xl mb-2">{competicaoResultado.icone}</div>
                         <div className="text-[10px] text-emerald-400 uppercase tracking-widest mb-2">{competicaoResultado.titulo}</div>
                         <p className="text-sm mb-4">{competicaoResultado.texto}</p>
-                        <Button onClick={avancarFilaCompeticoes}>Continuar</Button>
+                        {competicaoResultado.resumoAoVivo&&<ResumoPartida {...competicaoResultado.resumoAoVivo} penaltis={competicaoResultado.penaltisVice}/>}
+                          <Button onClick={avancarFilaCompeticoes}>Continuar</Button>
                       </Card>
                     )}
                   </PopupOverlay>
@@ -5930,15 +5963,15 @@ function resolverTemporada(c, extraStats) {
                 )}
 
                 {pendingDespedidaClube && (
-                  <CenaDespedidaClube clube={pendingDespedidaClube.clube} anos={pendingDespedidaClube.anos} onConcluir={concluirDespedidaClube} />
+                  <CenaDespedidaClube idade={carreira?.idade} numero={carreira?.camisaPorClube?.[pendingDespedidaClube.clube?.nome]?.at(-1)} aparencia={carreira?.aparencia||aparencia} nome={nome} clube={pendingDespedidaClube.clube} anos={pendingDespedidaClube.anos} onConcluir={concluirDespedidaClube} />
                 )}
 
                 {pendingAposentadoria && (
-                  <CenaAposentadoria nome={nome} clube={carreira.clube} onConcluir={() => { setFim(pendingAposentadoria); setPendingAposentadoria(null); setStage("fim"); }} />
+                  <CenaAposentadoria idade={carreira?.idade} aparencia={carreira?.aparencia||aparencia} nome={nome} clube={carreira.clube} onConcluir={() => { setFim(pendingAposentadoria); setPendingAposentadoria(null); setStage("fim"); }} />
                 )}
 
                 {pendingLesaoGrave && (
-                  <CenaLesaoGrave nomeLesao={pendingLesaoGrave.nomeLesao} jogosFora={pendingLesaoGrave.jogosFora} onConcluir={concluirLesaoGrave} />
+                  <CenaLesaoGrave idade={carreira?.idade} aparencia={carreira?.aparencia||aparencia} nome={nome} nomeLesao={pendingLesaoGrave.nomeLesao} jogosFora={pendingLesaoGrave.jogosFora} onConcluir={concluirLesaoGrave} />
                 )}
 
                 {pendingEstreia && (
@@ -5950,12 +5983,12 @@ function resolverTemporada(c, extraStats) {
                 )}
 
                 {pendingCelebracaoTitulo && (
-                  <CenaLevantarTaca titulos={pendingCelebracaoTitulo.titulos} clube={pendingCelebracaoTitulo.clube} onConcluir={concluirCelebracaoTitulo} />
+                  <CenaLevantarTaca idade={carreira?.idade} numero={carreira?.camisaPorClube?.[pendingCelebracaoTitulo.clube?.nome]?.at(-1)} aparencia={carreira?.aparencia||aparencia} nome={nome} titulos={pendingCelebracaoTitulo.titulos} clube={pendingCelebracaoTitulo.clube} onConcluir={concluirCelebracaoTitulo} />
                 )}
 
                 {pendingApresentacaoClube && (
                   <ApresentacaoNovoClube
-                    clube={pendingApresentacaoClube.clube} numero={pendingApresentacaoClube.numero}
+                    aparencia={carreira?.aparencia||aparencia} clube={pendingApresentacaoClube.clube} numero={pendingApresentacaoClube.numero}
                     nome={nome} posicao={pendingApresentacaoClube.posicao} idade={pendingApresentacaoClube.idade}
                     grandeChegada={pendingApresentacaoClube.grandeChegada}
                     onConcluir={() => { const chegada = pendingApresentacaoClube.chegadaDepois; setPendingApresentacaoClube(null); setPendingChegadaClube(chegada); }}
@@ -6267,8 +6300,9 @@ function resolverTemporada(c, extraStats) {
                         {awardsPopup.slide === 2 && (
                           <>
                             <div className="text-center mb-3 flex flex-col items-center gap-1"><TrophyIcon tipo="ouro" size={30} /><div className="text-[10px] text-amber-400 uppercase tracking-widest">Premiações & finanças</div></div>
+                            {mostrarPremiacaoIndividualDiamond(awardsPopup.registro)&&<CenarioDiamond id="r40-premiacao-individual" classe="dx-cenario-celebracao"/>}
                             {awardsPopup.registro.premios.some((p) => p.nome === "BOLA DE OURO") && (
-                              <CerimoniaBola nome={nome} posicao={awardsPopup.registro.postoBO} finalistas={awardsPopup.registro.rankingBO||[]} ano={awardsPopup.registro.ano||awardsPopup.registro.temporadaLabel}/>
+                              <CerimoniaBola idade={carreira?.idade} aparencia={carreira?.aparencia||aparencia} nome={nome} posicao={awardsPopup.registro.postoBO} finalistas={awardsPopup.registro.rankingBO||[]} ano={awardsPopup.registro.ano||awardsPopup.registro.temporadaLabel}/>
 
                             )}
                             <div className="text-xs text-zinc-300 space-y-2 mb-3">
@@ -8200,7 +8234,7 @@ function resolverTemporada(c, extraStats) {
               <div className="text-[10px] text-emerald-400 uppercase tracking-widest mb-1">💾 Carreiras salvas</div>
               <p className="text-[10px] text-zinc-600 mb-3">O jogo salva sozinho no fim de cada temporada. Use os cinco espaços para guardar momentos específicos.</p>
               <div className="grid gap-1.5 mb-3">
-                {listarSaves().map(({ slot, existe, resumo, label }) => (
+                {(aberturaSeletiva?listarSavesSeletivos():listarSaves()).map(({ slot, existe, resumo, label, protegido }) => (
                   <div key={slot} className={`border rounded-sm p-2.5 ${existe ? "border-zinc-700" : "border-zinc-800 border-dashed"}`}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-[11px] font-bold" style={{ color: slot === "auto" ? "#D8B44A" : "#e4e4e7" }}>
@@ -8225,9 +8259,10 @@ function resolverTemporada(c, extraStats) {
                         <div className="text-[11px] text-zinc-300">{resumo.nome} · {resumo.posicao} · {resumo.idade} anos</div>
                         <div className="text-[10px] text-zinc-500">{resumo.encerrada ? "Carreira encerrada" : resumo.clube} · {resumo.temporadas} temporada(s)</div>
                         <div className="flex gap-1.5 mt-2">
-                          <button onClick={() => carregarJogo(slot)} className="flex-1 text-[10px] text-emerald-400 border border-emerald-500/40 rounded-sm py-1.5 hover:bg-emerald-500/10">Carregar</button>
-                          {slot !== "auto" && <button onClick={() => salvarJogo(slot)} className="flex-1 text-[10px] text-blue-400 border border-blue-500/40 rounded-sm py-1.5 hover:bg-blue-500/10">Sobrescrever</button>}
-                          <button onClick={() => { if (confirm("Apagar essa carreira salva?")) { apagarLocal(slot); setTemSave(existeAlgumSave()); setAvisoSave({ erro: false, txt: "Save apagado." }); setTimeout(() => setAvisoSave(null), 2000); } }} className="text-[10px] text-red-400 border border-red-500/30 rounded-sm px-2 py-1.5 hover:bg-red-500/10">Apagar</button>
+                          {protegido&&<span role="status">Registro protegido: consulte a recuperação no menu.</span>}
+                          <button disabled={protegido} onClick={() => carregarJogo(slot)} className="flex-1 text-[10px] text-emerald-400 border border-emerald-500/40 rounded-sm py-1.5 hover:bg-emerald-500/10">Carregar</button>
+                          {slot !== "auto" && <button disabled={protegido} onClick={() => salvarJogo(slot)} className="flex-1 text-[10px] text-blue-400 border border-blue-500/40 rounded-sm py-1.5 hover:bg-blue-500/10">Sobrescrever</button>}
+                          <button disabled={protegido} onClick={() => apagarJogo(slot)} className="text-[10px] text-red-400 border border-red-500/30 rounded-sm px-2 py-1.5 hover:bg-red-500/10">Apagar</button>
                         </div>
                       </>
                     ) : (

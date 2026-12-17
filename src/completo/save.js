@@ -1,4 +1,5 @@
-import {gravarPersistente,lerPersistente,apagarPersistente} from '../simulacao/armazenamentoMundo.js';
+import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
+import {gravarPersistente,lerPersistente,apagarPersistente,resumoPersistente,prepararSlotPersistente,descarregarCarreiraPersistente,diagnosticarRecuperacao} from '../simulacao/armazenamentoMundo.js';
 import {corrigirEquilibrioClubes} from '../dados/equilibrioClubes.js';
 import {CLUBES,anoRegistroTemporada} from '../dados/data.js';
 import { registrarMuseu } from '../museu/museu.js';
@@ -90,6 +91,61 @@ export function listarSaves() {
   });
 }
 
+// O piloto seletivo lista somente metadados. Um registro indisponível ou
+// órfão não é oferecido como espaço vazio para sobrescrita.
+export function listarSavesSeletivos() {
+ const labels=obterLabelsSlots(),diagnostico=diagnosticarRecuperacao();
+ return SLOTS.map(slot=>{
+  const k=chave(slot),d=diagnostico.find(x=>x.chave===k);
+  let r;try{r=resumoPersistente(k);}catch{}
+  const protegido=!!d&&(!localStorage.getItem(k)||d.status==='indisponivel');
+  return {slot,existe:!!r||protegido,resumo:r?{nome:r.nome||'Carreira salva',clube:r.clube??'—',idade:r.idade??'—',temporadas:r.temporadas??0,posicao:r.posicao??'—',encerrada:!!r.encerrada,salvoEm:r.salvoEm}:protegido?{nome:'Carreira protegida',clube:'Recuperação necessária',idade:'—',temporadas:0,posicao:'—'}:null,label:labels[slot]||null,protegido};
+ });
+}
+// Serializa o ciclo inteiro (hidratar → operar → liberar), não apenas a
+// transação IndexedDB. Uma segunda operação não pode descarregar a primeira.
+const filaSeletiva=new Map();
+function operarSlotSeletivo(slot,fn){
+ if(!SLOTS.includes(slot))return Promise.reject(Error('Espaço de save inválido.'));
+ const anterior=filaSeletiva.get(slot)||Promise.resolve();
+ const atual=anterior.catch(()=>{}).then(fn);
+ filaSeletiva.set(slot,atual);
+ atual.finally(()=>{if(filaSeletiva.get(slot)===atual)filaSeletiva.delete(slot);}).catch(()=>{});
+ return atual;
+}
+export function aguardarSavesSeletivos(){
+ return Promise.allSettled([...filaSeletiva.values()]);
+}
+export function carregarLocalSeletivo(slot){
+ return operarSlotSeletivo(slot,async()=>{
+  const k=chave(slot);if(!localStorage.getItem(k))return null;
+  try{await prepararSlotPersistente(k);return carregarLocal(slot);}
+  finally{await descarregarCarreiraPersistente(k);}
+ });
+}
+export function salvarLocalSeletivo(slot,save){
+ return operarSlotSeletivo(slot,async()=>{
+  const k=chave(slot),d=diagnosticarRecuperacao().find(x=>x.chave===k);
+  if(d&&(!localStorage.getItem(k)||d.status==='indisponivel'))return {ok:false,erro:'Existe uma carreira protegida neste espaço. Use a recuperação do menu.'};
+  try{
+   await prepararSlotPersistente(k);
+   const r=gravarPersistente(k,save);
+   if(r.pendente){const ok=await r.pendente;if(!ok)return {ok:false,erro:'A gravação foi interrompida.'};}
+   if(save.carreira||save.fim?.c)registrarMuseu({... (save.fim?.c||save.carreira),nome:save.nome||save.fim?.c?.nome||save.carreira?.nome},{modo:'completo',temporadas:save.temporadas||[]});
+   return {ok:r.ok};
+  }catch(e){return {ok:false,erro:e.message||'Não foi possível salvar a carreira.'};}
+  finally{try{await descarregarCarreiraPersistente(k);}catch{}}
+ });
+}
+export function apagarLocalSeletivo(slot){
+ return operarSlotSeletivo(slot,async()=>{
+  const k=chave(slot),d=diagnosticarRecuperacao().find(x=>x.chave===k);
+  if(d&&(!localStorage.getItem(k)||d.status==='indisponivel'))return {ok:false,erro:'Registro protegido. Use a recuperação do menu.'};
+  try{await apagarPersistente(k);definirLabelSlot(slot,null);return {ok:true};}
+  catch(e){return {ok:false,erro:e.message||'Não foi possível apagar a carreira.'};}
+ });
+}
+
 export function existeAlgumSave() {
   return SLOTS.some((s) => !!localStorage.getItem(chave(s)));
 }
@@ -159,6 +215,7 @@ const PADRAO_CARREIRA = {
 export function normalizarCarreira(c) {
   if (!c) return null;
   const out = { ...PADRAO_CARREIRA, ...corrigirEquilibrioClubes(c), anoInicio: Number.isInteger(c.anoInicio) ? c.anoInicio : 2025 };
+  out.aparencia=normalizarAparencia(out.aparencia);
   // garante que campos de coleção sejam do tipo certo, mesmo se vierem nulos
   Object.entries(PADRAO_CARREIRA).forEach(([k, v]) => {
     if (Array.isArray(v) && !Array.isArray(out[k])) out[k] = [];
@@ -205,6 +262,7 @@ export function normalizarSave(save) {
     ...save,
     ...(combinado?{mundo:mundoAjustado}:{}),
     carreira:final,
+    fim:save.fim?.c?{...save.fim,c:{...save.fim.c,aparencia:normalizarAparencia(save.fim.c.aparencia)}}:save.fim,
     temporadas: (Array.isArray(save.temporadas) ? save.temporadas : []).map(normalizarTemporada).filter(Boolean).map(t => ({...t, ano: anoRegistroTemporada(final,t)})),
   };
 }

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import {CHAVE_SAVE_RAPIDO, VERSAO_RAPIDO} from "../src/jogador/rapido.js";
 import {pesoProjeto} from "../src/jogador/jornadaJogador.js";
 
 const source = fs.readFileSync(new URL("../src/jogador/rapido.js", import.meta.url), "utf8");
@@ -32,6 +33,6 @@ test("Clubes distintos têm pesos diferentes e reproduzíveis", () => {
   assert.deepEqual(valores, clubes.map(nome => peso({ ...base, idade: 33 }, atual, { ...brasil, nome }, 83, { ligas: ["brasileirao"] })));
 });
 test("Não modifica o formato do save", () => {
-  assert.match(source, /export const VERSAO_RAPIDO = 1;/);
-  assert.match(source, /export const CHAVE_SAVE_RAPIDO = "ajoia_rapido_v1";/);
+  assert.equal(VERSAO_RAPIDO, 1);
+  assert.equal(CHAVE_SAVE_RAPIDO, "ajoia_rapido_v1");
 });

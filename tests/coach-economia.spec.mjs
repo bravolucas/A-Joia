@@ -7,6 +7,8 @@ async function concluirMomentos(page) {
   for (let i = 0; i < 80; i++) {
     await page.locator('.ct-simulating').waitFor({state:'detached',timeout:10000});
     await page.waitForTimeout(80);
+    const calendario=page.getByRole('region',{name:'Calendário da temporada'});
+    if(await calendario.count()){await calendario.getByRole('button',{name:/Simular até o fim da temporada/}).click();continue;}
     const copa=page.getByRole('dialog',{name:/Copa em jogo ·/});
     if(await copa.count()){const seguir=copa.getByRole('button',{name:/Continuar campanha|Concluir campanha/});if(await seguir.count())await seguir.click();else await copa.locator('.cce-opcoes button').first().click();continue;}
     const final = page.getByRole('dialog', { name: /^Final · / });
@@ -42,6 +44,7 @@ for(const width of [390,1366])test(`loja: confirmação, saldo e salário sem du
   await abrir();await page.getByRole('button',{name:'Abrir loja do treinador'}).click();
   await expect(loja).toContainText('Força extra nesta temporada');expect((await salvo()).tecnico.carteiraTecnico.compras).toHaveLength(1);
   await loja.getByRole('button',{name:'Fechar janela'}).click();
+  await page.getByText('Opções avançadas da temporada',{exact:true}).click();
   await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();
   const decisao=page.getByRole('dialog',{name:'Decisão de pré-temporada'});await expect(decisao).toContainText('ESCOLHA 1 DE 1');await expect(decisao.locator('.ct-quick-baseline')).toContainText(`Força do time: ${Math.round(forcaAntesDaCompra+3)}`);await expect(decisao.locator('.ct-quick-baseline')).toContainText('Inclui +3 da loja');
   await decisao.locator('.ct-decisions button:enabled').first().click();

@@ -20,7 +20,8 @@ for(const [width,height] of [[320,568],[390,844],[1366,768]])test(`copa: três e
 test('final empatada exige outra escolha de pênaltis, com pressão e sem repetir a temporada',async({page})=>{
  let cp;for(let i=0;i<120;i++){
   const c=criarCampanhaCopa({nome:'Copa do Brasil',tipo:'copa',usuario:'Santos',forcaUsuario:75,clubes:[{nome:'Santos',forca:75},{nome:'Flamengo',forca:75}],ano:2030,formato:'mata',seed:'final-'+i});
-  c.tamanho=2;const ida=decisaoCopa(c),j=escolherCopa(c,ida.chave,escolhasCopa(c,ida).opcoes[1].id);
+  // Save legado: finais já iniciadas em duas pernas permanecem válidas.
+  delete c.regrasMataMataVersao;c.tamanho=2;const ida=decisaoCopa(c),j=escolherCopa(c,ida.chave,escolhasCopa(c,ida).opcoes[1].id);
   const parcial=continuarCopa(j),volta=decisaoCopa(parcial);
   const agregado=escolherCopa(parcial,volta.chave,escolhasCopa(parcial,volta).opcoes[1].id);
   if(agregado.resultado.penaltisPendentes){cp=c;break;}

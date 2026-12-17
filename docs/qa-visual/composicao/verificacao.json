@@ -1,0 +1,43 @@
+[
+  {
+    "modelo": "modelo-01",
+    "pose": "silencio",
+    "opacos": 115,
+    "transparentes": 363489,
+    "alpha_barras": [
+      0,
+      0
+    ]
+  },
+  {
+    "modelo": "modelo-01",
+    "pose": "frustracao-maos-cabeca",
+    "opacos": 153,
+    "transparentes": 308774,
+    "alpha_barra": 0
+  },
+  {
+    "modelo": "modelo-01",
+    "pose": "determinacao",
+    "opacos": 17,
+    "transparentes": 383738
+  },
+  {
+    "modelo": "modelo-04",
+    "pose": "frustracao-maos-cabeca",
+    "opacos": 1582,
+    "transparentes": 216837
+  },
+  {
+    "modelo": "modelo-04",
+    "pose": "corrida-comemoracao",
+    "opacos": 973,
+    "transparentes": 418936
+  },
+  {
+    "modelo": "modelo-01",
+    "pose": "gol-deslizando",
+    "opacos": 147,
+    "transparentes": 376759
+  }
+]

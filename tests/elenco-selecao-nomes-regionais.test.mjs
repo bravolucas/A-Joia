@@ -15,8 +15,8 @@ const jogador=nac=>{
 };
 const pares=nome=>String(nome).split(/\s+/);
 
-test('nomes recém-criados usam o pool linguístico da nacionalidade em 83 seleções',()=>{
- assert.equal(NACIONALIDADES.length,83);
+test('nomes recém-criados usam o pool linguístico da nacionalidade em 86 seleções',()=>{
+ assert.equal(NACIONALIDADES.length,86);
  for(const {id:nac} of NACIONALIDADES){
   const c=jogador(nac),e=atualizarElencoSelecao(c);
   assert.equal(e.nac,nac);

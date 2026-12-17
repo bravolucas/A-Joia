@@ -9,6 +9,7 @@ import {classificadosCopaDoMundo,participantesContinentalSelecoes} from '../comp
 import {CONFEDERACAO_POR_NACAO} from '../dados/data.js';
 import {criarCampanhaCopa,decisaoCopa,escolherCopa,continuarCopa,resumoCampanhaCopa} from '../treinador/copasEscolha.js';
 import {lancesJogadorCopa} from './copasJogador.js';
+import {registrarSelecaoCompartilhadaH12,reconciliarSelecaoEncerradaH12} from './historia2/participacaoSelecao.js';
 
 const selecionar=(c,card)=>{
  const ehMundo=card.copa.tipo==='copaMundo',nac=c.nac;
@@ -51,12 +52,15 @@ export function escolherCopaCompartilhada(card,chave,opcao){
   const disputa=nova.resultado.disputaPenaltis,batida=disputa?.batidas.find(x=>x.proprio);
   if(batida)atualizado.penaltisIndividuais=[...(card.penaltisIndividuais||[]),{ano:card.ano,competicao:nova.nome,fase:nova.resultado.fase,adversario:disputa.adversario,selecao:true,...batida}];
   const lances=lancesJogadorCopa(card,nova,chave);
+  // A decisão de pênaltis conclui a partida existente, não cria uma nova.
+  atualizado=registrarSelecaoCompartilhadaH12(atualizado,nova,JSON.stringify([antiga.etapa,antiga.rodada,d?.penaltis?(antiga.resultado?.jogoExibido?'volta':'jogo'):(d?.perna||'jogo')]),lances);
   if(lances){nova={...nova,resultado:{...nova.resultado,lancesJogador:lances}};
    const anterior=card.copaEstatisticas||{jogos:0,gols:0,assist:0};
    atualizado={...atualizado,copaCompartilhada:nova,copaEstatisticas:{jogos:anterior.jogos+(lances.jogou?1:0),gols:anterior.gols+(lances.gols||0),assist:anterior.assist+(lances.assist||0)}};
   }
  }
  if(nova.fase!=='fim'||nova.resultado)return atualizado;
+ atualizado=reconciliarSelecaoEncerradaH12(atualizado,nova);
  const ganhou=nova.campeao===nova.usuario;
  const jogos=nova.jogosUsuario||[];
  const selecionado=card.selecao||{};

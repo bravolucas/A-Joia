@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {registrarCopaAutomaticaH6} from '../src/jogador/copasJogador.js';
+import {iniciarLivroH6} from '../src/jogador/historia2/participacao.js';
+const c={museuId:'integracao-auto',ano:2030,posicao:'ATA',attrs:{finalizacao:85,passe:70,drible:75,defesa:40},historia2:{versao:1,ativo:true,motorLiga:1,motorEstatisticas:1,motorProducao:1,motorProducaoAtiva:1,motorNotas:1,motorPosicional:1,motorCopasAutomaticas:1}};
+const novo=()=>iniciarLivroH6(c,{ano:2030,clube:'Flamengo',posicao:'ATA',share:.9,jogos:0,gols:0,assist:0},{optIn:true});
+const anterior={ano:2030,usuario:'Flamengo',nome:'Libertadores',tipo:'continental',seed:'auto',fase:'grupos',agendaIA:true,rodada:0,totalRodadas:2,manual:[1],calendario:[[{casa:'Flamengo',fora:'Palmeiras'}],[{casa:'Palmeiras',fora:'Flamengo'}]],jogosUsuario:[]};
+const jogo={casa:'Flamengo',fora:'Palmeiras',golsCasa:2,golsFora:1,rodada:1,fase:'Fase de grupos'};
+const depois={...anterior,rodada:1,jogosUsuario:[jogo]};
+test('H6 integração de copa automática registra ficha, placar e acumuladores somente uma vez',()=>{
+ const a=novo(),b=registrarCopaAutomaticaH6(a,anterior,depois,4.1);
+ assert.equal(b.livroH6.partidas.length,1);
+ const p=b.livroH6.partidas[0];assert.ok(p.ficha);assert.equal(p.data,4.1);
+ assert.equal(p.golsCasa,2);assert.equal(p.golsFora,1);
+ assert.ok(p.ficha.gols+p.ficha.assistencias<=2);
+ assert.equal(b.copaLances.Libertadores.gols,p.ficha.gols);
+ assert.equal(b.copaLances.Libertadores.assist,p.ficha.assistencias);
+ assert.equal(b.copaLances.Libertadores.jogos,p.ficha.jogou?1:0);
+ assert.equal(registrarCopaAutomaticaH6(b,anterior,depois,4.1),b);
+ const reaberto=JSON.parse(JSON.stringify(b));assert.equal(registrarCopaAutomaticaH6(reaberto,anterior,depois,4.1),reaberto);
+ assert.equal(a.livroH6.partidas.length,0);
+});

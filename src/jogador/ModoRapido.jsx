@@ -2,6 +2,18 @@ import {agirPreliminarF12} from '../treinador/listaPreliminarF12.js';
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
 import CriacaoTecnico from '../treinador/CriacaoTecnico.jsx';
 import {SAVE_HISTORIA, SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
+import CentralHistoria2,{LegadoH15} from './historia2/CentralHistoria2.jsx';
+import {congelarLegadoH15,consultarLegadoH15} from './historia2/historicoLegado.js';
+import {centralHistoria2Disponivel,projetarCentralHistoria2} from './historia2/central.js';
+import {historia2Ativa,habilitarHistoria2} from './historia2/contratos.js';
+import {iniciarLivroH6} from './historia2/participacao.js';
+import {iniciarCicloH} from './historia2/cicloTemporada.js';
+import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
+import {iniciarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
+import {iniciarSaudeH7} from './historia2/saudeLiga.js';
+import {escolherTreinoH7} from './historia2/treinoCalendario.js';
+import {detalharEscolhaH9} from './historia2/narrativa.js';
+import {registrarPrologoH3,registrarSessaoBaseH3,resultadoBaseH3,focosFormacaoH3,interesseClubeBaseH3,jogarAmistosoBaseH3,mediaAmistososBaseH3,relatorioObservadorH3} from './historia2/formacaoSelecaoFinancas.js';
 import './Carreiras.css';
 import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
@@ -2706,7 +2718,16 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   },[etapa,c]);
 
   // a primeira decisão é dentro do jogo: três clubes de base para escolher
-  const criar = (dados) => { const cc = criarJogador(dados); cc.museuId = criarIdMuseu(); setEstado({ etapa: "evento", c: cc, evento: sortearEvento(cc, { somente: "base" }), resultado: null, fila: false }); };
+  const criar = (dados) => {
+    let cc = criarJogador(dados); cc.museuId = criarIdMuseu();
+    const modoH2=typeof window!=='undefined'?new URLSearchParams(window.location.search).get('historia2'):null;
+    if(chaveSave===SAVE_HISTORIA&&['preview','pilot','engine'].includes(modoH2))cc=registrarPrologoH3(cc,dados.prologoH3,{optIn:true});
+    let novo={etapa:'evento',c:cc,evento:sortearEvento(cc,{somente:'base'}),resultado:null,fila:false};
+    // Pilotagem explícita somente em novas carreiras livres. Nunca migrar um save existente por URL.
+    if(['pilot','engine'].includes(modoH2)&&!cc.diario)novo=habilitarHistoria2({v:1,...novo},chaveSave,{optIn:true});
+    if(modoH2==='engine'&&historia2Ativa(novo,chaveSave))novo={...novo,c:{...novo.c,historia2:{...novo.c.historia2,motorLiga:1,motorEvolucao:1,motorSaude:1,motorEstatisticas:1,motorProducao:1,motorProducaoAtiva:1,motorNotas:1,motorPosicional:1,motorCopasAutomaticas:1,motorPlayoffs:1,motorProrrogacao:1}}};
+    return setEstado(novo);
+  };
 
   const criarTecnico = ({nome, nac, pais, idade, estilo}) => setEstado(st => {
     if (st.etapa !== 'criacao') return st;
@@ -2748,7 +2769,11 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   // tocar numa carta de treino já joga a temporada
   const jogar = (cartaId = null) => {
     const base = cartaId ? escolherPretemporada(c, cartaId) : c;
-    const r = jogarTemporada(base,{copasInterativas:true}), c2=r.c, k=r.card;
+    const piloto=historia2Ativa({v:1,...estado},chaveSave);
+    const preparar=(atleta,card)=>iniciarSaudeH7(atleta,iniciarEvolucaoH4(atleta,prepararEscalacaoH(atleta,iniciarCicloH(atleta,iniciarLivroH6(atleta,card,{optIn:true})),ovrDe(atleta))));
+    const antecipar=piloto&&base.historia2?.motorCopasAutomaticas===1;
+    const r = jogarTemporada(base,{copasInterativas:true,...(antecipar?{prepararCard:preparar}:{})}), c2=r.c;
+    const k=piloto&&(!antecipar||!r.card.livroH6)?preparar(c2,r.card):r.card;
     if(k.calendarioCopas||proximoCompromissoJogador(k)){seguirAgendaJogador(c2,k);return;}
     if(k.estadualEmJogo){setEstadualAberto(true);setEstado({etapa:"estadual",c:c2,card:k,ultimo:estado.ultimo,auto:false});return;}
     if (k.pendente) setEstado({ etapa: "momento", c: c2, card: k, ultimo: estado.ultimo });
@@ -2826,13 +2851,21 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
 
   // proposta: tocar assina direto (contrato que o clube oferece); "negociar" abre a mesa
   const acaoJornada=(tipo,valor)=>{
-    if(tipo==='negociarSondagem'){
-      const contato=(c.sondagensEmpresario||[]).find(s=>s.clube===valor&&s.status==='positivo'&&s.ano<=c.ano&&s.ano>=c.ano-1);
-      if(!contato)throw new Error('Seu empresário ainda não obteve sinal verde desse clube.');
-      if(evento&&evento.id!=='propostas'&&!resultado)throw new Error('Conclua primeiro a decisão atual da carreira antes de abrir outra negociação.');
-      const ev=sortearEvento(c,{somente:'propostas'});
-      if(!ev?.opcoes?.some(op=>op.oferta?.clube===valor))throw new Error('O clube demonstrou interesse, mas ainda não formalizou uma proposta nesta janela.');
-      setEstado(st=>({...st,etapa:'evento',evento:ev,resultado:null,fila:false,auto:false}));return;
+    if(['negociarSondagem','interesse','retornos'].includes(tipo)){
+      // Resolver sobre o último estado confirmado na fila, não sobre o render.
+      return setEstado(st=>{
+        const atual=st.c;
+        if(!atual||atual.tecnico||atual.aposentado||st.etapa!=='evento')throw new Error('O mercado não está disponível nesta etapa.');
+        if(tipo==='negociarSondagem'){
+          const contato=(atual.sondagensEmpresario||[]).find(s=>s.clube===valor&&s.status==='positivo'&&s.ano<=atual.ano&&s.ano>=atual.ano-1);
+          if(!contato)throw new Error('Seu empresário ainda não obteve sinal verde desse clube.');
+          if(st.evento&&st.evento.id!=='propostas'&&!st.resultado)throw new Error('Conclua primeiro a decisão atual da carreira antes de abrir outra negociação.');
+          const ev=sortearEvento(atual,{somente:'propostas'});
+          if(!ev?.opcoes?.some(op=>op.oferta?.clube===valor))throw new Error('O clube demonstrou interesse, mas ainda não formalizou uma proposta nesta janela.');
+          return {...st,etapa:'evento',evento:ev,resultado:null,fila:false,auto:false};
+        }
+        return {...st,c:tipo==='interesse'?sinalizarInteresse(atual,valor):receberRetornosEmpresario(atual),auto:false};
+      });
     }
     if(tipo==='retorno'){const ev=sortearEvento(c,{somente:'voltarCasa'});if(!ev)throw new Error('O retorno exige condições esportivas e uma relação preservada com o clube.');setEstado(st=>({...st,evento:ev,resultado:null,auto:false}));return;}
     const fn={posicao:mudarPosicao,veterano:reinventarVeterano,assinatura:ativarAssinatura,preferencia:definirPreferenciaMercado,interesse:sinalizarInteresse,retornos:receberRetornosEmpresario}[tipo];
@@ -2851,6 +2884,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   };
   const aplicarEscolha = (cBase, opId, extra) => {
     const r = resolverEvento(cBase, evento, opId, extra);
+    // Captura opcional só para carreira explicitamente habilitada; preview de leitura não ativa a extensão.
+    if(historia2Ativa({v:1,...estado},chaveSave))r.c=detalharEscolhaH9(cBase,r.c,evento,evento.opcoes.find(o=>o.id===opId),{optIn:true});
     const extraEv = eventoImpasse(r.c) || (fila ? segundoEvento(r.c, evento.id) : null);
     const mudou = (r.c.emprestimo?.destino||r.c.clubeNome) !== (c.emprestimo?.destino||c.clubeNome) && evento.id !== "base";
     // o resultado vira um aviso curto no topo e o jogo segue (próxima notícia ou cartas de treino)
@@ -2908,7 +2943,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   };
   const mudarFoco = (id) => setEstado((s) => ({ ...s, c: definirFoco(s.c, id) }));
   const encerrar = () => {
-    const cc = aposentar(c);
+    let cc = aposentar(c);
+    if(historia2Ativa({v:1,...estado},chaveSave))cc=congelarLegadoH15(cc,{optIn:true});
     cc.hall = registrarNoHall(cc);
     setEstado({ etapa: "fim", c: cc });
     const t={ano:c.ano,de:c.emprestimo?.destino||c.clubeNome,para:c.clubeNome,tipo:'aposentadoria',valor:0,encerramento:true};t.cena=cenaDespedida(cc,t);setApresentacao({c:cc,clube:clubeDe(t.de),curto:true,mudanca:t});
@@ -2958,6 +2994,21 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const mostrarCabecalho = !primeiroClube && etapa !== "criacao" && etapa !== "fim" && etapa !== "tecnico";
   const painel = !primeiroClube && c && ["evento", "negociacao", "resumo", "coletiva", "traco"].includes(etapa);
   const ultimo = estado.ultimo;
+  // Prévia por URL, sem persistir flag ou alterar o fluxo canônico.
+  const previewH2 = typeof window!=='undefined'&&['preview','pilot','engine'].includes(new URLSearchParams(window.location.search).get('historia2'));
+  const envelopeH2=previewH2?{v:1,...estado}:null;
+  const centralH2=centralHistoria2Disponivel(envelopeH2,chaveSave,{preview:previewH2})?projetarCentralHistoria2(envelopeH2,chaveSave,{preview:true,ovr:ovrDe(c),caminhoSelecao:caminhoSelecao(c),proximo:etapa!=='evento'&&card?.ano===c.ano?proximoCompromissoJogador(card):null}):null;
+  const escolherTreinoRodadaH7=(plano)=>{
+    const exibida=card&&proximoCompromissoJogador(card),atletaId=c?.museuId;
+    if(exibida?.tipo!=='liga')return;
+    return setEstado(st=>{
+      if(!historia2Ativa({v:1,...st},chaveSave)||st.c.historia2.motorLiga!==1||st.c.museuId!==atletaId||st.etapa!=='calendario'||st.resultadoLiga||st.card?.ano!==card.ano||st.card?.clube!==card.clube)return st;
+      const p=proximoCompromissoJogador(st.card);
+      if(p?.tipo!=='liga'||p.rodada!==exibida.rodada||p.data!==exibida.data)return st;
+      const k=escolherTreinoH7(st.card,p,plano);
+      return k===st.card?st:{...st,card:k};
+    });
+  };
   const torneio = c && c.idade >= 18 ? (anoDeCopa(c.ano) ? "Copa do Mundo" : anoDeContinentalSelecao(c.ano) ? nomeCopaContinental(c.nac) : null) : null;
   return (
     <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : "rp rp-jogador"}>
@@ -2965,9 +3016,11 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
       {painel ? <CartaoCarreira c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
         : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
+        {centralH2&&<CentralHistoria2 modelo={centralH2} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>}
         {etapa === "criacao" && (treinadorDireto
           ? <CriacaoTecnico onCriar={criarTecnico} salvando={salvando} />
-          : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} />)}
+          : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} previewHistoria2={previewH2&&chaveSave===SAVE_HISTORIA} />)}
+        {primeiroClube&&chaveSave===SAVE_HISTORIA&&c.formacaoH3&&<section className="rp-jornada" aria-label="Avaliações da base"><h2>Avaliações técnicas da base</h2><p>Etapa opcional antes do primeiro contrato. Ao concluir as três avaliações, as oportunidades são recalculadas conforme o mérito, sem alterar seus atributos.</p>{focosFormacaoH3(c.formacaoH3.posicao).map(atributo=>{const sessao=resultadoBaseH3(c)?.sessoes.find(s=>s.atributo===atributo);return <button type="button" className="rp-opcao px-4 py-3 text-left" key={atributo} disabled={!!sessao||salvando} onClick={()=>setEstado(st=>{const novo=registrarSessaoBaseH3(st.c,atributo,{optIn:true});if(novo===st.c)return st;return {...st,c:novo,evento:resultadoBaseH3(novo)?.media!=null?sortearEvento(novo,{somente:'base'}):st.evento};})}>{atributo} · {sessao?'Nota '+sessao.nota:'Realizar avaliação'}</button>})}{resultadoBaseH3(c)?.media!=null&&<p role="status">Nota geral: {resultadoBaseH3(c).media}/100 · {resultadoBaseH3(c).resultado==='aprovado'?'Aprovado':'Em desenvolvimento'}</p>}{resultadoBaseH3(c)?.media!=null&&<div><h3>Compatibilidade técnica com os clubes</h3>{(evento?.opcoes||[]).filter(op=>op.oferta?.clube).map(op=><p key={op.id}>{op.oferta.clube} · {({alto:'Alta',moderado:'Moderada',baixo:'Baixa'})[interesseClubeBaseH3(c,op.oferta.forca)]||'Não avaliada'}</p>)}<small>Estimativa técnica das propostas disponíveis, sem garantia de titularidade.</small></div>}{resultadoBaseH3(c)?.media!=null&&<div><h3>Amistosos de avaliação</h3>{(c.formacaoH3.amistosos||[]).map(j=><p key={j.rodada}>Amistoso {j.rodada} · {j.adversario&&`${j.golsEquipe} × ${j.golsAdversario} · ${j.adversario} · `}Nota {j.nota}/100 {j.gols!=null&&` · ${j.gols} gol(s), ${j.assistencias} assistência(s)`}{j.defesas!=null&&` · ${j.defesas} defesa(s)`}</p>)}<button type="button" className="rp-opcao px-4 py-3 text-left" disabled={salvando||(c.formacaoH3.amistosos||[]).length>=3} onClick={()=>setEstado(st=>{const novo=jogarAmistosoBaseH3(st.c,{optIn:true});if(novo===st.c)return st;return {...st,c:novo,evento:mediaAmistososBaseH3(novo)!=null?sortearEvento(novo,{somente:'base'}):st.evento};})}>Simular próximo amistoso</button>{mediaAmistososBaseH3(c)!=null&&<p role="status">Média esportiva: {mediaAmistososBaseH3(c)}/100 · propostas atualizadas.</p>}<small>Resultados da base separados das estatísticas profissionais.</small></div>}{relatorioObservadorH3(c)&&<article aria-label="Relatório do observador"><h3>Relatório do observador</h3><p>Nota de mérito: {relatorioObservadorH3(c).merito}/100</p><p>Ponto forte: {relatorioObservadorH3(c).pontoForte}</p><p>Prioridade de desenvolvimento: {relatorioObservadorH3(c).focoDesenvolvimento}</p><p>{relatorioObservadorH3(c).recomendacao}</p></article>}<p>Você pode escolher seu primeiro clube mesmo sem concluir as avaliações.</p></section>}
         {primeiroClube&&<div className="pc-tela"><PrimeiroClube evento={evento} jogador={c} onEscolher={escolherEvento}/></div>}
         {etapa === "evento" && !primeiroClube && (
           <section className="rp-jornada" aria-label="Sua carreira e decisões">
@@ -3022,6 +3075,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           <p>{c.tecnico.temporadas.length} temporadas · {c.tecnico.vitorias} vitórias · {c.tecnico.titulos} títulos</p>
           <button className="expresso-primario" onClick={etapa === 'fim' ? sairParaMenu : () => setLegadoTecnicoAberto(false)}>{etapa === 'fim' ? 'Voltar ao início' : 'Voltar à carreira'}</button>
         </section>}
+        {previewH2&&chaveSave===SAVE_HISTORIA&&etapa==='fim'&&!apresentacao&&c?.aposentado&&<LegadoH15 l={consultarLegadoH15(c)}/>}
         {etapa === "fim" && !treinadorDireto && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={sairParaMenu} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
         {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onPreliminarF12={acao=>setEstado(st=>{const novo=agirPreliminarF12(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onConvivenciaHistoria={acao=>setEstado(st=>{const novo=agirConvivenciaHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onScoutingHistoria={acao=>setEstado(st=>{const novo=agirScoutingHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}

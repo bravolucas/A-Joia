@@ -1,0 +1,21 @@
+.h2-central{box-sizing:border-box;min-width:0;margin:12px auto;padding:16px;width:min(100% - 24px,760px);background:#101f31;color:#e8f1f8;border:1px solid #304b66;border-radius:14px;font-size:14px;overflow-wrap:anywhere}.h2-central *{box-sizing:border-box}.h2-cab{display:flex;justify-content:space-between;align-items:center;gap:16px}.h2-cab span,.h2-proxima span{font-size:11px;letter-spacing:.12em;color:#aac6e2}.h2-cab h2{margin:4px 0;font-size:24px;line-height:1.2}.h2-cab p,.h2-central article p{margin:4px 0;color:#c3d5e6}.h2-ovr{text-align:right;flex:none;color:#9bdeff}.h2-ovr small,.h2-ovr strong{display:block}.h2-ovr strong{font-size:30px}.h2-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.h2-nav button{min-height:44px;flex:1 1 auto;background:#1a3148;border:1px solid #456481;border-radius:8px;padding:6px 10px;color:#e8f1f8;font-weight:600}.h2-nav button[aria-pressed=true]{background:#235785;border-color:#9bdeff}.h2-nav button:focus-visible{outline:3px solid #9bdeff;outline-offset:2px}.h2-proxima{display:grid;gap:5px;background:#192f46;border-radius:8px;padding:12px;margin:0 0 12px}.h2-proxima small{color:#c3d5e6}.h2-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.h2-central article{min-width:0;background:#14283c;border:1px solid #304b66;border-radius:8px;padding:12px}.h2-central h3{font-size:15px;margin:0 0 10px}.h2-dados{margin:0;display:grid;gap:8px}.h2-dados div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.h2-dados dt{color:#bed1e4}.h2-dados dd{margin:0;text-align:right;font-weight:600}.h2-mensagens{list-style:none;padding:0;margin:0;display:grid;gap:10px}.h2-mensagens li+li{padding-top:10px;border-top:1px solid #304b66}.h2-central footer{margin-bottom:0}@media(max-width:560px){.h2-grade{grid-template-columns:minmax(0,1fr)}.h2-central{padding:12px}.h2-cab h2{font-size:21px}}
+
+.h2-relacoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.h2-torcida{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,110px);gap:5px;align-items:center;margin:8px 0}.h2-torcida small{grid-column:1/-1}.h2-torcida meter{width:100%}.h2-filtro{display:flex;gap:8px;align-items:center;margin:10px 0}.h2-filtro select{max-width:100%;min-width:0;background:#101f31;color:#e8f1f8;border:1px solid #456481;padding:6px;border-radius:6px}.h2-mensagens li>small,.h2-mensagens li>strong{display:block}.h2-central article+article{margin-top:10px}.h2-relacoes article+article,.h2-grade article+article{margin-top:0}@media(max-width:560px){.h2-relacoes{grid-template-columns:1fr}}
+
+/* Histórico compacto: escopo exclusivo da aba de histórico. */
+.h2-historico>article:first-child{grid-column:1/-1}
+.h2-historico details{min-width:0;border:1px solid #304b66;border-radius:8px;margin:6px 0;padding:0 10px;background:#101f31}
+.h2-historico summary{cursor:pointer;min-height:44px;padding:12px 0;line-height:1.4;overflow-wrap:anywhere;font-weight:600}
+.h2-historico summary:focus-visible{outline:2px solid #9bdeff;outline-offset:2px}
+.h2-historico details[open]{padding-bottom:10px}
+.h2-historico .h2-dados{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.h2-historico .h2-dados div{min-width:0}
+@media(max-width:560px){.h2-historico .h2-dados{grid-template-columns:minmax(0,1fr)}.h2-historico .h2-filtro select{flex:1}.h2-historico details{padding-inline:8px}}
+
+.h2-historico .h2-ovr-delta{font-variant-numeric:tabular-nums;color:#c3d5e6}.h2-historico .h2-ovr-up{color:#9bdeff}.h2-historico .h2-ovr-down{color:#ff9c9c}
+
+.h2-central .h2-podio{padding:10px 12px;border-inline-start:3px solid currentColor;overflow-wrap:anywhere}.h2-central .h2-podio-1 strong{color:#e8c66b}.h2-central .h2-podio-2 strong{color:#d1d9e3}.h2-central .h2-podio-3 strong{color:#e2a77e}.h2-central .h2-podio-voce{background:rgba(90,160,240,.12);font-weight:600}
+
+/* Ampliar somente histórico/legado, sem alterar as outras abas. */
+@media(min-width:1024px){.h2-central:has(.h2-historico){width:min(100% - 24px,1120px)}.h2-historico{align-items:start}.h2-historico>article:first-child .h2-dados{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.h2-historico .h2-dados{gap:4px}.h2-historico .h2-dados div{gap:6px}.h2-historico article{padding:10px}.h2-historico{gap:8px}.h2-historico summary{padding-block:10px}}

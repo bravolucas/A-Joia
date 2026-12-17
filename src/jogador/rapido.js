@@ -1,3 +1,7 @@
+import {resultadoBaseH3,mediaAmistososBaseH3} from './historia2/formacaoSelecaoFinancas.js';
+import {resumirCicloFechadoH} from './historia2/cicloTemporada.js';
+import {reconciliarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
+import {aplicarEstatisticasH6} from './historia2/estatisticasEfetivas.js';
 import {SAVE_HISTORIA} from '../simulacao/chavesCarreira.js';
 import {torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
@@ -311,7 +315,7 @@ export function iniciarEmprestimo(c,destino,duracao=1){
  if(!ofertasEmprestimo(c).some(x=>x.nome===destino))throw new Error('Esta oferta de empréstimo não está disponível.');
  const novo=clone(c);novo.emprestimo={destino,origem:c.clubeNome,duracao,restantes:duracao,inicio:c.ano};novo.torcida[destino]=novo.torcida[destino]??35;
  const projeto=projetoOferta({...c,_ovrProjeto:ovrDe(c)},destino);novo.emprestimo.projeto={...projeto,salario:c.contrato.salario,anos:duracao,jogos:projeto.jogos.map(n=>n*duracao),retorno:`Retorno ao ${c.clubeNome} ao fim do vínculo; espaço depende da evolução.`};novo.emprestimo.ovrInicio=ovrDe(c);
- const t={ano:c.ano,de:c.clubeNome,para:destino,tipo:'emprestimo',valor:0,anos:duracao};registrarTransferenciaJornada(novo,t);novo.jornada.ultimaMudanca=t;return novo;
+ const t={ano:c.ano,de:c.clubeNome,para:destino,tipo:'emprestimo',valor:0,anos:duracao};novo.movimentosTemporarios=[...(Array.isArray(novo.movimentosTemporarios)?novo.movimentosTemporarios:[]),{ano:t.ano,de:t.de,para:t.para,tipo:t.tipo,anos:t.anos}];registrarTransferenciaJornada(novo,t);novo.jornada.ultimaMudanca=t;return novo;
 }
 export function opcoesClubeInicial(nac, origem) {
   const vistos = new Set(), out = [];
@@ -1561,7 +1565,7 @@ function efeitoFoco(c) {
 
 /* Joga a temporada inteira. Se houver uma final com você em campo,
    devolve um "momento decisivo" (pênalti) para o jogador resolver na tela. */
-export function jogarTemporada(c0,opcoes={}) { sincronizarLigas(c0); const r=comSemente(c0.codigo, `jogar:${c0.ano}`, () => jogarTemporadaBase(c0,opcoes.copasInterativas));if(!opcoes.copasInterativas)return r;const card=prepararCopasJogador(r.c,iniciarCopaCompartilhada(r.c,r.card));return {...r,card,momento:card.pendente}; }
+export function jogarTemporada(c0,opcoes={}) { sincronizarLigas(c0); const r=comSemente(c0.codigo, `jogar:${c0.ano}`, () => jogarTemporadaBase(c0,opcoes.copasInterativas));if(!opcoes.copasInterativas)return r;const card=prepararCopasJogador(r.c,iniciarCopaCompartilhada(r.c,r.card),{prepararCard:opcoes.prepararCard});return {...r,card,momento:card.pendente}; }
 function jogarTemporadaBase(c0, interativo) {
   const c = clone(c0);
   c.lojaAnoEmCurso=c.ano;
@@ -2002,7 +2006,7 @@ export function fecharTemporada(c0, card0) { const concluida=(c0.temporadas||[])
 function fecharTemporadaBase(c0, card0) {
   const antes = c0;
   const c = clone(c0);
-  const card = normalizarTitulosCopas(clone(card0),c);
+  const card = aplicarEstatisticasH6(c,normalizarTitulosCopas(clone(card0),c));
   if(card.calendarioLigasExternas){
     Object.assign(card.classificacoesMundo,finalizarCalendarioLigasRapido(card.calendarioLigasExternas));
     delete card.calendarioLigasExternas;
@@ -2187,7 +2191,7 @@ function fecharTemporadaBase(c0, card0) {
   // vaga continental para o ano seguinte (só conta se você continuar no clube)
   const torneiosVagas=[...(card.copaNac?[{nome:card.copaNac.nome,campeao:card.copaNac.fase==='Campeão'?card.clube:card.copaNac.campeao,vice:card.copaNac.fase==='Vice-campeão'?card.clube:card.copaNac.vice}]:[]),...card.titulos.filter(t=>t.tipo==='continental').map(t=>({nome:t.nome,campeao:card.clube}))];
   const torneiosRegistrados=torneiosDaEdicao({torneiosMundo:torneiosVagas,torneios:torneiosDaEdicao(card)});
-  c.vagasInternacionaisClubes=calcularVagasRapidas({ano:card.ano,classificacoesMundo:{...(card.classificacoesMundo||{}),[card.ligaId]:{classificacao:(card.tabelaLiga||[]).map(nome=>({nome}))}},torneios:torneiosRegistrados,ligasMundo:antes.ligas});
+  c.vagasInternacionaisClubes=calcularVagasRapidas({ano:card.ano,classificacoesMundo:{...(card.classificacoesMundo||{}),[card.ligaId]:{classificacao:(card.tabelaLiga||[]).map(nome=>({nome}))}},torneios:torneiosRegistrados,ligasMundo:antes.ligas,historiaV2:antes.ritmo==='intenso'});
   c.vagasInternacionaisAno=card.ano+1;
   card.vagaProximaTemporada=c.vagasInternacionaisClubes[card.clube]||null;
   c.vagaContinental=!!c.vagasInternacionaisClubes[c.clubeNome];
@@ -2213,14 +2217,16 @@ function fecharTemporadaBase(c0, card0) {
   // Teto suave: acima de 85 o potencial rende cada vez menos; passar de 92 exige teto alto e boas escolhas.
   const potEfetivo = Object.fromEntries(Object.entries(c.potencial || {}).map(([a, p]) => [a, p > TETO_SUAVE ? Math.round(TETO_SUAVE + (p - TETO_SUAVE) * 0.55) : p]));
   const novos = evoluirAtributos({ ...c.attrs, fintas: 3, pernaRuim: 3 }, { ...potEfetivo, fintas: 3, pernaRuim: 3 }, c.idade, personaCurva, null, reduc, fatorDes * ritmoJovem, 1 + nTit * 0.05);
-  ATTRS.forEach((a) => { c.attrs[a] = novos[a]; });
+  const conciliacaoH4=reconciliarEvolucaoH4(c,card,novos,potEfetivo);
+  if(conciliacaoH4)card.conciliacaoH4=conciliacaoH4;
+  ATTRS.forEach((a) => { c.attrs[a] = conciliacaoH4?conciliacaoH4.atributos[a]:novos[a]; });
   if (c.flags.cronica) { c.attrs.velocidade = clampR(c.attrs.velocidade - 1, 40, 99); c.attrs.fisico = clampR(c.attrs.fisico - 1, 40, 99); }
 
   // Cada variação vem com o motivo, pra o resumo explicar por que o número andou.
   const motivos = [];
   if (card.pretemporada?.deltaOvr) motivos.push({ txt: `Pré-temporada: ${card.pretemporada.nome}`, d: card.pretemporada.deltaOvr });
   const dCurva = ovrDe(c) - ovrNivelAntes;
-  if (dCurva) motivos.push({ txt: dCurva > 0 ? "Evolução natural (idade e potencial)" : "Desgaste da idade", d: dCurva });
+  if (dCurva) motivos.push({ txt: conciliacaoH4?`Evolução conciliada (${conciliacaoH4.meses} meses registrados)`:dCurva > 0 ? "Evolução natural (idade e potencial)" : "Desgaste da idade", d: dCurva });
   if (card.lesao === "ruptura de ligamento") {
     const antesL = ovrDe(c);
     c.attrs.velocidade = clampR(c.attrs.velocidade - 2, 40, 99); c.attrs.fisico = clampR(c.attrs.fisico - 1, 40, 99);
@@ -2305,7 +2311,7 @@ function fecharTemporadaBase(c0, card0) {
   c.flags.impasse = null;
   if(c.emprestimo){
  c.emprestimo.restantes=Math.max(0,(c.emprestimo.restantes??1)-1);
- if(c.emprestimo.restantes===0){card.destaques.push(`Fim do empréstimo: volta ao ${c.clubeNome}`);const volta={ano:c.ano+1,de:c.emprestimo.destino,para:c.clubeNome,tipo:'retornoEmprestimo',valor:0,anos:c.contrato.restantes};registrarTransferenciaJornada(c,volta);c.jornada.ultimaMudanca=volta;c.emprestimo=null;}
+ if(c.emprestimo.restantes===0){card.destaques.push(`Fim do empréstimo: volta ao ${c.clubeNome}`);const volta={ano:c.ano+1,de:c.emprestimo.destino,para:c.clubeNome,tipo:'retornoEmprestimo',valor:0,anos:c.contrato.restantes};c.movimentosTemporarios=[...(Array.isArray(c.movimentosTemporarios)?c.movimentosTemporarios:[]),{ano:volta.ano,de:volta.de,para:volta.para,tipo:volta.tipo,anos:null}];registrarTransferenciaJornada(c,volta);c.jornada.ultimaMudanca=volta;c.emprestimo=null;}
  else card.destaques.push(`Empréstimo no ${c.emprestimo.destino}: ${c.emprestimo.restantes} temporada restante`);
  }
   c.mod = {};
@@ -2348,8 +2354,9 @@ function fecharTemporadaBase(c0, card0) {
     ].slice(0,12)};
     card.destaques=[...(card.destaques||[]),...recordesNovos.slice(0,2).map(e=>'🏅 '+e.titulo)];
   }
-  c.temporadas.push(card);
-  return { c, card };
+  const cardFinal=resumirCicloFechadoH(card);
+  c.temporadas.push(cardFinal);
+  return { c, card:cardFinal };
 }
 
 /* Manchetes derivadas dos resultados efetivos, sem estado adicional no save.
@@ -3891,7 +3898,18 @@ export function resolverDesafio(c0, id) {
 const EVENTO_BASE = {
   id: "base", icone: "🌱", grade: true,
   peso: (c) => (c.temporadas.length === 0 && !c.flags.baseEscolhida ? 1000 : 0),
-  preparar: (c) => ({ clubes: opcoesClubeInicial(c.nac, c.origem).map((x) => x.nome) }),
+  preparar: (c) => {
+    const originais=opcoesClubeInicial(c.nac,c.origem);
+    const media=resultadoBaseH3(c)?.media;
+    if(media==null||c.diario||c.flags.baseEscolhida||c.idade!==16||c.formacaoH3?.ano!==c.ano)return {clubes:originais.map(x=>x.nome)};
+    const ligas=new Set(originais.map(x=>x.liga));
+    const amistosos=mediaAmistososBaseH3(c);
+    const merito=amistosos==null?media:Math.round(media*.6+amistosos*.4);
+    const alvo=Math.min(85,Math.max(45,merito+8));
+    const candidatos=clubesJogaveis().filter(x=>ligas.has(x.liga)&&Number.isFinite(x.forca)).sort((a,b)=>Math.abs(a.forca-alvo)-Math.abs(b.forca-alvo)||a.nome.localeCompare(b.nome,'pt-BR'));
+    const nomes=[originais[0]?.nome,...candidatos.map(x=>x.nome),...originais.map(x=>x.nome)].filter(Boolean);
+    return {clubes:[...new Set(nomes)].slice(0,3)};
+  },
   titulo: () => "Oferta de base",
   texto: () => "Três clubes querem te incluir no projeto de base. Escolha onde sua carreira começa.",
   opcoes: (c, ctx) => ctx.clubes.map((nome) => {

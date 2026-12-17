@@ -1,0 +1,19 @@
+name: Validar medição de arquivo histórico F16
+on:
+  pull_request:
+    paths:
+      - 'tests/fm-f16-medicao-arquivo.test.mjs'
+      - 'tests/helpers/medir-arquivo-historico.mjs'
+      - '.github/workflows/validar-medicao-arquivo-f16.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  medicao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/fm-f16-medicao-arquivo.test.mjs tests/arquivo-historico-gzip.test.mjs

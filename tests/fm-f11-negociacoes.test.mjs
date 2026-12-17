@@ -110,3 +110,9 @@ test('F11: bonus contratual preserva carteira e nao paga duas vezes',async()=>{
  assert.deepEqual(liquidarBonusContratoF11({...t,...patch},temporada),{});
  assert.deepEqual(liquidarBonusContratoF11({...t,modalidade:'express'},temporada),{});
 });
+
+ test('F11: condições malformadas não interrompem a negociação',()=>{
+ const t=base().tecnico,p={nome:'Clube teste',tipo:'clube',salario:100,elenco:70};
+ for(const condicoes of [null,[],false,42,'contrato']) assert.equal(avaliarCondicoesF11(t,p,condicoes).status,'invalida');
+ assert.equal(avaliarCondicoesF11(t,p,{}).status,'aceita');
+});

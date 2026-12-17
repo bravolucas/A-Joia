@@ -1,3 +1,4 @@
+import {preferenciasBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {prepararPartidasCopaIAHistoria} from './copasEmergenciaIAHistoria.js';
 import {folhaEmergencialAdversarioHistoria,totalElegiveisAdversarioHistoria} from './adversarioEmergencialHistoria.js';
 import { registrosCopaDisciplinaHistoria } from './disciplinaEntrePartidasHistoria.js';
@@ -97,7 +98,7 @@ export function aplicarCopaTecnico(c,chave,opcao,manual=null){
  const original=p.campeonatos[p.indice];
  const {campanha:cp,folha,folhaAdversaria}=manual?{campanha:{...original,perfilTecnicoUsuario:manual.perfilTecnicoUsuario},folha:manual.sessao.estado.escalacao}:opcao==='continuar'?{campanha:original}:prepararPartidaCopaHistoria(c,original);
  const partidaIA=prepararPartidasCopaIAHistoria(c,cp);
- let nova=opcao==='continuar'?(chaveRodadaAutomaticaHistoria(cp)?avancarCopaAutomatica(cp,partidaIA):continuarCopa(cp,partidaIA)):escolherCopa(cp,chave,opcao,partidaIA,{escalacao:folha,escalacaoAdversariaHistoria:folhaAdversaria,...(manual?{sessaoManual:manual.sessao}:{}),registroHistoria:t.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.clube===cp.usuario});
+ let nova=opcao==='continuar'?(chaveRodadaAutomaticaHistoria(cp)?avancarCopaAutomatica(cp,partidaIA):continuarCopa(cp,partidaIA)):escolherCopa(cp,chave,opcao,partidaIA,{escalacao:folha,escalacaoAdversariaHistoria:folhaAdversaria,...(manual?{sessaoManual:manual.sessao}:{}),...(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&t.clube===cp.usuario?{bolasParadasF46:preferenciasBolasParadasHistoria(t)}:{}),registroHistoria:t.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.clube===cp.usuario});
  if(nova===cp)return c;
  const copas=structuredClone(p);copas.campeonatos[p.indice]=nova;
  let tecnico={...t,copasEmJogo:copas};

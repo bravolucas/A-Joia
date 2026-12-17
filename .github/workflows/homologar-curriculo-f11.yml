@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-package-lock --no-audit --no-fund
-      - run: node --test tests/fm-f11-curriculo-profissional.test.mjs
+      - run: node --test tests/fm-f11-curriculo-profissional.test.mjs tests/fm-f11-formatar-verba.test.mjs
       - run: npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test wait-on
       - run: npx playwright install --with-deps chromium
       - run: GITHUB_PAGES=true npm run build

@@ -1,3 +1,4 @@
+import {escalacaoSelecaoF12} from './escalacaoSelecaoF12.js';
 import {preferenciasBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {prepararPartidasCopaIAHistoria} from './copasEmergenciaIAHistoria.js';
 import {folhaEmergencialAdversarioHistoria,totalElegiveisAdversarioHistoria} from './adversarioEmergencialHistoria.js';
@@ -77,6 +78,11 @@ export function prepararPartidaCopaHistoria(c, campanha) {
   ||c.tecnico.copasEmJogo?.pausa)return {campanha};
  const decisao=decisaoCopa(campanha);
  if(!decisao||decisao.penaltis)return {campanha};
+ // Seleções conservam seu perfil internacional; não usam gestão, treino ou elenco de clube.
+ if(t.tipoEquipe==='selecao'){
+  const folha=escalacaoSelecaoF12(t,campanha);
+  return folha?{campanha,folha}:{campanha};
+ }
  const folha=escalacaoHistoricaTecnico(c,t,{tipo:campanha.tipo??'copa',competicao:campanha.nome,registros:registrosCopaDisciplinaHistoria(campanha),inscricoesMercadoHistoria:campanha.inscricoesMercadoHistoria,data:t.copasEmJogo?.dataAtual});
  if(!folha)return {campanha};
  const {perfilTecnicoUsuario}=contextoMotor(t,campanha.forcaUsuario,folha);

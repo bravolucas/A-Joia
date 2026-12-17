@@ -1,6 +1,7 @@
 import {consolidarReforcosF11} from './aproveitamentoReforcosF11.js';
 import {consolidarPromocoesF11} from './aproveitamentoBaseF11.js';
 import {registrarNegociacaoF11} from './negociacoesProfissionaisF11.js';
+import {aplicarConvocacaoConfirmadaF12} from './convocacaoConfirmadaF12.js';
 import {preferenciasBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {avancarMissoesScoutingF7} from './scoutingHistoria.js';
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
@@ -1320,7 +1321,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
   if ((t.decisoes?.length || 0) < QUANTIDADE_DECISOES_TECNICO) throw new Error('Tome as decisões da temporada antes de simular.');
   if (t.andamento?.rodadas || t.andamento?.jogos) throw new Error('Temporada em andamento: avance pelas etapas.');
   if (t.tipoEquipe === 'selecao') {
-    if(t.motorTecnicoVersao===2){t.sementeSelecoesV2=String(c.codigo||c.nome||'mundo');t.selecoesV2=atualizarSelecoesDinamicasV2({jogadores:c.mundo?.jogadores,catalogo:SELECOES_TECNICO,ano:t.ano,anterior:t.selecoesV2});}
+    if(t.motorTecnicoVersao===2){t.sementeSelecoesV2=String(c.codigo||c.nome||'mundo');t.selecoesV2=atualizarSelecoesDinamicasV2({jogadores:c.mundo?.jogadores,catalogo:SELECOES_TECNICO,ano:t.ano,anterior:t.selecoesV2});t.selecoesV2=aplicarConvocacaoConfirmadaF12(c,t.selecoesV2,SELECOES_TECNICO);}
     const resultado = simularAnoSelecaoTecnico(t, calcularOvrTecnico(t), forcaClubeTecnico(t), rng, {...opcoes,copasInterativas:t.copasEscolhaHabilitadas});
     const novo = {...t, ...resultado, idade:idadeAtualTecnico(c)+1, carteiraTecnico:creditarSalarioTecnico(t,t.ano,t.salario??salarioTecnico(t))};
     novo.propostas = gerarPropostasTecnico(novo,rng);

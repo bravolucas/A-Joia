@@ -116,3 +116,14 @@ test('F11: bonus contratual preserva carteira e nao paga duas vezes',async()=>{
  for(const condicoes of [null,[],false,42,'contrato']) assert.equal(avaliarCondicoesF11(t,p,condicoes).status,'invalida');
  assert.equal(avaliarCondicoesF11(t,p,{}).status,'aceita');
 });
+
+test('F11: mesa contratual respeita janela e copas pendentes',async()=>{
+ const {atualizarMesaF11}=await import('../src/treinador/negociacoesF11.js');
+ const t={...base().tecnico,desempregado:false,propostas:[{nome:clube.nome,tipo:'clube',salario:100,elenco:70}]};
+ for(const estado of [{fase:'temporada'},{copasEmJogo:true},{finaisPendentes:[{}]},{ano:null}]){
+  const n={...t,...estado},antes=JSON.stringify(n);
+  assert.equal(atualizarMesaF11(n,clube.nome,'propor').status,'indisponivel');
+  assert.equal(JSON.stringify(n),antes);
+ }
+ assert.equal(atualizarMesaF11(t,clube.nome,'propor').status,'pronta');
+});

@@ -1,5 +1,5 @@
 import {geradorTecnico} from './momentosTecnico.js';
-import {resolverCobranca,ZONAS_PENALTI,notaCobrador,situacaoDisputa} from '../competicoes/disputaPenaltis.js';
+import {geradorPenalti,resolverCobranca,ZONAS_PENALTI,notaCobrador,situacaoDisputa} from '../competicoes/disputaPenaltis.js';
 import {vagaEmMinutoHistoria} from '../simulacao/papeisPartidaHistoria.js';
 import {condicaoDurantePartidaHistoria} from './condicaoFisicaHistoria.js';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -47,10 +47,10 @@ export function disputarPenaltisHistoria(preparo,ids,seed,estrategia='canto'){
  for(let i=0;i<1000;i++){
   const lado=i%2===0?primeiro:primeiro==='usuario'?'adversario':'usuario',u=lado==='usuario';
   const n=p.batidas.filter(b=>b.lado===lado).length,lista=u?ordem:rival,cobrador=lista[n%lista.length];
-  const rng=geradorTecnico(seed+'|historia-cobranca-v1|'+i);
+  const rng=geradorPenalti(seed+'|historia-cobranca-v1|'+i);
   const zonas=u&&estrategia==='forte'?ZONAS_PENALTI.slice(0,3):u&&estrategia==='canto'?ZONAS_PENALTI.filter(z=>!z.startsWith('meio')):ZONAS_PENALTI;
   const alvo=zonas[Math.floor(rng()*zonas.length)];
-  const batida={lado,ordem:n+1,cobradorId:u?cobrador.id:null,cobrador:u?cobrador.nome:null,...resolverCobranca({alvo,forca:cobrador.nota,goleiro:u?preparo.goleiroAdv.notaDefesa:preparo.goleiro.notaDefesa,pressao:n>=3,rng})};
+  const batida={lado,ordem:n+1,cobradorId:u?cobrador.id:null,cobrador:u?cobrador.nome:null,...resolverCobranca({alvo,rng})};
   p.batidas.push(batida);
   if(batida.resultado==='gol')p[u?'placarUsuario':'placarAdversario']++;
   const vencedor=situacaoDisputa(p);

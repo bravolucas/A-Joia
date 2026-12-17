@@ -8,6 +8,7 @@ import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js'
 import {NACIONALIDADES} from '../dados/data.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {setorJogador} from './forcaEquipe.js';
+import {estatisticasSelecaoF12} from '../treinador/estatisticasSelecaoF12.js';
 
 const LABEL = new Map(NACIONALIDADES.map(n => [n.label, n.id]));
 const TIPOS = new Set(['copaMundo', 'continentalSelecao', 'eliminatorias']);
@@ -19,7 +20,7 @@ function escolher(lista, rng, peso) {
   return lista.find(p => (x -= peso(p)) < 0) || lista.at(-1);
 }
 
-export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente = 'mundo', snapshot = null) {
+export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente = 'mundo', snapshot = null, {historiaF12=false}={}) {
   const selecoes = {};
   for (const [nome, s] of Object.entries(anterior || {})) selecoes[nome] = {...s, atletas: {...s.atletas}};
   const torneios = torneiosDaEdicao(a||{}).filter(torneioDeSelecoes);
@@ -56,15 +57,18 @@ export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente
   for (const t of torneios) {
     if (vistos.has(`${t.nome}|${a.ano}`)) continue;
     vistos.add(`${t.nome}|${a.ano}`);
+    // O lado treinado tem fichas nominais F12; nunca ressortear sua autoria.
+    // Consumir os mesmos sorteios legados em um registro descartável mantém a IA estável.
+    const controlado=historiaF12&&a.tipoEquipe==='selecao'&&t.selecao===a.clube&&t.inscricaoSelecaoF12?a.clube:null;
     const rng = geradorTecnico(`${semente}|${a.ano}|${t.nome}|selecoes-atletas`),participantes=new Map();
     for (const jogo of jogosDaCampanha(t)) {
       for (const [lado, gols] of [[jogo.casa, jogo.golsCasa], [jogo.fora, jogo.golsFora]]) {
         const elenco = elencoDe(lado);
         if (!elenco.length || !Number.isFinite(gols)) continue;
-        const reg = selecoes[lado] ??= {atletas: {}};
+        const reg = lado===controlado?{atletas:{}}:(selecoes[lado] ??= {atletas: {}});
         const ordenados=elenco.map(p => ({p, peso: (p.ovr || 60) + rng() * 10})).sort((x, y) => y.peso - x.peso).map(x=>x.p);
         const titulares=snapshot?Object.entries({GOL:1,DEF:4,MEI:3,ATA:3}).flatMap(([s,q])=>ordenados.filter(p=>setorJogador(p)===s).slice(0,q)):ordenados.slice(0,11);
-        if(!participantes.has(lado))participantes.set(lado,new Set());for(const p of titulares)participantes.get(lado).add(String(p.id));
+        if(lado!==controlado){if(!participantes.has(lado))participantes.set(lado,new Set());for(const p of titulares)participantes.get(lado).add(String(p.id));}
         for (const p of titulares) {
           const r = registroDe(reg, p);
           r.jogos++;
@@ -79,9 +83,23 @@ export function registrarSelecoesDoAno(anterior = {}, a, jogadores = [], semente
         }
       }
     }
+    if(controlado){
+      const lista=Array.isArray(a.convocadosSelecao)?a.convocadosSelecao:[],porId=new Map(lista.map(p=>[String(p.id),p]));
+      const dados=estatisticasSelecaoF12({modalidade:'historia',motorTecnicoVersao:2,tipoEquipe:'selecao',
+        clube:controlado,selecao:t.inscricaoSelecaoF12.nac,temporadas:[{...a,torneios:[t]}]},a.ano);
+      const registrados=new Set();
+      for(const x of dados?.atletas||[]){
+        const p=porId.get(x.id);if(!p)continue;
+        const reg=selecoes[controlado]??={atletas:{}},r=registroDe(reg,p);
+        r.jogos+=x.jogos;r.gols+=x.gols;r.assist+=x.assistencias;
+        if(!r.anos.includes(a.ano))r.anos.push(a.ano);
+        registrados.add(x.id);
+      }
+      participantes.set(controlado,registrados);
+    }
     // Título da seleção para todos os convocados que entraram em campo no torneio.
     if (['copaMundo','continentalSelecao'].includes(t.tipo) && t.campeao && !t.finalPendente && !t.historicoIncompleto && selecoes[t.campeao]) {
-      for (const p of elencoDe(t.campeao)) {
+      for (const p of (t.campeao===controlado?(a.convocadosSelecao||[]):elencoDe(t.campeao))) {
         const existente = selecoes[t.campeao].atletas[p.id];
         if (existente?.anos.includes(a.ano) && participantes.get(t.campeao)?.has(String(p.id)) && !existente.titulos.some(x => x.nome === t.nome && x.ano === a.ano)) registroDe(selecoes[t.campeao], p).titulos.push({nome: t.nome, ano: a.ano});
       }

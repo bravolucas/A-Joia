@@ -1,0 +1,61 @@
+name: Auditar piloto F2 em dez temporadas
+on:
+  pull_request:
+    branches: [integracao/f2-piloto-evolucao-mensal-dez15, main]
+    paths:
+      - 'scripts/auditar-piloto-evolucao-f2.mjs'
+      - 'scripts/diagnosticar-piloto-f2.mjs'
+      - 'scripts/comparar-piloto-evolucao-f2.mjs'
+      - 'src/simulacao/creditoPermanenteF2.js'
+      - 'src/treinador/saldoMensalF2.js'
+      - 'src/treinador/sincronizarEvolucaoMensalF2.js'
+      - 'src/treinador/inscricoesMercadoHistoria.js'
+      - 'tests/fm-f2-sincronizar-evolucao.test.mjs'
+      - '.github/workflows/auditar-piloto-evolucao-f2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        origem: [direta, legado]
+        modo: [ativo, controle]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f2-sincronizar-evolucao.test.mjs tests/fm-f2-piloto-evolucao.test.mjs
+      - run: node scripts/auditar-piloto-evolucao-f2.mjs 10 ${{ matrix.origem }} ${{ matrix.modo }} ${{ matrix.origem == 'direta' && 'A' || 'B' }} auditoria/f2.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f2-${{ matrix.origem }}-${{ matrix.modo }}
+          path: auditoria/f2.json
+          if-no-files-found: error
+  comparar:
+    needs: simular
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: f2-*
+          path: comparacao
+      - run: node scripts/comparar-piloto-evolucao-f2.mjs comparacao
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resumo-piloto-f2
+          path: resumo-f2.json
+          if-no-files-found: warn

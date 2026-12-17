@@ -1,3 +1,4 @@
+import {rotinaEmCampoF46} from './rotinasBolasParadasHistoria.js';
 import {criarEstadoDinamicoHistoria,simularDinamicaHistoria,programarTrocaManualHistoria,definirTaticaManualHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
 import {planoInicialF4,validarAjusteTaticoF4} from './planoTaticoF4.js';
 import {saldoTrocasHistoria,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
@@ -67,7 +68,7 @@ export function iniciarProrrogacaoManualHistoria(sessao){
 }
 export function painelSessaoPartidaHistoria(sessao){
  const e=sessao.estado,m=Math.max(1,e.ate);
- return {minuto:e.ate,pro:sessao.pro,contra:sessao.contra,limite:e.limiteManual??90,encerrada:!!e.encerramento||e.ate===(e.limiteManual??90),
+ return {minuto:e.ate,pro:sessao.pro,contra:sessao.contra,limite:e.limiteManual??90,...(e.bolasParadasF46?{rotinaBolasParadas:rotinaEmCampoF46(e,m,e.bolasParadasF46)}:{}),encerrada:!!e.encerramento||e.ate===(e.limiteManual??90),
   campo:e.participantes.filter(p=>!p.expulso&&!p.lesionado&&p.inicio<=m&&p.fim>=m).map(p=>({...p,vaga:vagaEmMinutoHistoria(p,m),condicaoAtual:condicaoDurantePartidaHistoria(p,m)})),
   banco:(e.escalacao?.banco||[]).filter(p=>!e.participantes.some(x=>x.id===String(p.id))&&!e.plano.some(t=>t.minuto>e.ate&&t.entra.id===String(p.id))),
   ...saldoTrocasHistoria(e,e.ate+1,{incluirPlano:true}),...(e.encerramento?{podeTrocar:false}:{})};

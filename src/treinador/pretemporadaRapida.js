@@ -4,7 +4,7 @@ import {registrarPersonagemTecnico,personagemDestaqueTecnico} from './momentosTe
 const limitar=(n,min,max)=>Math.max(min,Math.min(max,n));
 const hash=s=>[...s].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,2166136261);
 // Valores em € mil, como toda a economia do treinador.
-export const formatarVerbaRapida=n=>n>=1000?`€ ${(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})} mi`:`€ ${n.toLocaleString('pt-BR')} mil`;
+export const formatarVerbaRapida=n=>!Number.isFinite(n)?'—':n>=1000?`€ ${(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})} mi`:`€ ${n.toLocaleString('pt-BR')} mil`;
 const dinheiro=formatarVerbaRapida;
 export const verbaPretemporada=t=>t.verbaRapida??limitar((!t.modoTreinadorRapido&&t.gestao?.clube===t.clube?t.gestao.saldo:undefined)??Math.round(((t.elenco||50)-25)**2*2),500,5000);
 export const renovarVerbaPretemporada=t=>{const saldo=verbaPretemporada(t);return saldo+Math.min(350,Math.max(0,6000-saldo));};

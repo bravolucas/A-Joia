@@ -1,0 +1,22 @@
+name: Validar observação de atletas F12
+on:
+  pull_request:
+    branches: [integracao/f2-f7-consolidada-dez16]
+    paths:
+      - 'src/treinador/poolElegiveisF12.js'
+      - 'tests/fm-f12-pool-elegiveis.test.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pool:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f12-pool-elegiveis.test.mjs tests/fm-f12-reposicao.test.mjs tests/fm-f12-disponibilidade-convocacao.test.mjs
+      - run: npm run build

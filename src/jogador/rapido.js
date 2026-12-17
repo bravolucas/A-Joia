@@ -2187,7 +2187,7 @@ function fecharTemporadaBase(c0, card0) {
   // vaga continental para o ano seguinte (só conta se você continuar no clube)
   const torneiosVagas=[...(card.copaNac?[{nome:card.copaNac.nome,campeao:card.copaNac.fase==='Campeão'?card.clube:card.copaNac.campeao,vice:card.copaNac.fase==='Vice-campeão'?card.clube:card.copaNac.vice}]:[]),...card.titulos.filter(t=>t.tipo==='continental').map(t=>({nome:t.nome,campeao:card.clube}))];
   const torneiosRegistrados=torneiosDaEdicao({torneiosMundo:torneiosVagas,torneios:torneiosDaEdicao(card)});
-  c.vagasInternacionaisClubes=calcularVagasRapidas({ano:card.ano,classificacoesMundo:{...(card.classificacoesMundo||{}),[card.ligaId]:{classificacao:(card.tabelaLiga||[]).map(nome=>({nome}))}},torneios:torneiosRegistrados,ligasMundo:antes.ligas});
+  c.vagasInternacionaisClubes=calcularVagasRapidas({ano:card.ano,classificacoesMundo:{...(card.classificacoesMundo||{}),[card.ligaId]:{classificacao:(card.tabelaLiga||[]).map(nome=>({nome}))}},torneios:torneiosRegistrados,ligasMundo:antes.ligas,historiaV2:antes.ritmo==='intenso'});
   c.vagasInternacionaisAno=card.ano+1;
   card.vagaProximaTemporada=c.vagasInternacionaisClubes[card.clube]||null;
   c.vagaContinental=!!c.vagasInternacionaisClubes[c.clubeNome];

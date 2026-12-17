@@ -4,8 +4,8 @@ import {registrosNegociacaoF11} from './negociacoesF11.js';
 export function relatorioCandidaturasF11(t){
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2)return null;
  const unicas=new Map();
- for(const a of t.candidaturasTecnico||[]){
-  if(!Number.isInteger(a?.ano)||typeof a.clube!=='string'||!a.clube||typeof a.aceito!=='boolean')continue;
+ for(const a of Array.isArray(t.candidaturasTecnico)?t.candidaturasTecnico:[]){
+  if(!Number.isInteger(a?.ano)||(Number.isInteger(t.ano)&&a.ano>t.ano)||typeof a.clube!=='string'||!a.clube||typeof a.aceito!=='boolean')continue;
   const k=a.ano+'|'+a.clube;if(!unicas.has(k))unicas.set(k,{ano:a.ano,clube:a.clube,aceito:a.aceito,motivo:typeof a.motivo==='string'?a.motivo:null});
  }
  const negociacoes=registrosNegociacaoF11(t),desfechos=new Map(negociacoes.map(a=>[a.ano+'|'+a.clube,a]));

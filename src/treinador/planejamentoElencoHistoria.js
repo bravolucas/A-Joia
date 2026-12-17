@@ -51,13 +51,19 @@ export function planejarElencoHistoria(t,elenco=[],{data}={}){
   const retornam=principais.filter(emprestado),vencemDepois=principais.filter(j=>!emprestado(j)&&contrato(j)===2);
   const veteranos=principais.filter(riscoIdade);
   const sucessores=principais.filter(j=>!emprestado(j)&&idade(j)!==null&&idade(j)<=23&&contrato(j)!==null&&contrato(j)>2).sort((a,b)=>(nota(b)??0)-(nota(a)??0)||ordem(a,b));
+  const veteranosOrdenados=[...veteranos].sort((a,b)=>(nota(b)??0)-(nota(a)??0)||ordem(a,b));
+  const paresSucessao=veteranosOrdenados.map((v,i)=>{
+   const s=sucessores[i],nv=nota(v),ns=s?nota(s):null;
+   const diferenca=nv!==null&&ns!==null?Math.max(0,nv-ns):null;
+   return {veterano:perfil(v),sucessor:s?perfil(s):null,diferenca,estado:!s?'sem-sucessor':diferenca===null?'avaliar':diferenca<=3?'pronto':'desenvolver'};
+  });
   const prioridade=atual.vagasXI[pos]>0||atual.faltantes[pos]>0?'urgente':
    prox.vagasXI[pos]>0||prox.faltantes[pos]>0?'alta':
    seguinte.vagasXI[pos]>0||seguinte.faltantes[pos]>0||veteranos.length?'planejar':'coberta';
   return {posicao:pos,minimo:MINIMOS_ELENCO[pos],principais:principais.length,atual:atual.contagem[pos],faltantes:atual.faltantes[pos],
    xiAbertas:atual.vagasXI[pos],xiDesfalques:Math.max(0,disponivel.vagasXI[pos]-atual.vagasXI[pos]),
    proximaFalta:prox.faltantes[pos],proximaXI:prox.vagasXI[pos],seguinteFalta:seguinte.faltantes[pos],seguinteXI:seguinte.vagasXI[pos],
-   prioridade,vencem:vencem.map(perfil),retornam:retornam.map(perfil),vencemDepois:vencemDepois.map(perfil),veteranos:veteranos.map(perfil),sucessores:sucessores.map(perfil),riscoSucessao:veteranos.length>sucessores.length};
+   prioridade,vencem:vencem.map(perfil),retornam:retornam.map(perfil),vencemDepois:vencemDepois.map(perfil),veteranos:veteranos.map(perfil),sucessores:sucessores.map(perfil),paresSucessao,riscoSucessao:paresSucessao.some(p=>p.estado!=='pronto')};
  });
  const peso={urgente:0,alta:1,planejar:2,coberta:3};
  const necessidades=[...linhas].sort((a,b)=>peso[a.prioridade]-peso[b.prioridade]||b.xiAbertas-a.xiAbertas||b.faltantes-a.faltantes||b.proximaXI-a.proximaXI||posicoes.indexOf(a.posicao)-posicoes.indexOf(b.posicao));

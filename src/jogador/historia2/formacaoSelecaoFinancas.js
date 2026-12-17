@@ -92,7 +92,14 @@ export function jogarAmistosoBaseH3(c,{optIn=false}={}){
  const rodada=jogos.length+1;
  let seed=2166136261;for(const ch of String(c.museuId)+':base:'+rodada)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
  const nota=Math.max(0,Math.min(100,r.media+(seed%21)-10));
- return {...c,formacaoH3:{...f,amistosos:[...jogos,{rodada,nota}]}};
+ const sorte=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};
+ const adversario=['Sub-17 regional','Sub-17 visitante','Seleção regional sub-17'][rodada-1];
+ const golsEquipe=Math.min(5,sorte(4)+(nota>=70?1:0)),golsAdversario=sorte(4);
+ const atacante=['ATA','PE','PD','SA'].includes(f.posicao),goleiro=f.posicao==='GOL';
+ const gols=goleiro?0:Math.min(golsEquipe,atacante?sorte(3):sorte(2));
+ const assistencias=goleiro?0:Math.min(golsEquipe-gols,sorte(2));
+ const partida={rodada,nota,adversario,golsEquipe,golsAdversario,gols,assistencias,minutos:90,...(goleiro?{defesas:1+sorte(7),semSofrerGol:golsAdversario===0}:{})};
+ return {...c,formacaoH3:{...f,amistosos:[...jogos,partida]}};
 }
 export function mediaAmistososBaseH3(c){
  const f=c?.formacaoH3,j=lista(f?.amistosos);

@@ -148,7 +148,9 @@ export function destinoDaVenda(c,j){
   }
   const carencia=posicao?(necessidades.faltantes[posicao]||0):0;
   const afinidade=Math.abs(cl.forca-qualidade);
-  const prioridade=carencia*100+Math.max(0,26-elenco.length)*2-afinidade*3-dispensarIds.length*9;
+  const adequacao=ctx?afinidadeRecrutamentoInstitucional(cl.nome,j.idade).adequacao:null;
+  const bonusInstitucional=adequacao==='alta'?4:adequacao==='media'?2:0;
+  const prioridade=carencia*100+Math.max(0,26-elenco.length)*2-afinidade*3-dispensarIds.length*9+bonusInstitucional;
   return [{cl,prioridade,dispensarIds}];
  }).sort((a,b)=>b.prioridade-a.prioridade||a.cl.nome.localeCompare(b.cl.nome));
  const escolhido=candidatos[0];

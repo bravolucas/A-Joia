@@ -52,3 +52,22 @@ test('H3 acompanha evolução real desde a base e estreia em histórico fora de 
  const a=registrarPrologoH3(c(),'defesa',{optIn:true});const b={...a,attrs:{defesa:70,passe:51},temporadas:[{ano:2032,jogos:5},{ano:2031,jogos:1},{ano:2029,jogos:2}]};
  const f=consultarFormacaoH3(b);assert.equal(f.estreia,2031);assert.deepEqual(f.progresso.map(x=>x.variacao),[5,0,null]);assert.equal(a.formacaoH3.avaliacao[0].valor,65);
 });
+
+import {registrarSessaoBaseH3,resultadoBaseH3} from '../src/jogador/historia2/formacaoSelecaoFinancas.js';
+test('H3 sessões opcionais, únicas, persistidas e sem alteração profissional',()=>{
+ const inicial={museuId:'base',idade:16,ano:2030,posicao:'ATA',attrs:{finalizacao:70,fisico:60,drible:65}};
+ const p=registrarPrologoH3(inicial,'finalizacao',{optIn:true});
+ assert.equal(registrarSessaoBaseH3(p,'finalizacao'),p);
+ const a=registrarSessaoBaseH3(p,'finalizacao',{optIn:true});
+ assert.equal(registrarSessaoBaseH3(a,'finalizacao',{optIn:true}),a);
+ assert.equal(registrarSessaoBaseH3(a,'defesa',{optIn:true}),a);
+ const b=registrarSessaoBaseH3(a,'fisico',{optIn:true});
+ const d=registrarSessaoBaseH3(b,'drible',{optIn:true});
+ assert.equal(resultadoBaseH3(a).media,null);
+ assert.equal(resultadoBaseH3(d).media,67);
+ assert.equal(resultadoBaseH3(d).resultado,'aprovado');
+ assert.deepEqual(resultadoBaseH3(JSON.parse(JSON.stringify(d))),resultadoBaseH3(d));
+ assert.deepEqual(d.attrs,inicial.attrs);
+ const contratado={...p,flags:{baseEscolhida:true}};
+ assert.equal(registrarSessaoBaseH3(contratado,'finalizacao',{optIn:true}),contratado);
+});

@@ -1,3 +1,4 @@
+import {afinidadeRecrutamentoInstitucional} from '../treinador/perfilInstitucional.js';
 import {mercadoFinanceiroHistoria,contextoFinanceiroOfertasHistoria} from '../treinador/financasOfertasHistoria.js';
 import {folhasSalariaisHistoria} from '../treinador/emprestimoHistoria.js';
 import {CLUBES} from '../dados/data.js';
@@ -68,9 +69,14 @@ export function precoPedidoMundo(mundo,p,compradorForca,{ligaLivreHistoria=null}
   ...(ligaLivreHistoria?{resistenciaVenda:titular&&forcaVendedor>=(compradorForca??0)+8?'alta':titular?'moderada':'normal'}:{}),
   emprestavel:!titular&&p.idade<=23&&!p.emprestimo};
 }
+export function notaSugestaoMercadoHistoria(p,g){
+ const distancia=Math.abs(p.ovr-g.forcaMercado);
+ const adequacao=afinidadeRecrutamentoInstitucional(g.clube,p.idade).adequacao;
+ return distancia+(adequacao==='baixa'?2:adequacao==='media'?1:0);
+}
 export function mercadoDoMundo(mundo,g,opcoes={}){
  const usados=new Set(g.movimentos.filter(m=>m.ano===g.ano&&['compra','venda','emprestimo-entrada','dispensa'].includes(m.tipo)).map(m=>chave(m.mundoId??m.jogador)));
- return ['GOL','DEF','MEI','ATA'].flatMap(setor=>mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome!==g.clube&&setorJogador(p)===setor&&!usados.has(chave(p.id))&&!p.emprestimo).sort((a,b)=>Math.abs(a.ovr-g.forcaMercado)-Math.abs(b.ovr-g.forcaMercado)||chave(a.id).localeCompare(chave(b.id))).slice(0,3).map(p=>({...jogadorDaGestao(p),id:p.id,clubeVendedor:p.clubeNome||null,...precoPedidoMundo(mundo,p,g.forcaMercado,opcoes),origem:'mercado'})));
+ return ['GOL','DEF','MEI','ATA'].flatMap(setor=>mundo.jogadores.filter(p=>!p.aposentado&&p.clubeNome!==g.clube&&setorJogador(p)===setor&&!usados.has(chave(p.id))&&!p.emprestimo).sort((a,b)=>(opcoes.ligaLivreHistoria?notaSugestaoMercadoHistoria(a,g)-notaSugestaoMercadoHistoria(b,g):Math.abs(a.ovr-g.forcaMercado)-Math.abs(b.ovr-g.forcaMercado))||chave(a.id).localeCompare(chave(b.id))).slice(0,3).map(p=>({...jogadorDaGestao(p),id:p.id,clubeVendedor:p.clubeNome||null,...precoPedidoMundo(mundo,p,g.forcaMercado,opcoes),origem:'mercado'})));
 }
 /** Migração explícita: o elenco administrado prevalece; atletas do cadastro antigo
  * permanecem disponíveis, com suas identidades e histórias, sem inventar vendas. */

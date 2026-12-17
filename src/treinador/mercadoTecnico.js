@@ -1,3 +1,5 @@
+import {registrarAtividadeGestaoF11} from './atividadesProfissionaisF11.js';
+import {configurarBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {podeAlterarFolhaHistoria} from './tetoSalarialHistoria.js';
 import {definirFocoIndividualF5} from './focoIndividualF5.js';
 import {mercadoFinanceiroHistoria,inicializarOrcamentoMercadoHistoria,contextoFinanceiroOfertasHistoria,conciliarOfertasFinanceirasHistoria} from './financasOfertasHistoria.js';
@@ -19,6 +21,8 @@ import {conectarElencoMundo,aplicarNegociacaoMundo,destinoDaVenda,jogadorDaGesta
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEuro} from '../simulacao/economia.js';
 import {carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
 import {cotarComissaoNominalHistoria} from './comissaoNominalHistoria.js';
+import {definirContatoComissaoPessoalF7,consultarComissaoPessoalF7} from './comissaoPessoalF7.js';
+import {configurarMandatoDiretorF7} from './mandatoDiretorF7.js';
 import { comissaoAtivaGestao, propostaComissaoTecnico } from './comissaoTecnico.js';
 /* Base de gestão do treinador. Valores em € mil; salários por mês.
    O gerador é próprio, para não consumir a aleatoriedade da simulação existente. */
@@ -692,12 +696,29 @@ export function contratarComissaoNominalHistoria(c,id,opcoes={}){
  const q=consultarComissaoNominalHistoria(c,id);
  validarCotacaoAcademia(q,opcoes.cotacao,['id','atletaId','cargo','clube','ano','salario','custo','contrato']);
  const g=c.tecnico.gestao;
- const gestao={...g,saldo:g.saldo-q.custo,comissao:[...comissaoAtivaGestao(g),{id:q.cargo,profissionalId:q.id,atletaId:q.atletaId,nome:q.nome,ano:q.ano,salario:q.salario,custo:q.custo}],movimentos:[...g.movimentos,{tipo:'comissao',cargo:q.cargo,profissionalId:q.id,atletaId:q.atletaId,nome:q.nome,valor:q.custo,moeda:'EUR',ano:q.ano}]};
+ const gestao={...g,saldo:g.saldo-q.custo,comissao:[...comissaoAtivaGestao(g),{id:q.cargo,profissionalId:q.id,atletaId:q.atletaId,nome:q.nome,ano:q.ano,salario:q.salario,custo:q.custo,...(q.perfilOlheiroF7?{perfilOlheiroF7:q.perfilOlheiroF7}:{})}],movimentos:[...g.movimentos,{tipo:'comissao',cargo:q.cargo,profissionalId:q.id,atletaId:q.atletaId,nome:q.nome,valor:q.custo,moeda:'EUR',ano:q.ano}]};
  return aplicarNegociacaoMundo(c,gestao);
 }
 
 export function negociarElencoTecnico(c,tipo,id,anos=3){
  try {
+  if(tipo==='bolas-paradas-f46'){
+   const novo=configurarBolasParadasHistoria(c,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Rotinas de bolas paradas registradas.',erro:false}}};
+  }
+  if(tipo==='mandato-diretor-f7'){
+   const novo=configurarMandatoDiretorF7(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:id==='manual'?'Planejamento delegado revogado.':'Mandato de planejamento autorizado.',erro:false}}};
+  }
+  if(tipo==='comissao-pessoal-f7'){
+   const novo=definirContatoComissaoPessoalF7(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:anos.manter?'Profissional incluído na lista de confiança.':'Profissional retirado da lista de confiança.',erro:false}}};
+  }
+  if(tipo==='convidar-comissao-pessoal-f7'){
+   if(!consultarComissaoPessoalF7(c).some(p=>p.id===String(id)&&p.disponivel))throw Error('Profissional de confiança não está livre para novo contrato.');
+   const novo=contratarComissaoNominalHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Novo contrato do profissional de confiança confirmado.',erro:false}}};
+  }
   if(tipo==='foco-individual-f5'){
    const novo=definirFocoIndividualF5(c,id,anos);
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:anos===null?'Foco individual removido.':'Foco individual definido.',erro:false}}};
@@ -735,6 +756,6 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
    'oferta-contra':respostaOferta==='aceita'?'O clube aceitou sua contraproposta. Confirme para fechar o negócio.':'O clube recusou a contraproposta e retirou a oferta.'};
   const delta=mediaElenco(novo.tecnico.gestao)-mediaElenco(criarGestaoTecnico(c.tecnico));
   novo.tecnico.gestao.ajusteNumerico=(c.tecnico.gestao?.ajusteNumerico||0)+delta;
-  return {...novo,tecnico:{...novo.tecnico,elenco:limitar((Number(c.tecnico.elenco)||50)+delta,10,95),avisoGestao:{texto:textos[tipo],erro:false}}};
+  return registrarAtividadeGestaoF11(c,{...novo,tecnico:{...novo.tecnico,elenco:limitar((Number(c.tecnico.elenco)||50)+delta,10,95),avisoGestao:{texto:textos[tipo],erro:false}}},tipo);
  } catch(erro){return {...c,tecnico:{...c.tecnico,avisoGestao:{texto:erro.message,erro:true}}};}
 }

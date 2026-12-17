@@ -21,14 +21,7 @@ export function atualizarSelecoesDinamicasV2({jogadores,catalogo,ano,anterior={}
  const grupos=new Map();for(const p of jogadores||[])if(disponivel(p)){if(!grupos.has(p.nac))grupos.set(p.nac,[]);grupos.get(p.nac).push(p);}
  const selecoes={};
  for(const n of catalogo){
-  const base=num(n.elenco,60),convocados=convocarSelecaoV2(grupos.get(n.nac)||[],n.nac);
-  const setores=['GOL','DEF','MEI','ATA'],vagas=[1,4,3,3];
-  const cobertura=setores.reduce((s,k,i)=>s+Math.min(vagas[i],convocados.filter(p=>setorJogador(p)===k).length),0)/11;
-  const aval=avaliarForcaEquipe({base,elenco:convocados,completo:false});
-  // Países pouco representados no catálogo mantêm referência parcial; não são zerados.
-  const peso=Math.min(.9,cobertura*.9);
-  const forca=Math.round(clamp(base*(1-peso)+aval.forca*peso,10,99)*10)/10;
-  selecoes[n.nac]={nac:n.nac,nome:n.nome,ano,forca,ataque:Math.round((base*(1-peso)+aval.ataque*peso)*10)/10,defesa:Math.round((base*(1-peso)+aval.defesa*peso)*10)/10,cobertura,convocados};
+  selecoes[n.nac]=avaliarListaSelecaoV2(n,ano,convocarSelecaoV2(grupos.get(n.nac)||[],n.nac));
  }
  const ranking=Object.values(selecoes).sort((a,b)=>b.forca-a.forca||a.nac.localeCompare(b.nac)).map((s,i)=>({nac:s.nac,forca:s.forca,posicao:i+1}));
  const historico=(anterior.historico||[]).filter(a=>a.ano!==ano&&a.ano<ano);
@@ -36,4 +29,14 @@ export function atualizarSelecoesDinamicasV2({jogadores,catalogo,ano,anterior={}
 }
 export function catalogoSelecoesV2(catalogo,estado){
  return catalogo.map(n=>{const s=estado?.selecoes?.[n.nac];return s?{...n,elenco:s.forca,forca:s.forca,ataque:s.ataque,defesa:s.defesa,exigencia:Math.max(30,s.forca-17),motorTecnico:2}:n;});
+}
+
+export function avaliarListaSelecaoV2(n,ano,convocados){
+  const base=num(n.elenco,60);
+  const setores=['GOL','DEF','MEI','ATA'],vagas=[1,4,3,3];
+  const cobertura=setores.reduce((s,k,i)=>s+Math.min(vagas[i],convocados.filter(p=>setorJogador(p)===k).length),0)/11;
+  const aval=avaliarForcaEquipe({base,elenco:convocados,completo:false});
+  const peso=Math.min(.9,cobertura*.9);
+  const forca=Math.round(clamp(base*(1-peso)+aval.forca*peso,10,99)*10)/10;
+  return {nac:n.nac,nome:n.nome,ano,forca,ataque:Math.round((base*(1-peso)+aval.ataque*peso)*10)/10,defesa:Math.round((base*(1-peso)+aval.defesa*peso)*10)/10,cobertura,convocados};
 }

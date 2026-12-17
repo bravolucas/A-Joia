@@ -7,6 +7,8 @@ import {prepararGestaoTecnico,negociarElencoTecnico,consultarCompraScoutingHisto
 import {pausaJanelaIntermediariaHistoria,fecharJanelaIntermediariaHistoria} from '../src/treinador/janelaRecrutamentoHistoria.js';
 import {jogadorDaGestao} from '../src/simulacao/elencoUnificado.js';
 import {estatisticasDasPartidas} from '../src/simulacao/estatisticasMundo.js';
+import {aplicarCreditoMensalAtletaF2,creditoAplicadoValidoF2,atletaBaseCreditoF2,reconciliarOvrAnualF2} from '../src/simulacao/creditoPermanenteF2.js';
+import {evolucaoProgressivaHistoria} from '../src/simulacao/desenvolvimentoAtletaHistoria.js';
 function fixture(){
  let c=prepararGestaoTecnico({nome:'Treinador',idade:45,ano:2030,mundo:gerarMundoJogadores(geradorTecnico('unificado')),tecnico:{modalidade:'historia',motorTecnicoVersao:2,clube:'Avaí',liga:'brasileirao',elenco:65,ano:2030,fase:'pretemporada',temporadas:[],personagens:[],reputacao:50,moral:50,diretoria:60,torcida:50}});
  const p={id:'livre-fixture',nome:'Livre',clubeNome:null,contrato:0,salario:0,economia:c.mundo.economia,ovr:45,idade:23,posicao:'ATA',liga:'brasileirao',carreira:{jogos:10,gols:2}};
@@ -188,4 +190,29 @@ test('livre na janela intermediária: luvas são o único desembolso imediato e 
  assert.equal(r.tecnico.gestao.saldo,c.tecnico.gestao.saldo-luvas);assert.equal(r.mundo.transferencias.at(-1).valor,0);
  assert.equal(r.mundo.jogadores.find(p=>p.id===q.id).movimentos.at(-1).luvas,luvas);assert.equal(JSON.stringify(c),antes);
  const invalido=negociarElencoTecnico(c,'compra-scouting',q.id,{...termos,valor:1});assert.equal(invalido.tecnico.avisoGestao.erro,true);assert.deepEqual(invalido.mundo,c.mundo);
+});
+
+
+test('F2 piloto: venda intermediária real preserva crédito, identidade, histórico e limite anual',()=>{
+ let c=fixture();const t=c.tecnico,g=t.gestao,modelo=c.mundo.jogadores.find(p=>p.clubeNome===t.clube&&!p.aposentado&&p.posicao==='ATA');
+ const destino=CLUBES.find(cl=>{const n=c.mundo.jogadores.filter(p=>p.clubeNome===cl.nome&&!p.aposentado).length;return cl.nome!==t.clube&&(t.ligasMundo?.[cl.nome]||cl.liga)===t.liga&&n>0&&n<30;});
+ assert.ok(modelo&&destino);
+ const forca=t.forcasMundo?.[destino.nome]??destino.forca??60;
+ const inicial={...modelo,id:'venda-credito-f2',nome:'Jovem desenvolvido',ovr:Math.max(40,Math.min(85,Math.round(forca)-3)),idade:19,potencial:99,picoIdade:28,profissionalismo:95,contrato:2,salario:5,valor:50,voce:false,emprestimo:undefined,chegadaIntermediariaHistoria:undefined,atributosHistoria:undefined,movimentos:[]};
+ const ctx={ano:t.ano,temporada:(c.mundo.temporada||0)+1,seed:'teste-venda-f2'};
+ const p=aplicarCreditoMensalAtletaF2(inicial,{id:inicial.id,base:{id:inicial.id,idade:20,posicao:inicial.posicao,ovr:inicial.ovr,potencial:99,picoIdade:28},contexto:{estrutura:95,treino:1},utilizacoes:Array(8).fill(1)},ctx);
+ assert.ok(p.ovr>inicial.ovr,'fixture precisa de crédito efetivamente aplicado');
+ c={...c,mundo:{...c.mundo,jogadores:[...c.mundo.jogadores,p],caixaClubes:{[t.clube]:g.saldo,[destino.nome]:100000},financasClubesV2:{[destino.nome]:{tetoSalarial:100000}}},tecnico:{...t,gestao:{...g,elenco:[...g.elenco,jogadorDaGestao(p)]},calendarioRecentes:[{ano:t.ano,data:6.9}]}};
+ const q=consultarVendaIntermediariaHistoria(c,p.id);assert.equal(q.status,'negociavel',q.motivo);assert.equal(q.destino,destino.nome);
+ const antes=JSON.stringify(c),r=negociarElencoTecnico(c,'venda-intermediaria',p.id,{cotacao:q});
+ assert.equal(r.tecnico.avisoGestao.erro,false,r.tecnico.avisoGestao.texto);assert.equal(JSON.stringify(c),antes);
+ assert.equal(r.mundo.jogadores.filter(x=>x.id===p.id).length,1);
+ const vendido=JSON.parse(JSON.stringify(r.mundo.jogadores.find(x=>x.id===p.id)));
+ assert.equal(vendido.clubeNome,destino.nome);assert.equal(vendido.ovr,p.ovr);assert.equal(vendido.atributosHistoria,p.atributosHistoria);
+ assert.deepEqual(vendido.creditoMensalAplicadoF2,p.creditoMensalAplicadoF2);
+ const credito=creditoAplicadoValidoF2(vendido,ctx);assert.ok(credito);
+ const abertura=atletaBaseCreditoF2(vendido,credito),envelhecido={...vendido,idade:20},anual={ano:t.ano,seed:ctx.seed,utilizacao:.5,estrutura:55,treino:0};
+ const final=reconciliarOvrAnualF2(envelhecido,abertura,credito,anual);
+ assert.equal(final,Math.max(p.ovr,evolucaoProgressivaHistoria({...envelhecido,ovr:inicial.ovr},anual)));
+ assert.ok(final<=inicial.ovr+6);assert.equal(r.mundo.caixaClubes[destino.nome],100000-q.valor);assert.equal(r.tecnico.gestao.saldo,g.saldo+q.valor);
 });

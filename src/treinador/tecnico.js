@@ -1,8 +1,16 @@
+import {consolidarReforcosF11} from './aproveitamentoReforcosF11.js';
+import {consolidarPromocoesF11} from './aproveitamentoBaseF11.js';
+import {registrarNegociacaoF11} from './negociacoesProfissionaisF11.js';
+import {aplicarConvocacaoConfirmadaF12} from './convocacaoConfirmadaF12.js';
+import {preferenciasBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {aplicarMandatoTrocasSessaoHistoria} from './delegacaoHistoria.js';
 import {registrarContratacaoHistoria,desvincularAnoSemClubeHistoria} from './transicoesProfissionaisHistoria.js';
 import {iniciarSessaoPartidaHistoria,decidirSessaoPartidaHistoria,avancarSessaoPartidaHistoria,resultadoSessaoPartidaHistoria,iniciarProrrogacaoManualHistoria} from './sessaoPartidaHistoria.js';
 import {registrarAcompanhamentoMensalF2} from './acompanhamentoMensalF2.js';
 import {registrarSaldoMensalF2} from './saldoMensalF2.js';
+import {avancarMissoesScoutingF7} from './scoutingHistoria.js';
+import {avancarMandatoDiretorF7} from './mandatoDiretorF7.js';
+import {aplicarPilotoEvolucaoMensalF2} from './sincronizarEvolucaoMensalF2.js';
 import {registrarExposicaoIndividualF5,focosEvolucaoF5,posicoesEvolucaoF5} from './focoIndividualF5.js';
 import {registrarConfrontoTecnicoF15} from './confrontosTecnicosF15.js';
 import {definirPlanoTreinoHistoria,aplicarTreinoProjetadoHistoria} from './treinamentoHistoria.js';
@@ -18,6 +26,7 @@ import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {contratarComissoesIAHistoria} from './comissaoIAHistoria.js';
 import {prepararGestaoTecnico} from './mercadoTecnico.js';
+import {recuperarExClubeAntesDaTemporadaF8} from './recuperacaoTransicaoF8.js';
 import {manchetesDoTecnico} from '../jogador/manchetesJogador.js';
 import {atualizarProjecaoGestao,migrarEconomiaMundo} from '../simulacao/elencoUnificado.js';
 import {clonarEstado} from '../simulacao/clonarEstado.js';
@@ -169,7 +178,14 @@ function atualizarMercadoHistoria(c,a){
 function registrarHistoriaTecnico(c){
  const t=c?.tecnico,a=t?.temporadas?.at(-1);if(!a||t.fase!=='resultado'||t.copasEmJogo||t.finaisPendentes?.length)return c;
  if(c.historiaFutebol?.anos?.includes(a.ano)&&!(c.tecnico?.universo||c.universo)?.anos?.includes(a.ano))return c;
- const anual={...a},novo=atualizarMercadoHistoria(registrarUniversoAno(c,anual),anual);
+ const anual={...a};
+ // Reaproveita fichas canônicas antes da compactação anual; não gera minutos.
+ const temPromocoes=t.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.promocoesAcompanhadasF11?.some(x=>!x.resultado&&x.ano===a.ano&&x.clube===a.clube);
+ const temReforcos=t.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.reforcosF11?.some(x=>!x.resultado&&x.ano===a.ano&&x.clube===a.clube);
+ const participacaoF11=temPromocoes||temReforcos?participacaoDesenvolvimentoHistoria(a,c.mundo?.jogadores||[]):null;
+ const baseAcompanhada=temPromocoes?consolidarPromocoesF11(t,a,participacaoF11):t;
+ const acompanhado=temReforcos?consolidarReforcosF11(baseAcompanhada,a,participacaoF11):baseAcompanhada;
+ const novo=atualizarMercadoHistoria(registrarUniversoAno(acompanhado===t?c:{...c,tecnico:acompanhado},anual),anual);
  const temporadas=[...novo.tecnico.temporadas];const {partidasLiga:placaresArquivados,...resumoAno}=a;temporadas[temporadas.length-1]={...resumoAno,classificacoesMundo:resumirTabelas(anual.classificacoesMundo),...(anual.movimentosMundo?{movimentosMundo:anual.movimentosMundo}:{}),...(anual.feitosHistoricos?{feitosHistoricos:anual.feitosHistoricos}:{}),...(anual.recordesEventos?{recordesEventos:anual.recordesEventos}:{})};
  return {...novo,tecnico:{...novo.tecnico,temporadas}};
 }
@@ -607,7 +623,7 @@ export function candidatarTecnico(c,nome){
  const tentativas=(t.candidaturasTecnico||[]).filter(x=>x.ano===t.ano);
  if(t.modalidade!=='historia'&&tentativas.length>=5)return c;
  const aceito=geradorTecnico(String(c.codigo||c.nome)+'|candidatura|'+t.ano+'|'+nome)()<vaga.avaliacao.chance;
- const registro={ano:t.ano,clube:nome,aceito,motivo:aceito?'Diretoria interessada. Proposta disponível para negociação.':vaga.avaliacao.compatibilidade==='fora-da-faixa'?'A diretoria considerou o perfil pouco adequado ao projeto e preferiu outros candidatos.':'A diretoria preferiu avaliar outros candidatos.'};
+ const registro={ano:t.ano,clube:nome,aceito,...(vaga.avaliacao.criteriosF11?{criteriosF11:vaga.avaliacao.criteriosF11}:{}),motivo:aceito?'Diretoria interessada. Proposta disponível para negociação.':vaga.avaliacao.compatibilidade==='fora-da-faixa'?'A diretoria considerou o perfil pouco adequado ao projeto e preferiu outros candidatos.':'A diretoria preferiu avaliar outros candidatos.'};
  const proposta={...vaga.avaliacao.projeto,tipo:'clube',motivo:'Candidatura aceita',motivoVaga:vaga.posto.motivoVaga,rival:CLASSICOS.some(d=>Array.isArray(d)&&d.includes(t.clube)&&d.includes(nome)),objetivo:objetivoTecnico({...t,clube:nome,liga:vaga.liga,elenco:vaga.elenco}).nome};
  return {...c,tecnico:{...t,candidaturasTecnico:[...(t.candidaturasTecnico||[]),registro],propostas:aceito?[...(t.propostas||[]),proposta]:t.propostas}};
 }
@@ -667,19 +683,21 @@ export function negociarContratoTecnico(c, clube, estrategia = 'prudente', rng =
   const opcao = ENTREVISTAS_TECNICO.find(x => x.id === estrategia);
   if (!proposta || !opcao) throw new Error('Proposta ou estratégia inválida.');
   const risco = riscoNegociacaoTecnico(t, proposta, estrategia);
+  const termosF11={proposta,estrategia,risco,salarioPedido:salarioNegociadoTecnico(proposta,estrategia,clausula&&proposta.tipo!=='selecao'),clausula};
   if (rng() < risco) {
     return { ...c, tecnico: { ...t, propostas: t.propostas.filter(p => p.nome !== clube),
-      ultimaNegociacao: { clube, estrategia, aceita: false, motivo: 'A diretoria recusou suas condições.' } } };
+      ultimaNegociacao: { clube, estrategia, aceita: false, motivo: 'A diretoria recusou suas condições.' }, ...registrarNegociacaoF11(t,{...termosF11,aceita:false}) } };
   }
   const contratado = aceitarPropostaTecnico(c, clube);
   const novo = contratado.tecnico;
-  return { ...contratado, tecnico: { ...novo,
+  const contratadoFinal={ ...novo,
     salario: salarioNegociadoTecnico(proposta, estrategia, clausula && proposta.tipo !== 'selecao'), versaoSalario: VERSAO_SALARIO_TECNICO,
     clausulaRebaixamento: clausula && proposta.tipo !== 'selecao' ? { clube, ano: t.ano } : null,
     diretoria: limitar(novo.diretoria + opcao.bonusDiretoria, 0, 100),
     torcida: limitar(novo.torcida + opcao.bonusTorcida, 0, 100),
     promessaContrato: estrategia === 'ambicioso' ? { clube, posicaoMaxima: 4, temporada: t.ano } : null,
-    ultimaNegociacao: { clube, estrategia, aceita: true, clausula: !!clausula } } };
+    ultimaNegociacao: { clube, estrategia, aceita: true, clausula: !!clausula } };
+  return {...contratado,tecnico:{...contratadoFinal,...registrarNegociacaoF11(t,{...termosF11,aceita:true,contratado:contratadoFinal})}};
 }
 export function aceitarPropostaTecnico(c, clube) {
   if(c?.tecnico?.copasEmJogo)throw new Error('Conclua as copas antes de trocar de trabalho.');
@@ -707,6 +725,7 @@ export function passarAnoDesempregado(c, rng = sorteio, escolha = 'esperar') {
   const t = c.tecnico;
   if(carreiraTecnicoEncerrada(t,idadeAtualTecnico(c)))throw new Error('Carreira de treinador encerrada.');
   if (!t.demitido && !t.desempregado) throw new Error('O treinador ainda tem contrato.');
+  c=recuperarExClubeAntesDaTemporadaF8(c,CLUBES);
   const op = ANO_SEM_CLUBE_TECNICO.find(x => x.id === escolha) || ANO_SEM_CLUBE_TECNICO.at(-1);
   const carteira = t.carteiraTecnico || { saldo: 0, pagamentos: [], compras: [] };
   const extras = op.id === 'curso' ? { formacaoLoja: Math.min(5, (t.formacaoLoja || 0) + 1), reputacao: limitar(t.reputacao - 1, 10, 99) }
@@ -1170,7 +1189,7 @@ export function simularEtapaTecnico(c, rng = sorteio) {
     const folhaRodada=t.modalidade==='historia'&&t.motorTecnicoVersao===2?escalacaoHistoricaTecnico(c,t,{registros:confrontos}):folhaJogo;
     const folhaAdversaria=folhaEmergencialAdversarioHistoria(c,adversario.nome);
     const odds=probabilidadesConfrontoTecnico(t,adversario,elencoRapido,folhaRodada,folhaAdversaria);
-    const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido,folhaRodada,folhaAdversaria),rng,{escalacao:folhaRodada,escalacaoAdversariaHistoria:folhaAdversaria,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,t.liga,i+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
+    const novoPlacar=t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(t,adversario,elencoRapido,folhaRodada,folhaAdversaria),rng,{...(t.modalidade==='historia'&&t.tipoEquipe!=='selecao'?{bolasParadasF46:preferenciasBolasParadasHistoria(t)}:{}),escalacao:folhaRodada,escalacaoAdversariaHistoria:folhaAdversaria,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,t.liga,i+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
     const r=novoPlacar?null:rng();
     const resultado=novoPlacar?.resultado??(r<odds.vitoria?'V':r<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') v++; else if (resultado === 'E') e++; else d++;
@@ -1270,13 +1289,13 @@ export function prepararSessaoLigaHistoria(c,proximo=proximoCompromissoTecnico(c
  const perfis=perfisConfrontoMotorTecnico(plano,proximo.adversario,elenco,folha,folhaAdversaria);
  const chave=chaveLigaManualHistoria(t,proximo);
  const sessao=iniciarSessaoPartidaHistoria(taxasPartidaTecnico(...perfis),{escalacao:folha,escalacaoAdversariaHistoria:folhaAdversaria,pro:t.clube,contra:proximo.adversario.nome,calibracaoHistoria:t.liga,semente:JSON.stringify(['historia-manual-liga',c.codigo||c.nome||'carreira',t.ano,t.liga,proximo.rodada,t.clube,proximo.adversario.nome])});
- return {chave,ano:t.ano,clube:t.clube,rodada:proximo.rodada,data:proximo.data,estrategia:'manter',probabilidades:probabilidadesConfrontoTecnico(plano,proximo.adversario,elenco,folha,folhaAdversaria),sessao:aplicarMandatoTrocasSessaoHistoria(t,sessao)};
+ return {chave,ano:t.ano,clube:t.clube,rodada:proximo.rodada,data:proximo.data,estrategia:'manter',probabilidades:probabilidadesConfrontoTecnico(plano,proximo.adversario,elenco,folha,folhaAdversaria),sessao:aplicarMandatoTrocasSessaoHistoria(t,{...sessao,estado:{...sessao.estado,bolasParadasF46:preferenciasBolasParadasHistoria(t)}})};
 }
 export function prepararSessaoCopaTecnicoHistoria(c,prox=proximoCompromissoTecnico(c.tecnico)){
  const t=c.tecnico;
  if(t.modalidade!=='historia'||t.motorTecnicoVersao!==2||!temCalendarioTecnico(t)||t.resultadoLigaPendente||prox?.tipo!=='copa'||!prox.decisao||prox.decisao.penaltis||!Number.isFinite(prox.data))return null;
  const {campanha,folha,folhaAdversaria}=prepararPartidaCopaHistoria(c,prox.campanha),sessao=iniciarSessaoCopaHistoria(campanha,folha,folhaAdversaria);
- return sessao?{tipo:'copa',chave:prox.chave,ano:t.ano,clube:t.clube,data:prox.data,estrategia:'controlar',perfilTecnicoUsuario:campanha.perfilTecnicoUsuario,sessao:aplicarMandatoTrocasSessaoHistoria(t,sessao)}:null;
+ return sessao?{tipo:'copa',chave:prox.chave,ano:t.ano,clube:t.clube,data:prox.data,estrategia:'controlar',perfilTecnicoUsuario:campanha.perfilTecnicoUsuario,sessao:aplicarMandatoTrocasSessaoHistoria(t,{...sessao,estado:{...sessao.estado,bolasParadasF46:preferenciasBolasParadasHistoria(t)}})}:null;
 }
 export function definirAcompanhamentoTecnico(c,ativo){
  validarMudancaTatica(c?.tecnico);
@@ -1305,7 +1324,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
   if ((t.decisoes?.length || 0) < QUANTIDADE_DECISOES_TECNICO) throw new Error('Tome as decisões da temporada antes de simular.');
   if (t.andamento?.rodadas || t.andamento?.jogos) throw new Error('Temporada em andamento: avance pelas etapas.');
   if (t.tipoEquipe === 'selecao') {
-    if(t.motorTecnicoVersao===2){t.sementeSelecoesV2=String(c.codigo||c.nome||'mundo');t.selecoesV2=atualizarSelecoesDinamicasV2({jogadores:c.mundo?.jogadores,catalogo:SELECOES_TECNICO,ano:t.ano,anterior:t.selecoesV2});}
+    if(t.motorTecnicoVersao===2){t.sementeSelecoesV2=String(c.codigo||c.nome||'mundo');t.selecoesV2=atualizarSelecoesDinamicasV2({jogadores:c.mundo?.jogadores,catalogo:SELECOES_TECNICO,ano:t.ano,anterior:t.selecoesV2});t.selecoesV2=aplicarConvocacaoConfirmadaF12(c,t.selecoesV2,SELECOES_TECNICO);}
     const resultado = simularAnoSelecaoTecnico(t, calcularOvrTecnico(t), forcaClubeTecnico(t), rng, {...opcoes,copasInterativas:t.copasEscolhaHabilitadas});
     const novo = {...t, ...resultado, idade:idadeAtualTecnico(c)+1, carteiraTecnico:creditarSalarioTecnico(t,t.ano,t.salario??salarioTecnico(t))};
     novo.propostas = gerarPropostasTecnico(novo,rng);
@@ -1385,7 +1404,7 @@ export function simularTemporadaTecnico(c, rng = sorteio, opcoes = {}) {
     const folhaRodada=manual?manual.sessao.estado.escalacao:t.modalidade==='historia'&&t.motorTecnicoVersao===2?escalacaoHistoricaTecnico(c,planoJogo,{registros:confrontos,data:datasCalendario?.[rodada]}):folhaJogo;
     const folhaAdversaria=manual?null:folhaEmergencialAdversarioHistoria(c,adversario.nome);
     const odds = manual?manual.probabilidades:probabilidadesConfrontoTecnico(planoJogo, adversario, elencoRapido, folhaRodada,folhaAdversaria);
-    const novoPlacar=manual?resultadoSessaoPartidaHistoria(manual.sessao):t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaRodada,folhaAdversaria),rng,{escalacao:folhaRodada,escalacaoAdversariaHistoria:folhaAdversaria,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,planoJogo.liga,rodada+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
+    const novoPlacar=manual?resultadoSessaoPartidaHistoria(manual.sessao):t.motorTecnicoVersao===2?(t.modalidade==='historia'?placarDinamicoHistoria:placarMotorTecnico)(...perfisConfrontoMotorTecnico(planoJogo,adversario,elencoRapido,folhaRodada,folhaAdversaria),rng,{...(t.modalidade==='historia'&&t.tipoEquipe!=='selecao'?{bolasParadasF46:preferenciasBolasParadasHistoria(t)}:{}),escalacao:folhaRodada,escalacaoAdversariaHistoria:folhaAdversaria,pro:t.clube,contra:adversario.nome,semente:JSON.stringify(['historia','liga',t.ano,planoJogo.liga,rodada+1,adversario.casa?t.clube:adversario.nome,adversario.casa?adversario.nome:t.clube])}):null;
     const sorteioResultado=novoPlacar?null:rng();
     const resultado=novoPlacar?.resultado??(sorteioResultado<odds.vitoria?'V':sorteioResultado<odds.vitoria+odds.empate?'E':'D');
     if (resultado === 'V') vitorias++;
@@ -1663,6 +1682,7 @@ export function proximaTemporadaTecnico(c) {
   const ultima=t.temporadas?.at(-1);if(ultima&&ultima.tipoEquipe!=='selecao')registrarAnoHistoria(c,{...ultima});
   if (t.demitido || t.desempregado) throw new Error('Aceite uma proposta antes de começar a próxima temporada.');
   if(carreiraTecnicoEncerrada(t,idadeAtualTecnico(c)))throw new Error('Carreira de treinador encerrada aos 85 anos ou por aposentadoria.');
+  c=recuperarExClubeAntesDaTemporadaF8(c,CLUBES);
   const mercadoTecnicosIA=t.mercadoTecnicosIA?fecharJanelaMercadoIA(t.mercadoTecnicosIA,clubesMercadoHistoria(t),t.ano,String(c.codigo||c.nome||'historia')):undefined;
   const historicoCartas = [...(t.historicoCartas || []), ...(t.cartas || [])].slice(-32);
   const vencidos = (t.efeitosPendentes || []).filter(e => e.aplicarEm <= t.ano&&(!e.clube||e.clube===t.clube));
@@ -1820,10 +1840,12 @@ function registrarRecenteTecnico(c,jogo){
  const acompanhamento=historia?registrarConfrontoTecnicoF15(registrarAcompanhamentoMensalF2(convivencia,confirmado),registro):convivencia;
  const individual=historia?registrarExposicaoIndividualF5(c,acompanhamento,confirmado):acompanhamento;
  const saldo=historia?registrarSaldoMensalF2(c,individual,registro):individual;
- return {...c,tecnico:{...saldo,calendarioRecentes:[registro,...recentes].slice(0,8)}};
+ const registrado={...c,tecnico:{...saldo,calendarioRecentes:[registro,...recentes].slice(0,8)}};
+ return historia?avancarMandatoDiretorF7(c,aplicarPilotoEvolucaoMensalF2(avancarMissoesScoutingF7(c,registrado,registro)),registro):registrado;
 }
 /** Um passo do calendário. Devolve {c, jogou, data, tipo} ou null. */
 function passoCalendarioTecnico(c,estrategia,rng,manualLigaHistoria=null){
+ if(!manualLigaHistoria)c=aplicarPilotoEvolucaoMensalF2(c);
  const t=c.tecnico,prox=proximoCompromissoTecnico(t);if(!prox)return null;
  if(prox.tipo==='playoff'){
   const p=t.temporadaPausada,pendente=p.playoffSerieBPendente;
@@ -1897,13 +1919,14 @@ export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  if(acao.modo==='iniciarManualHistoria'){
   const prox=proximoCompromissoTecnico(t);
   if(!prox||!['liga','copa'].includes(prox.tipo)||acao.chave!==(prox.tipo==='copa'?prox.chave:chaveLigaManualHistoria(t,prox)))return c;
-  const partidaManualHistoria=prox.tipo==='copa'?prepararSessaoCopaTecnicoHistoria(c,prox):prepararSessaoLigaHistoria(c,prox);
-  return partidaManualHistoria?{...c,tecnico:{...t,partidaManualHistoria}}:c;
+  const atualizado=aplicarPilotoEvolucaoMensalF2(c),proximoAtualizado=proximoCompromissoTecnico(atualizado.tecnico);
+  const partidaManualHistoria=prox.tipo==='copa'?prepararSessaoCopaTecnicoHistoria(atualizado,proximoAtualizado):prepararSessaoLigaHistoria(atualizado,proximoAtualizado);
+  return partidaManualHistoria?{...atualizado,tecnico:{...atualizado.tecnico,partidaManualHistoria}}:c;
  }
  if(acao.modo==='decidirManualHistoria'||acao.modo==='avancarManualHistoria')return c;
  if(acao.modo==='confirmarResultadoLiga'){
   if(!t.resultadoLigaPendente)return c;
-  const {resultadoLigaPendente,...tecnico}=t;const novo={...c,tecnico};return t.simulacaoLiga==='principais'?avancarCalendarioTecnico(novo,{modo:'principais',pausarMercadoHistoria:acao.pausarMercadoHistoria},rng):novo;
+  const {resultadoLigaPendente,...tecnico}=t;const novo=aplicarPilotoEvolucaoMensalF2({...c,tecnico});return t.simulacaoLiga==='principais'?avancarCalendarioTecnico(novo,{modo:'principais',pausarMercadoHistoria:acao.pausarMercadoHistoria},rng):novo;
  }
  if(t.resultadoLigaPendente)return c;
  if(acao.modo==='ritmoLiga'){
@@ -1964,7 +1987,8 @@ export function resolverCopaEscolhaTecnico(c,chave,opcao,manual=null){
   const prox=proximoCompromissoTecnico(t);
   if(!prox||!['copa','marco'].includes(prox.tipo)||prox.chave!==chave||t.resultadoLigaPendente)return c;
  }
- let novo=aplicarCopaTecnico(c,chave,opcao,manual);if(novo===c)return c;
+ const origem=manual?c:aplicarPilotoEvolucaoMensalF2(c);
+ let novo=aplicarCopaTecnico(origem,chave,opcao,manual);if(novo===origem)return c;
  // A escolha direta pela tela e a simulação pelo calendário compartilham a carga.
  if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&d&&!d.penaltis&&d.chave===chave&&Number.isFinite(agenda?.dataAtual)){
   const r=novo.tecnico.copasEmJogo?.campeonatos?.find(x=>x.seed===cp.seed)?.resultado,j=r?.jogoExibido||r?.jogo;

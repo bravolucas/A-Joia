@@ -6,6 +6,7 @@ import {tabelaCalendarioTecnico} from './tecnico.js';
 import {estadoConvivenciaHistoria,avaliarExpectativaHistoria} from './convivenciaHistoria.js';
 import {alertaVencimentosF8} from './alertaVencimentosF8.js';
 import {aposentadoriasAnunciadasF2} from './aposentadoriaAnunciadaF2.js';
+import {estadoScoutingHistoria} from './scoutingHistoria.js';
 // Atalhos de consulta, não uma segunda fila de ações ou notificações.
 // F10.1: com a carreira completa (c), agrupa também alertas de outras fases
 // (finanças F9 e vestiário F6) em um item por assunto, sem duplicar a origem.
@@ -20,6 +21,13 @@ export function pendenciasPortalF10(t,c=null){
  const jogo=proximoJogoPainel(t);
  if(jogo)itens.push({id:'jogo',titulo:'Próximo compromisso: '+jogo.adversario,area:'calendario',prioridade:2});
  if(t.fase==='resultado'&&p.avaliacaoPendente)itens.push({id:'copas',titulo:'Concluir competições antes do balanço',area:'competicoes',prioridade:2});
+ // F7/F10: consulta a fila canônica validada, sem revelar alvos ou
+ // relatórios antecipadamente. Prazo é em partidas elegíveis, não em dias.
+ const fila=c?.tecnico===t?estadoScoutingHistoria(c)?.filaF7:undefined;
+ if(fila?.length){
+  const quantidade=fila.length,alvos=fila.reduce((n,m)=>n+m.alvos.length,0),proximo=Math.min(...fila.map(m=>m.restam));
+  itens.push({id:'scouting-missoes',titulo:`Scouting: ${quantidade} missão(ões) em andamento · ${alvos} atleta(s) · próximo relatório em ${proximo} partida(s) elegível(is)`,area:'transferencias',prioridade:5});
+ }
  const g=t.gestao;
  if(t.tipoEquipe!=='selecao'&&g?.clube===t.clube&&g.ano===t.ano){
   const ofertas=(g.ofertas?.ano===g.ano?g.ofertas.itens||[]:[]).filter(o=>o.status==='pendente').length;

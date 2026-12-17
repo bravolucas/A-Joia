@@ -1,0 +1,23 @@
+name: Auditar partidas completas F4.6
+on:
+  pull_request:
+    branches: [integracao/f2-f7-consolidada-dez16]
+    paths:
+      - 'scripts/benchmark-partidas-completas-f46.mjs'
+      - '.github/workflows/auditar-partidas-completas-f46.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  partidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node --test tests/fm-f46-bolas-paradas.test.mjs
+      - run: node scripts/benchmark-partidas-completas-f46.mjs 400
+      - run: npm run build

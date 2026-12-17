@@ -1,4 +1,4 @@
-import {resultadoBaseH3} from './historia2/formacaoSelecaoFinancas.js';
+import {resultadoBaseH3,mediaAmistososBaseH3} from './historia2/formacaoSelecaoFinancas.js';
 import {resumirCicloFechadoH} from './historia2/cicloTemporada.js';
 import {reconciliarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
 import {aplicarEstatisticasH6} from './historia2/estatisticasEfetivas.js';
@@ -3903,7 +3903,9 @@ const EVENTO_BASE = {
     const media=resultadoBaseH3(c)?.media;
     if(media==null||c.diario||c.flags.baseEscolhida||c.idade!==16||c.formacaoH3?.ano!==c.ano)return {clubes:originais.map(x=>x.nome)};
     const ligas=new Set(originais.map(x=>x.liga));
-    const alvo=Math.min(85,Math.max(45,media+8));
+    const amistosos=mediaAmistososBaseH3(c);
+    const merito=amistosos==null?media:Math.round(media*.6+amistosos*.4);
+    const alvo=Math.min(85,Math.max(45,merito+8));
     const candidatos=clubesJogaveis().filter(x=>ligas.has(x.liga)&&Number.isFinite(x.forca)).sort((a,b)=>Math.abs(a.forca-alvo)-Math.abs(b.forca-alvo)||a.nome.localeCompare(b.nome,'pt-BR'));
     const nomes=[originais[0]?.nome,...candidatos.map(x=>x.nome),...originais.map(x=>x.nome)].filter(Boolean);
     return {clubes:[...new Set(nomes)].slice(0,3)};

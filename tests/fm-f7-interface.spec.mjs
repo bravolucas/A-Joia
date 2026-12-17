@@ -26,7 +26,8 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  console.log('[F7] abrir clube e comissão',width);
  await clube();
  await painel.getByRole('button',{name:'Adicionar à lista de confiança'}).click();
- await expect(painel.getByRole('status')).toHaveText('Profissional incluído na lista de confiança.');
+ // O painel também tem o status do editor de bolas paradas (F4.6); validar a mensagem da comissão.
+ await expect(painel.getByRole('status').filter({hasText:'Profissional incluído na lista de confiança.'})).toHaveText('Profissional incluído na lista de confiança.');
  await expect.poll(salvo,{timeout:30000}).toBe(true);
  const situacao=painel.getByRole('combobox',{name:'Situação',exact:true});await expect(situacao).toBeVisible({timeout:15000});await situacao.selectOption('equipe',{timeout:15000});
  await painel.getByLabel('Nome ou clube').fill('joao auditor');

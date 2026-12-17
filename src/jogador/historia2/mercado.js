@@ -26,3 +26,14 @@ export async function confirmarAcaoMercadoH8(acao,tipo,valor){
  if(confirmado!==true)throw Error('Não foi possível confirmar a gravação. Confira o estado da carreira e tente novamente.');
  return tipo==='retornos'?'Respostas registradas.':tipo==='negociarSondagem'?'Propostas da janela consultadas.':'Pedido de sondagem registrado.';
 }
+
+ // H8: comparação de condições efetivamente recebidas, sem inventar valores.
+export function compararContratosH8(ofertas){
+ if(!Array.isArray(ofertas))return [];
+ return ofertas.filter(o=>typeof o?.clube==='string'&&o.clube.trim()).map(o=>{
+  const salario=Number.isFinite(o.salario)&&o.salario>=0?o.salario:null;
+  const meses=Number.isInteger(o.meses)&&o.meses>0?o.meses:null;
+  const luvas=Number.isFinite(o.luvas)&&o.luvas>=0?o.luvas:null;
+  return {clube:o.clube,salario,meses,luvas,funcao:typeof o.funcao==='string'?o.funcao:null,valorGarantido:salario!==null&&meses!==null&&luvas!==null?salario*meses+luvas:null};
+ });
+}

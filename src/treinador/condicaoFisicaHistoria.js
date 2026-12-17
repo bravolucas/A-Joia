@@ -4,10 +4,17 @@ export const PARAMETROS_FADIGA_HISTORIA=Object.freeze({diasRecuperacao:7,carga90
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 export function cargaDaPartidaHistoria(jogo,clube){
  if(!jogo?.partidaId||jogo.escalacao?.clube!==clube)return [];
- if(Array.isArray(jogo.cargaFisicaHistoria))return jogo.cargaFisicaHistoria;
+ if(Array.isArray(jogo.cargaFisicaHistoria)){
+  const cargas=new Map();
+  for(const item of jogo.cargaFisicaHistoria){
+   if(!Array.isArray(item)||item[0]==null||!Number.isFinite(item[1])||item[1]<=0)continue;
+   const k=String(item[0]);cargas.set(k,Math.max(cargas.get(k)||0,clamp(item[1],0,120)));
+  }
+  return [...cargas];
+ }
  const participantes=jogo.dinamicaHistoria?.participantes??jogo.participantesHistoria??[];
  const porId=new Map();
- for(const p of participantes){
+ for(const p of Array.isArray(participantes)?participantes:[]){
   if(p?.id==null||!Number.isFinite(p.inicio)||!Number.isFinite(p.fim))continue;
   const id=String(p.id),minutos=clamp(p.fim-p.inicio+1,0,120);
   porId.set(id,clamp((porId.get(id)||0)+minutos,0,120));
@@ -17,7 +24,7 @@ export function cargaDaPartidaHistoria(jogo,clube){
 export function fadigaEntrePartidasHistoria(registros,clube,ano,data){
  const saldo=new Map(),vistos=new Set(),p=PARAMETROS_FADIGA_HISTORIA;
  if(!Number.isFinite(data))return saldo;
- for(const j of registros||[]){
+ for(const j of Array.isArray(registros)?registros:[]){
   if(!j?.partidaId||vistos.has(j.partidaId)||j.ano!==ano||!Number.isFinite(j.data)||j.data>data||j.escalacao?.clube!==clube)continue;
   vistos.add(j.partidaId);
   const dias=(data-j.data)*28,restante=clamp(1-dias/p.diasRecuperacao,0,1);

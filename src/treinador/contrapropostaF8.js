@@ -12,7 +12,8 @@ export function termosContrapropostaF8(oferta,pedido,{historia=false,listado=fal
   const chance=Math.max(.01,Math.min(.9,.9-(fator-1)*2)-penalidade);
   return {valor:pedido.valor,chance,chave:'personalizada'};
  }
- const fator=pedido>=1.3?1.3:1.15,valor=Math.round(original*fator);
- if(!Number.isSafeInteger(valor)||valor<original)return null;
+ if(!Number.isFinite(pedido)||pedido<1.15)return null;
+ const fator=pedido>=1.3?1.3:1.15,valor=Math.max(original+1,Math.round(original*fator));
+ if(!Number.isSafeInteger(valor)||valor<=original)return null;
  return {valor,chance:(fator>=1.3?.3:.6)-penalidade,chave:fator};
 }

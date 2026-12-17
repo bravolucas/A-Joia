@@ -3,7 +3,7 @@
 const ativo=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado&&!t.aposentado;
 export function preparadorDelegacaoHistoria(t){
  if(!ativo(t)||t.gestao?.clube!==t.clube||t.gestao.ano!==t.ano)return null;
- return (t.gestao.comissao||[]).find(p=>p.id==='preparador'&&p.ano===t.ano)||null;
+ return (Array.isArray(t.gestao.comissao)?t.gestao.comissao:[]).find(p=>p?.id==='preparador'&&p.ano===t.ano)||null;
 }
 const vinculo=p=>String(p.profissionalId??p.id);
 export function delegacaoTreinoHistoria(t){
@@ -23,8 +23,8 @@ export function configurarDelegacaoHistoria(c,modo,contexto={}){
 // condição, treino equilibrado. A delegação não altera o motor de lesões.
 export function recomendarTreinoDelegadoHistoria(t,{dias,fadiga=[],lesionados=0,atletas=0}={}){
  if(!delegacaoTreinoHistoria(t))return null;
- const amostra=fadiga.filter(Number.isFinite);
- if(!Number.isFinite(dias)||!amostra.length||!Number.isFinite(atletas)||atletas<=0)return {id:'equilibrado',motivo:'Dados insuficientes para intensificar o treino.'};
+ const amostra=(Array.isArray(fadiga)?fadiga:[]).filter(Number.isFinite);
+ if(!Number.isFinite(dias)||!amostra.length||!Number.isFinite(atletas)||atletas<=0||!Number.isFinite(lesionados)||lesionados<0||lesionados>atletas)return {id:'equilibrado',motivo:'Dados insuficientes para intensificar o treino.'};
  const media=amostra.reduce((n,x)=>n+Math.max(0,Math.min(100,x)),0)/amostra.length;
  if(dias<=2||media>=18||lesionados/atletas>=.2)return {id:'recuperacao',motivo:'Prioridade à recuperação do elenco.'};
  if(dias>=5&&media<=5&&lesionados===0)return {id:'intenso',motivo:'Intervalo amplo e elenco recuperado.'};
@@ -35,7 +35,7 @@ export function recomendarTreinoDelegadoHistoria(t,{dias,fadiga=[],lesionados=0,
 // seleção dentro da formação definida pelo treinador. Não muda OVR efetivo.
 export function auxiliarDelegacaoHistoria(t){
  if(!ativo(t)||t.gestao?.clube!==t.clube||t.gestao.ano!==t.ano)return null;
- return (t.gestao.comissao||[]).find(p=>p.id==='auxiliar'&&p.ano===t.ano)||null;
+ return (Array.isArray(t.gestao.comissao)?t.gestao.comissao:[]).find(p=>p?.id==='auxiliar'&&p.ano===t.ano)||null;
 }
 export function delegacaoEscalacaoHistoria(t){
  const p=auxiliarDelegacaoHistoria(t),d=t?.delegacaoEscalacaoHistoria;
@@ -59,7 +59,7 @@ export function ajusteRotacaoAuxiliarHistoria(j){
 
 export function olheiroDelegacaoHistoria(t){
  if(!ativo(t)||t.gestao?.clube!==t.clube||t.gestao.ano!==t.ano)return null;
- return (t.gestao.comissao||[]).find(p=>p.id==='olheiro'&&p.ano===t.ano)||null;
+ return (Array.isArray(t.gestao.comissao)?t.gestao.comissao:[]).find(p=>p?.id==='olheiro'&&p.ano===t.ano)||null;
 }
 export function delegacaoScoutingHistoria(t){
  const p=olheiroDelegacaoHistoria(t),d=t?.delegacaoScoutingHistoria;

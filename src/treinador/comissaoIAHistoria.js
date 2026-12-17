@@ -8,14 +8,14 @@ const hash=s=>{let n=2166136261;for(const c of String(s))n=Math.imul(n^c.charCod
 export function contratarComissoesIAHistoria({mundo,mercado,clubes,ano,clubeControlado,clubeGestao,seed='mundo'}){
  if(!mundo?.jogadores||!Number.isInteger(ano)||mundo.comissaoIAHistoriaAno>=ano)return mundo;
  const caixa={...mundo.caixaClubes},financas={...mundo.financasClubesV2},gestoes={...mundo.gestoesClubes};
- const folhas=folhasSalariaisHistoria(mundo.jogadores,p=>p.salario??salarioMensalEuro(p)),ocupados=new Set(),atletasTecnicos=new Set(Object.values(mercado?.tecnicos||{}).filter(p=>p.atletaId!=null).map(p=>String(p.atletaId)));
- for(const g of Object.values(gestoes))for(const p of g.comissao||[])if(p.ano===ano&&p.profissionalId!=null)ocupados.add(String(p.profissionalId));
+ const folhas=folhasSalariaisHistoria(mundo.jogadores,p=>p.salario??salarioMensalEuro(p)),ocupados=new Set(),atletasComissao=new Set(),atletasTecnicos=new Set(Object.values(mercado?.tecnicos||{}).filter(p=>p.atletaId!=null).map(p=>String(p.atletaId)));
+ for(const g of Object.values(gestoes))for(const p of g.comissao||[])if(p.ano===ano){if(p.profissionalId!=null)ocupados.add(String(p.profissionalId));if(p.atletaId!=null)atletasComissao.add(String(p.atletaId));}
  const candidatos=(mercado?.candidatosComissaoHistoria||[]).filter(p=>p?.id!=null&&p.atletaId!=null&&p.nome&&p.anoEntrada<=ano&&p.anoEntrada>=ano-4&&!atletasTecnicos.has(String(p.atletaId))).slice().sort((a,b)=>hash(seed+'|'+ano+'|'+a.id)-hash(seed+'|'+ano+'|'+b.id)||String(a.id).localeCompare(String(b.id)));
  const cs=[...new Map((clubes||[]).filter(c=>c.nome&&c.nome!==clubeControlado&&c.nome!==clubeGestao&&!['fora-piramide','serieD'].includes(c.liga)).map(c=>[c.nome,c])).values()];
  const usados=new Set();
  for(const p of candidatos){
-  // Novos cargos consultivos ainda não orientam decisões da IA.
-  if(ocupados.has(String(p.id))||['analista-desempenho','diretor-base','diretor-esportivo','especialista-bolas-paradas'].includes(p.cargo))continue;
+ // Novos cargos consultivos ainda não orientam decisões da IA.
+  if(ocupados.has(String(p.id))||atletasComissao.has(String(p.atletaId))||['analista-desempenho','diretor-base','diretor-esportivo','especialista-bolas-paradas'].includes(p.cargo))continue;
   const opcoes=[];
   for(const c of cs){
    if(usados.has(c.nome))continue;
@@ -39,7 +39,7 @@ export function contratarComissoesIAHistoria({mundo,mercado,clubes,ano,clubeCont
   gestoes[nome]={...anterior,saldo:novoSaldo,orcamentoInicial:novoSaldo,tetoSalarial:f.tetoSalarial,financasAno:ano-1,comissao:[...(anterior.comissao||[]).filter(x=>x.ano>=ano-1),cargo],movimentos:[...(anterior.movimentos||[]),{tipo:'comissao',cargo:p.cargo,profissionalId:String(p.id),atletaId:p.atletaId,nome:p.nome,valor:custo,moeda:'EUR',ano,origem:'ia'}]};
   caixa[nome]=novoSaldo;
   financas[nome]={...f,saldo:novoSaldo,folhaMensal:folhaTotal,historico:[...f.historico.slice(0,-1),{...b,saldo:novoSaldo,comissaoIAProxima:(b.comissaoIAProxima||0)+custo}]};
-  ocupados.add(String(p.id));usados.add(nome);
+  ocupados.add(String(p.id));atletasComissao.add(String(p.atletaId));usados.add(nome);
  }
  return {...mundo,caixaClubes:caixa,financasClubesV2:financas,gestoesClubes:gestoes,comissaoIAHistoriaAno:ano};
 }

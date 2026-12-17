@@ -10,10 +10,12 @@ export function contratoInicialTecnicoV2(p){
 }
 // Jogador indispensável pode aceitar novo contrato sem elevar a folha atual.
 // Clube acima do teto não pode comprar ou conceder aumento por esta exceção.
-export function propostaRenovacaoIAV2(p,{folha,teto,necessario,titular,forca}){
+export function propostaRenovacaoIAV2(p,{folha,teto,necessario,titular,forca}={}){
+ if(!p||p.aposentado||!Number.isFinite(folha)||folha<0||!Number.isFinite(teto)||teto<0)return {aceita:false,salario:0};
  const atual=Math.max(1,p.salario??salarioMensalEuro(p)),mercado=salarioMensalEuro(p);
  const proposta=necessario?Math.min(atual,mercado):Math.max(atual,mercado);
  const interesse=necessario||titular||p.idade<=23||p.ovr>=forca;
+ if(!Number.isFinite(proposta)||proposta<1||folha<atual)return {aceita:false,salario:0};
  const custo=folha-atual+proposta;
  const pode=interesse&&(custo<=teto||(necessario&&proposta<=atual&&custo<=folha));
  return {aceita:!!pode,salario:proposta};

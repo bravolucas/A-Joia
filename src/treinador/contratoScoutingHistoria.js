@@ -8,7 +8,7 @@ export function avaliarContratoScoutingHistoria(q,termos={}){
  if(!Number.isSafeInteger(salario)||salario<1||!Number.isSafeInteger(luvas)||luvas<0||
     !Number.isSafeInteger(valor)||(livre?valor!==0:valor<1||(!q.ofertaAberta&&valor>q.pedido)))
   return falha('invalido','Informe valores inteiros válidos em milhares de euros.');
- if(!Number.isFinite(q.salario)||q.salario<1||!Number.isFinite(q.saldo)||!Number.isFinite(q.espacoSalarial))
+ if(!Number.isSafeInteger(q.piso)||q.piso<0||!Number.isSafeInteger(q.pedido)||q.pedido<0||!Number.isFinite(q.salario)||q.salario<1||!Number.isFinite(q.salarioExigido??q.salario)||(q.salarioExigido??q.salario)<1||!Number.isFinite(q.saldo)||!Number.isFinite(q.espacoSalarial))
   return falha('indisponivel','Dados financeiros incompletos.');
  if(valor<q.piso)return falha('vendedor','Proposta recusada pelo vendedor. Faça uma nova oferta.'+(q.ofertaAberta?' O clube exige '+q.piso+' mil euros.':''),q.ofertaAberta?{contraproposta:{valor:q.piso,salario:q.salarioExigido??q.salario,anos,luvas}}:{});
  const custoInicial=valor+luvas,custoTotal=custoInicial+salario*12*anos;

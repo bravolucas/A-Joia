@@ -27,7 +27,8 @@ export function avaliarTemporadaMercado(a={}){
  const nacional=a.tipoEquipe==='selecao';
  // O vencedor adversário e a liderança de fase não equivalem a título pessoal.
  const campeao=!nacional&&(typeof a.campeao==='boolean'?a.campeao:typeof a.campeao==='string'?a.campeao===a.clube:pos===1);
- const acesso=!nacional&&(a.acesso===true||a.acesso==='Acesso'||!!(a.acesso&&typeof a.acesso==='object'&&a.acesso.para)),queda=!nacional&&(!!a.rebaixado||a.acesso==='Rebaixamento');
+ const movimento=v=>v===true||!!(v&&typeof v==='object'&&typeof v.de==='string'&&typeof v.para==='string'&&v.de.trim()&&v.para.trim()&&v.de!==v.para);
+ const acesso=!nacional&&(a.acesso==='Acesso'||movimento(a.acesso)),queda=!nacional&&(movimento(a.rebaixado)||a.rebaixado==='Rebaixamento'||a.acesso==='Rebaixamento');
  const continental=titulos.some(n=>/libertadores|champions league|copa do mundo|mundial de clubes/i.test(n)&&!/conference|sul-americana/i.test(n));
  const tituloElite=campeao&&divisao===1&&PRINCIPAIS.has(liga);
  const surpresa=nacional?0:clamp(esperado-pos,-10,12);
@@ -41,7 +42,7 @@ const raizLiga=l=>typeof l==='string'?l.replace(/2$/,'').replace(/^serie[B-D]$/,
 // Só temporadas concluídas, com resultado verificável; avaliações de copas
 // pendentes não são usadas como mérito definitivo. Não altera o histórico salvo.
 export function temporadasMeritoHistoria(t={}){
- return (t.temporadas||[]).filter(a=>a&&Number.isInteger(a.ano)&&!a.interrompida&&!a.avaliacaoDiretoria?.pendente&&(a.tipoEquipe==='selecao'?Number.isFinite(a.jogos)&&a.jogos>0:Number.isInteger(a.posicao)&&a.posicao>0&&!!(a.liga||a.ligaId))).slice().sort((a,b)=>a.ano-b.ano);
+ return (Array.isArray(t.temporadas)?t.temporadas:[]).filter(a=>a&&Number.isInteger(a.ano)&&(!Number.isInteger(t.ano)||a.ano<=t.ano)&&!a.interrompida&&!a.finalPendente&&!a.avaliacaoDiretoria?.pendente&&(a.tipoEquipe==='selecao'?Number.isFinite(a.jogos)&&a.jogos>0:Number.isInteger(a.posicao)&&a.posicao>0&&!!(a.liga||a.ligaId))).slice().sort((a,b)=>a.ano-b.ano);
 }
 export function reputacaoContextualHistoria(t={},anos=temporadasMeritoHistoria(t)){
  const ligas=new Map(),estilos=new Map(),formacoes=new Map(),ultimoAno=anos.at(-1)?.ano;
@@ -65,7 +66,9 @@ export function afinidadeProjetoHistoria(contexto,clube){
  // nem descrição factual de um clube real. Perfil desconhecido é neutro.
  const preferencias={formador:'equilibrado',competitivo:'ofensivo',vendedor:'equilibrado',economico:'defensivo',ambicioso:'ofensivo',tradicional:'equilibrado'};
  const tatica=contexto.estilo?contexto.estilo===preferencias[instituicao.id]?2:0:0;
- return {experiencia,tatica,nota:experiencia+tatica,perfil:instituicao.id};
+ // Experiência de acesso é especialmente relevante para projetos de divisões inferiores.
+ const acesso=liga&&divisaoMercadoTecnico(clube.liga)>1?Math.min(3,liga.acessos*1.5):0;
+ return {experiencia,tatica,acesso,nota:experiencia+tatica+acesso,perfil:instituicao.id};
 }
 export function perfilMercadoTecnico(t={}){
  const anos=historia(t)?temporadasMeritoHistoria(t):(t.temporadas||[]).slice().sort((a,b)=>a.ano-b.ano);
@@ -77,7 +80,7 @@ export function perfilMercadoTecnico(t={}){
  const atualidade=1/(1+inatividade*.3),forma=formaBruta*atualidade;
  const elite=recente.some(a=>a.tituloElite||a.continental),creditoElite=elite?atualidade:0;
  const prestigio=clamp(reputacao*.78+experiencia+forma*.7+8*creditoElite,10,99);
- const paises=new Set(anos.map(a=>a.liga||a.ligaId).filter(Boolean).map(l=>l.replace(/2$/,'').replace(/^serie[B-D]$/,'brasileirao')));
+ const paises=new Set(anos.filter(a=>a.tipoEquipe!=='selecao').map(a=>raizLiga(a.liga||a.ligaId)).filter(Boolean));
  const nacional=clamp(reputacao+forma*.5,10,99);
  const continental=clamp(reputacao*.65+experiencia+forma*.8+12*creditoElite+(paises.size>1?6:0),10,99);
  const mundial=clamp(reputacao*.52+experiencia+forma*.65+15*creditoElite,10,99);

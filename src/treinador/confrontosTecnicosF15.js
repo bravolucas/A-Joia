@@ -10,12 +10,12 @@ export function chaveConfrontoF15(r){
  return r?.partidaId!=null?'p:'+r.partidaId:[r?.ano,r?.data,r?.competicao,r?.casa,r?.fora].join('|');
 }
 export function registrarConfrontoTecnicoF15(t,r){
- if(!historia(t)||!r||(r.casa!==t.clube&&r.fora!==t.clube)||r.casa===r.fora)return t;
+ if(!historia(t)||!r||r.agregado||r.finalPendente||r.wo||(r.ano!=null&&r.ano!==t.ano)||(r.casa!==t.clube&&r.fora!==t.clube)||r.casa===r.fora)return t;
  const pro=gols(r.casa===t.clube?r.golsCasa:r.golsFora),contra=gols(r.casa===t.clube?r.golsFora:r.golsCasa);
  if(pro===null||contra===null)return t;
  const adv=tecnicoAdversarioHistoria(t,r.casa===t.clube?r.fora:r.casa);
  if(!adv)return t;
- const atual=t.confrontosTecnicosF15?.versao===1?t.confrontosTecnicosF15:{versao:1,chaves:[],tecnicos:{}};
+ const atual=t.confrontosTecnicosF15?.versao===1&&Array.isArray(t.confrontosTecnicosF15.chaves)&&t.confrontosTecnicosF15.tecnicos?t.confrontosTecnicosF15:{versao:1,chaves:[],tecnicos:{}};
  const chave=chaveConfrontoF15(r);
  if(atual.chaves.includes(chave))return t;
  const id=String(adv.id),antes=atual.tecnicos[id]||{nome:adv.nome,jogos:0,v:0,e:0,d:0,gp:0,gc:0};

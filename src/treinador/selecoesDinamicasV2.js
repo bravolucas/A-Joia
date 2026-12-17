@@ -2,13 +2,14 @@
 import {avaliarForcaEquipe,setorJogador} from '../simulacao/forcaEquipe.js';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const num=(n,d)=>Number.isFinite(n)?n:d;
-const disponivel=p=>p&&!p.aposentado&&p.clubeNome&&!p.indisponivel&&!p.suspenso&&!(typeof p.lesao==='object'&&p.lesao?.jogosRestantes>0);
+const disponivel=p=>p&&p.id!=null&&!p.aposentado&&p.clubeNome&&!p.indisponivel&&!p.suspenso&&!(typeof p.lesao==='object'&&p.lesao?.jogosRestantes>0);
 const nota=p=>num(p.ovr,50)+clamp(num(p.forma,0),-3,3)*.4+clamp((num(p.nota,6.5)-6.5)*1.2,-2,2)+(num(p.jogos,0)>=20?.5:0);
 const cotas={GOL:3,DEF:8,MEI:7,ATA:8};
 export const notaConvocacaoV2=p=>nota(p);
 export const disponivelConvocacaoV2=p=>disponivel(p);
 export function convocarSelecaoV2(jogadores,nac){
- const elegiveis=jogadores.filter(p=>disponivel(p)&&p.nac===nac).sort((a,b)=>nota(b)-nota(a)||String(a.id).localeCompare(String(b.id)));
+ const ordenados=(Array.isArray(jogadores)?jogadores:[]).filter(p=>disponivel(p)&&p.nac===nac).sort((a,b)=>nota(b)-nota(a)||String(a.id).localeCompare(String(b.id)));
+ const vistos=new Set(),elegiveis=ordenados.filter(p=>{const k=String(p.id);if(vistos.has(k))return false;vistos.add(k);return true;});
  const convocados=[],ids=new Set();
  const incluir=p=>{if(!ids.has(String(p.id))&&convocados.length<26){convocados.push(p);ids.add(String(p.id));}};
  for(const [s,q] of Object.entries(cotas))for(const p of elegiveis.filter(p=>setorJogador(p)===s).slice(0,q))incluir(p);
@@ -18,13 +19,13 @@ export function convocarSelecaoV2(jogadores,nac){
  return convocados.map(p=>({id:p.id,nome:p.nome,nac:p.nac,posicao:p.posicao,ovr:p.ovr,idade:p.idade,clubeNome:p.clubeNome,forma:p.forma}));
 }
 export function atualizarSelecoesDinamicasV2({jogadores,catalogo,ano,anterior={}}){
- const grupos=new Map();for(const p of jogadores||[])if(disponivel(p)){if(!grupos.has(p.nac))grupos.set(p.nac,[]);grupos.get(p.nac).push(p);}
+ const grupos=new Map();for(const p of Array.isArray(jogadores)?jogadores:[])if(disponivel(p)){if(!grupos.has(p.nac))grupos.set(p.nac,[]);grupos.get(p.nac).push(p);}
  const selecoes={};
  for(const n of catalogo){
   selecoes[n.nac]=avaliarListaSelecaoV2(n,ano,convocarSelecaoV2(grupos.get(n.nac)||[],n.nac));
  }
  const ranking=Object.values(selecoes).sort((a,b)=>b.forca-a.forca||a.nac.localeCompare(b.nac)).map((s,i)=>({nac:s.nac,forca:s.forca,posicao:i+1}));
- const historico=(anterior.historico||[]).filter(a=>a.ano!==ano&&a.ano<ano);
+ const historico=(Array.isArray(anterior?.historico)?anterior.historico:[]).filter(a=>a&&Number.isInteger(a.ano)&&a.ano<ano);
  return {ano,selecoes,ranking,historico:[...historico.slice(-29),{ano,ranking}]};
 }
 export function catalogoSelecoesV2(catalogo,estado){

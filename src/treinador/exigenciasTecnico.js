@@ -1,4 +1,5 @@
 import {CLUBES} from '../dados/data.js';
+import {perfilInstitucionalClube} from './perfilInstitucional.js';
 import {geradorTecnico} from './momentosTecnico.js';
 const limitar=(n,a=0,b=100)=>Math.max(a,Math.min(b,n));
 /** Cobrança relativa à liga; a força comprada pelo treinador não rebaixa as metas. */
@@ -17,7 +18,7 @@ export function pactoDiretoriaHistoria(t,clube=t?.clube,ano=t?.ano,liga=t?.liga)
 export function fixarPactoDiretoriaHistoria(t,objetivo){
  if(!historia(t)||!t.clube||!t.liga||!Number.isInteger(t.ano)||!Number.isInteger(objetivo?.posicao))return t;
  if(pactoDiretoriaHistoria(t))return t;
- return {...t,pactoDiretoriaHistoria:{versao:1,clube:t.clube,ano:t.ano,liga:t.liga,objetivo:{id:objetivo.id,nome:objetivo.nome,posicao:objetivo.posicao},politica:exigenciaClubeTecnico(t)}};
+ return {...t,pactoDiretoriaHistoria:{versao:1,clube:t.clube,ano:t.ano,liga:t.liga,objetivo:{id:objetivo.id,nome:objetivo.nome,posicao:objetivo.posicao},politica:{...exigenciaClubeTecnico(t),instituicao:perfilInstitucionalClube(t.clube)}}};
 }
 export function meritoEsportivoHistoria(a){
  if(!a||a.tipoEquipe==='selecao'||a.interrompida||!Number.isInteger(a.posicao)||a.posicao<1||!Number.isInteger(a.objetivoPosicao)||a.objetivoPosicao<1)return null;
@@ -36,6 +37,11 @@ export function avaliarDiretoriaTemporada(t,a,{pendente=false}={}){
  else if(politica.gigante&&a.posicao===2&&!titulos.length){risco=.3;motivo='Vice-campeonato sem taças: a diretoria cobra uma reação.';}
  else if(a.posicao>politica.meta){const distancia=a.posicao-politica.meta;risco=limitar(.12+distancia*.09+(reincidente?.18:0),0,.85);motivo='A temporada terminou abaixo da meta esportiva.';}
  if(promessa){risco=Math.min(1,risco+.15);motivo+=' A promessa do contrato também foi descumprida.';}
+ // Apenas pactos novos do História: preserva a cobrança esportiva extrema.
+ const paciencia=politica.instituicao?.paciencia;
+ if(historia(t)&&Number.isFinite(paciencia)&&paciencia>0&&risco>0&&risco<.8&&!a.rebaixado&&!promessa){
+  risco=limitar(risco/paciencia,0,.85);
+ }
  const salvoPelaChampions=champions&&!a.rebaixado;
  if(salvoPelaChampions){risco=0;motivo='A conquista da Champions League garantiu a permanência.';}
  else if(continental){risco*=.25;motivo+=' O título continental reduziu a pressão.';}

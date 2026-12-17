@@ -1,5 +1,6 @@
 import {registrarAtividadeGestaoF11} from './atividadesProfissionaisF11.js';
 import {configurarBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
+import {afinidadeRecrutamentoInstitucional} from './perfilInstitucional.js';
 import {podeAlterarFolhaHistoria} from './tetoSalarialHistoria.js';
 import {definirFocoIndividualF5} from './focoIndividualF5.js';
 import {mercadoFinanceiroHistoria,inicializarOrcamentoMercadoHistoria,contextoFinanceiroOfertasHistoria,conciliarOfertasFinanceirasHistoria} from './financasOfertasHistoria.js';
@@ -206,7 +207,7 @@ export function consultarCompraScoutingHistoria(c,id){
  // Mesmo abaixo do piso, o usuário pode apresentar oferta se tiver algum orçamento.
  if(!base.agenteLivre&&base.saldo<1)return bloquear('orcamento','O orçamento não comporta uma proposta de transferência.');
  if(janela&&vinculado){const projetado={...c,mundo:{...c.mundo,jogadores:c.mundo.jogadores.map(p=>String(p.id)===String(id)?{...p,clubeNome:t.clube,liga:t.liga,salario:base.salario}:p)}};const r=sincronizarProjecoesMercadoHistoria(c,projetado,{diaFiscal:janela.diaFiscal});if(!r.ok)return bloquear('janela',r.motivo);}
- return {...base,...condicoes,status:'negociavel',interesse,motivo:base.agenteLivre?'Agente livre: taxa de transferência zero. Negocie prazo, salário e eventuais luvas.':condicoes.resistencia==='alta'?'Clube resistente à venda. Envie uma proposta superior; o vendedor e o jogador podem recusar.':'Negociação disponível; você pode oferecer acima do valor de referência.'};
+ return {...base,...condicoes,afinidadeInstitucional:afinidadeRecrutamentoInstitucional(t.clube,alvo.idade),status:'negociavel',interesse,motivo:base.agenteLivre?'Agente livre: taxa de transferência zero. Negocie prazo, salário e eventuais luvas.':condicoes.resistencia==='alta'?'Clube resistente à venda. Envie uma proposta superior; o vendedor e o jogador podem recusar.':'Negociação disponível; você pode oferecer acima do valor de referência.'};
 }
 function validarOfertaScoutingHistoria(c,id,opcoes){
  const q=consultarCompraScoutingHistoria(c,id);

@@ -1,9 +1,13 @@
 name: Validar mercado de treinador por mérito
 on:
   push:
-    branches: [hotfix/mercado-treinador-merito]
+    branches: [hotfix/mercado-treinador-merito, feat/f11-desfechos-negociacao]
   pull_request:
     paths:
+      - .github/workflows/validar-mercado-merito-treinador.yml
+      - src/treinador/mercadoProfissionalV2.js
+      - tests/fm-f11-retrospectiva-candidaturas.test.mjs
+      - tests/mercado-profissional-v2.test.mjs
       - src/treinador/tecnico.js
       - src/treinador/negociacoesF11.js
       - src/treinador/CentralTecnicosIA.jsx

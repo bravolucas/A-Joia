@@ -5,7 +5,8 @@ import {candidatosTemporariosHistoria} from './baseTemporariaHistoria.js';
 export function folhaEmergencialAdversarioHistoria(c,nome,{elenco=null,formacao='4-4-2'}={}){
  const t=c?.tecnico,m=c?.mundo;
  if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!m?.elencosCompletos||!nome)return null;
- const profissionais=elenco??m.jogadores?.filter(p=>p.clubeNome===nome&&!p.aposentado)??[];
+ const origem=Array.isArray(elenco)?elenco:Array.isArray(m.jogadores)?m.jogadores.filter(p=>p?.clubeNome===nome):[];
+ const profissionais=[...new Map(origem.filter(p=>p&&!p.aposentado&&(p.mundoId??p.id)!=null).map(p=>[String(p.mundoId??p.id),p])).values()];
  if(!profissionais.length&&!m.academiasV2?.[nome]&&!m.gestoesClubes?.[nome]?.cadastroUnificado)return null;
  const baseTemporaria=candidatosTemporariosHistoria(c,{...t,clube:nome});
  const preferida=Object.hasOwn(FORMACOES_POSICIONAIS_TECNICO,formacao)?formacao:'4-4-2';
@@ -17,9 +18,9 @@ export function folhaEmergencialAdversarioHistoria(c,nome,{elenco=null,formacao=
  const titulares=melhor.titulares.map(({posicao,jogador:p})=>({vaga:posicao,jogador:p?{id:String(p.mundoId??p.id),nome:p.nome,posicao:p.posicao,ovr:p.ovr??p.qualidade??50,ovrEfetivoHistoria:p.ovrEfetivoHistoria??p.ovr??p.qualidade??50,...(p.improvisado?{improvisado:true}:{}),...(p.baseTemporariaHistoria?{baseTemporariaHistoria:true}:{})}:null}));
  return {clube:nome,formacao:melhor.formacao,titulares,cadastroConfirmadoHistoria:true,emergenciaPosicionalHistoria:true,vagasAbertas:melhor.vagasAbertas};
 }
-export function totalElegiveisAdversarioHistoria(f){return f?.cadastroConfirmadoHistoria?f.titulares.filter(x=>x.jogador?.id!=null).length:null;}
+export function totalElegiveisAdversarioHistoria(f){return f?.cadastroConfirmadoHistoria?new Set((Array.isArray(f.titulares)?f.titulares:[]).filter(x=>x?.jogador?.id!=null).map(x=>String(x.jogador.id))).size:null;}
 export function ajusteAdversarioEmergencialHistoria(f){
  if(!f?.cadastroConfirmadoHistoria)return 0;
- const atletas=f.titulares.map(x=>x.jogador).filter(Boolean);
+ const atletas=(Array.isArray(f.titulares)?f.titulares:[]).map(x=>x?.jogador).filter(p=>p&&Number.isFinite(p.ovr)&&Number.isFinite(p.ovrEfetivoHistoria));
  return atletas.length?Math.max(-12,atletas.reduce((n,p)=>n+(p.ovrEfetivoHistoria-p.ovr),0)/atletas.length):0;
 }

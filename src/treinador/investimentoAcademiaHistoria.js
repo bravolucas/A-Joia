@@ -25,9 +25,9 @@ export function planejarInvestimentoAcademiaIAHistoria({clube,academia,balanco,c
 // novo. O chamador aplica a devolução ao caixa e ao demonstrativo anual.
 export function investirAcademiasIAHistoria({clubes,academias,caixa,balancos,folhas,ano,clubeControlado,seed}){
  const saida={...academias},investimentos={},vistos=new Set();
- for(const clube of clubes||[]){
-  const nome=clube.nome;if(!nome||vistos.has(nome)||!Object.hasOwn(caixa,nome))continue;vistos.add(nome);
-  const a=saida[nome],q=planejarInvestimentoAcademiaIAHistoria({clube,academia:a,balanco:balancos[nome],caixa:caixa[nome],folhaMensal:folhas.get(nome)||0,ano,clubeControlado,seed});
+ for(const clube of Array.isArray(clubes)?clubes:[]){
+  const nome=clube?.nome;if(!nome||vistos.has(nome)||!Object.hasOwn(caixa||{},nome))continue;vistos.add(nome);
+  const a=saida[nome],q=planejarInvestimentoAcademiaIAHistoria({clube,academia:a,balanco:balancos?.[nome],caixa:caixa[nome],folhaMensal:folhas?.get?.(nome)??NaN,ano,clubeControlado,seed});
   if(!q)continue;
   saida[nome]={...a,projetoEstrutura:{alvo:q.alvo,custo:q.custo,anoConclusao:q.anoConclusao,origem:'ia'},ultimoInvestimento:{ano,custo:q.custo,origem:'ia'}};
   investimentos[nome]=q.custo;

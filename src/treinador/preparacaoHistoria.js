@@ -27,8 +27,8 @@ export const PLANOS_PREPARACAO_HISTORIA = [
 ];
 
 export function preparoVigenteHistoria(tecnico) {
-  const preparo = tecnico.preparoHistoria;
-  if (tecnico.motorTecnicoVersao !== 2 || tecnico.modalidade !== 'historia'
+  const preparo = tecnico?.preparoHistoria;
+  if (tecnico?.motorTecnicoVersao !== 2 || tecnico.modalidade !== 'historia'
     || !preparo || preparo.ano !== tecnico.ano || preparo.clube !== tecnico.clube) return null;
 
   return PLANOS_PREPARACAO_HISTORIA.find(plano => plano.id === preparo.plano) ?? null;
@@ -36,8 +36,8 @@ export function preparoVigenteHistoria(tecnico) {
 
 /** Ajustes de uma partida, em função da diferença de força no calendário. */
 export function preparoAdversarioHistoria(tecnico, forca, adversario) {
-  if (tecnico.motorTecnicoVersao !== 2 || tecnico.modalidade !== 'historia'
-    || !Number.isFinite(adversario?.forca)) return null;
+  if (tecnico?.motorTecnicoVersao !== 2 || tecnico.modalidade !== 'historia'
+    || !Number.isFinite(forca) || !Number.isFinite(adversario?.forca)) return null;
 
   const diferenca = Math.max(-20, Math.min(20, forca - adversario.forca));
   if (tecnico.estrategiaRodada === 'atacar') {

@@ -13,7 +13,7 @@ export function avaliarEmprestimoHistoria(q,anterior,percentual=100){
 // A nova modalidade exige contrato de pelo menos dois anos antes da cessão.
 // Em saves antigos sem marcador, mantém a regra legada.
 export function contratoAposEmprestimoHistoria(p){
- if(p?.emprestimo?.historiaV1!==true||!Number.isInteger(p.contrato)||p.contrato<2)return p.contrato;
+ if(p?.emprestimo?.historiaV1!==true||!Number.isInteger(p.contrato)||p.contrato<2)return p?.contrato;
  return p.contrato-1;
 }
 
@@ -31,14 +31,17 @@ export function parcelasSalariaisHistoria(p,salario=p?.salario){
 }
 export function folhasSalariaisHistoria(jogadores=[],salario=p=>p.salario){
  const folhas=new Map();
- for(const p of jogadores)for(const [clube,valor] of parcelasSalariaisHistoria(p,salario(p)))folhas.set(clube,(folhas.get(clube)||0)+valor);
+ for(const p of Array.isArray(jogadores)?jogadores:[]){
+  if(!p||p.aposentado||!p.clubeNome)continue;
+  for(const [clube,valor] of parcelasSalariaisHistoria(p,salario(p)))folhas.set(clube,(folhas.get(clube)||0)+valor);
+ }
  return folhas;
 }
 
 // Direito facultativo, não obrigação. Exercício somente na pré-temporada após retorno.
 export function opcaoCompraVigenteHistoria(p,temporada,clube){
  const o=p?.opcaoCompraHistoria;
- return o?.versao===1&&o.comprador===clube&&o.vendedor===p.clubeNome&&!p.aposentado&&!p.emprestimo&&o.temporada===temporada&&Number.isSafeInteger(o.valor)&&o.valor>0?o:null;
+ return p&&o?.versao===1&&o.comprador===clube&&o.vendedor===p.clubeNome&&!p.aposentado&&!p.emprestimo&&o.temporada===temporada&&Number.isSafeInteger(o.valor)&&o.valor>0?o:null;
 }
 export function opcaoAposRetornoHistoria(p,temporada){
  const o=p?.emprestimo?.opcaoCompra;

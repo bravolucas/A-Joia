@@ -52,6 +52,8 @@ test('F11: vigência e janela de renovação respeitam ano e vínculo',async()=>
  const ultimo={...t,ano:2033};
  assert.equal(vigenciaContratoF11(ultimo).status,'ultimo-ano');
  assert.equal(prepararRenovacaoF11(ultimo,p).anoInicio,2034);
+ assert.equal(prepararRenovacaoF11({...ultimo,copasEmJogo:true},p).status,'indisponivel');
+ assert.equal(prepararRenovacaoF11({...ultimo,finaisPendentes:[{}]},p).status,'indisponivel');
  assert.equal(vigenciaContratoF11({...t,ano:2034}).status,'vencido');
  assert.equal(vigenciaContratoF11({...t,clube:'Santos'}),null);
  assert.equal(vigenciaContratoF11({...t,contratoF11:undefined}),null);

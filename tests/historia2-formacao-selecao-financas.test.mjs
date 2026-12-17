@@ -39,3 +39,11 @@ test('H13 simulador de reserva não cria saldo nem aceita valores inválidos',()
  assert.deepEqual(simularOrcamentoH13(100,70,40),{saldo:30,viavel:false,deficit:10});
  assert.equal(simularOrcamentoH13(100,60,40).viavel,true);assert.equal(simularOrcamentoH13(100,-1,0),null);assert.equal(simularOrcamentoH13(null,1,0),null);
 });
+
+test('H12 exclui atleta próprio, duplicatas e elenco sem edição válida',()=>{
+ const a=c();a.mundoId='1';a.jornada={elencoSelecao:{nac:'BRA',ano:2030,jogadores:[{id:1,nome:'Usuário',posicao:'GOL'},{id:2,nome:'Rival',posicao:'GOL'},{id:'2',nome:'Duplicado',posicao:'GOL'}]}};
+ assert.deepEqual(projetarSelecaoH12(a).rivais.map(p=>p.id),['2']);a.jornada.elencoSelecao.ano='2030';assert.equal(projetarSelecaoH12(a).anoElenco,null);
+});
+test('H13 distingue extrato ausente de extrato parcial com valor zero',()=>{
+ const a=c();a.temporadas=[{ano:2027,ganhos:{}},{ano:2028,ganhos:[]},{ano:2029,ganhos:{salario:0}}];const f=projetarFinancasH13(a);assert.equal(f.temporadasSemExtrato,2);assert.equal(f.extrato.length,1);assert.equal(f.extrato[0].salario,0);assert.equal(f.extrato[0].conciliado,null);
+});

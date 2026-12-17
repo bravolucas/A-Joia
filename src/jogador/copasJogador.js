@@ -22,10 +22,11 @@ import {criarAgenda,dataCopa,selecionarAgenda,avancarPausa,chaveAgenda} from '..
 import {clubesParaCopas,COPAS_NACIONAIS,vagaJogador,nomeVaga,regiaoDaLiga,calcularVagasRapidas} from '../competicoes/regrasCopasRapidas.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
 import {participantesEstadual} from '../competicoes/estaduaisRapidos.js';
-import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
+import {participantesInternacionaisEdicao} from '../competicoes/clubesInternacionais.js';
 import {eCampeaoPrincipal,criarMundialAnual,criarMundial32} from '../competicoes/mundialRapido.js';
-import {avancarCopaAutomatica,rodadaAutomaticaCopa,criarCampanhaCopa,decisaoCopa,escolherCopa,continuarCopa,resumoCampanhaCopa} from '../treinador/copasEscolha.js';
+import {criarRepescagemSulHistoria,simularCampanhaCopa,avancarCopaAutomatica,rodadaAutomaticaCopa,criarCampanhaCopa,decisaoCopa,escolherCopa,continuarCopa,resumoCampanhaCopa} from '../treinador/copasEscolha.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
+import {terceirosLibertadores,inscritosEdicao} from '../competicoes/repescagensPersistentes.js';
 import {torneiosDoHistorico} from '../competicoes/sorteio.js';
 
 // Participação esperada em gols e assistências do time, por função.
@@ -80,7 +81,29 @@ export function prepararCopasJogador(c,card,{prepararCard}={}){
  if(regional)campeonatos.push(criar({nome:regional.nome,tipo:'estadual',clubes:clubesDoMundo(c,regional.clubes),formato:'estadual',estado:regional.estado,interativoEstadual:true}));
  const nacional=COPAS_NACIONAIS[primeiraLiga(clube.liga)];if(nacional)campeonatos.push(criar({nome:nacional,tipo:'copa',clubes:clubes.filter(x=>x.pais===clube.pais),formato:'mata',entrada:nacional==='Copa do Brasil'?(clube.forca>=80?'principal':clube.forca>=65?'pre':'preliminar'):'principal'}));
  const vaga=vagaJogador(c,clube)||card.continental?.vaga||(card.continental?{competicao:regiao==='europa'?'champions':regiao==='sul'?'libertadores':regiao==='arabia'?'asia':'concacaf',entrada:'principal'}:null);
- if(vaga){const vagas=c.vagasInternacionaisAno===card.ano?c.vagasInternacionaisClubes:calcularVagasRapidas({ano:card.ano-1,ligasMundo:c.ligas}),pool=clubes.filter(x=>x.nome===clube.nome||vagas[x.nome]?.competicao===vaga.competicao);pool.splice(0,pool.length,...ampliarParticipantesInternacionais(pool,vaga.competicao,card.ano,clubesParaCopas(c.ligas)));const repescagem=vaga.competicao==='sulamericana'?ampliarParticipantesInternacionais(clubes.filter(x=>vagas[x.nome]?.competicao==='libertadores'),'libertadores',card.ano,clubesParaCopas(c.ligas)):[];campeonatos.push(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pool,formato:regiao==='europa'?'liga':'grupos',entrada:vaga.entrada,repescagem}));}
+ let vagasSulJogador=null,torneiosMundo=card.torneiosMundo||[];
+ if(vaga){
+  const vagas={...(c.vagasInternacionaisAno===card.ano?c.vagasInternacionaisClubes:calcularVagasRapidas({ano:card.ano-1,ligasMundo:c.ligas})),[clube.nome]:{...vaga,ano:card.ano}};
+  const pool=participantesInternacionaisEdicao(vagas,vaga.competicao,card.ano,clubes);
+  let repescagem=[];
+  if(['libertadores','sulamericana'].includes(vaga.competicao)){
+   vagasSulJogador=participantesInternacionaisEdicao(vagas,'sulamericana',card.ano,clubes);
+   if(vaga.competicao==='sulamericana'){
+    const lib=participantesInternacionaisEdicao(vagas,'libertadores',card.ano,clubes);
+    // Resolver exatamente uma Libertadores externa e guardar a edição, não
+    // escolher repescados aleatórios e simular outra Libertadores no fim do ano.
+    if(lib.length>=4){
+     const externa=simularCampanhaCopa({nome:'Libertadores',tipo:'continental',usuario:lib[0].nome,forcaUsuario:lib[0].forca,clubes:lib,ano:card.ano,formato:'grupos',seed:`${c.codigo}|${card.ano}|libertadores-externa-jogador`,historico});
+     const terceiros=terceirosLibertadores(externa,card.ano);
+     repescagem=terceiros.map(n=>lib.find(x=>x.nome===n)).filter(Boolean);
+     torneiosMundo=[...torneiosMundo.filter(t=>t.nome!=='Libertadores'),{...resumoCampanhaCopa(externa),jogosUsuario:[],origem:'edicao-externa-jogador'}];
+    }
+   }
+  }
+  const campanha=criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pool,formato:regiao==='europa'?'liga':'grupos',entrada:vaga.entrada,repescagem,repescagemReal:vaga.competicao==='sulamericana'});
+  if(repescagem.length===8)campanha.repescagemOrigemHistoria={ano:card.ano,nome:'Libertadores',terceiros:repescagem.map(x=>x.nome)};
+  campeonatos.push(campanha);
+ }
  const mundial=criarMundial32({usuario:clube.nome,forcaUsuario:forca,ano:card.ano,historico:c.lista||[],seed:c.codigo,agendaIA:!!card.calendarioLigasExternas?.partilharCopas});if(mundial)campeonatos.push(mundial);
  campeonatos.forEach(cp=>{cp.regiao=regiao;});
  const momentos=[card.pendente,...(card.filaMomentos||[])].filter(m=>m&&!['continental','copa','mundial','classico'].includes(m.tipo));
@@ -89,7 +112,8 @@ export function prepararCopasJogador(c,card,{prepararCard}={}){
  let p=criarAgenda(campeonatos,{ano:card.ano,clube:clube.nome,liga:{nome:card.ligaNome,europa:regiao==='europa',brasil:clube.pais==='Brasil'},externos});
  // Liga no calendário: as rodadas já aparecem uma a uma; só o fim do campeonato vira marco.
  if(card.ligaPropria){const vistos=p.eventos.filter(e=>e.tipo==='liga'&&e.id!=='fim').map(e=>e.id);p=selecionarAgenda({...p,vistos:[...p.vistos,...vistos],pausa:null});}
- const inicial={...card,titulos:(card.titulos||[]).filter(t=>!['estadual','copa','continental','mundial'].includes(t.tipo)),destaques:(card.destaques||[]).filter(x=>!/^Vice-campeão da |Perdeu a final do Mundial/.test(x)),continental:null,copaNac:null,mundialRes:null,pendente:null,filaMomentos:[],calendarioCopas:p,torneios:[],estadual:regional?{nome:regional.nome,estado:regional.estado,fase:'Em disputa'}:null};
+ if(vagasSulJogador)p.vagasSulJogador=vagasSulJogador;
+ const inicial={...card,torneiosMundo,titulos:(card.titulos||[]).filter(t=>!['estadual','copa','continental','mundial'].includes(t.tipo)),destaques:(card.destaques||[]).filter(x=>!/^Vice-campeão da |Perdeu a final do Mundial/.test(x)),continental:null,copaNac:null,mundialRes:null,pendente:null,filaMomentos:[],calendarioCopas:p,torneios:[],estadual:regional?{nome:regional.nome,estado:regional.estado,fase:'Em disputa'}:null};
  return sincronizarCard(typeof prepararCard==='function'?prepararCard(c,inicial):inicial);
 }
 // Recover only agendas whose saved lists explicitly confirm what remains.
@@ -205,7 +229,12 @@ function registrarProgressoCopa(card,nova,selecionar){
   if(nova.tipo==='continental')k.continental={nome:nova.nome,faseNome:nova.faseUsuario,final:nova.campeao===card.clube||nova.vice===card.clube,campeao:nova.campeao,vice:nova.vice};
   if(nova.tipo==='mundial')k.mundialRes=nova.faseUsuario;
   if(eCampeaoPrincipal(nova)&&!novo.campeonatos.some(x=>x.nome==='Copa Intercontinental FIFA'))novo.campeonatos.push(criarMundialAnual(nova));
-  if(nova.repescagemSulamericana){const base=clubesParaCopas(),clubes=ampliarParticipantesInternacionais(base.filter(x=>regiaoDaLiga(x.liga)==='sul'),'sulamericana',card.ano,base);novo.campeonatos.push(criarCampanhaCopa({nome:'Copa Sul-Americana',tipo:'continental',usuario:card.clube,forcaUsuario:nova.forcaUsuario,clubes,ano:card.ano,formato:'mata',entrada:'pre',agendaIA:!!nova.agendaIA,seed:`${nova.seed}|repescagem`}));}
+  if(nova.repescagemSulamericana&&!novo.campeonatos.some(x=>/Sul-Americana/i.test(x.nome))){
+   const base=clubesParaCopas(),inscritos=inscritosEdicao(nova);
+   const diretos=(p.vagasSulJogador||participantesInternacionaisEdicao(calcularVagasRapidas({ano:card.ano-1}),'sulamericana',card.ano,base)).filter(x=>!inscritos.has(x.nome));
+   const sula=criarRepescagemSulHistoria({libertadores:nova,clubes:diretos,ano:card.ano,usuario:card.clube,forcaUsuario:nova.forcaUsuario,seed:`${nova.seed}|repescagem`});
+   if(sula)novo.campeonatos.push({...sula,...(nova.agendaIA?{agendaIA:true}:{})});
+  }
   novo.concluidas.push(p.indice);k.calendarioCopas=selecionarAgenda(novo);
  }else if(selecionar)k.calendarioCopas=selecionarAgenda(novo);
  return k;

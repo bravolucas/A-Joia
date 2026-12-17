@@ -73,3 +73,20 @@ export function ampliarParticipantesInternacionais(pool,competicao,ano=2026,cata
  return [...pool,...extrasInternacionais(competicao,ano,catalogo).filter(c=>!nomes.has(c.nome))];
 }
 export function clubeInternacional(nome){return [...CLUBES_SULAMERICANOS_EXTRAS,...CLUBES_EUROPEUS_EXTRAS].find(c=>c.nome===nome)||null;}
+
+// A vaga gravada é a autoridade. Um clube extra não pode ser recolocado em
+// outra copa ao materializar o catálogo (ex.: campeão da Sula promovido à Lib).
+export function participantesInternacionaisEdicao(vagas,competicao,ano,catalogo=[]){
+ const porNome=new Map([...CLUBES_SULAMERICANOS_EXTRAS,...CLUBES_EUROPEUS_EXTRAS,...catalogo].map(c=>[c.nome,c]));
+ const resultado=[];
+ for(const [nome,v] of Object.entries(vagas||{})){
+  if(v?.competicao!==competicao||(v.ano!=null&&v.ano!==ano))continue;
+  const c=porNome.get(nome);if(c)resultado.push({...c,entrada:v.entrada});
+ }
+ // As federações europeias não jogáveis ainda não constam de vagasRapidas.
+ // Apenas clubes sem classificação explícita podem receber estas vagas.
+ if(['champions','europa','conference'].includes(competicao)){
+  for(const c of extrasInternacionais(competicao,ano,catalogo))if(!Object.hasOwn(vagas||{},c.nome))resultado.push(c);
+ }
+ return unicos(resultado);
+}

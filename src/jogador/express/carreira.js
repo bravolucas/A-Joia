@@ -103,9 +103,9 @@ function simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed}){
   campanhas.push({...resumo,tipo:'copa'});stats.push(resumo);
   if(copa.campeao===clube.nome)titulos.push({tipo:'copa',nome:copa.nome});
  }
- // O Express anual do jogador não passava pelo motor estadual do modo legado.
- // Não alterar a simulação técnica nem reabrir temporadas já registradas.
- if(!estado.tecnicoExpress){
+ // Jogador e técnico de clube compartilham o estadual do clube que comandam.
+ // A âncora usada para simular o mundo quando sem clube ou na seleção não representa o usuário.
+ if(!estado.tecnicoExpress||(!estado.tecnicoExpress.selecao&&estado.tecnicoExpress.clube===clube.nome)){
   const regional=participantesEstadual(clube);
   if(regional){
    const atuais=new Map(clubes.map(c=>[c.nome,c]));
@@ -114,7 +114,7 @@ function simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed}){
    const r=estadualExpress({equipes,semente:seed+'|estadual|'+regional.estado,usuario:clube.nome,nome:regional.nome,estado:regional.estado,ano:estado.ano});
    campeoes.push({tipo:'estadual',nome:r.nome,clube:r.campeao});
    for(const [nome,dados] of Object.entries(r.estatisticas))(estatisticas[nome]??=[]).push(dados);
-   campanhas.push({tipo:'estadual',nome:r.nome,resultado:fase(r.faseUsuario),campeao:r.campeao,vice:r.vice,formato:r.formato});
+   campanhas.push({tipo:'estadual',nome:r.nome,resultado:fase(r.faseUsuario),campeao:r.campeao,vice:r.vice,formato:r.formato,...(estado.tecnicoExpress?{jogos:r.usuario.jogos,golsPro:r.usuario.golsPro,cleanSheets:r.usuario.cleanSheets}:{})});
    stats.push({...r.usuario,nome:r.nome});
    if(r.campeao===clube.nome)titulos.push({tipo:'estadual',nome:r.nome});
   }
@@ -316,3 +316,4 @@ export function avancarCarreiraExpress(estado,acao,cat){
  }
  return estado;
 }
+

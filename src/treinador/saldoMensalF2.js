@@ -34,7 +34,7 @@ export function registrarSaldoMensalF2(c,t,j){
   for(const p of elenco){
    const chave=id(p);if(!anteriores.has(chave))continue;
    const b=baseAtleta(p),prev=registros.get(chave);
-   if(prev&&!mesmaBase(prev.base,b)){registros.delete(chave);continue;}
+   if(prev&&(!prev.base||!Array.isArray(prev.utilizacoes)||prev.utilizacoes.length>=12||!mesmaBase(prev.base,b))){registros.delete(chave);continue;}
    const minutos=Object.hasOwn(m.minutos||{},chave)?m.minutos[chave]:0;
    if(!Number.isInteger(minutos)||minutos<0||minutos>m.minutosPossiveis)continue;
    const uso=minutos/m.minutosPossiveis,utilizacoes=[...(prev?.utilizacoes||[]),uso];
@@ -49,6 +49,6 @@ export function registrarSaldoMensalF2(c,t,j){
 export function consultarSaldoMensalF2(t,p){
  if(!habilitado(t)||!p||p.clubeNome!==t.clube||p.emprestimo||p.chegadaIntermediariaHistoria)return null;
  const x=estado(t),r=x?.atletas.find(a=>a.id===String(p.mundoId??p.id));
- if(!r||!mesmaBase(r.base,baseAtleta({...p,id:p.mundoId??p.id})))return null;
+ if(!r||!r.base||!Array.isArray(r.utilizacoes)||!elegivel(p,t)||!mesmaBase(r.base,baseAtleta({...p,id:p.mundoId??p.id})))return null;
  return {meses:r.utilizacoes.length,ganho:r.ganho,inteiros:Math.floor(r.ganho),ovrInicial:r.base.ovr};
 }

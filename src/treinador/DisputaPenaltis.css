@@ -13,5 +13,5 @@
 .dp-campo[data-desfecho=preparacao] .dp-gol button:not(:disabled):hover{background:#4ba2ff60}
 .dp-trajetoria{z-index:3;pointer-events:none}
 .dp-bola-animada{animation:dp-chute-cinema .68s cubic-bezier(.16,.67,.35,1) forwards}
-@keyframes dp-chute-cinema{from{transform:translate(320px,272px) scale(1.45)}to{transform:translate(var(--bola-x),var(--bola-y)) scale(.72)}}
-@media(prefers-reduced-motion:reduce){.dp-bola-animada{animation-duration:.001s}}
+@keyframes dp-chute-cinema{from{transform:translate(var(--bola-dx),var(--bola-dy)) scale(1.45)}to{transform:translate(0px,0px) scale(.72)}}
+@media(prefers-reduced-motion:reduce){.dp-bola-animada{animation:none!important}}

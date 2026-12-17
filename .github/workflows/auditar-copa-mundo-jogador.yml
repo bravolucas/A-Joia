@@ -11,7 +11,10 @@ on:
       - 'tests/copa-grupos.spec.mjs'
       - 'tests/penaltis-arte.spec.mjs'
       - 'src/treinador/DisputaPenaltis.jsx'
+      - 'src/treinador/trajetoriaPenalti.js'
+      - 'tests/penaltis-trajetoria.test.mjs'
       - 'src/competicoes/disputaPenaltis.js'
+      - 'src/treinador/penaltisHistoria.js'
       - 'arte/colecoes/penaltis-v2/**'
       - '.github/workflows/auditar-copa-mundo-jogador.yml'
   workflow_dispatch:
@@ -27,7 +30,7 @@ jobs:
       - name: Instalar dependências
         run: npm install --no-audit --no-fund
       - name: Testar 48 seleções, convocação, estratégias, saves e simulação automática
-        run: node --test tests/copa-mundo-jogador-compartilhada.test.mjs
+        run: node --test tests/copa-mundo-jogador-compartilhada.test.mjs tests/penaltis-trajetoria.test.mjs tests/disputa-penaltis.test.mjs tests/penaltis-cinema-assets.test.mjs tests/treinador-historia-penaltis.test.mjs tests/treinador-v2-copas-preparacao.test.mjs
       - name: Compilar jogo
         run: npm run build
   copa-navegador:
@@ -48,7 +51,7 @@ jobs:
           npx wait-on http://127.0.0.1:4173/A-Joia/
           npx playwright test tests/copa-mundo-jogador-compartilhada.spec.mjs tests/copa-grupos.spec.mjs tests/penaltis-arte.spec.mjs --workers=1 --reporter=line
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: debug-copa-mundo-jogador
           path: test-results/

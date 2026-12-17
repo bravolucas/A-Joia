@@ -47,8 +47,8 @@ export function agirConvivenciaHistoria(c,acao={}){
  return c;
 }
 export function avaliarExpectativaHistoria(acordo){
- const papel=PAPEIS_CONVIVENCIA[acordo?.papel];
- const jogos=Array.isArray(acordo?.jogos)?acordo.jogos:[];
+ const papel=Object.hasOwn(PAPEIS_CONVIVENCIA,acordo?.papel)?PAPEIS_CONVIVENCIA[acordo.papel]:null;
+ const jogos=Array.isArray(acordo?.jogos)?acordo.jogos.filter(j=>j&&Number.isFinite(j.minutos)&&Number.isFinite(j.duracao)&&j.duracao>0&&j.minutos>=0&&j.minutos<=j.duracao):[];
  const minutos=jogos.reduce((n,j)=>n+j.minutos,0),possiveis=jogos.reduce((n,j)=>n+j.duracao,0);
  const proporcao=possiveis?minutos/possiveis:null;
  if(!papel||jogos.length<5)return {status:'avaliando',minutos,possiveis,proporcao,jogos:jogos.length};

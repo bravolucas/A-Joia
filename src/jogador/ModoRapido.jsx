@@ -12,7 +12,7 @@ import {iniciarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
 import {iniciarSaudeH7} from './historia2/saudeLiga.js';
 import {escolherTreinoH7} from './historia2/treinoCalendario.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
-import {registrarPrologoH3} from './historia2/formacaoSelecaoFinancas.js';
+import {registrarPrologoH3,registrarSessaoBaseH3,resultadoBaseH3,focosFormacaoH3} from './historia2/formacaoSelecaoFinancas.js';
 import './Carreiras.css';
 import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
@@ -3019,6 +3019,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {etapa === "criacao" && (treinadorDireto
           ? <CriacaoTecnico onCriar={criarTecnico} salvando={salvando} />
           : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} previewHistoria2={previewH2&&chaveSave===SAVE_HISTORIA} />)}
+        {primeiroClube&&chaveSave===SAVE_HISTORIA&&c.formacaoH3&&<section className="rp-jornada" aria-label="Avaliações da base"><h2>Avaliações técnicas da base</h2><p>Etapa opcional antes do primeiro contrato. As avaliações não alteram os atributos nem as propostas profissionais.</p>{focosFormacaoH3(c.formacaoH3.posicao).map(atributo=>{const sessao=resultadoBaseH3(c)?.sessoes.find(s=>s.atributo===atributo);return <button type="button" className="rp-opcao px-4 py-3 text-left" key={atributo} disabled={!!sessao||salvando} onClick={()=>setEstado(st=>({...st,c:registrarSessaoBaseH3(st.c,atributo,{optIn:true})}))}>{atributo} · {sessao?'Nota '+sessao.nota:'Realizar avaliação'}</button>})}{resultadoBaseH3(c)?.media!=null&&<p role="status">Nota geral: {resultadoBaseH3(c).media}/100 · {resultadoBaseH3(c).resultado==='aprovado'?'Aprovado':'Em desenvolvimento'}</p>}<p>Você pode escolher seu primeiro clube mesmo sem concluir as avaliações.</p></section>}
         {primeiroClube&&<div className="pc-tela"><PrimeiroClube evento={evento} jogador={c} onEscolher={escolherEvento}/></div>}
         {etapa === "evento" && !primeiroClube && (
           <section className="rp-jornada" aria-label="Sua carreira e decisões">

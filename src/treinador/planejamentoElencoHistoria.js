@@ -68,7 +68,9 @@ export function planejarElencoHistoria(t,elenco=[],{data}={}){
  const peso={urgente:0,alta:1,planejar:2,coberta:3};
  const renovacoes=linhas.flatMap(l=>l.vencem.map(p=>({...p,prioridade:l.prioridade,riscoSucessao:l.riscoSucessao}))).sort((a,b)=>peso[a.prioridade]-peso[b.prioridade]||Number(b.riscoSucessao)-Number(a.riscoSucessao)||(b.ovr??0)-(a.ovr??0)||a.id.localeCompare(b.id));
  const necessidades=[...linhas].sort((a,b)=>peso[a.prioridade]-peso[b.prioridade]||b.xiAbertas-a.xiAbertas||b.faltantes-a.faltantes||b.proximaXI-a.proximaXI||posicoes.indexOf(a.posicao)-posicoes.indexOf(b.posicao));
- return {versao:1,clube:t.clube,ano:t.ano,formacao,atual,disponivel,prox,seguinte,necessidades,renovacoes,
+ const desenvolvimento=necessidades.flatMap(l=>l.paresSucessao.filter(p=>p.estado==='desenvolver').map(p=>({atleta:p.sucessor,veterano:p.veterano,prioridade:l.prioridade,diferenca:p.diferenca,objetivoOvr:Math.max(p.sucessor.ovr,p.veterano.ovr-3)})));
+ const reposicoes=necessidades.filter(l=>l.prioridade!=='coberta').map(l=>({posicao:l.posicao,prioridade:l.prioridade,quantidade:Math.max(l.faltantes,l.xiAbertas,l.proximaFalta,l.proximaXI,l.seguinteFalta,l.seguinteXI,l.paresSucessao.filter(p=>p.estado==='sem-sucessor').length),riscoSucessao:l.riscoSucessao})).filter(l=>l.quantidade>0);
+ return {versao:1,desenvolvimento,reposicoes,clube:t.clube,ano:t.ano,formacao,atual,disponivel,prox,seguinte,necessidades,renovacoes,
   desfalques:desfalques.map(j=>({...perfil(j),motivo:lesoes.has(id(j))?'lesao':j.suspenso?'suspensao':'indisponibilidade'})),
   contratosDesconhecidos:permanentes.filter(j=>contrato(j)===null).map(perfil),
   semPosicao:atletas.filter(j=>!normalizarPosicao(j.posicao)).map(perfil),

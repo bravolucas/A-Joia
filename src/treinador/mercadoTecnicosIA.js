@@ -76,7 +76,7 @@ export function rankingMercadoIA(classificacoes={}){
 }
 // Continuidade institucional: campanhas sucessivas influenciam o risco de saída.
 export function riscoContinuidadeIA(instituicao,campanhas=[]){
- const recentes=campanhas.slice(-3).filter(x=>Number.isFinite(x?.delta));
+ const recentes=(Array.isArray(campanhas)?campanhas:[]).slice(-3).filter(x=>Number.isFinite(x?.delta));
  const media=recentes.length?recentes.reduce((s,x)=>s+clamp(x.delta,-10,10)+(x.campeao?3:0),0)/recentes.length:0;
  return clamp(instituicao.riscoSaida-media*.018,.04,.55);
 }
@@ -91,7 +91,8 @@ export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='me
  // Snapshot dos ocupantes antes das decisões de fim de temporada.
  m.comandoAno={ano,postos:Object.fromEntries(Object.entries(m.postos).map(([nome,p])=>[nome,p.tecnicoId]))};
  const resultados=new Map();
- for(const [liga,nomesLiga] of Object.entries(ranking)){
+ for(const [liga,nomesBrutos] of Object.entries(ranking)){
+  const nomesLiga=Array.isArray(nomesBrutos)?[...new Set(nomesBrutos.filter(n=>mapa.has(n)))]:[];
   if(nomesLiga.length<2)continue;
   const ordem=nomesLiga.filter(n=>mapa.has(n)).slice().sort((a,b)=>prestigioClubeMercado({...mapa.get(b),liga})-prestigioClubeMercado({...mapa.get(a),liga})||a.localeCompare(b));
   nomesLiga.forEach((nome,i)=>{if(mapa.has(nome))resultados.set(nome,{liga,posicao:i+1,esperado:ordem.indexOf(nome)+1,total:nomesLiga.length});});

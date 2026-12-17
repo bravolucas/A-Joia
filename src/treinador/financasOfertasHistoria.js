@@ -42,7 +42,7 @@ export function inicializarOrcamentoMercadoHistoria(c){
  return {...c,mundo:{...m,caixaClubes:caixa,tetosMercadoInicialHistoria:tetos,planosSalariaisIniciaisHistoria:planos,financasClubesV2:financas,gestoesClubes:gestoes},tecnico:{...c.tecnico,gestao:atual}};
 }
 export function contextoFinanceiroOfertasHistoria(c){
- const m=c.mundo||{},g=c.tecnico?.gestao||{},atletas=new Map((g.elenco||[]).map(j=>[String(j.mundoId??j.id),j]));
+ const m=c.mundo||{},g=c.tecnico?.gestao||{},atletas=new Map((Array.isArray(g.elenco)?g.elenco:[]).filter(j=>j&&(j.mundoId??j.id)!=null).map(j=>[String(j.mundoId??j.id),j]));
  const folhas=folhasSalariaisHistoria(m.jogadores||[],p=>p.salario??salarioMensalEuro(p)),ocupacao=new Map();
  for(const p of m.jogadores||[])if(p&&!p.aposentado&&p.clubeNome)ocupacao.set(p.clubeNome,(ocupacao.get(p.clubeNome)||0)+1);
  const custo=(o,j)=>o.tipo==='emprestimo'?dividirSalarioEmprestimo(j.salario,o.salarioPago===50?50:100).cessionario:j.salario;
@@ -54,6 +54,7 @@ export function contextoFinanceiroOfertasHistoria(c){
   return {caixa,folha,vagas};
  };
  const comporta=(o,j,pendentes=[],ignorar=null)=>{
+  if(!o?.clube||!['definitiva','emprestimo'].includes(o.tipo))return false;
   const d=disponivel(o.clube,pendentes,ignorar),v=o.tipo==='emprestimo'?0:o.valor;
   return !!d&&valido(v)&&valido(j?.salario)&&j.salario>0&&v<=d.caixa&&custo(o,j)<=d.folha&&d.vagas>0;
  };

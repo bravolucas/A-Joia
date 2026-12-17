@@ -12,7 +12,10 @@ export function registrarPrologoH3(c,foco,{optIn=false}={}){
 }
 export function consultarFormacaoH3(c){
  const f=c?.formacaoH3;if(f?.versao!==1||f.atletaId!==c.museuId)return null;
- return {...f,avaliacao:lista(f.avaliacao).map(a=>({...a})),primeiroContrato:c.flags?.baseEscolhida===true?txt(c.primeiroClube):null,estreia:lista(c.temporadas).find(t=>t?.jogos>0)?.ano??null};
+ const avaliacao=lista(f.avaliacao).filter(a=>txt(a?.atributo)).map(a=>({atributo:a.atributo,valor:num(a.valor)}));
+ const progresso=avaliacao.map(a=>{const atual=num(c.attrs?.[a.atributo]);return {...a,atual,variacao:atual!==null&&a.valor!==null?atual-a.valor:null};});
+ const estreias=lista(c.temporadas).filter(t=>Number.isInteger(t?.ano)&&t.ano>=f.ano&&Number.isSafeInteger(t.jogos)&&t.jogos>0).map(t=>t.ano);
+ return {...f,avaliacao,progresso,primeiroContrato:c.flags?.baseEscolhida===true?txt(c.primeiroClube):null,estreia:estreias.length?Math.min(...estreias):null};
 }
 const estatSelecao=s=>s&&typeof s==='object'?{jogos:inteiro(s.jogos),minutos:inteiro(s.minutos),gols:inteiro(s.gols),assistencias:inteiro(s.assist),semSofrer:inteiro(s.semSofrer)}:null;
 export function projetarSelecaoH12(c,caminho=null){

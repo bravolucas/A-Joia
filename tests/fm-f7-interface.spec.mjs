@@ -50,7 +50,9 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  await expect.poll(fila,{timeout:30000}).toBe(1);
  await page.screenshot({path:info.outputPath('f7-missao-'+width+'.png'),fullPage:true});
  console.log('[F7] recarregar missão',width);
- await page.reload();await abrir();await nav.getByRole('button',{name:'Transferências',exact:true}).click();await areas.getByRole('button',{name:/^Pesquisar jogadores/}).click();await page.getByText(/^Missões de scouting ·/).click();await expect(cancelar).toBeVisible({timeout:15000});await expect.poll(fila,{timeout:30000}).toBe(1);
+ await page.reload();await abrir();await nav.getByRole('button',{name:'Transferências',exact:true}).click();await areas.getByRole('button',{name:/^Pesquisar jogadores/}).click();
+ // Com missão ativa o painel já abre sozinho (F10); clicar no resumo o fecharia.
+ const missoes=page.locator('details.sch-avancados',{has:page.getByText(/^Missões de scouting ·/)});if(!(await missoes.evaluate(e=>e.open)))await missoes.locator('summary').click();await expect(cancelar).toBeVisible({timeout:15000});await expect.poll(fila,{timeout:30000}).toBe(1);
  await cancelar.click();await expect.poll(fila,{timeout:30000}).toBe(0);await expect(cancelar).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(erros).toEqual([]);
 });

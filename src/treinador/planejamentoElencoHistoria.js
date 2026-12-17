@@ -70,10 +70,23 @@ export function planejarElencoHistoria(t,elenco=[],{data}={}){
  const necessidades=[...linhas].sort((a,b)=>peso[a.prioridade]-peso[b.prioridade]||b.xiAbertas-a.xiAbertas||b.faltantes-a.faltantes||b.proximaXI-a.proximaXI||posicoes.indexOf(a.posicao)-posicoes.indexOf(b.posicao));
  const desenvolvimento=necessidades.flatMap(l=>l.paresSucessao.filter(p=>p.estado==='desenvolver').map(p=>({atleta:p.sucessor,veterano:p.veterano,prioridade:l.prioridade,diferenca:p.diferenca,objetivoOvr:Math.max(p.sucessor.ovr,p.veterano.ovr-3)})));
  const reposicoes=necessidades.filter(l=>l.prioridade!=='coberta').map(l=>({posicao:l.posicao,prioridade:l.prioridade,quantidade:Math.max(l.faltantes,l.xiAbertas,l.proximaFalta,l.proximaXI,l.seguinteFalta,l.seguinteXI,l.paresSucessao.filter(p=>p.estado==='sem-sucessor').length),riscoSucessao:l.riscoSucessao})).filter(l=>l.quantidade>0);
- return {versao:1,desenvolvimento,reposicoes,clube:t.clube,ano:t.ano,formacao,atual,disponivel,prox,seguinte,necessidades,renovacoes,
+ return {versao:1,financas:projetarFolhaPlanejamentoHistoria(t,atletas),desenvolvimento,reposicoes,clube:t.clube,ano:t.ano,formacao,atual,disponivel,prox,seguinte,necessidades,renovacoes,
   desfalques:desfalques.map(j=>({...perfil(j),motivo:lesoes.has(id(j))?'lesao':j.suspenso?'suspensao':'indisponibilidade'})),
   contratosDesconhecidos:permanentes.filter(j=>contrato(j)===null).map(perfil),
   semPosicao:atletas.filter(j=>!normalizarPosicao(j.posicao)).map(perfil),
   saidasEmprestimo:atletas.filter(emprestado).map(perfil),
   fimContrato:permanentes.filter(j=>contrato(j)!==null&&contrato(j)<=1).map(perfil)};
+}
+
+// Projeção conservadora, em EUR mil/mês: somente salários conhecidos.
+export function projetarFolhaPlanejamentoHistoria(t,elenco=[]){
+ if(!elegivelPlanejamentoHistoria(t))return null;
+ const atletas=elencoUnicoPlanejamentoHistoria(elenco),permanentes=atletas.filter(j=>!emprestado(j));
+ const conhecidos=permanentes.filter(j=>Number.isFinite(j.salario)&&j.salario>=0);
+ const soma=lista=>lista.reduce((n,j)=>n+j.salario,0);
+ const atual=soma(conhecidos),horizontes=[1,2].map(h=>{
+  const mantidos=conhecidos.filter(j=>contrato(j)===null||contrato(j)>h),folha=soma(mantidos);
+  return {ano:t.ano+h,folhaMensalConhecida:folha,economiaMensal:atual-folha,economiaAnual:(atual-folha)*12};
+ });
+ return {folhaMensalConhecida:atual,horizontes,salariosDesconhecidos:permanentes.length-conhecidos.length,emprestimosExcluidos:atletas.length-permanentes.length};
 }

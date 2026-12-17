@@ -3,6 +3,9 @@
 import {regiaoDaLiga} from '../competicoes/regrasCopasRapidas.js';
 export function rotaIntermediariaHistoria(t,de,para){
  const falha=motivo=>({ok:false,motivo});
+ // Agente livre não tem clube de origem: não há rota entre ligas a validar
+ // quando ele assina com o clube controlado.
+ if(de&&de.clubeNome==null&&para?.clubeNome&&para.clubeNome===t?.clube)return {ok:true};
  if(!de?.clubeNome||!para?.clubeNome)return falha('Origem ou destino não identificado.');
  if(de.clubeNome===para.clubeNome)return falha('Origem e destino coincidem.');
  if(!de.liga||!para.liga)return falha('Liga de origem ou destino não identificada.');

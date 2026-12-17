@@ -8,7 +8,7 @@ export const PLANOS_TREINO_HISTORIA=Object.freeze([
  {id:'equilibrado',nome:'Equilibrado',descricao:'Treino técnico e descanso equilibrados.',carga:0,bonus:.4,risco:.007},
  {id:'intenso',nome:'Intenso',descricao:'Maior prontidão tática temporária; mais desgaste e risco.',carga:8,bonus:1.4,risco:.024},
 ]);
-const historia=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao';
+const historia=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado;
 const id=j=>String(j.mundoId??j.id);
 export function planoTreinoVigenteHistoria(t){
  const p=t?.planoTreinoHistoria;
@@ -27,10 +27,10 @@ export function projetarTreinoHistoria(t,elenco,{data}={}){
  if(dia===null||anterior===null||dia-anterior<2)return null;
  const dias=Math.min(7,dia-anterior-1);
  const dataTreino=data-1/28,lesionados=indisponibilidadeMedicaHistoria(t,{data:dataTreino}),reabilitando=reabilitacaoHistoria(t,{data:dataTreino});
- const aptos=[...new Map((elenco||[]).filter(j=>j.id!=null||j.mundoId!=null).map(j=>[id(j),j])).values()].filter(j=>!lesionados.has(id(j))&&!reabilitando.has(id(j))).sort((a,b)=>id(a).localeCompare(id(b)));
+ const aptos=[...new Map((Array.isArray(elenco)?elenco:[]).filter(j=>j&&(j.id!=null||j.mundoId!=null)).map(j=>[id(j),j])).values()].filter(j=>!lesionados.has(id(j))&&!reabilitando.has(id(j))).sort((a,b)=>id(a).localeCompare(id(b)));
  let recomendacao=null;
  if(delegacaoTreinoHistoria(t)){
-  const fadiga=disponibilidadeFisicaHistoria(t,{data:dataTreino}),ativos=[...new Set((elenco||[]).filter(j=>j.id!=null||j.mundoId!=null).map(id))];
+  const fadiga=disponibilidadeFisicaHistoria(t,{data:dataTreino}),ativos=[...new Set((Array.isArray(elenco)?elenco:[]).filter(j=>j&&(j.id!=null||j.mundoId!=null)).map(id))];
   const amostra=Array.isArray(ultimo?.cargaFisicaHistoria)&&ultimo.cargaFisicaHistoria.length?ativos.map(k=>fadiga.get(k)??0):[];
   recomendacao=recomendarTreinoDelegadoHistoria(t,{dias,fadiga:amostra,lesionados:ativos.filter(k=>lesionados.has(k)||reabilitando.has(k)).length,atletas:ativos.length});
  }

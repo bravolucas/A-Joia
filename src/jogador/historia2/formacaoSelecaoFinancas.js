@@ -83,3 +83,19 @@ export function interesseClubeBaseH3(c,forca){
  const diferenca=r.media-forca;
  return diferenca>=5?'alto':diferenca>=-8?'moderado':'baixo';
 }
+
+// Três amistosos de avaliação, separados das estatísticas profissionais.
+export function jogarAmistosoBaseH3(c,{optIn=false}={}){
+ const f=c?.formacaoH3,r=resultadoBaseH3(c);
+ if(optIn!==true||r?.media==null||c.idade!==16||c.ano!==f.ano||c.flags?.baseEscolhida||c.diario||c.tecnico||c.aposentado||lista(c.temporadas).length)return c;
+ const jogos=lista(f.amistosos);if(jogos.length>=3)return c;
+ const rodada=jogos.length+1;
+ let seed=2166136261;for(const ch of String(c.museuId)+':base:'+rodada)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
+ const nota=Math.max(0,Math.min(100,r.media+(seed%21)-10));
+ return {...c,formacaoH3:{...f,amistosos:[...jogos,{rodada,nota}]}};
+}
+export function mediaAmistososBaseH3(c){
+ const f=c?.formacaoH3,j=lista(f?.amistosos);
+ if(f?.versao!==1||f.atletaId!==c.museuId||j.length!==3||j.some((x,i)=>x?.rodada!==i+1||!Number.isFinite(x.nota)||x.nota<0||x.nota>100))return null;
+ return Math.round(j.reduce((s,x)=>s+x.nota,0)/3);
+}

@@ -12,7 +12,7 @@ export function identidadeTaticaIAHistoria(profissional){
  return {estilo,formacao,pressao:estilo==='ofensivo'?'alta':estilo==='defensivo'?'baixa':'media',versao:1};
 }
 export function tecnicoAdversarioHistoria(t,nome){
- if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||nome===t.clube)return null;
+ if(t?.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!nome||nome===t.clube)return null;
  const m=t.mercadoTecnicosIA,posto=m?.postos?.[nome],p=m?.tecnicos?.[posto?.tecnicoId];
  if(!p||p.aposentado||p.clube!==nome||posto.desde>t.ano)return null;
  const identidade=identidadeTaticaIAHistoria(p);
@@ -21,7 +21,7 @@ export function tecnicoAdversarioHistoria(t,nome){
 // Redistribuição limitada. Sem bônus de OVR/reputação e sem mudança para
 // clubes sem treinador confirmado. Os coeficientes são hipóteses de design.
 export function perfilAdversarioIAHistoria(t,adversario){
- const forca=adversario?.forca??50;
+ const forca=Number.isFinite(adversario?.forca)?adversario.forca:50;
  const p=tecnicoAdversarioHistoria(t,adversario?.nome);
  if(!p||!Number.isFinite(forca))return {forca};
  return perfilEstiloIAHistoria(forca,p.estilo);
@@ -47,5 +47,5 @@ export function adaptarPerfilIAHistoria(perfil,oponente,mando=0){
  if(perfil?.estiloIAHistoria!==true||!Number.isFinite(perfil.forca)||!Number.isFinite(oponente?.forca))return perfil;
  const diferenca=perfil.forca-oponente.forca;
  const ajuste=clamp(diferenca/20+(Number.isFinite(mando)?mando:0),-1,1)*.6;
- return {...perfil,ataque:clamp((perfil.ataque??perfil.forca)+ajuste,10,99),defesa:clamp((perfil.defesa??perfil.forca)-ajuste,10,99)};
+ return {...perfil,ataque:clamp((Number.isFinite(perfil.ataque)?perfil.ataque:perfil.forca)+ajuste,10,99),defesa:clamp((Number.isFinite(perfil.defesa)?perfil.defesa:perfil.forca)-ajuste,10,99)};
 }

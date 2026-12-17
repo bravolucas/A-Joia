@@ -384,7 +384,8 @@ export async function importarBackupHistoria(valor){
  if(!banco)throw Error('IndexedDB indisponível. Nenhuma carreira foi alterada.');
  if(localStorage.getItem(chave)!==null||cache.has(chave)||confirmados.has(chave)||adiados.has(chave)||pendentes.has(chave)||falhasArquivos.has(chave))throw Error('O destino já contém uma carreira ou registro. Use outro perfil de navegador com o slot vazio.');
  const snapshot=clonarEstado(valor),versao=geracao(chave),{registro,arquivos}=separarArquivos(chave,snapshot),gravaveis=[];
- for(const [k,u] of arquivos)gravaveis.push([k,await codificarArquivoHistorico(u)]);
+ // Mesmo caminho por fluxo da gravação normal; o codec conserva o fallback.
+ for(const [k,u] of arquivos)gravaveis.push([k,await codificarArquivoHistorico(u,{compressaoDireta:true})]);
  return enfileirar(chave,async()=>{
   if(geracao(chave)!==versao||localStorage.getItem(chave)!==null||cache.has(chave)||confirmados.has(chave)||adiados.has(chave)||falhasArquivos.has(chave))throw Error('O destino não está mais vazio.');
   await new Promise((resolve,reject)=>{

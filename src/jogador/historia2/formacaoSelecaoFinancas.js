@@ -106,3 +106,11 @@ export function mediaAmistososBaseH3(c){
  if(f?.versao!==1||f.atletaId!==c.museuId||j.length!==3||j.some((x,i)=>x?.rodada!==i+1||!Number.isFinite(x.nota)||x.nota<0||x.nota>100))return null;
  return Math.round(j.reduce((s,x)=>s+x.nota,0)/3);
 }
+
+export function relatorioObservadorH3(c){
+ const tecnica=resultadoBaseH3(c),esportiva=mediaAmistososBaseH3(c);
+ if(tecnica?.media==null||esportiva==null)return null;
+ const ordenadas=[...tecnica.sessoes].sort((a,b)=>b.nota-a.nota||a.atributo.localeCompare(b.atributo));
+ const merito=Math.round(tecnica.media*.6+esportiva*.4);
+ return {merito,tecnica:tecnica.media,esportiva,pontoForte:ordenadas[0].atributo,focoDesenvolvimento:ordenadas.at(-1).atributo,recomendacao:merito>=65?'Pronto para avaliação profissional':'Acompanhar desenvolvimento'};
+}

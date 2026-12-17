@@ -510,3 +510,7 @@ html[data-diamond-preview="1"][data-visual="diamante"] .dx-cenario-celebracao im
 /* Diamond II — preserve the emotional focal point and the tactical board. */
 html[data-diamond-preview="1"][data-visual="diamante"] [data-cenario-id="r26-derrota-eliminacao"] img{height:clamp(124px,21vw,240px);object-position:center 25%}
 html[data-diamond-preview="1"][data-visual="diamante"] [data-cenario-id="r20-reuniao-tatica"] img{height:clamp(124px,19vw,220px);object-position:center 30%}
+
+/* Negociação da História do jogador: substitui somente a foto original do cabeçalho. */
+html[data-diamond-preview="1"][data-visual="diamante"] :is([data-cenario-id="r06-negociacao-contratual"],[data-cenario-id="r30-renovacao-contrato"]){--dx-contrato-foto:var(--dx-cenario-desktop,none)}
+@media(max-width:650px){html[data-diamond-preview="1"][data-visual="diamante"] :is([data-cenario-id="r06-negociacao-contratual"],[data-cenario-id="r30-renovacao-contrato"]){--dx-contrato-foto:var(--dx-cenario-mobile,none)}}

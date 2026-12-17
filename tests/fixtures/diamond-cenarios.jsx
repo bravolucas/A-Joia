@@ -1,0 +1,10 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import CenarioDiamond from '../../src/comum/diamond/CenarioDiamond.jsx';
+import {aplicarDiamondPreview} from '../../src/comum/diamond/visualDiamond.js';
+import '../../src/comum/diamond/DiamondExperience.css';
+import manifesto from '../../arte/diamond/manifesto.json';
+const ids=[...new Set(manifesto.imagens.map(x=>x.arquivo.replace(/-(1280|768)\.webp$/,'')))].sort();
+aplicarDiamondPreview(document.documentElement,'','historia');
+document.body.style.cssText='margin:0;padding:12px;background:#071321;color:white;font:16px system-ui';
+createRoot(document.getElementById('root')).render(<>{ids.map(id=><section key={id} style={{maxWidth:720,margin:'0 auto 16px'}}><h2 style={{fontSize:16}}>{id}</h2><CenarioDiamond id={id}/></section>)}</>);

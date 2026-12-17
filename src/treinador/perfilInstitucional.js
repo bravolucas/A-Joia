@@ -12,3 +12,10 @@ export const PERFIS_INSTITUCIONAIS={
 export function perfilInstitucionalClube(nome){
  const ids=Object.keys(PERFIS_INSTITUCIONAIS),id=ids[hash(nome+'|instituicao-v1')%ids.length];return {id,...PERFIS_INSTITUCIONAIS[id]};
 }
+
+// Orientação de recrutamento, sem veto ou alteração de preço.
+export function afinidadeRecrutamentoInstitucional(nome,idade){
+ const p=perfilInstitucionalClube(nome);
+ const distancia=Number.isFinite(idade)?Math.abs(idade-p.idadeAlvo):null;
+ return {perfil:p.id,prioridade:p.prioridade,idadeAlvo:p.idadeAlvo,adequacao:distancia===null?'desconhecida':distancia<=3?'alta':distancia<=6?'media':'baixa'};
+}

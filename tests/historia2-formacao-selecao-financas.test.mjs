@@ -53,7 +53,7 @@ test('H3 acompanha evolução real desde a base e estreia em histórico fora de 
  const f=consultarFormacaoH3(b);assert.equal(f.estreia,2031);assert.deepEqual(f.progresso.map(x=>x.variacao),[5,0,null]);assert.equal(a.formacaoH3.avaliacao[0].valor,65);
 });
 
-import {registrarSessaoBaseH3,resultadoBaseH3} from '../src/jogador/historia2/formacaoSelecaoFinancas.js';
+import {registrarSessaoBaseH3,resultadoBaseH3,interesseClubeBaseH3} from '../src/jogador/historia2/formacaoSelecaoFinancas.js';
 test('H3 sessões opcionais, únicas, persistidas e sem alteração profissional',()=>{
  const inicial={museuId:'base',idade:16,ano:2030,posicao:'ATA',attrs:{finalizacao:70,fisico:60,drible:65}};
  const p=registrarPrologoH3(inicial,'finalizacao',{optIn:true});
@@ -70,4 +70,11 @@ test('H3 sessões opcionais, únicas, persistidas e sem alteração profissional
  assert.deepEqual(d.attrs,inicial.attrs);
  const contratado={...p,flags:{baseEscolhida:true}};
  assert.equal(registrarSessaoBaseH3(contratado,'finalizacao',{optIn:true}),contratado);
+});
+
+test('H3 compatibilidade técnica exige avaliação completa e força válida',()=>{
+ const p=registrarPrologoH3({museuId:'base2',idade:16,ano:2030,posicao:'ATA',attrs:{finalizacao:70,fisico:60,drible:65}},'finalizacao',{optIn:true});
+ assert.equal(interesseClubeBaseH3(p,60),null);
+ const d=['finalizacao','fisico','drible'].reduce((c,a)=>registrarSessaoBaseH3(c,a,{optIn:true}),p);
+ for(const [forca,esperado] of [[62,'alto'],[63,'moderado'],[75,'moderado'],[76,'baixo'],[101,null],[null,null]])assert.equal(interesseClubeBaseH3(d,forca),esperado);
 });

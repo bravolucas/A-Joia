@@ -1,6 +1,7 @@
 // Regulamentos resumidos do Express, baseados em docs/auditoria-regulamentos-2026.md.
 // Não certifica sorteios oficiais, desempates completos nem eliminatórias. Participantes são entradas.
 import {rngExpress} from './motorAnual.js';
+import {potesPaulista,calendarioPaulista,paresPaulista} from '../../competicoes/paulista.js';
 import {placarMotorTecnico} from '../../simulacao/motorPartidaTecnico.js';
 function limitar(x,a,b){return Math.max(a,Math.min(b,x));}
 
@@ -109,4 +110,43 @@ export function copaNacionalExpress({equipes,semente,usuario,nome='Copa'}){
  const faseUsuario=mata.campeao===usuario?'Campeão':mata.vice===usuario?'Vice-campeão':eliminados.includes(usuario)?'Fase preliminar':mata.fases.find(f=>f.eliminados.includes(usuario))?.tamanho||null;
  const estatisticas=Object.fromEntries(equipes.map(e=>[e.nome,{nome,...resumoUsuario(jogos,e.nome)}]));
  return {nome,campeao:mata.campeao,vice:mata.vice,participantes:equipes.map(e=>e.nome),eliminadosPrevia:eliminados,fases:mata.fases,faseUsuario,usuario:estatisticas[usuario]||resumoUsuario(jogos,null),estatisticas,formato:'catalogo-reduzido'};
+}
+
+
+// Estadual compacto: usa o mesmo catálogo e calendário paulista do restante do jogo,
+// sem persistir partidas individuais. Demais regulamentos são adaptações regionais.
+export function estadualExpress({equipes,semente,usuario,nome,estado,ano}){
+ validar(equipes);
+ const rng=rngExpress(semente), mapa=new Map(equipes.map(e=>[e.nome,e]));
+ if(!mapa.has(usuario)||equipes.length<2||equipes.some(e=>e.estado!==estado))throw Error('Participantes estaduais inválidos.');
+ const paulista=estado==='SP'&&ano>=2026&&equipes.length>=16;
+ const ordenadas=[...equipes].sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome));
+ const times=paulista?potesPaulista(ordenadas,usuario,ano,rng).flat():[mapa.get(usuario),...ordenadas.filter(e=>e.nome!==usuario).slice(0,7)];
+ const jogos=[];
+ if(paulista){
+  // O sorteio de potes é realizado uma única vez: os quatro blocos são preservados.
+  const potes=Array.from({length:4},(_,i)=>times.slice(i*4,i*4+4));
+  for(const {casa,fora} of calendarioPaulista(potes,rng).flat())jogos.push(partida(mapa.get(casa),mapa.get(fora),rng,.13));
+ }else{
+  for(let i=0;i<times.length;i++)for(let j=i+1;j<times.length;j++)jogos.push(partida(times[i],times[j],rng));
+ }
+ const tabela=tabelaDe(times,jogos,rng,['pontos','vitorias','saldo','golsPro']);
+ const classificados=tabela.slice(0,paulista?8:times.length>=4?4:2);
+ let vivos=classificados,vice=null;
+ const fases=[];
+ while(vivos.length>1){
+  const n=vivos.length,pares=paresPaulista(vivos.map(e=>e.nome)),proximos=[],eliminados=[];
+  for(let i=0;i<pares.length;i+=2){
+   const a=mapa.get(pares[i]),b=mapa.get(pares[i+1]);
+   const r=confronto(a,b,rng,{pernas:n===2?2:1});
+   jogos.push(...r.jogos);proximos.push(r.vencedor.nome);eliminados.push(r.perdedor.nome);
+   if(n===2)vice=r.perdedor.nome;
+  }
+  fases.push({tamanho:n,classificados:proximos,eliminados});
+  vivos=tabela.filter(e=>proximos.includes(e.nome));
+ }
+ const campeao=vivos[0].nome;
+ const faseUsuario=campeao===usuario?'Campeão':vice===usuario?'Vice-campeão':fases.find(f=>f.eliminados.includes(usuario))?.tamanho||'Primeira fase';
+ const estatisticas=Object.fromEntries(times.map(e=>[e.nome,{nome,...resumoUsuario(jogos,e.nome)}]));
+ return {nome,estado,campeao,vice,faseUsuario,participantes:times.map(e=>e.nome),fases,usuario:estatisticas[usuario],estatisticas,formato:paulista?'paulista-a1':'regional-resumido'};
 }

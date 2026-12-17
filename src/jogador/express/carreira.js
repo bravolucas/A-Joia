@@ -9,10 +9,11 @@ import {iniciarUniversoTecnicoExpress,clubesUniversoTecnicoExpress,aplicarMoment
 import {fasesClubesExpress,aplicarFasesClubesExpress} from './fasesClubes.js';
 import {criarPerfilExpress,simularAtletaExpress,papelExpress} from './atleta.js';
 import {clubesIniciaisExpress,ofertasTransferenciaExpress,interesseRenovacaoExpress} from './mercado.js';
-import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress} from './competicoes.js';
+import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress,estadualExpress} from './competicoes.js';
 import {fecharHistoricoExpress,rankingPremioExpress,gerarRivaisPremiosExpress} from './legado.js';
 import {selecaoComplementarExpress} from './selecoesJogadorExpress.js';
 
+import {participantesEstadual} from '../../competicoes/estaduaisRapidos.js';
 import {resolverSituacaoExpress,situacaoExpress} from './situacoes.js';
 export const TREINOS_EXPRESS=[
  {id:'equilibrio',nome:'Temporada equilibrada',desc:'Desenvolvimento e desempenho sem especialização.'},
@@ -101,6 +102,22 @@ function simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed}){
   const resumo={nome:copa.nome,campeao:copa.campeao,vice:copa.vice,resultado:fase(copa.faseUsuario)||'Eliminado',...copa.usuario,formato:copa.formato};
   campanhas.push({...resumo,tipo:'copa'});stats.push(resumo);
   if(copa.campeao===clube.nome)titulos.push({tipo:'copa',nome:copa.nome});
+ }
+ // Jogador e técnico de clube compartilham o estadual do clube que comandam.
+ // A âncora usada para simular o mundo quando sem clube ou na seleção não representa o usuário.
+ if(!estado.tecnicoExpress||(!estado.tecnicoExpress.selecao&&estado.tecnicoExpress.clube===clube.nome)){
+  const regional=participantesEstadual(clube);
+  if(regional){
+   const atuais=new Map(clubes.map(c=>[c.nome,c]));
+   const equipes=regional.clubes.map(c=>c.nome===clube.nome?efetiva:atuais.get(c.nome)||c);
+   if(!equipes.some(c=>c.nome===clube.nome))equipes.push(efetiva);
+   const r=estadualExpress({equipes,semente:seed+'|estadual|'+regional.estado,usuario:clube.nome,nome:regional.nome,estado:regional.estado,ano:estado.ano});
+   campeoes.push({tipo:'estadual',nome:r.nome,clube:r.campeao});
+   for(const [nome,dados] of Object.entries(r.estatisticas))(estatisticas[nome]??=[]).push(dados);
+   campanhas.push({tipo:'estadual',nome:r.nome,resultado:fase(r.faseUsuario),campeao:r.campeao,vice:r.vice,formato:r.formato,...(estado.tecnicoExpress?{jogos:r.usuario.jogos,golsPro:r.usuario.golsPro,cleanSheets:r.usuario.cleanSheets}:{})});
+   stats.push({...r.usuario,nome:r.nome});
+   if(r.campeao===clube.nome)titulos.push({tipo:'estadual',nome:r.nome});
+  }
  }
  const mapa=new Map(clubes.map(c=>[c.nome,c]));
  for(const [nome,nomes] of Object.entries(estado.vagas||{})){
@@ -299,3 +316,4 @@ export function avancarCarreiraExpress(estado,acao,cat){
  }
  return estado;
 }
+

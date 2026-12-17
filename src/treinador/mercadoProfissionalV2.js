@@ -41,7 +41,7 @@ const raizLiga=l=>typeof l==='string'?l.replace(/2$/,'').replace(/^serie[B-D]$/,
 // Só temporadas concluídas, com resultado verificável; avaliações de copas
 // pendentes não são usadas como mérito definitivo. Não altera o histórico salvo.
 export function temporadasMeritoHistoria(t={}){
- return (t.temporadas||[]).filter(a=>a&&Number.isInteger(a.ano)&&!a.interrompida&&!a.avaliacaoDiretoria?.pendente&&(a.tipoEquipe==='selecao'?Number.isFinite(a.jogos)&&a.jogos>0:Number.isInteger(a.posicao)&&a.posicao>0&&!!(a.liga||a.ligaId))).slice().sort((a,b)=>a.ano-b.ano);
+ return (Array.isArray(t.temporadas)?t.temporadas:[]).filter(a=>a&&Number.isInteger(a.ano)&&(!Number.isInteger(t.ano)||a.ano<=t.ano)&&!a.interrompida&&!a.avaliacaoDiretoria?.pendente&&(a.tipoEquipe==='selecao'?Number.isFinite(a.jogos)&&a.jogos>0:Number.isInteger(a.posicao)&&a.posicao>0&&!!(a.liga||a.ligaId))).slice().sort((a,b)=>a.ano-b.ano);
 }
 export function reputacaoContextualHistoria(t={},anos=temporadasMeritoHistoria(t)){
  const ligas=new Map(),estilos=new Map(),formacoes=new Map(),ultimoAno=anos.at(-1)?.ano;

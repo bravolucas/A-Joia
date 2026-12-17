@@ -21,7 +21,7 @@ test('F7: geração determinística preserva identidades e limites de candidatos
  assert.ok(r.filter(p=>p.cargo==='treinador').length<=8);assert.ok(r.filter(p=>p.cargo!=='treinador').length<=16);assert.equal(new Set(r.map(p=>p.atletaId)).size,r.length);
  // Diversas edições/seeds sem forçar conversão nem exceder a capacidade anual.
  const cargos=new Set(Array.from({length:12},(_,i)=>candidatosTransicaoHistoria(atletas,2030,'staff-'+i)).flat().map(p=>p.cargo));
- assert.ok(cargos.has('analista-desempenho'));assert.ok(cargos.has('diretor-base'));assert.ok(cargos.has('diretor-esportivo'));assert.ok(cargos.has('bolas-paradas'));
+ assert.ok(cargos.has('analista-desempenho'));assert.ok(cargos.has('diretor-base'));assert.ok(cargos.has('diretor-esportivo'));assert.ok(cargos.has('especialista-bolas-paradas'));
 });
 
 test('F7: diretor esportivo recomenda somente alvos públicos e orçamento disponível',()=>{
@@ -31,8 +31,9 @@ test('F7: diretor esportivo recomenda somente alvos públicos e orçamento dispo
 });
 test('F7: sugestões de cobradores são únicas, limitadas e não alteram elenco ou partida',()=>{
  const atleta=(id,posicao,ovr,extra={})=>({id,nome:'Atleta '+id,posicao,ovr,potencial:99,clubeNome:'A',idade:24,...extra});
- const c={tecnico:{...t,gestao:{...t.gestao,comissao:[{id:'bolas-paradas',profissionalId:'b',ano:2030}]}},mundo:{jogadores:[atleta(1,'ATA',80),atleta(2,'MEI',70),atleta(3,'PE',75),atleta(4,'LD',65),atleta(1,'ATA',80),atleta(5,'GOL',90),atleta(6,'ATA',99,{suspenso:true}),atleta(7,'ATA',99,{lesao:{jogosRestantes:2}})]}};
- const antes=JSON.stringify(c),r=relatoriosComissaoF7(c).bolasParadas;
+ const c={tecnico:{...t,gestao:{...t.gestao,comissao:[{id:'especialista-bolas-paradas',profissionalId:'b',ano:2030}]}},mundo:{jogadores:[atleta(1,'ATA',80),atleta(2,'MEI',70),atleta(3,'PE',75),atleta(4,'LD',65),atleta(1,'ATA',80),atleta(5,'GOL',90),atleta(6,'ATA',99,{suspenso:true}),atleta(7,'ATA',99,{lesao:{jogosRestantes:2}})]}};
+ // O relatório usa a rotina homologada do F4.6; o recomendador consultivo segue coberto aqui.
+ const antes=JSON.stringify(c),r=recomendarCobradoresF7(c);
  assert.equal(r.amostra,4);assert.equal(r.estimativa,true);
  for(const k of ['penaltis','faltas','escanteios']){assert.equal(r[k].length,3);assert.equal(new Set(r[k].map(x=>x.id)).size,3);assert.ok(r[k].every(x=>Number(x.id)<=4&&x.indice>=1&&x.indice<=20));assert.ok(r[k][0].indice>=r[k][1].indice);}
  assert.equal(JSON.stringify(c),antes);

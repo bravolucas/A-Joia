@@ -7,13 +7,14 @@ const atual=c=>c?.emprestimo?.destino||c?.clubeNome;
 const limite=(x,a,b)=>Math.max(a,Math.min(b,x));
 const eixoRotulo={vinculo:'Vínculo',preparo:'Preparação',pressao:'Pressão',trajetoria:'Trajetória'};
 export function diarioEscolhasH9(c){
+ if(!c||!anoValido(c.ano))return [];
  const j=c?.jornada||{},mem=lista(j.memorias),ecos=lista(j.ecos);
  const vistos=new Set(),itens=[];
  for(const m of mem){
   if(m?.tipo!=='escolha'||!txt(m.id)||!anoValido(m.ano)||m.ano>c.ano||vistos.has(m.id))continue;
   vistos.add(m.id);
-  const pendente=ecos.find(e=>e?.id===m.id&&anoValido(e.ano)&&txt(e.escolha));
-  const resolvido=mem.find(e=>e?.id==='eco:'+m.id&&anoValido(e.ano)&&e.ano<=c.ano);
+  const pendente=ecos.find(e=>e?.id===m.id&&anoValido(e.ano)&&e.ano>=m.ano&&txt(e.escolha));
+  const resolvido=mem.find(e=>e?.id==='eco:'+m.id&&anoValido(e.ano)&&e.ano>=m.ano&&e.ano<=c.ano);
   const detalhe=m.decisao?.versao===1?m.decisao:null;
   itens.push({id:m.id,ano:m.ano,clube:txt(m.clube),titulo:txt(m.titulo),escolha:txt(detalhe?.escolha)??txt(pendente?.escolha),resultado:txt(m.texto),
    eixo:eixoRotulo[pendente?.eixo]??null,eco:resolvido?{estado:'registrado',ano:resolvido.ano,texto:txt(resolvido.texto)}:pendente?{estado:'previsto',ano:pendente.ano,texto:null}:null,
@@ -38,6 +39,7 @@ export function detalharEscolhaH9(antes,depois,evento,opcao,{optIn=false}={}){
  return {...depois,jornada:{...depois.jornada,memorias:novo}};
 }
 export function imprensaH10(c,noticiasTemporada){
+ if(!c||!anoValido(c.ano))return [];
  const itens=[],vistos=new Set();
  const add=(id,ano,tipo,titulo,detalhe,clube)=>{
   if(!anoValido(ano)||ano>c.ano||!txt(titulo)||vistos.has(id))return;
@@ -60,7 +62,7 @@ export function relacoesH11(c){
  const rival=c.rival&&txt(c.rival.nome)?{nome:c.rival.nome,clube:txt(c.rival.clube),historico:lista(j.rivalMemorias).filter(m=>anoValido(m?.ano)&&m.ano<=c.ano).map(m=>({ano:m.ano,clube:txt(m.clube),confronto:m.confronto===true,acertou:typeof m.acertou==='boolean'?m.acertou:null,premio:num(m.premio),gols:num(m.gols),assistencias:num(m.assist)})).slice(-8)}:null;
  const elenco=Array.isArray(c.mundo?.jogadores)?c.mundo.jogadores:null,vistos=new Set(),companheiros=[];
  if(clube)for(const p of elenco||[]){
-  if(p?.clubeNome!==clube||p.aposentado||p.voce||p.id==null||p.id===c.mundoId||vistos.has(String(p.id))||!txt(p.nome))continue;
+  if(p?.clubeNome!==clube||p.aposentado||p.voce||p.id==null||(c.mundoId!=null&&String(p.id)===String(c.mundoId))||vistos.has(String(p.id))||!txt(p.nome))continue;
   vistos.add(String(p.id));companheiros.push({id:String(p.id),nome:p.nome,posicao:txt(p.posicao),ovr:num(p.ovr??p.qualidade)});
  }
  companheiros.sort((a,b)=>(b.ovr??-1)-(a.ovr??-1)||a.id.localeCompare(b.id));

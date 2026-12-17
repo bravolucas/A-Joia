@@ -26,11 +26,16 @@ export function candidatosTransicaoHistoria(jogadores,ano,seed='mundo'){
   const chance=.12+.12*experiencia+.08*profissionalismo/100;
   if(sorte(seed+'|'+ano+'|'+id+'|transicao')>=chance)continue;
   const perfil=sorte(seed+'|'+ano+'|'+id+'|funcao');
-  const cargo=perfil<.45?'treinador':perfil<.66?'auxiliar':perfil<.81?'preparador':perfil<.91?'olheiro':perfil<.94?'analista-desempenho':perfil<.96?'diretor-base':perfil<.98?'diretor-esportivo':'especialista-bolas-paradas';
+  const cargo=perfil<.45?'treinador':perfil<.66?'auxiliar':perfil<.81?'preparador':perfil<.89?'olheiro':perfil<.92?'analista-desempenho':perfil<.95?'diretor-base':perfil<.975?'diretor-esportivo':'especialista-bolas-paradas';
   const reputacao=clamp(Math.round(18+num(p.ovr,55)*.20+experiencia*12+Math.min(8,num(p.carreira?.titulos)*.8)+(determinacao-50)*.06),20,62);
   candidatos.push({id:'ex-atleta:'+id,atletaId:p.id,nome:p.nome,nac:p.nac??null,idade:p.idade,reputacao,cargo,anoEntrada:ano+1,ultimoClube:p.aposentadoriaHistoria.clube??null,carreiraJogador:{temporadas:num(p.carreira?.temporadas),jogos:num(p.carreira?.jogos),titulos:num(p.carreira?.titulos)}});
  }
  // Limites por edição e sorteio estável; não selecionar só pela força.
  candidatos.sort((a,b)=>sorte(seed+'|'+ano+'|'+a.id+'|ordem')-sorte(seed+'|'+ano+'|'+b.id+'|ordem')||a.id.localeCompare(b.id));
- return [...candidatos.filter(p=>p.cargo==='treinador').slice(0,8),...candidatos.filter(p=>p.cargo!=='treinador').slice(0,16)];
+ // Manter a amostra anual limitada, mas evitar que a seleção aleatória
+ // elimine uma função inteira quando há ingressantes elegíveis para ela.
+ const staff=candidatos.filter(p=>p.cargo!=='treinador'),escolhidos=[],cargos=new Set(),ids=new Set();
+ for(const p of staff){if(cargos.has(p.cargo))continue;cargos.add(p.cargo);ids.add(p.id);escolhidos.push(p);if(escolhidos.length===16)break;}
+ for(const p of staff){if(escolhidos.length===16)break;if(ids.has(p.id))continue;ids.add(p.id);escolhidos.push(p);}
+ return [...candidatos.filter(p=>p.cargo==='treinador').slice(0,8),...escolhidos];
 }

@@ -3,12 +3,14 @@ import {planejarRotinaBolasParadasHistoria,preferenciasBolasParadasHistoria} fro
 import {diagnosticoFormacaoF9} from './diagnosticoFormacaoF9.js';
 import {planejarElencoHistoria,elegivelPlanejamentoHistoria} from './planejamentoElencoHistoria.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
+import {shortlistContratacoesF8} from './planejamentoContratacoesF8.js';
+import {recomendarCobradoresF7} from './cobradoresComissaoF7.js';
 const inteiro=n=>Number.isInteger(n)&&n>=0;
 const cargoAtivo=(t,id)=>t.gestao?.clube===t.clube&&t.gestao.ano===t.ano?(t.gestao.comissao||[]).find(p=>p.id===id&&p.ano===t.ano&&p.profissionalId!=null):null;
 export function relatoriosComissaoF7(c){
  const t=c?.tecnico;if(!elegivelPlanejamentoHistoria(t)||!Number.isInteger(t.ano)||t.aposentado)return null;
  const analista=cargoAtivo(t,'analista-desempenho'),diretor=cargoAtivo(t,'diretor-base');
- const r={clube:t.clube,ano:t.ano,desempenho:null,formacao:null,mercado:null,bolasParadas:null};
+const r={clube:t.clube,ano:t.ano,desempenho:null,formacao:null,mercado:null,recrutamento:null,bolasParadas:null};
  if(analista){
   const vistos=new Set(),jogos=[];
   for(const j of t.calendarioRecentes||[]){
@@ -27,6 +29,7 @@ export function relatoriosComissaoF7(c){
  }
  const esportivo=cargoAtivo(t,'diretor-esportivo');
  if(esportivo){
+  r.recrutamento={responsavel:esportivo.nome||'Diretor esportivo',plano:shortlistContratacoesF8(c,{limite:5})};
   const plano=planejarElencoHistoria(t,elencoPainelTecnico(c));
   r.mercado={responsavel:esportivo.nome||'Diretor esportivo',total:plano.atual.total,proximaTemporada:plano.prox.total,fimContrato:plano.fimContrato,saidasEmprestimo:plano.saidasEmprestimo,prioridades:plano.necessidades.filter(p=>p.prioridade!=='coberta').slice(0,5).map(p=>({posicao:p.posicao,prioridade:p.prioridade,faltantes:p.faltantes,proximaFalta:p.proximaFalta}))};
  }

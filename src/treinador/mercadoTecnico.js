@@ -21,6 +21,7 @@ import {conectarElencoMundo,aplicarNegociacaoMundo,destinoDaVenda,jogadorDaGesta
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,verbaTransferenciasEuro} from '../simulacao/economia.js';
 import {carreiraTecnicoEncerrada} from './longevidadeTecnico.js';
 import {cotarComissaoNominalHistoria} from './comissaoNominalHistoria.js';
+import {definirContatoComissaoPessoalF7,consultarComissaoPessoalF7} from './comissaoPessoalF7.js';
 import { comissaoAtivaGestao, propostaComissaoTecnico } from './comissaoTecnico.js';
 /* Base de gestão do treinador. Valores em € mil; salários por mês.
    O gerador é próprio, para não consumir a aleatoriedade da simulação existente. */
@@ -703,6 +704,15 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
   if(tipo==='bolas-paradas-f46'){
    const novo=configurarBolasParadasHistoria(c,anos);
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Rotinas de bolas paradas registradas.',erro:false}}};
+  }
+  if(tipo==='comissao-pessoal-f7'){
+   const novo=definirContatoComissaoPessoalF7(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:anos.manter?'Profissional incluído na lista de confiança.':'Profissional retirado da lista de confiança.',erro:false}}};
+  }
+  if(tipo==='convidar-comissao-pessoal-f7'){
+   if(!consultarComissaoPessoalF7(c).some(p=>p.id===String(id)&&p.disponivel))throw Error('Profissional de confiança não está livre para novo contrato.');
+   const novo=contratarComissaoNominalHistoria(c,id,anos);
+   return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Novo contrato do profissional de confiança confirmado.',erro:false}}};
   }
   if(tipo==='foco-individual-f5'){
    const novo=definirFocoIndividualF5(c,id,anos);

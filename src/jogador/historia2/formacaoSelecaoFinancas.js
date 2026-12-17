@@ -18,7 +18,7 @@ const estatSelecao=s=>s&&typeof s==='object'?{jogos:inteiro(s.jogos),minutos:int
 export function projetarSelecaoH12(c,caminho=null){
  if(!c)return null;
  const nacionalidade=txt(c.nac),e=c.jornada?.elencoSelecao;
- const valido=e&&e.nac===nacionalidade&&e.ano<=c.ano;
+ const valido=!!(e&&nacionalidade&&e.nac===nacionalidade&&Number.isInteger(e.ano)&&e.ano<=c.ano);
  const usuario=valido?e.usuario:null;
  const campanhas=[];
  for(const t of lista(c.temporadas)){
@@ -29,18 +29,23 @@ export function projetarSelecaoH12(c,caminho=null){
   }
  }
  const posicao=txt(c.posicao);
- const rivais=valido?lista(e.jogadores).filter(p=>p?.id!=null&&p.posicao===posicao&&txt(p.nome)).map(p=>({id:String(p.id),nome:p.nome,ovr:num(p.ovr)})).sort((a,b)=>(b.ovr??-1)-(a.ovr??-1)).slice(0,8):[];
+ const vistos=new Set();
+ const rivais=valido?lista(e.jogadores).filter(p=>{
+  if(p?.id==null||p.voce||p.posicao!==posicao||!txt(p.nome)||vistos.has(String(p.id))||(c.mundoId!=null&&String(p.id)===String(c.mundoId)))return false;
+  vistos.add(String(p.id));return true;
+ }).map(p=>({id:String(p.id),nome:p.nome,ovr:num(p.ovr)})).sort((a,b)=>(b.ovr??-1)-(a.ovr??-1)).slice(0,8):[];
  return {nacionalidade,convocacoes:inteiro(c.selecao?.convocacoes),referencia:caminho?{elegivel:caminho.elegivel===true,corte:num(caminho.corte),ovr:num(caminho.ovr),rotulo:txt(caminho.rotulo),aviso:txt(caminho.aviso)}:null,
   anoElenco:valido?e.ano:null,escopos:{copaMundo:estatSelecao(usuario?.estatisticas),continentalSelecao:estatSelecao(usuario?.estatisticasContinentais),amistosos:estatSelecao(usuario?.estatisticasAmistosos)},rivais,campanhas:campanhas.sort((a,b)=>b.ano-a.ano).slice(0,24)};
 }
+const ganhosValidos=g=>g!==null&&typeof g==='object'&&!Array.isArray(g)&&['salario','bonus','comissao','manutencao','total'].some(k=>Number.isFinite(g[k]));
 export function projetarFinancasH13(c){
  if(!c)return null;
- const extrato=lista(c.temporadas).filter(t=>Number.isInteger(t?.ano)&&t.ano<c.ano&&t.ganhos&&typeof t.ganhos==='object').map(t=>{
+ const extrato=lista(c.temporadas).filter(t=>Number.isInteger(t?.ano)&&t.ano<c.ano&&ganhosValidos(t.ganhos)).map(t=>{
   const {salario,bonus,comissao,manutencao,total}=t.ganhos;
   const completos=[salario,bonus,comissao,manutencao,total].every(Number.isFinite);
   return {ano:t.ano,clube:txt(t.clube),salario:num(salario),bonus:num(bonus),comissao:num(comissao),manutencao:num(manutencao),liquido:num(total),patrimonioFinal:num(t.patrimonio),conciliado:completos?Math.abs(salario+bonus-comissao-manutencao-total)<.001:null};
  }).sort((a,b)=>b.ano-a.ano).slice(0,24);
- return {unidade:'mil EUR',patrimonio:num(c.patrimonio),ganhosTotais:num(c.ganhosTotais),salarioAnual:num(c.contrato?.salario),temporadasContrato:inteiro(c.contrato?.restantes),investimentos:lista(c.investimentos).filter(x=>txt(x)),extrato,temporadasSemExtrato:lista(c.temporadas).filter(t=>Number.isInteger(t?.ano)&&t.ano<c.ano&&!t.ganhos).length};
+ return {unidade:'mil EUR',patrimonio:num(c.patrimonio),ganhosTotais:num(c.ganhosTotais),salarioAnual:num(c.contrato?.salario),temporadasContrato:inteiro(c.contrato?.restantes),investimentos:lista(c.investimentos).filter(x=>txt(x)),extrato,temporadasSemExtrato:lista(c.temporadas).filter(t=>Number.isInteger(t?.ano)&&t.ano<c.ano&&!ganhosValidos(t.ganhos)).length};
 }
 // Simulador de orçamento apenas: nenhuma compra, rendimento ou benefício esportivo.
 export function simularOrcamentoH13(patrimonio,despesa,reserva=0){

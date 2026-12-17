@@ -39,3 +39,8 @@ test('H13 simulador de reserva não cria saldo nem aceita valores inválidos',()
  assert.deepEqual(simularOrcamentoH13(100,70,40),{saldo:30,viavel:false,deficit:10});
  assert.equal(simularOrcamentoH13(100,60,40).viavel,true);assert.equal(simularOrcamentoH13(100,-1,0),null);assert.equal(simularOrcamentoH13(null,1,0),null);
 });
+
+test('H3 acompanha evolução real desde a base e estreia em histórico fora de ordem',()=>{
+ const a=registrarPrologoH3(c(),'defesa',{optIn:true});const b={...a,attrs:{defesa:70,passe:51},temporadas:[{ano:2032,jogos:5},{ano:2031,jogos:1},{ano:2029,jogos:2}]};
+ const f=consultarFormacaoH3(b);assert.equal(f.estreia,2031);assert.deepEqual(f.progresso.map(x=>x.variacao),[5,0,null]);assert.equal(a.formacaoH3.avaliacao[0].valor,65);
+});

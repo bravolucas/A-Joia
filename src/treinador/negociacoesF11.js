@@ -76,7 +76,7 @@ export function vigenciaContratoF11(t){
 // Renovação explícita, somente na janela final; não altera mercado ou RNG.
 export function prepararRenovacaoF11(t,proposta,condicoes={}){
  const vigencia=vigenciaContratoF11(t);
- if(!vigencia||vigencia.status==='vigente'||t.fase!=='resultado'||proposta?.nome!==t.clube)return {status:'indisponivel'};
+ if(!vigencia||vigencia.status==='vigente'||t.fase!=='resultado'||t.copasEmJogo||t.finaisPendentes?.length||proposta?.nome!==t.clube)return {status:'indisponivel'};
  const avaliacao=avaliarCondicoesF11(t,proposta,condicoes);
  if(!avaliacao.valida)return avaliacao;
  return {...avaliacao,anoInicio:Math.max(t.ano,vigencia.contrato.anoFimExclusivo)};

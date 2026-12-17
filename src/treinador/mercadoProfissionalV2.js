@@ -26,7 +26,8 @@ export function avaliarTemporadaMercado(a={}){
  const nacional=a.tipoEquipe==='selecao';
  // O vencedor adversário e a liderança de fase não equivalem a título pessoal.
  const campeao=!nacional&&(typeof a.campeao==='boolean'?a.campeao:typeof a.campeao==='string'?a.campeao===a.clube:pos===1);
- const acesso=!nacional&&(a.acesso===true||a.acesso==='Acesso'||!!(a.acesso&&typeof a.acesso==='object'&&a.acesso.para)),queda=!nacional&&(!!a.rebaixado||a.acesso==='Rebaixamento');
+ const movimento=v=>v===true||!!(v&&typeof v==='object'&&typeof v.de==='string'&&typeof v.para==='string'&&v.de.trim()&&v.para.trim()&&v.de!==v.para);
+ const acesso=!nacional&&(a.acesso==='Acesso'||movimento(a.acesso)),queda=!nacional&&(movimento(a.rebaixado)||a.rebaixado==='Rebaixamento'||a.acesso==='Rebaixamento');
  const continental=titulos.some(n=>/libertadores|champions league|copa do mundo|mundial de clubes/i.test(n)&&!/conference|sul-americana/i.test(n));
  const tituloElite=campeao&&divisao===1&&PRINCIPAIS.has(liga);
  const surpresa=nacional?0:clamp(esperado-pos,-10,12);

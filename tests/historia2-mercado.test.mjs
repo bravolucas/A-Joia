@@ -21,3 +21,9 @@ test('H8 aguarda confirmação real, sem sucesso prematuro',async()=>{
  for(const v of [false,undefined,null])await assert.rejects(()=>confirmarAcaoMercadoH8(()=>v,'retornos'),/confirmar/);
  await assert.rejects(()=>confirmarAcaoMercadoH8(()=>{throw Error('falha');},'retornos'),/falha/);
 });
+
+test('H8 tolera entradas legadas inválidas e prioriza contato mais recente da edição',()=>{
+ const s={...c,sondagensEmpresario:[null,{clube:'A',ano:2030,status:'positivo'},{clube:'A',ano:2030,status:'negativo'},{clube:'A',ano:2031,status:'positivo'}]};
+ assert.equal(compararDestinosH8(s,[null,...catalogo],[null,'A'],diag)[0].sondagem,'negativo');
+ assert.equal(compararDestinosH8({...s,sondagensEmpresario:{}},catalogo,['A'],diag)[0].sondagem,null);
+});

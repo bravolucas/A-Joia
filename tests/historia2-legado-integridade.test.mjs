@@ -62,3 +62,9 @@ test('consulta de save antigo normaliza rótulos sem alterar o original',()=>{
  assert.deepEqual(consultarLegadoH15(c).rotulos,[{nome:'Herói',motivo:null},{nome:'Ídolo',motivo:'Clube'}]);
  assert.equal(JSON.stringify(c),antes);
 });
+
+test('H14/H15 não certificam totais e recordes de temporadas duplicadas',()=>{
+ const c={aposentado:true,museuId:'a',temporadas:[{ano:2026,jogos:20,gols:5},{ano:2026,jogos:30,gols:10}],totais:{gols:10}};
+ const h=projetarHistoricoH14(c);assert.equal(h.acumulado.gols,null);assert.equal(h.melhores.gols,null);assert.equal(h.totaisLegados.gols,10);assert.deepEqual(h.duplicados,[2026]);
+ const l=consultarLegadoH15(congelarLegadoH15(c,{optIn:true}));assert.equal(l.acumulado.gols,null);assert.deepEqual(l.duplicados,[2026]);
+});

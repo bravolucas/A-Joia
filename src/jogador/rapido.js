@@ -1,3 +1,4 @@
+import {resultadoBaseH3,mediaAmistososBaseH3} from './historia2/formacaoSelecaoFinancas.js';
 import {resumirCicloFechadoH} from './historia2/cicloTemporada.js';
 import {reconciliarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
 import {aplicarEstatisticasH6} from './historia2/estatisticasEfetivas.js';
@@ -3897,7 +3898,18 @@ export function resolverDesafio(c0, id) {
 const EVENTO_BASE = {
   id: "base", icone: "🌱", grade: true,
   peso: (c) => (c.temporadas.length === 0 && !c.flags.baseEscolhida ? 1000 : 0),
-  preparar: (c) => ({ clubes: opcoesClubeInicial(c.nac, c.origem).map((x) => x.nome) }),
+  preparar: (c) => {
+    const originais=opcoesClubeInicial(c.nac,c.origem);
+    const media=resultadoBaseH3(c)?.media;
+    if(media==null||c.diario||c.flags.baseEscolhida||c.idade!==16||c.formacaoH3?.ano!==c.ano)return {clubes:originais.map(x=>x.nome)};
+    const ligas=new Set(originais.map(x=>x.liga));
+    const amistosos=mediaAmistososBaseH3(c);
+    const merito=amistosos==null?media:Math.round(media*.6+amistosos*.4);
+    const alvo=Math.min(85,Math.max(45,merito+8));
+    const candidatos=clubesJogaveis().filter(x=>ligas.has(x.liga)&&Number.isFinite(x.forca)).sort((a,b)=>Math.abs(a.forca-alvo)-Math.abs(b.forca-alvo)||a.nome.localeCompare(b.nome,'pt-BR'));
+    const nomes=[originais[0]?.nome,...candidatos.map(x=>x.nome),...originais.map(x=>x.nome)].filter(Boolean);
+    return {clubes:[...new Set(nomes)].slice(0,3)};
+  },
   titulo: () => "Oferta de base",
   texto: () => "Três clubes querem te incluir no projeto de base. Escolha onde sua carreira começa.",
   opcoes: (c, ctx) => ctx.clubes.map((nome) => {

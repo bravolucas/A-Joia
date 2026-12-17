@@ -53,3 +53,13 @@ test('ciclo: calendário fora de doze janelas não omite rodadas da auditoria',(
  assert.equal(projetarCicloH(a),null);
  assert.ok(projetarCicloH(novo()));
 });
+
+test('ciclo: carga legada inválida não vira minutos conhecidos',()=>{
+ const a=avancar(jogar(novo(),0),1);for(const minutos of [null,-1,91,'90']){
+ const b=structuredClone(a);b.livroH6.partidas[0].ficha.minutos=minutos;assert.equal(projetarCicloH(b).carga.minutosLiga,null);
+ }
+ assert.equal(projetarCicloH(a).carga.minutosLiga,90);
+});
+test('ciclo: calendário não admite adversário vazio ou o próprio clube',()=>{
+ for(const adversario of ['',' ','A'])assert.equal(projetarCicloH(novo(rodadas.map((r,i)=>i===0?{...r,adversario}:r))),null);
+});

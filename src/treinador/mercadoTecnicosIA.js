@@ -74,6 +74,12 @@ export function fecharJanelaMercadoIA(m,clubes,ano,seed='mercado'){
 export function rankingMercadoIA(classificacoes={}){
  return Object.fromEntries(Object.entries(classificacoes||{}).map(([liga,t])=>[liga,(Array.isArray(t)?t:t?.classificacao||t?.tabela||[]).map(x=>typeof x==='string'?x:x.nome||x.clube).filter(Boolean)]));
 }
+// Continuidade institucional: campanhas sucessivas influenciam o risco de saída.
+export function riscoContinuidadeIA(instituicao,campanhas=[]){
+ const recentes=campanhas.slice(-3).filter(x=>Number.isFinite(x?.delta));
+ const media=recentes.length?recentes.reduce((s,x)=>s+clamp(x.delta,-10,10)+(x.campeao?3:0),0)/recentes.length:0;
+ return clamp(instituicao.riscoSaida-media*.018,.04,.55);
+}
 export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='mercado',clubeUsuario=null,demitido=false,titulosPorClube={},transicoes=null}){
  if(mercado?.ultimoAno!=null&&mercado.ultimoAno>=ano)return mercado;
  const cs=lista(clubes),mapa=new Map(cs.map(c=>[c.nome,c]));
@@ -99,12 +105,12 @@ export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='me
   t.temporadas++;t.titulos+=campeao?1:0;t.ultima={ano,...r,delta,campeao};
   const conquistas=[...new Set(titulosPorClube[c.nome]||[])];
   t.conquistas=[...(t.conquistas||[]),...conquistas.map(nome=>({nome,ano,clube:c.nome}))];
-  const passagem=t.passagens.at(-1);if(passagem){passagem.temporadas++;passagem.titulos+=campeao?1:0;}
+  const passagem=t.passagens.at(-1);if(passagem){passagem.temporadas++;passagem.titulos+=campeao?1:0;passagem.campanhas=[...(Array.isArray(passagem.campanhas)?passagem.campanhas:[]).filter(x=>x?.ano<ano),{ano,delta,campeao}].slice(-3);}
   t.reputacao=clamp(Math.round(t.reputacao+clamp(delta*.6+(campeao?4:0),-6,7)),10,99);
   if(t.idade>=75){liberar(m,c.nome,ano+1,'aposentadoria');continue;}
   const instituicao=perfilInstitucionalClube(c.nome);
   if(delta<=-Math.max(3,Math.ceil(r.total*.22*instituicao.paciencia))&&r.posicao>r.total*.5)liberar(m,c.nome,ano+1,'demissao-desempenho');
-  else if(ano-p.desde>=instituicao.contrato-1&&sorte(seed+'|fim|'+ano+'|'+c.nome)<instituicao.riscoSaida)liberar(m,c.nome,ano+1,'fim-contrato');
+  else if(ano-p.desde>=instituicao.contrato-1&&sorte(seed+'|fim|'+ano+'|'+c.nome)<riscoContinuidadeIA(instituicao,passagem?.campanhas))liberar(m,c.nome,ano+1,'fim-contrato');
  }
  if(demitido&&clubeUsuario&&m.postos[clubeUsuario]?.tecnicoId===USUARIO)liberar(m,clubeUsuario,ano+1,'demissao-usuario');
  // Clubes com vaga podem contratar profissionais valorizados de outros clubes,

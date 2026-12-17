@@ -47,3 +47,8 @@ test('H12 exclui atleta próprio, duplicatas e elenco sem edição válida',()=>
 test('H13 distingue extrato ausente de extrato parcial com valor zero',()=>{
  const a=c();a.temporadas=[{ano:2027,ganhos:{}},{ano:2028,ganhos:[]},{ano:2029,ganhos:{salario:0}}];const f=projetarFinancasH13(a);assert.equal(f.temporadasSemExtrato,2);assert.equal(f.extrato.length,1);assert.equal(f.extrato[0].salario,0);assert.equal(f.extrato[0].conciliado,null);
 });
+
+test('H3 acompanha evolução real desde a base e estreia em histórico fora de ordem',()=>{
+ const a=registrarPrologoH3(c(),'defesa',{optIn:true});const b={...a,attrs:{defesa:70,passe:51},temporadas:[{ano:2032,jogos:5},{ano:2031,jogos:1},{ano:2029,jogos:2}]};
+ const f=consultarFormacaoH3(b);assert.equal(f.estreia,2031);assert.deepEqual(f.progresso.map(x=>x.variacao),[5,0,null]);assert.equal(a.formacaoH3.avaliacao[0].valor,65);
+});

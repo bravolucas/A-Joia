@@ -78,3 +78,22 @@ test('H3 compatibilidade técnica exige avaliação completa e força válida',(
  const d=['finalizacao','fisico','drible'].reduce((c,a)=>registrarSessaoBaseH3(c,a,{optIn:true}),p);
  for(const [forca,esperado] of [[62,'alto'],[63,'moderado'],[75,'moderado'],[76,'baixo'],[101,null],[null,null]])assert.equal(interesseClubeBaseH3(d,forca),esperado);
 });
+
+import {jogarAmistosoBaseH3,mediaAmistososBaseH3} from '../src/jogador/historia2/formacaoSelecaoFinancas.js';
+test('H3 amistosos determinísticos, limitados e isolados das estatísticas profissionais',()=>{
+ const inicial={museuId:'amistosos',idade:16,ano:2030,posicao:'ATA',attrs:{finalizacao:70,fisico:60,drible:65},temporadas:[],totais:{jogos:0,gols:0}};
+ const p=registrarPrologoH3(inicial,'finalizacao',{optIn:true});
+ assert.equal(jogarAmistosoBaseH3(p,{optIn:true}),p);
+ const d=['finalizacao','fisico','drible'].reduce((c,a)=>registrarSessaoBaseH3(c,a,{optIn:true}),p);
+ const jogar=c=>jogarAmistosoBaseH3(c,{optIn:true});
+ assert.equal(jogarAmistosoBaseH3(d),d);
+ assert.deepEqual(jogar(d),jogar(d));
+ const a=jogar(d),b=jogar(a),fim=jogar(b);
+ assert.equal(mediaAmistososBaseH3(b),null);
+ assert.equal(fim.formacaoH3.amistosos.length,3);
+ assert.ok(mediaAmistososBaseH3(fim)>=57&&mediaAmistososBaseH3(fim)<=77);
+ assert.equal(jogar(fim),fim);
+ assert.deepEqual(fim.totais,inicial.totais);
+ assert.deepEqual(fim.attrs,inicial.attrs);
+ assert.equal(mediaAmistososBaseH3(JSON.parse(JSON.stringify(fim))),mediaAmistososBaseH3(fim));
+});

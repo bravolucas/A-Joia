@@ -16,7 +16,7 @@ const negar=(status,motivo)=>({status,motivo});
 export function pesquisarAcademiasHistoria(c,{busca='',posicao='',clube='',idadeMax=20,ordenar='nome'}={}){
  const t=c?.tecnico,j=janelaRecrutamentoHistoria(t);if(!j)return [];
  const plano=ordenar==='necessidade'?planejarElencoHistoria(t,t.gestao?.elenco):null;
- const prioridades=new Map((plano?.necessidades||[]).map((p,i)=>[p.posicao,i]));
+ const prioridades=new Map((plano?.reposicoes||[]).map((p,i)=>[p.posicao,i]));
  const m=c.mundo||{},ids=new Set((m.jogadores||[]).map(chave)),contagem=new Map(),r=[];
  for(const a of Object.values(m.academiasV2||{}))for(const p of candidatos(a))contagem.set(chave(p),(contagem.get(chave(p))||0)+1);
  for(const [nome,a] of Object.entries(m.academiasV2||{})){
@@ -25,7 +25,7 @@ export function pesquisarAcademiasHistoria(c,{busca='',posicao='',clube='',idade
    if(p.id==null||p.clubeNome!==nome||p.daBase!==true||p.aposentado||p.voce||p.emprestimo||ids.has(chave(p))||contagem.get(chave(p))!==1||!Number.isInteger(p.idade)||p.idade<18||p.idade>Math.min(20,idadeMax)||!Number.isInteger(p.contrato)||p.contrato<2||!normalizarPosicao(p.posicao))continue;
    if(posicao&&normalizarPosicao(p.posicao)!==posicao)continue;
    if(busca&&!normalizar(p.nome+' '+nome).includes(normalizar(busca)))continue;
-   r.push({id:chave(p),nome:p.nome,clube:nome,liga:clubes.get(nome).liga,nac:p.nac,posicao:normalizarPosicao(p.posicao),idade:p.idade,contrato:p.contrato});
+   r.push({id:chave(p),nome:p.nome,clube:nome,liga:clubes.get(nome).liga,nac:p.nac,posicao:normalizarPosicao(p.posicao),idade:p.idade,contrato:p.contrato,...(ordenar==='necessidade'?{necessidade:plano?.reposicoes?.find(x=>x.posicao===normalizarPosicao(p.posicao))??null}:{})});
   }
  }
  return r.sort((a,b)=>(ordenar==='necessidade'?(prioridades.get(a.posicao)??99)-(prioridades.get(b.posicao)??99):ordenar==='idade'?a.idade-b.idade:ordenar==='contrato'?b.contrato-a.contrato:0)||String(a.nome??'').localeCompare(String(b.nome??''),'pt-BR')||a.id.localeCompare(b.id));

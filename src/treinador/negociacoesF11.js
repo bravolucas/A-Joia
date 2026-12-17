@@ -294,7 +294,7 @@ export function apurarTransferenciasF11(t){
 }
 
 export function avaliarMetasTransferenciasF11(t,temporada){
- if(!historia(t)||temporada?.interrompida||temporada?.clube!==t.clube||temporada?.ano!==t.ano||!Array.isArray(t.metasContratoF11))return {};
+ if(!historia(t)||temporada?.interrompida||temporada?.finalPendente||temporada?.clube!==t.clube||temporada?.ano!==t.ano||!Array.isArray(t.metasContratoF11))return {};
  const balanco=apurarTransferenciasF11(t);
  if(!balanco)return {};
  return {metasContratoF11:t.metasContratoF11.map(m=>['limite-transferencias','receita-vendas'].includes(m.tipo)?avaliarIndicadorFinanceiroF11(m,{...balanco,encerrado:true}):m)};
@@ -464,12 +464,12 @@ export function responderContrapropostaFormacaoF11(t){
 
 // Apply only once per completed club-season; pending objectives are neutral.
 export function impactoMetasDiretoriaF11(t,temporada){
- if(!historia(t)||!temporada||temporada.interrompida||temporada.clube!==t.clube||!Number.isInteger(temporada.ano)||!Number.isFinite(t.diretoria))return {};
+ if(!historia(t)||!temporada||temporada.interrompida||temporada.finalPendente||temporada.clube!==t.clube||!Number.isInteger(temporada.ano)||temporada.ano!==t.ano||!Number.isFinite(t.diretoria))return {};
  const chave=JSON.stringify([temporada.clube,temporada.ano]);
  const historico=Array.isArray(t.impactosMetasF11)?t.impactosMetasF11:[];
- if(historico.some(r=>r.chave===chave))return {};
+ if(historico.some(r=>r?.chave===chave))return {};
  const tipos=new Set(['evolucao-sub21','minutos-sub21','promocoes-base','limite-despesas','limite-folha','limite-transferencias','receita-vendas']);
- const metas=(t.metasContratoF11||[]).filter(m=>m.clube===temporada.clube&&m.ano===temporada.ano&&tipos.has(m.tipo)&&['cumprida','descumprida'].includes(m.status));
+ const metas=(Array.isArray(t.metasContratoF11)?t.metasContratoF11:[]).filter(m=>m&&m.clube===temporada.clube&&m.ano===temporada.ano&&tipos.has(m.tipo)&&['cumprida','descumprida'].includes(m.status));
  if(!metas.length)return {};
  const cumpridas=metas.filter(m=>m.status==='cumprida').length;
  const pontos=Math.round(5*(2*cumpridas/metas.length-1));
@@ -529,9 +529,10 @@ export function apurarBonusContratoF11(t,temporada){
  const v=vigenciaContratoF11(t);
  if(!v||v.status==='vencido'||temporada?.interrompida||temporada?.clube!==t.clube||temporada?.ano!==t.ano)return [];
  const pagos=Array.isArray(t.bonusPagosF11)?t.bonusPagosF11:[];
- const vistos=new Set(pagos.map(b=>b.chave));
+ const vistos=new Set(pagos.filter(Boolean).map(b=>b.chave));
  const apurados=[];
  for(const b of (Array.isArray(v.contrato.bonusF11)?v.contrato.bonusF11:[])){
+  if(!b)continue;
   const chave=JSON.stringify([t.clube,v.contrato.anoInicio,t.ano,b.tipo]);
   const cumprido=b.tipo==='titulo-liga'?temporada.campeao===true:b.tipo==='acesso'?movimentoConfirmadoF11(temporada.acesso):false;
   if(!cumprido||vistos.has(chave)||b.moeda!=='EUR'||!Number.isFinite(b.valor)||b.valor<=0)continue;

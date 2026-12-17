@@ -66,8 +66,9 @@ export function planejarElencoHistoria(t,elenco=[],{data}={}){
    prioridade,recomendacoes:[...(vencem.length?['avaliar-renovacao']:[]),...(paresSucessao.some(p=>p.estado==='sem-sucessor')?['buscar-base-ou-mercado']:[]),...(paresSucessao.some(p=>p.estado==='desenvolver')?['priorizar-treino-individual']:[]),...(atual.faltantes[pos]>0?['repor-imediatamente']:[])],vencem:vencem.map(perfil),retornam:retornam.map(perfil),vencemDepois:vencemDepois.map(perfil),veteranos:veteranos.map(perfil),sucessores:sucessores.map(perfil),paresSucessao,riscoSucessao:paresSucessao.some(p=>p.estado!=='pronto')};
  });
  const peso={urgente:0,alta:1,planejar:2,coberta:3};
+ const renovacoes=linhas.flatMap(l=>l.vencem.map(p=>({...p,prioridade:l.prioridade,riscoSucessao:l.riscoSucessao}))).sort((a,b)=>peso[a.prioridade]-peso[b.prioridade]||Number(b.riscoSucessao)-Number(a.riscoSucessao)||(b.ovr??0)-(a.ovr??0)||a.id.localeCompare(b.id));
  const necessidades=[...linhas].sort((a,b)=>peso[a.prioridade]-peso[b.prioridade]||b.xiAbertas-a.xiAbertas||b.faltantes-a.faltantes||b.proximaXI-a.proximaXI||posicoes.indexOf(a.posicao)-posicoes.indexOf(b.posicao));
- return {versao:1,clube:t.clube,ano:t.ano,formacao,atual,disponivel,prox,seguinte,necessidades,
+ return {versao:1,clube:t.clube,ano:t.ano,formacao,atual,disponivel,prox,seguinte,necessidades,renovacoes,
   desfalques:desfalques.map(j=>({...perfil(j),motivo:lesoes.has(id(j))?'lesao':j.suspenso?'suspensao':'indisponibilidade'})),
   contratosDesconhecidos:permanentes.filter(j=>contrato(j)===null).map(perfil),
   semPosicao:atletas.filter(j=>!normalizarPosicao(j.posicao)).map(perfil),

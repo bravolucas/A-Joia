@@ -26,6 +26,7 @@ import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {contratarComissoesIAHistoria} from './comissaoIAHistoria.js';
 import {prepararGestaoTecnico} from './mercadoTecnico.js';
+import {recuperarExClubeAntesDaTemporadaF8} from './recuperacaoTransicaoF8.js';
 import {manchetesDoTecnico} from '../jogador/manchetesJogador.js';
 import {atualizarProjecaoGestao,migrarEconomiaMundo} from '../simulacao/elencoUnificado.js';
 import {clonarEstado} from '../simulacao/clonarEstado.js';
@@ -724,6 +725,7 @@ export function passarAnoDesempregado(c, rng = sorteio, escolha = 'esperar') {
   const t = c.tecnico;
   if(carreiraTecnicoEncerrada(t,idadeAtualTecnico(c)))throw new Error('Carreira de treinador encerrada.');
   if (!t.demitido && !t.desempregado) throw new Error('O treinador ainda tem contrato.');
+  c=recuperarExClubeAntesDaTemporadaF8(c,CLUBES);
   const op = ANO_SEM_CLUBE_TECNICO.find(x => x.id === escolha) || ANO_SEM_CLUBE_TECNICO.at(-1);
   const carteira = t.carteiraTecnico || { saldo: 0, pagamentos: [], compras: [] };
   const extras = op.id === 'curso' ? { formacaoLoja: Math.min(5, (t.formacaoLoja || 0) + 1), reputacao: limitar(t.reputacao - 1, 10, 99) }
@@ -1680,6 +1682,7 @@ export function proximaTemporadaTecnico(c) {
   const ultima=t.temporadas?.at(-1);if(ultima&&ultima.tipoEquipe!=='selecao')registrarAnoHistoria(c,{...ultima});
   if (t.demitido || t.desempregado) throw new Error('Aceite uma proposta antes de começar a próxima temporada.');
   if(carreiraTecnicoEncerrada(t,idadeAtualTecnico(c)))throw new Error('Carreira de treinador encerrada aos 85 anos ou por aposentadoria.');
+  c=recuperarExClubeAntesDaTemporadaF8(c,CLUBES);
   const mercadoTecnicosIA=t.mercadoTecnicosIA?fecharJanelaMercadoIA(t.mercadoTecnicosIA,clubesMercadoHistoria(t),t.ano,String(c.codigo||c.nome||'historia')):undefined;
   const historicoCartas = [...(t.historicoCartas || []), ...(t.cartas || [])].slice(-32);
   const vencidos = (t.efeitosPendentes || []).filter(e => e.aplicarEm <= t.ano&&(!e.clube||e.clube===t.clube));

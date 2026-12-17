@@ -1,7 +1,7 @@
 name: História 2.0 — homologação H16
 on:
   pull_request:
-    branches: [main, integracao/historia-2-h16, feat/historia-2-h5-h7-escalacao]
+    branches: [main, integracao/historia-2-h16, feat/historia-2-h5-h7-escalacao, auditoria/h16-matriz-periodos]
     paths:
       - 'src/jogador/historia2/**'
       - 'src/jogador/ModoRapido.jsx'
@@ -13,6 +13,7 @@ on:
       - 'src/comum/cronologiaPartida.js'
       - 'tests/historia2-*.spec.mjs'
       - 'tests/historia2-*.test.mjs'
+      - 'tests/historia-exclusividade-continental.test.mjs'
       - 'src/comum/periodosPartida.js'
       - 'scripts/auditar-historia2-h16.mjs'
       - '.github/workflows/validar-historia2-h16.yml'
@@ -34,6 +35,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Matriz de produção e períodos
         run: node --test tests/historia2-matriz-periodos.test.mjs
+      - name: Exclusividade continental — regressão
+        run: node --test tests/historia-exclusividade-continental.test.mjs
       - name: Temporada integral com todas as opções ativas
         run: node --test tests/historia2-engine-integral.test.mjs
   navegador:
@@ -61,7 +64,7 @@ jobs:
           retention-days: 14
   auditoria-natural:
     # Baseline de 100 carreiras legadas também na branch intermediária de homologação.
-    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || github.base_ref == 'feat/historia-2-h5-h7-escalacao'
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || github.base_ref == 'feat/historia-2-h5-h7-escalacao' || github.base_ref == 'auditoria/h16-matriz-periodos'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -88,7 +91,7 @@ jobs:
           retention-days: 14
   conferir-100:
     needs: auditoria-natural
-    if: always() && (github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || github.base_ref == 'feat/historia-2-h5-h7-escalacao')
+    if: always() && (github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || github.base_ref == 'feat/historia-2-h5-h7-escalacao' || github.base_ref == 'auditoria/h16-matriz-periodos')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

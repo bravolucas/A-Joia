@@ -63,7 +63,7 @@ export function planejarElencoHistoria(t,elenco=[],{data}={}){
   return {posicao:pos,minimo:MINIMOS_ELENCO[pos],principais:principais.length,atual:atual.contagem[pos],faltantes:atual.faltantes[pos],
    xiAbertas:atual.vagasXI[pos],xiDesfalques:Math.max(0,disponivel.vagasXI[pos]-atual.vagasXI[pos]),
    proximaFalta:prox.faltantes[pos],proximaXI:prox.vagasXI[pos],seguinteFalta:seguinte.faltantes[pos],seguinteXI:seguinte.vagasXI[pos],
-   prioridade,vencem:vencem.map(perfil),retornam:retornam.map(perfil),vencemDepois:vencemDepois.map(perfil),veteranos:veteranos.map(perfil),sucessores:sucessores.map(perfil),paresSucessao,riscoSucessao:paresSucessao.some(p=>p.estado!=='pronto')};
+   prioridade,recomendacoes:[...(vencem.length?['avaliar-renovacao']:[]),...(paresSucessao.some(p=>p.estado==='sem-sucessor')?['buscar-base-ou-mercado']:[]),...(paresSucessao.some(p=>p.estado==='desenvolver')?['priorizar-treino-individual']:[]),...(atual.faltantes[pos]>0?['repor-imediatamente']:[])],vencem:vencem.map(perfil),retornam:retornam.map(perfil),vencemDepois:vencemDepois.map(perfil),veteranos:veteranos.map(perfil),sucessores:sucessores.map(perfil),paresSucessao,riscoSucessao:paresSucessao.some(p=>p.estado!=='pronto')};
  });
  const peso={urgente:0,alta:1,planejar:2,coberta:3};
  const necessidades=[...linhas].sort((a,b)=>peso[a.prioridade]-peso[b.prioridade]||b.xiAbertas-a.xiAbertas||b.faltantes-a.faltantes||b.proximaXI-a.proximaXI||posicoes.indexOf(a.posicao)-posicoes.indexOf(b.posicao));

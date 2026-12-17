@@ -49,6 +49,7 @@ export function avaliarCondicoesF11(t, proposta, condicoes={}) {
 // Sessão de negociação: estado serializável, sem contratar ou remover vagas.
 export function atualizarMesaF11(t, clube, acao, condicoes={}) {
  if(!historia(t)||!['propor','aceitar','recusar'].includes(acao))return {status:'invalida'};
+ if(!Number.isInteger(t.ano)||t.copasEmJogo||t.finaisPendentes?.length||(t.fase!=='resultado'&&!t.desempregado))return {status:'indisponivel'};
  const proposta=(t.propostas||[]).find(p=>p.nome===clube);
  if(!proposta||negociacaoAtualF11(t,clube))return {status:'indisponivel'};
  const mesas=t.mesasF11||{};

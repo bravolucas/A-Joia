@@ -7,6 +7,7 @@ import {atualizarProjecaoGestao,metadadosGestao} from '../simulacao/elencoUnific
 import {registroCentral,podarCentral} from '../simulacao/transferenciasMundo.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {dividirSalarioEmprestimo} from './emprestimoHistoria.js';
+import {planejarElencoHistoria} from './planejamentoElencoHistoria.js';
 const chave=p=>String(p?.id);
 const candidatos=a=>Array.isArray(a?.candidatos)?a.candidatos.filter(p=>p?.id!=null):[];
 const normalizar=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -14,6 +15,8 @@ const clubes=new Map(CLUBES.map(c=>[c.nome,c]));
 const negar=(status,motivo)=>({status,motivo});
 export function pesquisarAcademiasHistoria(c,{busca='',posicao='',clube='',idadeMax=20,ordenar='nome'}={}){
  const t=c?.tecnico,j=janelaRecrutamentoHistoria(t);if(!j)return [];
+ const plano=ordenar==='necessidade'?planejarElencoHistoria(t,t.gestao?.elenco):null;
+ const prioridades=new Map((plano?.necessidades||[]).map((p,i)=>[p.posicao,i]));
  const m=c.mundo||{},ids=new Set((m.jogadores||[]).map(chave)),contagem=new Map(),r=[];
  for(const a of Object.values(m.academiasV2||{}))for(const p of candidatos(a))contagem.set(chave(p),(contagem.get(chave(p))||0)+1);
  for(const [nome,a] of Object.entries(m.academiasV2||{})){
@@ -25,7 +28,7 @@ export function pesquisarAcademiasHistoria(c,{busca='',posicao='',clube='',idade
    r.push({id:chave(p),nome:p.nome,clube:nome,liga:clubes.get(nome).liga,nac:p.nac,posicao:normalizarPosicao(p.posicao),idade:p.idade,contrato:p.contrato});
   }
  }
- return r.sort((a,b)=>(ordenar==='idade'?a.idade-b.idade:ordenar==='contrato'?b.contrato-a.contrato:0)||String(a.nome??'').localeCompare(String(b.nome??''),'pt-BR')||a.id.localeCompare(b.id));
+ return r.sort((a,b)=>(ordenar==='necessidade'?(prioridades.get(a.posicao)??99)-(prioridades.get(b.posicao)??99):ordenar==='idade'?a.idade-b.idade:ordenar==='contrato'?b.contrato-a.contrato:0)||String(a.nome??'').localeCompare(String(b.nome??''),'pt-BR')||a.id.localeCompare(b.id));
 }
 function localizar(c,id){
  const achados=[];

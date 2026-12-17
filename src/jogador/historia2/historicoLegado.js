@@ -33,12 +33,13 @@ export function projetarHistoricoH14(c){
   }
  }
  temporadas.sort((a,b)=>b.ano-a.ano);
- const acumulado=Object.fromEntries(metricas.map(k=>[k,soma(temporadas,k)]));
+ // Duplicatas tornam o total ambíguo: não apresentar soma parcial como total confirmado.
+ const acumulado=Object.fromEntries(metricas.map(k=>[k,duplicados.length?null:soma(temporadas,k)]));
  const lista=new Set(arr(c.lista).filter(t=>Number.isInteger(t?.ano)&&txt(t.tipo)&&txt(t.nome)).map(t=>chaveTitulo(t.ano,t)));
  const marcos=arr(c.marcos).filter(m=>txt(m?.titulo)||txt(m?.nome)).slice(-40).map(m=>({ano:Number.isInteger(m.ano)?m.ano:null,titulo:txt(m.titulo)??txt(m.nome),texto:txt(m.texto)??txt(m.desc)}));
  const melhores=Object.fromEntries(['jogos','gols','assist','defesas','cleanSheets','minutos','ovrDepois'].map(k=>{
   const validos=temporadas.filter(t=>t[k]!==null).sort((a,b)=>b[k]-a[k]||a.ano-b.ano);
-  const t=validos[0];return [k,t?{ano:t.ano,clube:t.clube,valor:t[k]}:null];
+  const t=duplicados.length?null:validos[0];return [k,t?{ano:t.ano,clube:t.clube,valor:t[k]}:null];
  }));
  const posicionalCarreira=acumularPosicionalH14(temporadas,duplicados);
  const transferencias=arr(c.transferencias).filter(t=>Number.isInteger(t?.ano)&&txt(t.de)&&txt(t.para)).map(t=>({ano:t.ano,de:t.de,para:t.para,valor:Number.isFinite(t.valor)&&t.valor>=0?t.valor:null,tipo:txt(t.tipo),anos:cont(t.anos)}));
@@ -66,7 +67,7 @@ export function congelarLegadoH15(c,{optIn=false}={}){
 export function consultarLegadoH15(c){
  if(!c?.aposentado)return null;
  const legado=c.legadoH15;
- if(legado?.versao===1&&txt(c.museuId)&&legado.atletaId===c.museuId)return {origem:'encerramento registrado',...legado};
+ if(legado?.versao===1&&txt(c.museuId)&&legado.atletaId===c.museuId)return {...legado,origem:'encerramento registrado'};
  // Legados anteriores continuam acessíveis, sem gravar retrospectivamente.
  const h=projetarHistoricoH14(c);
  return {origem:'histórico legado',...(h.posicionalCarreira?{posicionalCarreira:h.posicionalCarreira}:{}),nome:txt(c.nome),nac:txt(c.nac),idade:null,ano:null,picoOvr:n(c.picoOvr),temporadas:h.temporadas.length,transferencias:h.transferencias,movimentosTemporarios:h.movimentosTemporarios,acumulado:h.acumulado,totaisLegados:h.totaisLegados,titulos:h.titulos,premios:h.premios,melhores:h.melhores,legadoPontos:n(c.legado?.pontos),nivel:txt(c.legado?.nivel?.nome),rotulos:arr(c.legadoNarrativo).filter(x=>txt(x?.nome)).map(x=>({nome:txt(x.nome),motivo:txt(x.motivo)})),duplicados:h.duplicados};

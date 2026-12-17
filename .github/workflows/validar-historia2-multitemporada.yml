@@ -1,0 +1,25 @@
+name: História 2.0 — continuidade multitemporada
+on:
+  pull_request:
+    branches: [main, integracao/historia-h16-candidato-final]
+    paths:
+      - 'src/jogador/**'
+      - 'src/competicoes/**'
+      - 'src/simulacao/**'
+      - 'src/treinador/tecnico.js'
+      - 'tests/historia2-engine-multitemporada.test.mjs'
+      - '.github/workflows/validar-historia2-multitemporada.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  continuidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test tests/historia2-engine-multitemporada.test.mjs

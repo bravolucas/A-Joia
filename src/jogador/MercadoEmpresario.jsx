@@ -1,4 +1,5 @@
-import React,{useMemo,useState} from 'react';
+import React,{useMemo,useState,useRef} from 'react';
+import {compararDestinosH8,confirmarAcaoMercadoH8} from './historia2/mercado.js';
 import TextoComLinks from '../historia/TextoComLinks.jsx';
 import {catalogoMercadoJogador,diagnosticoMercadoJogador,ovrDe} from './rapido.js';
 import {formatarEuro} from '../simulacao/economia.js';
@@ -12,6 +13,8 @@ const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 export default function MercadoEmpresario({c,onAcao,interesses=[]}){
  const [pais,P]=useState('todos'),[liga,L]=useState('todas'),[busca,B]=useState('');
  const [pagina,G]=useState(1),[selecionado,S]=useState(''),[aviso,V]=useState('');
+ const [comparados,C]=useState([]),[ocupado,O]=useState(false),trava=useRef(false);
+ const preview=typeof window!=='undefined'&&['preview','pilot','engine'].includes(new URLSearchParams(window.location.search).get('historia2'))&&!c.tecnico&&!c.aposentado;
  const catalogo=useMemo(()=>catalogoMercadoJogador(c),[c]);
  const paises=useMemo(()=>[...new Set(catalogo.map(x=>x.pais))].sort((a,b)=>a.localeCompare(b,'pt-BR')),[catalogo]);
  const ligas=useMemo(()=>[...new Map(catalogo.filter(x=>pais==='todos'||x.pais===pais).map(x=>[x.liga,{id:x.liga,nome:x.ligaNome}])).values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')),[catalogo,pais]);
@@ -25,9 +28,13 @@ export default function MercadoEmpresario({c,onAcao,interesses=[]}){
  const pendentes=sondagens.filter(s=>s.ano<=c.ano&&s.status==='aguardando');
  const contatoDe=nome=>sondagensAno.find(s=>s.clube===nome)||sondagens.find(s=>s.ano===c.ano-1&&s.clube===nome&&s.status==='positivo');
  const statusDe=nome=>contatoDe(nome)?.status;
- const avisar=(tipo,valor)=>{
-  try{onAcao(tipo,valor);V(tipo==='retornos'?'O empresário trouxe as respostas dos clubes.':tipo==='negociarSondagem'?'O empresário verificou as propostas da janela.':'Seu empresário recebeu o pedido de sondagem.');}
+ const comparacao=useMemo(()=>preview?compararDestinosH8(c,catalogo,comparados,nome=>diagnosticoMercadoJogador(c,nome)):[],[preview,c,catalogo,comparados]);
+ const avisar=async(tipo,valor)=>{
+  if(trava.current)return;
+  trava.current=true;O(true);V('');
+  try{V(await confirmarAcaoMercadoH8(onAcao,tipo,valor));}
   catch(e){V(e?.message||'Não foi possível enviar a solicitação.');}
+  finally{trava.current=false;O(false);}
  };
  const mudarPais=valor=>{P(valor);L('todas');G(1);S('');};
  const mudarLiga=valor=>{L(valor);G(1);S('');};
@@ -64,12 +71,16 @@ export default function MercadoEmpresario({c,onAcao,interesses=[]}){
     <div><small>Disputa na posição</small><strong>{analise.concorrencia}</strong><span>{analise.melhor?analise.melhor.nome+' · OVR '+analise.qualidadeConcorrente:'Sem titular identificado no elenco'}</span></div>
     <div><small>Custo de transferência</small><strong>{analise.custo?formatarEuro(analise.custo):'Sem taxa'}</strong><span>Verba para uma contratação: {formatarEuro(analise.investimentoMaximo)} {analise.caixaConhecido?'(caixa do save)':'(estimativa)'}</span></div>
    </div>
+   {preview&&alvo.nome!==c.clubeNome&&alvo.nome!==c.emprestimo?.destino&&<button type="button" className="me-retornar" aria-pressed={comparados.includes(alvo.nome)} disabled={!comparados.includes(alvo.nome)&&comparados.length>=3} onClick={()=>C(v=>v.includes(alvo.nome)?v.filter(n=>n!==alvo.nome):v.length<3?[...v,alvo.nome]:v)}>{comparados.includes(alvo.nome)?'Remover da comparação':'Comparar destino ('+comparados.length+'/3)'}</button>}
    <p className="me-incerteza">Esses fatores ajudam o empresário a avaliar a sondagem. A decisão cabe ao clube: nenhum resultado é garantido.</p>
-   {alvo.nome===c.clubeNome?<span className="me-proprio">Você já defende este clube.</span>:statusDe(alvo.nome)?<div className="me-acoes-retorno"><span className={'me-estado me-'+statusDe(alvo.nome)}>{estadoRotulo[statusDe(alvo.nome)]}</span>{statusDe(alvo.nome)==='positivo'&&<button className="me-sondar" type="button" onClick={()=>avisar('negociarSondagem',alvo.nome)}>Consultar proposta formal</button>}</div>:<button className="me-sondar" disabled={indisponivel} type="button" onClick={()=>avisar('interesse',alvo.nome)}>Pedir ao empresário para sondar este clube</button>}
+   {alvo.nome===c.clubeNome?<span className="me-proprio">Você já defende este clube.</span>:statusDe(alvo.nome)?<div className="me-acoes-retorno"><span className={'me-estado me-'+statusDe(alvo.nome)}>{estadoRotulo[statusDe(alvo.nome)]}</span>{statusDe(alvo.nome)==='positivo'&&<button className="me-sondar" disabled={ocupado} type="button" onClick={()=>avisar('negociarSondagem',alvo.nome)}>Consultar proposta formal</button>}</div>:<button className="me-sondar" disabled={indisponivel||ocupado} type="button" onClick={()=>avisar('interesse',alvo.nome)}>Pedir ao empresário para sondar este clube</button>}
   </article>}
+  {preview&&comparacao.length>0&&<article className="me-detalhe" aria-label="Comparação de destinos"><header><h4>Comparar destinos · {comparacao.length}/3</h4><button type="button" className="me-retornar" onClick={()=>C([])}>Limpar</button></header>
+   {comparacao.map(x=><section key={x.clube} className="me-conversa"><div><strong><LinkEntidade tipo="clube" nome={x.clube}/></strong><small>{x.liga} · {x.pais}</small><button type="button" className="me-retornar" onClick={()=>C(v=>v.filter(n=>n!==x.clube))}>Remover</button></div><div className="me-dados"><div><small>Força / diferença</small><strong>{x.forca??'—'} / {x.distancia??'—'}</strong></div><div><small>Concorrência</small><strong>{x.concorrencia??'—'}</strong><span>{x.concorrente??'Sem referência'} {x.ovrConcorrente??''}</span></div><div><small>Custo / verba</small><strong>{x.custo===null?'—':formatarEuro(x.custo)} / {x.verba===null?'—':formatarEuro(x.verba)}</strong><span>{x.caixaConhecido?'Caixa do save':'Estimativa'} · {x.semVerba?'Verba insuficiente':'Sem impedimento identificado'}</span></div><div><small>Sondagem</small><strong>{estadoRotulo[x.sondagem]||'Sem contato registrado'}</strong></div></div></section>)}
+   <p className="me-incerteza">Comparação de dados atuais. Não é proposta, promessa de contratação ou garantia de titularidade.</p></article>}
   <div className="me-retornos">
    {c.ultimaDevolutivaEmpresario?.ano===c.ano&&<p className="me-ultima-devolutiva" role="status">Seu empresário retornou com {c.ultimaDevolutivaEmpresario.total} resposta(s) após a temporada, sendo {c.ultimaDevolutivaEmpresario.positivas} positiva(s).</p>}
-   <header><div><h4>Conversas do empresário</h4><small>Respostas desta temporada e histórico recente</small></div>{pendentes.length>0&&<button type="button" className="me-retornar" onClick={()=>avisar('retornos')}>Receber retorno ({pendentes.length})</button>}</header>
+   <header><div><h4>Conversas do empresário</h4><small>Respostas desta temporada e histórico recente</small></div>{pendentes.length>0&&<button type="button" className="me-retornar" disabled={ocupado} onClick={()=>avisar('retornos')}>Receber retorno ({pendentes.length})</button>}</header>
    {!sondagens.length&&<p className="me-vazio">Você ainda não procurou clubes. Escolha uma equipe acima e peça a primeira sondagem.</p>}
    {sondagens.slice(-12).reverse().map((s,i)=><article key={s.ano+'-'+s.clube+'-'+i} className="me-conversa"><div><strong><LinkEntidade tipo="clube" nome={s.clube}/></strong><small>Temporada {s.ano} · {estadoRotulo[s.status]||'Sondagem'}</small></div><p><TextoComLinks>{s.texto}</TextoComLinks></p></article>)}
   </div>

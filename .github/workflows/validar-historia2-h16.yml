@@ -1,0 +1,148 @@
+name: História 2.0 — homologação H16
+on:
+  pull_request:
+    branches: [main, integracao/historia-2-h16, feat/historia-2-h5-h7-escalacao, feat/historia-h14-integridade-paralela, auditoria/h16-matriz-periodos, feat/historia-historico-compacto]
+    paths:
+      - 'src/jogador/historia2/**'
+      - 'src/jogador/ModoRapido.jsx'
+      - 'src/jogador/rapido.js'
+      - 'src/jogador/copasJogador.js'
+      - 'src/jogador/copaSelecaoCompartilhada.js'
+      - 'src/competicoes/disputaPenaltis.js'
+      - 'src/treinador/copasEscolha.js'
+      - 'src/comum/cronologiaPartida.js'
+      - 'tests/historia2-*.spec.mjs'
+      - 'tests/historia2-*.test.mjs'
+      - 'tests/historia-exclusividade-continental.test.mjs'
+      - 'src/comum/periodosPartida.js'
+      - 'scripts/auditar-historia2-h16.mjs'
+      - '.github/workflows/validar-historia2-h16.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: historia2-h16-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  engine-integral:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Integridade do histórico e legado
+        run: node --test tests/historia2-legado-integridade.test.mjs
+      - name: Matriz de produção e períodos
+        run: node --test tests/historia2-matriz-periodos.test.mjs
+      - name: Temporada integral com todas as opções ativas
+        run: node --test tests/historia2-engine-integral.test.mjs
+      - name: Exclusividade continental em 200 temporadas
+        run: node --test tests/historia-exclusividade-continental.test.mjs
+  regressao-geral:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      # Nos PRs à main, a CI principal (ci.yml) executa toda a suíte,
+      # incluindo as matrizes de 32+24 carreiras, sem duplicar o job
+      # monolítico que foi cancelado nas homologações intermediárias.
+      # Em bases intermediárias e no dispatch, não há esse gate paralelo.
+      - name: Executar suíte geral existente (bases intermediárias)
+        if: github.event_name == 'workflow_dispatch' || github.base_ref != 'main'
+        run: npm test
+      - name: Informar gate geral obrigatório na main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: echo 'A aprovação exige também o workflow Validar A JOIA no mesmo PR/SHA, incluindo todas as matrizes e agregações.'
+      - name: Verificações rápidas do simulador
+        run: npm run test:rapido
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock @playwright/test wait-on
+      - run: npx playwright install --with-deps chromium
+      - run: GITHUB_PAGES=true npm run build
+      - name: Validar navegação e persistência
+        run: |
+          GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
+          npx wait-on http://127.0.0.1:4173/A-Joia/
+          npx playwright test tests/historia2-central.spec.mjs --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historia2-capturas
+          path: test-results/
+          retention-days: 14
+  auditoria-natural:
+    # Baseline de 100 carreiras legadas também na branch intermediária de homologação.
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || github.base_ref == 'feat/historia-2-h5-h7-escalacao' || github.base_ref == 'auditoria/h16-matriz-periodos'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1,2,3,4,5,6,7,8,9,10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/auditar-historia2-h16.mjs
+        env:
+          H16_PARTE: ${{ matrix.parte }}
+          H16_PARTES: 10
+          H16_TOTAL: 100
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historia2-natural-${{ matrix.parte }}
+          path: resultados-auditoria/h16-parte-*.json
+          if-no-files-found: error
+          retention-days: 14
+  conferir-100:
+    needs: auditoria-natural
+    if: always() && (github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || github.base_ref == 'feat/historia-2-h5-h7-escalacao' || github.base_ref == 'auditoria/h16-matriz-periodos')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: historia2-natural-*
+          merge-multiple: true
+          path: resultados-auditoria
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exigir cem carreiras únicas do mesmo SHA
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const files=fs.readdirSync('resultados-auditoria').filter(x=>/^h16-parte-\d+\.json$/.test(x));
+          assert.equal(files.length,10);
+          const rs=files.map(x=>JSON.parse(fs.readFileSync('resultados-auditoria/'+x,'utf8')));
+          assert.ok(rs.every(x=>x.sha===process.env.GITHUB_SHA));
+          const todos=rs.flatMap(x=>x.resultados);
+          assert.equal(todos.length,100);assert.equal(new Set(todos.map(x=>x.codigo)).size,100);
+          assert.ok(todos.every(x=>x.ok),JSON.stringify(todos.filter(x=>!x.ok)));
+          const tempo=todos.map(x=>x.tempoMs).sort((a,b)=>a-b);
+          const resumo={sha:process.env.GITHUB_SHA,carreiras:todos.length,temporadas:todos.reduce((a,x)=>a+x.temporadas,0),p95Ms:tempo[Math.ceil(tempo.length*.95)-1],divergenciasTitulos:todos.reduce((a,x)=>a+x.divergenciasTitulos,0),metricasNaoConciliadas:todos.reduce((a,x)=>a+x.metricasNaoConciliadas,0),escopo:rs[0].escopo};
+          fs.writeFileSync('resultados-auditoria/h16-agregado.json',JSON.stringify(resumo,null,2));console.log(resumo);
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historia2-natural-agregado
+          path: resultados-auditoria/h16-agregado.json
+          if-no-files-found: error

@@ -211,7 +211,7 @@ export function registrarMundoVivo(c,a,{antesMundo,selecoesDaTemporada=null}={})
       }} : {})});
   }
   if(!(historiaV2Titulo(c.tecnico)&&(a.ligaId||a.liga)==='serieC')&&!a.classificacoesMundo?.[a.ligaId||a.liga]&&(a.classificacao?.length||a.tabelaLiga?.length))u.edicoes.push({ano:a.ano,nome:a.ligaNome||LIGAS[a.ligaId||a.liga]?.nome||a.liga,tipo:'liga',classificacao:a.classificacao||a.tabelaLiga.map((nome,i)=>({nome,posicao:i+1})),jogos:compactarJogos(a.jogosLiga||[]),campeao:a.vencedorLiga||a.classificacao?.[0]?.nome||a.tabelaLiga?.[0]});
-  for(const t of torneiosDaEdicao(a))if(t.campeao&&!t.finalPendente)u.edicoes.push({ano:a.ano,nome:t.nome,tipo:t.tipo,campeao:t.campeao,vice:t.vice,classificacao:t.classificacao||[],grupos:(t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),jogos:compactarJogos(jogosTorneio(t),{arquivarSumulas:true})});
+  for(const t of torneiosDaEdicao(a))if(t.campeao&&!t.finalPendente)u.edicoes.push({ano:a.ano,nome:t.nome,tipo:t.tipo,campeao:t.campeao,vice:t.vice,...(t.repescagemOrigemHistoria?{repescagemOrigemHistoria:t.repescagemOrigemHistoria}:{}),...(t.classificadosRepescagem?.length?{classificadosRepescagem:t.classificadosRepescagem}:{}),classificacao:t.classificacao||[],grupos:(t.grupos||[]).map(g=>({grupo:g.grupo,classificacao:g.classificacao||[]})),jogos:compactarJogos(jogosTorneio(t),{arquivarSumulas:true})});
   u.edicoes.push(...edicoesJanelasSelecaoF12(c,a));
   u.edicoes=[...new Map(u.edicoes.map(e=>[`${e.ano}|${e.nome}`,e])).values()];
   // As mesmas atribuições que alimentaram as estatísticas são arquivadas uma vez.

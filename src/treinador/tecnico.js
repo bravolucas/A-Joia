@@ -187,7 +187,7 @@ function registrarHistoriaTecnico(c){
  const baseAcompanhada=temPromocoes?consolidarPromocoesF11(t,a,participacaoF11):t;
  const acompanhado=temReforcos?consolidarReforcosF11(baseAcompanhada,a,participacaoF11):baseAcompanhada;
  const novo=atualizarMercadoHistoria(registrarUniversoAno(acompanhado===t?c:{...c,tecnico:acompanhado},anual),anual);
- const temporadas=[...novo.tecnico.temporadas];const {partidasLiga:placaresArquivados,...resumoAno}=a;temporadas[temporadas.length-1]={...resumoAno,...(anual.formacaoF11?{formacaoF11:anual.formacaoF11}:{}),classificacoesMundo:resumirTabelas(anual.classificacoesMundo),...(anual.movimentosMundo?{movimentosMundo:anual.movimentosMundo}:{}),...(anual.feitosHistoricos?{feitosHistoricos:anual.feitosHistoricos}:{}),...(anual.recordesEventos?{recordesEventos:anual.recordesEventos}:{})};
+ const temporadas=[...novo.tecnico.temporadas];const {partidasLiga:placaresArquivados,...resumoAno}=a;temporadas[temporadas.length-1]={...resumoAno,...(anual.vagasInternacionaisProxima?{vagasInternacionaisProxima:anual.vagasInternacionaisProxima}:{}),...(anual.formacaoF11?{formacaoF11:anual.formacaoF11}:{}),classificacoesMundo:resumirTabelas(anual.classificacoesMundo),...(anual.movimentosMundo?{movimentosMundo:anual.movimentosMundo}:{}),...(anual.feitosHistoricos?{feitosHistoricos:anual.feitosHistoricos}:{}),...(anual.recordesEventos?{recordesEventos:anual.recordesEventos}:{})};
  return {...novo,tecnico:{...novo.tecnico,temporadas}};
 }
 function registrarUniversoAno(c,ano){
@@ -195,6 +195,8 @@ function registrarUniversoAno(c,ano){
  const a=ano,novo={...c};
  if(c.tecnico?.motorTecnicoVersao===2){const t=c.tecnico,sementeSelecoesV2=String(c.codigo||c.nome||'mundo'),selecoesV2=t.selecoesV2?.ano===a.ano?t.selecoesV2:atualizarSelecoesDinamicasV2({jogadores:c.mundo?.jogadores,catalogo:SELECOES_TECNICO,ano:a.ano,anterior:t.selecoesV2});novo.tecnico={...t,sementeSelecoesV2,selecoesV2};}
  registrarAnoHistoria(novo,ano);
+ // A classificação do ano seguinte deve considerar também as finais externas.
+ if(c.tecnico?.modalidade==='historia'&&c.tecnico.motorTecnicoVersao===2)a.vagasInternacionaisProxima=calcularVagasRapidas({ano:a.ano,classificacoesMundo:a.classificacoesMundo,torneios:[...(a.torneiosMundo||[]),...(a.torneios||[])],ligasMundo:c.tecnico.ligasMundo,historiaV2:true});
  // O treinador utiliza o mesmo crédito individual que o modo jogador:
  // campeões oficiais já consolidados, nunca títulos de um clube por associação.
  const campeoesCalendarioMundo=(novo.historiaFutebol?.titulos||[]).filter(t=>t.ano===a.ano&&t.clube&&t.nome&&['liga','copa','continental','mundial','estadual'].includes(t.tipo)).map(({ano,nome,clube,tipo})=>({ano,nome,clube,tipo}));

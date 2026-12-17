@@ -1,6 +1,7 @@
 // The quick engine decides the score and individual contribution first.
 // Generate the other goals using a separate deterministic stream; never change
 // the score, the existing individual events, or the season's statistics.
+import {periodosPlacar} from './periodosPartida.js';
 const hash=s=>[...String(s)].reduce((h,c)=>Math.imul(h^c.codePointAt(0),16777619)>>>0,2166136261);
 function rngDaChave(s){let n=hash(s)||1;return ()=>{n^=n<<13;n^=n>>>17;n^=n<<5;return (n>>>0)/4294967296;};}
 const quantidade=n=>Number.isInteger(n)&&n>=0?n:0;
@@ -14,16 +15,30 @@ export function criarCronologiaPartida(j,usuario,lances,chave,duracao=j?.prorrog
  const inserir=(lado,minuto,participacao=null)=>{eventos.push({tipo:'gol',lado,time:j[lado],minuto,participacao});cont[lado]++;usados.add(minuto);};
  if(ladoUsuario&&lances?.jogou)for(const e of lances.eventos||[]){
   if(!['gol','assistencia'].includes(e.tipo)||!minutoValido(e.minuto)||cont[ladoUsuario]>=limite[ladoUsuario])continue;
+  if(lances.periodosH6===true&&e.minuto>duracao)return null;
   inserir(ladoUsuario,e.minuto,e.tipo);
  }
- for(const lado of ['casa','fora'])while(cont[lado]<limite[lado]){
+ const periodos=lances?.periodosH6===true?periodosPlacar(j):null;
+ if(periodos){
+  for(const fase of periodos)for(const lado of ['casa','fora']){
+   const total=fase[lado==='casa'?'golsCasa':'golsFora'];
+   let atual=eventos.filter(e=>e.lado===lado&&e.minuto>=fase.inicio&&e.minuto<=fase.fim).length;
+   if(atual>total)return null;
+   while(atual<total){
+    const livres=Array.from({length:fase.fim-fase.inicio+1},(_,i)=>fase.inicio+i).filter(m=>!usados.has(m));
+    inserir(lado,livres.length?livres[Math.floor(rng()*livres.length)]:fase.inicio+Math.floor(rng()*(fase.fim-fase.inicio+1)));atual++;
+   }
+  }
+ }else for(const lado of ['casa','fora'])while(cont[lado]<limite[lado]){
   const disponiveis=Array.from({length:duracao},(_,i)=>i+1).filter(m=>!usados.has(m));
   const minuto=disponiveis.length?disponiveis[Math.floor(rng()*disponiveis.length)]:1+Math.floor(rng()*duracao);
   inserir(lado,minuto);
  }
- if(lances?.jogou&&!lances.titular&&lances.minutos>0&&lances.minutos<90&&ladoUsuario)
-  eventos.push({tipo:'entrada',lado:ladoUsuario,time:usuario,minuto:91-lances.minutos,participacao:'entrada'});
- eventos.sort((a,b)=>a.minuto-b.minuto||(a.tipo==='entrada'?-1:b.tipo==='entrada'?1:0));
+ const entradaExplicita=lances?.duracaoParticipacao===duracao&&Number.isInteger(lances.entrada)&&lances.entrada===duracao+1-lances.minutos?lances.entrada:null;
+ if(lances?.jogou&&!lances.titular&&lances.minutos>0&&(entradaExplicita!==null||lances.minutos<90)&&ladoUsuario)
+  eventos.push({tipo:'entrada',lado:ladoUsuario,time:usuario,minuto:entradaExplicita??91-lances.minutos,participacao:'entrada'});
+ if(lances?.jogou&&lances.titular===true&&Number.isInteger(lances.saida)&&lances.saida===lances.minutos&&lances.saida<duracao&&ladoUsuario)eventos.push({tipo:'substituicao',lado:ladoUsuario,time:usuario,minuto:lances.saida,participacao:'substituicao',descricao:'Você saiu de campo'});
+ eventos.sort((a,b)=>a.minuto-b.minuto||(a.tipo==='entrada'?-1:b.tipo==='entrada'?1:a.tipo==='substituicao'?1:b.tipo==='substituicao'?-1:0));
  let golsCasa=0,golsFora=0;
  return eventos.map(e=>{if(e.tipo==='gol'){if(e.lado==='casa')golsCasa++;else golsFora++;}return {...e,golsCasa,golsFora};});
 }

@@ -1,4 +1,16 @@
 import {perfilPenaltiDoCard} from '../competicoes/disputaPenaltis.js';
+import {periodosPlacar} from '../comum/periodosPartida.js';
+import {registrarPartidaH6} from './historia2/participacao.js';
+import {partidaAutomaticaH6} from './historia2/copasAutomaticas.js';
+import {partidaPlayoffH6,NOME_PLAYOFF_H6} from './historia2/playoffsH6.js';
+import {perfilProrrogacaoH6,duracaoCopaH6,adaptarParticipacaoCopaH6,elegivelPenaltiCopaH6,intervaloCopaH6} from './historia2/prorrogacaoH6.js';
+import {producaoAtivaH6} from './historia2/producaoPartida.js';
+import {avaliarNotaH6} from './historia2/notaPartida.js';
+import {estatisticasPosicionaisH6} from './historia2/estatisticasPosicionais.js';
+import {reconciliarCopaEncerradaH6} from './historia2/coberturaCopas.js';
+import {contextoEscalacaoH,decidirParticipacaoH} from './historia2/escalacaoLiga.js';
+import {concluirMicrocicloH7} from './historia2/treinoCalendario.js';
+import {concluirSaudeH7,disponibilidadeH7,concluirRetornoCopaH7} from './historia2/saudeLiga.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {ehClassico} from '../simulacao/classicos.js';
@@ -10,10 +22,11 @@ import {criarAgenda,dataCopa,selecionarAgenda,avancarPausa,chaveAgenda} from '..
 import {clubesParaCopas,COPAS_NACIONAIS,vagaJogador,nomeVaga,regiaoDaLiga,calcularVagasRapidas} from '../competicoes/regrasCopasRapidas.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
 import {participantesEstadual} from '../competicoes/estaduaisRapidos.js';
-import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
+import {participantesInternacionaisEdicao} from '../competicoes/clubesInternacionais.js';
 import {eCampeaoPrincipal,criarMundialAnual,criarMundial32} from '../competicoes/mundialRapido.js';
-import {avancarCopaAutomatica,rodadaAutomaticaCopa,criarCampanhaCopa,decisaoCopa,escolherCopa,continuarCopa,resumoCampanhaCopa} from '../treinador/copasEscolha.js';
+import {criarRepescagemSulHistoria,simularCampanhaCopa,avancarCopaAutomatica,rodadaAutomaticaCopa,criarCampanhaCopa,decisaoCopa,escolherCopa,continuarCopa,resumoCampanhaCopa} from '../treinador/copasEscolha.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
+import {terceirosLibertadores,inscritosEdicao} from '../competicoes/repescagensPersistentes.js';
 import {torneiosDoHistorico} from '../competicoes/sorteio.js';
 
 // Participação esperada em gols e assistências do time, por função.
@@ -24,35 +37,74 @@ const PESO_ASSIST={MEI:.3,PE:.24,PD:.24,ME:.22,MD:.22,MC:.2,SA:.2,ATA:.14,LD:.12
  * participação (minutos), da produção do ano e dos gols do time no jogo, e nunca
  * ultrapassam os totais da temporada já contados em outras copas.
  */
-export function lancesJogadorCopa(card,campanha,chave){
+export function lancesJogadorCopa(card,campanha,chave,contextoLiga=null){
  const r=campanha?.resultado;if(!r?.jogo||r.penaltisPendentes)return null;
- const rng=geradorTecnico(`${card.ano}|${chave}|lances-jogador`),j=r.jogoExibido||r.jogo,doTime=j.casa===campanha.usuario?j.golsCasa:j.golsFora;
+ const j=r.jogoExibido||r.jogo,doTime=j.casa===campanha.usuario?j.golsCasa:j.golsFora;
+ const fixada=perfilProrrogacaoH6(card)&&r.participacaoH6?.versao===1?r.participacaoH6:null;
+ if(fixada){if(typeof fixada.chave!=='string'||!fixada.participacao||fixada.participacao.duracaoParticipacao!==duracaoCopaH6(j)||fixada.participacao.jogou&&!intervaloCopaH6(fixada.participacao,duracaoCopaH6(j)))return null;chave=fixada.chave;}
+ const rng=geradorTecnico(`${card.ano}|${chave}|lances-jogador`);
  const usados=Object.values(card.copaLances||{}).reduce((s,x)=>({gols:s.gols+(x.gols||0),assist:s.assist+(x.assist||0)}),{gols:0,assist:0});
  const share=Number.isFinite(card.share)?card.share:.7;
- const entrou=rng()<=Math.min(.98,share+.08);
- if(!entrou&&!r.disputaPenaltis?.batidas.some(b=>b.proprio))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[]},chave);
- const titular=rng()<share,minutos=titular?90:15+Math.floor(rng()*30),fracao=minutos/90;
+ const dinamica=fixada?fixada.participacao:contextoLiga?decidirParticipacaoH(contextoLiga,rng):null;
+ if(fixada&&!elegivelPenaltiCopaH6(dinamica)&&r.disputaPenaltis?.batidas?.some(b=>b.proprio))return null;
+ const entrou=dinamica?dinamica.jogou:rng()<=Math.min(.98,share+.08);
+ if(!entrou&&(dinamica?.motivoAusencia==='lesao-h7'||!r.disputaPenaltis?.batidas.some(b=>b.proprio)))return comCronologiaPartida(j,campanha.usuario,{jogou:false,minutos:0,gols:0,assist:0,eventos:[],...(fixada&&periodosPlacar(j)?{periodosH6:true}:{}),...(dinamica?{entrada:null,saida:null,...(dinamica.motivoAusencia?{motivoAusencia:dinamica.motivoAusencia}:{})}: {})},chave);
+ const titular=dinamica?dinamica.titular:rng()<share,minutos=dinamica?dinamica.minutos:titular?90:15+Math.floor(rng()*30),fracao=minutos/90;
  const taxa=card.jogos>0?Math.min(1.2,(card.gols||0)/card.jogos):0,taxaA=card.jogos>0?Math.min(1.2,(card.assist||0)/card.jogos):0;
  const pg=Math.min(.85,Math.max(PESO_GOL[card.posicao]??.1,taxa/1.6))*fracao,pa=Math.min(.7,Math.max(PESO_ASSIST[card.posicao]??.1,taxaA/1.6))*fracao;
  const eventos=[];let gols=0,assist=0;
- for(let g=0;g<doTime;g++){
+ const independente=producaoAtivaH6(card,j,campanha.usuario,chave,minutos,contextoLiga,fixada?dinamica:null);
+ if(independente){
+  gols=independente.gols;assist=independente.assistencias;
+  if(independente.periodosH6)eventos.push(...independente.eventos);
+  else{for(let g=0;g<gols;g++)eventos.push({tipo:'gol'});
+   for(let g=0;g<assist;g++)eventos.push({tipo:'assistencia'});}
+ }else for(let g=0;g<doTime;g++){
   const x=rng();
   if(x<pg&&usados.gols+gols<(card.gols||0)){gols++;eventos.push({tipo:'gol'});}
   else if(x<pg+pa&&usados.assist+assist<(card.assist||0)){assist++;eventos.push({tipo:'assistencia'});}
  }
- const inicio=titular?1:91-minutos;
- for(const e of eventos)e.minuto=inicio+Math.floor(rng()*(90-inicio+1));
+ const intervalo=fixada?intervaloCopaH6(dinamica,duracaoCopaH6(j)):null;
+ const inicio=intervalo?.inicio??(titular?1:91-minutos);
+ const fim=intervalo?.fim??(dinamica?.saida??90);
+ for(const e of eventos)if(!independente?.periodosH6)e.minuto=inicio+Math.floor(rng()*(fim-inicio+1));
  eventos.sort((a,b)=>a.minuto-b.minuto);
- return comCronologiaPartida(j,campanha.usuario,{jogou:true,titular,minutos,gols,assist,eventos},chave);
+ const lances={jogou:true,titular,minutos,gols,assist,eventos,...(dinamica?{entrada:dinamica.entrada,saida:dinamica.saida}: {}),...(fixada?{duracaoParticipacao:dinamica.duracaoParticipacao}:{}),...(independente?.periodosH6?{periodosH6:true}:{})};
+ const posicional=estatisticasPosicionaisH6(card,j,campanha.usuario,chave,lances);
+ const fichaParaNota=posicional?{...lances,posicional}:lances;
+ const nota=avaliarNotaH6(card,j,campanha.usuario,fichaParaNota);
+ return comCronologiaPartida(j,campanha.usuario,{...fichaParaNota,...(nota||{})},chave);
 }
-export function prepararCopasJogador(c,card){
+export function prepararCopasJogador(c,card,{prepararCard}={}){
  if(card.calendarioCopas||(c.temporadas||[]).some(a=>a.ano===card.ano))return card;
  const clubes=clubesDoMundo(c,clubesParaCopas(c.ligas)),clube=clubes.find(x=>x.nome===card.clube);if(!clube)return card;
  const campeonatos=[],regiao=regiaoDaLiga(clube.liga),regional=participantesEstadual(clube),forca=Math.round(card.forcaClube??card.estadual?.forcaUsuario??clube.forca),historico=torneiosDoHistorico(c.temporadas),criar=o=>criarCampanhaCopa({usuario:clube.nome,forcaUsuario:forca,ano:card.ano,seed:`${c.codigo}|${card.ano}|${o.nome}|jogador`,historico,agendaIA:!!card.calendarioLigasExternas?.partilharCopas,...o});
  if(regional)campeonatos.push(criar({nome:regional.nome,tipo:'estadual',clubes:clubesDoMundo(c,regional.clubes),formato:'estadual',estado:regional.estado,interativoEstadual:true}));
  const nacional=COPAS_NACIONAIS[primeiraLiga(clube.liga)];if(nacional)campeonatos.push(criar({nome:nacional,tipo:'copa',clubes:clubes.filter(x=>x.pais===clube.pais),formato:'mata',entrada:nacional==='Copa do Brasil'?(clube.forca>=80?'principal':clube.forca>=65?'pre':'preliminar'):'principal'}));
  const vaga=vagaJogador(c,clube)||card.continental?.vaga||(card.continental?{competicao:regiao==='europa'?'champions':regiao==='sul'?'libertadores':regiao==='arabia'?'asia':'concacaf',entrada:'principal'}:null);
- if(vaga){const vagas=c.vagasInternacionaisAno===card.ano?c.vagasInternacionaisClubes:calcularVagasRapidas({ano:card.ano-1,ligasMundo:c.ligas}),pool=clubes.filter(x=>x.nome===clube.nome||vagas[x.nome]?.competicao===vaga.competicao);pool.splice(0,pool.length,...ampliarParticipantesInternacionais(pool,vaga.competicao,card.ano,clubesParaCopas(c.ligas)));const repescagem=vaga.competicao==='sulamericana'?ampliarParticipantesInternacionais(clubes.filter(x=>vagas[x.nome]?.competicao==='libertadores'),'libertadores',card.ano,clubesParaCopas(c.ligas)):[];campeonatos.push(criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pool,formato:regiao==='europa'?'liga':'grupos',entrada:vaga.entrada,repescagem}));}
+ let vagasSulJogador=null,torneiosMundo=card.torneiosMundo||[];
+ if(vaga){
+  const vagas={...(c.vagasInternacionaisAno===card.ano?c.vagasInternacionaisClubes:calcularVagasRapidas({ano:card.ano-1,ligasMundo:c.ligas})),[clube.nome]:{...vaga,ano:card.ano}};
+  const pool=participantesInternacionaisEdicao(vagas,vaga.competicao,card.ano,clubes);
+  let repescagem=[];
+  if(['libertadores','sulamericana'].includes(vaga.competicao)){
+   vagasSulJogador=participantesInternacionaisEdicao(vagas,'sulamericana',card.ano,clubes);
+   if(vaga.competicao==='sulamericana'){
+    const lib=participantesInternacionaisEdicao(vagas,'libertadores',card.ano,clubes);
+    // Resolver exatamente uma Libertadores externa e guardar a edição, não
+    // escolher repescados aleatórios e simular outra Libertadores no fim do ano.
+    if(lib.length>=4){
+     const externa=simularCampanhaCopa({nome:'Libertadores',tipo:'continental',usuario:lib[0].nome,forcaUsuario:lib[0].forca,clubes:lib,ano:card.ano,formato:'grupos',seed:`${c.codigo}|${card.ano}|libertadores-externa-jogador`,historico});
+     const terceiros=terceirosLibertadores(externa,card.ano);
+     repescagem=terceiros.map(n=>lib.find(x=>x.nome===n)).filter(Boolean);
+     torneiosMundo=[...torneiosMundo.filter(t=>t.nome!=='Libertadores'),{...resumoCampanhaCopa(externa),jogosUsuario:[],origem:'edicao-externa-jogador'}];
+    }
+   }
+  }
+  const campanha=criar({nome:nomeVaga(vaga.competicao),tipo:'continental',clubes:pool,formato:regiao==='europa'?'liga':'grupos',entrada:vaga.entrada,repescagem,repescagemReal:vaga.competicao==='sulamericana'});
+  if(repescagem.length===8)campanha.repescagemOrigemHistoria={ano:card.ano,nome:'Libertadores',terceiros:repescagem.map(x=>x.nome)};
+  campeonatos.push(campanha);
+ }
  const mundial=criarMundial32({usuario:clube.nome,forcaUsuario:forca,ano:card.ano,historico:c.lista||[],seed:c.codigo,agendaIA:!!card.calendarioLigasExternas?.partilharCopas});if(mundial)campeonatos.push(mundial);
  campeonatos.forEach(cp=>{cp.regiao=regiao;});
  const momentos=[card.pendente,...(card.filaMomentos||[])].filter(m=>m&&!['continental','copa','mundial','classico'].includes(m.tipo));
@@ -61,7 +113,9 @@ export function prepararCopasJogador(c,card){
  let p=criarAgenda(campeonatos,{ano:card.ano,clube:clube.nome,liga:{nome:card.ligaNome,europa:regiao==='europa',brasil:clube.pais==='Brasil'},externos});
  // Liga no calendário: as rodadas já aparecem uma a uma; só o fim do campeonato vira marco.
  if(card.ligaPropria){const vistos=p.eventos.filter(e=>e.tipo==='liga'&&e.id!=='fim').map(e=>e.id);p=selecionarAgenda({...p,vistos:[...p.vistos,...vistos],pausa:null});}
- return sincronizarCard({...card,titulos:(card.titulos||[]).filter(t=>!['estadual','copa','continental','mundial'].includes(t.tipo)),destaques:(card.destaques||[]).filter(x=>!/^Vice-campeão da |Perdeu a final do Mundial/.test(x)),continental:null,copaNac:null,mundialRes:null,pendente:null,filaMomentos:[],calendarioCopas:p,torneios:[],estadual:regional?{nome:regional.nome,estado:regional.estado,fase:'Em disputa'}:null});
+ if(vagasSulJogador)p.vagasSulJogador=vagasSulJogador;
+ const inicial={...card,torneiosMundo,titulos:(card.titulos||[]).filter(t=>!['estadual','copa','continental','mundial'].includes(t.tipo)),destaques:(card.destaques||[]).filter(x=>!/^Vice-campeão da |Perdeu a final do Mundial/.test(x)),continental:null,copaNac:null,mundialRes:null,pendente:null,filaMomentos:[],calendarioCopas:p,torneios:[],estadual:regional?{nome:regional.nome,estado:regional.estado,fase:'Em disputa'}:null};
+ return sincronizarCard(typeof prepararCard==='function'?prepararCard(c,inicial):inicial);
 }
 // Recover only agendas whose saved lists explicitly confirm what remains.
 // Never fabricate a finished tournament from an absent or malformed list.
@@ -83,8 +137,24 @@ function sincronizarCard(card){
   const rodada=calendario&&prepararPartidasDeCopa(calendario,p.dataAtual,cp.nome);
   const nova=avancarCopaAutomatica(cp,rodada?.partida);
   if(rodada)card={...card,calendarioLigasExternas:{...calendario,memoria:rodada.memoria}};
+  card=registrarCopaAutomaticaH6(card,cp,nova,p.dataAtual);
   card=registrarProgressoCopa(card,nova,true);
  }
+}
+// Gera a ficha no instante da simulação automática, nunca ao recuperar um arquivo.
+export function registrarCopaAutomaticaH6(card,anterior,nova,data){
+ const p=partidaAutomaticaH6(card,anterior,nova,data);
+ if(!p)return card;
+ const saude=disponibilidadeH7(card,data),share=Number.isFinite(card.share)?card.share:.7;
+ const contexto={saude,titular:Math.max(0,Math.min(.94,share*(saude?.situacao==='retorno'?.65:1))),entrada:Math.max(0,Math.min(.98,share+.08)),carga:null};
+ const lances=lancesJogadorCopa(card,{usuario:card.clube,resultado:{jogo:p.jogo}},p.origem,contexto);
+ if(!lances)return card;
+ const j=p.jogo,pro=j.casa===card.clube?j.golsCasa:j.golsFora,contra=j.casa===card.clube?j.golsFora:j.golsCasa;
+ let k=registrarRecente(card,{ano:card.ano,data,competicao:p.competicao,tipoCompeticao:p.tipo,fase:j.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:pro>contra?'V':pro<contra?'D':'E',lances},p.origem);
+ if(!k.livroH6?.partidas.some(x=>x.id===p.id&&x.ficha))return card;
+ const atual=card.copaLances?.[p.competicao]||{jogos:0,gols:0,assist:0};
+ k={...k,copaLances:{...card.copaLances,[p.competicao]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)}}};
+ return concluirRetornoCopaH7(card,k,data,p.id);
 }
 function sincronizarData(card){
  const p=card.calendarioCopas,cp=p?.campeonatos?.[p.indice];
@@ -106,17 +176,34 @@ export function escolherCopaJogador(card,chave,opcao){
  const cp=p.campeonatos[p.indice],calendario=card.calendarioLigasExternas;
  const rodada=opcao!=='continuar'&&calendario?.partilharCopas&&['copa','estadual','continental','mundial'].includes(cp.tipo)
   ? prepararPartidasDeCopa(calendario,p.dataAtual,cp.nome) : null;
- const nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao,rodada?.partida,perfilPenaltiDoCard(card,decisaoCopa(cp)?.adversario));if(nova===cp)return card;
+ const saude=disponibilidadeH7(card,p.dataAtual);
+ const contextoPenalti=perfilPenaltiDoCard(card,decisaoCopa(cp)?.adversario);
+ const restrito=saude&&saude.situacao!=='apto';
+ const fixada=perfilProrrogacaoH6(card)?cp.resultado?.participacaoH6:null;
+ const semCobrador=restrito||fixada?.versao===1&&!elegivelPenaltiCopaH6(fixada.participacao);
+ const nova=opcao==='continuar'?continuarCopa(cp):escolherCopa(cp,chave,opcao,rodada?.partida,semCobrador?{...contextoPenalti,semCobradorUsuario:true}:contextoPenalti);if(nova===cp)return card;
+ if(perfilProrrogacaoH6(card)&&!cp.resultado&&nova.resultado?.jogo){
+  const share=Number.isFinite(card.share)?card.share:.7;
+  const ctx={saude,titular:Math.max(0,Math.min(.94,share*(restrito?.65:1))),entrada:Math.max(0,Math.min(.98,share+.08)),carga:null};
+  const base=decidirParticipacaoH(ctx,geradorTecnico(`${card.ano}|${chave}|participacao-copa-h6`));
+  const participacao=adaptarParticipacaoCopaH6(base,duracaoCopaH6(nova.resultado.jogoExibido||nova.resultado.jogo),saude);
+  if(participacao)nova.resultado={...nova.resultado,participacaoH6:{versao:1,chave,participacao}};
+ }
  if(rodada)card={...card,calendarioLigasExternas:{...calendario,memoria:rodada.memoria}};
  // Partida decidida agora: registra os lances do atleta uma única vez.
  if(nova.resultado&&!nova.resultado.penaltisPendentes&&!nova.resultado.lancesJogador&&!cp.resultado?.lancesJogador&&nova.resultado!==cp.resultado){
-  const lances=lancesJogadorCopa(card,nova,chave);
+  const antesFicha=card;
+  const share=Number.isFinite(card.share)?card.share:.7;
+  const contextoCopa=restrito?{saude,titular:Math.min(.94,share*.65),entrada:Math.min(.98,share+.08),carga:null}:null;
+  const lances=lancesJogadorCopa(card,nova,chave,contextoCopa);
   if(lances){nova.resultado={...nova.resultado,lancesJogador:lances};
    const atual=card.copaLances?.[nova.nome]||{jogos:0,gols:0,assist:0};
    card={...card,copaLances:{...card.copaLances,[nova.nome]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)}}};
    const r=nova.resultado,j=r.jogoExibido||r.jogo;
+   const chaveFicha=perfilProrrogacaoH6(card)&&r.participacaoH6?.versao===1?r.participacaoH6.chave:chave;
    if(r.disputaPenaltis){const b=r.disputaPenaltis.batidas.find(x=>x.proprio);if(b)card={...card,penaltisIndividuais:[...(card.penaltisIndividuais||[]),{ano:card.ano,competicao:nova.nome,fase:r.fase,adversario:r.disputaPenaltis.adversario,...b}]};}
-   card=registrarRecente(card,{ano:card.ano,data:p.dataAtual,competicao:nova.nome,tipoCompeticao:nova.tipo,fase:r.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:r.venceu?'V':r.empate?'E':'D',lances,penaltis:!!r.jogo.penaltis,vencedor:r.jogo.vencedor});
+   card=registrarRecente(card,{ano:card.ano,data:p.dataAtual,competicao:nova.nome,tipoCompeticao:nova.tipo,fase:r.fase,casa:j.casa,fora:j.fora,golsCasa:j.golsCasa,golsFora:j.golsFora,resultado:r.venceu?'V':r.empate?'E':'D',lances,penaltis:!!r.jogo.penaltis,vencedor:r.jogo.vencedor,...(card.livroH6&&j.prorrogacao?{prorrogacao:true}:{})},`copa|${nova.seed}|${chaveFicha}`);
+   card=concluirRetornoCopaH7(antesFicha,card,p.dataAtual,JSON.stringify([card.ano,nova.nome,`copa|${nova.seed}|${chaveFicha}`]));
   }
  }
  return sincronizarCard(registrarProgressoCopa(card,nova,opcao==='continuar'));
@@ -133,8 +220,9 @@ function registrarProgressoCopa(card,nova,selecionar){
   delete nova.dataMinimaVoltaIA;
  }
  novo.campeonatos[p.indice]=nova;
- const k={...card,calendarioCopas:novo};
+ let k={...card,calendarioCopas:novo};
  if(nova.fase==='fim'&&!nova.resultado){
+  k=reconciliarCopaEncerradaH6(k,nova);
   const ganhou=nova.campeao===card.clube;k.torneios=[...(card.torneios||[]).filter(x=>x.nome!==nova.nome), {...resumoCampanhaCopa(nova),celebrado:ganhou}];
   if(ganhou&&!k.titulos.some(x=>x.nome===nova.nome))k.titulos=[...k.titulos,{tipo:nova.tipo,nome:nova.nome}];
   if(nova.tipo==='estadual')k.estadual={...card.estadual,disputado:true,fase:nova.faseUsuario,campeao:nova.campeao,vice:nova.vice,jogos:nova.jogosUsuario};
@@ -142,7 +230,12 @@ function registrarProgressoCopa(card,nova,selecionar){
   if(nova.tipo==='continental')k.continental={nome:nova.nome,faseNome:nova.faseUsuario,final:nova.campeao===card.clube||nova.vice===card.clube,campeao:nova.campeao,vice:nova.vice};
   if(nova.tipo==='mundial')k.mundialRes=nova.faseUsuario;
   if(eCampeaoPrincipal(nova)&&!novo.campeonatos.some(x=>x.nome==='Copa Intercontinental FIFA'))novo.campeonatos.push(criarMundialAnual(nova));
-  if(nova.repescagemSulamericana){const base=clubesParaCopas(),clubes=ampliarParticipantesInternacionais(base.filter(x=>regiaoDaLiga(x.liga)==='sul'),'sulamericana',card.ano,base);novo.campeonatos.push(criarCampanhaCopa({nome:'Copa Sul-Americana',tipo:'continental',usuario:card.clube,forcaUsuario:nova.forcaUsuario,clubes,ano:card.ano,formato:'mata',entrada:'pre',agendaIA:!!nova.agendaIA,seed:`${nova.seed}|repescagem`}));}
+  if(nova.repescagemSulamericana&&!novo.campeonatos.some(x=>/Sul-Americana/i.test(x.nome))){
+   const base=clubesParaCopas(),inscritos=inscritosEdicao(nova);
+   const diretos=(p.vagasSulJogador||participantesInternacionaisEdicao(calcularVagasRapidas({ano:card.ano-1}),'sulamericana',card.ano,base)).filter(x=>!inscritos.has(x.nome));
+   const sula=criarRepescagemSulHistoria({libertadores:nova,clubes:diretos,ano:card.ano,usuario:card.clube,forcaUsuario:nova.forcaUsuario,seed:`${nova.seed}|repescagem`});
+   if(sula)novo.campeonatos.push({...sula,...(nova.agendaIA?{agendaIA:true}:{})});
+  }
   novo.concluidas.push(p.indice);k.calendarioCopas=selecionarAgenda(novo);
  }else if(selecionar)k.calendarioCopas=selecionarAgenda(novo);
  return k;
@@ -249,9 +342,10 @@ export function classicoDaPartida(card,jogo){
  if(card.classico?.acertou&&!acertou)return card.classico;
  return {rival,acertou,resultado:jogo.resultado,competicao:jogo.competicao,rodada:jogo.rodada,origem:'partida'};
 }
-function registrarRecente(card,jogo){
+function registrarRecente(card,jogo,idOrigem){
  const classico=classicoDaPartida(card,jogo);
- return {...card,...(classico?{classico}:{}),calendarioRecentes:[jogo,...(card.calendarioRecentes||[])].slice(0,8)};
+ const recente={...card,...(classico?{classico}:{}),calendarioRecentes:[jogo,...(card.calendarioRecentes||[])].slice(0,8)};
+ return registrarPartidaH6(recente,jogo,idOrigem);
 }
 function concluirLigaPropria(card){
  const l=card.ligaPropria,ed=card.calendarioLigasExternas?.ligas?.[l.liga]||card.classificacoesMundo?.[l.liga];if(!ed)return card;
@@ -290,7 +384,16 @@ function passoJogador(card,estrategia){
   const j=passo.jogo,pro=prox.casa?j.golsCasa:j.golsFora,contra=prox.casa?j.golsFora:j.golsCasa;
   const confronto=passo.resultadoFinal?.confrontos[p.chave];
   const resultado={...j,ano:card.ano,data:prox.data,rodada:prox.rodada,competicao:'Playoffs da Série B',resultado:pro>contra?'V':pro<contra?'D':'E',forcaCasa:p.forcas[j.casa]??55,forcaFora:p.forcas[j.fora]??55,motivoImportancia:prox.motivoImportancia,playoff:{fase:prox.fase,melhorCampanha:prox.melhorCampanha,ida:prox.ida,confronto:confronto||null}};
-  let k=registrarRecente({...card,playoffSerieBPendente:passo.estado},resultado);
+  const ficha=partidaPlayoffH6(card,prox,passo);
+  const saude=ficha?disponibilidadeH7(card,prox.data):null,share=Number.isFinite(card.share)?card.share:.7;
+  const contexto={saude,titular:Math.max(0,Math.min(.94,share*(saude?.situacao==='retorno'?.65:1))),entrada:Math.max(0,Math.min(.98,share+.08)),carga:null};
+  const lances=ficha?lancesJogadorCopa(card,{usuario:card.clube,resultado:{jogo:j}},ficha.origem,contexto):null;
+  let k=registrarRecente({...card,playoffSerieBPendente:passo.estado},{...resultado,...(lances?{lances}:{})},`playoff|${prox.chave}`);
+  if(lances&&k.livroH6?.partidas.some(x=>x.id===ficha.id&&x.ficha)){
+   const atual=card.copaLances?.[NOME_PLAYOFF_H6]||{jogos:0,gols:0,assist:0};
+   k={...k,copaLances:{...card.copaLances,[NOME_PLAYOFF_H6]:{jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+lances.gols,assist:atual.assist+lances.assist}}};
+   k=concluirRetornoCopaH7(card,k,prox.data,ficha.id);
+  }
   if(passo.resultadoFinal){k={...k,playoffsSerieB:passo.resultadoFinal};delete k.playoffSerieBPendente;}
   return {card:sincronizarCard(k),jogou:true,data:prox.data,tipo:'playoff'};
  }
@@ -309,11 +412,13 @@ function passoJogador(card,estrategia){
    const usados={...(card.copaLances||{}),...(card.ligaLances?{_liga:card.ligaLances}:{})};
    const probabilidades=avancado.chancesUsuario?.[prox.rodada];
    const forcaDe=nome=>{const e=cal.equipes.find(t=>t.nome===nome);return e?.elenco??e?.forca;};
-   const lances=lancesJogadorCopa({...card,copaLances:usados},{usuario:card.clube,resultado:{jogo}},`${card.ano}|liga|${prox.rodada}`);
+   const lances=lancesJogadorCopa({...card,copaLances:usados},{usuario:card.clube,resultado:{jogo}},`${card.ano}|liga|${prox.rodada}`,contextoEscalacaoH(card,prox));
    if(lances){const atual=card.ligaLances||{jogos:0,gols:0,assist:0};k.ligaLances={jogos:atual.jogos+(lances.jogou?1:0),gols:atual.gols+(lances.gols||0),assist:atual.assist+(lances.assist||0)};}
    k=registrarRecente(k,{ano:card.ano,data:prox.data,competicao:'liga',rodada:prox.rodada,casa:jogo.casa,fora:jogo.fora,golsCasa:jogo.golsCasa,golsFora:jogo.golsFora,
-    resultado:doTime>contra?'V':doTime<contra?'D':'E',forcaCasa:forcaDe(jogo.casa),forcaFora:forcaDe(jogo.fora),...(estrategias[prox.rodada]?{estrategia:estrategias[prox.rodada]}:{}),...(probabilidades?{probabilidades}:{}),...(lances?{lances}:{})});
+    resultado:doTime>contra?'V':doTime<contra?'D':'E',forcaCasa:forcaDe(jogo.casa),forcaFora:forcaDe(jogo.fora),...(estrategias[prox.rodada]?{estrategia:estrategias[prox.rodada]}:{}),...(probabilidades?{probabilidades}:{}),...(lances?{lances}:{})},`liga|${l.liga}|${prox.rodada}`);
   }
+  k=concluirMicrocicloH7(card,k,prox);
+  k=concluirSaudeH7(card,k,prox,contextoEscalacaoH(card,prox));
   if(k.ligaPropria.indice>=l.rodadas.length)k=concluirLigaPropria(k);
   return {card:sincronizarCard(k),jogou:true,data:prox.data,tipo:'liga'};
  }

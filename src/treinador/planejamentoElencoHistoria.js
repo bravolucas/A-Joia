@@ -17,7 +17,7 @@ export function elegivelPlanejamentoHistoria(t){
 }
 export function elencoUnicoPlanejamentoHistoria(elenco=[]){
  const atletas=new Map();
- for(const j of elenco){
+ for(const j of Array.isArray(elenco)?elenco:[]){
   if(!j||j.aposentado||(j.id==null&&j.mundoId==null))continue;
   if(!atletas.has(id(j)))atletas.set(id(j),j);
  }
@@ -50,13 +50,14 @@ export function planejarElencoHistoria(t,elenco=[],{data}={}){
   const vencem=principais.filter(j=>!emprestado(j)&&contrato(j)!==null&&contrato(j)<=1);
   const retornam=principais.filter(emprestado),vencemDepois=principais.filter(j=>!emprestado(j)&&contrato(j)===2);
   const veteranos=principais.filter(riscoIdade);
+  const sucessores=principais.filter(j=>!emprestado(j)&&idade(j)!==null&&idade(j)<=23&&contrato(j)!==null&&contrato(j)>2).sort((a,b)=>(nota(b)??0)-(nota(a)??0)||ordem(a,b));
   const prioridade=atual.vagasXI[pos]>0||atual.faltantes[pos]>0?'urgente':
    prox.vagasXI[pos]>0||prox.faltantes[pos]>0?'alta':
    seguinte.vagasXI[pos]>0||seguinte.faltantes[pos]>0||veteranos.length?'planejar':'coberta';
   return {posicao:pos,minimo:MINIMOS_ELENCO[pos],principais:principais.length,atual:atual.contagem[pos],faltantes:atual.faltantes[pos],
    xiAbertas:atual.vagasXI[pos],xiDesfalques:Math.max(0,disponivel.vagasXI[pos]-atual.vagasXI[pos]),
    proximaFalta:prox.faltantes[pos],proximaXI:prox.vagasXI[pos],seguinteFalta:seguinte.faltantes[pos],seguinteXI:seguinte.vagasXI[pos],
-   prioridade,vencem:vencem.map(perfil),retornam:retornam.map(perfil),vencemDepois:vencemDepois.map(perfil),veteranos:veteranos.map(perfil)};
+   prioridade,vencem:vencem.map(perfil),retornam:retornam.map(perfil),vencemDepois:vencemDepois.map(perfil),veteranos:veteranos.map(perfil),sucessores:sucessores.map(perfil),riscoSucessao:veteranos.length>sucessores.length};
  });
  const peso={urgente:0,alta:1,planejar:2,coberta:3};
  const necessidades=[...linhas].sort((a,b)=>peso[a.prioridade]-peso[b.prioridade]||b.xiAbertas-a.xiAbertas||b.faltantes-a.faltantes||b.proximaXI-a.proximaXI||posicoes.indexOf(a.posicao)-posicoes.indexOf(b.posicao));

@@ -150,7 +150,9 @@ export function destinoDaVenda(c,j){
   const afinidade=Math.abs(cl.forca-qualidade);
   const adequacao=ctx?afinidadeRecrutamentoInstitucional(cl.nome,j.idade).adequacao:null;
   const bonusInstitucional=adequacao==='alta'?4:adequacao==='media'?2:0;
-  const prioridade=carencia*100+Math.max(0,26-elenco.length)*2-afinidade*3-dispensarIds.length*9+bonusInstitucional;
+  const permanentes=ctx?elenco.filter(p=>!p.emprestimo&&(!Number.isInteger(p.contrato)||p.contrato>1)):elenco;
+  const carenciaFutura=ctx&&posicao?Math.max(0,(diagnosticarElenco(permanentes,{contarSecundarias:true}).faltantes[posicao]||0)-carencia):0;
+  const prioridade=carencia*100+Math.min(3,carenciaFutura)*12+Math.max(0,26-elenco.length)*2-afinidade*3-dispensarIds.length*9+bonusInstitucional;
   return [{cl,prioridade,dispensarIds}];
  }).sort((a,b)=>b.prioridade-a.prioridade||a.cl.nome.localeCompare(b.cl.nome));
  const escolhido=candidatos[0];

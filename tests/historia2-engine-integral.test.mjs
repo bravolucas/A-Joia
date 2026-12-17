@@ -7,17 +7,26 @@ import {iniciarCicloH} from '../src/jogador/historia2/cicloTemporada.js';
 import {prepararEscalacaoH} from '../src/jogador/historia2/escalacaoLiga.js';
 import {iniciarEvolucaoH4} from '../src/jogador/historia2/evolucaoEfetiva.js';
 import {iniciarSaudeH7} from '../src/jogador/historia2/saudeLiga.js';
+import {calcularVagasRapidas} from '../src/competicoes/regrasCopasRapidas.js';
+import {terceirosLibertadores} from '../src/competicoes/repescagensPersistentes.js';
 import {projetarPosicionalTemporadaH14} from '../src/jogador/historia2/historicoPosicional.js';
 
 // Este teste reproduz a inicialização antecipada do modo engine na interface.
-for(const posicao of ['ATA','GOL','ZAG','MC','LD','PE']) test(`H16 engine integral: ${posicao}, fechamento e histórico`,{timeout:240000},()=>{
- const atleta=criarJogador({nome:'Auditoria Integral',nac:'BRA',posicao,origem:'base',personalidade:'ascensao',codigo:'H16-ENGINE-INTEGRAL-'+posicao,simulacaoLiga:'jogo-a-jogo',ritmo:'normal'});
- atleta.museuId='h16-engine-integral-'+posicao;atleta.clubeNome='Flamengo';atleta.primeiroClube='Flamengo';atleta.flags.baseEscolhida=true;
+for(const caso of ['ATA','GOL','ZAG','MC','LD','PE','SUL']) test(`H16 engine integral: ${caso}, fechamento e histórico`,{timeout:240000},()=>{
+ const posicao=caso==='SUL'?'ATA':caso;
+ const atleta=criarJogador({nome:'Auditoria Integral',nac:'BRA',posicao,origem:'base',personalidade:'ascensao',codigo:'H16-ENGINE-INTEGRAL-'+caso,simulacaoLiga:'jogo-a-jogo',ritmo:'normal'});
+ atleta.museuId='h16-engine-integral-'+caso;atleta.clubeNome='Flamengo';atleta.primeiroClube='Flamengo';atleta.flags.baseEscolhida=true;
  atleta.historia2={versao:1,ativo:true,registros:[],motorLiga:1,motorEvolucao:1,motorSaude:1,motorEstatisticas:1,motorProducao:1,motorProducaoAtiva:1,motorNotas:1,motorPosicional:1,motorCopasAutomaticas:1,motorPlayoffs:1,motorProrrogacao:1};
+ if(caso==='SUL'){
+  atleta.vagasInternacionaisAno=atleta.ano;
+  atleta.vagasInternacionaisClubes={...calcularVagasRapidas({ano:atleta.ano-1}),Flamengo:{ano:atleta.ano,competicao:'sulamericana',entrada:'principal'}};
+ }
  const prepararCard=(a,k)=>iniciarSaudeH7(a,iniciarEvolucaoH4(a,prepararEscalacaoH(a,iniciarCicloH(a,iniciarLivroH6(a,k,{optIn:true})),ovrDe(a))));
  const r=jogarTemporada(atleta,{copasInterativas:true,prepararCard});
  const c=r.c;
  let card=r.card;
+ const externa=caso==='SUL'?card.torneiosMundo?.find(t=>t.nome==='Libertadores'):null;
+ if(caso==='SUL'){assert.ok(externa?.campeao,'edição externa deve sobreviver à inicialização do H6');assert.equal(terceirosLibertadores(externa,card.ano).length,8);}
  const perfil=card.livroH6?.perfilProducao;
  assert.equal(perfil?.modo,'ativo');
  for(const k of ['avaliacao','posicional','copasAutomaticas','playoffs','prorrogacao'])assert.equal(perfil[k],1,k);
@@ -53,6 +62,14 @@ for(const posicao of ['ATA','GOL','ZAG','MC','LD','PE']) test(`H16 engine integr
  }
  const f=fecharTemporada(c,card),a=f.card.conciliacaoEstatisticasH6;
  assert.equal(f.c.temporadas.length,1);
+ if(caso==='SUL'){
+  const sul=f.card.torneios.find(t=>t.nome==='Copa Sul-Americana');
+  assert.ok(sul?.campeao);
+  assert.notEqual(sul.campeao,externa.campeao);
+  assert.deepEqual(new Set(sul.classificadosRepescagem),new Set(terceirosLibertadores(externa,card.ano)));
+  const libArquivada=f.c.universo.edicoes.filter(t=>t.ano===card.ano&&t.nome==='Libertadores');
+  assert.equal(libArquivada.length,1);assert.equal(libArquivada[0].campeao,externa.campeao);
+ }
  assert.ok(a,'auditoria H6 obrigatória');
  console.log('H16 ENGINE INTEGRAL',JSON.stringify({aplicado:a.aplicado,problemas:a.problemas,partidas:ps.length,fichas:ps.filter(p=>p.ficha).length,totais:a.totais}));
  // Gate estrito: fallback não equivale à homologação do motor ativo.

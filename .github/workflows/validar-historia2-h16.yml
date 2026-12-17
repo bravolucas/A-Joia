@@ -38,17 +38,27 @@ jobs:
         run: node --test tests/historia2-matriz-periodos.test.mjs
       - name: Temporada integral com todas as opções ativas
         run: node --test tests/historia2-engine-integral.test.mjs
+      - name: Exclusividade continental em 200 temporadas
+        run: node --test tests/historia-exclusividade-continental.test.mjs
   regressao-geral:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - name: Executar suíte geral existente
+      # Nos PRs à main, a CI principal (ci.yml) executa toda a suíte,
+      # incluindo as matrizes de 32+24 carreiras, sem duplicar o job
+      # monolítico que foi cancelado nas homologações intermediárias.
+      # Em bases intermediárias e no dispatch, não há esse gate paralelo.
+      - name: Executar suíte geral existente (bases intermediárias)
+        if: github.event_name == 'workflow_dispatch' || github.base_ref != 'main'
         run: npm test
+      - name: Informar gate geral obrigatório na main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: echo 'A aprovação exige também o workflow Validar A JOIA no mesmo PR/SHA, incluindo todas as matrizes e agregações.'
       - name: Verificações rápidas do simulador
         run: npm run test:rapido
   navegador:

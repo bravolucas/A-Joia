@@ -90,3 +90,15 @@ export function projetarFolhaPlanejamentoHistoria(t,elenco=[]){
  });
  return {folhaMensalConhecida:atual,horizontes,salariosDesconhecidos:permanentes.length-conhecidos.length,emprestimosExcluidos:atletas.length-permanentes.length};
 }
+
+// Cenário consultivo de orçamento; não reserva caixa nem modifica contratos.
+export function simularOrcamentoPlanejamentoHistoria({caixa,teto,folha,renovacoes=[],contratacoes=[]}={}){
+ const valido=n=>Number.isFinite(n)&&n>=0;
+ if(![caixa,teto,folha].every(valido)||!Array.isArray(renovacoes)||!Array.isArray(contratacoes))return null;
+ if(renovacoes.some(r=>!r||![r.salarioAtual,r.salarioNovo].every(valido))||contratacoes.some(r=>!r||![r.valor,r.salario].every(valido)))return null;
+ const aumento=renovacoes.reduce((n,r)=>n+r.salarioNovo-r.salarioAtual,0);
+ const investimento=contratacoes.reduce((n,r)=>n+r.valor,0),salarios=contratacoes.reduce((n,r)=>n+r.salario,0);
+ const folhaProjetada=folha+aumento+salarios,caixaRestante=caixa-investimento;
+ if(!Number.isFinite(folhaProjetada)||!Number.isFinite(caixaRestante)||folhaProjetada<0)return null;
+ return {folhaProjetada,caixaRestante,investimento,variacaoAnual:(aumento+salarios)*12,margemSalarial:teto-folhaProjetada,viavel:caixaRestante>=0&&folhaProjetada<=teto};
+}

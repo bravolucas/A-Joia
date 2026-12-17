@@ -56,3 +56,22 @@ export function simularOrcamentoH13(patrimonio,despesa,reserva=0){
  const saldo=Math.round((patrimonio-despesa)*1000)/1000;
  return {saldo,viavel:saldo>=0&&saldo>=reserva,deficit:Math.max(0,Math.round((reserva-saldo)*1000)/1000)};
 }
+
+// Avaliação opcional de base: três sessões distintas, sem alterar atributos profissionais.
+export function registrarSessaoBaseH3(c,atributo,{optIn=false}={}){
+ const f=c?.formacaoH3;
+ if(optIn!==true||f?.versao!==1||f.atletaId!==c.museuId||c.idade!==16||c.diario||c.tecnico||c.aposentado||c.flags?.baseEscolhida||c.ano!==f.ano||lista(c.temporadas).length)return c;
+ const permitidos=focosFormacaoH3(f.posicao),sessoes=lista(f.sessoes);
+ if(!permitidos.includes(atributo)||sessoes.length>=3||sessoes.some(s=>s?.atributo===atributo))return c;
+ const inicial=f.avaliacao?.find(a=>a?.atributo===atributo)?.valor;
+ if(!Number.isFinite(inicial)||inicial<0||inicial>100)return c;
+ const nota=Math.round(Math.min(100,inicial+(atributo===f.foco?5:0)));
+ return {...c,formacaoH3:{...f,sessoes:[...sessoes,{atributo,nota}]}};
+}
+export function resultadoBaseH3(c){
+ const f=c?.formacaoH3;if(f?.versao!==1||f.atletaId!==c.museuId)return null;
+ const permitidos=focosFormacaoH3(f.posicao),sessoes=lista(f.sessoes);
+ if(permitidos.length!==3||sessoes.length>3||new Set(sessoes.map(s=>s?.atributo)).size!==sessoes.length||sessoes.some(s=>!permitidos.includes(s?.atributo)||!Number.isFinite(s.nota)||s.nota<0||s.nota>100))return null;
+ const media=sessoes.length===3?Math.round(sessoes.reduce((a,s)=>a+s.nota,0)/3):null;
+ return {sessoes:sessoes.map(s=>({...s})),restantes:3-sessoes.length,media,resultado:media===null?'em-avaliacao':media>=65?'aprovado':'em-desenvolvimento'};
+}

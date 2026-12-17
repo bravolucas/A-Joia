@@ -49,6 +49,6 @@ export function registrarSaldoMensalF2(c,t,j){
 export function consultarSaldoMensalF2(t,p){
  if(!habilitado(t)||!p||p.clubeNome!==t.clube||p.emprestimo||p.chegadaIntermediariaHistoria)return null;
  const x=estado(t),r=x?.atletas.find(a=>a.id===String(p.mundoId??p.id));
- if(!r||!r.base||!Array.isArray(r.utilizacoes)||!elegivel(p,t)||!mesmaBase(r.base,baseAtleta({...p,id:p.mundoId??p.id})))return null;
+ if(!r||!r.base||!Array.isArray(r.utilizacoes)||!elegivel({...p,id:p.mundoId??p.id},t)||!mesmaBase(r.base,baseAtleta({...p,id:p.mundoId??p.id})))return null;
  return {meses:r.utilizacoes.length,ganho:r.ganho,inteiros:Math.floor(r.ganho),ovrInicial:r.base.ovr};
 }

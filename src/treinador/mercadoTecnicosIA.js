@@ -24,11 +24,18 @@ function liberar(m,nome,ano,motivo){
  if(t){t.clube=null;const passagem=t.passagens.at(-1);if(passagem)passagem.fim=ano;if(motivo==='aposentadoria')t.aposentado=true;}
  m.postos[nome]={tecnicoId:null,desde:ano,motivoVaga:motivo,anterior:p.tecnicoId};evento(m,ano,motivo,nome,p.tecnicoId);
 }
+// Mérito recente desempata perfis compatíveis; não cria campanhas fictícias.
+export function notaCandidatoLivreIA(t,nivel,ano){
+ const distancia=Math.abs(t.reputacao+5-nivel);
+ const ultima=t.ultima,recente=ultima&&Number.isInteger(ultima.ano)&&ultima.ano<ano&&ano-ultima.ano<=3;
+ const merito=recente?clamp((Number.isFinite(ultima.delta)?ultima.delta:0)*.5+(ultima.campeao?3:0),-4,5)/(ano-ultima.ano):0;
+ return -distancia+merito+Math.min(2,Math.max(0,t.temporadas||0)*.2);
+}
 function ocuparVaga(m,c,ano,seed){
  const p=m.postos[c.nome];if(!p||p.tecnicoId!==null)return;
  const nivel=prestigioClubeMercado(c);
  const livres=Object.values(m.tecnicos).filter(t=>!t.clube&&!t.aposentado&&t.id!==p.anterior&&t.idade<75&&Math.abs(t.reputacao+5-nivel)<=18&&(!t.atletaId||t.temporadas>0||nivel<=Math.min(72,t.reputacao+12)))
- .sort((a,b)=>Math.abs(a.reputacao+5-nivel)-Math.abs(b.reputacao+5-nivel)||a.id.localeCompare(b.id));
+ .sort((a,b)=>notaCandidatoLivreIA(b,nivel,ano)-notaCandidatoLivreIA(a,nivel,ano)||a.id.localeCompare(b.id));
  contratar(m,c,livres[0]||novoTecnico(m,c,ano,seed),ano);
 }
 function finalizar(m){m.eventos=m.eventos.slice(-180);return m;}

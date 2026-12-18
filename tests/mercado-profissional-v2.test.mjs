@@ -30,3 +30,12 @@ test('liderança sem título explícito e contadores legados não viram campeona
  const base={liga:'serieC',posicao:1,campeao:false,titulos:4,titulosConquistados:[],acesso:false};
  const r=avaliarTemporadaMercado(base);assert.equal(r.campeao,false);assert.equal(r.acesso,false);assert.ok(avaliarTemporadaMercado({...base,campeao:true}).merito>r.merito);
 });
+
+test('História V2: mérito e ofertas ignoram temporadas futuras, interrompidas e pendentes',()=>{
+ const t={modalidade:'historia',motorTecnicoVersao:2,ano:2030,clube:'Londrina',reputacao:45,temporadas:[{ano:2029,liga:'brasileirao',posicao:10}]};
+ const elite={ano:2031,liga:'franca',posicao:1,campeao:true,titulos:['Champions League']};
+ const contaminado={...t,temporadas:[...t.temporadas,elite,{...elite,ano:2030,interrompida:true},{...elite,ano:2030,avaliacaoDiretoria:{pendente:true}}]};
+ assert.deepEqual(perfilMercadoTecnico(contaminado),perfilMercadoTecnico(t));
+ assert.deepEqual(ofertas(contaminado),ofertas(t));
+ assert.deepEqual(perfilMercadoTecnico({...t,temporadas:{}}),perfilMercadoTecnico({...t,temporadas:[]}));
+});

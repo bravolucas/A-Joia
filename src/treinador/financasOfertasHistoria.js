@@ -5,9 +5,9 @@ import {planejarTetoSalarialHistoria,VERSAO_TETO_SALARIAL_HISTORIA} from './teto
 const valido=n=>Number.isFinite(n)&&n>=0;
 export function mercadoFinanceiroHistoria(t){return t?.modalidade==='historia'&&t.motorTecnicoVersao===2;}
 export function inicializarOrcamentoMercadoHistoria(c){
- if(!mercadoFinanceiroHistoria(c.tecnico)||!c.mundo?.jogadores)return c;
+ if(!mercadoFinanceiroHistoria(c.tecnico)||!Array.isArray(c.mundo?.jogadores))return c;
  const m=c.mundo,g=c.tecnico.gestao,caixa={...m.caixaClubes},tetos={...m.tetosMercadoInicialHistoria},planos={...m.planosSalariaisIniciaisHistoria},financas={...m.financasClubesV2},gestoes={...m.gestoesClubes},grupos=new Map();
- for(const p of m.jogadores){if(p.aposentado||!p.clubeNome)continue;if(!grupos.has(p.clubeNome))grupos.set(p.clubeNome,[]);grupos.get(p.clubeNome).push(p);}
+ for(const p of m.jogadores){if(!p||p.aposentado||!p.clubeNome)continue;if(!grupos.has(p.clubeNome))grupos.set(p.clubeNome,[]);grupos.get(p.clubeNome).push(p);}
  const folhas=folhasSalariaisHistoria(m.jogadores,p=>p.salario??salarioMensalEuro(p));
  const nomes=new Set([...grupos.keys(),...folhas.keys(),...(g?.clube?[g.clube]:[])]);
  let atual=g;
@@ -42,18 +42,19 @@ export function inicializarOrcamentoMercadoHistoria(c){
  return {...c,mundo:{...m,caixaClubes:caixa,tetosMercadoInicialHistoria:tetos,planosSalariaisIniciaisHistoria:planos,financasClubesV2:financas,gestoesClubes:gestoes},tecnico:{...c.tecnico,gestao:atual}};
 }
 export function contextoFinanceiroOfertasHistoria(c){
- const m=c.mundo||{},g=c.tecnico?.gestao||{},atletas=new Map((g.elenco||[]).map(j=>[String(j.mundoId??j.id),j]));
+ const m=c.mundo||{},g=c.tecnico?.gestao||{},atletas=new Map((Array.isArray(g.elenco)?g.elenco:[]).filter(j=>j&&(j.mundoId??j.id)!=null).map(j=>[String(j.mundoId??j.id),j]));
  const folhas=folhasSalariaisHistoria(m.jogadores||[],p=>p.salario??salarioMensalEuro(p)),ocupacao=new Map();
- for(const p of m.jogadores||[])if(!p.aposentado&&p.clubeNome)ocupacao.set(p.clubeNome,(ocupacao.get(p.clubeNome)||0)+1);
+ for(const p of m.jogadores||[])if(p&&!p.aposentado&&p.clubeNome)ocupacao.set(p.clubeNome,(ocupacao.get(p.clubeNome)||0)+1);
  const custo=(o,j)=>o.tipo==='emprestimo'?dividirSalarioEmprestimo(j.salario,o.salarioPago===50?50:100).cessionario:j.salario;
  const disponivel=(nome,pendentes=[],ignorar=null)=>{
   const fin=m.financasClubesV2?.[nome],gestao=m.gestoesClubes?.[nome],saldo=m.caixaClubes?.[nome],teto=fin?.tetoSalarial??m.tetosMercadoInicialHistoria?.[nome]??gestao?.tetoSalarial;
   if(!valido(saldo)||!valido(teto))return null;
   let caixa=saldo,folha=teto-(folhas.get(nome)||0)-(gestao?.comissao||[]).filter(p=>p.ano===c.tecnico.ano).reduce((s,p)=>s+(p.salario||0),0),vagas=30-(ocupacao.get(nome)||0);
-  for(const o of pendentes){if(o.id===ignorar||o.clube!==nome||o.status!=='pendente')continue;const j=atletas.get(String(o.mundoId));if(!j)continue;caixa-=o.tipo==='emprestimo'?0:o.valor;folha-=custo(o,j);vagas--;}
+  for(const o of pendentes){if(!o||o.id===ignorar||o.clube!==nome||o.status!=='pendente')continue;const j=atletas.get(String(o.mundoId));if(!j||!valido(j.salario)||(o.tipo!=='emprestimo'&&!valido(o.valor)))continue;caixa-=o.tipo==='emprestimo'?0:o.valor;folha-=custo(o,j);vagas--;}
   return {caixa,folha,vagas};
  };
  const comporta=(o,j,pendentes=[],ignorar=null)=>{
+  if(!o?.clube||!['definitiva','emprestimo'].includes(o.tipo))return false;
   const d=disponivel(o.clube,pendentes,ignorar),v=o.tipo==='emprestimo'?0:o.valor;
   return !!d&&valido(v)&&valido(j?.salario)&&j.salario>0&&v<=d.caixa&&custo(o,j)<=d.folha&&d.vagas>0;
  };
@@ -62,9 +63,9 @@ export function contextoFinanceiroOfertasHistoria(c){
 // Ofertas antigas inviáveis não continuam aparecendo como propostas ativas.
 export function conciliarOfertasFinanceirasHistoria(c){
  const g=c.tecnico?.gestao;
- if(!mercadoFinanceiroHistoria(c.tecnico)||!g||g.ofertas?.ano!==g.ano)return c;
+ if(!mercadoFinanceiroHistoria(c.tecnico)||!g||g.ofertas?.ano!==g.ano||!Array.isArray(g.ofertas?.itens))return c;
  const ctx=contextoFinanceiroOfertasHistoria(c),validas=[];
- const itens=g.ofertas.itens.map(o=>{
+ const itens=g.ofertas.itens.filter(Boolean).map(o=>{
   if(o.status!=='pendente')return o;
   const j=ctx.atletas.get(String(o.mundoId));
   if(!j||!ctx.comporta(o,j,validas))return {...o,status:'retirada',motivoRetirada:'capacidade-financeira-ou-inscricao'};

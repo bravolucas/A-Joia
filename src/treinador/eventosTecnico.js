@@ -70,26 +70,27 @@ export const EVENTOS_CONTEXTO_TECNICO = [
     "opcoes": [
       {
         "id": "ousadia",
-        "nome": "Ouvir a comissão",
-        "detalhe": "Alto potencial · risco de reação negativa",
-        "moral": 4,
-        "risco": 0.4,
-        "riscoMoral": -5,
-        "riscoDiretoria": -4
+        "nome": "Dar minutos gradualmente",
+        "detalhe": "Elenco +3 · Moral +3",
+        "elenco": 3,
+        "moral": 3,
+        "diretoria": 0
       },
       {
         "id": "dialogo",
-        "nome": "Impor seu método",
-        "detalhe": "Fortalece o grupo · custo de gestão",
-        "elenco": 5,
-        "diretoria": -2
+        "nome": "Explicar a concorrência",
+        "detalhe": "Moral -2 · Diretoria +3",
+        "elenco": 0,
+        "moral": -2,
+        "diretoria": 3
       },
       {
         "id": "prudencia",
-        "nome": "Construir consenso",
-        "detalhe": "Mais segurança · menor impacto",
-        "diretoria": 4,
-        "elenco": -1
+        "nome": "Conversar sobre saída",
+        "detalhe": "Moral -3 · Diretoria +4",
+        "elenco": 0,
+        "moral": -3,
+        "diretoria": 4
       }
     ]
   },
@@ -101,26 +102,27 @@ export const EVENTOS_CONTEXTO_TECNICO = [
     "opcoes": [
       {
         "id": "ousadia",
-        "nome": "Apostar em mudança ousada",
-        "detalhe": "Alto potencial · risco de reação negativa",
-        "elenco": 6,
-        "risco": 0.4,
-        "riscoMoral": -5,
-        "riscoDiretoria": -4
-      },
-      {
-        "id": "dialogo",
-        "nome": "Conversar com o grupo",
-        "detalhe": "Fortalece o grupo · custo de gestão",
-        "moral": 6,
+        "nome": "Buscar postura mais ofensiva",
+        "detalhe": "Elenco +4 · Moral +2 · Diretoria -2",
+        "elenco": 4,
+        "moral": 2,
         "diretoria": -2
       },
       {
+        "id": "dialogo",
+        "nome": "Explicar o plano de jogo",
+        "detalhe": "Moral +3 · Diretoria +2",
+        "elenco": 0,
+        "moral": 3,
+        "diretoria": 2
+      },
+      {
         "id": "prudencia",
-        "nome": "Priorizar a estabilidade",
-        "detalhe": "Mais segurança · menor impacto",
-        "diretoria": 5,
-        "elenco": -1
+        "nome": "Manter a estratégia",
+        "detalhe": "Elenco +1 · Moral -2 · Diretoria +3",
+        "elenco": 1,
+        "moral": -2,
+        "diretoria": 3
       }
     ]
   },
@@ -225,26 +227,27 @@ export const EVENTOS_CONTEXTO_TECNICO = [
     "opcoes": [
       {
         "id": "ousadia",
-        "nome": "Apostar em mudança ousada",
-        "detalhe": "Alto potencial · risco de reação negativa",
-        "elenco": 6,
-        "risco": 0.4,
-        "riscoMoral": -5,
-        "riscoDiretoria": -4
+        "nome": "Responder com serenidade",
+        "detalhe": "Moral +3 · Diretoria +3",
+        "elenco": 0,
+        "moral": 3,
+        "diretoria": 3
       },
       {
         "id": "dialogo",
-        "nome": "Conversar com o grupo",
-        "detalhe": "Fortalece o grupo · custo de gestão",
+        "nome": "Defender publicamente o elenco",
+        "detalhe": "Moral +6 · Diretoria -2",
+        "elenco": 0,
         "moral": 6,
         "diretoria": -2
       },
       {
         "id": "prudencia",
-        "nome": "Priorizar a estabilidade",
-        "detalhe": "Mais segurança · menor impacto",
-        "diretoria": 5,
-        "elenco": -1
+        "nome": "Evitar declarações",
+        "detalhe": "Diretoria +2",
+        "elenco": 0,
+        "moral": 0,
+        "diretoria": 2
       }
     ]
   },
@@ -256,26 +259,27 @@ export const EVENTOS_CONTEXTO_TECNICO = [
     "opcoes": [
       {
         "id": "ousadia",
-        "nome": "Apostar em mudança ousada",
-        "detalhe": "Alto potencial · risco de reação negativa",
-        "elenco": 6,
-        "risco": 0.4,
-        "riscoMoral": -5,
-        "riscoDiretoria": -4
+        "nome": "Ouvir as lideranças",
+        "detalhe": "Moral +6 · Diretoria +1",
+        "elenco": 0,
+        "moral": 6,
+        "diretoria": 1
       },
       {
         "id": "dialogo",
-        "nome": "Conversar com o grupo",
-        "detalhe": "Fortalece o grupo · custo de gestão",
-        "moral": 6,
-        "diretoria": -2
+        "nome": "Reforçar regras internas",
+        "detalhe": "Elenco +2 · Moral -3 · Diretoria +4",
+        "elenco": 2,
+        "moral": -3,
+        "diretoria": 4
       },
       {
         "id": "prudencia",
-        "nome": "Priorizar a estabilidade",
-        "detalhe": "Mais segurança · menor impacto",
-        "diretoria": 5,
-        "elenco": -1
+        "nome": "Delegar diálogo ao capitão",
+        "detalhe": "Moral +4",
+        "elenco": 0,
+        "moral": 4,
+        "diretoria": 0
       }
     ]
   },
@@ -287,26 +291,27 @@ export const EVENTOS_CONTEXTO_TECNICO = [
     "opcoes": [
       {
         "id": "ousadia",
-        "nome": "Apostar em mudança ousada",
-        "detalhe": "Alto potencial · risco de reação negativa",
-        "elenco": 6,
-        "risco": 0.4,
-        "riscoMoral": -5,
-        "riscoDiretoria": -4
+        "nome": "Rodar o elenco",
+        "detalhe": "Elenco -2 · Moral +5 · Diretoria +1",
+        "elenco": -2,
+        "moral": 5,
+        "diretoria": 1
       },
       {
         "id": "dialogo",
-        "nome": "Conversar com o grupo",
-        "detalhe": "Fortalece o grupo · custo de gestão",
-        "moral": 6,
-        "diretoria": -2
+        "nome": "Priorizar os titulares",
+        "detalhe": "Elenco +4 · Moral -4",
+        "elenco": 4,
+        "moral": -4,
+        "diretoria": 0
       },
       {
         "id": "prudencia",
-        "nome": "Priorizar a estabilidade",
-        "detalhe": "Mais segurança · menor impacto",
-        "diretoria": 5,
-        "elenco": -1
+        "nome": "Equilibrar a rotação",
+        "detalhe": "Elenco +1 · Moral +2 · Diretoria +2",
+        "elenco": 1,
+        "moral": 2,
+        "diretoria": 2
       }
     ]
   },
@@ -504,26 +509,27 @@ export const EVENTOS_CONTEXTO_TECNICO = [
     "opcoes": [
       {
         "id": "ousadia",
-        "nome": "Apostar em mudança ousada",
-        "detalhe": "Alto potencial · risco de reação negativa",
-        "elenco": 6,
-        "risco": 0.4,
-        "riscoMoral": -5,
-        "riscoDiretoria": -4
+        "nome": "Variar a abordagem",
+        "detalhe": "Elenco +4 · Moral -1",
+        "elenco": 4,
+        "moral": -1,
+        "diretoria": 0
       },
       {
         "id": "dialogo",
-        "nome": "Conversar com o grupo",
-        "detalhe": "Fortalece o grupo · custo de gestão",
-        "moral": 6,
-        "diretoria": -2
+        "nome": "Ajustar detalhes nos treinos",
+        "detalhe": "Elenco +2 · Moral +2",
+        "elenco": 2,
+        "moral": 2,
+        "diretoria": 0
       },
       {
         "id": "prudencia",
-        "nome": "Priorizar a estabilidade",
-        "detalhe": "Mais segurança · menor impacto",
-        "diretoria": 5,
-        "elenco": -1
+        "nome": "Preservar a identidade",
+        "detalhe": "Moral +2 · Diretoria +2",
+        "elenco": 0,
+        "moral": 2,
+        "diretoria": 2
       }
     ]
   },

@@ -5,9 +5,9 @@ const clamp=n=>Math.max(0,Math.min(100,n));
 export function partidasImprensaHistoria(t){
  if(!habilitado(t))return [];
  const vistos=new Set(),jogos=[];
- for(const j of t.calendarioRecentes||[]){
-  if(!j.partidaId||vistos.has(j.partidaId)||j.ano!==t.ano||j.agregado||j.escalacao?.clube!==t.clube||![j.casa,j.fora].includes(t.clube)||j.casa===j.fora||!Number.isInteger(j.golsCasa)||!Number.isInteger(j.golsFora)||j.golsCasa<0||j.golsFora<0)continue;
-  vistos.add(j.partidaId);
+ for(const j of Array.isArray(t.calendarioRecentes)?t.calendarioRecentes:[]){
+  if(!j?.partidaId||j.finalPendente||j.wo||vistos.has(String(j.partidaId))||j.ano!==t.ano||j.agregado||j.escalacao?.clube!==t.clube||![j.casa,j.fora].includes(t.clube)||j.casa===j.fora||!Number.isInteger(j.golsCasa)||!Number.isInteger(j.golsFora)||j.golsCasa<0||j.golsFora<0)continue;
+  vistos.add(String(j.partidaId));
   const casa=j.casa===t.clube,pro=casa?j.golsCasa:j.golsFora,contra=casa?j.golsFora:j.golsCasa;
   jogos.push({id:j.partidaId,adversario:casa?j.fora:j.casa,pro,contra,resultado:pro>contra?'V':pro<contra?'D':'E',competicao:j.competicao||'Partida',data:j.data});
  }
@@ -21,7 +21,7 @@ export function painelImprensaHistoria(t){
  const pressao=Math.round((100-diretoria)*.58+(100-torcida)*.42);
  const s=t.imprensaHistoria,respostas=s?.clube===t.clube&&s.ano===t.ano&&Array.isArray(s.respostas)?s.respostas:[];
  const tema=recentes.length>=3&&derrotas>=3?'crise':recentes.length>=3&&vitorias>=3?'boa-fase':ult?.pro-ult?.contra>=3?'goleada':ult?.contra-ult?.pro>=3?'derrota-ampla':null;
- const bloqueio=jogos.slice(0,3).some(j=>respostas.some(r=>r.id===j.id));
+ const bloqueio=jogos.slice(0,3).some(j=>respostas.some(r=>r&&String(r.id)===String(j.id)));
  const entrevista=ult&&tema&&!bloqueio&&respostas.length<32&&t.fase==='calendario'&&!t.partidaManualHistoria&&!t.copasEmJogo?.pausa&&!t.resultadoLigaPendente?{id:ult.id,tema,pergunta:tema==='crise'?'Como o treinador pretende reagir à sequência de derrotas?':tema==='boa-fase'?'Como manter o desempenho recente?':tema==='goleada'?'Qual o significado dessa vitória expressiva?':'Como o elenco vai responder a essa derrota?'}:null;
  const noticias=recentes.map(j=>({...j,titulo:t.clube+' '+(j.resultado==='V'?'vence':j.resultado==='D'?'perde para':'empata com')+' '+j.adversario+' por '+j.pro+' × '+j.contra}));
  return {pressao,torcida,diretoria,vitorias,derrotas,jogos:recentes.length,noticias,entrevista,respostas};

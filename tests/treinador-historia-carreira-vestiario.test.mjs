@@ -50,7 +50,7 @@ test('reputação contextual usa apenas campanhas concluídas e agrupa divisões
  assert.equal(p.contexto.ligas[0].acessos,1);assert.equal(p.contexto.ligas.find(x=>x.liga==='franca').titulos,1);
  assert.equal(p.ultima.ano,2032);assert.equal(p.elite,true);
  assert.deepEqual(perfilMercadoTecnico(JSON.parse(JSON.stringify(t))),p);
- for(const c of clubes){const a=afinidadeProjetoHistoria(p.contexto,c);assert.ok(a.nota>=-3&&a.nota<=7);assert.equal(a.nota,a.experiencia+a.tatica);}
+ for(const c of clubes){const a=afinidadeProjetoHistoria(p.contexto,c);assert.ok(a.nota>=-3&&a.nota<=7);assert.equal(a.nota,a.experiencia+a.tatica+(a.acesso??0));}
 });
 test('acesso do Londrina favorece progressão e respeita vagas reais em 100 sementes',()=>{
  const t={...base,ano:2031,reputacao:55,temporadas:[acesso]};

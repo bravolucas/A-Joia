@@ -1,3 +1,4 @@
+import {planejarElencoHistoria} from './planejamentoElencoHistoria.js';
 import {diaMedicoHistoria} from './departamentoMedicoHistoria.js';
 import {funcoesAtletaF1} from '../simulacao/funcoesAtletaF1.js';
 import {opcoesAprendizadoPosicionalF5,escolherPosicaoAprendidaF5} from '../simulacao/aprendizadoPosicionalF5.js';
@@ -22,7 +23,7 @@ export function consultarFocoIndividualF5(c,p){
 export function definirFocoIndividualF5(c,atleta,funcao){
  const t=c?.tecnico;
  if(!elegivel(t)||t.partidaManualHistoria||!['pretemporada','calendario'].includes(t.fase))throw Error('Treinamento individual indisponível nesta etapa.');
- const elenco=(c.mundo?.jogadores||[]).filter(p=>!p.aposentado&&!p.voce&&p.clubeNome===t.clube&&(p.mundoId??p.id)!=null);
+ const elenco=(Array.isArray(c.mundo?.jogadores)?c.mundo.jogadores:[]).filter(p=>p&&!p.aposentado&&!p.voce&&p.clubeNome===t.clube&&(p.mundoId??p.id)!=null);
  const chave=String(atleta),p=elenco.find(x=>id(x)===chave);
  if(!p)throw Error('Atleta não pertence ao elenco atual.');
  if(funcao!==null&&!opcoesPlanoIndividualF5(p).some(x=>x.id===funcao))throw Error('Função não compatível com as posições aptas do atleta.');
@@ -51,7 +52,7 @@ export function registrarExposicaoIndividualF5(c,t,registro){
  if(!dias.length||dias.length>7||dias.some((s,i)=>!Number.isInteger(s?.dia)||s.dia!==treino.dia-dias.length+i||s.dia<=treino.anterior||!['descanso','recuperacao','tecnica','tatica','fisico'].includes(s.tipo)))return t;
  const velho=exposicao(antes);
  if(velho&&treino.dia<=velho.ultimoDia)return t;
- const elenco=(c.mundo?.jogadores||[]).filter(p=>p.clubeNome===t.clube&&!p.aposentado&&!p.voce&&(p.mundoId??p.id)!=null),porId=new Map(elenco.map(p=>[id(p),p]));
+ const elenco=(Array.isArray(c.mundo?.jogadores)?c.mundo.jogadores:[]).filter(p=>p&&p.clubeNome===t.clube&&!p.aposentado&&!p.voce&&(p.mundoId??p.id)!=null),porId=new Map(elenco.map(p=>[id(p),p]));
  const registros=(velho?.registros||[]).filter(x=>porId.has(x.id)&&Number.isInteger(x.dias)&&x.dias>0&&x.dias<=210).map(x=>({...x}));
  const lesionados=antes.medicoHistoria?.ativos||[],lesaoTreino=new Set((treino.lesoes||[]).map(e=>String(e.atleta?.id)));
  for(const plano of estado(antes)){
@@ -75,7 +76,8 @@ export function exposicaoFocoIndividualF5(t,p){
 export function focosEvolucaoF5(t,jogadores,ano,clube){
  const mapa=new Map();
  if(!elegivel(t)||t.ano!==ano||t.clube!==clube||!exposicao(t))return mapa;
- for(const p of jogadores||[]){
+ for(const p of Array.isArray(jogadores)?jogadores:[]){
+  if(!p||(p.mundoId??p.id)==null)continue;
   if(p.clubeNome!==clube||p.aposentado||p.voce||p.emprestimo||p.chegadaIntermediariaHistoria)continue;
   const opcoes=opcoesFocoIndividualF5(p),registros=exposicaoFocoIndividualF5(t,p).filter(x=>Number.isInteger(x.dias)&&x.dias>=12&&x.dias<=210&&opcoes.some(f=>f.id===x.funcao)).sort((a,b)=>b.dias-a.dias||a.funcao.localeCompare(b.funcao));
   const foco=registros[0];
@@ -87,10 +89,23 @@ export function focosEvolucaoF5(t,jogadores,ano,clube){
 export function posicoesEvolucaoF5(t,jogadores,ano,clube){
  const mapa=new Map();
  if(!elegivel(t)||t.ano!==ano||t.clube!==clube||!exposicao(t))return mapa;
- for(const p of jogadores||[]){
+ for(const p of Array.isArray(jogadores)?jogadores:[]){
+  if(!p||(p.mundoId??p.id)==null)continue;
   if(p.clubeNome!==clube)continue;
   const pos=escolherPosicaoAprendidaF5(p,exposicaoFocoIndividualF5(t,p));
   if(pos)mapa.set(id(p),pos);
  }
  return mapa;
+}
+
+// Sugestões consultivas: não substituem focos já escolhidos nem creditam sessões.
+export function recomendarFocosSucessaoF5(c){
+ const t=c?.tecnico;if(!elegivel(t))return [];
+ const elenco=(Array.isArray(c?.mundo?.jogadores)?c.mundo.jogadores:[]).filter(p=>p&&!p.aposentado&&!p.voce&&p.clubeNome===t.clube&&(p.mundoId??p.id)!=null);
+ const plano=planejarElencoHistoria(t,elenco),porId=new Map(elenco.map(p=>[id(p),p]));
+ return (plano?.desenvolvimento||[]).flatMap(meta=>{
+  const p=porId.get(meta.atleta.id);if(!p)return [];
+  const opcoes=opcoesFocoIndividualF5(p);if(!opcoes.length)return [];
+  return [{...meta,opcoes,focoAtual:consultarFocoIndividualF5(c,p)}];
+ });
 }

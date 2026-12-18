@@ -393,6 +393,20 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 O pacote #281 foi integrado à main em 11/12/2026. O [workflow do candidato](https://github.com/bravolucas/A-Joia/actions/runs/48674503329) passou no build, testes de navegador e simulações em lote. A [auditoria de formação de 30 temporadas](https://github.com/bravolucas/A-Joia/actions/runs/48674503577) passou nos dois cenários. Ainda faltam as medições completas de desempenho e integridade, a bateria de 45 temporadas, a validação em aparelhos físicos e a confirmação da publicação.
 
+**F16.4 — linha de base do Treinador História V2 (18/12/2026, Node, contêiner de desenvolvimento):** `scripts/medir-treinador-historia.mjs` mede a simulação em toda temporada e, nos marcos 4/10/30/45, a gravação pelo caminho do jogo com IndexedDB (registro principal por clone estruturado; arquivo histórico em gzip), tamanhos por campo, ciclo salvar/recarregar e heap. O workflow `medir-treinador-historia.yml` roda a bateria de 45 temporadas sob demanda e guarda o JSON como artefato. Medição local de 10 temporadas:
+
+| Temporada | Simulação | Gravar registro (clone) | Gzip do arquivo | Registro principal | Arquivo gzip | `tecnico.temporadas` | Jogadores no cadastro | Heap |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 8,7 s | 0,05 s | 0,2 s | 12,5 MB | 2,5 MB | 1,8 MB | 9.584 | 77 MB |
+| 4 | 10,1 s | 0,11 s | 0,6 s | 23,7 MB | 9,8 MB | 6,4 MB | 10.873 | 153 MB |
+| 10 | 15,0 s | 0,28 s | 1,4 s | 44,7 MB | 27,6 MB | 16,3 MB | 14.178 | 309 MB |
+| 30 (CI) | 22,3 s | 0,64 s | 6,9 s | 89,7 MB | 104,0 MB | 49,6 MB | 14.719 | 691 MB |
+| 45 (CI) | 23,0 s | 0,71 s | 9,7 s | 99,2 MB | 146,9 MB | 59,1 MB | 14.164 | 869 MB |
+
+Mediana de simulação em 10 anos: 12,7 s por temporada; na [bateria de 45 anos do CI](https://github.com/bravolucas/A-Joia/actions/runs/50260856214) a mediana foi 21,3 s e o máximo 24,4 s (33 temporadas no comando e 12 desempregado; desktop, celular 4–6× mais lento). O cadastro de jogadores estabiliza (~14 mil), mas o registro principal segue crescendo (~3,6 MB/temporada até o 10º ano, ~1,6 MB depois) e o arquivo gzip chega a 147 MB. Os maiores itens são `tecnico.temporadas[].confrontos[].registroPartida` (~28 KB por partida da liga; 7,6 MB em 10 anos), o cadastro de jogadores (aposentados com histórico) e `academiasV2`. Em 45 anos o heap passa de 850 MB, a recarga leva 4,5 s e o gzip do arquivo 9,7 s no desktop — risco para celulares. **Proposta (requer decisão, muda o formato do save):** mover `registroPartida` e `escalacao` das temporadas encerradas para o arquivo separado, mantendo placar, adversário e rodada no cartão; o detalhe continuaria sob demanda na Carreira do técnico.
+
+Observação: o serializador LZ de reserva (`serializarCarreira`, usado só sem IndexedDB) não termina em tempo útil a partir de ~10 temporadas (~75 MB); a primeira versão da bateria o usava e foi interrompida no CI por isso. Nesse cenário o localStorage também não comportaria o save.
+
 **Aceite:** zero falhas bloqueantes, regressões conhecidas tratadas, métricas dentro do orçamento ou exceção formalmente justificada, integridade e interface confirmadas, release verificável no site. Uma branch aberta, build aprovado ou merge isolado não comprova publicação.
 
 ## 3. Orçamento técnico e critérios de homologação

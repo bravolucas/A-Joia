@@ -45,6 +45,7 @@ import {avancarMercadoTecnicosIA,vagasMercadoTecnicosIA,trocarClubeMercadoIA,fec
 import {placarMotorTecnico,probabilidadesMotorTecnico,atualizarFormaTecnico,taxasPartidaTecnico} from '../simulacao/motorPartidaTecnico.js';
 import {forcasDoMundo,clubesDoMundo,registrarMundoVivo,resumirTabelas} from '../simulacao/mundoVivo.js';
 import {registrarAnoHistoria} from '../historia/historiaFutebol.js';
+import {compactarTemporadasArquivadasTecnico} from './compactarTemporadasTecnico.js';
 import {detectarQuebrasRecordesFutebol,escoposRecordesDaTemporada,guardarQuebrasRecordesFutebol} from '../historia/noticiasRecordes.js';
 import {resumoCampanhaCopa} from './copasEscolha.js';
 import {torneiosAgendaSulHistoria} from '../competicoes/vagasSulHistoria.js';
@@ -1756,7 +1757,8 @@ export function proximaTemporadaTecnico(c) {
   proximo.noticiasElenco = ano.noticias;
   if (ano.bonusForca&&t.motorTecnicoVersao!==2) proximo.elenco = limitar(proximo.elenco + ano.bonusForca, 10, 99);
   if (ano.verba && proximo.verbaRapida != null) proximo.verbaRapida += ano.verba;
-  const novo={ ...c, tecnico: { ...proximo, cartas: sortearCartasTecnico(proximo) } };
+  const compacto=t.modalidade==='historia'?compactarTemporadasArquivadasTecnico(proximo):proximo;
+  const novo={ ...c, tecnico: { ...compacto, cartas: sortearCartasTecnico(compacto) } };
   return t.gestao?.cadastroUnificado?prepararElencoTecnico(novo):novo;
 }
 

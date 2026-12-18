@@ -8,7 +8,7 @@ export const PAPEIS_CONVIVENCIA=Object.freeze({titular:{nome:'Titular',minimo:.7
 const id=j=>String(j?.mundoId??j?.id);
 const habilitado=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado&&Number.isInteger(t.ano);
 const elenco=t=>t.gestao?.clube===t.clube&&Array.isArray(t.gestao.elenco)?t.gestao.elenco.filter(j=>j&&!j.aposentado&&(j.id!=null||j.mundoId!=null)):[];
-const base=t=>({versao:1,clube:t.clube,ano:t.ano,acordos:[],partidas:[],promessasStatusAnteriores:promessasStatusOrigemF6(t),pedidosAnteriores:pedidosSaidaHistoria(t).filter(p=>p.anoOrigem===t.ano-1).map(({id,anoOrigem,proporcao,meta})=>({id,anoOrigem,proporcao,meta})).slice(0,30)});
+const base=t=>({versao:1,clube:t.clube,ano:t.ano,acordos:[],partidas:[],promessasAnteriores:promessasOrigemF6(t),pedidosAnteriores:pedidosSaidaHistoria(t).filter(p=>p.anoOrigem===t.ano-1).map(({id,anoOrigem,proporcao,meta})=>({id,anoOrigem,proporcao,meta})).slice(0,30)});
 export function estadoConvivenciaHistoria(t){
  if(!habilitado(t))return null;
  const s=t.convivenciaHistoria;
@@ -145,35 +145,47 @@ export function promessaRenovacaoAcordoF6(t,acordo){
  const atleta=elenco(t).find(j=>id(j)===acordo.id)||null;
  return avaliarPromessaRenovacaoF6(acordo.promessaRenovacaoF6,{atleta,movimentos:t?.gestao?.movimentos,fase:t?.fase,ano:t?.ano});
 }
-// Promessas de status feitas na edição anterior, no mesmo clube. Lê o estado
-// antigo enquanto a nova edição não foi aberta, como os pedidos de saída.
-function promessasStatusOrigemF6(t){
+// Promessas de status e de renovação da edição anterior, no mesmo clube. O
+// fechamento já leva o técnico ao ano seguinte; sem esta passagem uma promessa
+// quebrada não teria consequência. Lê o estado antigo enquanto a nova edição
+// não foi aberta, como os pedidos de saída.
+function promessasOrigemF6(t){
  const s=t?.convivenciaHistoria;
  if(!habilitado(t)||s?.versao!==1||s.clube!==t.clube||s.ano!==t.ano-1||!Array.isArray(s.acordos))return [];
- return s.acordos.filter(a=>a?.promessaStatusF6?.versao===1&&a.promessaStatusF6.anoOrigem===s.ano).map(a=>({id:a.id,...a.promessaStatusF6})).slice(0,30);
+ return s.acordos.flatMap(a=>[
+  ...(a?.promessaStatusF6?.versao===1&&a.promessaStatusF6.anoOrigem===s.ano?[{tipo:'status',id:a.id,...a.promessaStatusF6}]:[]),
+  ...(a?.promessaRenovacaoF6?.versao===1&&a.promessaRenovacaoF6.ano===s.ano?[{tipo:'renovacao',id:a.id,anoOrigem:s.ano,...a.promessaRenovacaoF6}]:[]),
+ ]).slice(0,60);
 }
-export function promessasStatusF6(t){
+export function promessasAnterioresF6(t){
  if(!habilitado(t))return [];
  const s=t.convivenciaHistoria;
  const atual=s?.versao===1&&s.clube===t.clube&&s.ano===t.ano;
- const lista=atual?(Array.isArray(s.promessasStatusAnteriores)?s.promessasStatusAnteriores:[]):promessasStatusOrigemF6(t);
- const ativos=new Set(elenco(t).filter(j=>!j.emprestimo&&!j.voce).map(id));
- return lista.filter(p=>p?.anoOrigem===t.ano-1).map(p=>({...p,...avaliarPromessaStatusF6(p,{presente:ativos.has(p.id),acordoAtual:atual?s.acordos.find(a=>a.id===p.id):null,fase:t.fase})}));
+ const lista=atual?(Array.isArray(s.promessasAnteriores)?s.promessasAnteriores:[]):promessasOrigemF6(t);
+ const ativos=new Map(elenco(t).filter(j=>!j.emprestimo&&!j.voce).map(j=>[id(j),j]));
+ return lista.filter(p=>p?.anoOrigem===t.ano-1).map(p=>{
+  if(p.tipo==='status')return {...p,...avaliarPromessaStatusF6(p,{presente:ativos.has(p.id),acordoAtual:atual?s.acordos.find(a=>a.id===p.id):null,fase:t.fase})};
+  if(p.tipo!=='renovacao')return null;
+  const r=avaliarPromessaRenovacaoF6(p,{atleta:ativos.get(p.id)||null,movimentos:t.gestao?.movimentos,ano:t.ano});
+  // Cumprida já contou na edição em que a renovação ocorreu.
+  return r&&{...p,...r,impacto:r.status==='descumprida'?r.impacto:0};
+ }).filter(Boolean);
 }
-export function moralIndividualHistoria(t,acordo){
+export const promessasStatusF6=t=>promessasAnterioresF6(t).filter(p=>p.tipo==='status');
+export function moralIndividualHistoria(t,acordo,atleta=acordo?.id){
  const avaliacao=acordo?avaliarExpectativaHistoria(acordo):null;
- const statusF6=acordo?promessasStatusF6(t).find(p=>p.id===acordo.id):null;
- const impacto=(impactoExpectativa[avaliacao?.status]??0)+(promessaRenovacaoAcordoF6(t,acordo)?.impacto||0)+(statusF6?.impacto||0);
+ const anteriores=atleta==null?0:promessasAnterioresF6(t).filter(p=>p.id===String(atleta)).reduce((n,p)=>n+(p.impacto||0),0);
+ const impacto=(impactoExpectativa[avaliacao?.status]??0)+(promessaRenovacaoAcordoF6(t,acordo)?.impacto||0)+anteriores;
  const base=limitar(Number.isFinite(t?.moral)?t.moral:50,0,100);
  // A conversa é registrada, mas não apaga a promessa nem compra satisfação.
- return {valor:limitar(Math.round(base+impacto),0,100),impacto,avaliado:!!avaliacao&&avaliacao.status!=='avaliando'};
+ return {valor:limitar(Math.round(base+impacto),0,100),impacto,avaliado:(!!avaliacao&&avaliacao.status!=='avaliando')||anteriores!==0};
 }
 export function painelVestiarioHistoria(t,atletas=elenco(t)){
  const s=estadoConvivenciaHistoria(t);if(!s)return null;
  const ativos=new Map(elenco(t).map(j=>[id(j),j]));
  const acordos=new Map(s.acordos.map(a=>[a.id,a]));
  const jogadores=[...new Map(atletas.filter(j=>j&&(j.id!=null||j.mundoId!=null)&&ativos.has(id(j))).map(j=>[id(j),j])).values()].map(j=>{
-  const k=id(j),a=acordos.get(k),moral=moralIndividualHistoria(t,a);
+  const k=id(j),a=acordos.get(k),moral=moralIndividualHistoria(t,a,k);
   return {id:k,nome:j.nome,idade:Number.isFinite(j.idade)?j.idade:null,posicao:j.posicao,capitao:s.capitao===k,moral};
  });
  // Liderança estimada por evidência de participação recente, experiência etária

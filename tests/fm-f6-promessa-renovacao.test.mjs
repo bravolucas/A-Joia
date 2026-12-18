@@ -38,3 +38,20 @@ test('F6.3 renovação: status derivado dos movimentos reais e moral proporciona
  assert.equal(promessaRenovacaoAcordoF6(saiu,a).status,'encerrada');
  assert.equal(avaliarPromessaRenovacaoF6(null,{}),null);
 });
+
+test('F6.3 renovação: promessa quebrada pesa na edição seguinte, cumprida não conta duas vezes',async()=>{
+ const {promessasAnterioresF6}=await import('../src/treinador/convivenciaHistoria.js');
+ const feita=agirConvivenciaHistoria(base(),prometer('1'));
+ // Fechamento: o técnico já está no ano seguinte com fase 'resultado'.
+ const quebrada={...feita.tecnico,ano:2031,fase:'resultado'};
+ const [p]=promessasAnterioresF6(quebrada);
+ assert.deepEqual([p.tipo,p.status,p.impacto],['renovacao','descumprida',-8]);
+ const semPromessa=moralIndividualHistoria({...base().tecnico,ano:2031},undefined,'1').valor;
+ assert.equal(moralIndividualHistoria(quebrada,undefined,'1').valor,semPromessa-8);
+ const nova=agirConvivenciaHistoria({tecnico:{...quebrada,fase:'pretemporada'}},{tipo:'definir',id:'2',papel:'titular',clube:'A',ano:2031});
+ assert.equal(nova.tecnico.convivenciaHistoria.ano,2031);
+ assert.equal(promessasAnterioresF6(nova.tecnico)[0].status,'descumprida','preservada ao abrir a nova edição');
+ const honrada={...quebrada,gestao:{...quebrada.gestao,movimentos:[{tipo:'renovacao',jogador:'1',ano:2030}]}};
+ assert.deepEqual(promessasAnterioresF6(honrada).map(x=>[x.status,x.impacto]),[['cumprida',0]]);
+ assert.deepEqual(promessasAnterioresF6({...quebrada,ano:2032}),[]);
+});

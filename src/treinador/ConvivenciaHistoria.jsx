@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {PAPEIS_CONVIVENCIA,promessaRenovacaoAcordoF6,promessasStatusF6,painelConvivenciaHistoria,painelVestiarioHistoria,pautaConversasF6,OPCOES_CONVERSA_F6} from './convivenciaHistoria.js';
+import {PAPEIS_CONVIVENCIA,promessaRenovacaoAcordoF6,promessasAnterioresF6,painelConvivenciaHistoria,painelVestiarioHistoria,pautaConversasF6,OPCOES_CONVERSA_F6} from './convivenciaHistoria.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import './ScoutingHistoria.css';
 import {JOGOS_PROMESSA_F6} from './promessaMinutosF6.js';
@@ -32,7 +32,7 @@ function PromessaRenovacaoF6({r}){
 const STATUS_PAPEL_F6={pendente:'Aguardando a definição do papel nesta temporada',cumprida:'Cumprida',descumprida:'Não cumprida',encerrada:'Encerrada com a saída do atleta'};
 function PromessaStatusF6({feita,anterior}){
  return <>{feita?.versao===1&&<div><b>Status prometido para {feita.anoOrigem+1} · {PAPEIS_CONVIVENCIA[feita.papel]?.nome}</b><small>Avaliado pelo papel definido na próxima temporada.</small></div>}
- {anterior&&<div><b>Promessa de {anterior.anoOrigem} · {PAPEIS_CONVIVENCIA[anterior.papel]?.nome} · {STATUS_PAPEL_F6[anterior.status]}</b>{anterior.impacto?<small>Moral {anterior.impacto>0?'+':''}{anterior.impacto}</small>:null}</div>}</>;
+ {(anterior||[]).map(p=><div key={p.tipo}><b>{p.tipo==='status'?'Status prometido em '+p.anoOrigem+' · '+PAPEIS_CONVIVENCIA[p.papel]?.nome+' · '+STATUS_PAPEL_F6[p.status]:'Renovação prometida em '+p.anoOrigem+' · '+STATUS_RENOVACAO_F6[p.status]}</b>{p.impacto?<small>Moral {p.impacto>0?'+':''}{p.impacto}</small>:null}</div>)}</>;
 }
 function NovaPromessaStatusF6({a,enviarStatus,ocupado}){
  const acima=Object.keys(ORDEM_PAPEIS_F6).filter(k=>ORDEM_PAPEIS_F6[k]>(ORDEM_PAPEIS_F6[a.papel]??9)),[papel,P]=useState(acima.at(-1));
@@ -63,7 +63,7 @@ export default function ConvivenciaHistoria({c,elenco,onAcao}){
  const vestiario=useMemo(()=>painelVestiarioHistoria(t,elenco),[t,elenco]);
  const pauta=useMemo(()=>pautaConversasF6(t,elenco),[t,elenco]);
  const porId=new Map((vestiario?.jogadores||[]).map(j=>[j.id,j]));
- const statusF6=new Map(promessasStatusF6(t).map(p=>[p.id,p]));
+ const statusF6=new Map();for(const p of promessasAnterioresF6(t))statusF6.set(p.id,[...(statusF6.get(p.id)||[]),p]);
  const contratos=new Map((t.gestao?.clube===t.clube&&Array.isArray(t.gestao.elenco)?t.gestao.elenco:[]).filter(j=>j&&!j.emprestimo&&!j.voce).map(j=>[String(j.mundoId??j.id),j.contrato]));
  const podeLideranca=['pretemporada','calendario'].includes(t.fase)&&!t.partidaManualHistoria&&!t.copasEmJogo?.pausa;
  if(!lista||!onAcao||!lista.length||t.gestao?.clube!==t.clube)return null;

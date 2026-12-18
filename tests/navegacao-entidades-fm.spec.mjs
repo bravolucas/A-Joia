@@ -52,6 +52,9 @@ test('navegar entre clube, competição e jogador sem perder o retorno à carrei
  await expect(historia.locator('.fm27-coach-profile .fm27-data').first()).toContainText('Santos');
  await historia.getByRole('button',{name:'Prêmios',exact:true}).click();
  await expect(historia.locator('.hf-premios')).toContainText('Navegador FM');
+ const recordistas=historia.getByRole('region',{name:'Maiores vencedores · Bola de Ouro'});
+ await expect(recordistas.locator('li').first()).toContainText('Lionel Messi');
+ await expect(recordistas.locator('li').first()).toContainText('títulos');
  await historia.locator('.hf-premios .ajoia-entity-link').filter({hasText:'Navegador FM'}).first().click();
  await expect(historia.locator('.fm27-player-sheet')).toContainText('Navegador FM');
  await historia.getByRole('button',{name:'Jogadores',exact:true}).click();

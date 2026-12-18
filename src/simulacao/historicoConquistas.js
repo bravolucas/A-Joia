@@ -1,5 +1,4 @@
-import {indexarLances} from './lancesMundo.js';
-import LZString from 'lz-string';
+import {indexarLances,lerArquivoLZ} from './lancesMundo.js';
 /**
  * Acervo de conquistas dos atletas.
  * As súmulas anuais e os dados do elenco usam formatos compactos diferentes;
@@ -109,7 +108,7 @@ function relacionadoPeloCampeao(e,id){
   if(Array.isArray(e.jogos))return e.jogos.some(j=>Number.isFinite(j.golsCasa)&&Number.isFinite(j.golsFora)&&(j.casa===e.campeao||j.fora===e.campeao)&&pertence(j.escalacao));
   const {nomes=[],partidas=[],registrosHistoria}=e.jogos||{},i=nomes.indexOf(e.campeao);
   if(i<0||!registrosHistoria)return false;
-  const registros=JSON.parse(LZString.decompressFromUTF16(registrosHistoria));
+  const registros=lerArquivoLZ(registrosHistoria)||[];
   return partidas.some((j,k)=>(j[0]===i||j[1]===i)&&Number.isFinite(j[2])&&Number.isFinite(j[3])&&pertence(registros[k]?.escalacao));
  }catch{return false;}
 }

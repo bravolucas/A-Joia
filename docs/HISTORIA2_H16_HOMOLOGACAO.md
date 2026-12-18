@@ -22,7 +22,7 @@ Base main: 8be415ae8319f5ba6864493da3558f2c2ff320b8. Origem do candidato: #350, 
 - H12: convocação contextual, cobertura e nacionalidades históricas.
 - H13: livro transacional, patrocínios, escolhas pessoais.
 - H14/H15: estatística por partida, premiação contextual, transição natural e continuidade de treinador.
-- H16: revisão das falhas e 100 carreiras, p95 comparativo com baseline equivalente, browser 360/390/768/1024/1366/1920, testes dos saves e proteção dos demais modos, proveniência de artes e rollback. Nenhum gate declarado completo sem relatório no SHA candidato.
+- H16: revisão das falhas e 100 carreiras, p95 comparativo com baseline equivalente, browser 360/390/768/1024/1366/1920 (coberto por `tests/historia2-central.spec.mjs` no workflow H16; falta revisão humana das capturas), testes dos saves e proteção dos demais modos, proveniência de artes e rollback. Nenhum gate declarado completo sem relatório no SHA candidato.
 
 ## Reversão
 Não alterar main neste PR draft. Se o candidato falhar, corrigir branch integrada. Só após homologação, merge controlado e verificar SHA de deploy. Para rollback de código, reverter merge aprovado (sem reverter ou sobrescrever saves dos usuários). Testar leitura de extensões antigas e futuras antes da liberação.

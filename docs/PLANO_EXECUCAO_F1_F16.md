@@ -393,14 +393,17 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 O pacote #281 foi integrado à main em 11/12/2026. O [workflow do candidato](https://github.com/bravolucas/A-Joia/actions/runs/48674503329) passou no build, testes de navegador e simulações em lote. A [auditoria de formação de 30 temporadas](https://github.com/bravolucas/A-Joia/actions/runs/48674503577) passou nos dois cenários. Ainda faltam as medições completas de desempenho e integridade, a bateria de 45 temporadas, a validação em aparelhos físicos e a confirmação da publicação.
 
-**F16.4 — linha de base do Treinador História V2 (18/12/2026, Node, contêiner de desenvolvimento):** `scripts/medir-treinador-historia.mjs` mede a simulação em toda temporada e, nos marcos 4/10/30/45, serialização, tamanho por campo, ciclo salvar/recarregar e heap; o workflow `medir-treinador-historia.yml` roda a bateria de 45 temporadas sob demanda e guarda o JSON como artefato. Medição local de 4 temporadas:
+**F16.4 — linha de base do Treinador História V2 (18/12/2026, Node, contêiner de desenvolvimento):** `scripts/medir-treinador-historia.mjs` mede a simulação em toda temporada e, nos marcos 4/10/30/45, a gravação pelo caminho do jogo com IndexedDB (registro principal por clone estruturado; arquivo histórico em gzip), tamanhos por campo, ciclo salvar/recarregar e heap. O workflow `medir-treinador-historia.yml` roda a bateria de 45 temporadas sob demanda e guarda o JSON como artefato. Medição local de 10 temporadas:
 
-| Temporada | Simulação | Serialização completa | Save sem arquivo (JSON) | `tecnico.temporadas` | Jogadores no cadastro | Heap |
-|---|---|---|---|---|---|---|
-| 1 | 8,5 s | 5,7 s | 13,5 MB | 1,8 MB | 9.584 | 63 MB |
-| 4 | 11,1 s | 15,1 s | 25,1 MB | ~6,8 MB | 10.873 | 143 MB |
+| Temporada | Simulação | Gravar registro (clone) | Gzip do arquivo | Registro principal | Arquivo gzip | `tecnico.temporadas` | Jogadores no cadastro | Heap |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 8,7 s | 0,05 s | 0,2 s | 12,5 MB | 2,5 MB | 1,8 MB | 9.584 | 77 MB |
+| 4 | 10,1 s | 0,11 s | 0,6 s | 23,7 MB | 9,8 MB | 6,4 MB | 10.873 | 153 MB |
+| 10 | 15,0 s | 0,28 s | 1,4 s | 44,7 MB | 27,6 MB | 16,3 MB | 14.178 | 309 MB |
 
-O save principal (fora do arquivo separado no IndexedDB) cresce ~4 MB/temporada. O maior item é `tecnico.temporadas[].confrontos[].registroPartida`, ~28 KB por partida da liga (~1 MB/temporada), seguido do cadastro de jogadores (~1,3 MB/temporada, aposentados com histórico) e de `academiasV2` (~0,6 MB/temporada nos 3 primeiros anos). Projeção linear: ~180 MB de JSON principal em 45 temporadas. **Proposta (requer decisão, muda o formato do save):** mover `registroPartida` e `escalacao` das temporadas encerradas para o arquivo separado, mantendo placar, adversário e rodada no cartão; o detalhe continuaria sob demanda na Carreira do técnico.
+Mediana de simulação em 10 anos: 12,7 s por temporada (desktop; celular 4–6× mais lento). O registro principal cresce ~3,6 MB/temporada. Os maiores itens são `tecnico.temporadas[].confrontos[].registroPartida` (~28 KB por partida da liga; 7,6 MB em 10 anos), o cadastro de jogadores (aposentados com histórico) e `academiasV2`. Projeção linear: ~165 MB de registro principal e ~125 MB de arquivo em 45 temporadas, com heap acima de 1 GB — risco para celulares. **Proposta (requer decisão, muda o formato do save):** mover `registroPartida` e `escalacao` das temporadas encerradas para o arquivo separado, mantendo placar, adversário e rodada no cartão; o detalhe continuaria sob demanda na Carreira do técnico.
+
+Observação: o serializador LZ de reserva (`serializarCarreira`, usado só sem IndexedDB) não termina em tempo útil a partir de ~10 temporadas (~75 MB); a primeira versão da bateria o usava e foi interrompida no CI por isso. Nesse cenário o localStorage também não comportaria o save.
 
 **Aceite:** zero falhas bloqueantes, regressões conhecidas tratadas, métricas dentro do orçamento ou exceção formalmente justificada, integridade e interface confirmadas, release verificável no site. Uma branch aberta, build aprovado ou merge isolado não comprova publicação.
 

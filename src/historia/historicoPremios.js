@@ -68,3 +68,30 @@ export function vencedoresPremiosComHistorico(c={}) {
  return [...simulados,...reais].sort((a,b)=>(b.ano??0)-(a.ano??0)
   ||a.nome.localeCompare(b.nome,'pt-BR')||a.jogadorNome.localeCompare(b.jogadorNome,'pt-BR'));
 }
+
+/**
+ * F15.4 — recorde de vencedores de um prêmio (calculado só ao abrir o painel).
+ * Agrupa por identidade do atleta; registros sem ID (palmarés real) agrupam pelo
+ * nome normalizado. Desempate: mais títulos, primeiro título mais antigo, nome.
+ */
+export function maioresVencedoresPremio(registros=[],limite=5){
+ const grupos=new Map();
+ for(const r of registros){
+  const nome=String(r?.jogadorNome||'').trim();
+  if(!nome&&r?.jogadorId==null)continue;
+  const chave=r.jogadorId!=null?'id:'+r.jogadorId:'nome:'+chavePremio(nome);
+  const g=grupos.get(chave)||{jogadorId:r.jogadorId??null,jogadorNome:nome,anos:[],origens:new Set()};
+  if(Number.isFinite(r.ano)&&!g.anos.includes(r.ano))g.anos.push(r.ano);
+  else if(!Number.isFinite(r.ano))g.anos.push(null);
+  g.origens.add(r.origem==='real'?'real':'simulacao');
+  grupos.set(chave,g);
+ }
+ const linhas=[...grupos.values()].map(g=>{
+  const anos=g.anos.filter(Number.isFinite).sort((a,b)=>a-b);
+  return {jogadorId:g.jogadorId,jogadorNome:g.jogadorNome,titulos:g.anos.length,anos,
+   primeiro:anos[0]??null,ultimo:anos.at(-1)??null,origem:g.origens.size>1?'mista':[...g.origens][0]};
+ }).filter(x=>x.titulos>=2);
+ linhas.sort((a,b)=>b.titulos-a.titulos||(a.primeiro??9999)-(b.primeiro??9999)
+  ||a.jogadorNome.localeCompare(b.jogadorNome,'pt-BR'));
+ return linhas.slice(0,Math.max(1,Math.min(20,limite)));
+}

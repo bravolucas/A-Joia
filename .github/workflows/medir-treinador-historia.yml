@@ -1,0 +1,37 @@
+name: Medir Treinador História (4/10/30/45 temporadas)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/medir-treinador-historia.yml'
+      - 'scripts/medir-treinador-historia.mjs'
+  workflow_dispatch:
+    inputs:
+      anos:
+        description: 'Temporadas a simular'
+        default: '45'
+permissions:
+  contents: read
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Simular e medir nos marcos 4, 10, 30 e 45
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p medicoes
+          node --expose-gc scripts/medir-treinador-historia.mjs "${{ github.event.inputs.anos || '45' }}" 4,10,30,45 medicoes/treinador-historia.json 2>&1 | tee medicoes/treinador-historia.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: medicoes-treinador-historia
+          path: medicoes/

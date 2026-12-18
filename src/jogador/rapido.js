@@ -2,6 +2,7 @@ import {resultadoBaseH3,mediaAmistososBaseH3} from './historia2/formacaoSelecaoF
 import {resumirCicloFechadoH} from './historia2/cicloTemporada.js';
 import {reconciliarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
 import {aplicarEstatisticasH6} from './historia2/estatisticasEfetivas.js';
+import {aplicarDefesasConciliadasH14,auditoriaPremiosH14} from './historia2/premiosH14.js';
 import {SAVE_HISTORIA} from '../simulacao/chavesCarreira.js';
 import {torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {normalizarAparencia} from '../comum/aparenciaCinematica.js';
@@ -24,7 +25,7 @@ import {corrigirTitulosSelecaoLegados,corrigirEliminacoesPreLegadas,normalizarTi
 import {ITENS_PESSOAIS} from './itensPessoais.js';
 import {iniciarCamisas,aposentarDonoCamisa,prepararCamisaSelecao,sincronizarCamisasSelecao} from './camisasCarreira.js';
 import {estatisticasDecisao} from './decisaoDeJogo.js';
-import {prepararCopasJogador,avancarCalendarioJogador} from './copasJogador.js';
+import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,concluirEventoJogador} from './copasJogador.js';
 import {completarHistoricoCopasMundo} from '../simulacao/copasExternasMundo.js';
 import {iniciarCopaCompartilhada} from './copaSelecaoCompartilhada.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
@@ -2006,7 +2007,7 @@ export function fecharTemporada(c0, card0) { const concluida=(c0.temporadas||[])
 function fecharTemporadaBase(c0, card0) {
   const antes = c0;
   const c = clone(c0);
-  const card = aplicarEstatisticasH6(c,normalizarTitulosCopas(clone(card0),c));
+  const card = aplicarDefesasConciliadasH14(c,aplicarEstatisticasH6(c,normalizarTitulosCopas(clone(card0),c)));
   if(card.calendarioLigasExternas){
     Object.assign(card.classificacoesMundo,finalizarCalendarioLigasRapido(card.calendarioLigasExternas));
     delete card.calendarioLigasExternas;
@@ -2093,6 +2094,8 @@ function fecharTemporadaBase(c0, card0) {
     card.artilharia = { pontos, alvo };
     if (pontos > alvo) card.titulos.push({ tipo: "botaOuro", nome: "Bota de Ouro" });
   }
+  const auditoriaPremios=auditoriaPremiosH14(c,card,meuCard,{pesoTitulos:pesoTit,bonusFama,score:eu?.score,artilharia:card.artilharia});
+  if(auditoriaPremios)card.bola.auditoriaH14=auditoriaPremios;
   if (card.bola.pos <= 3) c.top3Bola += 1;
 
   // contagem de cada taça (para "seu 3º Brasileirão")
@@ -4352,23 +4355,38 @@ function resolverAuto(c, ev, escolher) {
   return resolverEvento(f.c, ev, op.id, { contrato: f.contrato, luvas: op.negociar.luvas ? Math.round(f.contrato.salario * 0.5) : 0 }).c;
 }
 
-export function simularCarreiraAutomatica(dados, escolher = (op) => pick(op), escolherFoco = () => pick(FOCOS).id) {
+export function simularCarreiraAutomatica(dados, escolher = (op) => pick(op), escolherFoco = () => pick(FOCOS).id, opcoes = {}) {
   const codigo = normalizarCodigo(dados.codigo);
   // a simulação mexe no mapa de ligas; devolve o da carreira que estava aberta
   const ligasAntes = { ...LIGAS_CARREIRA };
-  try { return comSemente(codigo, "auto", () => simularCarreiraAutomaticaBase({ ...dados, codigo }, escolher, escolherFoco)); }
+  try { return comSemente(codigo, "auto", () => simularCarreiraAutomaticaBase({ ...dados, codigo }, escolher, escolherFoco, opcoes)); }
   finally { LIGAS_CARREIRA = ligasAntes; }
 }
-function simularCarreiraAutomaticaBase(dados, escolher, escolherFoco) {
+// H16: opcoes.motorAtivo percorre a temporada pelo calendário interativo com o
+// motor História 2.0 (flags opt-in). Desligado por padrão: o fluxo legado não muda.
+function temporadaMotorAtivoH16(c, opcoes) {
+  let { c: atleta, card } = jogarTemporada(c, { copasInterativas: true, prepararCard: opcoes.prepararCard });
+  for (let j = 0; j < 400 && proximoCompromissoJogador(card); j++) {
+    const p = proximoCompromissoJogador(card);
+    if (p.tipo === "momento") card = concluirEventoJogador(aplicarMomento(card, chance(chanceMomento(atleta, card.pendente?.mini))));
+    else if (p.tipo === "selecao") card = concluirEventoJogador(resolverCopaAuto(atleta, card));
+    else card = avancarCalendarioJogador(card, { modo: "ate", data: Infinity });
+  }
+  if (proximoCompromissoJogador(card)) throw Error("Calendário do motor ativo não terminou.");
+  return { c: atleta, card };
+}
+function simularCarreiraAutomaticaBase(dados, escolher, escolherFoco, opcoes = {}) {
   let c = criarJogador(dados);
+  if (opcoes.motorAtivo) { c.museuId = c.museuId || "h16-" + c.codigo; c.historia2 = { ...opcoes.motorAtivo }; }
   const base = sortearEvento(c, { somente: "base" });
   if (base) c = resolverAuto(c, base, escolher);
   let guard = 0;
   while (!c.aposentado && guard++ < 30) {
-    let { c: c2, card } = jogarTemporada(c);
+    let { c: c2, card } = opcoes.motorAtivo ? temporadaMotorAtivoH16(c, opcoes) : jogarTemporada(c);
     while (card.pendente) card = aplicarMomento(card, chance(chanceMomento(c2, card.pendente.mini)));
     if (copaPendente(card)) card = resolverCopaAuto(c2, card);
     ({ c } = fecharTemporada(c2, card));
+    if (opcoes.aoFechar) opcoes.aoFechar(c);
     if (aposentadoriaForcada(c) || (podeAposentar(c) && c.idade >= 36 && chance(0.4))) { c = aposentar(c); break; }
     if (precisaEscolherTraco(c)) c = escolherTraco(c, pick(opcoesDeTraco(c)).id);
     const ultimo = c.temporadas[c.temporadas.length - 1];

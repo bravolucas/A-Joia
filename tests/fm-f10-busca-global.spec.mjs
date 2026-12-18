@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test';
+import {instalarSave} from './helpers/save-browser.mjs';
+import {criarJogador,VERSAO_RAPIDO} from '../src/jogador/rapido.js';
+import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico} from '../src/treinador/tecnico.js';
+import {SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
+const URL='http://127.0.0.1:4173/A-Joia/';
+// F10.3: busca na visão geral abre o Arquivo Vivo do atleta sem sair da central.
+for(const width of [390,1366])test('F10.3: busca global em '+width+'px',async({page},info)=>{
+ test.setTimeout(150000);
+ const base=criarJogador({nome:'Auditoria Busca',nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'F10-BUSCA'});
+ let c=iniciarCarreiraTecnicoDireta({...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null},'equilibrado');
+ c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2}};
+ const o=c.tecnico.opcoesInicio?.[0];if(o)c=iniciarNoClubeIdolo(c,o.clube);c=prepararElencoTecnico(c);
+ const alvo=c.mundo.jogadores.find(p=>p.clubeNome===c.tecnico.clube&&!p.voce&&p.nome.split(' ').length>1);
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ await page.setViewportSize({width,height:900});await page.goto(URL);
+ await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
+ await page.getByRole('button',{name:/Continuar.*Auditoria Busca|Modo Treinador.*Auditoria Busca/}).click();
+ const busca=page.getByRole('region',{name:'Busca global'});
+ await busca.getByLabel('Buscar atleta, clube ou seleção').fill(alvo.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase());
+ const resultados=busca.getByRole('list',{name:'Resultados da busca'});
+ await resultados.getByRole('button',{name:new RegExp(alvo.nome)}).first().click();
+ await expect(page.getByRole('dialog',{name:'História do futebol'})).toBeVisible();
+ await page.screenshot({path:info.outputPath('f10-busca-'+width+'.png')});
+ await page.keyboard.press('Escape');
+ await expect(busca.getByLabel('Buscar atleta, clube ou seleção')).toBeVisible();
+ await busca.getByLabel('Buscar atleta, clube ou seleção').fill('');
+ await expect(busca.getByRole('list',{name:'Abertos recentemente'}).getByRole('button',{name:new RegExp(alvo.nome)})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ expect(erros).toEqual([]);
+});

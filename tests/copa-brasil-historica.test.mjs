@@ -6,31 +6,31 @@ import {galeriaClube,acervoInicial,nomeCanonico} from '../src/historia/historiaF
 
 const taça=clube=>galeriaClube({},clube).tacas.find(t=>t.nome==='Copa do Brasil');
 
-test('37 finais consecutivas de 1989 a 2025, sem inventar campeão de 2026',()=>{
- assert.equal(ULTIMO_ANO_COPA_BRASIL_HISTORICO,2025);
- assert.equal(HISTORICO_COPA_BRASIL.length,37);
- assert.deepEqual(HISTORICO_COPA_BRASIL.map(e=>e.ano),Array.from({length:37},(_,i)=>2025-i));
+test('38 finais consecutivas de 1989 a 2026, sem inventar campeão de 2027',()=>{
+ assert.equal(ULTIMO_ANO_COPA_BRASIL_HISTORICO,2026);
+ assert.equal(HISTORICO_COPA_BRASIL.length,38);
+ assert.deepEqual(HISTORICO_COPA_BRASIL.map(e=>e.ano),Array.from({length:38},(_,i)=>2026-i));
  assert.ok(HISTORICO_COPA_BRASIL.every(e=>e.campeoes.length===1&&e.campeoes[0].quantidade===1));
- assert.equal(HISTORICO_COPA_BRASIL[0].campeoes[0].clube,'Corinthians');
+ assert.equal(HISTORICO_COPA_BRASIL[0].campeoes[0].clube,'Palmeiras');
  assert.equal(HISTORICO_COPA_BRASIL.at(-1).campeoes[0].clube,'Grêmio');
  assert.equal(HISTORICO_COPA_BRASIL.find(e=>e.ano===2004).campeoes[0].clube,'Santo André');
  assert.equal(HISTORICO_COPA_BRASIL.find(e=>e.ano===2005).campeoes[0].clube,'Paulista');
  assert.equal(HISTORICO_COPA_BRASIL.find(e=>e.ano===2019).campeoes[0].clube,'Athletico-PR');
- assert.ok(!HISTORICO_COPA_BRASIL.some(e=>e.ano>=2026));
+ assert.ok(!HISTORICO_COPA_BRASIL.some(e=>e.ano>=2027));
 });
-test('ranking real completo: 37 conquistas por 17 equipes',()=>{
+test('ranking real completo: 38 conquistas por 17 equipes',()=>{
  const g=galeriaCompeticao({},'Copa do Brasil');
  assert.equal(g.edicoes.length,0);
- assert.equal(g.historicas.length,37);
+ assert.equal(g.historicas.length,38);
  assert.equal(g.ranking.length,17);
- assert.equal(g.ranking.reduce((s,c)=>s+c.inicial,0),37);
+ assert.equal(g.ranking.reduce((s,c)=>s+c.inicial,0),38);
  assert.deepEqual(g.ranking.slice(0,3).map(c=>c.inicial),[6,5,5]);
  assert.equal(g.ranking[0].clube,'Cruzeiro');
- assert.equal(g.ultima.ano,2025);
- assert.equal(g.ultima.clube,'Corinthians');
+ assert.equal(g.ultima.ano,2026);
+ assert.equal(g.ultima.clube,'Palmeiras');
  assert.equal(g.ultima.historica,true);
  for(const [clube,n] of Object.entries({
-  Cruzeiro:6,'Grêmio':5,Flamengo:5,Palmeiras:4,Corinthians:4,
+  Cruzeiro:6,'Grêmio':5,Flamengo:5,Palmeiras:5,Corinthians:4,
   'Atlético-MG':2,Internacional:1,'Sport Recife':1,'Santo André':1,Paulista:1,
   'Vasco da Gama':1,'Athletico-PR':1,'São Paulo':1,
  })){
@@ -49,8 +49,8 @@ test('clube jogável e dois campeões não jogáveis, sem confundir ligas e torn
  assert.equal(galeriaClube({},'Corinthians').tacas.filter(t=>t.nome==='Copa do Brasil').length,1);
  assert.equal(nomeCanonico('Copa Brasil'),'Copa do Brasil');
  assert.equal(nomeCanonico('Copa do Brasil'),'Copa do Brasil');
- assert.equal(galeriaCompeticao({},'Copa Brasil').historicas.length,37);
- assert.equal(galeriaCompeticao({},'Libertadores').historicas.length,66);
+ assert.equal(galeriaCompeticao({},'Copa Brasil').historicas.length,38);
+ assert.equal(galeriaCompeticao({},'Libertadores').historicas.length,67);
  assert.equal(galeriaCompeticao({},'Copa Sul-Americana').historicas.length,25);
  assert.equal(galeriaCompeticao({},'Champions League').historicas.length,71);
  assert.equal(galeriaCompeticao({},'Europa League').historicas.length,55);
@@ -70,7 +70,7 @@ test('conquista simulada não altera acervo real nem histórico do save',()=>{
  assert.equal(g.ranking.find(x=>x.clube==='Corinthians').simulacao,1);
  assert.equal(g.ranking.find(x=>x.clube==='Corinthians').total,5);
  assert.equal(g.ranking.reduce((s,x)=>s+x.simulacao,0),1);
- assert.equal(g.historicas.length,37);
+ assert.equal(g.historicas.length,38);
  assert.equal(galeriaClube(c,'Corinthians').tacas.find(t=>t.nome==='Copa do Brasil').total,5);
  assert.deepEqual(c,antes);
 });

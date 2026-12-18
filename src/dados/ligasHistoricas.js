@@ -1,5 +1,5 @@
 /**
- * Campeões reais de ligas presentes no A JOIA (corte documental: 19/11/2026).
+ * Campeões reais de ligas presentes no A JOIA (corte documental: 18/12/2026).
  * Sem preenchimento fictício: intervalos não documentados não são computados.
  * Na Europa, o ano refere-se ao encerramento (2026 = 2025/26).
  * Não misturar acervo da vida real com títulos surgidos na simulação.
@@ -10,8 +10,8 @@ const DEFINICOES = {
     "fonte": "https://www.rsssf.org/tablesb/brazchamp.html",
     "edicao": "ano",
     "cobertura": "recorte",
-    "observacao": "Edições da competição organizada nacionalmente de 1971 a 2025. A unificação oficial de torneios anteriores requer tratamento separado.",
-    "dados": "2025=Flamengo;2024=Botafogo;2023=Palmeiras;2022=Palmeiras;2021=Atlético-MG;2020=Flamengo;2019=Flamengo;2018=Palmeiras;2017=Corinthians;2016=Palmeiras;2015=Corinthians;2014=Cruzeiro;2013=Cruzeiro;2012=Fluminense;2011=Corinthians;2010=Fluminense;2009=Flamengo;2008=São Paulo;2007=São Paulo;2006=São Paulo;2005=Corinthians;2004=Santos;2003=Cruzeiro;2002=Santos;2001=Athletico-PR;2000=Vasco da Gama;1999=Corinthians;1998=Corinthians;1997=Vasco da Gama;1996=Grêmio;1995=Botafogo;1994=Palmeiras;1993=Palmeiras;1992=Flamengo;1991=São Paulo;1990=Corinthians;1989=Vasco da Gama;1988=Bahia;1987=Sport Recife;1986=São Paulo;1985=Coritiba;1984=Fluminense;1983=Flamengo;1982=Flamengo;1981=Grêmio;1980=Flamengo;1979=Internacional;1978=Guarani;1977=São Paulo;1976=Internacional;1975=Internacional;1974=Vasco da Gama;1973=Palmeiras;1972=Palmeiras;1971=Atlético-MG"
+    "observacao": "Edições da competição organizada nacionalmente de 1971 a 2026. Campeão de 2026 confirmado pela CBF: https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-serie-a/flamengo-conquista-brasileirao-2026. A unificação oficial de torneios anteriores requer tratamento separado.",
+    "dados": "2026=Flamengo;2025=Flamengo;2024=Botafogo;2023=Palmeiras;2022=Palmeiras;2021=Atlético-MG;2020=Flamengo;2019=Flamengo;2018=Palmeiras;2017=Corinthians;2016=Palmeiras;2015=Corinthians;2014=Cruzeiro;2013=Cruzeiro;2012=Fluminense;2011=Corinthians;2010=Fluminense;2009=Flamengo;2008=São Paulo;2007=São Paulo;2006=São Paulo;2005=Corinthians;2004=Santos;2003=Cruzeiro;2002=Santos;2001=Athletico-PR;2000=Vasco da Gama;1999=Corinthians;1998=Corinthians;1997=Vasco da Gama;1996=Grêmio;1995=Botafogo;1994=Palmeiras;1993=Palmeiras;1992=Flamengo;1991=São Paulo;1990=Corinthians;1989=Vasco da Gama;1988=Bahia;1987=Sport Recife;1986=São Paulo;1985=Coritiba;1984=Fluminense;1983=Flamengo;1982=Flamengo;1981=Grêmio;1980=Flamengo;1979=Internacional;1978=Guarani;1977=São Paulo;1976=Internacional;1975=Internacional;1974=Vasco da Gama;1973=Palmeiras;1972=Palmeiras;1971=Atlético-MG"
   },
   "Brasileirão Série B": {
     "fonte": "https://www.rsssfbrasil.com/historical.htm",
@@ -131,7 +131,7 @@ const DEFINICOES = {
     "fonte": "https://www.transfermarkt.com/major-league-soccer/erfolge/pokalwettbewerb/MLS1",
     "edicao": "ano",
     "cobertura": "completa",
-    "observacao": "Vencedor da MLS Cup, não do Supporters’ Shield. A edição 2026 está pendente.",
+    "observacao": "Vencedor da MLS Cup, não do Supporters’ Shield. A final de 2026 está marcada para 18/12; aguarda resultado oficial.",
     "dados": "2025=Inter Miami;2024=LA Galaxy;2023=Columbus Crew;2022=LAFC;2021=New York City FC;2020=Columbus Crew;2019=Seattle Sounders;2018=Atlanta United;2017=Toronto FC;2016=Seattle Sounders;2015=Portland Timbers;2014=LA Galaxy;2013=Sporting Kansas City;2012=LA Galaxy;2011=LA Galaxy;2010=Colorado Rapids;2009=Real Salt Lake;2008=Columbus Crew;2007=Houston Dynamo;2006=Houston Dynamo;2005=LA Galaxy;2004=DC United;2003=San Jose Earthquakes;2002=LA Galaxy;2001=San Jose Earthquakes;2000=Kansas City Wizards;1999=DC United;1998=Chicago Fire;1997=DC United;1996=DC United"
   },
   "Liga Profesional": {

@@ -45,7 +45,7 @@ test('campeões das 11 copas na temporada encerrada em 2026 e decisões em abert
  assert.equal(campeao("King's Cup",2026),'Al-Hilal');
  assert.equal(campeao('US Open Cup',2026),'St. Louis CITY SC');
  assert.equal(campeao('Copa Argentina',2025),'Independiente Rivadavia');
- assert.equal(campeao('Copa Argentina',2026),undefined);
+ assert.equal(campeao('Copa Argentina',2026),'Boca Juniors');
  assert.equal(campeao('KNVB Beker',2020),undefined);
  assert.equal(campeao('US Open Cup',2020),undefined);
  assert.equal(campeao('US Open Cup',2021),undefined);

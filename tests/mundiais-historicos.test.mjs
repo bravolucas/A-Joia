@@ -33,10 +33,10 @@ test('Mundial de Clubes FIFA mantém 2000, 2005–2023 e a edição expandida de
  assert.equal(totalMundialClubesFifaHistoricas('Bayern de Munique'),2);
 });
 
-test('Copa Intercontinental FIFA tem só as duas edições concluídas, sem antecipar 2026',()=>{
- assert.deepEqual(HISTORICO_COPA_INTERCONTINENTAL_FIFA.map(e=>[e.ano,e.campeoes[0].clube]),[[2025,'PSG'],[2024,'Real Madrid']]);
+test('Copa Intercontinental FIFA tem três edições concluídas, sem antecipar 2027',()=>{
+ assert.deepEqual(HISTORICO_COPA_INTERCONTINENTAL_FIFA.map(e=>[e.ano,e.campeoes[0].clube]),[[2026,'PSG'],[2025,'PSG'],[2024,'Real Madrid']]);
  assert.equal(totalCopaIntercontinentalFifaHistoricas('Real Madrid'),1);
- assert.equal(totalCopaIntercontinentalFifaHistoricas('PSG'),1);
+ assert.equal(totalCopaIntercontinentalFifaHistoricas('PSG'),2);
  assert.equal(totalCopaIntercontinentalFifaHistoricas('Chelsea'),0);
 });
 
@@ -46,10 +46,10 @@ test('as três galerias e os rankings não misturam campeões nem contagens',()=
  const fifa=galeriaCompeticao({},'Copa Intercontinental FIFA');
  assert.equal(classic.historicas.length,43);
  assert.equal(mundial.historicas.length,21);
- assert.equal(fifa.historicas.length,2);
+ assert.equal(fifa.historicas.length,3);
  assert.equal(classic.ranking.find(t=>t.clube==='Boca Juniors').inicial,3);
  assert.equal(mundial.ranking.find(t=>t.clube==='Chelsea').inicial,2);
- assert.equal(fifa.ranking.find(t=>t.clube==='PSG').inicial,1);
+ assert.equal(fifa.ranking.find(t=>t.clube==='PSG').inicial,2);
  assert.equal(mundial.ranking.find(t=>t.clube==='PSG'),undefined);
  assert.equal(fifa.ranking.find(t=>t.clube==='Chelsea'),undefined);
  assert.equal(mundial.ultima.ano,2025);
@@ -90,5 +90,5 @@ test('totais documentais fecham com as edições de cada um dos três acervos',(
  const soma=ranking=>ranking.reduce((s,t)=>s+t.inicial,0);
  assert.equal(soma(galeriaCompeticao({},'Copa Intercontinental').ranking),43);
  assert.equal(soma(galeriaCompeticao({},'Mundial de Clubes FIFA').ranking),21);
- assert.equal(soma(galeriaCompeticao({},'Copa Intercontinental FIFA').ranking),2);
+ assert.equal(soma(galeriaCompeticao({},'Copa Intercontinental FIFA').ranking),3);
 });

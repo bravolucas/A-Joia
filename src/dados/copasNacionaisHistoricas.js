@@ -1,4 +1,4 @@
-/** Vencedores documentados das copas nacionais presentes no A JOIA — corte 19/11/2026.
+/** Vencedores documentados das copas nacionais presentes no A JOIA — corte 18/12/2026.
  * O ano de ligas europeias representa a temporada encerrada; nas demais
  * competições, usar a edição registrada pela entidade organizadora.
  * Nunca criar vencedores para anos sem título (cancelamentos ou finais pendentes).
@@ -59,8 +59,9 @@ const DEFINICOES = {
   },
   "Copa Argentina": {
     "url": "https://www.copaargentina.org/es/la-copa/17_Todos-los-ganadores-de-las-Copas-Nacionales.html",
-    "obs": "Inclui 1969 e a fase moderna; a edição de 2026 segue sem campeão cadastrado em 19/11/2026. A edição chamada 2020 teve a decisão disputada em 2021.",
-    "dados": "2025=Independiente Rivadavia;2024=Central Córdoba (SdE);2023=Estudiantes de La Plata;2022=Patronato;2020=Boca Juniors;2019=River Plate;2018=Rosario Central;2017=River Plate;2016=River Plate;2015=Boca Juniors;2014=Huracán;2013=Arsenal de Sarandí;2012=Boca Juniors;1969=Boca Juniors"
+    "complementar": "https://www.afa.com.ar/es/posts/boca-vencio-3-0-a-platense-en-la-final-de-la-copa-argentina",
+    "obs": "Inclui 1969 e a fase moderna; Boca Juniors venceu a edição de 2026. A edição chamada 2020 teve a decisão disputada em 2021.",
+    "dados": "2026=Boca Juniors;2025=Independiente Rivadavia;2024=Central Córdoba (SdE);2023=Estudiantes de La Plata;2022=Patronato;2020=Boca Juniors;2019=River Plate;2018=Rosario Central;2017=River Plate;2016=River Plate;2015=Boca Juniors;2014=Huracán;2013=Arsenal de Sarandí;2012=Boca Juniors;1969=Boca Juniors"
   }
 };
 

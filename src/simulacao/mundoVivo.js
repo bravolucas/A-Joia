@@ -2,7 +2,7 @@ import {historiaV2Titulo,campeaoLigaArquivoHistoria,provaTituloSerieCHistoria} f
 import {jogosLigaComRegistrosHistoria} from '../treinador/autoriaPartidaHistoria.js';
 import LZString from 'lz-string';
 import {compactarRegistroHistoria,expandirRegistroHistoria} from './codecRegistroHistoria.js';
-import {indexarLances,retirarLances,chaveLances,compactarLances} from './lancesMundo.js';
+import {indexarLances,retirarLances,chaveLances,compactarLances,lerArquivoLZ,anexarArquivoLZ} from './lancesMundo.js';
 import {CLUBES_REGIONAIS_EXTRAS} from '../competicoes/estaduaisRapidos.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {registrarPartidasDetalhadasUsuario} from './historicoConfrontos.js';
@@ -270,11 +270,34 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false}={}) {
   const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
   return {nomes,partidas,...(historia?{registrosHistoria:historia}:{}),...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};
 }
+// Temporada em andamento: compacta só os jogos novos e anexa como blocos, mantendo
+// o alinhamento de súmulas e registros com as partidas. Conteúdo idêntico ao de
+// compactarJogos(anteriores + novos); o arquivo final continua em texto único.
+export function anexarJogosCompactados(anterior, novos=[], {arquivarSumulas=false}={}) {
+  const nomes=[...(anterior.nomes||[])],indices=new Map(nomes.map((n,i)=>[n,i]));
+  for(const j of novos)for(const n of [j.casa,j.fora])if(n&&!indices.has(n)){indices.set(n,nomes.length);nomes.push(n);}
+  const validos=novos.filter(j=>j.casa&&j.fora&&Number.isFinite(j.golsCasa)&&Number.isFinite(j.golsFora));
+  const total=(anterior.partidas||[]).length;
+  const partidas=[...(anterior.partidas||[]),...validos.map(j=>[indices.get(j.casa),indices.get(j.fora),j.golsCasa,j.golsFora,
+    j.rodada||j.fase||'',j.vencedor?indices.get(j.vencedor):null,j.penaltis?1:0,
+    ...(!arquivarSumulas&&j.sumula?[j.fase||null,j.sumula]:j.fase?[j.fase]:[])])];
+  // Arquivo alinhado: se ainda não existia, o primeiro bloco preenche as partidas anteriores com null.
+  const alinhado=(atual,novosDados)=>{
+    if(!novosDados)return atual;
+    const base=atual??(total?anexarArquivoLZ(null,Array(total).fill(null)):null);
+    return anexarArquivoLZ(base,novosDados);
+  };
+  const sumulas=alinhado(anterior.sumulas,arquivarSumulas&&validos.some(j=>j.sumula)?validos.map(j=>j.sumula??null):null);
+  const historia=alinhado(anterior.registrosHistoria,validos.some(j=>j.partidaId&&j.finalizacoes)?validos.map(compactarRegistroHistoria):null);
+  const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
+  const lances=registros.length?anexarArquivoLZ(anterior.lancesAtletas,registros):anterior.lancesAtletas;
+  return {nomes,partidas,...(historia?{registrosHistoria:historia}:{}),...(sumulas?{sumulas}:{}),...(lances?{lancesAtletas:lances}:{})};
+}
 export function jogosDaEdicao(edicao, {incluirSumulas=true}={}) {
   if(Array.isArray(edicao?.jogos))return edicao.jogos;
   const {nomes=[],partidas=[],sumulas,registrosHistoria}=edicao?.jogos||{};
-  const historia=incluirSumulas&&registrosHistoria?JSON.parse(LZString.decompressFromUTF16(registrosHistoria)):null;
-  const arquivadas=incluirSumulas&&sumulas ? JSON.parse(LZString.decompressFromUTF16(sumulas)) : null;
+  const historia=incluirSumulas&&registrosHistoria?lerArquivoLZ(registrosHistoria):null;
+  const arquivadas=incluirSumulas&&sumulas ? lerArquivoLZ(sumulas) : null;
   const lances=incluirSumulas?indexarLances(edicao):null;
   return partidas.map(([a,b,golsCasa,golsFora,rodada,v,penaltis,fase,sumula],i)=>{
     const ficha=incluirSumulas&&(sumula??arquivadas?.[i]);

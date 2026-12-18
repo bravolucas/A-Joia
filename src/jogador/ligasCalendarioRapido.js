@@ -4,7 +4,7 @@ import {regiaoDaLiga} from '../competicoes/regrasCopasRapidas.js';
 import {simularClassificacoesMundoTecnico,simularLigaMundo,simularPlacarDeLiga,chancesLiga} from '../treinador/classificacoesMundoTecnico.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {melhorEmCampo} from '../simulacao/lancesMundo.js';
-import {compactarJogos, jogosDaEdicao} from '../simulacao/mundoVivo.js';
+import {compactarJogos, anexarJogosCompactados, jogosDaEdicao} from '../simulacao/mundoVivo.js';
 
 function placaresRegistrados(edicao) {
   if (Array.isArray(edicao?.jogos)) return edicao.jogos;
@@ -109,7 +109,15 @@ export function avancarCalendarioLigasRapido(estado, data) {
             prioridade:1 + Math.abs(destaque.golsCasa - destaque.golsFora) / 20});
         }
       }
-      const jogos = edicao.origem === 'simulacao-global' ? compactarJogos(edicao.jogos,{arquivarSumulas:estado.compactacaoSumulasHistoria===true}) : edicao.jogos;
+      const opcoesCompactacao = {arquivarSumulas:estado.compactacaoSumulasHistoria===true};
+      // Só os jogos novos são compactados quando o arquivo anterior está no mesmo formato
+      // e corresponde exatamente aos jogos já registrados (custo linear na temporada).
+      const incremental = edicao.origem === 'simulacao-global' && anterior?.jogos && !Array.isArray(anterior.jogos) &&
+        Array.isArray(anterior.jogos.partidas) && anterior.jogos.partidas.length === jogosAnteriores[liga].length &&
+        edicao.jogos.length >= jogosAnteriores[liga].length;
+      const jogos = edicao.origem !== 'simulacao-global' ? edicao.jogos
+        : incremental ? anexarJogosCompactados(anterior.jogos, edicao.jogos.slice(jogosAnteriores[liga].length), opcoesCompactacao)
+        : compactarJogos(edicao.jogos, opcoesCompactacao);
       ligas[liga] = {...edicao, progresso, jogos, ...(decisoes[liga]?.length?{decisoes:decisoes[liga]}:{})};
     }
   }

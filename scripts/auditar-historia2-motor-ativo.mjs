@@ -41,7 +41,8 @@ for(let i=parte-1;i<total;i+=partes){
    temporadasConciliadasH6:fechamentos.length-naoConciliadas,temporadasNaoConciliadasH6:naoConciliadas,
    divergenciasTitulos:(h.titulosSemLista?.length||0)+(h.listaSemTemporada?.length||0),
    metricasNaoConciliadas:h.temporadas.reduce((n,t)=>n+Object.values(t.conciliacao).filter(v=>v===false).length,0),
-   bytes:Buffer.byteLength(json),tempoMs:Math.round(performance.now()-inicio),ok:true});
+   bytes:Buffer.byteLength(json),maioresCampos:Object.entries(a).map(([k,v])=>[k,Buffer.byteLength(JSON.stringify(v)??'')]).sort((x,y)=>y[1]-x[1]).slice(0,6),
+   bytesTemporadas:c.temporadas.map(t=>Buffer.byteLength(JSON.stringify(t))),tempoMs:Math.round(performance.now()-inicio),ok:true});
  }catch(e){resultados.push({codigo,ok:false,temporadasAteFalha:fechamentos.length,erro:String(e?.stack||e).slice(0,4000)});}
  console.log(JSON.stringify(resultados.at(-1)));
 }

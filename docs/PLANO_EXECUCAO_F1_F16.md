@@ -393,6 +393,15 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 O pacote #281 foi integrado à main em 11/12/2026. O [workflow do candidato](https://github.com/bravolucas/A-Joia/actions/runs/48674503329) passou no build, testes de navegador e simulações em lote. A [auditoria de formação de 30 temporadas](https://github.com/bravolucas/A-Joia/actions/runs/48674503577) passou nos dois cenários. Ainda faltam as medições completas de desempenho e integridade, a bateria de 45 temporadas, a validação em aparelhos físicos e a confirmação da publicação.
 
+**F16.4 — linha de base do Treinador História V2 (18/12/2026, Node, contêiner de desenvolvimento):** `scripts/medir-treinador-historia.mjs` mede a simulação em toda temporada e, nos marcos 4/10/30/45, serialização, tamanho por campo, ciclo salvar/recarregar e heap; o workflow `medir-treinador-historia.yml` roda a bateria de 45 temporadas sob demanda e guarda o JSON como artefato. Medição local de 4 temporadas:
+
+| Temporada | Simulação | Serialização completa | Save sem arquivo (JSON) | `tecnico.temporadas` | Jogadores no cadastro | Heap |
+|---|---|---|---|---|---|---|
+| 1 | 8,5 s | 5,7 s | 13,5 MB | 1,8 MB | 9.584 | 63 MB |
+| 4 | 11,1 s | 15,1 s | 25,1 MB | ~6,8 MB | 10.873 | 143 MB |
+
+O save principal (fora do arquivo separado no IndexedDB) cresce ~4 MB/temporada. O maior item é `tecnico.temporadas[].confrontos[].registroPartida`, ~28 KB por partida da liga (~1 MB/temporada), seguido do cadastro de jogadores (~1,3 MB/temporada, aposentados com histórico) e de `academiasV2` (~0,6 MB/temporada nos 3 primeiros anos). Projeção linear: ~180 MB de JSON principal em 45 temporadas. **Proposta (requer decisão, muda o formato do save):** mover `registroPartida` e `escalacao` das temporadas encerradas para o arquivo separado, mantendo placar, adversário e rodada no cartão; o detalhe continuaria sob demanda na Carreira do técnico.
+
 **Aceite:** zero falhas bloqueantes, regressões conhecidas tratadas, métricas dentro do orçamento ou exceção formalmente justificada, integridade e interface confirmadas, release verificável no site. Uma branch aberta, build aprovado ou merge isolado não comprova publicação.
 
 ## 3. Orçamento técnico e critérios de homologação

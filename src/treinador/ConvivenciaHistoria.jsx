@@ -3,6 +3,21 @@ import {PAPEIS_CONVIVENCIA,painelConvivenciaHistoria,painelVestiarioHistoria,pau
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import './ScoutingHistoria.css';
 import {JOGOS_PROMESSA_F6} from './promessaMinutosF6.js';
+import {JOGOS_META_F6,TIPOS_META_F6,tiposMetaF6} from './metaDesempenhoF6.js';
+const STATUS_META_F6={'em-andamento':'Em acompanhamento',cumprida:'Cumprida',descumprida:'Não cumprida'};
+function MetaF6({m}){
+ if(m?.versao!==1||!TIPOS_META_F6[m.tipo])return null;
+ return <div><b>Meta combinada · {TIPOS_META_F6[m.tipo].nome} · {STATUS_META_F6[m.status]}</b><small>{m.realizado}/{m.alvo} · {m.jogos}/{JOGOS_META_F6} partidas em campo</small><progress aria-label="Partidas da meta combinada" value={m.jogos} max={JOGOS_META_F6}/></div>;
+}
+function NovaMetaF6({j,clube,ano,onAcao,pode}){
+ const tipos=tiposMetaF6(j.posicao),[tipo,T]=useState(tipos[0]),[alvo,A]=useState(TIPOS_META_F6[tipos[0]]?.metas[0]),[erro,E]=useState('');
+ if(!tipos.length)return null;
+ const def=TIPOS_META_F6[tipo];
+ return <details><summary>Combinar meta de desempenho</summary><p>{def.descricao}. Medida pelas súmulas; não garante titularidade nem muda a moral.</p>
+  <label>Meta<select value={tipo} disabled={!pode} onChange={e=>{T(e.target.value);A(TIPOS_META_F6[e.target.value].metas[0]);}}>{tipos.map(k=><option key={k} value={k}>{TIPOS_META_F6[k].nome}</option>)}</select></label>
+  <label>Alvo<select value={alvo} disabled={!pode} onChange={e=>A(Number(e.target.value))}>{def.metas.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+  <button type="button" disabled={!pode} onClick={async()=>{E('');try{const ok=await onAcao({tipo:'meta-f6',meta:tipo,alvo,id:j.id,clube,ano});if(ok===false)E('Meta não confirmada.');}catch(e){E(e.message);}}}>Combinar meta</button>{erro&&<small role="alert">{erro}</small>}</details>;
+}
 function PromessaMinutosF6({p}){
  if(p?.versao!==1)return null;
  const status=({'em-andamento':'Em acompanhamento',cumprida:'Cumprida',descumprida:'Não cumprida'})[p.status];
@@ -16,7 +31,7 @@ function Atleta({j,onAcao,clube,ano,podeLideranca}){
  const a=j.acordo,v=j.avaliacao;
  return <article><div><strong><LinkEntidade tipo="jogador" id={j.id} nome={j.nome}/></strong><small>{j.posicao||'—'}{j.vestiario?' · '+influencia[j.vestiario.influencia]:''}</small>{j.vestiario&&<small>Moral: {j.vestiario.moral.valor}/100{j.vestiario.moral.avaliado?'':' · referência coletiva'}</small>}{podeLideranca&&j.vestiario&&!j.vestiario.capitao&&<button type="button" disabled={ocupado} onClick={()=>enviar('capitao')}>Definir capitão</button>}{podeLideranca&&j.vestiario&&!j.vestiario.capitao&&!j.vestiario.viceCapitao&&<button type="button" disabled={ocupado} onClick={()=>enviar('vice-capitao')}>Definir vice-capitão</button>}</div>
  {a?<><div><b>{PAPEIS_CONVIVENCIA[a.papel]?.nome||'—'}</b><small>{rotulos[v.status]} · {v.jogos}/8 jogos elegíveis</small><small>{v.proporcao==null?'Sem minutos avaliáveis':Math.round(v.proporcao*100)+'% dos minutos · meta '+Math.round(PAPEIS_CONVIVENCIA[a.papel].minimo*100)+'%'}</small></div><div>{v.status==='insatisfeito'&&!a.conversa&&<button type="button" disabled={ocupado} onClick={()=>enviar('conversar')}>Conversar com atleta</button>}{a.conversa&&<small>Conversa registrada; depende de oportunidades reais.</small>}{v.status==='pedido_transferencia'&&<small>Pedido de saída sinalizado para o mercado da próxima janela; nenhuma venda automática.</small>}</div></>:<><label>Expectativa<select value={papel} onChange={e=>P(e.target.value)}>{Object.entries(PAPEIS_CONVIVENCIA).map(([k,v])=><option value={k} key={k}>{v.nome}</option>)}</select></label><button type="button" disabled={ocupado} onClick={()=>enviar('definir')}>Firmar compromisso</button></>}
- <PromessaMinutosF6 p={a?.promessaF6}/>{erro&&<small role="alert">{erro}</small>}</article>;
+ <PromessaMinutosF6 p={a?.promessaF6}/><MetaF6 m={a?.metaF6}/>{a&&!a.metaF6&&<NovaMetaF6 j={j} clube={clube} ano={ano} onAcao={onAcao} pode={podeLideranca}/>}{erro&&<small role="alert">{erro}</small>}</article>;
 }
 function ConversaF6({j,t,onAcao,pode}){
  const [resposta,R]=useState('ouvir');

@@ -1,6 +1,7 @@
 // Política experimental de expectativas, sem alterar OVR ou atributos permanentes.
 import {cargaDaPartidaHistoria} from './condicaoFisicaHistoria.js';
 import {criarPromessaMinutosF6,registrarPromessaMinutosF6} from './promessaMinutosF6.js';
+import {criarMetaDesempenhoF6,registrarMetaDesempenhoF6,producaoNaPartidaF6} from './metaDesempenhoF6.js';
 export const PAPEIS_CONVIVENCIA=Object.freeze({titular:{nome:'Titular',minimo:.70},rotacao:{nome:'Rotação',minimo:.40},reserva:{nome:'Reserva',minimo:.15}});
 const id=j=>String(j?.mundoId??j?.id);
 const habilitado=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado&&Number.isInteger(t.ano);
@@ -41,6 +42,14 @@ export function agirConvivenciaHistoria(c,acao={}){
   const conversaF6={resposta:acao.resposta,status:avaliacao.status,minutos:avaliacao.minutos,possiveis:avaliacao.possiveis,jogos:avaliacao.jogos};
   return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,conversa:true,conversaF6,...(promessaF6?{promessaF6}:{})}:a)}}};
  }
+ // F6.3: meta de desempenho combinada; uma por acordo e edição, só fora da partida.
+ if(acao.tipo==='meta-f6'){
+  if(!anterior||anterior.metaF6||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)return c;
+  const atleta=elenco(t).find(j=>id(j)===chave);
+  const metaF6=criarMetaDesempenhoF6(acao.meta,acao.alvo,atleta?.posicao);
+  if(!metaF6)return c;
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,metaF6}:a)}}};
+ }
  if(acao.tipo==='conversar'&&anterior&&!anterior.conversa&&avaliarExpectativaHistoria(anterior).status==='insatisfeito'){
   return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,conversa:true}:a)}}};
  }
@@ -74,7 +83,9 @@ export function registrarConvivenciaHistoria(t,j){
   if(afastados.has(a.id)||(!registrados.has(a.id)&&!convocados.has(a.id)&&!minutos.has(a.id)))return a;
   const jogos=[...(a.jogos||[]),{minutos:minutos.get(a.id)||0,duracao}].slice(-8);
   const promessaF6=registrarPromessaMinutosF6(a.promessaF6,minutos.get(a.id)||0,duracao);
-  const novo={...a,jogos,...(promessaF6?{promessaF6}:{})};
+  const producao=a.metaF6?producaoNaPartidaF6(j,t.clube,a.id):null;
+  const metaF6=a.metaF6&&producao?registrarMetaDesempenhoF6(a.metaF6,{partidaId:j.partidaId,minutos:minutos.get(a.id)||0,duracao,...producao}):a.metaF6;
+  const novo={...a,jogos,...(promessaF6?{promessaF6}:{}),...(metaF6?{metaF6}:{})};
   if(avaliarExpectativaHistoria(novo).status==='satisfeito'){novo.conversa=false;delete novo.conversaF6;}
   return novo;
  });

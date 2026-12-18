@@ -1,0 +1,79 @@
+name: História 2.0 — 100 carreiras no motor ativo (H16)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/jogador/historia2/**'
+      - 'src/jogador/rapido.js'
+      - 'src/jogador/copasJogador.js'
+      - 'scripts/auditar-historia2-motor-ativo.mjs'
+      - '.github/workflows/validar-historia2-motor-ativo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: historia2-motor-ativo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  carreiras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/auditar-historia2-motor-ativo.mjs
+        env:
+          H16A_PARTE: ${{ matrix.parte }}
+          H16A_PARTES: 20
+          H16A_TOTAL: 100
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historia2-ativo-${{ matrix.parte }}
+          path: resultados-auditoria/h16-ativo-parte-*.json
+          if-no-files-found: error
+          retention-days: 14
+  conferir-100:
+    needs: carreiras
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: historia2-ativo-*
+          merge-multiple: true
+          path: resultados-auditoria
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exigir cem carreiras únicas do mesmo SHA, aposentadas e sem divergência
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const files=fs.readdirSync('resultados-auditoria').filter(x=>/^h16-ativo-parte-\d+\.json$/.test(x));
+          assert.equal(files.length,20);
+          const rs=files.map(x=>JSON.parse(fs.readFileSync('resultados-auditoria/'+x,'utf8')));
+          assert.ok(rs.every(x=>x.sha===rs[0].sha),'todas as partes no mesmo SHA');
+          const todos=rs.flatMap(x=>x.resultados);
+          assert.equal(todos.length,100);assert.equal(new Set(todos.map(x=>x.codigo)).size,100);
+          assert.ok(todos.every(x=>x.ok),JSON.stringify(todos.filter(x=>!x.ok)));
+          const soma=k=>todos.reduce((a,x)=>a+(x[k]||0),0);
+          const tempo=todos.map(x=>x.tempoMs).sort((a,b)=>a-b);
+          const resumo={sha:rs[0].sha,carreiras:todos.length,temporadas:soma('temporadas'),temporadasConciliadasH6:soma('temporadasConciliadasH6'),temporadasNaoConciliadasH6:soma('temporadasNaoConciliadasH6'),divergenciasTitulos:soma('divergenciasTitulos'),metricasNaoConciliadas:soma('metricasNaoConciliadas'),p50Ms:tempo[Math.floor(tempo.length/2)],p95Ms:tempo[Math.ceil(tempo.length*.95)-1],maxBytes:Math.max(...todos.map(x=>x.bytes)),escopo:rs[0].escopo};
+          fs.writeFileSync('resultados-auditoria/h16-ativo-agregado.json',JSON.stringify(resumo,null,2));console.log(resumo);
+          assert.equal(resumo.divergenciasTitulos,0,'títulos divergentes');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historia2-ativo-agregado
+          path: resultados-auditoria/h16-ativo-agregado.json
+          if-no-files-found: warn

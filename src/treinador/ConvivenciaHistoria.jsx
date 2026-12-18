@@ -1,8 +1,9 @@
 import React,{useMemo,useState} from 'react';
-import {PAPEIS_CONVIVENCIA,promessaRenovacaoAcordoF6,painelConvivenciaHistoria,painelVestiarioHistoria,pautaConversasF6,OPCOES_CONVERSA_F6} from './convivenciaHistoria.js';
+import {PAPEIS_CONVIVENCIA,promessaRenovacaoAcordoF6,promessasStatusF6,painelConvivenciaHistoria,painelVestiarioHistoria,pautaConversasF6,OPCOES_CONVERSA_F6} from './convivenciaHistoria.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import './ScoutingHistoria.css';
 import {JOGOS_PROMESSA_F6} from './promessaMinutosF6.js';
+import {ORDEM_PAPEIS_F6} from './promessaStatusF6.js';
 import {JOGOS_META_F6,TIPOS_META_F6,tiposMetaF6} from './metaDesempenhoF6.js';
 const STATUS_META_F6={'em-andamento':'Em acompanhamento',cumprida:'Cumprida',descumprida:'Não cumprida'};
 function MetaF6({m}){
@@ -28,15 +29,27 @@ function PromessaRenovacaoF6({r}){
  if(!r)return null;
  return <div><b>Promessa de renovação · {STATUS_RENOVACAO_F6[r.status]}</b>{r.impacto?<small>Moral {r.impacto>0?'+':''}{r.impacto}</small>:null}</div>;
 }
+const STATUS_PAPEL_F6={pendente:'Aguardando a definição do papel nesta temporada',cumprida:'Cumprida',descumprida:'Não cumprida',encerrada:'Encerrada com a saída do atleta'};
+function PromessaStatusF6({feita,anterior}){
+ return <>{feita?.versao===1&&<div><b>Status prometido para {feita.anoOrigem+1} · {PAPEIS_CONVIVENCIA[feita.papel]?.nome}</b><small>Avaliado pelo papel definido na próxima temporada.</small></div>}
+ {anterior&&<div><b>Promessa de {anterior.anoOrigem} · {PAPEIS_CONVIVENCIA[anterior.papel]?.nome} · {STATUS_PAPEL_F6[anterior.status]}</b>{anterior.impacto?<small>Moral {anterior.impacto>0?'+':''}{anterior.impacto}</small>:null}</div>}</>;
+}
+function NovaPromessaStatusF6({a,enviarStatus,ocupado}){
+ const acima=Object.keys(ORDEM_PAPEIS_F6).filter(k=>ORDEM_PAPEIS_F6[k]>(ORDEM_PAPEIS_F6[a.papel]??9)),[papel,P]=useState(acima.at(-1));
+ if(!acima.length)return null;
+ return <details><summary>Prometer status na próxima temporada</summary><p>Vale se você definir esse papel (ou maior) no acordo da próxima temporada. Não muda o papel atual.</p>
+  <label>Papel<select value={papel} disabled={ocupado} onChange={e=>P(e.target.value)}>{acima.map(k=><option key={k} value={k}>{PAPEIS_CONVIVENCIA[k].nome}</option>)}</select></label>
+  <button type="button" disabled={ocupado} onClick={()=>enviarStatus(papel)}>Prometer status</button></details>;
+}
 const influencia={capitao:'Capitão','vice-capitao':'Vice-capitão',referencia:'Referência experiente',nucleo:'Núcleo competitivo',jovem:'Jovem em formação',elenco:'Integrante do elenco'};
 const rotulos={avaliando:'Em avaliação',satisfeito:'Satisfeito',atencao:'Atenção',insatisfeito:'Insatisfeito',pedido_transferencia:'Solicita saída'};
-function Atleta({j,onAcao,clube,ano,podeLideranca,renovacao,contrato}){
+function Atleta({j,onAcao,clube,ano,podeLideranca,renovacao,contrato,statusAnterior}){
  const [papel,P]=useState('rotacao'),[ocupado,O]=useState(false),[erro,E]=useState('');
- const enviar=async(tipo)=>{if(ocupado)return;O(true);E('');try{const ok=await onAcao({tipo,papel,id:j.id,clube,ano});if(ok===false)E('Alteração não confirmada.');}catch(e){E(e.message);}finally{O(false);}};
+ const enviar=async(tipo,papelAcao=papel)=>{if(ocupado)return;O(true);E('');try{const ok=await onAcao({tipo,papel:papelAcao,id:j.id,clube,ano});if(ok===false)E('Alteração não confirmada.');}catch(e){E(e.message);}finally{O(false);}};
  const a=j.acordo,v=j.avaliacao;
  return <article><div><strong><LinkEntidade tipo="jogador" id={j.id} nome={j.nome}/></strong><small>{j.posicao||'—'}{j.vestiario?' · '+influencia[j.vestiario.influencia]:''}</small>{j.vestiario&&<small>Moral: {j.vestiario.moral.valor}/100{j.vestiario.moral.avaliado?'':' · referência coletiva'}</small>}{podeLideranca&&j.vestiario&&!j.vestiario.capitao&&<button type="button" disabled={ocupado} onClick={()=>enviar('capitao')}>Definir capitão</button>}{podeLideranca&&j.vestiario&&!j.vestiario.capitao&&!j.vestiario.viceCapitao&&<button type="button" disabled={ocupado} onClick={()=>enviar('vice-capitao')}>Definir vice-capitão</button>}</div>
  {a?<><div><b>{PAPEIS_CONVIVENCIA[a.papel]?.nome||'—'}</b><small>{rotulos[v.status]} · {v.jogos}/8 jogos elegíveis</small><small>{v.proporcao==null?'Sem minutos avaliáveis':Math.round(v.proporcao*100)+'% dos minutos · meta '+Math.round(PAPEIS_CONVIVENCIA[a.papel].minimo*100)+'%'}</small></div><div>{v.status==='insatisfeito'&&!a.conversa&&<button type="button" disabled={ocupado} onClick={()=>enviar('conversar')}>Conversar com atleta</button>}{a.conversa&&<small>Conversa registrada; depende de oportunidades reais.</small>}{v.status==='pedido_transferencia'&&<small>Pedido de saída sinalizado para o mercado da próxima janela; nenhuma venda automática.</small>}</div></>:<><label>Expectativa<select value={papel} onChange={e=>P(e.target.value)}>{Object.entries(PAPEIS_CONVIVENCIA).map(([k,v])=><option value={k} key={k}>{v.nome}</option>)}</select></label><button type="button" disabled={ocupado} onClick={()=>enviar('definir')}>Firmar compromisso</button></>}
- <PromessaMinutosF6 p={a?.promessaF6}/><PromessaRenovacaoF6 r={renovacao}/>{a&&!a.promessaRenovacaoF6&&podeLideranca&&Number.isInteger(contrato)&&contrato>=1&&contrato<=2&&<button type="button" disabled={ocupado} onClick={()=>enviar('promessa-renovacao')}>Prometer renovação nesta temporada</button>}<MetaF6 m={a?.metaF6}/>{a&&!a.metaF6&&<NovaMetaF6 j={j} clube={clube} ano={ano} onAcao={onAcao} pode={podeLideranca}/>}{erro&&<small role="alert">{erro}</small>}</article>;
+ <PromessaMinutosF6 p={a?.promessaF6}/><PromessaRenovacaoF6 r={renovacao}/><PromessaStatusF6 feita={a?.promessaStatusF6} anterior={statusAnterior}/>{a&&!a.promessaStatusF6&&podeLideranca&&<NovaPromessaStatusF6 a={a} ocupado={ocupado} enviarStatus={p=>enviar('promessa-status',p)}/>}{a&&!a.promessaRenovacaoF6&&podeLideranca&&Number.isInteger(contrato)&&contrato>=1&&contrato<=2&&<button type="button" disabled={ocupado} onClick={()=>enviar('promessa-renovacao')}>Prometer renovação nesta temporada</button>}<MetaF6 m={a?.metaF6}/>{a&&!a.metaF6&&<NovaMetaF6 j={j} clube={clube} ano={ano} onAcao={onAcao} pode={podeLideranca}/>}{erro&&<small role="alert">{erro}</small>}</article>;
 }
 function ConversaF6({j,t,onAcao,pode}){
  const [resposta,R]=useState('ouvir');
@@ -50,6 +63,7 @@ export default function ConvivenciaHistoria({c,elenco,onAcao}){
  const vestiario=useMemo(()=>painelVestiarioHistoria(t,elenco),[t,elenco]);
  const pauta=useMemo(()=>pautaConversasF6(t,elenco),[t,elenco]);
  const porId=new Map((vestiario?.jogadores||[]).map(j=>[j.id,j]));
+ const statusF6=new Map(promessasStatusF6(t).map(p=>[p.id,p]));
  const contratos=new Map((t.gestao?.clube===t.clube&&Array.isArray(t.gestao.elenco)?t.gestao.elenco:[]).filter(j=>j&&!j.emprestimo&&!j.voce).map(j=>[String(j.mundoId??j.id),j.contrato]));
  const podeLideranca=['pretemporada','calendario'].includes(t.fase)&&!t.partidaManualHistoria&&!t.copasEmJogo?.pausa;
  if(!lista||!onAcao||!lista.length||t.gestao?.clube!==t.clube)return null;
@@ -61,5 +75,5 @@ export default function ConvivenciaHistoria({c,elenco,onAcao}){
  <p className="ctm-note">A coesão estima o cumprimento dos compromissos (mínimo de três avaliados). Moral individual é relativa à coletiva; não modifica OVR. A capitania é uma responsabilidade do grupo, sem bônus automático de desempenho.</p>
  <p className="ctm-note">Compromissos não são alteráveis nesta edição. Avaliação após cinco partidas elegíveis e janela de oito, sem contar afastamentos documentados antes do jogo. Só partidas confirmadas do calendário com folha e minutos válidos. Conversas não apagam o desempenho; pedidos de saída não executam transferências.</p>
  <div className="sch-filtros"><label>Buscar atleta<input type="search" value={busca} onChange={e=>B(e.target.value)}/></label><label className="sch-check"><input type="checkbox" checked={soAcordos} onChange={e=>A(e.target.checked)}/>Só compromissos</label></div>
- <div className="sch-lista">{filtrados.map(j=><Atleta key={t.clube+'|'+t.ano+'|'+j.id} j={{...j,vestiario:porId.get(j.id)}} renovacao={promessaRenovacaoAcordoF6(t,j.acordo)} contrato={contratos.get(j.id)} clube={t.clube} ano={t.ano} onAcao={onAcao} podeLideranca={podeLideranca}/>)}</div></section>;
+ <div className="sch-lista">{filtrados.map(j=><Atleta key={t.clube+'|'+t.ano+'|'+j.id} j={{...j,vestiario:porId.get(j.id)}} renovacao={promessaRenovacaoAcordoF6(t,j.acordo)} contrato={contratos.get(j.id)} statusAnterior={statusF6.get(j.id)} clube={t.clube} ano={t.ano} onAcao={onAcao} podeLideranca={podeLideranca}/>)}</div></section>;
 }

@@ -1,0 +1,37 @@
+import {test,expect} from '@playwright/test';
+import {instalarSave,lerSave} from './helpers/save-browser.mjs';
+import {criarJogador,VERSAO_RAPIDO} from '../src/jogador/rapido.js';
+import {iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,prepararElencoTecnico} from '../src/treinador/tecnico.js';
+import {SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
+const URL='http://127.0.0.1:4173/A-Joia/';
+// F6.3: promessas de renovação e de status pela interface real, salvas e relidas.
+for(const width of [390,1366])test('F6.3: promessas de renovação e status em '+width+'px',async({page},info)=>{
+ test.setTimeout(150000);
+ const nome='Auditoria Promessas',base=criarJogador({nome,nac:'BRA',posicao:'MC',ritmo:'intenso',codigo:'F6-PROMESSAS'});
+ let c=iniciarCarreiraTecnicoDireta({...base,idade:40,paisInicioTecnico:'Brasil',clubeNome:null,primeiroClube:null,torcida:{},jornada:undefined,rival:null},'equilibrado');
+ c={...c,tecnico:{...c.tecnico,motorTecnicoVersao:2}};
+ const o=c.tecnico.opcoesInicio?.[0];if(o)c=iniciarNoClubeIdolo(c,o.clube);c=prepararElencoTecnico(c);
+ const t=c.tecnico,p=t.gestao.elenco.find(j=>!j.emprestimo),id=String(p.mundoId??p.id);
+ p.contrato=1;
+ t.convivenciaHistoria={versao:1,clube:t.clube,ano:t.ano,acordos:[{id,papel:'rotacao',jogos:[],conversa:false}],partidas:[]};
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ await page.setViewportSize({width,height:900});await page.goto(URL);
+ await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
+ const abrir=()=>page.getByRole('button',{name:/Continuar.*Auditoria Promessas|Modo Treinador.*Auditoria Promessas/}).click();
+ const nav=page.getByRole('navigation',{name:'Áreas do treinador'});
+ await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();
+ const painel=page.getByRole('region',{name:'Expectativas do elenco'});
+ await painel.getByRole('checkbox',{name:'Só compromissos'}).check();
+ await painel.getByRole('button',{name:'Prometer renovação nesta temporada'}).click();
+ await expect(painel.getByText('Promessa de renovação · Aguardando renovação até o fim da temporada',{exact:true})).toBeVisible();
+ await painel.getByText('Prometer status na próxima temporada',{exact:true}).click();
+ await painel.getByRole('button',{name:'Prometer status'}).click();
+ await expect(painel.getByText('Status prometido para '+(t.ano+1)+' · Titular',{exact:true})).toBeVisible();
+ await expect.poll(async()=>{const s=await lerSave(page,SAVE_TREINADOR);const a=s?.c?.tecnico?.convivenciaHistoria?.acordos.find(x=>x.id===id);return [a?.promessaRenovacaoF6?.contratoInicial,a?.promessaStatusF6?.papel];},{timeout:30000}).toEqual([1,'titular']);
+ await page.screenshot({path:info.outputPath('f6-promessas-'+width+'.png'),fullPage:true});
+ await page.reload();await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();
+ await expect(painel.getByText('Status prometido para '+(t.ano+1)+' · Titular',{exact:true})).toBeVisible();
+ await expect(painel.getByRole('button',{name:'Prometer renovação nesta temporada'})).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ expect(erros).toEqual([]);
+});

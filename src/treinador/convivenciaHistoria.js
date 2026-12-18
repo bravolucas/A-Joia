@@ -1,6 +1,7 @@
 // Política experimental de expectativas, sem alterar OVR ou atributos permanentes.
 import {cargaDaPartidaHistoria} from './condicaoFisicaHistoria.js';
 import {criarPromessaMinutosF6,registrarPromessaMinutosF6} from './promessaMinutosF6.js';
+import {criarPromessaRenovacaoF6,avaliarPromessaRenovacaoF6} from './promessaRenovacaoF6.js';
 import {criarMetaDesempenhoF6,registrarMetaDesempenhoF6,producaoNaPartidaF6} from './metaDesempenhoF6.js';
 export const PAPEIS_CONVIVENCIA=Object.freeze({titular:{nome:'Titular',minimo:.70},rotacao:{nome:'Rotação',minimo:.40},reserva:{nome:'Reserva',minimo:.15}});
 const id=j=>String(j?.mundoId??j?.id);
@@ -49,6 +50,16 @@ export function agirConvivenciaHistoria(c,acao={}){
   const metaF6=criarMetaDesempenhoF6(acao.meta,acao.alvo,atleta?.posicao);
   if(!metaF6)return c;
   return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,metaF6}:a)}}};
+ }
+ // F6.3: promessa de renovação, só com o contrato na janela de renovação e
+ // atleta do próprio clube. Uma por acordo e edição.
+ if(acao.tipo==='promessa-renovacao'){
+  if(!anterior||anterior.promessaRenovacaoF6||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)return c;
+  const atleta=elenco(t).find(j=>id(j)===chave);
+  if(!atleta||atleta.emprestimo||atleta.voce)return c;
+  const promessaRenovacaoF6=criarPromessaRenovacaoF6({contrato:atleta.contrato,ano:s.ano});
+  if(!promessaRenovacaoF6)return c;
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,promessaRenovacaoF6}:a)}}};
  }
  if(acao.tipo==='conversar'&&anterior&&!anterior.conversa&&avaliarExpectativaHistoria(anterior).status==='insatisfeito'){
   return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,conversa:true}:a)}}};
@@ -119,9 +130,14 @@ export function pedidosSaidaHistoria(t){
 // com o estado emocional da temporada. Sem amostra não inventar insatisfação.
 const limitar=(n,a,b)=>Math.min(b,Math.max(a,n));
 const impactoExpectativa={avaliando:0,satisfeito:8,atencao:-4,insatisfeito:-14,pedido_transferencia:-24};
+export function promessaRenovacaoAcordoF6(t,acordo){
+ if(!acordo?.promessaRenovacaoF6)return null;
+ const atleta=elenco(t).find(j=>id(j)===acordo.id)||null;
+ return avaliarPromessaRenovacaoF6(acordo.promessaRenovacaoF6,{atleta,movimentos:t?.gestao?.movimentos,fase:t?.fase,ano:t?.ano});
+}
 export function moralIndividualHistoria(t,acordo){
  const avaliacao=acordo?avaliarExpectativaHistoria(acordo):null;
- const impacto=impactoExpectativa[avaliacao?.status]??0;
+ const impacto=(impactoExpectativa[avaliacao?.status]??0)+(promessaRenovacaoAcordoF6(t,acordo)?.impacto||0);
  const base=limitar(Number.isFinite(t?.moral)?t.moral:50,0,100);
  // A conversa é registrada, mas não apaga a promessa nem compra satisfação.
  return {valor:limitar(Math.round(base+impacto),0,100),impacto,avaliado:!!avaliacao&&avaliacao.status!=='avaliando'};

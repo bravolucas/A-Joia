@@ -1,4 +1,6 @@
 import {agirPreliminarF12} from '../treinador/listaPreliminarF12.js';
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
+import {estiloCenarioDiamond} from '../comum/diamond/estiloCenarioDiamond.js';
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
 import CriacaoTecnico from '../treinador/CriacaoTecnico.jsx';
 import {SAVE_HISTORIA, SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
@@ -1236,7 +1238,7 @@ function TelaColetiva({ c, coletiva, resposta, onResponder, onSeguir }) {
   return (
     <div ref={raiz} className={`fluxo-coletiva max-w-xl mx-auto px-4 py-5 flex flex-col gap-4 rp-entra ${resposta?'fluxo-coletiva-resultado':''}`}>
       <div className="rp-painel overflow-hidden">
-        <div aria-hidden="true" className="h-36 -mb-16" style={{ background: `linear-gradient(180deg, rgba(16,35,55,0) 0%, rgba(16,35,55,.75) 60%, rgba(16,35,55,1) 100%), url(${ARTE.coletiva}) center 45%/cover` }} />
+        <CenarioDiamond id="r05-sala-imprensa" fallback={<div aria-hidden="true" className="h-36 -mb-16" style={{ background: `linear-gradient(180deg, rgba(16,35,55,0) 0%, rgba(16,35,55,.75) 60%, rgba(16,35,55,1) 100%), url(${ARTE.coletiva}) center 45%/cover` }} />}/>
         <div className="relative px-5 pb-4">
           <span className="rp-chip" style={{ color: "#9CC3FF", background: "rgba(46,111,224,.2)" }}>🎙️ Coletiva de imprensa</span>
           <div className="text-[13px] text-[#9EB5C9] mt-3">{coletiva.veiculo} pergunta:</div>
@@ -1532,10 +1534,12 @@ function TelaNegociacao({ c, n, onAjustar, onAssinar, onSair }) {
   const humor = n.colapsou ? "Saiu da mesa" : n.paciencia >= 60 ? "Tranquila" : n.paciencia >= 30 ? "Impaciente" : "No limite";
   const fmt = { salario: (v) => `${formatarValor(v)}/ano`, anos: (v) => `${v} ano${v > 1 ? "s" : ""}`, multa: (v) => formatarValor(v), bonusGol: (v) => `${formatarValor(v)}/gol`, papel: (v) => papelDe(v)?.label || "A definir" };
   const luvas = n.luvas ? Math.round(t.salario * 0.5) : 0;
+  const cenarioContrato=n.tipo === "renovacao" ? "r30-renovacao-contrato" : "r06-negociacao-contratual";
+  const estiloContrato=estiloCenarioDiamond(cenarioContrato);
   return (
     <div className="max-w-xl mx-auto px-4 py-5 flex flex-col gap-4 rp-entra">
       <div className="rp-painel overflow-hidden">
-        <div className="p-4 pt-16 flex items-center gap-3" style={{ background: `linear-gradient(180deg, rgba(16,35,55,.1) 0%, rgba(16,35,55,.85) 70%), linear-gradient(120deg, ${cl.cor}44, transparent 75%), url(${ARTE.contrato}) center 40%/cover` }}>
+        <div className="p-4 pt-16 flex items-center gap-3" data-cenario-id={estiloContrato?cenarioContrato:undefined} style={{ ...estiloContrato, background: `linear-gradient(180deg, rgba(16,35,55,.1) 0%, rgba(16,35,55,.85) 70%), linear-gradient(120deg, ${cl.cor}44, transparent 75%), var(--dx-contrato-foto,url(${ARTE.contrato})) center 40%/cover` }}>
           <ClubDot club={cl} size={44} />
           <div className="min-w-0 flex-1">
             <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#C9D9E8]">{n.tipo === "renovacao" ? "Renovação de contrato" : "Proposta de contrato"}</div>

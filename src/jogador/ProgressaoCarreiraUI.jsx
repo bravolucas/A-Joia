@@ -1,3 +1,4 @@
+import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import React,{useState} from 'react';
 import {Janela} from './JornadaUI.jsx';
 import {CamisaPremium} from '../comum/VisualFutebol.jsx';
@@ -11,6 +12,7 @@ export function ChegadaCarreira({c,alvo='clube',precisaNumero=true,onNumero,onPl
  const escolher=n=>{try{onNumero(n,alvo);V('');}catch(e){V(e.message);}};
  const livres=todos?info.livres:info.livres.slice(0,18);
  return <Janela titulo={precisaNumero?`Sua camisa · ${nome}`:`Seu espaço · ${nome}`} classe="car-chegada" onFechar={undefined}>
+  {alvo==='clube'&&nome&&!(c.temporadas||[]).length&&<CenarioDiamond id="r33-chegada-estadio"/>}
   <div className="car-chegada-topo"><CamisaPremium nome={alvo==='clube'?nome:null} cor={CLUBES.find(x=>x.nome===nome)?.cor||'#217e52'} numero={precisaNumero?null:info.numero} sobrenome={String(c.nome||'Atleta').toUpperCase().split(' ').at(-1)}/><div><small>UM NOVO VESTIÁRIO</small><h2>{precisaNumero?'Escolha um número livre':'Como vai conquistar seu espaço?'}</h2><p>{precisaNumero?info.regra:`${q.projeto.nome}. ${q.projeto.texto}`}</p><b>Número favorito: {info.favorito}</b></div></div>
   {precisaNumero?<><p className="car-aviso">{info.favoritoRetirado?`A camisa ${info.favorito} foi aposentada neste clube. Escolha outra para esta passagem.`:info.favorito>info.max?`Seu favorito não é permitido aqui. Guarde-o para o clube.`:info.ocupante?`A ${info.favorito} está com ${info.ocupante.nome}. ${info.requisito}`:`Seu favorito ${info.favorito} está livre.`}</p>
    {info.favorito<=info.max&&!info.favoritoRetirado&&<button className="car-favorito" disabled={!!info.ocupante&&!info.podePedir} onClick={()=>escolher(info.favorito)}>{info.ocupante?'Pedir':'Escolher'} a camisa {info.favorito} ★<small>{info.ocupante?`Moral ${info.moral}/80 · prestígio ${info.prestigio}/75`:'Seu número favorito está disponível'}</small></button>}

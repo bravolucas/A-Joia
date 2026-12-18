@@ -2,7 +2,7 @@ import React from 'react';
 import {cenarioLocalDiamond} from './registroCenariosDiamond.js';
 import {diamondPreviewAtivo} from './visualDiamond.js';
 
-// Imagem decorativa, sem conteúdo funcional, apenas no piloto e com par aprovado.
+// Imagem decorativa, sem conteúdo funcional, apenas nos modos elegíveis ou na prévia explícita e com par aprovado.
 export default function CenarioDiamond({id,classe='dx-cenario-inline',fallback=null}){
  if(!diamondPreviewAtivo())return fallback;
  const cenario=cenarioLocalDiamond(id,null);

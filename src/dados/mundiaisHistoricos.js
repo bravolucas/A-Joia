@@ -6,7 +6,8 @@
  *
  * O ano identifica a edição oficial, não necessariamente o ano da final:
  * as edições 2020, 2021 e 2022 foram decididas no ano seguinte.
- * A edição FIFA de 2026 segue em disputa; final em 16/12/2026.
+ * A edição FIFA de 2026 foi vencida pelo PSG em 16/12/2026.
+ * https://www.fifa.com/pt/articles/paris-saint-germain-mamelodi-sundowns-final-melhores-momentos
  *
  * Fontes:
  * https://www.rsssf.org/tablest/toyota.html
@@ -57,8 +58,8 @@ export const HISTORICO_MUNDIAL_CLUBES_FIFA=criarEdicoes(MUNDIAL_CLUBES_FIFA_POR_
 export const TOTAIS_MUNDIAL_CLUBES_FIFA=criarTotais(HISTORICO_MUNDIAL_CLUBES_FIFA);
 export const totalMundialClubesFifaHistoricas=clube=>TOTAIS_MUNDIAL_CLUBES_FIFA[clube]||0;
 // Copa Intercontinental FIFA, torneio anual reintroduzido em 2024.
-const COPA_INTERCONTINENTAL_FIFA_POR_ANO=Object.freeze({2024:'Real Madrid',2025:'PSG'});
-export const ULTIMO_ANO_COPA_INTERCONTINENTAL_FIFA=2025;
+const COPA_INTERCONTINENTAL_FIFA_POR_ANO=Object.freeze({2024:'Real Madrid',2025:'PSG',2026:'PSG'});
+export const ULTIMO_ANO_COPA_INTERCONTINENTAL_FIFA=2026;
 export const HISTORICO_COPA_INTERCONTINENTAL_FIFA=criarEdicoes(COPA_INTERCONTINENTAL_FIFA_POR_ANO);
 export const TOTAIS_COPA_INTERCONTINENTAL_FIFA=criarTotais(HISTORICO_COPA_INTERCONTINENTAL_FIFA);
 export const totalCopaIntercontinentalFifaHistoricas=clube=>TOTAIS_COPA_INTERCONTINENTAL_FIFA[clube]||0;

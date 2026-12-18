@@ -4,12 +4,12 @@ import {HISTORICO_LIGAS,totalLigaHistorica} from '../dados/ligasHistoricas.js';
 import {HISTORICO_COPAS_NACIONAIS,totalCopaNacionalHistorica} from '../dados/copasNacionaisHistoricas.js';
 import {simularSelecoesMundo,simularMundiaisMundo,simularCopinhaMundo} from '../simulacao/copasExternasMundo.js';
 import {historicosEstaduaisDoClube} from '../dados/estaduaisHistoricos.js';
-import {totalLibertadoresHistoricas} from '../dados/libertadoresHistorica.js';
+import {HISTORICO_LIBERTADORES,totalLibertadoresHistoricas} from '../dados/libertadoresHistorica.js';
 import {totalSulAmericanaHistoricas} from '../dados/sulamericanaHistorica.js';
 import {totalChampionsHistoricas} from '../dados/championsHistorica.js';
 import {totalEuropaLeagueHistoricas} from '../dados/europaLeagueHistorica.js';
 import {totalConferenceHistoricas} from '../dados/conferenceHistorica.js';
-import {totalCopaBrasilHistoricas} from '../dados/copaBrasilHistorica.js';
+import {HISTORICO_COPA_BRASIL,totalCopaBrasilHistoricas} from '../dados/copaBrasilHistorica.js';
 import {HISTORICO_COPA_INTERCONTINENTAL,HISTORICO_MUNDIAL_CLUBES_FIFA,HISTORICO_COPA_INTERCONTINENTAL_FIFA} from '../dados/mundiaisHistoricos.js';
 import {simularEstaduaisMundo} from '../simulacao/estaduaisMundo.js';
 import {clubesDoMundo,compactarJogos,jogosDaEdicao} from '../simulacao/mundoVivo.js';
@@ -40,6 +40,7 @@ const historicosMundiaisDoClube = nome => [
 });
 
 // O cadastro antigo misturava títulos continentais distintos. Não rotular UEFA como Champions.
+const anosDocumentados=(edicoes,clube)=>edicoes.filter(e=>e.campeoes.some(c=>c.clube===clube)).map(e=>e.ano).sort((a,b)=>a-b);
 const CONTINENTAIS={Sevilla:{'Europa League':7},'Athletico-PR':{'Copa Sul-Americana':2},Parma:{'Europa League':2},'Schalke 04':{'Europa League':1},'Atlético de Madrid':{'Europa League':3,'Champions League':0}};
 export function acervoInicial(nome){
  nome=clubeCanonico(nome);
@@ -63,7 +64,7 @@ export function acervoInicial(nome){
  if(!estaduais.length&&estado)estaduais.push({nome:ESTADUAIS[estado],tipo:'estadual',inicial:0,anosHistoricos:[],historicoConhecido:true});
  if(!clube){
   const total=totalLibertadoresHistoricas(nome);
-  const libertadores=total?[{nome:'Libertadores',tipo:'continental',inicial:total,historicoConhecido:true}]:[];
+  const libertadores=total?[{nome:'Libertadores',tipo:'continental',inicial:total,anosHistoricos:anosDocumentados(HISTORICO_LIBERTADORES,nome),historicoConhecido:true}]:[];
   const sulamericana=totalSulAmericanaHistoricas(nome);
   const copaSulamericana=sulamericana?[{nome:'Copa Sul-Americana',tipo:'continental',inicial:sulamericana,historicoConhecido:true}]:[];
   const champions=totalChampionsHistoricas(nome);
@@ -73,7 +74,7 @@ export function acervoInicial(nome){
   const conference=totalConferenceHistoricas(nome);
   const campeoesConference=conference?[{nome:'Conference League',tipo:'continental',inicial:conference,historicoConhecido:true}]:[];
   const brasil=totalCopaBrasilHistoricas(nome);
-  const copaBrasil=brasil?[{nome:'Copa do Brasil',tipo:'copa',inicial:brasil,historicoConhecido:true}]:[];
+  const copaBrasil=brasil?[{nome:'Copa do Brasil',tipo:'copa',inicial:brasil,anosHistoricos:anosDocumentados(HISTORICO_COPA_BRASIL,nome),historicoConhecido:true}]:[];
   const mundiais=historicosMundiaisDoClube(nome);
   return {tacas:[...libertadores,...copaSulamericana,...campeoesEuropa,...campeoesUEFA,...campeoesConference,...copaBrasil,...mundiais,...copasDocumentadas,...ligasDocumentadas,...estaduais],conhecido:!!copasDocumentadas.length||!!ligasDocumentadas.length||!!estaduais.length||total>0||sulamericana>0||champions>0||europa>0||conference>0||brasil>0||mundiais.length>0};
  }
@@ -99,10 +100,11 @@ export function acervoInicial(nome){
    ?(copaDoc?.inicial||0):divisaoAcesso
    ?(ligaDoc?.inicial||0):tipo==='liga'&&HISTORICO_LIGAS[nomes.liga]?.cobertura==='completa'
    ?(ligaDoc?.inicial||0):tipo==='liga'&&ligaDoc&&!temCadastroOficial
-   ?ligaDoc.inicial:tipo==='liga'&&!temCadastroOficial?0:n(p[tipo]);
+   ?ligaDoc.inicial:tipo==='liga'&&!temCadastroOficial?0:tipo==='liga'?Math.max(n(p[tipo]),ligaDoc?.inicial||0):n(p[tipo]);
   itens.push({nome:nomes[tipo],tipo,inicial,
    ...(ligaDoc?{anosHistoricos:ligaDoc.anosHistoricos,fontes:ligaDoc.fontes,
     historicoParcial:ligaDoc.historicoParcial,historicoConhecido:true}:{}),
+   ...(tipo==='copa'&&nomes.copa==='Copa do Brasil'?{anosHistoricos:anosDocumentados(HISTORICO_COPA_BRASIL,nome),historicoConhecido:true}:{}),
    ...(copaDoc?{anosHistoricos:copaDoc.anosHistoricos,fontes:copaDoc.fontes,
     historicoParcial:true,historicoConhecido:true}:{})});
  }
@@ -119,7 +121,7 @@ export function acervoInicial(nome){
    fontes:['https://www.premierleague.com/en/premier-league-explained']});
  }
  const continentais={...(CONTINENTAIS[nome]||{[nomes.continental||'Títulos continentais']:n(p.continental)})};
- // A contagem da Libertadores é a oficial até 2025, não a estimativa
+ // A contagem da Libertadores é a oficial até 2026, não a estimativa
  // de força de um clube nem apenas os títulos brasileiros cadastrados.
  if(['brasileirao','serieB','serieC','serieD','argentina','sulamericano'].includes(clube.liga)){
   if(!CONTINENTAIS[nome])delete continentais[nomes.continental||'Títulos continentais'];
@@ -143,7 +145,7 @@ export function acervoInicial(nome){
  const conference=totalConferenceHistoricas(nome);
  if(conference||Object.hasOwn(continentais,'Conference League'))
    continentais['Conference League']=conference;
- for(const [nome,quantidade]of Object.entries(continentais))itens.push({nome,tipo:'continental',inicial:quantidade});
+ for(const [competicao,quantidade]of Object.entries(continentais))itens.push({nome:competicao,tipo:'continental',inicial:quantidade,...(competicao==='Libertadores'?{anosHistoricos:anosDocumentados(HISTORICO_LIBERTADORES,nome)}:{})});
  itens.push(...estaduais,...historicosMundiaisDoClube(nome));
  // Clubes promovidos ao catálogo jogável não perdem o reconhecimento dos
  // estaduais históricos: quando são suas únicas taças, mostre-as em primeiro lugar.

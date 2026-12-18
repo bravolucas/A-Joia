@@ -38,7 +38,7 @@ test('edições confirmadas de 2026 e torneios pendentes não são inventados',(
  assert.equal(campeao('Eredivisie',2026),'PSV');
  assert.equal(campeao('MLS',2025),'Inter Miami');
  assert.equal(campeao('Liga Profesional',2026),'Boca Juniors');
- assert.equal(campeao('Brasileirão',2026),undefined);
+ assert.equal(campeao('Brasileirão',2026),'Flamengo');
  assert.equal(campeao('MLS',2026),undefined);
  assert.equal(campeao('Eredivisie',2020),undefined);
  assert.equal(campeao('Serie A',2005),undefined);

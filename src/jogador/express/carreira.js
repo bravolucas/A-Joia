@@ -1,5 +1,6 @@
 // Orquestrador anual independente do modo História.
 // O catálogo é injetado para permitir testes e não carregar elencos completos.
+import {divisoesIniciaisPorAno,VAGAS_BRASIL_2027} from '../../dados/temporadaInicial2027.js';
 import {premiacaoTecnicoExpress,premioPessoalTecnicoExpress,mudancaTecnicoExpress} from './premiosTecnico.js';
 import {rngExpress,simularLigaExpress} from './motorAnual.js';
 import {selecionarProjetosTecnico,reputacaoAposTemporadaTecnico} from '../../treinador/mercadoProfissionalV2.js';
@@ -75,9 +76,20 @@ function classificarMundial(selecoes,semente){
  return vagas.slice(0,48);
 }
 export function criarCarreiraExpress(dados,cat){
- const perfil=criarPerfilExpress(dados),estado={versao:1,etapa:'clube',...(dados.fluxoDireto?{fluxoDireto:true}:{}),ano:cat.anoInicio??2026,perfil,clube:null,temporadas:[],divisoes:{},transferencias:[],totais:{},recordes:{}};
+ const perfil=criarPerfilExpress(dados),estado={versao:1,etapa:'clube',...(dados.fluxoDireto?{fluxoDireto:true}:{}),ano:cat.anoInicio??2026,perfil,clube:null,temporadas:[],divisoes:divisoesIniciaisPorAno(cat.anoInicio??2026,cat.clubes),transferencias:[],totais:{},recordes:{}};
  const clubes=clubesAtuais(estado,cat);
- return {...estado,vagas:vagasExpress(rankingInicial(clubes,cat.ligas),clubes),ofertas:clubesIniciaisExpress({perfil,clubes,ligas:cat.ligas})};
+ const vagas=vagasExpress(rankingInicial(clubes,cat.ligas),clubes);
+ // Express não possui preliminar: mantém os oito classificados brasileiros no torneio simplificado.
+ if(estado.ano===2027){
+  const oficiais=[...VAGAS_BRASIL_2027.libertadores.principal,...VAGAS_BRASIL_2027.libertadores.pre];
+  const bra=new Set(clubes.filter(c=>['brasileirao','serieB','serieC','serieD'].includes(c.liga)).map(c=>c.nome));
+  const classificados=oficiais.filter(n=>bra.has(n));
+  if(classificados.length===oficiais.length){
+   const estrangeiros=clubes.filter(c=>['argentina','sulamericano'].includes(c.liga)).sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).map(c=>c.nome);
+   vagas.Libertadores=[...new Set([...classificados,...vagas.Libertadores.filter(n=>!bra.has(n)),...estrangeiros])].slice(0,32);
+  }
+ }
+ return {...estado,vagas,ofertas:clubesIniciaisExpress({perfil,clubes,ligas:cat.ligas})};
 }
 function simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed}){
  const torneios={},ranking={},titulos=[],campanhas=[],stats=[],campeoes=[],estatisticas={};

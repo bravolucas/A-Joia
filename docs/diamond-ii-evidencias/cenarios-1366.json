@@ -1,0 +1,234 @@
+[
+  {
+    "id": "r01-escritorio-treinador",
+    "url": "r01-escritorio-treinador-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 49052,
+    "ms": 7.4
+  },
+  {
+    "id": "r02-area-tecnica",
+    "url": "r02-area-tecnica-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 103154,
+    "ms": 7.8
+  },
+  {
+    "id": "r03-centro-treinamento",
+    "url": "r03-centro-treinamento-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 239240,
+    "ms": 8.6
+  },
+  {
+    "id": "r04-vestiario-prejogo",
+    "url": "r04-vestiario-prejogo-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 95990,
+    "ms": 8.1
+  },
+  {
+    "id": "r05-sala-imprensa",
+    "url": "r05-sala-imprensa-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 49148,
+    "ms": 7.6
+  },
+  {
+    "id": "r06-negociacao-contratual",
+    "url": "r06-negociacao-contratual-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 40906,
+    "ms": 7.6
+  },
+  {
+    "id": "r07-apresentacao-contratacao",
+    "url": "r07-apresentacao-contratacao-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 31728,
+    "ms": 12.1
+  },
+  {
+    "id": "r08-scouting",
+    "url": "r08-scouting-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 55152,
+    "ms": 12.2
+  },
+  {
+    "id": "r09-estadio-menor",
+    "url": "r09-estadio-menor-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 123460,
+    "ms": 12.8
+  },
+  {
+    "id": "r10-estadio-grande",
+    "url": "r10-estadio-grande-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 135676,
+    "ms": 13.1
+  },
+  {
+    "id": "r11-estadio-noite",
+    "url": "r11-estadio-noite-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 77658,
+    "ms": 12.8
+  },
+  {
+    "id": "r12-departamento-medico",
+    "url": "r12-departamento-medico-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 95092,
+    "ms": 14
+  },
+  {
+    "id": "r20-reuniao-tatica",
+    "url": "r20-reuniao-tatica-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 62792,
+    "ms": 14.7
+  },
+  {
+    "id": "r23-categorias-base",
+    "url": "r23-categorias-base-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 154306,
+    "ms": 16.3
+  },
+  {
+    "id": "r24-apresentacao-treinador",
+    "url": "r24-apresentacao-treinador-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 25068,
+    "ms": 15.7
+  },
+  {
+    "id": "r26-derrota-eliminacao",
+    "url": "r26-derrota-eliminacao-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 56930,
+    "ms": 16.5
+  },
+  {
+    "id": "r27-conquista-titulo",
+    "url": "r27-conquista-titulo-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 186484,
+    "ms": 16.9
+  },
+  {
+    "id": "r30-renovacao-contrato",
+    "url": "r30-renovacao-contrato-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 47910,
+    "ms": 2.3
+  },
+  {
+    "id": "r31-vestiario-intervalo",
+    "url": "r31-vestiario-intervalo-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 60340,
+    "ms": 2.5
+  },
+  {
+    "id": "r32-tunel",
+    "url": "r32-tunel-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 85768,
+    "ms": 6.1
+  },
+  {
+    "id": "r33-chegada-estadio",
+    "url": "r33-chegada-estadio-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 150106,
+    "ms": 2.3
+  },
+  {
+    "id": "r34-reuniao-diretoria",
+    "url": "r34-reuniao-diretoria-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 74680,
+    "ms": 2.7
+  },
+  {
+    "id": "r35-recuperacao-indoor",
+    "url": "r35-recuperacao-indoor-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 94154,
+    "ms": 2.9
+  },
+  {
+    "id": "r36-comissao-tecnica",
+    "url": "r36-comissao-tecnica-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 80346,
+    "ms": 2.7
+  },
+  {
+    "id": "r37-observacao-treino",
+    "url": "r37-observacao-treino-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 68578,
+    "ms": 3.1
+  },
+  {
+    "id": "r38-demissao",
+    "url": "r38-demissao-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 55042,
+    "ms": 2.2
+  },
+  {
+    "id": "r39-despedida-treinador",
+    "url": "r39-despedida-treinador-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 70560,
+    "ms": 17.8
+  },
+  {
+    "id": "r40-premiacao-individual",
+    "url": "r40-premiacao-individual-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 61028,
+    "ms": 16.6
+  },
+  {
+    "id": "r41-rivalidade",
+    "url": "r41-rivalidade-1280.webp",
+    "w": 1280,
+    "h": 720,
+    "bytes": 180044,
+    "ms": 17.9
+  }
+]

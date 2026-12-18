@@ -3,11 +3,34 @@ import {multiplicadorAutoriaHistoria} from './atributosAutoriaHistoria.js';
 // One compressed archive per competition. IDs rather than names survive transfers.
 export const chaveLances=j=>JSON.stringify([j.casa,j.fora,j.golsCasa,j.golsFora,j.rodada||j.fase||'']);
 export function compactarLances(registros){return LZString.compressToUTF16(JSON.stringify(registros));}
+// Arquivos compactados: um texto LZ (formato histórico) ou, durante a temporada em
+// andamento, uma lista de blocos anexados a cada avanço do calendário. Os blocos não
+// mudam depois de criados; o texto descompactado de cada um fica num cache limitado,
+// para não repetir a descompactação a cada passo. Só blocos entram no cache.
+const cacheBlocosLZ=new Map();let caracteresCacheLZ=0;const LIMITE_CACHE_LZ=24e6;
+function descompactarBloco(b){
+ let v=cacheBlocosLZ.get(b);
+ if(v!==undefined)return v;
+ v=LZString.decompressFromUTF16(b)||'[]';
+ if(v.length<LIMITE_CACHE_LZ/4){
+  while(caracteresCacheLZ+v.length>LIMITE_CACHE_LZ&&cacheBlocosLZ.size){const [k,x]=cacheBlocosLZ.entries().next().value;cacheBlocosLZ.delete(k);caracteresCacheLZ-=x.length;}
+  cacheBlocosLZ.set(b,v);caracteresCacheLZ+=v.length;
+ }
+ return v;
+}
+export function lerArquivoLZ(arquivo){
+ if(Array.isArray(arquivo))return arquivo.flatMap(b=>typeof b==='string'?JSON.parse(descompactarBloco(b)):[]);
+ return typeof arquivo==='string'?JSON.parse(LZString.decompressFromUTF16(arquivo)||'null'):null;
+}
+export function anexarArquivoLZ(anterior,dados){
+ const bloco=LZString.compressToUTF16(JSON.stringify(dados));
+ return [...(Array.isArray(anterior)?anterior:typeof anterior==='string'?[anterior]:[]),bloco];
+}
 export function indexarLances(edicao){
  const arquivo=edicao?.lancesAtletas||edicao?.jogos?.lancesAtletas;
  if(!arquivo)return null;
  const mapa=new Map();
- const registros=JSON.parse(LZString.decompressFromUTF16(arquivo)||'[]');
+ const registros=lerArquivoLZ(arquivo)||[];
  for(const [chave,lados] of registros){if(!mapa.has(chave))mapa.set(chave,[]);mapa.get(chave).push(lados);}
  return mapa;
 }

@@ -521,5 +521,5 @@ html[data-diamond-preview="1"][data-visual="diamante"] [data-cenario-id="r40-pre
 
 /* Copas: o tema não pode empurrar a terceira escolha para fora do diálogo. O cartão
    mantém o visual com acolchoamento vertical mínimo (a base não tem folga vertical). */
-html[data-diamond-preview="1"][data-visual="diamante"] .cce-topo{padding:4px 10px}
-html[data-diamond-preview="1"][data-visual="diamante"] .cce-confronto:not(.cce-confronto-penaltis){padding:2px 10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-topo{padding:2px 10px}
+html[data-diamond-preview="1"][data-visual="diamante"] .cce-confronto:not(.cce-confronto-penaltis){padding:1px 10px}

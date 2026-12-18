@@ -1,5 +1,6 @@
 import React, {Suspense, lazy, useEffect, useMemo, useRef, useState} from 'react';
 import {BotaoSom} from './comum/EstiloRapido.jsx';
+import {aplicarDiamondPreview} from './comum/diamond/visualDiamond.js';
 import {Gema} from './comum/Gema.jsx';
 import Icone from './comum/IconeMenu.jsx';
 import {consultarPersistente,resumoPersistente,prepararSlotPersistente,descarregarCarreiraPersistente,diagnosticarRecuperacao,snapshotRecuperacaoSobDemanda} from './simulacao/armazenamentoMundo.js';
@@ -76,6 +77,7 @@ export default function App({aberturaSeletiva=false}={}) {
       catch(e){setAviso('Não foi possível liberar a memória da carreira. '+e.message);}
       slotsAbertos.current=[];
     }
+    aplicarDiamondPreview(document.documentElement,location.search);
     navegando.current=false;setEntrada(null);
   };
   const abrir = async (modo, nova = false) => {
@@ -93,6 +95,8 @@ export default function App({aberturaSeletiva=false}={}) {
         for(const chave of chaves)if(localStorage.getItem(chave))await prepararSlotPersistente(chave);
         await sincronizarMuseuMenu(chaves);
       }else await (sincronizacao.current??=sincronizarMuseuMenu());
+      // Antes de montar o modo (inclusive portais); não altera a abertura nem os saves.
+      aplicarDiamondPreview(document.documentElement,location.search,modo);
       setEntrada({modo,nova});
     }catch(e){
       for(const chave of slotsAbertos.current){try{await descarregarCarreiraPersistente(chave);}catch{}}

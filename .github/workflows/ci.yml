@@ -230,6 +230,9 @@ jobs:
         run: |
           GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 &
           npx wait-on http://127.0.0.1:4173/A-Joia/
+          # Fixture de renderização registra os 29 pares no componente real (fora do build público).
+          npm run dev -- --host 127.0.0.1 --port 5173 --strictPort &
+          npx wait-on http://127.0.0.1:5173/tests/fixtures/diamond-cenarios.html
           # Verificação precoce dos dois cenários sensíveis: só no primeiro runner.
           # Eles continuam incluídos na suíte completa e em um dos dois shards.
           if [ "$PARTE" = "1" ]; then

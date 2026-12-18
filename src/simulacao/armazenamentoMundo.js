@@ -1,5 +1,5 @@
 import {SAVES_DE_CARREIRA,SAVE_EXPRESS_ANUAL} from './chavesCarreira.js';
-import {candidatoPontoHistoria,atualizarPontoHistoria} from './pontoRecuperacaoHistoria.js';
+import {candidatoPontoHistoria,atualizarPontoHistoria,identidadePontoAtleta,ORIGEM_PONTO_ATLETA} from './pontoRecuperacaoHistoria.js';
 import {validarBackupHistoria} from './validarBackupHistoria.js';
 import {clonarEstado} from './clonarEstado.js';
 import {serializarCarreira,lerCarreira} from './arquivoSave.js';
@@ -437,7 +437,9 @@ async function gravarPontoHistoria(chave,candidato){
      if(!atualizarPontoHistoria(m.result,candidato)){salvo=m.result;return;}
      const principal=r.result,t=principal?.c?.tecnico;
      // O registro pode ter sido trocado por outra aba depois do commit.
-     if(principal?.c?.codigo!==candidato.codigo||t?.ano!==candidato.anoCarreira||t?.temporadas?.at(-1)?.ano!==candidato.ano||!['resultado','aposentado'].includes(t?.fase))return;
+     if(principal?.c?.codigo!==candidato.codigo)return;
+     if(candidato.origem===ORIGEM_PONTO_ATLETA){const id=identidadePontoAtleta(principal);if(id?.ano!==candidato.ano||id.anoCarreira!==candidato.anoCarreira)return;}
+     else if(t?.ano!==candidato.anoCarreira||t?.temporadas?.at(-1)?.ano!==candidato.ano||!['resultado','aposentado'].includes(t?.fase))return;
      const refs=new Map();
      for(const {dono,campo} of portadores(principal)){
       const v=dono[campo];if(!ehMarcador(v))continue;

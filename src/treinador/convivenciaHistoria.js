@@ -1,6 +1,7 @@
 // Política experimental de expectativas, sem alterar OVR ou atributos permanentes.
 import {cargaDaPartidaHistoria} from './condicaoFisicaHistoria.js';
 import {criarPromessaMinutosF6,registrarPromessaMinutosF6} from './promessaMinutosF6.js';
+import {criarPromessaPosicaoF6,progressoPromessaPosicaoF6,avaliarPromessaPosicaoF6} from './promessaPosicaoF6.js';
 import {criarPromessaStatusF6,avaliarPromessaStatusF6} from './promessaStatusF6.js';
 import {criarPromessaRenovacaoF6,avaliarPromessaRenovacaoF6} from './promessaRenovacaoF6.js';
 import {criarMetaDesempenhoF6,registrarMetaDesempenhoF6,producaoNaPartidaF6} from './metaDesempenhoF6.js';
@@ -71,6 +72,14 @@ export function agirConvivenciaHistoria(c,acao={}){
   if(!promessaStatusF6)return c;
   return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,promessaStatusF6}:a)}}};
  }
+ // F6.3: promessa de aprendizado de posição; usa as mesmas opções do plano F5.
+ if(acao.tipo==='promessa-posicao'){
+  if(!anterior||anterior.promessaPosicaoF6||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)return c;
+  const atleta=(Array.isArray(c.mundo?.jogadores)?c.mundo.jogadores:[]).find(p=>p&&p.clubeNome===t.clube&&id(p)===chave);
+  const promessaPosicaoF6=atleta?criarPromessaPosicaoF6(atleta,acao.posicao,s.ano):null;
+  if(!promessaPosicaoF6)return c;
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,promessaPosicaoF6}:a)}}};
+ }
  if(acao.tipo==='conversar'&&anterior&&!anterior.conversa&&avaliarExpectativaHistoria(anterior).status==='insatisfeito'){
   return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,conversa:true}:a)}}};
  }
@@ -140,6 +149,11 @@ export function pedidosSaidaHistoria(t){
 // com o estado emocional da temporada. Sem amostra não inventar insatisfação.
 const limitar=(n,a,b)=>Math.min(b,Math.max(a,n));
 const impactoExpectativa={avaliando:0,satisfeito:8,atencao:-4,insatisfeito:-14,pedido_transferencia:-24};
+export function promessaPosicaoAcordoF6(t,acordo){
+ if(!acordo?.promessaPosicaoF6)return null;
+ const atleta=elenco(t).find(j=>id(j)===acordo.id)||null;
+ return progressoPromessaPosicaoF6(acordo.promessaPosicaoF6,{atleta,exposicao:t?.exposicaoIndividualF5,ano:t?.ano});
+}
 export function promessaRenovacaoAcordoF6(t,acordo){
  if(!acordo?.promessaRenovacaoF6)return null;
  const atleta=elenco(t).find(j=>id(j)===acordo.id)||null;
@@ -155,6 +169,7 @@ function promessasOrigemF6(t){
  return s.acordos.flatMap(a=>[
   ...(a?.promessaStatusF6?.versao===1&&a.promessaStatusF6.anoOrigem===s.ano?[{tipo:'status',id:a.id,...a.promessaStatusF6}]:[]),
   ...(a?.promessaRenovacaoF6?.versao===1&&a.promessaRenovacaoF6.ano===s.ano?[{tipo:'renovacao',id:a.id,anoOrigem:s.ano,...a.promessaRenovacaoF6}]:[]),
+  ...(a?.promessaPosicaoF6?.versao===1&&a.promessaPosicaoF6.ano===s.ano?[{tipo:'posicao',id:a.id,anoOrigem:s.ano,...a.promessaPosicaoF6}]:[]),
  ]).slice(0,60);
 }
 export function promessasAnterioresF6(t){
@@ -165,6 +180,7 @@ export function promessasAnterioresF6(t){
  const ativos=new Map(elenco(t).filter(j=>!j.emprestimo&&!j.voce).map(j=>[id(j),j]));
  return lista.filter(p=>p?.anoOrigem===t.ano-1).map(p=>{
   if(p.tipo==='status')return {...p,...avaliarPromessaStatusF6(p,{presente:ativos.has(p.id),acordoAtual:atual?s.acordos.find(a=>a.id===p.id):null,fase:t.fase})};
+  if(p.tipo==='posicao')return {...p,...avaliarPromessaPosicaoF6(p,{atleta:ativos.get(p.id)||null})};
   if(p.tipo!=='renovacao')return null;
   const r=avaliarPromessaRenovacaoF6(p,{atleta:ativos.get(p.id)||null,movimentos:t.gestao?.movimentos,ano:t.ano});
   // Cumprida já contou na edição em que a renovação ocorreu.

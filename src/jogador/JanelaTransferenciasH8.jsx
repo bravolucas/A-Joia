@@ -1,6 +1,7 @@
 import React from 'react';
 import {ClubDot} from '../comum/components.jsx';
 import {clubeDe,formatarValor,papelDe,PAPEIS_CONTRATO,chancePedidoJanelaH8,rivalJanelaH8} from './rapido.js';
+import {avaliarPromessaH5} from './historia2/conversaTecnicoH5.js';
 
 // H8 — janela de transferências do meio da temporada (motor História 2.0).
 // Mostra só condições efetivamente oferecidas; a decisão é gravada antes de seguir.
@@ -25,6 +26,14 @@ export default function JanelaTransferenciasH8({c, card, ocupado, onNegociar, on
       <p className="text-sm my-2">
         Você está no {card.clube}. Ao sair agora, você deixa as copas do clube atual: a inscrição é única, então só disputa as copas do clube novo na próxima temporada.
       </p>
+      {(() => {
+        const pr = c && avaliarPromessaH5(c, card);
+        if (!pr || pr.situacao === 'cedo' || pr.situacao === 'cumprida') return null;
+        return <p className="text-sm my-2 rounded-lg border border-[#D8B44A]/40 p-2">
+          Seu contrato promete papel de <strong>{pr.rotulo.toLowerCase()}</strong> (≈{Math.round(pr.alvo * 100)}% dos jogos), mas na temporada você chegou a ≈{Math.round(pr.real * 100)}%.
+          {pr.situacao === 'descumprida' ? ' Os clubes sabem que você quer sair: os pedidos têm mais chance.' : ' A promessa está em risco, e isso já pesa um pouco a seu favor na mesa.'}
+        </p>;
+      })()}
       {!abertas.length && <p className="text-sm my-3">{j.ofertas.length ? 'As propostas foram retiradas.' : 'Nenhum clube fez proposta formal nesta janela.'}</p>}
       <ul className="flex flex-col gap-3 my-3">
         {abertas.map(o => {

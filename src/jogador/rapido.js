@@ -26,6 +26,7 @@ import {ITENS_PESSOAIS} from './itensPessoais.js';
 import {iniciarCamisas,aposentarDonoCamisa,prepararCamisaSelecao,sincronizarCamisasSelecao} from './camisasCarreira.js';
 import {estatisticasDecisao} from './decisaoDeJogo.js';
 import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,concluirEventoJogador,encerrarCopasClubeH8} from './copasJogador.js';
+import {avaliarPromessaH5,bonusJanelaPromessaH5} from './historia2/conversaTecnicoH5.js';
 import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chancePedidoH8} from './historia2/janelaH8.js';
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
 import {perfilProducaoH6} from './historia2/producaoPartida.js';
@@ -4528,7 +4529,9 @@ function atualizarOfertaH8(card, clube, f) {
  * A chance considera o perfil do empresário. Se falhar, o clube retira a proposta.
  */
 export function chancePedidoJanelaH8(c, card, oferta, pedido) {
-  return chancePedidoH8({forcaDestino: oferta.forca, forcaAtual: clubeDe(card.clube)?.forca, ovr: card.ovr, empresario: empresarioDe(c).id, pedido});
+  // H5: com a promessa de papel descumprida, o clube sabe que o atleta quer sair e cede mais.
+  const extra = bonusJanelaPromessaH5(avaliarPromessaH5(c, card));
+  return Math.min(85, chancePedidoH8({forcaDestino: oferta.forca, forcaAtual: clubeDe(card.clube)?.forca, ovr: card.ovr, empresario: empresarioDe(c).id, pedido}) + extra);
 }
 export function rivalJanelaH8(card, oferta) {
   return (card.janelaH8?.ofertas || []).filter(o => o.clube !== oferta.clube && o.situacao === 'aberta' && o.salario > oferta.salario)

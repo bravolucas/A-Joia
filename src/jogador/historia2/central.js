@@ -3,6 +3,7 @@ import {diagnosticarTitularidadeH5} from './titularidade.js';
 import {resumirLivroH6} from './participacao.js';
 import {resumirProducaoH6} from './producaoPartida.js';
 import {diarioEscolhasH9,imprensaH10,relacoesH11} from './narrativa.js';
+import {conversaTecnicoH5,avaliarPromessaH5} from './conversaTecnicoH5.js';
 import {consultarFormacaoH3,projetarSelecaoH12,projetarFinancasH13} from './formacaoSelecaoFinancas.js';
 import {projetarHistoricoH14} from './historicoLegado.js';
 import {projetarCicloH} from './cicloTemporada.js';
@@ -53,6 +54,7 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    atleta:{...a,ovr:num(ovr),moral:num(c.moral),confianca:num(c.jornada?.espacoClubes?.[a.clube]?.confianca)},
    contrato:{clube:txt(c.contrato?.clube),papel:papeis[c.contrato?.papel]??null,restantes:num(c.contrato?.restantes),emprestimo:txt(c.emprestimo?.destino)},
    proxima,agenda,titularidade:diagnosticarTitularidadeH5(c,ovr),
+   ...(c.historia2?.motorLiga===1&&andamento?(()=>{const t=diagnosticarTitularidadeH5(c,ovr);return {conversaTecnico:conversaTecnicoH5(c,estado.card,{treinador:t?.treinador,concorrentes:t?.concorrentes||[]}),promessaPapel:avaliarPromessaH5(c,estado.card)};})():{}),
    participacao:andamento&&estado.card.livroH6?.atletaId===a.id&&estado.card.livroH6?.ano===ano?resumirLivroH6(estado.card.livroH6):null,
    producaoComparativa:andamento&&estado.card.livroH6?.atletaId===a.id?resumirProducaoH6(estado.card.livroH6):ultimo?.livroH6?.atletaId===a.id?resumirProducaoH6(ultimo.livroH6):null,
    ligaConfirmada:liga?{jogos:num(liga.jogos),gols:num(liga.gols),assistencias:num(liga.assist)}:null,

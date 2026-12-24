@@ -138,3 +138,18 @@ test('H8 mesa de negociação: multa, cobrir a rival e cláusula levada ao contr
   assert.equal(multa,om.multa,'multa negociada vai para o contrato ou para o acordo');
  }
 });
+
+test('H8+H11 ídolo: recusar rende torcida, sair custa torcida',{timeout:300000},()=>{
+ const {c,card}=naJanela();
+ const idolo={...c,torcida:{...c.torcida,[card.clube]:95},jornada:{...c.jornada,capitao:{clube:card.clube,desde:c.ano-3}},
+  temporadas:[...c.temporadas,...Array(5).fill(null).map((_,i)=>({ano:c.ano-6+i,clube:card.clube,jogos:30,gols:8,titulos:[{tipo:'liga'}]}))]};
+ const antes=idolo.torcida[card.clube];
+ const r=decidirJanelaH8(idolo,card,{acao:'recusar'});
+ assert.ok(r.c.torcida[card.clube]>antes,'ficou por amor à camisa');
+ assert.equal(idolo.torcida[card.clube],antes,'não altera o objeto original');
+ const o=card.janelaH8.ofertas[0];
+ const s=decidirJanelaH8(idolo,card,{acao:'aceitar',clube:o.clube});
+ assert.ok(s.c.torcida[card.clube]<antes,'saída magoa a torcida');
+ const comum=decidirJanelaH8(c,card,{acao:'recusar'});
+ assert.equal(comum.c.torcida[card.clube],c.torcida[card.clube],'sem identificação, nada muda');
+});

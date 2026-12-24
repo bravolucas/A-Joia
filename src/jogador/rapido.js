@@ -27,6 +27,7 @@ import {iniciarCamisas,aposentarDonoCamisa,prepararCamisaSelecao,sincronizarCami
 import {estatisticasDecisao} from './decisaoDeJogo.js';
 import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,concluirEventoJogador,encerrarCopasClubeH8} from './copasJogador.js';
 import {avaliarPromessaH5,bonusJanelaPromessaH5} from './historia2/conversaTecnicoH5.js';
+import {efeitoJanelaIdentificacaoH11} from './historia2/identificacaoH11.js';
 import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chancePedidoH8} from './historia2/janelaH8.js';
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
 import {perfilProducaoH6} from './historia2/producaoPartida.js';
@@ -4612,7 +4613,19 @@ export function transferirMeioTemporadaH8(c0, card0, oferta) {
 export function decidirJanelaH8(c0, card0, decisao = {}) {
   if (!janelaAbertaH8(c0, card0)) throw new Error('A janela de transferências não está aberta.');
   const card1 = card0.janelaH8?.ano === card0.ano ? card0 : abrirJanelaH8(c0, card0);
-  const fechar = (c, card, registro) => ({c, card: concluirEventoJogador({...card, janelaH8: {...card.janelaH8, decisao: registro}})});
+  // H11: ídolo ou lenda do clube atual mexe com a torcida ao ficar ou sair (só com propostas abertas).
+  const temPropostas = card1.janelaH8.ofertas.some(x => x.situacao === 'aberta');
+  const identificacao = (c, card, acao) => {
+    const ef = temPropostas && efeitoJanelaIdentificacaoH11(c0, acao);
+    if (!ef) return {c, card};
+    const c2 = c === c0 ? {...c0, torcida: {...c0.torcida}} : c;
+    c2.torcida[ef.clube] = clampR((c2.torcida[ef.clube] ?? 30) + ef.torcida, 0, 100);
+    return {c: c2, card: {...card, destaques: [...(card.destaques || []), ef.texto]}};
+  };
+  const fechar = (c, card, registro) => {
+    const r = identificacao(c, card, registro.acao === 'recusar' ? 'recusar' : 'sair');
+    return {c: r.c, card: concluirEventoJogador({...r.card, janelaH8: {...r.card.janelaH8, decisao: registro}})};
+  };
   if (decisao.acao === 'recusar' || !decisao.acao) return fechar(c0, card1, {acao: 'recusar'});
   const o = card1.janelaH8.ofertas.find(x => x.clube === decisao.clube && x.situacao === 'aberta');
   if (!o) throw new Error('Proposta indisponível.');

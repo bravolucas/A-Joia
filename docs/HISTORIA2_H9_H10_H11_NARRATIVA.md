@@ -12,3 +12,9 @@ Torcida por clube, temporadas, capitania, mentor/duplas e rivalidade a partir do
 
 ## Integração
 Central H2, preview somente leitura, abas Diário, Imprensa, Relações. Seis testes novos. Homologação de browser, integração com eventos e saves reais ainda não feita. Não publicar. Próximo bloco H3/H12/H13 e consolidação dos gates anteriores, conforme plano aprovado.
+
+## H11 — identificação com os clubes (24/12/2026)
+- `identificacaoH11.js`: pontos de 0 a 100 por clube a partir do histórico (temporadas, jogos, gols, títulos, capitania e torcida), com níveis De passagem, Querido, Ídolo e Lenda. Nada novo no save.
+- Central → Relações: "Identificação com os clubes", clube atual primeiro.
+- Consequência na janela H8 (só com propostas abertas): ídolo que recusa ganha +3 de torcida (lenda +4); ídolo que sai, por troca imediata, acordo ou pré-contrato, perde 8 (lenda 12). A tela da janela avisa antes da decisão.
+- Testes: `tests/historia2-identificacao-h11.test.mjs` e cenário de janela em `tests/historia2-janela-h8.test.mjs`.

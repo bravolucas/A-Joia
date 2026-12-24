@@ -14,3 +14,14 @@ export function planejarPreparacaoH7({posicao,inicio,jogos,intensidade='normal',
  });
  return {tipo:'planejamento',situacao,foco,opcoesFoco:[...focos[posicao]],dias,carga:avaliarCargaSemanaF5(dias,{reabilitacao:situacao==='retorno'}),aviso:'Plano do jogo, não registro de treino executado nem avaliação médica real.'};
 }
+
+// H7 — treino individual da temporada: um foco por posição, escolhido uma vez por edição.
+// O foco cresce mais (e cai mais devagar na veterania); os outros crescem um pouco menos,
+// com soma neutra. A escolha fica no card e vale para a projeção H4 da temporada inteira.
+export function focosTreinoH7(posicao){return focos[posicao]?[...focos[posicao]]:[];}
+export function escolherFocoTreinoH7(card,posicao,atributo){
+ if(!card||!Number.isInteger(card.ano)||!focos[posicao]?.includes(atributo))return card;
+ if(card.focoH7?.ano===card.ano)return card;
+ return {...card,focoH7:{versao:1,ano:card.ano,atributo}};
+}
+export const PESO_FOCO_H7=Object.freeze({foco:1.35,demais:0.93,perdaFoco:0.75});

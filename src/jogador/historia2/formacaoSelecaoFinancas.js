@@ -44,9 +44,9 @@ const ganhosValidos=g=>g!==null&&typeof g==='object'&&!Array.isArray(g)&&['salar
 export function projetarFinancasH13(c){
  if(!c)return null;
  const extrato=lista(c.temporadas).filter(t=>Number.isInteger(t?.ano)&&t.ano<c.ano&&ganhosValidos(t.ganhos)).map(t=>{
-  const {salario,bonus,comissao,manutencao,total}=t.ganhos;
+  const {salario,bonus,comissao,manutencao,total}=t.ganhos,patrocinio=Number.isFinite(t.ganhos.patrocinio)?t.ganhos.patrocinio:0;
   const completos=[salario,bonus,comissao,manutencao,total].every(Number.isFinite);
-  return {ano:t.ano,clube:txt(t.clube),salario:num(salario),bonus:num(bonus),comissao:num(comissao),manutencao:num(manutencao),liquido:num(total),patrimonioFinal:num(t.patrimonio),conciliado:completos?Math.abs(salario+bonus-comissao-manutencao-total)<.001:null};
+  return {ano:t.ano,clube:txt(t.clube),salario:num(salario),bonus:num(bonus),patrocinio:patrocinio||null,marcaPatrocinio:txt(t.ganhos.marcaPatrocinio),comissao:num(comissao),manutencao:num(manutencao),liquido:num(total),patrimonioFinal:num(t.patrimonio),conciliado:completos?Math.abs(salario+bonus+patrocinio-comissao-manutencao-total)<.001:null};
  }).sort((a,b)=>b.ano-a.ano).slice(0,24);
  return {unidade:'mil EUR',patrimonio:num(c.patrimonio),ganhosTotais:num(c.ganhosTotais),salarioAnual:num(c.contrato?.salario),temporadasContrato:inteiro(c.contrato?.restantes),investimentos:lista(c.investimentos).filter(x=>txt(x)),extrato,temporadasSemExtrato:lista(c.temporadas).filter(t=>Number.isInteger(t?.ano)&&t.ano<c.ano&&!ganhosValidos(t.ganhos)).length};
 }

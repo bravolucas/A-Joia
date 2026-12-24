@@ -1,6 +1,8 @@
 import React from 'react';
 import {ClubDot} from '../comum/components.jsx';
-import {clubeDe,formatarValor,papelDe,PAPEIS_CONTRATO} from './rapido.js';
+import {clubeDe,formatarValor,papelDe,PAPEIS_CONTRATO,chancePedidoJanelaH8,rivalJanelaH8} from './rapido.js';
+import {avaliarPromessaH5} from './historia2/conversaTecnicoH5.js';
+import {efeitoJanelaIdentificacaoH11} from './historia2/identificacaoH11.js';
 
 // H8 — janela de transferências do meio da temporada (motor História 2.0).
 // Mostra só condições efetivamente oferecidas; a decisão é gravada antes de seguir.
@@ -9,7 +11,7 @@ const MODO = {
   'fim-temporada': 'A temporada do clube novo já terminou: acordo assinado agora, mudança no fim do ano',
 };
 
-export default function JanelaTransferenciasH8({card, ocupado, onNegociar, onDecidir}) {
+export default function JanelaTransferenciasH8({c, card, ocupado, onNegociar, onDecidir}) {
   const j = card?.janelaH8;
   if (!j) return null;
   const abertas = j.ofertas.filter(o => o.situacao === 'aberta');
@@ -25,10 +27,27 @@ export default function JanelaTransferenciasH8({card, ocupado, onNegociar, onDec
       <p className="text-sm my-2">
         Você está no {card.clube}. Ao sair agora, você deixa as copas do clube atual: a inscrição é única, então só disputa as copas do clube novo na próxima temporada.
       </p>
+      {(() => {
+        const pr = c && avaliarPromessaH5(c, card);
+        if (!pr || pr.situacao === 'cedo' || pr.situacao === 'cumprida') return null;
+        return <p className="text-sm my-2 rounded-lg border border-[#D8B44A]/40 p-2">
+          Seu contrato promete papel de <strong>{pr.rotulo.toLowerCase()}</strong> (≈{Math.round(pr.alvo * 100)}% dos jogos), mas na temporada você chegou a ≈{Math.round(pr.real * 100)}%.
+          {pr.situacao === 'descumprida' ? ' Os clubes sabem que você quer sair: os pedidos têm mais chance.' : ' A promessa está em risco, e isso já pesa um pouco a seu favor na mesa.'}
+        </p>;
+      })()}
+      {abertas.length > 0 && (() => {
+        const sair = c && efeitoJanelaIdentificacaoH11(c, 'sair'), ficar = c && efeitoJanelaIdentificacaoH11(c, 'recusar');
+        if (!sair) return null;
+        return <p className="text-sm my-2 rounded-lg border border-white/15 p-2">
+          Você é {sair.torcida <= -12 ? 'lenda' : 'ídolo'} do {sair.clube}. Sair agora custa {Math.abs(sair.torcida)} pontos de torcida; recusar as propostas rende +{ficar.torcida}.
+        </p>;
+      })()}
       {!abertas.length && <p className="text-sm my-3">{j.ofertas.length ? 'As propostas foram retiradas.' : 'Nenhum clube fez proposta formal nesta janela.'}</p>}
       <ul className="flex flex-col gap-3 my-3">
         {abertas.map(o => {
-          const papel = papelDe(o.papel), proximo = !o.negociada && sobePapel(o);
+          const papel = papelDe(o.papel), proximo = !o.negociada && sobePapel(o), rival = !o.negociada && rivalJanelaH8(card, o);
+          const chance = pedido => c ? chancePedidoJanelaH8(c, card, o, pedido) : null;
+          const rotulo = (texto, pedido) => { const p = chance(pedido); return p == null ? texto : `${texto} · ${p}%`; };
           const garantido = Number.isFinite(o.salario) && Number.isInteger(o.anos) ? o.salario * o.anos + (o.luvas || 0) : null;
           return (
             <li key={o.clube} className="rounded-lg border border-white/10 p-3">
@@ -36,7 +55,7 @@ export default function JanelaTransferenciasH8({card, ocupado, onNegociar, onDec
                 <ClubDot club={clubeDe(o.clube)} size={28}/>
                 <div className="min-w-0">
                   <strong className="block">{o.clube}</strong>
-                  <small className="opacity-80">{o.ligaNome} · você chegaria como {o.status?.toLowerCase?.() || 'opção'}</small>
+                  <small className="opacity-80">{o.ligaNome}{o.status ? ` · nível no elenco: ${o.status}` : ''}</small>
                 </div>
               </div>
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
@@ -45,19 +64,23 @@ export default function JanelaTransferenciasH8({card, ocupado, onNegociar, onDec
                 <dt className="opacity-75">Contrato</dt><dd>{o.anos} temporada(s)</dd>
                 <dt className="opacity-75">Luvas</dt><dd>{o.luvas ? formatarValor(o.luvas) : '—'}</dd>
                 {papel && <><dt className="opacity-75">Papel prometido</dt><dd>{papel.label} <span className="opacity-75">(≈{Math.round(papel.share * 100)}% dos jogos)</span></dd></>}
+                {o.multa > 0 && <><dt className="opacity-75">Multa rescisória</dt><dd>{formatarValor(o.multa)}</dd></>}
+                {o.cobriu && <><dt className="opacity-75">Concorrência</dt><dd>Igualou a proposta do {o.cobriu}</dd></>}
                 {garantido != null && <><dt className="opacity-75">Valor garantido</dt><dd>{formatarValor(garantido)}</dd></>}
               </dl>
               <p className="text-[12px] mt-2 opacity-85">{MODO[o.modo]}</p>
               <div className="flex flex-wrap gap-2 mt-3">
-                <button type="button" className="rp-btn rp-prim display text-sm" disabled={ocupado} onClick={() => onDecidir({acao: 'aceitar', clube: o.clube})}>
+                <button type="button" className="rp-btn rp-prim display text-sm px-4" disabled={ocupado} onClick={() => onDecidir({acao: 'aceitar', clube: o.clube})}>
                   {o.modo === 'imediata' ? 'Aceitar e mudar agora' : 'Assinar acordo'}
                 </button>
-                {o.preContrato && <button type="button" className="rp-btn rp-ouro display text-sm" disabled={ocupado} onClick={() => onDecidir({acao: 'preContrato', clube: o.clube})}>Pré-contrato (livre no fim do ano)</button>}
-                {!o.negociada && <button type="button" className="rp-btn rp-sec !min-h-[44px] px-3 text-[13px]" disabled={ocupado} onClick={() => onNegociar(o.clube, 'salario')}>Pedir salário maior</button>}
-                {proximo && <button type="button" className="rp-btn rp-sec !min-h-[44px] px-3 text-[13px]" disabled={ocupado} onClick={() => onNegociar(o.clube, 'papel')}>Pedir papel de {proximo.label.toLowerCase()}</button>}
+                {o.preContrato && <button type="button" className="rp-btn rp-ouro display text-sm px-4" disabled={ocupado} onClick={() => onDecidir({acao: 'preContrato', clube: o.clube})}>Pré-contrato (livre no fim do ano)</button>}
+                {!o.negociada && <button type="button" className="rp-btn rp-sec !min-h-[44px] px-3 text-[13px]" disabled={ocupado} onClick={() => onNegociar(o.clube, 'salario')}>{rotulo('Pedir salário maior', 'salario')}</button>}
+                {proximo && <button type="button" className="rp-btn rp-sec !min-h-[44px] px-3 text-[13px]" disabled={ocupado} onClick={() => onNegociar(o.clube, 'papel')}>{rotulo(`Pedir papel de ${proximo.label.toLowerCase()}`, 'papel')}</button>}
+                {!o.negociada && o.multa > 0 && <button type="button" className="rp-btn rp-sec !min-h-[44px] px-3 text-[13px]" disabled={ocupado} onClick={() => onNegociar(o.clube, 'multa')}>{rotulo('Pedir multa menor', 'multa')}</button>}
+                {rival && <button type="button" className="rp-btn rp-sec !min-h-[44px] px-3 text-[13px]" disabled={ocupado} onClick={() => onNegociar(o.clube, 'cobrir')}>{rotulo(`Pedir para cobrir o ${rival.clube}`, 'cobrir')}</button>}
               </div>
-              {!o.negociada && <p className="text-[12px] mt-2 opacity-75">Você tem um pedido por proposta. Se o clube não aceitar, retira a oferta.</p>}
-              {o.negociada && <p className="text-[12px] mt-2 opacity-80">{o.negociada === 'papel' ? 'O clube aceitou o papel pedido' : 'Condições já renegociadas'}: esta é a proposta final.</p>}
+              {!o.negociada && <p className="text-[12px] mt-2 opacity-75">Você tem um pedido por proposta; a porcentagem é a chance com o seu empresário. Se o clube não aceitar, retira a oferta.</p>}
+              {o.negociada && <p className="text-[12px] mt-2 opacity-80">{{papel: 'O clube aceitou o papel pedido', multa: 'O clube aceitou baixar a multa', cobrir: 'O clube cobriu a proposta rival'}[o.negociada] || 'Condições já renegociadas'}: esta é a proposta final.</p>}
             </li>
           );
         })}

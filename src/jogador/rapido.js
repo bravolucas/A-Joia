@@ -26,7 +26,12 @@ import {ITENS_PESSOAIS} from './itensPessoais.js';
 import {iniciarCamisas,aposentarDonoCamisa,prepararCamisaSelecao,sincronizarCamisasSelecao} from './camisasCarreira.js';
 import {estatisticasDecisao} from './decisaoDeJogo.js';
 import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,concluirEventoJogador,encerrarCopasClubeH8} from './copasJogador.js';
-import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chanceNegociacaoH8} from './historia2/janelaH8.js';
+import {avaliarPromessaH5,bonusJanelaPromessaH5} from './historia2/conversaTecnicoH5.js';
+import {efeitoJanelaIdentificacaoH11} from './historia2/identificacaoH11.js';
+import {receitaPatrocinioH13} from './historia2/patrociniosH13.js';
+import {promessaQuebradaH9,registrarDilemaH9,bonusJanelaDilemaH9,ESCOLHAS_PROMESSA_H9} from './historia2/dilemasH9.js';
+import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chancePedidoH8} from './historia2/janelaH8.js';
+import {veiculoColetivaH10,registrarColetivaH10,relacoesImprensaH10} from './historia2/coberturaImprensaH10.js';
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
 import {perfilProducaoH6} from './historia2/producaoPartida.js';
 import {completarHistoricoCopasMundo} from '../simulacao/copasExternasMundo.js';
@@ -933,12 +938,16 @@ function fecharFinancas(c, card) {
   const bonus = k.bonusGol * card.gols + Math.round(salario * 0.1) * nTit + (card.bola?.pos === 1 ? Math.round(salario * 0.3) : 0);
   const comissao = Math.round((salario + bonus) * (emp.comissao || 0));
   const manutencao = efeitosInv(c).filter((i) => i.luxo).reduce((s, i) => s + Math.round(i.custo * 0.06), 0);
-  const total = salario + bonus - comissao - manutencao;
+  // H13: patrocínio pessoal vigente (motor ativo), fora da comissão do empresário.
+  const patro = c.historia2?.motorLiga === 1 ? receitaPatrocinioH13(c, card.ano, card.gols) : null;
+  const patrocinio = patro?.valor || 0;
+  if (patro?.fama) c.fama = clampR((c.fama || 0) + patro.fama, 0, 100);
+  const total = salario + bonus + patrocinio - comissao - manutencao;
   c.patrimonio = Math.max(0, (c.patrimonio || 0) + total);
-  c.ganhosTotais = (c.ganhosTotais || 0) + salario + bonus;
+  c.ganhosTotais = (c.ganhosTotais || 0) + salario + bonus + patrocinio;
   k.restantes = Math.max(0, (k.restantes ?? 1) - 1);
   c.contrato = k;
-  return { salario, bonus, comissao, manutencao, total };
+  return { salario, bonus, comissao, manutencao, total, ...(patro ? { patrocinio, marcaPatrocinio: patro.marca } : {}) };
 }
 
 /* ---------- pós-carreira (os mesmos caminhos do Modo Carreira) ---------- */
@@ -2874,6 +2883,26 @@ export const EVENTOS = [
     ],
   },
   {
+    // H9: dilema nascido do campo (promessa de papel H5 descumprida na temporada anterior).
+    id: "promessaQuebrada", icone: "🗣️",
+    peso: (c) => (c.historia2?.motorLiga === 1 && !c.tecnico && !c.aposentado && promessaQuebradaH9(c) ? 4 : 0),
+    preparar: (c) => ({ p: promessaQuebradaH9(c) }),
+    titulo: () => "A promessa não foi cumprida",
+    texto: (c, ctx) => `O contrato prometia papel de ${ctx.p.rotulo.toLowerCase()} (≈${Math.round(ctx.p.alvo * 100)}% dos jogos), mas na última temporada você chegou a ≈${Math.round(ctx.p.real * 100)}%. Como você reage?`,
+    opcoes: () => {
+      const confianca = (c, d) => { const j = iniciarJornada(c); j.espacoClubes = j.espacoClubes || {}; const e = j.espacoClubes[c.clubeNome] || (j.espacoClubes[c.clubeNome] = { clube: c.clubeNome, confianca: 50, plano: null, desde: c.ano }); e.confianca = clampR((e.confianca ?? 50) + d, 0, 100); };
+      const marcar = (c, escolha) => { Object.assign(c, registrarDilemaH9(c, escolha)); };
+      return [
+        { id: "conversar", label: "Conversar com o técnico em particular", dica: "Confiança do clube sobe · pesa na escalação",
+          efeito: (c) => { confianca(c, ESCOLHAS_PROMESSA_H9.conversar.confianca); mexerMoral(c, ESCOLHAS_PROMESSA_H9.conversar.moral); marcar(c, "conversar"); return r("O técnico ouviu e prometeu olhar com mais atenção para você."); } },
+        { id: "imprensa", label: "Reclamar publicamente", dica: "Imprensa e torcida reagem · técnico fica incomodado",
+          efeito: (c) => { confianca(c, ESCOLHAS_PROMESSA_H9.imprensa.confianca); c.torcida[c.clubeNome] = clampR((c.torcida[c.clubeNome] ?? 30) + ESCOLHAS_PROMESSA_H9.imprensa.torcida, 0, 100); Object.assign(c, registrarColetivaH10(c, { ano: c.ano, tom: "agressivo", veiculoId: "portal", origem: "dilema" })); marcar(c, "imprensa"); return r("A declaração virou manchete. A torcida gostou; o técnico, não."); } },
+        { id: "sair", label: "Pedir para ser negociado", dica: "Janela do meio do ano mais fácil · clube perde confiança",
+          efeito: (c) => { confianca(c, ESCOLHAS_PROMESSA_H9.sair.confianca); marcar(c, "sair"); return r("Seu empresário avisou o mercado: na janela do meio do ano, os clubes vão cedendo mais."); } },
+      ];
+    },
+  },
+  {
     id: "capitao", icone: "🎖️",
     peso: (c) => (c.idade >= 24 && (c.temporadas || []).filter(t => t.clube === c.clubeNome).length >= 3 && c.moral >= 50 && ["Titular", "Estrela do time"].includes(statusNoClube(c).label) && (c.torcida[c.clubeNome] ?? 0) >= 60 && c.jornada?.capitao?.clube !== c.clubeNome ? (anosSeguidosNoClube(c, c.clubeNome) >= ANOS_FIDELIDADE ? 2.8 : 1.8) : 0),
     titulo: () => "A braçadeira é sua?",
@@ -3063,7 +3092,7 @@ const RISCOS = {
   "novoTecnico:aceitar": "seguro", "novoTecnico:recusar": "arriscado", "novoTecnico:conversar": "equilibrado",
   "pretemporada:elite": "arriscado", "pretemporada:preservar": "seguro", "pretemporada:equilibrio": "equilibrado",
   "fortuna:aceitar": "arriscado", "fortuna:recusar": "seguro", "fortuna:leilao": "equilibrado",
-  "capitao:aceitar": "arriscado", "capitao:recusar": "seguro",
+  "capitao:aceitar": "arriscado", "capitao:recusar": "seguro", "promessaQuebrada:conversar": "seguro", "promessaQuebrada:imprensa": "arriscado", "promessaQuebrada:sair": "equilibrado",
   "noitada:ir": "arriscado", "noitada:casa": "seguro", "noitada:rapido": "equilibrado",
   "mentor:aceitar": "equilibrado", "mentor:sozinho": "seguro", "mentor:folgas": "seguro",
   "emprestimo:ficar": "arriscado", "forcarSaida:forcar": "arriscado", "forcarSaida:aguentar": "seguro",
@@ -4162,7 +4191,9 @@ export function gerarColetiva(c, card) {
       : ovr - clubeDe(c.clubeNome).forca >= 4 ? "mercado" : "geral";
     const def = COLETIVAS[contexto];
     return {
-      contexto, veiculo: pick(JORNALISTAS), pergunta: def.pergunta(c, card),
+      contexto, ...(c.historia2?.motorEstatisticas === 1
+        ? (() => { const v = veiculoColetivaH10(c.codigo, c.ano); return {veiculo: v.nome, veiculoId: v.id}; })()
+        : {veiculo: pick(JORNALISTAS)}), pergunta: def.pergunta(c, card),
       opcoes: Object.entries(def.tons).map(([id, [fala]]) => {
         const tom = TONS_COLETIVA_RAPIDO[id];
         return { id, label: tom.label, icone: tom.icone, fala };
@@ -4203,6 +4234,15 @@ export function responderColetiva(c0, coletiva, tomId) {
       ef.ofertas && "o mercado ouviu",
     ].filter(Boolean);
     c.coletivas = (c.coletivas || 0) + 1; c.ultimaColetiva = c.ano;
+    // H10: no motor ativo, a resposta mexe na relação com cada veículo.
+    if (coletiva.veiculoId && c.historia2?.motorEstatisticas === 1) {
+      const antes = Object.fromEntries(relacoesImprensaH10(c).map((v) => [v.id, v]));
+      const c2 = registrarColetivaH10(c, { ano: c.ano, tom: tomId, veiculoId: coletiva.veiculoId });
+      const depois = relacoesImprensaH10(c2);
+      const imprensa = depois.filter((v) => v.relacao !== antes[v.id].relacao)
+        .map((v) => `${v.nome} ${v.relacao > antes[v.id].relacao ? "+" : ""}${v.relacao - antes[v.id].relacao} (${v.rotulo})`);
+      return { c: c2, resultado: { fala, notas, efeitos, imprensa } };
+    }
     return { c, resultado: { fala, notas, efeitos } };
   });
 }
@@ -4513,7 +4553,7 @@ export function abrirJanelaH8(c, card) {
     const modo = modoTransferenciaH8({dataJanela: data, destinoEuropa, destinoNoCalendario: naAgenda.has(o.clube) && o.ligaId !== 'serieC'});
     return {clube: o.clube, cor: o.cor, forca: o.forca, ligaId: o.ligaId, ligaNome: o.ligaNome, status: o.status,
       valor: valorTransferencia(c, o.clube), salario: contrato.salario, anos: contrato.anos, luvas: 0,
-      papel: contrato.papel, papelMaximo: papelMaximo(c, o.clube),
+      papel: contrato.papel, papelMaximo: papelMaximo(c, o.clube), multa: contrato.multa,
       modo, preContrato: pre, negociada: false, situacao: 'aberta'};
   });
   return {...card, janelaH8: {versao: 1, ano: card.ano, data, ofertas: lista, decisao: null}};
@@ -4523,23 +4563,38 @@ function atualizarOfertaH8(card, clube, f) {
 }
 /**
  * Uma rodada de negociação por proposta, com um único pedido:
- * objetivo 'salario' (padrão) melhora salário e luvas; 'papel' pede um papel
- * prometido acima (até o máximo que o clube aceita). Se falhar, o clube retira a proposta.
+ * 'salario' melhora salário e luvas; 'papel' sobe o papel prometido (até o máximo do clube);
+ * 'multa' baixa a multa rescisória; 'cobrir' usa a melhor proposta rival para o clube igualar o salário.
+ * A chance considera o perfil do empresário. Se falhar, o clube retira a proposta.
  */
+export function chancePedidoJanelaH8(c, card, oferta, pedido) {
+  // H5: com a promessa de papel descumprida, o clube sabe que o atleta quer sair e cede mais.
+  const extra = bonusJanelaPromessaH5(avaliarPromessaH5(c, card)) + bonusJanelaDilemaH9(c, card.ano, card.clube);
+  return Math.min(85, chancePedidoH8({forcaDestino: oferta.forca, forcaAtual: clubeDe(card.clube)?.forca, ovr: card.ovr, empresario: empresarioDe(c).id, pedido}) + extra);
+}
+export function rivalJanelaH8(card, oferta) {
+  return (card.janelaH8?.ofertas || []).filter(o => o.clube !== oferta.clube && o.situacao === 'aberta' && o.salario > oferta.salario)
+    .sort((a, b) => b.salario - a.salario)[0] || null;
+}
 export function negociarJanelaH8(c, card, clube, objetivo = 'salario') {
   if (!janelaAbertaH8(c, card) || card.janelaH8?.ano !== card.ano) throw new Error('A janela de transferências não está aberta.');
   const o = card.janelaH8.ofertas.find(x => x.clube === clube && x.situacao === 'aberta');
   if (!o) throw new Error('Proposta indisponível.');
   if (o.negociada) throw new Error('Essa proposta já foi negociada.');
+  if (!['salario', 'papel', 'multa', 'cobrir'].includes(objetivo)) throw new Error('Pedido de negociação desconhecido.');
   const iPapel = PAPEIS_CONTRATO.findIndex(p => p.id === o.papel), iMax = PAPEIS_CONTRATO.findIndex(p => p.id === o.papelMaximo);
   if (objetivo === 'papel' && !(iPapel >= 0 && iMax > iPapel)) throw new Error('O clube não promete um papel acima deste.');
-  if (objetivo !== 'salario' && objetivo !== 'papel') throw new Error('Pedido de negociação desconhecido.');
-  const chanceOk = chanceNegociacaoH8({forcaDestino: o.forca, forcaAtual: clubeDe(card.clube)?.forca, ovr: card.ovr});
+  if (objetivo === 'multa' && !(o.multa > 0)) throw new Error('Esta proposta não tem multa rescisória para negociar.');
+  const rival = objetivo === 'cobrir' ? rivalJanelaH8(card, o) : null;
+  if (objetivo === 'cobrir' && !rival) throw new Error('Não há proposta rival melhor para usar na negociação.');
+  const chanceOk = chancePedidoJanelaH8(c, card, o, objetivo);
   const ok = hashTexto(`${c.codigo}|${card.ano}|${clube}|negociacao-h8`) % 100 < chanceOk;
-  if (ok && objetivo === 'papel') return atualizarOfertaH8(card, clube, x => ({...x, negociada: 'papel', papel: PAPEIS_CONTRATO[iPapel + 1].id}));
-  return ok
-    ? atualizarOfertaH8(card, clube, x => ({...x, negociada: 'salario', salario: Math.round(x.salario * 1.12), luvas: Math.round(x.salario * 0.15)}))
-    : atualizarOfertaH8(card, clube, x => ({...x, negociada: true, situacao: 'retirada'}));
+  if (!ok) return atualizarOfertaH8(card, clube, x => ({...x, negociada: objetivo, situacao: 'retirada'}));
+  return atualizarOfertaH8(card, clube, x => ({...x, negociada: objetivo,
+    ...(objetivo === 'papel' ? {papel: PAPEIS_CONTRATO[iPapel + 1].id} : {}),
+    ...(objetivo === 'salario' ? {salario: Math.round(x.salario * 1.12), luvas: Math.round(x.salario * 0.15)} : {}),
+    ...(objetivo === 'multa' ? {multa: Math.round(x.multa * 0.65)} : {}),
+    ...(objetivo === 'cobrir' ? {salario: Math.round(rival.salario * 1.02), luvas: Math.max(x.luvas || 0, rival.luvas || 0), cobriu: rival.clube} : {})}));
 }
 /** Troca efetiva de clube no meio da temporada, já no calendário em curso. */
 export function transferirMeioTemporadaH8(c0, card0, oferta) {
@@ -4549,7 +4604,7 @@ export function transferirMeioTemporadaH8(c0, card0, oferta) {
   if (!destinoEq) throw new Error('Clube de destino fora do calendário desta temporada.');
   const ligaB = destinoEq.liga;
   const c = copiaLeveH8(c0);
-  transferir(c, oferta.clube, {contrato: {...contratoPadrao(c0, oferta.clube), salario: oferta.salario, ...(oferta.papel ? {papel: oferta.papel} : {})}, luvas: oferta.luvas || 0, valor: oferta.valor});
+  transferir(c, oferta.clube, {contrato: {...contratoPadrao(c0, oferta.clube), salario: oferta.salario, ...(oferta.papel ? {papel: oferta.papel} : {}), ...(oferta.multa > 0 ? {multa: oferta.multa} : {})}, luvas: oferta.luvas || 0, valor: oferta.valor});
   c.ultimaTransferencia.origemH8 = 'meio-temporada'; c.ultimaTransferencia.data = data;
   const destino = clubeDe(oferta.clube);
   const ovr = card0.ovr;
@@ -4596,18 +4651,30 @@ export function transferirMeioTemporadaH8(c0, card0, oferta) {
 export function decidirJanelaH8(c0, card0, decisao = {}) {
   if (!janelaAbertaH8(c0, card0)) throw new Error('A janela de transferências não está aberta.');
   const card1 = card0.janelaH8?.ano === card0.ano ? card0 : abrirJanelaH8(c0, card0);
-  const fechar = (c, card, registro) => ({c, card: concluirEventoJogador({...card, janelaH8: {...card.janelaH8, decisao: registro}})});
+  // H11: ídolo ou lenda do clube atual mexe com a torcida ao ficar ou sair (só com propostas abertas).
+  const temPropostas = card1.janelaH8.ofertas.some(x => x.situacao === 'aberta');
+  const identificacao = (c, card, acao) => {
+    const ef = temPropostas && efeitoJanelaIdentificacaoH11(c0, acao);
+    if (!ef) return {c, card};
+    const c2 = c === c0 ? {...c0, torcida: {...c0.torcida}} : c;
+    c2.torcida[ef.clube] = clampR((c2.torcida[ef.clube] ?? 30) + ef.torcida, 0, 100);
+    return {c: c2, card: {...card, destaques: [...(card.destaques || []), ef.texto]}};
+  };
+  const fechar = (c, card, registro) => {
+    const r = identificacao(c, card, registro.acao === 'recusar' ? 'recusar' : 'sair');
+    return {c: r.c, card: concluirEventoJogador({...r.card, janelaH8: {...r.card.janelaH8, decisao: registro}})};
+  };
   if (decisao.acao === 'recusar' || !decisao.acao) return fechar(c0, card1, {acao: 'recusar'});
   const o = card1.janelaH8.ofertas.find(x => x.clube === decisao.clube && x.situacao === 'aberta');
   if (!o) throw new Error('Proposta indisponível.');
   if (decisao.acao === 'preContrato') {
     if (!o.preContrato) throw new Error('Pré-contrato só é possível no último ano de contrato.');
-    const c = {...c0, transferenciaAcordadaH8: {ano: card1.ano, clube: o.clube, salario: o.salario, luvas: o.luvas || 0, valor: 0, tipo: 'livre', preContrato: true, papel: o.papel || null}};
+    const c = {...c0, transferenciaAcordadaH8: {ano: card1.ano, clube: o.clube, salario: o.salario, luvas: o.luvas || 0, valor: 0, tipo: 'livre', preContrato: true, papel: o.papel || null, multa: o.multa || null}};
     return fechar(c, {...card1, destaques: [...(card1.destaques || []), `Pré-contrato assinado com o ${o.clube}: muda ao fim da temporada`]}, {acao: 'preContrato', clube: o.clube});
   }
   if (decisao.acao !== 'aceitar') throw new Error('Decisão de janela desconhecida.');
   if (o.modo !== 'imediata') {
-    const c = {...c0, transferenciaAcordadaH8: {ano: card1.ano, clube: o.clube, salario: o.salario, luvas: o.luvas || 0, valor: o.valor, tipo: null, papel: o.papel || null}};
+    const c = {...c0, transferenciaAcordadaH8: {ano: card1.ano, clube: o.clube, salario: o.salario, luvas: o.luvas || 0, valor: o.valor, tipo: null, papel: o.papel || null, multa: o.multa || null}};
     return fechar(c, {...card1, destaques: [...(card1.destaques || []), `Acordo fechado com o ${o.clube}: muda ao fim da temporada`]}, {acao: 'acordo', clube: o.clube});
   }
   const r = transferirMeioTemporadaH8(c0, card1, o);
@@ -4619,7 +4686,7 @@ function executarAcordoH8(c, card) {
   if (!a) return;
   delete c.transferenciaAcordadaH8;
   if (a.ano !== card.ano || a.clube === c.clubeNome || !clubeDe(a.clube)) return;
-  transferir(c, a.clube, {contrato: {...contratoPadrao(c, a.clube), salario: a.salario, ...(papelDe(a.papel) ? {papel: a.papel} : {})}, luvas: a.luvas || 0, valor: a.valor, tipo: a.tipo});
+  transferir(c, a.clube, {contrato: {...contratoPadrao(c, a.clube), salario: a.salario, ...(papelDe(a.papel) ? {papel: a.papel} : {}), ...(a.multa > 0 ? {multa: a.multa} : {})}, luvas: a.luvas || 0, valor: a.valor, tipo: a.tipo});
   c.ultimaTransferencia.origemH8 = a.preContrato ? 'pre-contrato' : 'acordo-janela';
   card.destaques.push(a.preContrato ? `Pré-contrato cumprido: chega ao ${a.clube} de graça` : `Acordo da janela cumprido: chega ao ${a.clube}`);
 }

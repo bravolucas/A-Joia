@@ -14,6 +14,9 @@ import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
 import {iniciarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
 import {iniciarSaudeH7} from './historia2/saudeLiga.js';
 import {escolherTreinoH7} from './historia2/treinoCalendario.js';
+import {escolherFocoTreinoH7} from './historia2/preparacao.js';
+import {assinarPatrocinioH13} from './historia2/patrociniosH13.js';
+import {reconhecimentoH15} from './historia2/reconhecimentoH15.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
 import {registrarPrologoH3,registrarSessaoBaseH3,resultadoBaseH3,focosFormacaoH3,interesseClubeBaseH3,jogarAmistosoBaseH3,mediaAmistososBaseH3,relatorioObservadorH3} from './historia2/formacaoSelecaoFinancas.js';
 import './Carreiras.css';
@@ -1263,6 +1266,14 @@ function TelaColetiva({ c, coletiva, resposta, onResponder, onSeguir }) {
             {resposta.efeitos.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-3">
                 {resposta.efeitos.map((e) => <span key={e} className="rp-chip" style={{ color: "#C9D9E8", background: "rgba(255,255,255,.07)" }}>{e}</span>)}
+              </div>
+            )}
+            {resposta.imprensa?.length > 0 && (
+              <div className="mt-3" aria-label="Relação com a imprensa">
+                <div className="text-[12px] uppercase tracking-[0.12em] text-[#9EB5C9]">Como a imprensa recebeu</div>
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  {resposta.imprensa.map((e) => <span key={e} className="rp-chip" style={{ color: "#C9D9E8", background: "rgba(255,255,255,.07)" }}>{e}</span>)}
+                </div>
               </div>
             )}
           </div>
@@ -3034,7 +3045,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
       {painel ? <CartaoCarreira c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
         : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
-        {centralH2&&<CentralHistoria2 modelo={centralH2} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>}
+        {centralH2&&<CentralHistoria2 modelo={centralH2} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onPatrocinio={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento'||st.c?.historia2?.motorLiga!==1)return st;const c2=assinarPatrocinioH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onFocoTreino={salvando?undefined:(atributo=>setEstado(st=>{if(st.c?.historia2?.motorEvolucao!==1||!st.card)return st;const k=escolherFocoTreinoH7(st.card,st.c.posicao,atributo);return k===st.card?st:{...st,card:k,auto:false};}))} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>}
         {etapa === "criacao" && (treinadorDireto
           ? <CriacaoTecnico onCriar={criarTecnico} salvando={salvando} />
           : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} previewHistoria2={previewH2&&chaveSave===SAVE_HISTORIA} />)}
@@ -3079,7 +3090,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && !estadualAberto && <section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">Copa de seleções</h2><p className="my-3 text-sm">O sorteio, o chaveamento e suas estratégias estão salvos.</p><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>Retomar Copa do Mundo →</button></section>}
         {etapa === "copa" && (!card?.copaCompartilhada||card.copa.fim) && card?.copa && <TelaCopa key={`${card.copa.etapa}:${card.copa.fase}:${card.copa.jogos.length}`} c={c} card={card} jogadaSalva={estado.copaJogada} onRegistrar={jogada=>setEstado(st=>({...st,copaJogada:jogada,auto:false}))} onAvancar={avancarCopa} />}
-        {etapa === "janelaH8" && card?.janelaH8 && <JanelaTransferenciasH8 card={card} ocupado={salvando} onNegociar={(clube,objetivo)=>{try{setEstado(st=>({...st,card:negociarJanelaH8(c,card,clube,objetivo),auto:false}));}catch(erro){ERRO_SAVE(erro.message||'Não foi possível negociar esta proposta.');}}} onDecidir={decisao=>{try{const r=decidirJanelaH8(c,card,decisao);seguirAgendaJogador(r.c,r.card);}catch(erro){ERRO_SAVE(erro.message||'Não foi possível registrar a decisão da janela.');}}}/>}
+        {etapa === "janelaH8" && card?.janelaH8 && <JanelaTransferenciasH8 c={c} card={card} ocupado={salvando} onNegociar={(clube,objetivo)=>{try{setEstado(st=>({...st,card:negociarJanelaH8(c,card,clube,objetivo),auto:false}));}catch(erro){ERRO_SAVE(erro.message||'Não foi possível negociar esta proposta.');}}} onDecidir={decisao=>{try{const r=decidirJanelaH8(c,card,decisao);seguirAgendaJogador(r.c,r.card);}catch(erro){ERRO_SAVE(erro.message||'Não foi possível registrar a decisão da janela.');}}}/>}
         {etapa === "retomarTemporada" && <section className="max-w-xl mx-auto rp-painel p-5"><button className="rp-btn rp-ouro" disabled={salvando} onClick={()=>seguirAgendaJogador(c,card)}>Continuar temporada →</button></section>}
         {etapa === "momento" && card?.pendente && <TelaMomento key={`${card.ano}:${(card.momentos || []).length}`} c={c} momento={card.pendente} onReacao={tipo=>setEstado(st=>({...st,c:reagirReencontro(st.c,{...st.card.pendente,adversario:contextoMomento(st.c,st.card.pendente).adversario},tipo)}))} onRegistrar={r=>setEstado(st=>({...st,auto:false,card:{...st.card,pendente:{...st.card.pendente,mini:r.mini,decisaoJogo:r,lance:{...(st.card.pendente.lance||{}),disputa:false,minuto:st.card.pendente.lance?.minuto||89,gp:st.card.pendente.lance?.gp||0,gc:st.card.pendente.lance?.gc||0}}}}))} onFim={fimMomento} />}
 
@@ -3094,7 +3105,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           <p>{c.tecnico.temporadas.length} temporadas · {c.tecnico.vitorias} vitórias · {c.tecnico.titulos} títulos</p>
           <button className="expresso-primario" onClick={etapa === 'fim' ? sairParaMenu : () => setLegadoTecnicoAberto(false)}>{etapa === 'fim' ? 'Voltar ao início' : 'Voltar à carreira'}</button>
         </section>}
-        {previewH2&&chaveSave===SAVE_HISTORIA&&etapa==='fim'&&!apresentacao&&c?.aposentado&&<LegadoH15 l={consultarLegadoH15(c)}/>}
+        {previewH2&&chaveSave===SAVE_HISTORIA&&etapa==='fim'&&!apresentacao&&c?.aposentado&&<LegadoH15 l={consultarLegadoH15(c)} r={c.historia2?.motorEstatisticas===1?reconhecimentoH15(c):null}/>}
         {etapa === "fim" && !treinadorDireto && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={sairParaMenu} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
         {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onPreliminarF12={acao=>setEstado(st=>{const novo=agirPreliminarF12(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onConvivenciaHistoria={acao=>setEstado(st=>{const novo=agirConvivenciaHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onScoutingHistoria={acao=>setEstado(st=>{const novo=agirScoutingHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}

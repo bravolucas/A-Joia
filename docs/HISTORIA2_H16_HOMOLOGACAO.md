@@ -73,3 +73,23 @@ Não alterar main neste PR draft. Se o candidato falhar, corrigir branch integra
 - Importação aceita o atleta pelo mesmo critério do ponto: versão 1, atributos, temporadas em ordem, arquivo histórico completo, cadastro mundial, sem referências externas. Destino sempre o slot da História, que precisa estar vazio.
 - Custo: uma cópia por temporada fechada, feita no IndexedDB sem descompactar o universo; nenhum cálculo extra por rodada.
 - Evidência: `tests/historia-jogador-ponto-backup.test.mjs` (temporada real do motor) e `tests/historia-ponto-recuperacao.spec.mjs` (IndexedDB real: ponto, temporada em andamento, exportar, importar em slot vazio, recarregar).
+
+## Rodada 24/12/2026 — H8 na temporada e motor ativo como padrão
+- **H8 (#412):** janela de transferências no meio da temporada (julho para Brasil e demais ligas, janeiro para a Europa), atrás da flag `motorMercado`. Propostas formais com valor, salário, duração, luvas e papel prometido; um pedido por proposta (salário ou papel); troca imediata quando a liga do clube novo ainda tem trecho, senão acordo para o fechamento; pré-contrato no último ano. A temporada dividida em trechos é conciliada por clube. Gate H8 "mercado durante temporada, pré-contratos, propostas formais, negociação e persistência de transferências" coberto por `tests/historia2-janela-h8.test.mjs` e pelo navegador abaixo.
+- **100 carreiras no motor ativo com H8:** o workflow H16 percorre a janela com política determinística por carreira (recusar, troca imediata, acordo/pré-contrato, negociação). 100/100 aprovadas no SHA do #412.
+- **Ativação padrão (#413):** carreira nova da História nasce com todas as flags do motor; `?historia2=legado` mantém o fluxo antigo; saves existentes não migram. CI completa aprovada no SHA do #413.
+- **Navegador com IndexedDB real (`tests/historia2-padrao-janela.spec.mjs`):** criação pela tela sem parâmetro grava o motor ativo; com `?historia2=legado` não grava. Carreira real do motor pausada na janela é instalada no IndexedDB, aberta pela tela em 360/390/768/1024/1366/1920 px sem rolagem horizontal nem erro JS; em 390 e 1366 a decisão é tomada na tela, gravada, a página recarregada e o estado relido igual (clube, trecho, papel no contrato).
+- **Revisão das capturas (feita na rodada):** botões principais da janela sem respiro lateral, indicador de fases mostrando "Preparação" durante a janela e o texto "você chegaria como base" foram corrigidos; as seis larguras revisadas depois da correção.
+- Continua aberto: revisão humana das capturas da Central (spec existente), p95 comparativo com baseline equivalente e release.
+
+## p95 de desempenho — motor ativo × legado (24/12/2026)
+Fonte: logs das duas auditorias de 100 carreiras completas no SHA do #412 (motor ativo com H8 e política de janela; legado natural), extraídos linha a linha por carreira.
+
+| | carreiras ok | temporadas (mediana) | s por temporada (mediana) | s por temporada (p95) | carreira (p95) | save (mediana / p95) |
+|---|---|---|---|---|---|---|
+| Motor ativo | 100/100 | 20 | 8,9 | 12,8 | 278 s | 138,6 / 154,9 MB |
+| Legado | 100/100 | 21 | 6,5 | 9,1 | 196 s | 139,7 / 156,9 MB |
+
+- O motor ativo custa cerca de 1,4× o legado por temporada (antes da otimização de 18/12 eram 4,7×). O tamanho do save não muda.
+- Motor ativo: 2.039 de 2.045 temporadas conciliadas pelas fichas H6, 0 divergência de títulos. As 6 restantes são temporadas na Série C (ex.: H16A-002, Náutico 2028, "liga-incompleta"): a Série C não tem calendário de rodadas no motor de liga, então o fechamento usa os totais legados de propósito. Não é efeito da janela H8, que só levou essas carreiras até lá.
+- Gate "p95 comparativo com baseline equivalente": atendido com este relatório. Continua aberto: release.

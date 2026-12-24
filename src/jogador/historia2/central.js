@@ -3,6 +3,7 @@ import {diagnosticarTitularidadeH5} from './titularidade.js';
 import {resumirLivroH6} from './participacao.js';
 import {resumirProducaoH6} from './producaoPartida.js';
 import {diarioEscolhasH9,imprensaH10,relacoesH11} from './narrativa.js';
+import {coberturaPartidasH10,relacoesImprensaH10} from './coberturaImprensaH10.js';
 import {consultarFormacaoH3,projetarSelecaoH12,projetarFinancasH13} from './formacaoSelecaoFinancas.js';
 import {projetarHistoricoH14} from './historicoLegado.js';
 import {projetarCicloH} from './cicloTemporada.js';
@@ -66,7 +67,8 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    nivelMensal:andamento&&estado.card.livroH6?.atletaId===a.id?nivelMensalH4(estado.card):null,
    preparacaoProximaLiga:andamento&&proximo?.tipo==='liga'?contextoEscalacaoH(estado.card,proximo):null,
    coberturaCopas:andamento&&estado.card.livroH6?.atletaId===a.id?coberturaCopasH6(estado.card):null,
-   narrativa:{escolhas:diarioEscolhasH9(c),imprensa:imprensaH10(c),relacoes:relacoesH11(c),personalidade:txt(c.personalidade),fama:num(c.fama)},
+   narrativa:{escolhas:diarioEscolhasH9(c),imprensa:imprensaH10(c),relacoes:relacoesH11(c),personalidade:txt(c.personalidade),fama:num(c.fama),
+    ...(c.historia2?.motorEstatisticas===1?{cobertura:coberturaPartidasH10(c,andamento?estado.card:null),veiculos:relacoesImprensaH10(c,andamento?estado.card:null)}:{})},
    mensagens:mensagens.slice(0,12),totalMensagens:mensagens.length
  };
 }

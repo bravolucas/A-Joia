@@ -12,3 +12,11 @@ Torcida por clube, temporadas, capitania, mentor/duplas e rivalidade a partir do
 
 ## Integração
 Central H2, preview somente leitura, abas Diário, Imprensa, Relações. Seis testes novos. Homologação de browser, integração com eventos e saves reais ainda não feita. Não publicar. Próximo bloco H3/H12/H13 e consolidação dos gates anteriores, conforme plano aprovado.
+
+## H10 — cobertura por partida e veículos (24/12/2026)
+- `coberturaImprensaH10.js`: quatro veículos fictícios com viés próprio (Gazeta do Gramado, técnico; Rádio Arquibancada, torcedor; Portal Apito Final, sensacionalista; Canal Resenha FC, crítico). Nenhuma pessoa real e nenhuma citação.
+- Cada partida jogada (ficha H6) recebe uma manchete de um veículo escolhido de forma determinística; o tom segue o desempenho (nota, gols, assistências), o viés e a relação de antes do jogo (desafeto pesa a mão, aliado alivia).
+- A relação de cada veículo (Aliado, Simpático, Neutro, Crítico, Desafeto) acumula partida a partida, com leve retorno ao neutro (3% por jogo) para a fase recente pesar mais.
+- Tudo é derivado das fichas já gravadas: nada novo no save, saves antigos com fichas H6 ganham a cobertura sem migração, e reabrir gera o mesmo texto.
+- Central → Imprensa: "Seus veículos" e "Cobertura das partidas", só com o motor ativo. Testes em `tests/historia2-imprensa-h10.test.mjs`.
+- Pendente na H10: entrevistas e coletivas que mexam na relação, repercussão de declarações.

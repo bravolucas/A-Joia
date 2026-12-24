@@ -16,6 +16,7 @@ import {iniciarSaudeH7} from './historia2/saudeLiga.js';
 import {escolherTreinoH7} from './historia2/treinoCalendario.js';
 import {escolherFocoTreinoH7} from './historia2/preparacao.js';
 import {assinarPatrocinioH13} from './historia2/patrociniosH13.js';
+import {reconhecimentoH15} from './historia2/reconhecimentoH15.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
 import {registrarPrologoH3,registrarSessaoBaseH3,resultadoBaseH3,focosFormacaoH3,interesseClubeBaseH3,jogarAmistosoBaseH3,mediaAmistososBaseH3,relatorioObservadorH3} from './historia2/formacaoSelecaoFinancas.js';
 import './Carreiras.css';
@@ -3104,7 +3105,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           <p>{c.tecnico.temporadas.length} temporadas · {c.tecnico.vitorias} vitórias · {c.tecnico.titulos} títulos</p>
           <button className="expresso-primario" onClick={etapa === 'fim' ? sairParaMenu : () => setLegadoTecnicoAberto(false)}>{etapa === 'fim' ? 'Voltar ao início' : 'Voltar à carreira'}</button>
         </section>}
-        {previewH2&&chaveSave===SAVE_HISTORIA&&etapa==='fim'&&!apresentacao&&c?.aposentado&&<LegadoH15 l={consultarLegadoH15(c)}/>}
+        {previewH2&&chaveSave===SAVE_HISTORIA&&etapa==='fim'&&!apresentacao&&c?.aposentado&&<LegadoH15 l={consultarLegadoH15(c)} r={c.historia2?.motorEstatisticas===1?reconhecimentoH15(c):null}/>}
         {etapa === "fim" && !treinadorDireto && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={sairParaMenu} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
         {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onPreliminarF12={acao=>setEstado(st=>{const novo=agirPreliminarF12(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onConvivenciaHistoria={acao=>setEstado(st=>{const novo=agirConvivenciaHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onScoutingHistoria={acao=>setEstado(st=>{const novo=agirScoutingHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}

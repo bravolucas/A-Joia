@@ -26,3 +26,7 @@ Seis testes unitários de histórico/legado, mais um teste integrado de uma temp
 ## H14 — recordes por partida e comparativo por clube (24/12/2026)
 - `recordesPartidasH14.js`, das fichas H6 gravadas (só partidas de clube com ficha do atleta): melhor atuação (nota), mais gols num jogo, hat-tricks, maior sequência marcando, adversário "freguês" e comparativo por clube (jogos, gols, assistências, gol por jogo, nota média). Trecho anterior a uma troca no meio do ano conta para o clube de origem.
 - Central → Histórico, só com o motor ativo. Carreira real de 4 temporadas: 143 partidas, melhor atuação 9.6, dois hat-tricks. Testes em `tests/historia2-recordes-partidas-h14.test.mjs`.
+
+## H15 — reconhecimento na aposentadoria (24/12/2026)
+- `reconhecimentoH15.js`: homenagens pela identificação H11 (Lenda: jogo de despedida e camisa aposentada; Ídolo: jogo de despedida; Querido: homenagem antes de um jogo, no máximo três clubes) e Halls da Fama (do clube onde é Lenda; nacional com legado ≥ 400 ou pódio na Bola de Ouro; mundial com legado ≥ 640 ou Bola de Ouro).
+- Aparece no legado ao fim da carreira, só com o motor ativo. Carreira real completa (20 temporadas, legado 432): ídolo do Botafogo, Hall da Fama nacional. Testes em `tests/historia2-reconhecimento-h15.test.mjs`.

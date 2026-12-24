@@ -1,5 +1,6 @@
 // Notícias locais derivadas de partidas oficiais; não inventa eventos,
 // jornalistas ou declarações reais. Entrevistas são escolhas da simulação.
+import {VEICULOS_H10,rotuloRelacaoH10} from '../jogador/historia2/coberturaImprensaH10.js';
 const habilitado=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado&&!t.aposentado;
 const clamp=n=>Math.max(0,Math.min(100,n));
 export function partidasImprensaHistoria(t){
@@ -38,4 +39,32 @@ export function responderImprensaHistoria(c,opcao,ctx={}){
  const delta=opcao==='responsabilidade'?(crise?{torcida:2,moral:0}:{torcida:0,moral:0}):opcao==='grupo'?{torcida:crise?-1:1,moral:1}:{torcida:crise?0:1,moral:0};
  const resposta={id:e.id,tema:e.tema,opcao,delta};
  return {...c,tecnico:{...t,torcida:clamp(p.torcida+delta.torcida),moral:clamp((Number.isFinite(t.moral)?t.moral:50)+delta.moral),imprensaHistoria:{versao:1,clube:t.clube,ano:t.ano,respostas:[...p.respostas,resposta]}}};
+}
+
+// Veículos com viés (os mesmos da História do jogador) acompanham o técnico na temporada:
+// a relação se move com os resultados recentes e com as respostas na coletiva.
+// Derivado do calendário e das respostas gravadas; o placar não muda.
+const EFEITO_RESULTADO={tecnico:{V:1.5,E:0,D:-1.5},torcedor:{V:2.5,E:-.5,D:-2.5},sensacionalista:{V:3,E:-1,D:-3.5},critico:{V:.5,E:-1,D:-2.5}};
+const EFEITO_RESPOSTA={responsabilidade:{tecnico:3,torcedor:2,sensacionalista:-2,critico:5},grupo:{tecnico:2,torcedor:3,sensacionalista:0,critico:-1},cautela:{tecnico:3,torcedor:-1,sensacionalista:-3,critico:1}};
+const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+export function veiculosImprensaTecnico(t){
+ if(!habilitado(t))return null;
+ const rel=Object.fromEntries(VEICULOS_H10.map(v=>[v.id,50]));
+ const jogos=partidasImprensaHistoria(t).slice().reverse();
+ for(const j of jogos){const margem=Math.min(3,Math.abs(j.pro-j.contra));for(const v of VEICULOS_H10)rel[v.id]=clamp(rel[v.id]+EFEITO_RESULTADO[v.vies][j.resultado]*(1+margem*.25));}
+ const s=t.imprensaHistoria,respostas=s?.clube===t.clube&&s.ano===t.ano&&Array.isArray(s.respostas)?s.respostas:[];
+ for(const r of respostas){const ef=EFEITO_RESPOSTA[r?.opcao];if(ef)for(const v of VEICULOS_H10)rel[v.id]=clamp(rel[v.id]+(ef[v.vies]||0));}
+ return VEICULOS_H10.map(v=>({id:v.id,nome:v.nome,vies:v.vies,descricao:v.descricao,relacao:Math.round(rel[v.id]),rotulo:rotuloRelacaoH10(rel[v.id])}));
+}
+const MANCHETES={
+ V:{tecnico:'{c} controla o jogo e vence o {a}',torcedor:'Festa na arquibancada: {c} bate o {a}',sensacionalista:'{c} atropela o {a} e já sonha alto',critico:'{c} vence o {a}, mas ainda deve futebol'},
+ E:{tecnico:'{c} e {a} empatam num jogo travado',torcedor:'Empate com o {a} deixa a torcida dividida',sensacionalista:'Tropeço! {c} só empata com o {a}',critico:'{c} empata com o {a} e repete os erros'},
+ D:{tecnico:'{c} perde para o {a} e precisa ajustar a defesa',torcedor:'Derrota para o {a} irrita a torcida',sensacionalista:'Vexame: {c} cai diante do {a}',critico:'Derrota para o {a} expõe as falhas do {c}'},
+};
+export function manchetesImprensaTecnico(t,limite=5){
+ if(!habilitado(t))return [];
+ return partidasImprensaHistoria(t).slice(0,limite).map(j=>{
+  const v=VEICULOS_H10[hash(String(j.id)+'|tecnico')%VEICULOS_H10.length];
+  return {...j,veiculo:v.nome,titulo:MANCHETES[j.resultado][v.vies].replaceAll('{c}',t.clube).replaceAll('{a}',j.adversario)+` (${j.pro} × ${j.contra})`};
+ });
 }

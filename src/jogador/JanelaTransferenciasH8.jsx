@@ -36,7 +36,7 @@ export default function JanelaTransferenciasH8({card, ocupado, onNegociar, onDec
                 <ClubDot club={clubeDe(o.clube)} size={28}/>
                 <div className="min-w-0">
                   <strong className="block">{o.clube}</strong>
-                  <small className="opacity-80">{o.ligaNome} · você chegaria como {o.status?.toLowerCase?.() || 'opção'}</small>
+                  <small className="opacity-80">{o.ligaNome}{o.status ? ` · nível no elenco: ${o.status}` : ''}</small>
                 </div>
               </div>
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
@@ -49,10 +49,10 @@ export default function JanelaTransferenciasH8({card, ocupado, onNegociar, onDec
               </dl>
               <p className="text-[12px] mt-2 opacity-85">{MODO[o.modo]}</p>
               <div className="flex flex-wrap gap-2 mt-3">
-                <button type="button" className="rp-btn rp-prim display text-sm" disabled={ocupado} onClick={() => onDecidir({acao: 'aceitar', clube: o.clube})}>
+                <button type="button" className="rp-btn rp-prim display text-sm px-4" disabled={ocupado} onClick={() => onDecidir({acao: 'aceitar', clube: o.clube})}>
                   {o.modo === 'imediata' ? 'Aceitar e mudar agora' : 'Assinar acordo'}
                 </button>
-                {o.preContrato && <button type="button" className="rp-btn rp-ouro display text-sm" disabled={ocupado} onClick={() => onDecidir({acao: 'preContrato', clube: o.clube})}>Pré-contrato (livre no fim do ano)</button>}
+                {o.preContrato && <button type="button" className="rp-btn rp-ouro display text-sm px-4" disabled={ocupado} onClick={() => onDecidir({acao: 'preContrato', clube: o.clube})}>Pré-contrato (livre no fim do ano)</button>}
                 {!o.negociada && <button type="button" className="rp-btn rp-sec !min-h-[44px] px-3 text-[13px]" disabled={ocupado} onClick={() => onNegociar(o.clube, 'salario')}>Pedir salário maior</button>}
                 {proximo && <button type="button" className="rp-btn rp-sec !min-h-[44px] px-3 text-[13px]" disabled={ocupado} onClick={() => onNegociar(o.clube, 'papel')}>Pedir papel de {proximo.label.toLowerCase()}</button>}
               </div>

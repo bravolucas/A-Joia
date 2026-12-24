@@ -47,3 +47,16 @@ export function chanceNegociacaoH8({forcaDestino, forcaAtual, ovr}) {
   const subida = Number.isFinite(forcaDestino) && Number.isFinite(forcaAtual) ? forcaDestino - forcaAtual : 0;
   return Math.max(20, Math.min(80, Math.round(50 + interesse * 3 - Math.max(0, subida) * 1.5)));
 }
+
+// Perfil do empresário pesa na mesa: quem tem mais trânsito arranca mais.
+const BONUS_EMPRESARIO_H8 = Object.freeze({iniciante: -10, agressivo: 10, cauteloso: 0, midiatico: 5});
+export function bonusEmpresarioH8(id) {
+  return BONUS_EMPRESARIO_H8[id] ?? 0;
+}
+// Pedidos possíveis numa proposta da janela (um por proposta).
+export const PEDIDOS_H8 = Object.freeze(['salario', 'papel', 'multa', 'cobrir']);
+/** Chance final do pedido, já com o empresário; cobrir a proposta rival é mais difícil. */
+export function chancePedidoH8({forcaDestino, forcaAtual, ovr, empresario, pedido}) {
+  const base = chanceNegociacaoH8({forcaDestino, forcaAtual, ovr}) + bonusEmpresarioH8(empresario) - (pedido === 'cobrir' ? 10 : 0);
+  return Math.max(15, Math.min(85, base));
+}

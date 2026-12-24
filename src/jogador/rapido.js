@@ -26,7 +26,7 @@ import {ITENS_PESSOAIS} from './itensPessoais.js';
 import {iniciarCamisas,aposentarDonoCamisa,prepararCamisaSelecao,sincronizarCamisasSelecao} from './camisasCarreira.js';
 import {estatisticasDecisao} from './decisaoDeJogo.js';
 import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,concluirEventoJogador,encerrarCopasClubeH8} from './copasJogador.js';
-import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chanceNegociacaoH8} from './historia2/janelaH8.js';
+import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chancePedidoH8} from './historia2/janelaH8.js';
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
 import {perfilProducaoH6} from './historia2/producaoPartida.js';
 import {completarHistoricoCopasMundo} from '../simulacao/copasExternasMundo.js';
@@ -4513,7 +4513,7 @@ export function abrirJanelaH8(c, card) {
     const modo = modoTransferenciaH8({dataJanela: data, destinoEuropa, destinoNoCalendario: naAgenda.has(o.clube) && o.ligaId !== 'serieC'});
     return {clube: o.clube, cor: o.cor, forca: o.forca, ligaId: o.ligaId, ligaNome: o.ligaNome, status: o.status,
       valor: valorTransferencia(c, o.clube), salario: contrato.salario, anos: contrato.anos, luvas: 0,
-      papel: contrato.papel, papelMaximo: papelMaximo(c, o.clube),
+      papel: contrato.papel, papelMaximo: papelMaximo(c, o.clube), multa: contrato.multa,
       modo, preContrato: pre, negociada: false, situacao: 'aberta'};
   });
   return {...card, janelaH8: {versao: 1, ano: card.ano, data, ofertas: lista, decisao: null}};
@@ -4523,23 +4523,36 @@ function atualizarOfertaH8(card, clube, f) {
 }
 /**
  * Uma rodada de negociação por proposta, com um único pedido:
- * objetivo 'salario' (padrão) melhora salário e luvas; 'papel' pede um papel
- * prometido acima (até o máximo que o clube aceita). Se falhar, o clube retira a proposta.
+ * 'salario' melhora salário e luvas; 'papel' sobe o papel prometido (até o máximo do clube);
+ * 'multa' baixa a multa rescisória; 'cobrir' usa a melhor proposta rival para o clube igualar o salário.
+ * A chance considera o perfil do empresário. Se falhar, o clube retira a proposta.
  */
+export function chancePedidoJanelaH8(c, card, oferta, pedido) {
+  return chancePedidoH8({forcaDestino: oferta.forca, forcaAtual: clubeDe(card.clube)?.forca, ovr: card.ovr, empresario: empresarioDe(c).id, pedido});
+}
+export function rivalJanelaH8(card, oferta) {
+  return (card.janelaH8?.ofertas || []).filter(o => o.clube !== oferta.clube && o.situacao === 'aberta' && o.salario > oferta.salario)
+    .sort((a, b) => b.salario - a.salario)[0] || null;
+}
 export function negociarJanelaH8(c, card, clube, objetivo = 'salario') {
   if (!janelaAbertaH8(c, card) || card.janelaH8?.ano !== card.ano) throw new Error('A janela de transferências não está aberta.');
   const o = card.janelaH8.ofertas.find(x => x.clube === clube && x.situacao === 'aberta');
   if (!o) throw new Error('Proposta indisponível.');
   if (o.negociada) throw new Error('Essa proposta já foi negociada.');
+  if (!['salario', 'papel', 'multa', 'cobrir'].includes(objetivo)) throw new Error('Pedido de negociação desconhecido.');
   const iPapel = PAPEIS_CONTRATO.findIndex(p => p.id === o.papel), iMax = PAPEIS_CONTRATO.findIndex(p => p.id === o.papelMaximo);
   if (objetivo === 'papel' && !(iPapel >= 0 && iMax > iPapel)) throw new Error('O clube não promete um papel acima deste.');
-  if (objetivo !== 'salario' && objetivo !== 'papel') throw new Error('Pedido de negociação desconhecido.');
-  const chanceOk = chanceNegociacaoH8({forcaDestino: o.forca, forcaAtual: clubeDe(card.clube)?.forca, ovr: card.ovr});
+  if (objetivo === 'multa' && !(o.multa > 0)) throw new Error('Esta proposta não tem multa rescisória para negociar.');
+  const rival = objetivo === 'cobrir' ? rivalJanelaH8(card, o) : null;
+  if (objetivo === 'cobrir' && !rival) throw new Error('Não há proposta rival melhor para usar na negociação.');
+  const chanceOk = chancePedidoJanelaH8(c, card, o, objetivo);
   const ok = hashTexto(`${c.codigo}|${card.ano}|${clube}|negociacao-h8`) % 100 < chanceOk;
-  if (ok && objetivo === 'papel') return atualizarOfertaH8(card, clube, x => ({...x, negociada: 'papel', papel: PAPEIS_CONTRATO[iPapel + 1].id}));
-  return ok
-    ? atualizarOfertaH8(card, clube, x => ({...x, negociada: 'salario', salario: Math.round(x.salario * 1.12), luvas: Math.round(x.salario * 0.15)}))
-    : atualizarOfertaH8(card, clube, x => ({...x, negociada: true, situacao: 'retirada'}));
+  if (!ok) return atualizarOfertaH8(card, clube, x => ({...x, negociada: objetivo, situacao: 'retirada'}));
+  return atualizarOfertaH8(card, clube, x => ({...x, negociada: objetivo,
+    ...(objetivo === 'papel' ? {papel: PAPEIS_CONTRATO[iPapel + 1].id} : {}),
+    ...(objetivo === 'salario' ? {salario: Math.round(x.salario * 1.12), luvas: Math.round(x.salario * 0.15)} : {}),
+    ...(objetivo === 'multa' ? {multa: Math.round(x.multa * 0.65)} : {}),
+    ...(objetivo === 'cobrir' ? {salario: Math.round(rival.salario * 1.02), luvas: Math.max(x.luvas || 0, rival.luvas || 0), cobriu: rival.clube} : {})}));
 }
 /** Troca efetiva de clube no meio da temporada, já no calendário em curso. */
 export function transferirMeioTemporadaH8(c0, card0, oferta) {
@@ -4549,7 +4562,7 @@ export function transferirMeioTemporadaH8(c0, card0, oferta) {
   if (!destinoEq) throw new Error('Clube de destino fora do calendário desta temporada.');
   const ligaB = destinoEq.liga;
   const c = copiaLeveH8(c0);
-  transferir(c, oferta.clube, {contrato: {...contratoPadrao(c0, oferta.clube), salario: oferta.salario, ...(oferta.papel ? {papel: oferta.papel} : {})}, luvas: oferta.luvas || 0, valor: oferta.valor});
+  transferir(c, oferta.clube, {contrato: {...contratoPadrao(c0, oferta.clube), salario: oferta.salario, ...(oferta.papel ? {papel: oferta.papel} : {}), ...(oferta.multa > 0 ? {multa: oferta.multa} : {})}, luvas: oferta.luvas || 0, valor: oferta.valor});
   c.ultimaTransferencia.origemH8 = 'meio-temporada'; c.ultimaTransferencia.data = data;
   const destino = clubeDe(oferta.clube);
   const ovr = card0.ovr;
@@ -4602,12 +4615,12 @@ export function decidirJanelaH8(c0, card0, decisao = {}) {
   if (!o) throw new Error('Proposta indisponível.');
   if (decisao.acao === 'preContrato') {
     if (!o.preContrato) throw new Error('Pré-contrato só é possível no último ano de contrato.');
-    const c = {...c0, transferenciaAcordadaH8: {ano: card1.ano, clube: o.clube, salario: o.salario, luvas: o.luvas || 0, valor: 0, tipo: 'livre', preContrato: true, papel: o.papel || null}};
+    const c = {...c0, transferenciaAcordadaH8: {ano: card1.ano, clube: o.clube, salario: o.salario, luvas: o.luvas || 0, valor: 0, tipo: 'livre', preContrato: true, papel: o.papel || null, multa: o.multa || null}};
     return fechar(c, {...card1, destaques: [...(card1.destaques || []), `Pré-contrato assinado com o ${o.clube}: muda ao fim da temporada`]}, {acao: 'preContrato', clube: o.clube});
   }
   if (decisao.acao !== 'aceitar') throw new Error('Decisão de janela desconhecida.');
   if (o.modo !== 'imediata') {
-    const c = {...c0, transferenciaAcordadaH8: {ano: card1.ano, clube: o.clube, salario: o.salario, luvas: o.luvas || 0, valor: o.valor, tipo: null, papel: o.papel || null}};
+    const c = {...c0, transferenciaAcordadaH8: {ano: card1.ano, clube: o.clube, salario: o.salario, luvas: o.luvas || 0, valor: o.valor, tipo: null, papel: o.papel || null, multa: o.multa || null}};
     return fechar(c, {...card1, destaques: [...(card1.destaques || []), `Acordo fechado com o ${o.clube}: muda ao fim da temporada`]}, {acao: 'acordo', clube: o.clube});
   }
   const r = transferirMeioTemporadaH8(c0, card1, o);
@@ -4619,7 +4632,7 @@ function executarAcordoH8(c, card) {
   if (!a) return;
   delete c.transferenciaAcordadaH8;
   if (a.ano !== card.ano || a.clube === c.clubeNome || !clubeDe(a.clube)) return;
-  transferir(c, a.clube, {contrato: {...contratoPadrao(c, a.clube), salario: a.salario, ...(papelDe(a.papel) ? {papel: a.papel} : {})}, luvas: a.luvas || 0, valor: a.valor, tipo: a.tipo});
+  transferir(c, a.clube, {contrato: {...contratoPadrao(c, a.clube), salario: a.salario, ...(papelDe(a.papel) ? {papel: a.papel} : {}), ...(a.multa > 0 ? {multa: a.multa} : {})}, luvas: a.luvas || 0, valor: a.valor, tipo: a.tipo});
   c.ultimaTransferencia.origemH8 = a.preContrato ? 'pre-contrato' : 'acordo-janela';
   card.destaques.push(a.preContrato ? `Pré-contrato cumprido: chega ao ${a.clube} de graça` : `Acordo da janela cumprido: chega ao ${a.clube}`);
 }

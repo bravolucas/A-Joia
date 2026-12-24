@@ -1,5 +1,16 @@
 # Campeões das competições
 
+## Atualização de dezembro de 2026 (18/12)
+
+- Brasileirão: Flamengo — [CBF](https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-serie-a/flamengo-conquista-brasileirao-2026).
+- Libertadores: Palmeiras (quarto título) — [CBF](https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-a/a/palmeiras-e-campeao-da-conmebol-libertadores-pela-quarta-vez).
+- Copa do Brasil: Palmeiras (quinto título) — [CBF](https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil/copa-brasil-masculino/palmeiras-celebra-conquista-da-quinta-copa-do-brasil).
+- Copa Argentina: Boca Juniors — [AFA](https://www.afa.com.ar/es/posts/boca-vencio-3-0-a-platense-en-la-final-de-la-copa-argentina).
+- Copa Intercontinental FIFA: PSG (segundo título) — [FIFA](https://www.fifa.com/pt/articles/paris-saint-germain-mamelodi-sundowns-final-melhores-momentos).
+- MLS Cup 2026 permanece pendente até resultado oficial da final de 18/12.
+
+Os registros abaixo documentam os cortes históricos anteriores; as pendências destes cinco torneios foram superadas pela atualização acima. O Mundial de Clubes FIFA (2025), a Liga Profesional anual (Boca) e as demais competições já cadastradas permanecem independentes. Nenhum resultado de carreira é reescrito.
+
 Abra a história do clube e escolha **Competições**, ou toque no nome de uma competição na vitrine de títulos. Na ficha do modo completo, os nomes das taças também abrem a consulta diretamente.
 
 A consulta inclui:

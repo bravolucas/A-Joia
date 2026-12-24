@@ -1,5 +1,5 @@
 /**
- * Campeões REAIS da Libertadores (1960–2025); não são resultados de um save.
+ * Campeões REAIS da Libertadores (1960–2026); não são resultados de um save.
  * Nomes alinhados ao catálogo de clubes do A JOIA quando já cadastrados.
  *
  * Fontes:
@@ -10,8 +10,9 @@
  * Ranking e anos de cada vencedor:
  * https://ge.globo.com/futebol/times/flamengo/noticia/2025/11/29/flamengo-e-tetra-e-se-torna-o-brasileiro-com-mais-titulos-na-libertadores-veja-todos-os-campeoes.ghtml
  *
- * A final de 2026 ocorrerá em 28/11/2026; NÃO inserir campeão de 2026
- * até resultado oficial confirmado. Dados estáticos, sem requisições online.
+ * Final de 2026: Palmeiras, 28/11, confirmado pela CBF.
+ * https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-a/a/palmeiras-e-campeao-da-conmebol-libertadores-pela-quarta-vez
+ * Dados estáticos, sem requisições online.
  */
 const POR_ANO = Object.freeze({
   1960:'Peñarol',1961:'Peñarol',1962:'Santos',1963:'Santos',
@@ -35,10 +36,10 @@ const POR_ANO = Object.freeze({
   2013:'Atlético-MG',2014:'San Lorenzo',2015:'River Plate',
   2016:'Atlético Nacional',2017:'Grêmio',2018:'River Plate',
   2019:'Flamengo',2020:'Palmeiras',2021:'Palmeiras',
-  2022:'Flamengo',2023:'Fluminense',2024:'Botafogo',2025:'Flamengo',
+  2022:'Flamengo',2023:'Fluminense',2024:'Botafogo',2025:'Flamengo',2026:'Palmeiras',
 });
 
-export const ULTIMO_ANO_LIBERTADORES_HISTORICO = 2025;
+export const ULTIMO_ANO_LIBERTADORES_HISTORICO = 2026;
 export const HISTORICO_LIBERTADORES = Object.freeze(
   Object.entries(POR_ANO)
     .map(([ano,clube])=>Object.freeze({

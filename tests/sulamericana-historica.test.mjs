@@ -53,7 +53,7 @@ test('vitrines dos clubes e aliases usam o mesmo torneio, sem confundir com Libe
  assert.equal(acervoInicial('Independiente Santa Fe').conhecido,true);
  assert.equal(galeriaCompeticao({},'Copa Sudamericana').nome,'Copa Sul-Americana');
  assert.equal(galeriaCompeticao({},'Sul-Americana').historicas.length,25);
- assert.equal(galeriaCompeticao({},'Libertadores').historicas.length,66);
+ assert.equal(galeriaCompeticao({},'Libertadores').historicas.length,67);
  assert.equal(galeriaCompeticao({},'Libertadores').ranking.find(t=>t.clube==='Athletico-PR'),undefined);
 });
 

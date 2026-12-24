@@ -75,7 +75,7 @@ test('carreira adiciona só uma edição, nunca altera saves ou palmarés real',
  assert.equal(g.ranking.reduce((a,t)=>a+t.simulacao,0),1);
  assert.equal(galeriaClube(c,'Real Madrid').tacas.find(t=>t.nome==='Champions League').total,16);
  assert.deepEqual(c,antes);
- assert.equal(galeriaCompeticao({},'Libertadores').historicas.length,66);
+ assert.equal(galeriaCompeticao({},'Libertadores').historicas.length,67);
  assert.equal(galeriaCompeticao({},'Copa Sul-Americana').historicas.length,25);
 });
 

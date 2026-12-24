@@ -1,6 +1,7 @@
 import {campeoesSulComprovadosHistoria} from './provaTituloSulHistoria.js';
 import {classificacaoInternacionalSul} from './clubesInternacionais.js';
 import {simularCampanhaCopa} from '../treinador/copasEscolha.js';
+import {divisoesIniciaisPorAno,vagasBrasileirasIniciais2027} from '../dados/temporadaInicial2027.js';
 import {CLUBES} from '../dados/data.js';
 import {vagasInternacionais,primeiraLiga,TORNEIOS_INTERNACIONAIS} from './vagasInternacionais.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
@@ -40,6 +41,12 @@ export function calcularVagasRapidas({ano,classificacoesMundo={},torneios=[],lig
  for(const c of clubes.filter(c=>c.liga==='sulamericano'))delete resultado[c.nome];
  Object.assign(resultado,classificacaoInternacionalSul(ano,clubes,{campeoesContinentais:campeoesSul}));
  return resultado;
+}
+// Apenas para criar uma carreira nova na fotografia real. Nunca chamar ao avançar um save.
+export function snapshotInicioReal2027(){
+ const ligas=divisoesIniciaisPorAno(2027,CLUBES);
+ const vagas=vagasBrasileirasIniciais2027(calcularVagasRapidas({ano:2026,ligasMundo:ligas}),CLUBES);
+ return {ano:2027,ligas,vagasInternacionaisAno:2027,vagasInternacionaisClubes:vagas};
 }
 export function classificacoesHistoricas(a,ligasMundo={}){
  const mundo={...(a?.classificacoesMundo||{})};if(!a?.clube)return mundo;

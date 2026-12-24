@@ -1,5 +1,5 @@
 import {rotinaEmCampoF46} from './rotinasBolasParadasHistoria.js';
-import {criarEstadoDinamicoHistoria,simularDinamicaHistoria,programarTrocaManualHistoria,definirTaticaManualHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
+import {criarEstadoDinamicoHistoria,simularDinamicaHistoria,programarTrocaManualHistoria,definirTaticaManualHistoria,definirPrelecaoHistoria} from '../simulacao/dinamicaPartidaHistoria.js';
 import {planoInicialF4,validarAjusteTaticoF4} from './planoTaticoF4.js';
 import {saldoTrocasHistoria,placarAdministrativoHistoria} from '../simulacao/regrasPartidaHistoria.js';
 import {vagaEmMinutoHistoria} from '../simulacao/papeisPartidaHistoria.js';
@@ -52,7 +52,8 @@ export function decidirSessaoPartidaHistoria(sessao,decisao,mundo){
   return {...sessao,estado:{...sessao.estado,auxiliarTrocasHistoria:{...sessao.estado.auxiliarTrocasHistoria,ativo:decisao.ativo}}};
  }
  const estado=decisao?.tipo==='troca'?programarTrocaManualHistoria(sessao.estado,decisao.sai,decisao.entra):
-  decisao?.tipo==='tatica'?definirTaticaManualHistoria(sessao.estado,decisao.estilo):null;
+  decisao?.tipo==='tatica'?definirTaticaManualHistoria(sessao.estado,decisao.estilo):
+  decisao?.tipo==='prelecao'?definirPrelecaoHistoria(sessao.estado,decisao.tom,{pro:sessao.pro,contra:sessao.contra}):null;
  if(!estado)throw new Error('Decisão inválida.');
  return {...sessao,estado};
 }

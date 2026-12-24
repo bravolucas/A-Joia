@@ -65,6 +65,8 @@ export function taxasDinamicasHistoria(taxas,estado,minuto,config=PARAMETROS_DIS
  const instrucoes=estado.intervencoes||[];let tatica;
  for(let i=instrucoes.length-1;i>=0;i--)if(instrucoes[i].minuto<=minuto){tatica=instrucoes[i].estilo;break;}
  const fatores=tatica==='atacar'?{pro:1.12,contra:1.12}:tatica==='proteger'?{pro:.88,contra:.84}:{pro:1,contra:1};
+ const pre=estado.prelecaoHistoria&&minuto>=estado.prelecaoHistoria.minuto&&minuto<=estado.prelecaoHistoria.ate?estado.prelecaoHistoria:null;
+ if(pre){fatores.pro*=pre.pro;fatores.contra*=pre.contra;}
  const faltasIniciais=estado.escalacao?.cadastroConfirmadoHistoria?Math.max(0,11-estado.participantes.filter(p=>p.titular).length):0;
  const faltasAdversario=estado.adversarioConfirmadoHistoria?Math.max(0,11-estado.numeroInicialAdversarioHistoria):0;
  const improviso=lado=>(lado==='pro'?(estado.participantes.length?estado.participantes:estado.genericosPro):estado.oponentes).some(p=>p.inicio<=minuto&&p.fim>=minuto&&!p.expulso&&!p.lesionado&&Number.isInteger(p.goleiroDesde)&&p.goleiroDesde<=minuto)?1.35:1;
@@ -74,6 +76,24 @@ export function taxasDinamicasHistoria(taxas,estado,minuto,config=PARAMETROS_DIS
   pro:limitar(taxas.pro*Math.exp(.025*limitar(ataque,-8,8))*config.ataqueExpulsao**(meus+faltasIniciais)*config.defesaExpulsao**(deles+faltasAdversario)*fatores.pro*improviso('contra'),0,5.5),
   contra:limitar(taxas.contra*Math.exp(-.025*limitar(defesa,-8,8))*config.ataqueExpulsao**(deles+faltasAdversario)*config.defesaExpulsao**(meus+faltasIniciais)*fatores.contra*improviso('pro'),0,5.5),
  };
+}
+// Conversa no intervalo (preleção): uma por partida, só no minuto 45 do modo manual.
+// O efeito depende do placar do intervalo e vale para o 2º tempo (46–90).
+const PRELECAO_HISTORIA = Object.freeze({
+  vencendo: {elogiar: [1.03, 1], acalmar: [1, .96], cobrar: [.97, 1.02], motivar: [1.02, 1]},
+  empatando: {elogiar: [1, 1], acalmar: [.98, .97], cobrar: [1.03, 1], motivar: [1.05, 1]},
+  perdendo: {elogiar: [.96, 1], acalmar: [.97, .97], cobrar: [1.06, 1], motivar: [1.04, 1]},
+});
+export function efeitoPrelecaoHistoria(tom, {pro, contra}) {
+  const situacao = pro > contra ? 'vencendo' : pro < contra ? 'perdendo' : 'empatando';
+  const f = PRELECAO_HISTORIA[situacao][tom];
+  return f ? {situacao, pro: f[0], contra: f[1]} : null;
+}
+export function definirPrelecaoHistoria(estado, tom, placar) {
+  if (!estado?.manual || estado.ate !== 45 || estado.prelecaoHistoria) throw new Error('A conversa no vestiário só acontece no intervalo, uma vez.');
+  const ef = efeitoPrelecaoHistoria(tom, placar || {});
+  if (!ef || !Number.isInteger(placar?.pro) || !Number.isInteger(placar?.contra)) throw new Error('Conversa indisponível.');
+  return {...estado, prelecaoHistoria: {minuto: 46, ate: 90, tom, ...ef}};
 }
 // Uma decisão de interface só pode agir no próximo minuto ainda não resolvido.
 // Manual e automático são políticas distintas; não se misturam listas de trocas.

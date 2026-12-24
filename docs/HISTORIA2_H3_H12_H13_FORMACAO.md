@@ -12,3 +12,8 @@ Base: #347, commit 1709d5ae. Candidato empilhado; não publicar.
 - Situações: titular, convocável (com a posição na fila), observado (quantos pontos faltam), distante e inelegível. Forma boa ou ruim entra no texto.
 - Legado internacional somado das campanhas registradas (convocações, jogos, gols, Copas e continentais).
 - Central → Seleção, só com o motor ativo. Testes em `tests/historia2-radar-selecao-h12.test.mjs`.
+
+## H13 — patrocínios pessoais (24/12/2026)
+- `patrociniosH13.js`: três marcas fictícias por temporada (Banco Alicerce, estável, 3 anos; Refrigerante Brisa, imagem, 1 ano, ×1,3 e +3 de fama; Chuteiras Trovão, desempenho, 2 anos, ×0,75 mais 2% por gol). As marcas só procuram a partir de fama 20; o valor cresce com a fama (≈40 mil por ano em fama 20, ≈0,8 mi em 50, ≈2,5 mi em 80) e varia de 0,8× a 1,2× pela média das relações com a imprensa (H10).
+- O atleta assina entre as temporadas, na Central → Finanças; um patrocínio por vez. A receita entra no fechamento financeiro, fora da comissão do empresário, e o extrato concilia com a nova linha.
+- Carreira real: receita registrada nas temporadas do contrato e extrato conciliado em todas. Testes em `tests/historia2-patrocinios-h13.test.mjs`.

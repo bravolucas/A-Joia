@@ -28,6 +28,7 @@ import {estatisticasDecisao} from './decisaoDeJogo.js';
 import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,concluirEventoJogador,encerrarCopasClubeH8} from './copasJogador.js';
 import {avaliarPromessaH5,bonusJanelaPromessaH5} from './historia2/conversaTecnicoH5.js';
 import {efeitoJanelaIdentificacaoH11} from './historia2/identificacaoH11.js';
+import {receitaPatrocinioH13} from './historia2/patrociniosH13.js';
 import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chancePedidoH8} from './historia2/janelaH8.js';
 import {veiculoColetivaH10,registrarColetivaH10,relacoesImprensaH10} from './historia2/coberturaImprensaH10.js';
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
@@ -936,12 +937,16 @@ function fecharFinancas(c, card) {
   const bonus = k.bonusGol * card.gols + Math.round(salario * 0.1) * nTit + (card.bola?.pos === 1 ? Math.round(salario * 0.3) : 0);
   const comissao = Math.round((salario + bonus) * (emp.comissao || 0));
   const manutencao = efeitosInv(c).filter((i) => i.luxo).reduce((s, i) => s + Math.round(i.custo * 0.06), 0);
-  const total = salario + bonus - comissao - manutencao;
+  // H13: patrocínio pessoal vigente (motor ativo), fora da comissão do empresário.
+  const patro = c.historia2?.motorLiga === 1 ? receitaPatrocinioH13(c, card.ano, card.gols) : null;
+  const patrocinio = patro?.valor || 0;
+  if (patro?.fama) c.fama = clampR((c.fama || 0) + patro.fama, 0, 100);
+  const total = salario + bonus + patrocinio - comissao - manutencao;
   c.patrimonio = Math.max(0, (c.patrimonio || 0) + total);
-  c.ganhosTotais = (c.ganhosTotais || 0) + salario + bonus;
+  c.ganhosTotais = (c.ganhosTotais || 0) + salario + bonus + patrocinio;
   k.restantes = Math.max(0, (k.restantes ?? 1) - 1);
   c.contrato = k;
-  return { salario, bonus, comissao, manutencao, total };
+  return { salario, bonus, comissao, manutencao, total, ...(patro ? { patrocinio, marcaPatrocinio: patro.marca } : {}) };
 }
 
 /* ---------- pós-carreira (os mesmos caminhos do Modo Carreira) ---------- */

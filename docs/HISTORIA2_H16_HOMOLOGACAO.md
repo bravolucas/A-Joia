@@ -81,3 +81,15 @@ Não alterar main neste PR draft. Se o candidato falhar, corrigir branch integra
 - **Navegador com IndexedDB real (`tests/historia2-padrao-janela.spec.mjs`):** criação pela tela sem parâmetro grava o motor ativo; com `?historia2=legado` não grava. Carreira real do motor pausada na janela é instalada no IndexedDB, aberta pela tela em 360/390/768/1024/1366/1920 px sem rolagem horizontal nem erro JS; em 390 e 1366 a decisão é tomada na tela, gravada, a página recarregada e o estado relido igual (clube, trecho, papel no contrato).
 - **Revisão das capturas (feita na rodada):** botões principais da janela sem respiro lateral, indicador de fases mostrando "Preparação" durante a janela e o texto "você chegaria como base" foram corrigidos; as seis larguras revisadas depois da correção.
 - Continua aberto: revisão humana das capturas da Central (spec existente), p95 comparativo com baseline equivalente e release.
+
+## p95 de desempenho — motor ativo × legado (24/12/2026)
+Fonte: logs das duas auditorias de 100 carreiras completas no SHA do #412 (motor ativo com H8 e política de janela; legado natural), extraídos linha a linha por carreira.
+
+| | carreiras ok | temporadas (mediana) | s por temporada (mediana) | s por temporada (p95) | carreira (p95) | save (mediana / p95) |
+|---|---|---|---|---|---|---|
+| Motor ativo | 100/100 | 20 | 8,9 | 12,8 | 278 s | 138,6 / 154,9 MB |
+| Legado | 100/100 | 21 | 6,5 | 9,1 | 196 s | 139,7 / 156,9 MB |
+
+- O motor ativo custa cerca de 1,4× o legado por temporada (antes da otimização de 18/12 eram 4,7×). O tamanho do save não muda.
+- Motor ativo: 2.039 de 2.045 temporadas conciliadas pelas fichas H6, 0 divergência de títulos. As 6 restantes são temporadas na Série C (ex.: H16A-002, Náutico 2028, "liga-incompleta"): a Série C não tem calendário de rodadas no motor de liga, então o fechamento usa os totais legados de propósito. Não é efeito da janela H8, que só levou essas carreiras até lá.
+- Gate "p95 comparativo com baseline equivalente": atendido com este relatório. Continua aberto: release.

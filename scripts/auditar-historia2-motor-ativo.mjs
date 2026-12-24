@@ -16,7 +16,7 @@ import {projetarHistoricoH14,congelarLegadoH15,consultarLegadoH15} from '../src/
 const parte=Number(process.env.H16A_PARTE||1),partes=Number(process.env.H16A_PARTES||20),total=Number(process.env.H16A_TOTAL||100);
 const limite=Number(process.env.H16A_LIMITE||0);
 assert.ok(Number.isInteger(parte)&&parte>=1&&parte<=partes&&Number.isInteger(total)&&total>=1);
-export const FLAGS_MOTOR_ATIVO={versao:1,ativo:true,registros:[],motorLiga:1,motorEvolucao:1,motorSaude:1,motorEstatisticas:1,motorProducao:1,motorProducaoAtiva:1,motorNotas:1,motorPosicional:1,motorCopasAutomaticas:1,motorPlayoffs:1,motorProrrogacao:1};
+export const FLAGS_MOTOR_ATIVO={versao:1,ativo:true,registros:[],motorLiga:1,motorEvolucao:1,motorSaude:1,motorEstatisticas:1,motorProducao:1,motorProducaoAtiva:1,motorNotas:1,motorPosicional:1,motorCopasAutomaticas:1,motorPlayoffs:1,motorProrrogacao:1,motorMercado:1};
 const prepararCard=(a,k)=>iniciarSaudeH7(a,iniciarEvolucaoH4(a,prepararEscalacaoH(a,iniciarCicloH(a,iniciarLivroH6(a,k,{optIn:true})),ovrDe(a))));
 const posicoes=['GOL','ZAG','LD','LE','VOL','MC','MEI','PD','PE','ATA'],nacoes=['BRA','ARG','POR','ESP','FRA','ENG','ALE','ITA'];
 const resultados=[];let feitas=0;
@@ -26,6 +26,15 @@ for(let i=parte-1;i<total;i+=partes){
  try{
   const c=simularCarreiraAutomatica({nome:'Ativo '+codigo,nac:nacoes[Math.floor(i/10)%nacoes.length],posicao:posicoes[i%10],origem:'base',personalidade:'ascensao',ritmo:'normal',codigo,pe:'destro',numero:9,simulacaoLiga:'jogo-a-jogo'},undefined,undefined,{
    motorAtivo:FLAGS_MOTOR_ATIVO,prepararCard,
+   // H8: política determinística por carreira, para percorrer todos os caminhos da janela.
+   janelaH8:(a,k)=>{
+    const of=(k.janelaH8?.ofertas||[]).filter(o=>o.situacao==='aberta'),modo=i%4;
+    const imediata=of.find(o=>o.modo==='imediata'),depois=of.find(o=>o.modo!=='imediata');
+    if(modo===1&&imediata)return {acao:'aceitar',clube:imediata.clube};
+    if(modo===2&&depois)return {acao:depois.preContrato?'preContrato':'aceitar',clube:depois.clube};
+    if(modo===3&&of[0])return {acao:'aceitar',clube:of[0].clube,negociar:of[0].papelMaximo!==of[0].papel?'papel':'salario'};
+    return {acao:'recusar'};
+   },
    aoFechar:x=>{const t=x.temporadas.at(-1);if(process.env.H16A_VERBOSO)console.error(codigo,t.ano,t.clube,t.jogos,Math.round(performance.now()-inicio)+'ms');fechamentos.push({ano:t.ano,clube:t.clube,jogos:t.jogos,fichasH6:!!t.livroH6,conciliado:t.conciliacaoEstatisticasH6?.aplicado===true,problemas:t.conciliacaoEstatisticasH6?.problemas?.length??null});}
   });
   assert.ok(c.aposentado,'carreira deve terminar aposentada');

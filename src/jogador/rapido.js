@@ -25,7 +25,10 @@ import {corrigirTitulosSelecaoLegados,corrigirEliminacoesPreLegadas,normalizarTi
 import {ITENS_PESSOAIS} from './itensPessoais.js';
 import {iniciarCamisas,aposentarDonoCamisa,prepararCamisaSelecao,sincronizarCamisasSelecao} from './camisasCarreira.js';
 import {estatisticasDecisao} from './decisaoDeJogo.js';
-import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,concluirEventoJogador} from './copasJogador.js';
+import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,concluirEventoJogador,encerrarCopasClubeH8} from './copasJogador.js';
+import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chanceNegociacaoH8} from './historia2/janelaH8.js';
+import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
+import {perfilProducaoH6} from './historia2/producaoPartida.js';
 import {completarHistoricoCopasMundo} from '../simulacao/copasExternasMundo.js';
 import {iniciarCopaCompartilhada} from './copaSelecaoCompartilhada.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
@@ -2357,6 +2360,7 @@ function fecharTemporadaBase(c0, card0) {
     ].slice(0,12)};
     card.destaques=[...(card.destaques||[]),...recordesNovos.slice(0,2).map(e=>'🏅 '+e.titulo)];
   }
+  executarAcordoH8(c,card);
   const cardFinal=resumirCicloFechadoH(card);
   c.temporadas.push(cardFinal);
   return { c, card:cardFinal };
@@ -2703,6 +2707,9 @@ export const EVENTOS = [
     id: "propostas", icone: "📨",
     peso: (c, ctx) => {
       if (c.flags.blindado > 0 || !ctx.ofertas?.length || c.idade < 17) return 0;
+      // H8: quem acabou de mudar na janela (ou cumpriu acordo dela) não recebe nova rodada agora.
+      const tH8 = c.ultimaTransferencia;
+      if (tH8?.origemH8 && tH8.ano === (tH8.origemH8 === 'meio-temporada' ? c.ano - 1 : c.ano)) return 0;
       const d = ovrDe(c) - clubeDe(c.clubeNome).forca;
       return (d >= 4 ? 8 : d >= 0 ? 3 : 1.5) + (c.mod.ofertasExtra ? 6 : 0);
     },
@@ -4370,6 +4377,18 @@ function temporadaMotorAtivoH16(c, opcoes) {
     const p = proximoCompromissoJogador(card);
     if (p.tipo === "momento") card = concluirEventoJogador(aplicarMomento(card, chance(chanceMomento(atleta, card.pendente?.mini))));
     else if (p.tipo === "selecao") card = concluirEventoJogador(resolverCopaAuto(atleta, card));
+    else if (p.tipo === "janela") {
+      // H8: a auditoria decide a janela por uma política explícita (padrão: recusar).
+      const aberta = abrirJanelaH8(atleta, card);
+      const pedido = typeof opcoes.janelaH8 === "function" ? opcoes.janelaH8(atleta, aberta) : { acao: "recusar" };
+      // A política pode pedir uma rodada de negociação antes de decidir ({...decisao, negociar:'salario'|'papel'}).
+      let negociada = aberta, decisao = pedido || { acao: "recusar" };
+      if (decisao.negociar && decisao.clube) {
+        negociada = negociarJanelaH8(atleta, aberta, decisao.clube, decisao.negociar);
+        if (!negociada.janelaH8.ofertas.some(o => o.clube === decisao.clube && o.situacao === "aberta")) decisao = { acao: "recusar" };
+      }
+      ({ c: atleta, card } = decidirJanelaH8(atleta, negociada, { acao: decisao.acao, clube: decisao.clube }));
+    }
     else card = avancarCalendarioJogador(card, { modo: "ate", data: Infinity });
   }
   if (proximoCompromissoJogador(card)) throw Error("Calendário do motor ativo não terminou.");
@@ -4460,4 +4479,147 @@ export function receberRetornosEmpresario(c0){
   }};
  });
  return c;
+}
+
+/* ---------- H8: janela de transferências do meio da temporada ----------
+   Só no motor História 2.0 (flag motorMercado). Propostas formais com valor de
+   transferência, salário e duração; uma rodada de negociação por proposta;
+   pré-contrato no último ano; mudança imediata quando a liga do clube novo
+   ainda tem um trecho a disputar, senão acordo com mudança no fechamento. */
+const GRANDES_H8 = ['mundo', 'universo', 'historiaFutebol'];
+function copiaLeveH8(c) {
+  const resto = Object.fromEntries(Object.entries(c).filter(([k]) => !GRANDES_H8.includes(k)));
+  return {...structuredClone(resto), ...Object.fromEntries(GRANDES_H8.filter(k => k in c).map(k => [k, c[k]]))};
+}
+function janelaAbertaH8(c, card) {
+  return janelaH8Ativa(c) && card?.ano === c.ano && card.calendarioCopas?.pausa?.tipo === 'janelaH8' &&
+    !card.trechosH8?.length && c.clubeNome === card.clube;
+}
+/** Abre a janela: gera (uma única vez por temporada) as propostas formais. */
+export function abrirJanelaH8(c, card) {
+  if (!janelaAbertaH8(c, card)) return card;
+  if (card.janelaH8?.ano === card.ano) return card;
+  const europa = regiaoDaLiga(card.ligaId) === 'europa', data = dataJanelaH8(europa);
+  const emp = empresarioDe(c);
+  const ofertas = comSemente(c.codigo, `janela-h8:${card.ano}`, () => {
+    const n = 1 + (rnd() < 0.5 ? 1 : 0) + ((emp.alcance ?? 8) >= 15 && rnd() < 0.5 ? 1 : 0);
+    return gerarOfertas(c, n);
+  });
+  const naAgenda = new Set((card.calendarioLigasExternas?.equipes || []).map(x => x.nome));
+  const pre = preContratoH8(c);
+  const lista = ofertas.map(o => {
+    const contrato = contratoPadrao(c, o.clube);
+    const destinoEuropa = regiaoDaLiga(o.ligaId) === 'europa';
+    const modo = modoTransferenciaH8({dataJanela: data, destinoEuropa, destinoNoCalendario: naAgenda.has(o.clube) && o.ligaId !== 'serieC'});
+    return {clube: o.clube, cor: o.cor, forca: o.forca, ligaId: o.ligaId, ligaNome: o.ligaNome, status: o.status,
+      valor: valorTransferencia(c, o.clube), salario: contrato.salario, anos: contrato.anos, luvas: 0,
+      papel: contrato.papel, papelMaximo: papelMaximo(c, o.clube),
+      modo, preContrato: pre, negociada: false, situacao: 'aberta'};
+  });
+  return {...card, janelaH8: {versao: 1, ano: card.ano, data, ofertas: lista, decisao: null}};
+}
+function atualizarOfertaH8(card, clube, f) {
+  return {...card, janelaH8: {...card.janelaH8, ofertas: card.janelaH8.ofertas.map(o => o.clube === clube ? f(o) : o)}};
+}
+/**
+ * Uma rodada de negociação por proposta, com um único pedido:
+ * objetivo 'salario' (padrão) melhora salário e luvas; 'papel' pede um papel
+ * prometido acima (até o máximo que o clube aceita). Se falhar, o clube retira a proposta.
+ */
+export function negociarJanelaH8(c, card, clube, objetivo = 'salario') {
+  if (!janelaAbertaH8(c, card) || card.janelaH8?.ano !== card.ano) throw new Error('A janela de transferências não está aberta.');
+  const o = card.janelaH8.ofertas.find(x => x.clube === clube && x.situacao === 'aberta');
+  if (!o) throw new Error('Proposta indisponível.');
+  if (o.negociada) throw new Error('Essa proposta já foi negociada.');
+  const iPapel = PAPEIS_CONTRATO.findIndex(p => p.id === o.papel), iMax = PAPEIS_CONTRATO.findIndex(p => p.id === o.papelMaximo);
+  if (objetivo === 'papel' && !(iPapel >= 0 && iMax > iPapel)) throw new Error('O clube não promete um papel acima deste.');
+  if (objetivo !== 'salario' && objetivo !== 'papel') throw new Error('Pedido de negociação desconhecido.');
+  const chanceOk = chanceNegociacaoH8({forcaDestino: o.forca, forcaAtual: clubeDe(card.clube)?.forca, ovr: card.ovr});
+  const ok = hashTexto(`${c.codigo}|${card.ano}|${clube}|negociacao-h8`) % 100 < chanceOk;
+  if (ok && objetivo === 'papel') return atualizarOfertaH8(card, clube, x => ({...x, negociada: 'papel', papel: PAPEIS_CONTRATO[iPapel + 1].id}));
+  return ok
+    ? atualizarOfertaH8(card, clube, x => ({...x, negociada: 'salario', salario: Math.round(x.salario * 1.12), luvas: Math.round(x.salario * 0.15)}))
+    : atualizarOfertaH8(card, clube, x => ({...x, negociada: true, situacao: 'retirada'}));
+}
+/** Troca efetiva de clube no meio da temporada, já no calendário em curso. */
+export function transferirMeioTemporadaH8(c0, card0, oferta) {
+  const cal = card0.calendarioLigasExternas, l = card0.ligaPropria, data = card0.calendarioCopas?.dataAtual ?? card0.janelaH8?.data;
+  if (!cal || !l || l.concluida || !Number.isFinite(data)) throw new Error('A liga não está no calendário: a mudança fica para o fim da temporada.');
+  const origem = card0.clube, destinoEq = cal.equipes.find(x => x.nome === oferta.clube);
+  if (!destinoEq) throw new Error('Clube de destino fora do calendário desta temporada.');
+  const ligaB = destinoEq.liga;
+  const c = copiaLeveH8(c0);
+  transferir(c, oferta.clube, {contrato: {...contratoPadrao(c0, oferta.clube), salario: oferta.salario, ...(oferta.papel ? {papel: oferta.papel} : {})}, luvas: oferta.luvas || 0, valor: oferta.valor});
+  c.ultimaTransferencia.origemH8 = 'meio-temporada'; c.ultimaTransferencia.data = data;
+  const destino = clubeDe(oferta.clube);
+  const ovr = card0.ovr;
+  const stA = statusPorDiff(ovr - (clubeDe(origem)?.forca ?? ovr), c.idade), stB = statusPorDiff(ovr - destino.forca, c.idade);
+  // O papel prometido na proposta garante a base de minutos no clube novo, como no contrato normal.
+  const share = clampR(Math.max((card0.share ?? stA.share) * (stB.share / Math.max(0.05, stA.share)), shareGarantido(c, oferta.clube)), 0.04, 1);
+  const proprio = avaliarClubeNoMundo(c, CLUBES.find(x => x.nome === destino.nome) || destino, {usuario: {posicao: c.posicao, ovr, forma: c.formaNivel || 0}, participacao: share, bonus: 0});
+  const base = clubesDoMundo(c0).find(x => x.nome === origem);
+  const elencos = {...(cal.elencos || {})}, todos = elencosParaLigasRapidas(c0.mundo?.jogadores);
+  if (todos[origem]) elencos[origem] = todos[origem];
+  delete elencos[destino.nome];
+  const equipes = cal.equipes.map(x => x.nome === origem && base ? {...x, elenco: base.elenco ?? base.forca, ataque: base.ataque ?? base.forca, defesa: base.defesa ?? base.forca}
+    : x.nome === destino.nome ? {...x, elenco: proprio.forca, ataque: proprio.ataque, defesa: proprio.defesa} : x);
+  const calB = {...cal, usuario: destino.nome, estrategias: {}, chancesUsuario: {}, equipes, elencos};
+  const rodadas = rodadasDoClube(calB, destino.nome, ligaB).filter(r => r.data > data + 1e-9);
+  if (!rodadas.length) throw new Error('A liga do clube de destino já terminou: a mudança fica para o fim da temporada.');
+  const tabela = cal.ligas?.[l.liga]?.classificacao || [];
+  const trecho = {clube: origem, ligaId: l.liga, ligaNome: card0.ligaNome, ate: data, rodadasDisputadas: l.indice,
+    posicaoNaSaida: tabela.findIndex(x => x.nome === origem) + 1 || null, forcaClube: card0.forcaClube,
+    estadual: card0.estadual ?? null, copaNac: card0.copaNac ?? null, continental: card0.continental ?? null};
+  let card = encerrarCopasClubeH8(card0, Number.isFinite(base?.forca) ? base.forca : undefined);
+  const livro = card.livroH6 && {...card.livroH6, clube: destino.nome, partidas: card.livroH6.partidas.map(p => p.trechoH8 == null ? {...p, trechoH8: 0} : p)};
+  card = {...card, clube: destino.nome, cor: destino.cor, ligaId: ligaB, ligaNome: ligaDe(ligaB).nome, forcaClube: proprio.forca, avaliacaoForca: proprio,
+    share, status: stB.label, numero: numeroDe(c), calendarioLigasExternas: calB,
+    ligaPropria: {liga: ligaB, simulacaoLiga: l.simulacaoLiga, indice: 0, rodadas, nome: ligaDe(ligaB).nome,
+      tituloTipo: ehSegundaDivisao(ligaB) ? 'segunda' : 'liga', total: equipes.filter(x => x.liga === ligaB).length, trechoH8: 1},
+    estadual: null, copaNac: null, continental: null, mundialRes: null,
+    trechosH8: [trecho], transferenciaH8: {ano: card0.ano, de: origem, para: destino.nome, data, valor: oferta.valor, modo: 'imediata'},
+    destaques: [...(card0.destaques || []), `Transferência no meio da temporada: do ${origem} para o ${destino.nome}`]};
+  delete card.escalacaoH;
+  if (livro) {
+    const perfil = perfilProducaoH6(c, {...card, livroH6: livro});
+    card.livroH6 = {...livro, ...(perfil ? {perfilProducao: perfil} : livro.perfilProducao ? {perfilProducao: {...livro.perfilProducao, clube: destino.nome}} : {})};
+  }
+  if (card.evolucaoH4) card.evolucaoH4 = {...card.evolucaoH4, clube: destino.nome};
+  if (card.saudeH7) card.saudeH7 = {...card.saudeH7, clube: destino.nome};
+  card = prepararEscalacaoH(c, card, ovr);
+  return {c, card};
+}
+/**
+ * Registra a decisão da janela e libera o calendário.
+ * decisao: {acao:'recusar'} | {acao:'aceitar',clube} | {acao:'preContrato',clube}
+ */
+export function decidirJanelaH8(c0, card0, decisao = {}) {
+  if (!janelaAbertaH8(c0, card0)) throw new Error('A janela de transferências não está aberta.');
+  const card1 = card0.janelaH8?.ano === card0.ano ? card0 : abrirJanelaH8(c0, card0);
+  const fechar = (c, card, registro) => ({c, card: concluirEventoJogador({...card, janelaH8: {...card.janelaH8, decisao: registro}})});
+  if (decisao.acao === 'recusar' || !decisao.acao) return fechar(c0, card1, {acao: 'recusar'});
+  const o = card1.janelaH8.ofertas.find(x => x.clube === decisao.clube && x.situacao === 'aberta');
+  if (!o) throw new Error('Proposta indisponível.');
+  if (decisao.acao === 'preContrato') {
+    if (!o.preContrato) throw new Error('Pré-contrato só é possível no último ano de contrato.');
+    const c = {...c0, transferenciaAcordadaH8: {ano: card1.ano, clube: o.clube, salario: o.salario, luvas: o.luvas || 0, valor: 0, tipo: 'livre', preContrato: true, papel: o.papel || null}};
+    return fechar(c, {...card1, destaques: [...(card1.destaques || []), `Pré-contrato assinado com o ${o.clube}: muda ao fim da temporada`]}, {acao: 'preContrato', clube: o.clube});
+  }
+  if (decisao.acao !== 'aceitar') throw new Error('Decisão de janela desconhecida.');
+  if (o.modo !== 'imediata') {
+    const c = {...c0, transferenciaAcordadaH8: {ano: card1.ano, clube: o.clube, salario: o.salario, luvas: o.luvas || 0, valor: o.valor, tipo: null, papel: o.papel || null}};
+    return fechar(c, {...card1, destaques: [...(card1.destaques || []), `Acordo fechado com o ${o.clube}: muda ao fim da temporada`]}, {acao: 'acordo', clube: o.clube});
+  }
+  const r = transferirMeioTemporadaH8(c0, card1, o);
+  return fechar(r.c, r.card, {acao: 'transferencia', clube: o.clube});
+}
+/** No fechamento: acordo ou pré-contrato assinado na janela vira transferência. */
+function executarAcordoH8(c, card) {
+  const a = c.transferenciaAcordadaH8;
+  if (!a) return;
+  delete c.transferenciaAcordadaH8;
+  if (a.ano !== card.ano || a.clube === c.clubeNome || !clubeDe(a.clube)) return;
+  transferir(c, a.clube, {contrato: {...contratoPadrao(c, a.clube), salario: a.salario, ...(papelDe(a.papel) ? {papel: a.papel} : {})}, luvas: a.luvas || 0, valor: a.valor, tipo: a.tipo});
+  c.ultimaTransferencia.origemH8 = a.preContrato ? 'pre-contrato' : 'acordo-janela';
+  card.destaques.push(a.preContrato ? `Pré-contrato cumprido: chega ao ${a.clube} de graça` : `Acordo da janela cumprido: chega ao ${a.clube}`);
 }

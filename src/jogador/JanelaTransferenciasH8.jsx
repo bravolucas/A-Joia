@@ -1,0 +1,71 @@
+import React from 'react';
+import {ClubDot} from '../comum/components.jsx';
+import {clubeDe,formatarValor,papelDe,PAPEIS_CONTRATO} from './rapido.js';
+
+// H8 — janela de transferências do meio da temporada (motor História 2.0).
+// Mostra só condições efetivamente oferecidas; a decisão é gravada antes de seguir.
+const MODO = {
+  imediata: 'Muda agora e termina a temporada no clube novo',
+  'fim-temporada': 'A temporada do clube novo já terminou: acordo assinado agora, mudança no fim do ano',
+};
+
+export default function JanelaTransferenciasH8({card, ocupado, onNegociar, onDecidir}) {
+  const j = card?.janelaH8;
+  if (!j) return null;
+  const abertas = j.ofertas.filter(o => o.situacao === 'aberta');
+  const retiradas = j.ofertas.filter(o => o.situacao === 'retirada');
+  const sobePapel = o => {
+    const i = PAPEIS_CONTRATO.findIndex(p => p.id === o.papel), m = PAPEIS_CONTRATO.findIndex(p => p.id === o.papelMaximo);
+    return i >= 0 && m > i ? PAPEIS_CONTRATO[i + 1] : null;
+  };
+  return (
+    <section className="max-w-xl mx-auto rp-painel p-4" aria-labelledby="janela-h8-titulo">
+      <small className="text-[12px] tracking-wide opacity-80">JANELA DE TRANSFERÊNCIAS · {j.data <= 1.5 ? 'JANEIRO' : 'JULHO'} {card.ano}</small>
+      <h2 id="janela-h8-titulo" className="text-xl font-bold mt-1">Propostas no meio da temporada</h2>
+      <p className="text-sm my-2">
+        Você está no {card.clube}. Ao sair agora, você deixa as copas do clube atual: a inscrição é única, então só disputa as copas do clube novo na próxima temporada.
+      </p>
+      {!abertas.length && <p className="text-sm my-3">{j.ofertas.length ? 'As propostas foram retiradas.' : 'Nenhum clube fez proposta formal nesta janela.'}</p>}
+      <ul className="flex flex-col gap-3 my-3">
+        {abertas.map(o => {
+          const papel = papelDe(o.papel), proximo = !o.negociada && sobePapel(o);
+          const garantido = Number.isFinite(o.salario) && Number.isInteger(o.anos) ? o.salario * o.anos + (o.luvas || 0) : null;
+          return (
+            <li key={o.clube} className="rounded-lg border border-white/10 p-3">
+              <div className="flex items-center gap-2">
+                <ClubDot club={clubeDe(o.clube)} size={28}/>
+                <div className="min-w-0">
+                  <strong className="block">{o.clube}</strong>
+                  <small className="opacity-80">{o.ligaNome} · você chegaria como {o.status?.toLowerCase?.() || 'opção'}</small>
+                </div>
+              </div>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+                <dt className="opacity-75">Transferência</dt><dd>{o.preContrato && o.modo !== 'imediata' ? 'Livre no fim do contrato' : o.valor ? formatarValor(o.valor) : 'Sem custo'}</dd>
+                <dt className="opacity-75">Salário anual</dt><dd>{formatarValor(o.salario)}</dd>
+                <dt className="opacity-75">Contrato</dt><dd>{o.anos} temporada(s)</dd>
+                <dt className="opacity-75">Luvas</dt><dd>{o.luvas ? formatarValor(o.luvas) : '—'}</dd>
+                {papel && <><dt className="opacity-75">Papel prometido</dt><dd>{papel.label} <span className="opacity-75">(≈{Math.round(papel.share * 100)}% dos jogos)</span></dd></>}
+                {garantido != null && <><dt className="opacity-75">Valor garantido</dt><dd>{formatarValor(garantido)}</dd></>}
+              </dl>
+              <p className="text-[12px] mt-2 opacity-85">{MODO[o.modo]}</p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <button type="button" className="rp-btn rp-prim display text-sm" disabled={ocupado} onClick={() => onDecidir({acao: 'aceitar', clube: o.clube})}>
+                  {o.modo === 'imediata' ? 'Aceitar e mudar agora' : 'Assinar acordo'}
+                </button>
+                {o.preContrato && <button type="button" className="rp-btn rp-ouro display text-sm" disabled={ocupado} onClick={() => onDecidir({acao: 'preContrato', clube: o.clube})}>Pré-contrato (livre no fim do ano)</button>}
+                {!o.negociada && <button type="button" className="rp-btn rp-sec !min-h-[44px] px-3 text-[13px]" disabled={ocupado} onClick={() => onNegociar(o.clube, 'salario')}>Pedir salário maior</button>}
+                {proximo && <button type="button" className="rp-btn rp-sec !min-h-[44px] px-3 text-[13px]" disabled={ocupado} onClick={() => onNegociar(o.clube, 'papel')}>Pedir papel de {proximo.label.toLowerCase()}</button>}
+              </div>
+              {!o.negociada && <p className="text-[12px] mt-2 opacity-75">Você tem um pedido por proposta. Se o clube não aceitar, retira a oferta.</p>}
+              {o.negociada && <p className="text-[12px] mt-2 opacity-80">{o.negociada === 'papel' ? 'O clube aceitou o papel pedido' : 'Condições já renegociadas'}: esta é a proposta final.</p>}
+            </li>
+          );
+        })}
+      </ul>
+      {retiradas.length > 0 && <p className="text-[12px] opacity-80">Proposta retirada depois da negociação: {retiradas.map(o => o.clube).join(', ')}.</p>}
+      <button type="button" className="rp-btn rp-sec w-full mt-2" disabled={ocupado} onClick={() => onDecidir({acao: 'recusar'})}>
+        {abertas.length ? `Recusar e seguir no ${card.clube}` : 'Seguir a temporada'}
+      </button>
+    </section>
+  );
+}

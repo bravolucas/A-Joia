@@ -27,3 +27,11 @@ Central H2, preview somente leitura, abas Diário, Imprensa, Relações. Seis te
 - Central → Relações: "Identificação com os clubes", clube atual primeiro.
 - Consequência na janela H8 (só com propostas abertas): ídolo que recusa ganha +3 de torcida (lenda +4); ídolo que sai, por troca imediata, acordo ou pré-contrato, perde 8 (lenda 12). A tela da janela avisa antes da decisão.
 - Testes: `tests/historia2-identificacao-h11.test.mjs` e cenário de janela em `tests/historia2-janela-h8.test.mjs`.
+
+## H9 — dilema da promessa quebrada (24/12/2026)
+- `dilemasH9.js` + evento `promessaQuebrada`: entre temporadas, no motor ativo, quando a promessa de papel (H5) foi descumprida na temporada anterior no clube atual.
+- Escolhas, guardadas em `c.dilemasH9` com efeito duradouro em sistemas existentes:
+  - conversar com o técnico: confiança do clube +12 (pesa na titularidade H5), moral +2;
+  - reclamar publicamente: confiança −8, torcida +3, relação com a imprensa como resposta provocadora (portal sobe, canal crítico cai), registrada à parte da coletiva do ano;
+  - pedir para ser negociado: confiança −6 e +8 na chance dos pedidos da janela H8 daquele ano.
+- Testes em `tests/historia2-dilemas-h9.test.mjs`.

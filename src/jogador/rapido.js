@@ -29,6 +29,7 @@ import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,
 import {avaliarPromessaH5,bonusJanelaPromessaH5} from './historia2/conversaTecnicoH5.js';
 import {efeitoJanelaIdentificacaoH11} from './historia2/identificacaoH11.js';
 import {receitaPatrocinioH13} from './historia2/patrociniosH13.js';
+import {promessaQuebradaH9,registrarDilemaH9,bonusJanelaDilemaH9,ESCOLHAS_PROMESSA_H9} from './historia2/dilemasH9.js';
 import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chancePedidoH8} from './historia2/janelaH8.js';
 import {veiculoColetivaH10,registrarColetivaH10,relacoesImprensaH10} from './historia2/coberturaImprensaH10.js';
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
@@ -2882,6 +2883,26 @@ export const EVENTOS = [
     ],
   },
   {
+    // H9: dilema nascido do campo (promessa de papel H5 descumprida na temporada anterior).
+    id: "promessaQuebrada", icone: "🗣️",
+    peso: (c) => (c.historia2?.motorLiga === 1 && !c.tecnico && !c.aposentado && promessaQuebradaH9(c) ? 4 : 0),
+    preparar: (c) => ({ p: promessaQuebradaH9(c) }),
+    titulo: () => "A promessa não foi cumprida",
+    texto: (c, ctx) => `O contrato prometia papel de ${ctx.p.rotulo.toLowerCase()} (≈${Math.round(ctx.p.alvo * 100)}% dos jogos), mas na última temporada você chegou a ≈${Math.round(ctx.p.real * 100)}%. Como você reage?`,
+    opcoes: () => {
+      const confianca = (c, d) => { const j = iniciarJornada(c); j.espacoClubes = j.espacoClubes || {}; const e = j.espacoClubes[c.clubeNome] || (j.espacoClubes[c.clubeNome] = { clube: c.clubeNome, confianca: 50, plano: null, desde: c.ano }); e.confianca = clampR((e.confianca ?? 50) + d, 0, 100); };
+      const marcar = (c, escolha) => { Object.assign(c, registrarDilemaH9(c, escolha)); };
+      return [
+        { id: "conversar", label: "Conversar com o técnico em particular", dica: "Confiança do clube sobe · pesa na escalação",
+          efeito: (c) => { confianca(c, ESCOLHAS_PROMESSA_H9.conversar.confianca); mexerMoral(c, ESCOLHAS_PROMESSA_H9.conversar.moral); marcar(c, "conversar"); return r("O técnico ouviu e prometeu olhar com mais atenção para você."); } },
+        { id: "imprensa", label: "Reclamar publicamente", dica: "Imprensa e torcida reagem · técnico fica incomodado",
+          efeito: (c) => { confianca(c, ESCOLHAS_PROMESSA_H9.imprensa.confianca); c.torcida[c.clubeNome] = clampR((c.torcida[c.clubeNome] ?? 30) + ESCOLHAS_PROMESSA_H9.imprensa.torcida, 0, 100); Object.assign(c, registrarColetivaH10(c, { ano: c.ano, tom: "agressivo", veiculoId: "portal", origem: "dilema" })); marcar(c, "imprensa"); return r("A declaração virou manchete. A torcida gostou; o técnico, não."); } },
+        { id: "sair", label: "Pedir para ser negociado", dica: "Janela do meio do ano mais fácil · clube perde confiança",
+          efeito: (c) => { confianca(c, ESCOLHAS_PROMESSA_H9.sair.confianca); marcar(c, "sair"); return r("Seu empresário avisou o mercado: na janela do meio do ano, os clubes vão cedendo mais."); } },
+      ];
+    },
+  },
+  {
     id: "capitao", icone: "🎖️",
     peso: (c) => (c.idade >= 24 && (c.temporadas || []).filter(t => t.clube === c.clubeNome).length >= 3 && c.moral >= 50 && ["Titular", "Estrela do time"].includes(statusNoClube(c).label) && (c.torcida[c.clubeNome] ?? 0) >= 60 && c.jornada?.capitao?.clube !== c.clubeNome ? (anosSeguidosNoClube(c, c.clubeNome) >= ANOS_FIDELIDADE ? 2.8 : 1.8) : 0),
     titulo: () => "A braçadeira é sua?",
@@ -3071,7 +3092,7 @@ const RISCOS = {
   "novoTecnico:aceitar": "seguro", "novoTecnico:recusar": "arriscado", "novoTecnico:conversar": "equilibrado",
   "pretemporada:elite": "arriscado", "pretemporada:preservar": "seguro", "pretemporada:equilibrio": "equilibrado",
   "fortuna:aceitar": "arriscado", "fortuna:recusar": "seguro", "fortuna:leilao": "equilibrado",
-  "capitao:aceitar": "arriscado", "capitao:recusar": "seguro",
+  "capitao:aceitar": "arriscado", "capitao:recusar": "seguro", "promessaQuebrada:conversar": "seguro", "promessaQuebrada:imprensa": "arriscado", "promessaQuebrada:sair": "equilibrado",
   "noitada:ir": "arriscado", "noitada:casa": "seguro", "noitada:rapido": "equilibrado",
   "mentor:aceitar": "equilibrado", "mentor:sozinho": "seguro", "mentor:folgas": "seguro",
   "emprestimo:ficar": "arriscado", "forcarSaida:forcar": "arriscado", "forcarSaida:aguentar": "seguro",
@@ -4548,7 +4569,7 @@ function atualizarOfertaH8(card, clube, f) {
  */
 export function chancePedidoJanelaH8(c, card, oferta, pedido) {
   // H5: com a promessa de papel descumprida, o clube sabe que o atleta quer sair e cede mais.
-  const extra = bonusJanelaPromessaH5(avaliarPromessaH5(c, card));
+  const extra = bonusJanelaPromessaH5(avaliarPromessaH5(c, card)) + bonusJanelaDilemaH9(c, card.ano, card.clube);
   return Math.min(85, chancePedidoH8({forcaDestino: oferta.forca, forcaAtual: clubeDe(card.clube)?.forca, ovr: card.ovr, empresario: empresarioDe(c).id, pedido}) + extra);
 }
 export function rivalJanelaH8(card, oferta) {

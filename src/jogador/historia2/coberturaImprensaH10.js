@@ -73,11 +73,11 @@ export function ajustesColetivaH10(tom, veiculoId) {
   return VEICULOS_H10.map(v => ({veiculoId: v.id, delta: Math.round((ef[v.vies] ?? 0) * (v.id === veiculoId ? 1.5 : 1))})).filter(x => x.delta);
 }
 /** Registra no atleta (c.imprensaH10) os ajustes de uma coletiva; devolve o novo atleta. */
-export function registrarColetivaH10(c, {ano, tom, veiculoId}) {
-  const ajustes = ajustesColetivaH10(tom, veiculoId).map(x => ({...x, ano, tom}));
+export function registrarColetivaH10(c, {ano, tom, veiculoId, origem = 'coletiva'}) {
+  const ajustes = ajustesColetivaH10(tom, veiculoId).map(x => ({...x, ano, tom, ...(origem !== 'coletiva' ? {origem} : {})}));
   if (!ajustes.length) return c;
   const antes = c.imprensaH10?.versao === 1 ? c.imprensaH10.ajustes : [];
-  return {...c, imprensaH10: {versao: 1, ajustes: [...antes.filter(x => x.ano !== ano), ...ajustes]}};
+  return {...c, imprensaH10: {versao: 1, ajustes: [...antes.filter(x => !(x.ano === ano && (x.origem || 'coletiva') === origem)), ...ajustes]}};
 }
 
 function partidasDoAtleta(c, card) {
@@ -94,7 +94,7 @@ function partidasDoAtleta(c, card) {
 // Ajustes de coletiva valem depois das partidas do ano em que foram dados.
 function aplicarAjustesAte(c, rel, ateAno, feitos) {
   for (const a of c?.imprensaH10?.versao === 1 ? c.imprensaH10.ajustes : []) {
-    const k = `${a.ano}|${a.veiculoId}`;
+    const k = `${a.ano}|${a.origem || 'coletiva'}|${a.veiculoId}`;
     if (a.ano < ateAno && !feitos.has(k) && a.veiculoId in rel) { feitos.add(k); rel[a.veiculoId] = clamp(rel[a.veiculoId] + a.delta, 0, 100); }
   }
 }

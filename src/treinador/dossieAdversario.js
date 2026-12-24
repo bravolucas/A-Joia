@@ -26,3 +26,29 @@ export function dossieAdversarioTecnico({clube, forca, adversario, tabela = [], 
     tabela: linha ? {posicao: num(linha.posicao), pontos: num(linha.pontos), jogos, golsPorJogo: ataque, sofridosPorJogo: defesa} : null,
     leituras, sugestao, motivo, confrontos};
 }
+
+/**
+ * Raio-X: projeção de pontos e posição ao fim da liga. Para cada rodada restante,
+ * pontos esperados pela diferença de força e mando (modelo simples e explícito).
+ * Os rivais seguem o ritmo atual puxado pela metade para a média de uma liga (1,37 ponto por jogo):
+ * um começo muito bom ou muito ruim não se mantém inteiro até o fim.
+ */
+const MEDIA_PONTOS_JOGO = 1.37;
+export function pontosEsperadosJogo(diferenca, casa) {
+  const d = diferenca + (casa ? 3 : -3);
+  const vitoria = Math.max(0.08, Math.min(0.85, 0.42 + d * 0.022));
+  const empate = Math.max(0.12, 0.28 - Math.abs(d) * 0.006);
+  return Math.round((vitoria * 3 + empate) * 100) / 100;
+}
+export function projecaoTemporadaTecnico({forca, agenda = [], tabela = [], total = null} = {}) {
+  const minha = tabela.find(x => x.meuClube);
+  if (!minha || !Number.isFinite(forca)) return null;
+  const restantes = agenda.filter(x => x.tipo === 'liga' && !x.adversario?.folga && Number.isFinite(x.adversario?.forca));
+  const extra = restantes.reduce((s, x) => s + pontosEsperadosJogo(forca - x.adversario.forca, x.adversario.casa), 0);
+  const pontos = Math.round((minha.pontos || 0) + extra);
+  const jogosFinais = (minha.jogos || 0) + restantes.length;
+  const finais = tabela.map(x => x.meuClube ? {nome: x.nome, pontos} : {nome: x.nome, pontos: Math.round((x.pontos || 0) + (x.jogos ? (x.pontos / x.jogos + MEDIA_PONTOS_JOGO) / 2 : MEDIA_PONTOS_JOGO) * Math.max(0, jogosFinais - (x.jogos || 0)))});
+  finais.sort((a, b) => b.pontos - a.pontos);
+  const posicao = finais.findIndex(x => x.nome === minha.nome) + 1;
+  return {pontos, posicao, jogosRestantes: restantes.length, totalClubes: tabela.length};
+}

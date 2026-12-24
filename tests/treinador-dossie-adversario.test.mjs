@@ -17,3 +17,15 @@ test('dossiê: confrontos anteriores do ponto de vista do meu clube',()=>{
  const d=dossieAdversarioTecnico({clube:'Meu',forca:70,adversario:{nome:'Rival',forca:70,casa:true},tabela,recentes});
  assert.deepEqual(d.confrontos,[{rodada:2,placar:'1-2',mando:'fora'}]);
 });
+
+import {pontosEsperadosJogo,projecaoTemporadaTecnico} from '../src/treinador/dossieAdversario.js';
+test('Raio-X: pontos esperados crescem com a força e o mando; projeção coerente',()=>{
+ assert.ok(pontosEsperadosJogo(10,true)>pontosEsperadosJogo(0,true));
+ assert.ok(pontosEsperadosJogo(0,true)>pontosEsperadosJogo(0,false));
+ assert.ok(pontosEsperadosJogo(40,true)<=3&&pontosEsperadosJogo(-40,false)>=0);
+ const agenda=Array.from({length:10},(_,i)=>({tipo:'liga',adversario:{nome:'X'+i,forca:60,casa:i%2===0}}));
+ const forte=projecaoTemporadaTecnico({forca:80,agenda,tabela});
+ const fraco=projecaoTemporadaTecnico({forca:50,agenda,tabela});
+ assert.ok(forte.pontos>fraco.pontos);assert.ok(forte.posicao<=fraco.posicao);assert.equal(forte.jogosRestantes,10);
+ assert.equal(projecaoTemporadaTecnico({forca:70,agenda,tabela:[]}),null);
+});

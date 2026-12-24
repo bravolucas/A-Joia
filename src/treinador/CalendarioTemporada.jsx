@@ -23,7 +23,7 @@ function Placar({j,clube,nomeLiga}){
   {j.lances&&<small>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}{(j.lances||j.cronologia)&&<details className="cal-resumo-partida" style={{gridColumn:'1/-1'}} onToggle={e=>setAberto(e.currentTarget.open)}><summary>Ver resumo da partida</summary>{aberto&&<ResumoPartida jogo={j} usuario={clube} lances={j.lances||{cronologia:j.cronologia}} mostrarParticipacao={!!j.lances} penaltis={j.penaltis} vencedor={j.vencedor}/>}</details>}</li>;
 }
 /** Dados do calendário do treinador para o painel. */
-import {dossieAdversarioTecnico} from './dossieAdversario.js';
+import {dossieAdversarioTecnico,projecaoTemporadaTecnico} from './dossieAdversario.js';
 export function dadosCalendarioTecnico(t,nomeLiga){
  const p=t.temporadaPausada;
  return {ano:t.ano,clube:t.clube,...(t.partidaManualHistoria?{manualEmCurso:t.partidaManualHistoria.sessao.estado.ate}:{}),simulacaoLiga:t.simulacaoLiga||'jogo-a-jogo',forca:forcaClubeTecnico(t),nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
@@ -50,7 +50,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
  const copaIA=prox?.tipo==='copa'&&prox.campanha.gruposSincronizadosHistoria&&rodadaAutomaticaCopa(prox.campanha);
  return <section className="cal-temporada" aria-label="Calendário da temporada">
   <header className="cal-topo" style={{'--dx-liga-cor':temaLiga(nomeLiga,dados.ligaId).cor}}><MarcaLigaDiamond nome={nomeLiga} ligaId={dados.ligaId}><div><small>CALENDÁRIO · TEMPORADA {t.ano}{dados.simulacaoLiga==='principais'?' · PRINCIPAIS JOGOS':''}</small><h2>{prox?rotuloDia(prox.data,t.ano):'Temporada encerrada'}</h2></div></MarcaLigaDiamond>
-   {minha&&<div className="cal-situacao"><strong>{minha.posicao}º</strong><span>{minha.pontos} pts · {minha.jogos}{totalJogos?`/${totalJogos}`:''} jogos</span></div>}</header>
+   {minha&&<div className="cal-situacao"><strong>{minha.posicao}º</strong><span>{minha.pontos} pts · {minha.jogos}{totalJogos?`/${totalJogos}`:''} jogos</span></div>}{!modoJogador&&minha&&minha.jogos>=3&&(()=>{const pr=projecaoTemporadaTecnico({forca:dados.forca,agenda,tabela,total:totalJogos});return pr&&pr.jogosRestantes>0?<div className="cal-situacao" aria-label="Projeção da temporada"><strong>{pr.posicao}º</strong><span>projeção · {pr.pontos} pts</span></div>:null;})()}</header>
 
   <section className="cal-ritmo" aria-label="Ritmo da simulação"><h3>Como simular a temporada?</h3><div role="group" aria-label="Simulação das ligas">{[["jogo-a-jogo","Jogo a jogo","Decida em todas as rodadas"],["principais","Jogos importantes","Clássicos e jogos decisivos; copas interativas"]].map(([id,titulo,desc])=><button type="button" key={id} disabled={ocupado} aria-pressed={(dados.simulacaoLiga||"jogo-a-jogo")===id} onClick={()=>acao({modo:"ritmoLiga",ritmo:id})}><strong>{titulo}</strong><small>{desc}</small></button>)}</div><p>Você pode alterar o ritmo durante a carreira, sem perder os resultados já registrados.</p></section>
   {prox&&<div className="cal-proximo" aria-label="Próximo compromisso">

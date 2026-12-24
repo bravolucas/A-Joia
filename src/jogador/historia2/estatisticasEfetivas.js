@@ -16,7 +16,7 @@ function fichaValida(p,clube){
 }
 function linha(nome,ps,clube,pos){
  const fs=ps.map(p=>p.ficha),jogos=fs.filter(f=>f.jogou).length;
- return {nome,jogos,gols:fs.reduce((s,f)=>s+f.gols,0),assist:fs.reduce((s,f)=>s+f.assistencias,0),minutos:fs.reduce((s,f)=>s+f.minutos,0),partidas:ps.length,
+ return {nome,clube,jogos,gols:fs.reduce((s,f)=>s+f.gols,0),assist:fs.reduce((s,f)=>s+f.assistencias,0),minutos:fs.reduce((s,f)=>s+f.minutos,0),partidas:ps.length,
   ...(pos==='GOL'?{cleanSheets:ps.filter(p=>p.ficha.jogou&&p.ficha.minutos===p.duracao&&(p.casa===clube?p.golsFora:p.golsCasa)===0).length}:{}),
   origem:'fichas-h6'};
 }
@@ -28,6 +28,9 @@ export function conciliarEstatisticasClubeH6(card){
  if(card.calendarioCopas||card.playoffSerieBPendente)return falha('calendario-aberto');
  const playoff=arquivoPlayoffH6(card);
  if(!playoff.valido)return falha('playoff-sem-fichas-integradas');
+ // H8: partidas do clube de origem (trechoH8) são conciliadas à parte, abaixo.
+ const atuais=h.partidas.filter(p=>p?.trechoH8==null),trechos=arr(card.trechosH8);
+ if(h.partidas.some(p=>p?.trechoH8!=null&&!trechos[p.trechoH8]))return falha('trecho-h8-sem-registro');
  const ids=new Map();
  for(const p of h.partidas){
   if(!p||!txt(p.id)||ids.has(p.id))return falha('registro-duplicado-ou-invalido');
@@ -35,7 +38,9 @@ export function conciliarEstatisticasClubeH6(card){
  }
  const arquivoLiga=card.classificacoesMundo?.[l.liga]?.jogos;
  if(!Array.isArray(arquivoLiga))return falha('arquivo-liga-ausente');
- const oficiaisLiga=arquivoLiga.filter(j=>j?.casa===card.clube||j?.fora===card.clube);
+ // Chegada no meio da edição: só as rodadas disputadas depois da transferência.
+ const rodadasTrecho=l.trechoH8?new Set(l.rodadas.map(r=>r.rodada)):null;
+ const oficiaisLiga=arquivoLiga.filter(j=>(j?.casa===card.clube||j?.fora===card.clube)&&(!rodadasTrecho||rodadasTrecho.has(j.rodada)));
  if(oficiaisLiga.length!==l.rodadas.length||new Set(oficiaisLiga.map(j=>j.rodada)).size!==oficiaisLiga.length)return falha('arquivo-liga-incompleto');
  const oficiaisPorRodada=new Map(oficiaisLiga.map(j=>[j.rodada,j]));
  const usados=new Set(),liga=[];
@@ -46,7 +51,7 @@ export function conciliarEstatisticasClubeH6(card){
  }
  if(liga.length===l.rodadas.length)linhas.push(linha(card.ligaNome||'Liga nacional',liga,card.clube,card.posicao));
  if(playoff.partidas.length){
-  const ps=h.partidas.filter(p=>p.competicao===NOME_PLAYOFF_H6);
+  const ps=atuais.filter(p=>p.competicao===NOME_PLAYOFF_H6);
   const pares=[];
   for(const j of playoff.partidas){
    const candidatos=ps.filter(p=>!usados.has(p.id)&&assinatura(p,p.duracao)===assinatura(j,90)&&Number.isFinite(p.data)&&fichaValida(p,card.clube));
@@ -58,19 +63,35 @@ export function conciliarEstatisticasClubeH6(card){
  }
  const nomes=new Set();
  for(const t of arr(card.torneios)){
-  if(t?.selecao||['copaMundo','continentalSelecao'].includes(t?.tipo))continue;
+  if(t?.selecao||['copaMundo','continentalSelecao'].includes(t?.tipo)||t?.trechoH8!=null)continue;
   if(!tiposClube.has(t?.tipo)){problemas.push('tipo-torneio-nao-coberto');continue;}
   if(t.ano!==card.ano||!txt(t.nome)||nomes.has(t.nome)){problemas.push('copa-invalida-ou-duplicada');continue;}
   nomes.add(t.nome);
   const oficial=partidasOficiaisCopaH6(t,card.clube);
   if(!oficial||oficial.invalidas){problemas.push('arquivo-copa-invalido:'+t.nome);continue;}
   if(!oficial.partidas.length){problemas.push('copa-sem-arquivo:'+t.nome);continue;}
-  const ps=h.partidas.filter(p=>p.competicao===t.nome),mapa=new Map();
+  const ps=atuais.filter(p=>p.competicao===t.nome),mapa=new Map();
   for(const p of ps){const k=assinatura(p,p.duracao);if(!mapa.has(k))mapa.set(k,[]);mapa.get(k).push(p);}
   const pares=[];
   for(const j of oficial.partidas){const p=mapa.get(assinatura(j,duracaoOficial(j)))?.shift();if(!p||usados.has(p.id)||!fichaValida(p,card.clube)){problemas.push('copa-sem-ficha:'+t.nome);continue;}usados.add(p.id);pares.push(p);}
   if(pares.length===oficial.partidas.length)linhas.push(linha(t.nome,pares,card.clube,card.posicao));
  }
+ // Trechos anteriores (H8): liga conferida contra o arquivo oficial da liga de
+ // origem; copas pelas próprias fichas, que só existem para partidas disputadas.
+ trechos.forEach((t,i)=>{
+  const ps=h.partidas.filter(p=>p?.trechoH8===i),arquivo=card.classificacoesMundo?.[t?.ligaId]?.jogos;
+  if(!txt(t?.clube)||!txt(t?.ligaId)||!Array.isArray(arquivo)){problemas.push('trecho-h8-invalido:'+i);return;}
+  const porRodada=new Map(arquivo.filter(j=>j?.casa===t.clube||j?.fora===t.clube).map(j=>[j.rodada,j]));
+  const grupos=new Map();
+  for(const p of ps){
+   if(!fichaValida(p,t.clube)){problemas.push('trecho-h8-ficha-invalida:'+i);continue;}
+   if(p.competicao==='liga'){const r=Number(String(p.id).match(/\|(\d+)"\]$/)?.[1]),oficial=porRodada.get(r);if(!oficial||assinatura(oficial,duracaoOficial(oficial))!==assinatura(p,p.duracao)){problemas.push('trecho-h8-liga-sem-arquivo:'+i);continue;}}
+   usados.add(p.id);
+   const nome=p.competicao==='liga'?(t.ligaNome||'Liga nacional'):p.competicao;
+   if(!grupos.has(nome))grupos.set(nome,[]);grupos.get(nome).push(p);
+  }
+  for(const [nome,lista] of grupos)linhas.unshift(linha(nome,lista,t.clube,card.posicao));
+ });
  if(h.partidas.some(p=>!usados.has(p.id)))problemas.push('registro-nao-conciliado');
  // Não inferir que a lista de torneios é completa se a edição anuncia copa
  // disputada, mas não há o respectivo arquivo oficial.

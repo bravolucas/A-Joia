@@ -6,3 +6,14 @@ Base: #347, commit 1709d5ae. Candidato empilhado; não publicar.
 - H13: aba Finanças, patrimônio, receitas acumuladas, salário, investimentos, extrato anual com conciliação e simulador de despesas/reserva. Valores do motor em milhares de euros. Extrato incompleto explicitado; não reconstruir transações entre temporadas, nem criar dinheiro. Faltam livro transacional, patrocínios, escolhas de vida e calibração de efeitos.
 - Sete testes novos; aguardam CI. A correção de instalação de dependências dos testes de calendário foi replicada nas branches #345–347. O H8 tinha baseline e auditoria Copa do Mundo aprovados, mas suíte de contratos falhou por lz-string ausente antes do teste real; reteste necessário.
 - Sem homologação de navegador, ativação geral ou publicação. Próximo: H14/H15, seguido de consolidação funcional e H16.
+
+## H12 — radar do técnico da seleção (24/12/2026)
+- `radarSelecaoH12.js`: orientação para o atleta, sem mudar a convocação. Usa o corte de `caminhoSelecao`, os rivais de posição do último elenco e a forma recente na liga (média das últimas dez notas H6, mínimo quatro).
+- Situações: titular, convocável (com a posição na fila), observado (quantos pontos faltam), distante e inelegível. Forma boa ou ruim entra no texto.
+- Legado internacional somado das campanhas registradas (convocações, jogos, gols, Copas e continentais).
+- Central → Seleção, só com o motor ativo. Testes em `tests/historia2-radar-selecao-h12.test.mjs`.
+
+## H13 — patrocínios pessoais (24/12/2026)
+- `patrociniosH13.js`: três marcas fictícias por temporada (Banco Alicerce, estável, 3 anos; Refrigerante Brisa, imagem, 1 ano, ×1,3 e +3 de fama; Chuteiras Trovão, desempenho, 2 anos, ×0,75 mais 2% por gol). As marcas só procuram a partir de fama 20; o valor cresce com a fama (≈40 mil por ano em fama 20, ≈0,8 mi em 50, ≈2,5 mi em 80) e varia de 0,8× a 1,2× pela média das relações com a imprensa (H10).
+- O atleta assina entre as temporadas, na Central → Finanças; um patrocínio por vez. A receita entra no fechamento financeiro, fora da comissão do empresário, e o extrato concilia com a nova linha.
+- Carreira real: receita registrada nas temporadas do contrato e extrato conciliado em todas. Testes em `tests/historia2-patrocinios-h13.test.mjs`.

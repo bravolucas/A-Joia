@@ -38,7 +38,7 @@ import './CarreiraTecnico.css';
 import './CentroTreinador.css';
 import confetti from 'canvas-confetti';
 import { TacaCompeticao } from '../comum/trofeus.jsx';
-import { NACIONALIDADES } from '../dados/data.js';
+import { NACIONALIDADES, LIGAS } from '../dados/data.js';
 import { CENARIOS } from '../comum/arte.js';
 import { Escudo, Bandeira, JanelaTreinador } from './uiTreinador.jsx';
 import { competicaoDoTitulo } from '../comum/tacas.js';
@@ -235,6 +235,7 @@ function LinhaTemporada({ a, idade, ativa, aberta, onClick }) {
         <summary>Partidas da liga</summary>
         {a.confrontos.filter(j=>j.registroPartida).map(j=><PlacarCompeticao key={j.registroPartida.partidaId} jogo={j.registroPartida}/>)}
       </details>}
+      {a.detalhesPartidasNoArquivo&&<p className="ct-quick-history">Súmulas da liga desta temporada: <LinkEntidade tipo="competicao" nome={a.ligaNome||LIGAS[a.liga]?.nome||a.liga}/>, no Arquivo Vivo.</p>}
       <CampanhasTemporada torneios={a.torneios} />
       {a.classificacao?.length > 0 && <details className="ct-league-details"><summary>Ver classificação</summary><div className="ct-standings">{a.classificacao.map(l => <div key={l.nome} className={l.meuClube ? 'ct-positive' : ''}><span>{l.posicao}</span><strong><LinkEntidade tipo={a.tipoEquipe==='selecao'?'selecao':'clube'} nome={l.nome}/></strong><span>{l.vitorias}V</span><span>{l.pontos} pts</span></div>)}</div></details>}
       <ClassificacoesMundo classificacoes={a.classificacoesMundo} ligaAtual={a.liga} clubeAtual={a.clube} />

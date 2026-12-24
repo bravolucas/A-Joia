@@ -1,15 +1,16 @@
-// Piloto estritamente visual; não altera save, RNG, regras ou preferências salvas.
-export function visualizarDiamond(search=''){
- return new URLSearchParams(search).get('visualDiamond')==='1';
+// Ativação exclusivamente visual; não altera save, RNG, regras ou preferências salvas.
+const MODOS_HISTORIA=new Set(['historia','treinador']);
+export function visualizarDiamond(search='',modo=null){
+ return MODOS_HISTORIA.has(modo)||new URLSearchParams(search).get('visualDiamond')==='1';
 }
-export function aplicarDiamondPreview(raiz,search=''){
- const ativo=visualizarDiamond(search);
+export function aplicarDiamondPreview(raiz,search='',modo=null){
+ const ativo=visualizarDiamond(search,modo);
  if(ativo)raiz.dataset.diamondPreview='1';
  else delete raiz.dataset.diamondPreview;
  return ativo;
 }
 
-// Leitura apenas do DOM, sem gravar preferências. CSS também protege os outros temas.
+// Mantém o tema escolhido e a prévia explícita legada. Nenhuma preferência é escrita.
 export function diamondPreviewAtivo(raiz=typeof document==='undefined'?null:document.documentElement){
  return raiz?.dataset?.diamondPreview==='1'&&raiz?.dataset?.visual==='diamante';
 }

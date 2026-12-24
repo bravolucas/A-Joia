@@ -1,11 +1,15 @@
 // Política experimental de expectativas, sem alterar OVR ou atributos permanentes.
 import {cargaDaPartidaHistoria} from './condicaoFisicaHistoria.js';
 import {criarPromessaMinutosF6,registrarPromessaMinutosF6} from './promessaMinutosF6.js';
+import {criarPromessaPosicaoF6,progressoPromessaPosicaoF6,avaliarPromessaPosicaoF6} from './promessaPosicaoF6.js';
+import {criarPromessaStatusF6,avaliarPromessaStatusF6} from './promessaStatusF6.js';
+import {criarPromessaRenovacaoF6,avaliarPromessaRenovacaoF6} from './promessaRenovacaoF6.js';
+import {criarMetaDesempenhoF6,registrarMetaDesempenhoF6,producaoNaPartidaF6} from './metaDesempenhoF6.js';
 export const PAPEIS_CONVIVENCIA=Object.freeze({titular:{nome:'Titular',minimo:.70},rotacao:{nome:'Rotação',minimo:.40},reserva:{nome:'Reserva',minimo:.15}});
 const id=j=>String(j?.mundoId??j?.id);
 const habilitado=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2&&t.tipoEquipe!=='selecao'&&!!t.clube&&!t.demitido&&!t.desempregado&&Number.isInteger(t.ano);
 const elenco=t=>t.gestao?.clube===t.clube&&Array.isArray(t.gestao.elenco)?t.gestao.elenco.filter(j=>j&&!j.aposentado&&(j.id!=null||j.mundoId!=null)):[];
-const base=t=>({versao:1,clube:t.clube,ano:t.ano,acordos:[],partidas:[],pedidosAnteriores:pedidosSaidaHistoria(t).filter(p=>p.anoOrigem===t.ano-1).map(({id,anoOrigem,proporcao,meta})=>({id,anoOrigem,proporcao,meta})).slice(0,30)});
+const base=t=>({versao:1,clube:t.clube,ano:t.ano,acordos:[],partidas:[],promessasAnteriores:promessasOrigemF6(t),pedidosAnteriores:pedidosSaidaHistoria(t).filter(p=>p.anoOrigem===t.ano-1).map(({id,anoOrigem,proporcao,meta})=>({id,anoOrigem,proporcao,meta})).slice(0,30)});
 export function estadoConvivenciaHistoria(t){
  if(!habilitado(t))return null;
  const s=t.convivenciaHistoria;
@@ -41,6 +45,41 @@ export function agirConvivenciaHistoria(c,acao={}){
   const conversaF6={resposta:acao.resposta,status:avaliacao.status,minutos:avaliacao.minutos,possiveis:avaliacao.possiveis,jogos:avaliacao.jogos};
   return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,conversa:true,conversaF6,...(promessaF6?{promessaF6}:{})}:a)}}};
  }
+ // F6.3: meta de desempenho combinada; uma por acordo e edição, só fora da partida.
+ if(acao.tipo==='meta-f6'){
+  if(!anterior||anterior.metaF6||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)return c;
+  const atleta=elenco(t).find(j=>id(j)===chave);
+  const metaF6=criarMetaDesempenhoF6(acao.meta,acao.alvo,atleta?.posicao);
+  if(!metaF6)return c;
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,metaF6}:a)}}};
+ }
+ // F6.3: promessa de renovação, só com o contrato na janela de renovação e
+ // atleta do próprio clube. Uma por acordo e edição.
+ if(acao.tipo==='promessa-renovacao'){
+  if(!anterior||anterior.promessaRenovacaoF6||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)return c;
+  const atleta=elenco(t).find(j=>id(j)===chave);
+  if(!atleta||atleta.emprestimo||atleta.voce)return c;
+  const promessaRenovacaoF6=criarPromessaRenovacaoF6({contrato:atleta.contrato,ano:s.ano});
+  if(!promessaRenovacaoF6)return c;
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,promessaRenovacaoF6}:a)}}};
+ }
+ // F6.3: promessa de status para a próxima edição; um papel acima do atual.
+ if(acao.tipo==='promessa-status'){
+  if(!anterior||anterior.promessaStatusF6||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)return c;
+  const atleta=elenco(t).find(j=>id(j)===chave);
+  if(!atleta||atleta.emprestimo||atleta.voce)return c;
+  const promessaStatusF6=criarPromessaStatusF6({papelAtual:anterior.papel,papel:acao.papel,ano:s.ano});
+  if(!promessaStatusF6)return c;
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,promessaStatusF6}:a)}}};
+ }
+ // F6.3: promessa de aprendizado de posição; usa as mesmas opções do plano F5.
+ if(acao.tipo==='promessa-posicao'){
+  if(!anterior||anterior.promessaPosicaoF6||!['pretemporada','calendario'].includes(t.fase)||t.partidaManualHistoria||t.resultadoLigaPendente||t.copasEmJogo?.pausa)return c;
+  const atleta=(Array.isArray(c.mundo?.jogadores)?c.mundo.jogadores:[]).find(p=>p&&p.clubeNome===t.clube&&id(p)===chave);
+  const promessaPosicaoF6=atleta?criarPromessaPosicaoF6(atleta,acao.posicao,s.ano):null;
+  if(!promessaPosicaoF6)return c;
+  return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,promessaPosicaoF6}:a)}}};
+ }
  if(acao.tipo==='conversar'&&anterior&&!anterior.conversa&&avaliarExpectativaHistoria(anterior).status==='insatisfeito'){
   return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos:s.acordos.map(a=>a.id===chave?{...a,conversa:true}:a)}}};
  }
@@ -74,7 +113,9 @@ export function registrarConvivenciaHistoria(t,j){
   if(afastados.has(a.id)||(!registrados.has(a.id)&&!convocados.has(a.id)&&!minutos.has(a.id)))return a;
   const jogos=[...(a.jogos||[]),{minutos:minutos.get(a.id)||0,duracao}].slice(-8);
   const promessaF6=registrarPromessaMinutosF6(a.promessaF6,minutos.get(a.id)||0,duracao);
-  const novo={...a,jogos,...(promessaF6?{promessaF6}:{})};
+  const producao=a.metaF6?producaoNaPartidaF6(j,t.clube,a.id):null;
+  const metaF6=a.metaF6&&producao?registrarMetaDesempenhoF6(a.metaF6,{partidaId:j.partidaId,minutos:minutos.get(a.id)||0,duracao,...producao}):a.metaF6;
+  const novo={...a,jogos,...(promessaF6?{promessaF6}:{}),...(metaF6?{metaF6}:{})};
   if(avaliarExpectativaHistoria(novo).status==='satisfeito'){novo.conversa=false;delete novo.conversaF6;}
   return novo;
  });
@@ -108,19 +149,59 @@ export function pedidosSaidaHistoria(t){
 // com o estado emocional da temporada. Sem amostra não inventar insatisfação.
 const limitar=(n,a,b)=>Math.min(b,Math.max(a,n));
 const impactoExpectativa={avaliando:0,satisfeito:8,atencao:-4,insatisfeito:-14,pedido_transferencia:-24};
-export function moralIndividualHistoria(t,acordo){
+export function promessaPosicaoAcordoF6(t,acordo){
+ if(!acordo?.promessaPosicaoF6)return null;
+ const atleta=elenco(t).find(j=>id(j)===acordo.id)||null;
+ return progressoPromessaPosicaoF6(acordo.promessaPosicaoF6,{atleta,exposicao:t?.exposicaoIndividualF5,ano:t?.ano});
+}
+export function promessaRenovacaoAcordoF6(t,acordo){
+ if(!acordo?.promessaRenovacaoF6)return null;
+ const atleta=elenco(t).find(j=>id(j)===acordo.id)||null;
+ return avaliarPromessaRenovacaoF6(acordo.promessaRenovacaoF6,{atleta,movimentos:t?.gestao?.movimentos,fase:t?.fase,ano:t?.ano});
+}
+// Promessas de status e de renovação da edição anterior, no mesmo clube. O
+// fechamento já leva o técnico ao ano seguinte; sem esta passagem uma promessa
+// quebrada não teria consequência. Lê o estado antigo enquanto a nova edição
+// não foi aberta, como os pedidos de saída.
+function promessasOrigemF6(t){
+ const s=t?.convivenciaHistoria;
+ if(!habilitado(t)||s?.versao!==1||s.clube!==t.clube||s.ano!==t.ano-1||!Array.isArray(s.acordos))return [];
+ return s.acordos.flatMap(a=>[
+  ...(a?.promessaStatusF6?.versao===1&&a.promessaStatusF6.anoOrigem===s.ano?[{tipo:'status',id:a.id,...a.promessaStatusF6}]:[]),
+  ...(a?.promessaRenovacaoF6?.versao===1&&a.promessaRenovacaoF6.ano===s.ano?[{tipo:'renovacao',id:a.id,anoOrigem:s.ano,...a.promessaRenovacaoF6}]:[]),
+  ...(a?.promessaPosicaoF6?.versao===1&&a.promessaPosicaoF6.ano===s.ano?[{tipo:'posicao',id:a.id,anoOrigem:s.ano,...a.promessaPosicaoF6}]:[]),
+ ]).slice(0,60);
+}
+export function promessasAnterioresF6(t){
+ if(!habilitado(t))return [];
+ const s=t.convivenciaHistoria;
+ const atual=s?.versao===1&&s.clube===t.clube&&s.ano===t.ano;
+ const lista=atual?(Array.isArray(s.promessasAnteriores)?s.promessasAnteriores:[]):promessasOrigemF6(t);
+ const ativos=new Map(elenco(t).filter(j=>!j.emprestimo&&!j.voce).map(j=>[id(j),j]));
+ return lista.filter(p=>p?.anoOrigem===t.ano-1).map(p=>{
+  if(p.tipo==='status')return {...p,...avaliarPromessaStatusF6(p,{presente:ativos.has(p.id),acordoAtual:atual?s.acordos.find(a=>a.id===p.id):null,fase:t.fase})};
+  if(p.tipo==='posicao')return {...p,...avaliarPromessaPosicaoF6(p,{atleta:ativos.get(p.id)||null})};
+  if(p.tipo!=='renovacao')return null;
+  const r=avaliarPromessaRenovacaoF6(p,{atleta:ativos.get(p.id)||null,movimentos:t.gestao?.movimentos,ano:t.ano});
+  // Cumprida já contou na edição em que a renovação ocorreu.
+  return r&&{...p,...r,impacto:r.status==='descumprida'?r.impacto:0};
+ }).filter(Boolean);
+}
+export const promessasStatusF6=t=>promessasAnterioresF6(t).filter(p=>p.tipo==='status');
+export function moralIndividualHistoria(t,acordo,atleta=acordo?.id){
  const avaliacao=acordo?avaliarExpectativaHistoria(acordo):null;
- const impacto=impactoExpectativa[avaliacao?.status]??0;
+ const anteriores=atleta==null?0:promessasAnterioresF6(t).filter(p=>p.id===String(atleta)).reduce((n,p)=>n+(p.impacto||0),0);
+ const impacto=(impactoExpectativa[avaliacao?.status]??0)+(promessaRenovacaoAcordoF6(t,acordo)?.impacto||0)+anteriores;
  const base=limitar(Number.isFinite(t?.moral)?t.moral:50,0,100);
  // A conversa é registrada, mas não apaga a promessa nem compra satisfação.
- return {valor:limitar(Math.round(base+impacto),0,100),impacto,avaliado:!!avaliacao&&avaliacao.status!=='avaliando'};
+ return {valor:limitar(Math.round(base+impacto),0,100),impacto,avaliado:(!!avaliacao&&avaliacao.status!=='avaliando')||anteriores!==0};
 }
 export function painelVestiarioHistoria(t,atletas=elenco(t)){
  const s=estadoConvivenciaHistoria(t);if(!s)return null;
  const ativos=new Map(elenco(t).map(j=>[id(j),j]));
  const acordos=new Map(s.acordos.map(a=>[a.id,a]));
  const jogadores=[...new Map(atletas.filter(j=>j&&(j.id!=null||j.mundoId!=null)&&ativos.has(id(j))).map(j=>[id(j),j])).values()].map(j=>{
-  const k=id(j),a=acordos.get(k),moral=moralIndividualHistoria(t,a);
+  const k=id(j),a=acordos.get(k),moral=moralIndividualHistoria(t,a,k);
   return {id:k,nome:j.nome,idade:Number.isFinite(j.idade)?j.idade:null,posicao:j.posicao,capitao:s.capitao===k,moral};
  });
  // Liderança estimada por evidência de participação recente, experiência etária

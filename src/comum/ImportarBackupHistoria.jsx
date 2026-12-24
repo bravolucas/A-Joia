@@ -28,9 +28,9 @@ export default function ImportarBackupHistoria(){
  return <section aria-label="Importação de backup História" style={{padding:'12px 0',maxWidth:640,overflowWrap:'anywhere'}}>
   <h3>Pontos de recuperação por temporada</h3><p>Uma cópia do último encerramento confirmado por modo, quando houver espaço disponível.</p>
   {pontos.length===0?<p>Nenhum ponto disponível.</p>:pontos.map(p=><div key={p.chave}><strong>{p.nome} · temporada {p.ano}</strong> <button disabled={ocupado} onClick={()=>exportar(p)}>Exportar ponto {p.ano}</button></div>)}
-  <h3>Importar backup História</h3><p>Somente carreiras de treinador História V2. O destino deve estar vazio. Não substitui arquivos existentes, inclusive corrompidos.</p>
+  <h3>Importar backup História</h3><p>Carreiras de treinador História V2 e atletas da História salvos entre temporadas. O destino deve estar vazio. Não substitui arquivos existentes, inclusive corrompidos.</p>
   <label>Arquivo JSON <input aria-label="Arquivo JSON" type="file" accept=".json,application/json" disabled={ocupado} onChange={ler}/></label>
-  {resumo&&<div><p><strong>{resumo.nome}</strong> · {resumo.ano} · {resumo.temporadas} temporadas</p><p>Destino: {resumo.origem==='treinador-independente'?'Modo Treinador':'Modo História'}</p>{ocupadoDestino?<p>Destino ocupado. Use outro perfil de navegador com o slot vazio.</p>:<button disabled={ocupado} onClick={confirmar}>Confirmar importação em slot vazio</button>}</div>}
+  {resumo&&<div><p><strong>{resumo.nome}</strong> · {resumo.ano} · {resumo.temporadas} temporadas</p><p>Destino: {resumo.origem==='treinador-independente'?'Modo Treinador':resumo.origem==='historia-jogador-atleta'?'Modo História (atleta)':'Modo História'}</p>{ocupadoDestino?<p>Destino ocupado. Use outro perfil de navegador com o slot vazio.</p>:<button disabled={ocupado} onClick={confirmar}>Confirmar importação em slot vazio</button>}</div>}
   <p role="status">{ocupado?'Processando arquivo…':mensagem}</p>
   {mensagem.startsWith('Backup importado.')&&<button onClick={()=>location.reload()}>Recarregar e continuar</button>}
  </section>;

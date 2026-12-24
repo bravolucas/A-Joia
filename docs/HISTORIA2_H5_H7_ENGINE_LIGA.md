@@ -77,3 +77,9 @@ Base #351, 4af9783e. Branch separada para não cancelar a homologação do candi
 - **Promessa de papel:** depois de seis rodadas com ficha no clube atual, compara o papel do contrato com a titularidade real (titular vale 1; entrar do banco vale 0,5 para Rotação e 0,25 para Titular/Intocável; ausência por lesão não conta). "Reserva" não é promessa de minutos e não é cobrada. Situações: cumprida, em risco (falta até 25 pontos) e descumprida.
 - **Consequência na janela H8:** promessa em risco dá +4 na chance de cada pedido; descumprida dá +10 (o clube sabe que o atleta quer sair). A tela da janela explica o motivo.
 - Testes: `tests/historia2-conversa-tecnico-h5.test.mjs`. Observado em temporada real: o motor de liga não respeita a participação mínima do contrato (o legado respeita); isso agora vira consequência visível em vez de passar despercebido.
+
+## H7 — treino individual da temporada (24/12/2026)
+- Os focos por posição de `preparacao.js` passam a valer: o atleta escolhe um foco por temporada na Central (Visão geral → Treino individual), uma vez por edição, guardado em `card.focoH7`.
+- Efeito na projeção H4 (e, pelo fechamento, nos atributos reais): taxa de evolução ×1,35 no foco e ×0,93 nos outros cinco (soma neutra); na veterania, perda do foco ×0,75.
+- Carreira real ATA, 3 temporadas, mesma semente: sem foco {vel 55, fin 66, pas 59, dri 50, def 52, fís 58} contra foco em finalização {53, 68, 59, 49, 52, 58}; soma 340 × 339. Conciliação H4 aplicada nas três temporadas.
+- Testes: `tests/historia2-treino-individual-h7.test.mjs`.

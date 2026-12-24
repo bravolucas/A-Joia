@@ -35,7 +35,8 @@ export function projetarCicloH(card){
  const ctx=contexto(card);if(!ctx)return null;
  const {h,l,rodadas,conferidas}=ctx,origem=Math.floor(rodadas[0].data);
  const base=card.baseH4?.versao===1&&card.baseH4.id===h.atletaId&&card.baseH4.ano===h.ano&&Array.isArray(card.baseH4.meses)&&card.baseH4.meses.length===0?card.baseH4:null;
- let livro=base;const janelas=[];
+ // H7: foco do treino individual da temporada entra na projeção mensal.
+ let livro=base&&card.focoH7?.versao===1&&card.focoH7.ano===card.ano?{...base,foco:card.focoH7.atributo}:base;const janelas=[];
  // Somente meses de edição com rodadas programadas; mês completo = nenhuma
  // rodada daquele intervalo ainda está pendente. O denominador não vem do H6.
  for(let mes=1;mes<=12;mes++){

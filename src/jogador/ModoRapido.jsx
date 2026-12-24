@@ -14,6 +14,7 @@ import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
 import {iniciarEvolucaoH4} from './historia2/evolucaoEfetiva.js';
 import {iniciarSaudeH7} from './historia2/saudeLiga.js';
 import {escolherTreinoH7} from './historia2/treinoCalendario.js';
+import {escolherFocoTreinoH7} from './historia2/preparacao.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
 import {registrarPrologoH3,registrarSessaoBaseH3,resultadoBaseH3,focosFormacaoH3,interesseClubeBaseH3,jogarAmistosoBaseH3,mediaAmistososBaseH3,relatorioObservadorH3} from './historia2/formacaoSelecaoFinancas.js';
 import './Carreiras.css';
@@ -3034,7 +3035,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
       {painel ? <CartaoCarreira c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
         : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
-        {centralH2&&<CentralHistoria2 modelo={centralH2} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>}
+        {centralH2&&<CentralHistoria2 modelo={centralH2} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onFocoTreino={salvando?undefined:(atributo=>setEstado(st=>{if(st.c?.historia2?.motorEvolucao!==1||!st.card)return st;const k=escolherFocoTreinoH7(st.card,st.c.posicao,atributo);return k===st.card?st:{...st,card:k,auto:false};}))} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>}
         {etapa === "criacao" && (treinadorDireto
           ? <CriacaoTecnico onCriar={criarTecnico} salvando={salvando} />
           : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} previewHistoria2={previewH2&&chaveSave===SAVE_HISTORIA} />)}

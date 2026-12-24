@@ -41,15 +41,17 @@ export function projetarEvolucaoH4(livro){
   for(const a of attrs){
    if(idade>pico){
     const fisico=['velocidade','fisico'].includes(a)?1.2:.65;
-    const perda=Math.min(6,(idade-pico)*.65)*fisico*(1+lesao*.5)*(1-treino*.2)/12*(livro.posicao==='GOL'?.7:1);
+    const perda=Math.min(6,(idade-pico)*.65)*fisico*(1+lesao*.5)*(1-treino*.2)/12*(livro.posicao==='GOL'?.7:1)*(livro.foco===a?.75:1);
     projecao[a]=Math.max(Math.min(livro.base[a],35),projecao[a]-perda);
    }else{
     const teto=Math.max(livro.base[a],Math.min(livro.tetos[a],livro.base[a]+limite));
-    const taxa=(idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*ritmo*(.25+.75*uso)*(.8+.4*treino)*(1-.65*lesao);
+    // Foco do treino individual (H7): 1,35 no atributo escolhido e 0,93 nos demais (soma neutra).
+    const foco=livro.foco?(livro.foco===a?1.35:.93):1;
+    const taxa=(idade<=20?.25:idade<=23?.19:idade<=26?.12:.06)*ritmo*(.25+.75*uso)*(.8+.4*treino)*(1-.65*lesao)*foco;
     projecao[a]=Math.min(teto,projecao[a]+Math.max(0,livro.tetos[a]-projecao[a])*(1-Math.pow(1-clamp(taxa,0,.8),1/12)));
    }
   }
  }
- return {tipo:'projecao-experimental',mesesObservados:livro.meses.length,perfil:livro.perfil,
+ return {tipo:'projecao-experimental',mesesObservados:livro.meses.length,perfil:livro.perfil,foco:livro.foco||null,
  atributos:Object.fromEntries(attrs.map(a=>[a,arred(projecao[a])])),saldo:Object.fromEntries(attrs.map(a=>[a,arred(projecao[a]-livro.base[a])]))};
 }

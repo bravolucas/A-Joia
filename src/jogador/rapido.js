@@ -26,6 +26,7 @@ import {ITENS_PESSOAIS} from './itensPessoais.js';
 import {iniciarCamisas,aposentarDonoCamisa,prepararCamisaSelecao,sincronizarCamisasSelecao} from './camisasCarreira.js';
 import {estatisticasDecisao} from './decisaoDeJogo.js';
 import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,concluirEventoJogador,encerrarCopasClubeH8} from './copasJogador.js';
+import {veiculoColetivaH10,registrarColetivaH10,relacoesImprensaH10} from './historia2/coberturaImprensaH10.js';
 import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chanceNegociacaoH8} from './historia2/janelaH8.js';
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
 import {perfilProducaoH6} from './historia2/producaoPartida.js';
@@ -4162,7 +4163,9 @@ export function gerarColetiva(c, card) {
       : ovr - clubeDe(c.clubeNome).forca >= 4 ? "mercado" : "geral";
     const def = COLETIVAS[contexto];
     return {
-      contexto, veiculo: pick(JORNALISTAS), pergunta: def.pergunta(c, card),
+      contexto, ...(c.historia2?.motorEstatisticas === 1
+        ? (() => { const v = veiculoColetivaH10(c.codigo, c.ano); return {veiculo: v.nome, veiculoId: v.id}; })()
+        : {veiculo: pick(JORNALISTAS)}), pergunta: def.pergunta(c, card),
       opcoes: Object.entries(def.tons).map(([id, [fala]]) => {
         const tom = TONS_COLETIVA_RAPIDO[id];
         return { id, label: tom.label, icone: tom.icone, fala };
@@ -4203,6 +4206,15 @@ export function responderColetiva(c0, coletiva, tomId) {
       ef.ofertas && "o mercado ouviu",
     ].filter(Boolean);
     c.coletivas = (c.coletivas || 0) + 1; c.ultimaColetiva = c.ano;
+    // H10: no motor ativo, a resposta mexe na relação com cada veículo.
+    if (coletiva.veiculoId && c.historia2?.motorEstatisticas === 1) {
+      const antes = Object.fromEntries(relacoesImprensaH10(c).map((v) => [v.id, v]));
+      const c2 = registrarColetivaH10(c, { ano: c.ano, tom: tomId, veiculoId: coletiva.veiculoId });
+      const depois = relacoesImprensaH10(c2);
+      const imprensa = depois.filter((v) => v.relacao !== antes[v.id].relacao)
+        .map((v) => `${v.nome} ${v.relacao > antes[v.id].relacao ? "+" : ""}${v.relacao - antes[v.id].relacao} (${v.rotulo})`);
+      return { c: c2, resultado: { fala, notas, efeitos, imprensa } };
+    }
     return { c, resultado: { fala, notas, efeitos } };
   });
 }

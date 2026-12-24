@@ -19,4 +19,5 @@ Central H2, preview somente leitura, abas Diário, Imprensa, Relações. Seis te
 - A relação de cada veículo (Aliado, Simpático, Neutro, Crítico, Desafeto) acumula partida a partida, com leve retorno ao neutro (3% por jogo) para a fase recente pesar mais.
 - Tudo é derivado das fichas já gravadas: nada novo no save, saves antigos com fichas H6 ganham a cobertura sem migração, e reabrir gera o mesmo texto.
 - Central → Imprensa: "Seus veículos" e "Cobertura das partidas", só com o motor ativo. Testes em `tests/historia2-imprensa-h10.test.mjs`.
-- Pendente na H10: entrevistas e coletivas que mexam na relação, repercussão de declarações.
+- Coletivas (24/12): no motor ativo o repórter da coletiva é um dos quatro veículos; o tom da resposta mexe na relação com cada um conforme o viés (quem perguntou sente 1,5×). Os ajustes ficam em `c.imprensaH10` (um conjunto por ano) e entram depois das partidas daquele ano. A tela mostra "Como a imprensa recebeu". Fluxo legado sem mudança.
+- Pendente na H10: repercussão de declarações ao longo da temporada (cobrança de promessa já existe no legado).

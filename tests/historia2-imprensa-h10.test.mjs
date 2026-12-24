@@ -58,3 +58,34 @@ test('H10 numa temporada real do motor ativo aparece na Central',{timeout:300000
  assert.equal(central.narrativa.veiculos.length,VEICULOS_H10.length);
  assert.ok(central.narrativa.cobertura.length>0||jogos===0);
 });
+
+import {ajustesColetivaH10,registrarColetivaH10,veiculoColetivaH10} from '../src/jogador/historia2/coberturaImprensaH10.js';
+import {gerarColetiva,responderColetiva,criarJogador} from '../src/jogador/rapido.js';
+test('H10 coletiva: tom mexe na relação por viés, quem perguntou sente mais, e o ano não duplica',()=>{
+ const ag=Object.fromEntries(ajustesColetivaH10('agressivo','portal').map(x=>[x.veiculoId,x.delta]));
+ assert.ok(ag.portal>0&&ag.canal<0,'provocação agrada o sensacionalista e irrita o crítico');
+ assert.equal(ag.portal,12,'quem perguntou sente 1,5×');
+ assert.deepEqual(ajustesColetivaH10('inexistente','portal'),[]);
+ const c=atleta(Array.from({length:4},(_,i)=>partida(i,ficha(6.8))));
+ const antes=Object.fromEntries(relacoesImprensaH10(c).map(v=>[v.id,v.relacao]));
+ const c1=registrarColetivaH10(c,{ano:2026,tom:'humilde',veiculoId:'canal'});
+ const depois=Object.fromEntries(relacoesImprensaH10(c1).map(v=>[v.id,v.relacao]));
+ assert.ok(depois.canal>antes.canal&&depois.gazeta>antes.gazeta);
+ const c2=registrarColetivaH10(c1,{ano:2026,tom:'agressivo',veiculoId:'canal'});
+ assert.equal(c2.imprensaH10.ajustes.filter(a=>a.ano===2026).every(a=>a.tom==='agressivo'),true,'resposta do mesmo ano substitui, não acumula');
+ assert.equal(veiculoColetivaH10('X',2027).id,veiculoColetivaH10('X',2027).id);
+});
+test('H10 coletiva no motor ativo usa veículo H10 e devolve a repercussão; legado não muda',()=>{
+ const base=criarJogador({nome:'Coletiva',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',codigo:'H10-COL'});
+ base.clubeNome='Santos';base.museuId='h10-col';
+ const card={titulos:[],nota:7,jogos:20,rival:null};
+ const ativo={...structuredClone(base),historia2:{versao:1,ativo:true,motorEstatisticas:1}};
+ const q=gerarColetiva(ativo,card);
+ assert.ok(q.veiculoId&&q.veiculo);
+ const r=responderColetiva(ativo,q,q.opcoes[0].id);
+ assert.ok(Array.isArray(r.resultado.imprensa));assert.ok(r.c.imprensaH10?.versao===1);
+ const ql=gerarColetiva(structuredClone(base),card);
+ assert.equal(ql.veiculoId,undefined);
+ const rl=responderColetiva(structuredClone(base),ql,ql.opcoes[0].id);
+ assert.equal(rl.c.imprensaH10,undefined);assert.equal(rl.resultado.imprensa,undefined);
+});

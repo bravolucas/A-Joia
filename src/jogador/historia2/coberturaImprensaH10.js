@@ -52,6 +52,34 @@ export function rotuloRelacaoH10(r) {
   return r >= 80 ? 'Aliado' : r >= 62 ? 'Simpático' : r > 38 ? 'Neutro' : r > 20 ? 'Crítico' : 'Desafeto';
 }
 
+// Coletiva entre temporadas: o tom da resposta mexe na relação com cada veículo.
+// Quem fez a pergunta sente 1,5×. Valores por tom e viés (técnico, torcedor, sensacionalista, crítico).
+const EFEITO_COLETIVA_H10 = Object.freeze({
+  calmo: {tecnico: 3, torcedor: 0, sensacionalista: -2, critico: 1},
+  agressivo: {tecnico: -3, torcedor: 4, sensacionalista: 8, critico: -8},
+  humilde: {tecnico: 4, torcedor: 2, sensacionalista: -2, critico: 3},
+  cobrarReforcos: {tecnico: -2, torcedor: 5, sensacionalista: 3, critico: 2},
+  defenderTecnico: {tecnico: 4, torcedor: -1, sensacionalista: -2, critico: -3},
+  assumirCulpa: {tecnico: 2, torcedor: 2, sensacionalista: -4, critico: 6},
+});
+/** Veículo que faz a pergunta da coletiva do ano (determinístico). */
+export function veiculoColetivaH10(codigo, ano) {
+  return VEICULOS_H10[hash(`${codigo}|${ano}|coletiva`) % VEICULOS_H10.length];
+}
+/** Ajustes de relação de uma resposta de coletiva (um por veículo). */
+export function ajustesColetivaH10(tom, veiculoId) {
+  const ef = EFEITO_COLETIVA_H10[tom];
+  if (!ef) return [];
+  return VEICULOS_H10.map(v => ({veiculoId: v.id, delta: Math.round((ef[v.vies] ?? 0) * (v.id === veiculoId ? 1.5 : 1))})).filter(x => x.delta);
+}
+/** Registra no atleta (c.imprensaH10) os ajustes de uma coletiva; devolve o novo atleta. */
+export function registrarColetivaH10(c, {ano, tom, veiculoId}) {
+  const ajustes = ajustesColetivaH10(tom, veiculoId).map(x => ({...x, ano, tom}));
+  if (!ajustes.length) return c;
+  const antes = c.imprensaH10?.versao === 1 ? c.imprensaH10.ajustes : [];
+  return {...c, imprensaH10: {versao: 1, ajustes: [...antes.filter(x => x.ano !== ano), ...ajustes]}};
+}
+
 function partidasDoAtleta(c, card) {
   const livros = [];
   for (const t of c?.temporadas || []) if (Array.isArray(t?.livroH6?.partidas)) livros.push(t.livroH6);
@@ -63,10 +91,20 @@ function partidasDoAtleta(c, card) {
 }
 
 /** Relação atual de cada veículo com o atleta, acumulada partida a partida. */
+// Ajustes de coletiva valem depois das partidas do ano em que foram dados.
+function aplicarAjustesAte(c, rel, ateAno, feitos) {
+  for (const a of c?.imprensaH10?.versao === 1 ? c.imprensaH10.ajustes : []) {
+    const k = `${a.ano}|${a.veiculoId}`;
+    if (a.ano < ateAno && !feitos.has(k) && a.veiculoId in rel) { feitos.add(k); rel[a.veiculoId] = clamp(rel[a.veiculoId] + a.delta, 0, 100); }
+  }
+}
 export function relacoesImprensaH10(c, card) {
-  const rel = Object.fromEntries(VEICULOS_H10.map(v => [v.id, RELACAO_INICIAL]));
-  for (const p of partidasDoAtleta(c, card))
+  const rel = Object.fromEntries(VEICULOS_H10.map(v => [v.id, RELACAO_INICIAL])), feitos = new Set();
+  for (const p of partidasDoAtleta(c, card)) {
+    aplicarAjustesAte(c, rel, p.ano, feitos);
     for (const v of VEICULOS_H10) rel[v.id] = passoRelacaoH10(rel[v.id], v.vies, p.ficha);
+  }
+  aplicarAjustesAte(c, rel, Infinity, feitos);
   return VEICULOS_H10.map(v => ({...v, relacao: Math.round(rel[v.id]), rotulo: rotuloRelacaoH10(rel[v.id])}));
 }
 
@@ -90,9 +128,10 @@ const TOM_VIES = {
  */
 export function coberturaPartidasH10(c, card, {limite = 12} = {}) {
   const nome = (c?.apelido || c?.nome || 'O atleta').split(' ')[0];
-  const rel = Object.fromEntries(VEICULOS_H10.map(v => [v.id, RELACAO_INICIAL]));
+  const rel = Object.fromEntries(VEICULOS_H10.map(v => [v.id, RELACAO_INICIAL])), feitos = new Set();
   const saida = [];
   for (const p of partidasDoAtleta(c, card)) {
+    aplicarAjustesAte(c, rel, p.ano, feitos);
     const d = desempenhoH10(p.ficha);
     const v = VEICULOS_H10[hash(`${p.id}|veiculo`) % VEICULOS_H10.length];
     // A relação de antes do jogo dá o tom: quem é desafeto pesa a mão, quem é aliado alivia.

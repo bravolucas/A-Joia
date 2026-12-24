@@ -1266,6 +1266,14 @@ function TelaColetiva({ c, coletiva, resposta, onResponder, onSeguir }) {
                 {resposta.efeitos.map((e) => <span key={e} className="rp-chip" style={{ color: "#C9D9E8", background: "rgba(255,255,255,.07)" }}>{e}</span>)}
               </div>
             )}
+            {resposta.imprensa?.length > 0 && (
+              <div className="mt-3" aria-label="Relação com a imprensa">
+                <div className="text-[12px] uppercase tracking-[0.12em] text-[#9EB5C9]">Como a imprensa recebeu</div>
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  {resposta.imprensa.map((e) => <span key={e} className="rp-chip" style={{ color: "#C9D9E8", background: "rgba(255,255,255,.07)" }}>{e}</span>)}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

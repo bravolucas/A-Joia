@@ -7,6 +7,7 @@ import {conversaTecnicoH5,avaliarPromessaH5} from './conversaTecnicoH5.js';
 import {focosTreinoH7} from './preparacao.js';
 import {identificacaoClubesH11} from './identificacaoH11.js';
 import {radarSelecaoH12,legadoInternacionalH12} from './radarSelecaoH12.js';
+import {coberturaPartidasH10,relacoesImprensaH10} from './coberturaImprensaH10.js';
 import {consultarFormacaoH3,projetarSelecaoH12,projetarFinancasH13} from './formacaoSelecaoFinancas.js';
 import {projetarHistoricoH14} from './historicoLegado.js';
 import {projetarCicloH} from './cicloTemporada.js';
@@ -72,7 +73,8 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    nivelMensal:andamento&&estado.card.livroH6?.atletaId===a.id?nivelMensalH4(estado.card):null,
    preparacaoProximaLiga:andamento&&proximo?.tipo==='liga'?contextoEscalacaoH(estado.card,proximo):null,
    coberturaCopas:andamento&&estado.card.livroH6?.atletaId===a.id?coberturaCopasH6(estado.card):null,
-   narrativa:{identificacao:identificacaoClubesH11(c).slice(0,8),escolhas:diarioEscolhasH9(c),imprensa:imprensaH10(c),relacoes:relacoesH11(c),personalidade:txt(c.personalidade),fama:num(c.fama)},
+   narrativa:{identificacao:identificacaoClubesH11(c).slice(0,8),escolhas:diarioEscolhasH9(c),imprensa:imprensaH10(c),relacoes:relacoesH11(c),personalidade:txt(c.personalidade),fama:num(c.fama),
+    ...(c.historia2?.motorEstatisticas===1?{cobertura:coberturaPartidasH10(c,andamento?estado.card:null),veiculos:relacoesImprensaH10(c,andamento?estado.card:null)}:{})},
    mensagens:mensagens.slice(0,12),totalMensagens:mensagens.length
  };
 }

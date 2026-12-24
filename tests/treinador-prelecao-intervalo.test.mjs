@@ -38,3 +38,17 @@ test('preleção: cobrar o time que está perdendo rende mais gols no 2º tempo 
  assert.ok(n>30,'amostra de jogos perdendo no intervalo');
  assert.ok(com>=sem,`cobrar: ${com} gols contra ${sem} sem conversa em ${n} jogos`);
 });
+
+import {taxasDinamicasHistoria as taxasCera} from '../src/simulacao/dinamicaPartidaHistoria.js';
+test('fazer cera: só a partir dos 70 e esfria o jogo',()=>{
+ let s=avancarSessaoPartidaHistoria(iniciarSessaoPartidaHistoria(taxas,ctx('cera')),60,calmo);
+ assert.throws(()=>decidirSessaoPartidaHistoria(s,{tipo:'tatica',estilo:'cera'}),/Instrução/);
+ s=avancarSessaoPartidaHistoria(s,70,calmo);
+ const a=decidirSessaoPartidaHistoria(s,{tipo:'tatica',estilo:'cera'});
+ const sem=taxasCera({pro:1,contra:1},s.estado,80,calmo),com=taxasCera({pro:1,contra:1},a.estado,80,calmo);
+ assert.ok(com.pro<sem.pro&&com.contra<sem.contra);
+ let menos=0,mais=0;
+ for(let i=0;i<200;i++){const b=avancarSessaoPartidaHistoria(iniciarSessaoPartidaHistoria(taxas,ctx('c'+i)),70,calmo);
+  const g=x=>{const f=avancarSessaoPartidaHistoria(x,90,calmo);return f.contra-b.contra;};mais+=g(b);menos+=g(decidirSessaoPartidaHistoria(b,{tipo:'tatica',estilo:'cera'}));}
+ assert.ok(menos<mais,`gols sofridos depois dos 70: ${menos} com cera contra ${mais}`);
+});

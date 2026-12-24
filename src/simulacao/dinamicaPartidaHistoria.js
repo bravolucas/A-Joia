@@ -64,7 +64,8 @@ export function taxasDinamicasHistoria(taxas,estado,minuto,config=PARAMETROS_DIS
  }
  const instrucoes=estado.intervencoes||[];let tatica;
  for(let i=instrucoes.length-1;i>=0;i--)if(instrucoes[i].minuto<=minuto){tatica=instrucoes[i].estilo;break;}
- const fatores=tatica==='atacar'?{pro:1.12,contra:1.12}:tatica==='proteger'?{pro:.88,contra:.84}:{pro:1,contra:1};
+ // Fazer cera (a partir dos 70'): o jogo esfria, menos chances para os dois lados.
+ const fatores=tatica==='atacar'?{pro:1.12,contra:1.12}:tatica==='proteger'?{pro:.88,contra:.84}:tatica==='cera'?{pro:.75,contra:.8}:{pro:1,contra:1};
  const pre=estado.prelecaoHistoria&&minuto>=estado.prelecaoHistoria.minuto&&minuto<=estado.prelecaoHistoria.ate?estado.prelecaoHistoria:null;
  if(pre){fatores.pro*=pre.pro;fatores.contra*=pre.contra;}
  const faltasIniciais=estado.escalacao?.cadastroConfirmadoHistoria?Math.max(0,11-estado.participantes.filter(p=>p.titular).length):0;
@@ -115,7 +116,7 @@ export function programarTrocaManualHistoria(estado,saiId,entraId){
   sai:{id:sai.id,nome:sai.nome},entra:{id:String(entra.id),nome:entra.nome},descricao:`Entra ${entra.nome} · Sai ${sai.nome}`}]};
 }
 export function definirTaticaManualHistoria(estado,estilo){
- if(!estado?.manual||estado.ate<0||estado.ate>=(estado.limiteManual??90)||!['manter','atacar','proteger'].includes(estilo))throw new Error('Instrução indisponível.');
+ if(!estado?.manual||estado.ate<0||estado.ate>=(estado.limiteManual??90)||!['manter','atacar','proteger','cera'].includes(estilo)||(estilo==='cera'&&estado.ate<70))throw new Error('Instrução indisponível.');
  const minuto=estado.ate+1;
  return {...estado,intervencoes:[...(estado.intervencoes||[]).filter(e=>e.minuto!==minuto),{minuto,estilo}]};
 }

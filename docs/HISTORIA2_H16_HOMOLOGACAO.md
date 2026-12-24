@@ -93,3 +93,8 @@ Fonte: logs das duas auditorias de 100 carreiras completas no SHA do #412 (motor
 - O motor ativo custa cerca de 1,4× o legado por temporada (antes da otimização de 18/12 eram 4,7×). O tamanho do save não muda.
 - Motor ativo: 2.039 de 2.045 temporadas conciliadas pelas fichas H6, 0 divergência de títulos. As 6 restantes são temporadas na Série C (ex.: H16A-002, Náutico 2028, "liga-incompleta"): a Série C não tem calendário de rodadas no motor de liga, então o fechamento usa os totais legados de propósito. Não é efeito da janela H8, que só levou essas carreiras até lá.
 - Gate "p95 comparativo com baseline equivalente": atendido com este relatório. Continua aberto: release.
+
+## Release História 2.0 (24/12/2026)
+- Commit validado e publicado: `25d431a1` (merge da #424; "Validar A JOIA" e "Publicar no GitHub Pages" aprovados).
+- Notas prontas em `docs/RELEASE_HISTORIA_2_0.md`, tag sugerida `historia-2.0`. A sessão automatizada não tem permissão para criar releases ou tags; a criação fica com o dono do repositório (GitHub → Releases → Draft a new release, tag `historia-2.0`, alvo `25d431a1`).
+- Com isso, os gates da H16 ficam todos atendidos, exceto o próprio clique de publicação do release.

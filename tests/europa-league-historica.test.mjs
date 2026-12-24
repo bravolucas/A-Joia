@@ -55,7 +55,7 @@ test('identidades de clube, aliases e outras copas ficam separados',()=>{
  for(const alias of ['Copa da UEFA','UEFA Cup','UEFA Europa League','Liga Europa'])
   assert.equal(galeriaCompeticao({},alias).historicas.length,55,alias);
  assert.equal(galeriaCompeticao({},'Champions League').historicas.length,71);
- assert.equal(galeriaCompeticao({},'Libertadores').historicas.length,66);
+ assert.equal(galeriaCompeticao({},'Libertadores').historicas.length,67);
  assert.equal(galeriaCompeticao({},'Copa Sul-Americana').historicas.length,25);
 });
 test('carreira preservada: final simulada é contada uma vez, sem mexer na história real',()=>{

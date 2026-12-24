@@ -1,6 +1,7 @@
 /**
- * Campeões reais da Copa do Brasil, 1989–2025.
- * A edição 2026 ainda não foi concluída em 18/11/2026 e não possui vencedor.
+ * Campeões reais da Copa do Brasil, 1989–2026.
+ * A edição 2026 foi vencida pelo Palmeiras em 06/12/2026.
+ * https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil/copa-brasil-masculino/palmeiras-celebra-conquista-da-quinta-copa-do-brasil
  * Uma entrada = um título real por ano; NÃO são conquistas simuladas.
  *
  * Fonte principal (relaciona as 37 finais, fonte CBF): 
@@ -49,9 +50,10 @@ const POR_ANO=Object.freeze({
   2023:'São Paulo',
   2024:'Flamengo',
   2025:'Corinthians',
+  2026:'Palmeiras',
 });
 
-export const ULTIMO_ANO_COPA_BRASIL_HISTORICO=2025;
+export const ULTIMO_ANO_COPA_BRASIL_HISTORICO=2026;
 export const HISTORICO_COPA_BRASIL=Object.freeze(
  Object.entries(POR_ANO)
  .map(([ano,clube])=>Object.freeze({

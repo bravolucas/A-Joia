@@ -2637,6 +2637,15 @@ function AutoAvanco({ c, ms, onAgora, onPausar }) {
   );
 }
 
+const parametroHistoria2=()=>typeof window!=='undefined'?new URLSearchParams(window.location.search).get('historia2'):null;
+/** Modo do motor História 2.0 para uma carreira nova: padrão 'engine' na História; 'legado' desliga. */
+function modoHistoria2NaCriacao(chaveSave){
+  const p=parametroHistoria2();
+  if(p==='legado')return null;
+  if(['preview','pilot','engine'].includes(p))return p;
+  return chaveSave===SAVE_HISTORIA?'engine':null;
+}
+
 export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: comecarDoZero = false, treinadorDireto = false }) {
   // fluxo: criação → oferta de base → treino → lances/Copa → fechamento salvo → próxima ação
   //        → (traço) → (coletiva) → decisão/mercado nos anos de decisão; nos outros, a temporada rola sozinha
@@ -2726,7 +2735,9 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   // a primeira decisão é dentro do jogo: três clubes de base para escolher
   const criar = (dados) => {
     let cc = criarJogador(dados); cc.museuId = criarIdMuseu();
-    const modoH2=typeof window!=='undefined'?new URLSearchParams(window.location.search).get('historia2'):null;
+    // Carreiras novas da História nascem no motor História 2.0. "?historia2=legado" mantém o fluxo antigo;
+    // saves existentes nunca são migrados (a escolha vale só na criação).
+    const modoH2=modoHistoria2NaCriacao(chaveSave);
     if(chaveSave===SAVE_HISTORIA&&['preview','pilot','engine'].includes(modoH2))cc=registrarPrologoH3(cc,dados.prologoH3,{optIn:true});
     let novo={etapa:'evento',c:cc,evento:sortearEvento(cc,{somente:'base'}),resultado:null,fila:false};
     // Pilotagem explícita somente em novas carreiras livres. Nunca migrar um save existente por URL.
@@ -3002,7 +3013,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const painel = !primeiroClube && c && ["evento", "negociacao", "resumo", "coletiva", "traco"].includes(etapa);
   const ultimo = estado.ultimo;
   // Prévia por URL, sem persistir flag ou alterar o fluxo canônico.
-  const previewH2 = typeof window!=='undefined'&&['preview','pilot','engine'].includes(new URLSearchParams(window.location.search).get('historia2'));
+  const previewH2 = (typeof window!=='undefined'&&['preview','pilot','engine'].includes(new URLSearchParams(window.location.search).get('historia2')))||(chaveSave===SAVE_HISTORIA&&c?.historia2?.ativo===true&&parametroHistoria2()!=='legado');
   const envelopeH2=previewH2?{v:1,...estado}:null;
   const centralH2=centralHistoria2Disponivel(envelopeH2,chaveSave,{preview:previewH2})?projetarCentralHistoria2(envelopeH2,chaveSave,{preview:true,ovr:ovrDe(c),caminhoSelecao:caminhoSelecao(c),proximo:etapa!=='evento'&&card?.ano===c.ano?proximoCompromissoJogador(card):null}):null;
   const escolherTreinoRodadaH7=(plano)=>{

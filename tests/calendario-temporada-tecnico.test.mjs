@@ -283,3 +283,20 @@ test('História V2: calendário, recarga e Arquivo Vivo preservam a mesma rodada
  assert.equal(individual.atletas.reduce((total,p)=>total+p.certos,0),equipe.pro.certos);
  assert.equal(jogosDaEdicao({jogos:arquivo},{incluirSumulas:false})[0].dinamicaHistoria,undefined);
 });
+
+test('resultado da liga guarda as posições antes da rodada para a classificação ao vivo',()=>{
+ let c=carreira('Real Madrid','Espanha','espanha');
+ let jogos=0;
+ for(let i=0;i<120&&jogos<3;i++){
+  const p=T.proximoCompromissoTecnico(c.tecnico);
+  if(p?.tipo==='liga'&&!p.adversario.folga)jogos++;
+  c=T.avancarCalendarioTecnico(c,{modo:'pular'},()=>.4);
+ }
+ for(let i=0;i<80;i++){const p=T.proximoCompromissoTecnico(c.tecnico);if(p?.tipo==='liga'&&!p.adversario.folga)break;c=T.avancarCalendarioTecnico(c,{modo:'pular'},()=>.4);}
+ const tabelaAntes=T.tabelaCalendarioTecnico(c.tecnico);
+ c=T.avancarCalendarioTecnico(c,{modo:'jogar',estrategia:'equilibrar',apresentarResultado:true},()=>.4);
+ const {posicoesAntes,tabela}=c.tecnico.resultadoLigaPendente.dados;
+ assert.ok(posicoesAntes,'posições anteriores registradas');
+ for(const l of tabelaAntes)assert.equal(posicoesAntes[l.nome],l.posicao);
+ assert.equal(Object.keys(posicoesAntes).length,tabela.length);
+});

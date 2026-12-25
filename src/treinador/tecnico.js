@@ -1936,10 +1936,17 @@ function passoCalendarioTecnico(c,estrategia,rng,manualLigaHistoria=null){
  *  - {modo:'ate', data}: simula, sem paradas, tudo o que acontece antes da data (Infinity = fim da temporada).
  * Partidas sem escolha seguem o padrão: plano habitual na liga e "Controlar o jogo" nas copas.
  */
+// Posições antes da rodada, para a classificação mostrar quem subiu e quem caiu.
+function posicoesAntesLiga(t){
+ if(!t.temporadaPausada)return {};
+ const tabela=tabelaCalendarioTecnico(t)||[];
+ if(!tabela.some(l=>(l.jogos||0)>0))return {};
+ return {posicoesAntes:Object.fromEntries(tabela.filter(l=>l?.nome&&Number.isFinite(l.posicao)).map(l=>[l.nome,l.posicao]))};
+}
 function apresentarLigaHistoria(atual,t,antes,estrategia){
  const resultado=atual.tecnico.calendarioRecentes?.find(j=>j.competicao===(antes.tipo==='playoff'?'Playoffs da Série B':'liga')&&j.ano===t.ano&&j.rodada===antes.rodada);
  if(!resultado)return atual;
- return {...atual,tecnico:{...atual.tecnico,resultadoLigaPendente:{resultado:{...resultado,...(antes.motivoImportancia?{motivoImportancia:antes.motivoImportancia}:{})},dados:{ano:t.ano,clube:t.clube,ligaId:t.liga,nomeLiga:competicaoTemporadaTecnico({clube:t.clube,liga:t.liga}),tabela:atual.tecnico.temporadaPausada?tabelaCalendarioTecnico(atual.tecnico):(atual.tecnico.temporadas.at(-1)?.classificacao||[]),totalJogos:t.temporadaPausada?.calendario?.filter(x=>!x.folga).length??38},estrategia}}};
+ return {...atual,tecnico:{...atual.tecnico,resultadoLigaPendente:{resultado:{...resultado,...(antes.motivoImportancia?{motivoImportancia:antes.motivoImportancia}:{})},dados:{ano:t.ano,clube:t.clube,ligaId:t.liga,nomeLiga:competicaoTemporadaTecnico({clube:t.clube,liga:t.liga}),tabela:atual.tecnico.temporadaPausada?tabelaCalendarioTecnico(atual.tecnico):(atual.tecnico.temporadas.at(-1)?.classificacao||[]),totalJogos:t.temporadaPausada?.calendario?.filter(x=>!x.folga).length??38,...posicoesAntesLiga(t)},estrategia}}};
 }
 export function avancarCalendarioTecnico(c,acao={},rng=sorteio){
  const t=c.tecnico;

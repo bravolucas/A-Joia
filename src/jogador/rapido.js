@@ -855,10 +855,32 @@ function ajustarNegociacaoBase(n0, campo, dir) {
 }
 
 /* Fecha o acordo: devolve o contrato e atualiza a fama de negociador */
+/** Chance de a diretoria aceitar um pedido que desgasta (o mesmo cálculo da mesa). */
+export function chancePedidoNegociacao(n) {
+  if (!n || n.colapsou || n.pedidos <= 0) return 0;
+  return Math.round(clamp(n.paciencia / 100, 0.15, 0.95) * 100);
+}
+/**
+ * Troca de salário por luvas (ideia do LigaFoot): -10/-20/-30% no salário anual,
+ * pagos na assinatura (90% do que deixaria de receber no contrato). Não gasta pedido
+ * nem paciência: é só a forma de receber.
+ */
+export const TROCAS_LUVAS = Object.freeze([0, 10, 20, 30]);
+export function trocarSalarioPorLuvas(n, pct) {
+  if (!n || n.colapsou || !TROCAS_LUVAS.includes(pct)) return n;
+  return { ...n, trocaLuvas: pct };
+}
+export function efeitoTrocaLuvas(termos, pct) {
+  const p = TROCAS_LUVAS.includes(pct) ? pct : 0;
+  const salario = Math.round(termos.salario * (1 - p / 100));
+  return { salario, luvasTroca: Math.round((termos.salario - salario) * termos.anos * 0.9) };
+}
 export function fecharNegociacao(c0, n) {
   const c = clone(c0);
   c.repNeg = clampR((c.repNeg || 0) + n.duro * 4 - n.cedeu * 2, -60, 60);
-  return { c, contrato: { ...n.termos, clube: n.clube, restantes: n.termos.anos } };
+  const troca = n.trocaLuvas ? efeitoTrocaLuvas(n.termos, n.trocaLuvas) : null;
+  if (troca?.luvasTroca) c.patrimonio = (c.patrimonio || 0) + troca.luvasTroca;
+  return { c, contrato: { ...n.termos, ...(troca ? { salario: troca.salario, luvasTroca: troca.luvasTroca } : {}), clube: n.clube, restantes: n.termos.anos } };
 }
 export const fama_negociador = (c) => ((c.repNeg || 0) >= 15 ? "Osso duro" : (c.repNeg || 0) <= -15 ? "Fácil de negociar" : "Equilibrado");
 

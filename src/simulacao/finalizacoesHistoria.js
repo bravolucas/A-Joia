@@ -77,6 +77,24 @@ export function estatisticasFinalizacoes(jogo){
  });
 }
 
+/**
+ * Pressão por período (ideia do LigaFoot): xG de cada time em blocos de 15 minutos.
+ * Derivado das finalizações gravadas; nada novo entra no save.
+ */
+export function pressaoPorPeriodoHistoria(jogo){
+ if(!Array.isArray(jogo?.finalizacoes)||!jogo.finalizacoes.length)return null;
+ const faixas=[[1,15],[16,30],[31,45],[46,60],[61,75],[76,90]];
+ const extra=Math.max(0,...jogo.finalizacoes.map(f=>Number(f.minuto)||0));
+ if(extra>90)faixas.push([91,extra]);
+ const blocos=faixas.map(([inicio,fim])=>{
+  const fs=jogo.finalizacoes.filter(f=>f.minuto>=inicio&&f.minuto<=fim);
+  const xg=lado=>Math.round(fs.filter(f=>f.time===jogo[lado]).reduce((n,f)=>n+(f.xg||0),0)*100)/100;
+  const casa=xg('casa'),fora=xg('fora'),total=casa+fora;
+  return {inicio,fim,casa,fora,partCasa:total?casa/total:.5};
+ });
+ return blocos;
+}
+
 // Substituições e disciplina são resolvidas antes das finalizações do minuto.
 export function ordenarEventosHistoria(eventos){
  const ordem={substituicao:0,amarelo:1,vermelho:2,lesao:2,recomposicao:2};

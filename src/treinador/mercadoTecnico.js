@@ -1,3 +1,4 @@
+import {estadoConvivenciaHistoria} from './convivenciaHistoria.js';
 import {registrarAtividadeGestaoF11} from './atividadesProfissionaisF11.js';
 import {configurarBolasParadasHistoria} from './rotinasBolasParadasHistoria.js';
 import {afinidadeRecrutamentoInstitucional} from './perfilInstitucional.js';
@@ -338,12 +339,35 @@ export function dispensarJogadorHistoria(c,id,opcoes={}){
 }
 
 /** Proposta exibida na confirmação; valores em € mil. */
-export function propostaRenovacaoTecnico(j,anos=3){
+// Renovação negociada (ideia vinda do LigaFoot). Sem opções, mantém a regra antiga
+// (+10% de salário e luvas de dois salários). Com opções:
+// - papel combinado: como titular o atleta aceita menos (−5%), como reserva pede mais (+8%);
+// - idade: veterano (31+) aceita menos por contrato longo (3+ anos); jovem (até 23) pede mais por 4+ anos;
+// - troca de salário por luvas: −10/−20/−30% no salário, pagos na assinatura (90% do total que deixaria de pagar);
+// - salário oferecido: o atleta aceita a partir do mínimo; o nível mostra o quanto a oferta agrada.
+export const PAPEIS_RENOVACAO_TECNICO=Object.freeze({titular:.95,rotacao:1,reserva:1.08});
+export const LUVAS_RENOVACAO_TECNICO=Object.freeze([0,10,20,30]);
+export function propostaRenovacaoTecnico(j,anos=3,opcoes=null){
  if(!Number.isInteger(anos)||anos<1||anos>5)throw new Error('Escolha um contrato de 1 a 5 anos.');
  const salario=Math.ceil(j.salario*1.1);
- return {salario,luvas:salario*2,contrato:anos};
+ if(!opcoes)return {salario,luvas:salario*2,contrato:anos};
+ const {papel=null,luvasPct=0,salario:oferta=null}=opcoes;
+ if(papel!==null&&!Object.hasOwn(PAPEIS_RENOVACAO_TECNICO,papel))throw new Error('Papel combinado inválido.');
+ if(!LUVAS_RENOVACAO_TECNICO.includes(luvasPct))throw new Error('Troca por luvas inválida.');
+ const idade=Number.isFinite(j.idade)?j.idade:26;
+ const fatorIdade=idade>=31&&anos>=3?.97:idade<=23&&anos>=4?1.03:1;
+ const pedido=Math.ceil(salario*(papel?PAPEIS_RENOVACAO_TECNICO[papel]:1)*fatorIdade);
+ const minimo=Math.ceil(pedido*(1-luvasPct/100));
+ const proposto=Number.isFinite(oferta)&&oferta>0?Math.round(oferta):minimo;
+ const troca=Math.round((pedido-minimo)*12*anos*.9);
+ const razao=proposto/minimo;
+ const nivel=razao<.9?'baixissimo':razao<1?'baixo':razao<1.05?'medio':razao<1.15?'medio-alto':'alto';
+ return {salario:proposto,luvas:salario*2+troca,luvasTroca:troca,contrato:anos,papel,pedido,minimo,aceita:proposto>=minimo,nivel};
 }
 export function renovarJogadorTecnico(c,id,anos=3,{intermediaria=false}={}){
+ // A tela pode mandar a negociação completa ({anos,papel,luvasPct,salario}) no lugar dos anos.
+ const opcoes=anos&&typeof anos==='object'?{papel:anos.papel??null,luvasPct:anos.luvasPct??0,salario:anos.salario??null}:null;
+ if(opcoes)anos=anos.anos??3;
  const anterior=c;c=prepararGestaoTecnico(c);
  const t=c?.tecnico,j=intermediaria?janelaIntermediariaAtivaHistoria(t):null;
  if(intermediaria&&!j)throw new Error('Janela intermediária de renovação indisponível.');
@@ -353,18 +377,29 @@ export function renovarJogadorTecnico(c,id,anos=3,{intermediaria=false}={}){
  if(t.modalidade==='historia'&&t.motorTecnicoVersao===2&&alvo.emprestimo)throw new Error('Somente o clube proprietário pode renovar o contrato do atleta emprestado.');
  if(alvo.contrato>2)throw new Error('A renovação fica disponível nos últimos dois anos de contrato.');
  if(g.movimentos.some(m=>m.tipo==='renovacao'&&m.jogador===id&&m.ano===g.ano))throw new Error('Esse contrato já foi renovado nesta janela.');
- const proposta=propostaRenovacaoTecnico(alvo,anos);
+ const proposta=propostaRenovacaoTecnico(alvo,anos,opcoes);
+ if(opcoes&&!proposta.aceita)throw new Error(`${alvo.nome} recusou: pede pelo menos ${proposta.minimo} mil por mês.`);
  if(g.saldo<proposta.luvas)throw new Error('Orçamento insuficiente para pagar as luvas.');
  const folhaAtual=resumoGestaoTecnico(g).folha,folhaProjetada=folhaAtual-alvo.salario+proposta.salario;
  if(mercadoFinanceiroHistoria(t)?!podeAlterarFolhaHistoria(folhaAtual,folhaProjetada,g.tetoSalarial):folhaProjetada>g.tetoSalarial)throw new Error('A renovação ultrapassa o teto salarial.');
  const gestao={...g,saldo:g.saldo-proposta.luvas,
   elenco:g.elenco.map(j=>j.id===id?{...j,salario:proposta.salario,contrato:proposta.contrato}:j),
-  movimentos:[...g.movimentos,{tipo:'renovacao',jogador:id,nome:alvo.nome,valor:proposta.luvas,moeda:'EUR',salario:proposta.salario,contrato:proposta.contrato,ano:g.ano}]};
- const novo=aplicarNegociacaoMundo(c,gestao,{tipo:'renovacao',alvo});
+  movimentos:[...g.movimentos,{tipo:'renovacao',jogador:id,nome:alvo.nome,valor:proposta.luvas,moeda:'EUR',salario:proposta.salario,contrato:proposta.contrato,ano:g.ano,...(proposta.papel?{papel:proposta.papel}:{})}]};
+ let novo=aplicarNegociacaoMundo(c,gestao,{tipo:'renovacao',alvo});
+ // Papel combinado entra na convivência (cobrança de minutos) quando o modo História está ativo.
+ if(proposta.papel)novo=combinarPapelRenovacaoHistoria(novo,alvo,proposta.papel);
  if(!j)return novo;
  const r=sincronizarProjecoesMercadoHistoria(anterior,novo,{diaFiscal:j.diaFiscal});if(!r.ok)throw new Error(r.motivo);return r.estado;
 }
 
+function combinarPapelRenovacaoHistoria(c,alvo,papel){
+ const t=c.tecnico,s=estadoConvivenciaHistoria(t);
+ if(!s)return c;
+ const chave=String(alvo.mundoId??alvo.id);
+ const existe=s.acordos.find(a=>a.id===chave);
+ const acordos=existe?s.acordos.map(a=>a.id===chave?{...a,papel,jogos:[],conversa:false,renovacao:{ano:s.ano}}:a):[...s.acordos,{id:chave,papel,jogos:[],conversa:false,renovacao:{ano:s.ano}}].slice(0,30);
+ return {...c,tecnico:{...t,convivenciaHistoria:{...s,acordos}}};
+}
 export function contratarComissaoTecnico(c,id){
  c=prepararGestaoTecnico(c);
  const t=c?.tecnico;validarJanela(t);const g=criarGestaoTecnico(t);

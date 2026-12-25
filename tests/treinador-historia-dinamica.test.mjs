@@ -103,3 +103,14 @@ test('qualidade do banco muda as chances posteriores sem reescrever os lances an
  }
  assert.ok(diferentes>20,'as taxas alteradas precisam chegar ao sorteio das chances');
 });
+
+test('cartões da partida trazem motivo, sem mudar os demais sorteios',async()=>{
+ const {motivoCartaoHistoria,MOTIVOS_CARTAO_HISTORIA}=await import('../src/simulacao/dinamicaPartidaHistoria.js');
+ const a=motivoCartaoHistoria('s1',30,'pro','amarelo'),b=motivoCartaoHistoria('s1',30,'pro','amarelo');
+ assert.equal(a,b);assert.ok(MOTIVOS_CARTAO_HISTORIA.amarelo.includes(a));
+ for(let m=1;m<=90;m++){
+  assert.notEqual(motivoCartaoHistoria('g',m,'contra','amarelo','GOL'),'simulação');
+  assert.notEqual(motivoCartaoHistoria('g',m,'contra','vermelho','GOL'),'mão na linha do gol');
+ }
+ assert.equal(motivoCartaoHistoria('s',1,'pro','azul'),null);
+});

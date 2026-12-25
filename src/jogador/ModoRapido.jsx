@@ -100,7 +100,7 @@ import {
   textoCompartilhar, salvarRapidoConfirmado, carregarRapido, NACS_DESTAQUE, IDADES_TRACO, anoDeCopa, anoDeContinentalSelecao,
   nomeCopaContinental, chancePenalti, ORIGENS_RAPIDO, origemDe, FOCOS, focoDe, definirFoco,
   escolherPretemporada,
-  iniciarNegociacao, ajustarNegociacao, fecharNegociacao, CAMPOS_NEGOCIACAO, fama_negociador,
+  iniciarNegociacao, ajustarNegociacao, fecharNegociacao, CAMPOS_NEGOCIACAO, fama_negociador, chancePedidoNegociacao, trocarSalarioPorLuvas, efeitoTrocaLuvas, TROCAS_LUVAS,
   comprarInvestimento, caminhosPosCarreira, escolherPosCarreira,
   bonusPrecisaoLoja, chanceMomento, miniDaPosicao, ehPremioIndividual, titulosDoClube, titulosDaSelecao, vagasDaLiga, ehSegundaDivisao, PES, peDe, RITMOS, ritmoDe, numeroDe, NUMERO_PADRAO, opcoesClubeInicial, estadoMental,
   eventoDaJanela, segundoEvento, anoDeDecisao, eventoImpasse, valorAtual, comparaSalario, textoEmoji, efeitosDaDecisao, LIGAS_EMPRESARIO, pedirLiga, deveTerColetiva, gerarColetiva, responderColetiva, codigoDoDia, dadosDoDia, resolverDesafio, desafioPendente, dataDoCodigo, normalizarCodigo, lerHall, registrarNoHall, duelo,
@@ -1540,7 +1540,7 @@ function TelaEvento({ c, evento, resultado, efeitos, temMais, aviso, manchete, o
 }
 
 /* ---------- mesa de negociação ---------- */
-function TelaNegociacao({ c, n, onAjustar, onAssinar, onSair }) {
+function TelaNegociacao({ c, n, onAjustar, onAssinar, onSair, onTrocaLuvas }) {
   const cl = clubeDe(n.clube);
   const t = n.termos, o = n.original;
   const corPac = n.paciencia >= 60 ? "#BCEAFF" : n.paciencia >= 30 ? "#EBC557" : "#E36B5B";
@@ -1587,6 +1587,12 @@ function TelaNegociacao({ c, n, onAjustar, onAssinar, onSair }) {
             </div>
           );
         })}
+        {!n.colapsou && n.pedidos > 0 && <p className="text-[13px] text-[#C9D9E8] px-2 pt-2">Chance de aceitarem o próximo pedido: <strong>{chancePedidoNegociacao(n)}%</strong>. Ceder não gasta paciência.</p>}
+        {onTrocaLuvas && !n.colapsou && <div className="px-2 pt-2" aria-label="Troca de salário por luvas">
+          <div className="text-[13px] text-[#9EB5C9]">Trocar salário por luvas na assinatura</div>
+          <div className="flex flex-wrap gap-1.5 mt-1">{TROCAS_LUVAS.map((p) => <button key={p} type="button" aria-pressed={(n.trocaLuvas || 0) === p} onClick={() => onTrocaLuvas(p)} className={`rp-btn !min-h-[44px] px-3 text-[13px] ${(n.trocaLuvas || 0) === p ? "rp-prim" : "rp-sec"}`}>{p ? `−${p}%` : "Sem troca"}</button>)}</div>
+          {(n.trocaLuvas || 0) > 0 && (() => { const e = efeitoTrocaLuvas(t, n.trocaLuvas); return <div className="text-[13px] text-[#EBC557] mt-1">Salário fica {formatarValor(e.salario)}/ano · luvas extras de {formatarValor(e.luvasTroca)} na assinatura</div>; })()}
+        </div>}
         <p className="text-[13px] text-[#9EB5C9] px-2 pt-2 pb-1">Cláusula baixa facilita sair no futuro, mas um clube grande pode pagá-la sem te consultar.</p>
         <p className="text-[13px] text-[#9EB5C9] px-2 pb-1">Tempo de jogo garante minutos enquanto durar o contrato: Titular ≈ 86% dos jogos, Intocável ≈ 97%. O clube aceita prometer até {papelDe(n.papelMaximo)?.label || "Titular"}.</p>
       </div>
@@ -3085,7 +3091,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
             </div>
           </section>
         )}
-        {etapa === "negociacao" && estado.neg && <TelaNegociacao c={c} n={estado.neg} onAjustar={ajustarNeg} onAssinar={assinar} onSair={sairNeg} />}
+        {etapa === "negociacao" && estado.neg && <TelaNegociacao c={c} n={estado.neg} onAjustar={ajustarNeg} onAssinar={assinar} onSair={sairNeg} onTrocaLuvas={(p) => setEstado((st) => ({ ...st, neg: trocarSalarioPorLuvas(st.neg, p) }))} />}
         {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className="max-w-xl mx-auto rp-painel p-4"><CalendarioTemporada modoJogador dados={dadosCalendarioJogador(card)} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirLiga={()=>setLigaMinimizada(null)} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && !estadualAberto && <section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">Copa de seleções</h2><p className="my-3 text-sm">O sorteio, o chaveamento e suas estratégias estão salvos.</p><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>Retomar Copa do Mundo →</button></section>}

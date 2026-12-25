@@ -318,11 +318,20 @@ export function ofertasEmprestimo(c){
  return out;
  });
 }
-export function iniciarEmprestimo(c,destino,duracao=1){
+/**
+ * Condição de empréstimo (ideia do LigaFoot): exigir vaga de titular. O clube de destino
+ * só aceita quando o atleta já está no nível do time (OVR até 2 abaixo da força do clube).
+ */
+export function aceitaTitularEmprestimo(c,destino){
+ const d=clubeDe(destino);
+ return !!d&&ovrDe(c)>=d.forca-2;
+}
+export function iniciarEmprestimo(c,destino,duracao=1,{exigirTitular=false}={}){
  if(![1,2].includes(duracao))throw new Error('Escolha uma ou duas temporadas.');
+ if(exigirTitular&&!aceitaTitularEmprestimo(c,destino))throw new Error('O clube não garante vaga de titular a você.');
  if((c.contrato?.restantes??0)<duracao)throw new Error('O contrato atual precisa cobrir todo o empréstimo.');
  if(!ofertasEmprestimo(c).some(x=>x.nome===destino))throw new Error('Esta oferta de empréstimo não está disponível.');
- const novo=clone(c);novo.emprestimo={destino,origem:c.clubeNome,duracao,restantes:duracao,inicio:c.ano};novo.torcida[destino]=novo.torcida[destino]??35;
+ const novo=clone(c);novo.emprestimo={destino,origem:c.clubeNome,duracao,restantes:duracao,inicio:c.ano,...(exigirTitular?{papel:'titular'}:{})};novo.torcida[destino]=novo.torcida[destino]??35;
  const projeto=projetoOferta({...c,_ovrProjeto:ovrDe(c)},destino);novo.emprestimo.projeto={...projeto,salario:c.contrato.salario,anos:duracao,jogos:projeto.jogos.map(n=>n*duracao),retorno:`Retorno ao ${c.clubeNome} ao fim do vínculo; espaço depende da evolução.`};novo.emprestimo.ovrInicio=ovrDe(c);
  const t={ano:c.ano,de:c.clubeNome,para:destino,tipo:'emprestimo',valor:0,anos:duracao};novo.movimentosTemporarios=[...(Array.isArray(novo.movimentosTemporarios)?novo.movimentosTemporarios:[]),{ano:t.ano,de:t.de,para:t.para,tipo:t.tipo,anos:t.anos}];registrarTransferenciaJornada(novo,t);novo.jornada.ultimaMudanca=t;return novo;
 }
@@ -801,6 +810,8 @@ export function papelMaximo(c, clubeNome = c.clubeNome) {
 }
 /** Participação mínima garantida pelo contrato no clube atual (0 se não houver promessa). */
 export function shareGarantido(c, clubeNome = c.clubeNome) {
+  // Empréstimo com vaga de titular exigida: a garantia vale no clube de destino.
+  if (c.emprestimo?.papel && clubeNome === c.emprestimo.destino) return papelDe(c.emprestimo.papel)?.share || 0;
   const k = c.contrato;
   if (!k?.papel || k.clube !== clubeNome || c.emprestimo) return 0;
   return papelDe(k.papel)?.share || 0;
@@ -855,10 +866,32 @@ function ajustarNegociacaoBase(n0, campo, dir) {
 }
 
 /* Fecha o acordo: devolve o contrato e atualiza a fama de negociador */
+/** Chance de a diretoria aceitar um pedido que desgasta (o mesmo cálculo da mesa). */
+export function chancePedidoNegociacao(n) {
+  if (!n || n.colapsou || n.pedidos <= 0) return 0;
+  return Math.round(clamp(n.paciencia / 100, 0.15, 0.95) * 100);
+}
+/**
+ * Troca de salário por luvas (ideia do LigaFoot): -10/-20/-30% no salário anual,
+ * pagos na assinatura (90% do que deixaria de receber no contrato). Não gasta pedido
+ * nem paciência: é só a forma de receber.
+ */
+export const TROCAS_LUVAS = Object.freeze([0, 10, 20, 30]);
+export function trocarSalarioPorLuvas(n, pct) {
+  if (!n || n.colapsou || !TROCAS_LUVAS.includes(pct)) return n;
+  return { ...n, trocaLuvas: pct };
+}
+export function efeitoTrocaLuvas(termos, pct) {
+  const p = TROCAS_LUVAS.includes(pct) ? pct : 0;
+  const salario = Math.round(termos.salario * (1 - p / 100));
+  return { salario, luvasTroca: Math.round((termos.salario - salario) * termos.anos * 0.9) };
+}
 export function fecharNegociacao(c0, n) {
   const c = clone(c0);
   c.repNeg = clampR((c.repNeg || 0) + n.duro * 4 - n.cedeu * 2, -60, 60);
-  return { c, contrato: { ...n.termos, clube: n.clube, restantes: n.termos.anos } };
+  const troca = n.trocaLuvas ? efeitoTrocaLuvas(n.termos, n.trocaLuvas) : null;
+  if (troca?.luvasTroca) c.patrimonio = (c.patrimonio || 0) + troca.luvasTroca;
+  return { c, contrato: { ...n.termos, ...(troca ? { salario: troca.salario, luvasTroca: troca.luvasTroca } : {}), clube: n.clube, restantes: n.termos.anos } };
 }
 export const fama_negociador = (c) => ((c.repNeg || 0) >= 15 ? "Osso duro" : (c.repNeg || 0) <= -15 ? "Fácil de negociar" : "Equilibrado");
 
@@ -2949,6 +2982,10 @@ export const EVENTOS = [
       ...ctx.destinos.flatMap(d=>[1,2].filter(anos=>anos<=(c.contrato?.restantes??0)).map(anos=>({id:`ir:${d.nome}:${anos}`,label:`Empréstimo ao ${d.nome} por ${anos} ${anos===1?'temporada':'temporadas'}`,dica:`${ligaDe(d.liga).nome} · retorno ao clube de origem`,
       oferta:{clube:d.nome,forca:d.forca,cor:d.cor,ligaId:d.liga,ligaNome:`${ligaDe(d.liga).nome} · ${anos} ${anos===1?'temporada':'temporadas'}`,status:'Disputar espaço',emprestimoAnos:anos},risco:'seguro',
       efeito:c=>{Object.assign(c,iniciarEmprestimo(c,d.nome,anos));return r(`Empréstimo de ${anos} ${anos===1?'temporada':'temporadas'} no ${d.nome}.`);}}))),
+      // Exigir vaga de titular: só aparece onde o clube de destino aceita a condição.
+      ...ctx.destinos.filter(d=>aceitaTitularEmprestimo(c,d.nome)).map(d=>({id:`titular:${d.nome}`,label:`Empréstimo ao ${d.nome} com vaga de titular`,dica:`${ligaDe(d.liga).nome} · 1 temporada · titular garantido (≈${Math.round((papelDe('titular')?.share||0)*100)}% dos jogos)`,
+      oferta:{clube:d.nome,forca:d.forca,cor:d.cor,ligaId:d.liga,ligaNome:`${ligaDe(d.liga).nome} · 1 temporada`,status:'Titular garantido',emprestimoAnos:1},risco:'seguro',
+      efeito:c=>{Object.assign(c,iniciarEmprestimo(c,d.nome,1,{exigirTitular:true}));return r(`Empréstimo ao ${d.nome} com vaga de titular garantida.`);}})),
       { id: "ficar", label: "Ficar e brigar pela posição", dica: "Pode ganhar espaço — ou não",
         efeito: (c) => { if (chance(0.35)) { c.mod.shareAdd = (c.mod.shareAdd || 0) + 0.25; return r("Você ficou, treinou como nunca e roubou a vaga."); } return r("Você ficou. O banco continua seu lugar mais frequente."); } },
     ],

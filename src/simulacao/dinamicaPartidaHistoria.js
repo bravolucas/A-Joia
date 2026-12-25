@@ -158,6 +158,18 @@ function aplicarTrocas(estado,minuto,fim){
   estado.substituicoes.push({...troca});
  }
 }
+// Motivo do cartão (ideia do LigaFoot). Sorteio próprio: não muda nenhum outro sorteio da partida.
+export const MOTIVOS_CARTAO_HISTORIA=Object.freeze({
+ amarelo:Object.freeze(['falta tática','entrada atrasada','reclamação com a arbitragem','puxão de camisa','retardar o reinício','simulação']),
+ vermelho:Object.freeze(['entrada violenta','agressão','impedir chance clara de gol','mão na linha do gol'])
+});
+export function motivoCartaoHistoria(semente,minuto,equipe,tipo,vaga=null){
+ const lista=MOTIVOS_CARTAO_HISTORIA[tipo];if(!lista)return null;
+ const r=geradorTecnico(`${semente}|motivo-cartao-v1|${minuto}|${equipe}|${tipo}`)();
+ // Goleiro não leva amarelo por simulação nem vermelho por mão na linha.
+ const validos=vaga==='GOL'?lista.filter(m=>m!=='simulação'&&m!=='mão na linha do gol'):lista;
+ return validos[Math.floor(r*validos.length)];
+}
 function aplicarDisciplina(estado,minuto,config){
  for(const equipe of ['pro','contra']){
   const lista=equipe==='pro'?(estado.participantes.length?estado.participantes:estado.genericosPro):estado.oponentes;
@@ -171,10 +183,12 @@ function aplicarDisciplina(estado,minuto,config){
   if(!direto&&p.amarelos&&rng()>=config.repeticaoAmarelo)continue;
   const time=estado[equipe],atleta=p.id!=null?{id:p.id,nome:p.nome}:null;
   const evento=(tipo,descricao,extras={})=>estado.disciplina.push({tipo,minuto,equipe,time,atleta,slot:p.slot??null,descricao,...extras});
-  if(!direto){p.amarelos++;evento('amarelo',`${p.nome||'Jogador da equipe'} · ${p.amarelos===2?'Segundo amarelo':'Cartão amarelo'}`);}
+  const vaga=vagaEmMinutoHistoria(p,minuto);
+  if(!direto){p.amarelos++;const motivo=motivoCartaoHistoria(estado.semente,minuto,equipe,'amarelo',vaga);evento('amarelo',`${p.nome||'Jogador da equipe'} · ${p.amarelos===2?'Segundo amarelo':'Cartão amarelo'} · ${motivo}`,{motivo});}
   if(direto||p.amarelos===2){
    p.expulso=true;p.fim=minuto-1;
-   evento('vermelho',`${p.nome||'Jogador da equipe'} · ${direto?'Expulsão direta':'Expulsão por segundo amarelo'}`,{segundoAmarelo:!direto});
+   const motivo=direto?motivoCartaoHistoria(estado.semente,minuto,equipe,'vermelho',vaga):'segundo amarelo';
+   evento('vermelho',`${p.nome||'Jogador da equipe'} · ${direto?`Expulsão direta · ${motivo}`:'Expulsão por segundo amarelo'}`,{segundoAmarelo:!direto,motivo});
   }
  }
 }

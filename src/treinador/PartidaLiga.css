@@ -159,3 +159,7 @@
  .liga-transmissao .liga-mini-posicao{gap:8px}
  .liga-transmissao .liga-mini-tabela[data-completa="true"] .liga-mini-grade{padding:4px 8px}
 }
+.liga-mini-variacao{display:inline-block;flex:none;margin-left:4px;white-space:nowrap;font-size:9px;font-weight:700;vertical-align:middle;font-variant-numeric:tabular-nums}
+.liga-mini-variacao[data-direcao="subiu"]{color:#3fcf7a}.liga-mini-variacao[data-direcao="caiu"]{color:#ff6b6b}
+.liga-mini-posicao strong .liga-mini-variacao{font-size:12px;margin-left:8px}
+.liga-mini-nome{display:flex;align-items:baseline;gap:4px;min-width:0}.liga-mini-nome .liga-mini-variacao{margin-left:0}

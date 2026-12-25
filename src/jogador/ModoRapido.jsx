@@ -2839,7 +2839,10 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
       const k=avancarCalendarioJogador(card,acao),prox=proximoCompromissoJogador(k);
       if(acao.modo==='jogar'&&(antes?.tipo==='playoff'&&k!==card||antes?.tipo==='liga'&&k.ligaPropria?.indice>card.ligaPropria.indice)){
         const j=k.calendarioRecentes?.find(x=>x.competicao===(antes.tipo==='playoff'?'Playoffs da Série B':'liga')&&x.rodada===antes.rodada&&x.ano===card.ano);
-        if(j)return setEstado({...estado,etapa:'calendario',card:k,resultadoLiga:{...j,...(antes.motivoImportancia?{motivoImportancia:antes.motivoImportancia}:{})},auto:false});
+        // Posições antes da rodada: a classificação mostra quem subiu e quem caiu.
+        const tabelaAntes=antes?.tipo==='liga'?(dadosCalendarioJogador(card)?.tabela||[]).filter(l=>l?.nome&&Number.isFinite(l.posicao)):[];
+        const posicoesAntes=tabelaAntes.some(l=>(l.jogos||0)>0)?Object.fromEntries(tabelaAntes.map(l=>[l.nome,l.posicao])):null;
+        if(j)return setEstado({...estado,etapa:'calendario',card:k,resultadoLiga:{...j,...(antes.motivoImportancia?{motivoImportancia:antes.motivoImportancia}:{}),...(posicoesAntes?{posicoesAntes}:{})},auto:false});
       }
       if(k!==card||!prox||acao.modo==='principais'||['momento','selecao','janela'].includes(prox.tipo)){seguirAgendaJogador(c,k);return;}
       if(acao.modo!=='ate'||prox.data<acao.data)ERRO_SAVE('Não foi possível avançar este compromisso. Seu progresso foi preservado; tente novamente.');

@@ -5,7 +5,7 @@ import {resumoPartida} from './cronologiaPartida.js';
 import './ResumoPartida.css';
 import EstatisticasPilotoHistoria from './EstatisticasPilotoHistoria.jsx';
 import {placarCampoHistoria} from '../simulacao/regrasPartidaHistoria.js';
-import {estatisticasFinalizacoes} from '../simulacao/finalizacoesHistoria.js';
+import {estatisticasFinalizacoes,pressaoPorPeriodoHistoria} from '../simulacao/finalizacoesHistoria.js';
 import {atuacaoDoAtleta,goleirosDaFicha} from '../simulacao/lancesMundo.js';
 const TIPOS={gol:'Gol',entrada:'Entrada em campo',substituicao:'Substituição',var:'VAR',amarelo:'Cartão amarelo',vermelho:'Cartão vermelho',recomposicao:'Recomposição',encerramento:'Interrupção',lesao:'Lesão',defesa:'Defesa',chance:'Chance',chute:'Chute',falta:'Falta',lance:'Lance'};
 const ICONES={gol:'⚽',entrada:'↗',substituicao:'↔',var:'📺',amarelo:'🟨',vermelho:'🟥',lesao:'✚',defesa:'🛡',chance:'!',chute:'•',falta:'•',lance:'·'};
@@ -13,12 +13,16 @@ const ICONES={gol:'⚽',entrada:'↗',substituicao:'↔',var:'📺',amarelo:'�
 export function FichaEquipeHistoria({jogo}){
  const resumo=estatisticasFinalizacoes(jogo);
  const bolasParadas=estatisticasBolasParadasF46(jogo);
+ const pressao=pressaoPorPeriodoHistoria(jogo);
  const lado=jogo.escalacao?.clube===jogo.casa?0:1;
  const ficha=jogo.lancesAtletas?.[lado];
  return <>
   {resumo&&<section className="resumo-chances" aria-label="Estatísticas das finalizações">
    <header><strong>CHANCES CRIADAS</strong><small>xG: soma das probabilidades de gol das finalizações</small></header>
    <div className="resumo-chances-times">{resumo.map((r,i)=><div key={r.time} data-lado={i?'fora':'casa'}><strong>{r.time}</strong><dl><div><dt>Finalizações</dt><dd>{r.finalizacoes}</dd></div><div><dt>No alvo</dt><dd>{r.noAlvo}</dd></div><div><dt>xG</dt><dd>{r.xg.toFixed(2)}</dd></div></dl></div>)}</div>
+  </section>}
+  {pressao&&<section className="resumo-pressao" aria-label="Pressão por período"><header><strong>PRESSÃO POR PERÍODO</strong><small>xG de cada time a cada 15 minutos · <b data-lado="casa">{jogo.casa}</b> × <b data-lado="fora">{jogo.fora}</b></small></header>
+   <ol>{pressao.map(b=><li key={b.inicio}><time>{b.inicio}′–{b.fim}′</time><div className="resumo-pressao-barra" title={`${jogo.casa} ${b.casa.toFixed(2)} · ${jogo.fora} ${b.fora.toFixed(2)}`}>{b.casa+b.fora>0&&<><span data-lado="casa" style={{width:`${Math.round(b.partCasa*100)}%`}}/><span data-lado="fora" style={{width:`${100-Math.round(b.partCasa*100)}%`}}/></>}</div><small>{b.casa.toFixed(2)} · {b.fora.toFixed(2)}</small></li>)}</ol>
   </section>}
   {bolasParadas&&<section className="resumo-chances" aria-label="Estatísticas de bolas paradas"><header><strong>BOLAS PARADAS</strong><small>Finalizações classificadas pelo piloto F4.6; não representam o total de cobranças.</small></header><div className="resumo-chances-times">{bolasParadas.map((r,i)=><div key={r.time} data-lado={i?'fora':'casa'}><strong>{r.time}</strong>{[['escanteios','Escanteios'],['faltas','Faltas']].map(([id,nome])=><React.Fragment key={id}><h4>{nome}</h4><dl><div><dt>Finalizações</dt><dd>{r[id].finalizacoes}</dd></div><div><dt>Gols</dt><dd>{r[id].gols}</dd></div><div><dt>xG</dt><dd>{r[id].xg.toFixed(2)}</dd></div></dl></React.Fragment>)}</div>)}</div></section>}
   {jogo.participantesHistoria?.length>0&&ficha&&<details className="resumo-ficha-equipe"><summary>Participação · {jogo.escalacao.clube}</summary>

@@ -119,7 +119,7 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  await page.getByText('Recuperar carreira anterior',{exact:true}).click();
  await page.getByRole('button',{name:/Modo Express/}).click();
  await page.getByLabel('Nome do atleta').fill('Novo atleta');
- await expect(page.locator('.ex-mini-campo button')).toHaveCount(13);
+ await expect(page.locator('.ex-mini-campo button')).toHaveCount(12);
  await expect(page.getByRole('button',{name:'Ala esquerdo',exact:true})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Ala direito',exact:true})).toHaveCount(0);
  await page.getByText('Personalizar aparência',{exact:true}).click();
@@ -167,17 +167,18 @@ for(const width of [390,1366]) test('Express abre uma decisão por ano em quatro
   expect(antes.etapa).toBe('resumo');
   const janela=avancarCarreiraExpress({...antes,experiencia:3},{tipo:'continuar'},cat);
   expect(['mercado','fim','emprestimo','retorno','dilema']).toContain(janela.janela);
-  const cartas=janela.janela==='dilema'?2:janela.ofertas.length+Number(!!janela.permanencia)+Number(!!janela.dono);
+  const cartas=janela.ofertas.length+Number(!!janela.permanencia)+Number(!!janela.dono);
   expect(cartas).toBeGreaterThanOrEqual(2);
   await expect(page.locator('.pa-carta')).toHaveCount(cartas);
-  expect(janela.ofertas.every(o=>o.clube!==antes.clube)).toBe(true);
+  expect(janela.ofertas.every(o=>o.renovacao||o.clube!==antes.clube)).toBe(true);
   if(i===1){
    await page.reload();
    await page.getByRole('button',{name:/Modo Express.*Mercado anual/}).click();
    await expect(page.getByRole('region',{name:'Decisão da temporada'})).toBeVisible();
    expect(await lerSave(page,SAVE_EXPRESS_ANUAL)).toEqual(antes);
   }
-  await page.locator('.pa-carta').first().click();
+  if(janela.janela==='dilema')await page.locator('.pa-opcao').first().click();
+  await page.locator('.pa-carta:not([disabled])').first().click();
   await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.length).toBe(i+2);
   const depois=await lerSave(page,SAVE_EXPRESS_ANUAL);
   if(janela.janela!=='dilema')expect(depois.clube).toBe(janela.ofertas[0].clube);

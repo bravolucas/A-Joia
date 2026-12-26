@@ -17,7 +17,7 @@ for(const width of [320,390,1440])test('começar direto como treinador '+width,a
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  await page.getByRole('button',{name:'Ver propostas de clubes'}).click();
  await expect(page.getByRole('heading',{name:'Primeiro time no banco'})).toBeVisible();
- await page.locator('.pa-carta').first().click();await dispensarCelebracaoExpress(page);
+ if(await page.locator('.pa-opcao').count())await page.locator('.pa-opcao').first().click();await page.locator('.pa-carta:not([disabled])').first().click();await dispensarCelebracaoExpress(page);
  const s=await lerSave(page,SAVE_EXPRESS_ANUAL);
  expect(s.perfil.soloTecnico).toBe(true);expect(s.tecnicoExpress.temporadas).toHaveLength(1);
  await page.getByRole('button',{name:'Cartas',exact:true}).click();
@@ -33,7 +33,7 @@ for(const width of [390,1440])test('dilema do banco mostra chance e grava o resu
  await page.goto(url);await instalarSave(page,s,SAVE_EXPRESS_ANUAL);await page.reload();await page.getByRole('button',{name:/Modo Express.*Professor/}).click();
  await expect(page.getByRole('heading',{name:d.titulo})).toBeVisible();
  if(width===1440)expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight)).toBe(true);
- const carta=page.locator('.pa-carta').filter({hasText:o.nome});await carta.click();
+ const carta=page.locator('.pa-opcao').filter({hasText:o.nome});await expect(page.locator('.pa-carta:not([disabled])')).toHaveCount(0);await carta.click();await page.locator('.pa-carta').filter({hasText:'Ficar no'}).click();
  const c=agir(s,{tipo:'dilema-tecnico',opcao:o.id,plano:'equilibrio'}).tecnicoExpress.temporadas.at(-1).dilema;
  await expect(carta.locator('[data-sorteado=true]')).toContainText(c.texto);await dispensarCelebracaoExpress(page);
  expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).tecnicoExpress.temporadas.at(-1).dilema).toEqual(c);

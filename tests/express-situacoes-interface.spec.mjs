@@ -42,18 +42,24 @@ for(const width of [320,390,1366])for(const posicao of ['ATA','GOL'])test('Expre
  await page.getByRole('button',{name:'Cartas',exact:true}).click();
  await expect(page.getByRole('region',{name:'Coleção de cartas'})).toBeVisible();
  await page.getByRole('button',{name:'Carreira',exact:true}).click();
- await decisao.locator('.pa-carta').first().click();await dispensarCelebracaoExpress(page);
+ if(await decisao.locator('.pa-opcao').count())await decisao.locator('.pa-opcao').first().click();
+ await decisao.locator('.pa-carta:not([disabled])').first().click();await dispensarCelebracaoExpress(page);
  expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas).toHaveLength(2);
  expect(await semRolagem(page)).toBe(true);expect(erros).toEqual([]);
 });
 for(const width of [390,1440]){
  test('dilema mostra a chance antes, o resultado depois e salva a escolha '+width+'px',async({page})=>{
   const {s,j}=ate('dilema');await abrir(page,s,width);
-  const o=j.dilema.opcoes[0],carta=page.locator('.pa-carta').filter({hasText:o.nome});
+  const o=j.dilema.opcoes[0],carta=page.locator('.pa-opcao').filter({hasText:o.nome}),clube=o.clubes.at(-1);
   await expect(page.getByRole('heading',{name:j.dilema.titulo})).toBeVisible();
   for(const r of o.resultados)await expect(carta).toContainText(Math.round(r.p*100)+'%');
-  await carta.click();
-  const esperado=agir({...s,experiencia:3},{tipo:'dilema',opcao:o.id}).temporadas.at(-1).dilema;
+  // A janela de clubes, com o atual, está na mesma tela e só abre depois da resposta.
+  await expect(page.locator('.pa-carta')).toHaveCount(j.ofertas.length+1);await expect(page.locator('.pa-carta').filter({hasText:'Ficar no'})).toHaveCount(1);
+  await expect(page.locator('.pa-carta:not([disabled])')).toHaveCount(0);
+  await carta.click();await expect(page.locator('.pa-carta:not([disabled])')).toHaveCount(o.clubes.length);
+  if(width===1440)expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+12)).toBe(true);
+  await page.locator('.pa-carta').filter({has:page.getByText(clube,{exact:true})}).click();
+  const esperado=agir({...s,experiencia:3},{tipo:'dilema',opcao:o.id,clube}).temporadas.at(-1).dilema;
   await expect(carta.locator('.pa-resultado[data-sorteado=true]')).toContainText(esperado.texto);
   await dispensarCelebracaoExpress(page);
   expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.at(-1).dilema).toEqual(esperado);
@@ -85,4 +91,39 @@ for(const width of [320,390,1366])test('Express histórico integral e seleção 
  await page.getByRole('button',{name:/Ver temporada 2030/}).click();
  await expect(page.getByRole('region',{name:'Temporada 2030'})).toContainText('Campeão');
  expect(await semRolagem(page)).toBe(true);
+});
+
+test('a nota brilha em azul ao subir, vermelho ao cair e fica amarela sem brilho ao manter',async({page})=>{
+ const vistos=new Set();
+ for(let k=0;k<12&&vistos.size<3;k++){
+  let s=criarCarreiraExpress({codigo:'nota-'+k,nome:'Atleta Contextual',nac:'BRA',posicao:'ATA',fluxoDireto:true,experiencia:3},cat);s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[2].clube});
+  while(s.perfil.idade<39&&vistos.size<3){
+   const j=agir(s,{tipo:'continuar'}),a=j.janela==='dilema'?{tipo:'dilema',opcao:j.dilema.opcoes[0].id}:j.janela==='emprestimo'?{tipo:'emprestimo',clube:j.ofertas[0].clube}:{tipo:'clube-e-simular',clube:(j.ofertas.find(o=>!o.emprestimo)||{clube:s.clube}).clube},n=agir(s,a);
+   const d=n.perfil.ovr-s.perfil.ovr,rumo=d>0?'subiu':d<0?'caiu':'manteve';
+   if(['mercado','fim'].includes(j.janela)&&!vistos.has(rumo)){
+    vistos.add(rumo);await abrir(page,s,1440);await page.locator('.pa-carta').first().click();
+    const gema=page.locator('.pa-gema');await expect(gema).toHaveAttribute('data-rumo',rumo,{timeout:4000});
+    const luz=page.locator('.pa-gema-luz');rumo==='manteve'?await expect(luz).toBeHidden():await expect(luz).toBeVisible();
+    await dispensarCelebracaoExpress(page);await expect(gema).not.toHaveAttribute('data-rumo',/.*/,{timeout:5000});
+   }
+   s=n;
+  }
+ }
+ expect([...vistos].sort()).toEqual(['caiu','manteve','subiu']);
+});
+test('legado mostra cada clube com a visão da torcida, no jogo e no resumo final',async({page})=>{
+ let s=criarCarreiraExpress({codigo:'legado-tela',nome:'Atleta Contextual',nac:'BRA',posicao:'ATA',fluxoDireto:true,experiencia:3},cat);s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[2].clube});
+ const passo=()=>{const j=agir(s,{tipo:'continuar'});s=agir(s,j.janela==='dilema'?{tipo:'dilema',opcao:j.dilema.opcoes[0].id}:j.janela==='emprestimo'?{tipo:'emprestimo',clube:j.ofertas[0].clube}:{tipo:'clube-e-simular',clube:(j.ofertas.find(o=>!o.emprestimo)||{clube:s.clube}).clube});};
+ while(s.perfil.idade<27)passo();
+ await abrir(page,s,1440);const caixa=page.getByRole('complementary',{name:'Legado nas torcidas'}),n=new Set(s.temporadas.map(t=>t.clube)).size;
+ await expect(caixa.locator('li')).toHaveCount(n);await expect(caixa.locator('li').first()).toHaveAttribute('data-atual','true');for(const t of await caixa.locator('li strong').allTextContents())expect(t.length).toBeGreaterThan(3);
+ while(s.perfil.idade<40)passo();s=agir(s,{tipo:'continuar'});
+ await abrir(page,s,1440);await expect(page.locator('.pa-mosaico article')).toHaveCount(new Set(s.temporadas.map(t=>t.clube)).size);
+ await expect(page.locator('.pa-mosaico article .pa-status')).toHaveCount(new Set(s.temporadas.map(t=>t.clube)).size);
+});
+test('criação: camisa da seleção, sem segundo atacante e meias laterais abaixo do meia',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto(url);await page.getByRole('button',{name:/Modo Express/}).first().click();
+ await expect(page.locator('.ex-mini-campo button')).toHaveCount(12);await expect(page.locator("[data-posicao=SA]")).toHaveCount(0);
+ const y=async p=>(await page.locator(`[data-posicao=${p}]`).boundingBox()).y;expect(await y('ME')).toBeGreaterThan(await y('MEI')+8);expect(await y('MD')).toBe(await y('ME'));expect(await y('ME')).toBeLessThan(await y('MC'));
+ const cor=()=>page.locator('.pa-camisa g path').first().getAttribute('fill'),bra=await cor();await page.locator('select[name=nac]').selectOption('FRA');expect(await cor()).not.toBe(bra);
 });

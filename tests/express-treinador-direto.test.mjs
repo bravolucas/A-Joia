@@ -17,7 +17,7 @@ test('treinador direto: carreiras completas, dilemas espaçados e acervo',()=>{
     assert.ok(!t.temporadas.at(-1).dilema,'nunca em anos seguidos');vistos.add(d.id);
     const a={tipo:'dilema-tecnico',opcao:d.opcoes[(k+s.ano)%2].id,plano},n=agir(s,a);
     assert.deepEqual(agir(s,a),n);assert.equal(n.tecnicoExpress.temporadas.length,t.temporadas.length+1);
-    const c=n.tecnicoExpress.temporadas.at(-1);assert.equal(c.clube,t.clube);assert.equal(c.dilema.id,d.id);assert.equal(c.reputacaoAntes,t.reputacao);
+    const c=n.tecnicoExpress.temporadas.at(-1);assert.equal(c.clube,t.clube);if(t.ofertas.length)assert.equal(agir(s,{...a,clube:t.ofertas[0].clube}).tecnicoExpress.temporadas.at(-1).clube,t.ofertas[0].clube);assert.equal(c.dilema.id,d.id);assert.equal(c.reputacaoAntes,t.reputacao);
     dilemas++;s=n;
    }else if(t.clube)s=agir(agir(s,{tipo:'clube-tecnico',clube:t.ofertas.length&&s.ano%5===0?t.ofertas[0].clube:t.clube}),{tipo:'simular-tecnico',plano});
    else if(t.ofertas.length)s=agir(agir(s,{tipo:'clube-tecnico',clube:t.ofertas[0].clube}),{tipo:'simular-tecnico',plano});

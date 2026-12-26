@@ -185,9 +185,9 @@ function simularAno(estado,cat,treino,situacao=null){
  const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed,campeoes,posicoesCatalogo:cat.posicoes,estatisticas,fluxoDireto:!!estado.fluxoDireto});
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed});
  card.premios=premio.premios;card.bolaOuro=premio;
- if(estado.experiencia===3)card.premios=[...card.premios,...premiosTemporadaExpress({perfil,card,rivais,semente:seed,anteriores:estado.temporadas})];
+ if(estado.experiencia===3)card.premios=[...card.premios,...premiosTemporadaExpress({perfil,card,rivais,semente:seed,anteriores:estado.temporadas,liga:torneios[clube.liga].classificacao,forcaClube:clube.forca})];
  const fechado=fecharHistoricoExpress({estado,card,perfilNovo:atleta.perfil});
- const limpo={...fechado};if(limpo.experiencia===3){delete limpo.janela;delete limpo.dilema;delete limpo.dono;if(!limpo.emprestimo)delete limpo.emprestimo;}
+ const limpo={...fechado};if(limpo.experiencia===3){delete limpo.janela;delete limpo.dilema;delete limpo.dono;delete limpo.holofote;if(!limpo.emprestimo)delete limpo.emprestimo;}
  return {...limpo,...(fases?{fasesClubes:fases}:{}),etapa:'resumo',divisoes,vagas:vagasExpress(ranking,clubes,campeoes,divisoes),ofertas:[]};
 }
 // A profissão técnica do Express usa o mesmo universo anual, sem simular o ex-atleta.
@@ -233,7 +233,7 @@ function avancarTreinadorExpress(estado,acao,cat){
  if(acao.tipo==='aposentar-tecnico'&&['clube','decisao','resumo'].includes(t.fase)){const mercadoTecnicosIA=t.mercadoTecnicosIA?trocarClubeMercadoIA(t.mercadoTecnicosIA,clubesAtuais(estado,cat),null,estado.ano):undefined;return {...estado,tecnicoExpress:{...t,mercadoTecnicosIA,mudanca:null,anoFim:estado.ano,clubeFinal:t.clube||t.selecao||null,fase:'fim',ofertas:[],ofertasSelecao:[]}};}
  if(acao.tipo==='dilema-tecnico'){
   const r=resolverDilemaTecnicoExpress(estado,acao.opcao);if(!r)return estado;
-  const x=r.resultado,base=avancarTreinadorExpress(estado,{tipo:'clube-tecnico',clube:t.clube},cat),b=base.tecnicoExpress;
+  const x=r.resultado,base=avancarTreinadorExpress(estado,{tipo:'clube-tecnico',clube:acao.clube??t.clube},cat),b=base.tecnicoExpress;
   if(b.fase!=='decisao')return estado;
   const pronto={...base,tecnicoExpress:{...b,diretoria:limitar((b.diretoria??60)+(x.dir||0),0,100),torcida:limitar((b.torcida??60)+(x.tor||0),0,100),reputacao:limitar(b.reputacao+(x.rep||0),10,99)}};
   const depois=avancarTreinadorExpress(pronto,{tipo:'simular-tecnico',plano:acao.plano,impacto:x.forca||0},cat),d=depois.tecnicoExpress;
@@ -329,17 +329,18 @@ export function avancarCarreiraExpress(estado,acao,cat){
   if(!janela.dilema)return estado;
   const dilema=dilemaDaJanela(estado,cat),r=resolverDilemaExpress({estado,dilema,opcao:acao.opcao});
   if(!r)return estado;
-  const {resultado:x,opcao}=r,destino=opcao.sair?janela.dilema.destino?.clube:estado.clube;
-  if(!destino)return estado;
+  // A escolha vale para o clube indicado; sem indicação, fica (ou aceita a primeira proposta possível).
+  const {resultado:x,opcao}=r,possiveis=janela.dilema.opcoes.find(o=>o.id===opcao.id).clubes,destino=acao.clube??possiveis[0];
+  if(!possiveis.includes(destino))return estado;
   const base={...janela,etapa:'decisao',clube:destino,ofertas:[],dilema:undefined,emprestimo:undefined,
    ...(destino!==estado.clube?{perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},transferencias:[...estado.transferencias,{ano:estado.ano,clube:destino,origem:estado.clube}]}:{})};
   // O efeito permanente entra antes da temporada; o de fase sai quando ela termina.
   const permanente=limitar(base.perfil.ovr+(x.ovr||0),40,97),fase=x.fase||0;
-  const pronto={...base,perfil:{...base.perfil,ovr:limitar(permanente+fase,40,97),potencial:Math.max(base.perfil.potencial,permanente)}};
+  const pronto={...base,perfil:{...base.perfil,ovr:limitar(permanente+fase,40,97),potencial:limitar(Math.max(base.perfil.potencial+(x.teto||0),permanente),40,97)}};
   const depois=simularAno(pronto,cat,'equilibrio',{id:'dilema:'+dilema.id,titulo:dilema.titulo,opcao:opcao.id,nome:opcao.nome,share:x.share||0,risco:x.risco||0,moral:0,...(x.papel?{papel:x.papel}:{}),...(x.lesao?{lesao:true}:{}),titulo2:x.titulo||0});
   const card=depois.temporadas.at(-1),ovr=limitar(depois.perfil.ovr-fase,40,97);
-  const novo={...card,ovrAntes:perfil.ovr,ovrDepois:ovr,dilema:{id:dilema.id,titulo:dilema.titulo,opcao:opcao.id,nome:opcao.nome,resultado:r.indice,texto:x.texto,tom:x.tom}};
-  return {...depois,dilema:undefined,perfil:{...depois.perfil,ovr,pico:Math.max(perfil.pico||0,permanente,ovr)},temporadas:[...depois.temporadas.slice(0,-1),novo]};
+  const novo={...card,ovrAntes:perfil.ovr,ovrDepois:ovr,dilema:{id:dilema.id,titulo:dilema.titulo,opcao:opcao.id,nome:opcao.nome,resultado:r.indice,texto:x.texto,tom:x.tom,...(x.torcida?{torcida:x.torcida}:{})}};
+  return {...depois,dilema:undefined,...(x.holofote?{holofote:x.holofote}:{}),perfil:{...depois.perfil,ovr,pico:Math.max(perfil.pico||0,permanente,ovr)},temporadas:[...depois.temporadas.slice(0,-1),novo]};
  }
  if(acao.tipo==='emprestimo'&&etapa==='resumo'&&estado.experiencia===3){
   const janela=avancarCarreiraExpress(estado,{tipo:'continuar'},cat);
@@ -374,29 +375,36 @@ export function avancarCarreiraExpress(estado,acao,cat){
   if(dono){
    // Volta do empréstimo: ficar de vez, novo empréstimo ou, se já cabe no elenco, o clube de origem.
    const cabe=perfil.ovr>=dono.forca-5;
+   // Repetir o empréstimo no mesmo clube ou ficar de vez: um dos dois, sorteado, até três anos seguidos.
+   let seguidos=0;for(const t of [...estado.temporadas].reverse()){if(t.clube!==atual.nome||!t.emprestimo)break;seguidos++;}
+   const renova=seguidos<3&&perfil.idade<=24&&rngExpress(`${perfil.codigo}|${estado.ano}|renovar-emprestimo`)()<(cabe?.35:.6);
    const novos=cabe?[]:ofertasEmprestimoExpress({...mercado,fora:[dono.nome],limite:1});
-   const ofertas=[...novos,...ofertasTransferenciaExpress({...mercado,atual,limite:1})];
-   return {...estado,etapa:'mercado',janela:'retorno',ofertas,dono:cabe?dono.nome:null,permanencia:'definitivo',ultimasOfertas:lembrar(ofertas)};
+   const mesma=renova?[{clube:atual.nome,forca:atual.forca,cor:atual.cor,ligaId:atual.liga,ligaNome:cat.ligas[atual.liga].nome,status:papelExpress(perfil.ovr,atual.forca,perfil.idade).nome,tipo:'Empréstimo',emprestimo:true,renovacao:true}]:[];
+   const ofertas=[...mesma,...novos,...ofertasTransferenciaExpress({...mercado,atual,limite:1})];
+   return {...estado,etapa:'mercado',janela:'retorno',ofertas,dono:cabe?dono.nome:null,permanencia:renova?null:'definitivo',ultimasOfertas:lembrar(ofertas)};
   }
   const u=estado.temporadas.at(-1);
   if(perfil.idade>=17&&perfil.idade<=21&&atual&&u.jogos<14&&atual.forca>=perfil.ovr+7){
    const ofertas=ofertasEmprestimoExpress({...mercado,limite:3});
    if(ofertas.length>=2)return {...estado,etapa:'mercado',janela:'emprestimo',ofertas,permanencia:null,ultimasOfertas:lembrar(ofertas)};
   }
-  const dilema=dilemaDaJanela(estado,cat);
-  if(dilema){
-   let destino=null;
-   if(dilema.destino){
-    const casa=mercadoOrigemExpress(perfil.nac),pool=dilema.destino==='casa'?clubes.filter(c=>casa.includes(c.liga)):clubes;
-    destino=ofertasTransferenciaExpress({...mercado,clubes:pool,limite:1})[0]||null;
-   }
-   if(!dilema.destino||destino)return {...estado,etapa:'mercado',janela:'dilema',ofertas:[],permanencia:null,dilema:{id:dilema.id,titulo:dilema.titulo,texto:dilema.texto,destino,opcoes:dilema.opcoes.map(o=>({id:o.id,nome:o.nome,sair:!!o.sair,resultados:o.resultados.map(({p,texto,extra,tom})=>({p,texto,extra,tom}))}))}};
-  }
  }
  const interesse=estado.fluxoDireto?interesseRenovacaoExpress(mercado):true;
- const ofertas=ofertasTransferenciaExpress({...mercado,limite:estado.fluxoDireto?(interesse?2:3):null});
+ const holofote=estado.holofote||0;
+ const ofertas=ofertasTransferenciaExpress({...mercado,...(holofote?{perfil:{...perfil,ovr:Math.min(97,perfil.ovr+holofote)}}:{}),limite:estado.fluxoDireto?(interesse?2:3):null}).map(o=>holofote?{...o,status:papelExpress(perfil.ovr,o.forca,perfil.idade).nome}:o);
  // Sem destino elegível, o vínculo atual continua para manter a carreira jogável.
  const permanencia=interesse?'renovacao':ofertas.length?null:'contrato';
+ // Dilema: divide a tela com a janela normal. Algumas respostas só valem ficando; outras, só saindo.
+ const dilema=estado.experiencia===3&&permanencia!==null?dilemaDaJanela(estado,cat):null;
+ if(dilema){
+  if(dilema.destino==='casa'){
+   const casa=mercadoOrigemExpress(perfil.nac),volta=ofertasTransferenciaExpress({...mercado,clubes:clubes.filter(c=>casa.includes(c.liga)),limite:1})[0];
+   if(volta&&!ofertas.some(o=>casa.includes(o.ligaId)))ofertas.splice(Math.max(0,ofertas.length-1),1,volta);
+   if(volta)ofertas.forEach(o=>{o.casa=casa.includes(o.ligaId);});
+  }
+  const fora=ofertas.filter(o=>dilema.destino!=='casa'||o.casa).map(o=>o.clube),todos=[estado.clube,...ofertas.map(o=>o.clube)];
+  if(fora.length||!dilema.opcoes.some(o=>o.sair))return {...estado,etapa:'mercado',janela:'dilema',ofertas,permanencia,ultimasOfertas:[...(estado.ultimasOfertas||[]),...ofertas.map(o=>o.clube)].slice(-9),dilema:{id:dilema.id,titulo:dilema.titulo,texto:dilema.texto,opcoes:dilema.opcoes.map(o=>({id:o.id,nome:o.nome,clubes:o.sair?fora:o.fica?[estado.clube]:todos,resultados:o.resultados.map(({p,texto,extra,tom})=>({p,texto,extra,tom}))}))}};
+ }
  return {...estado,etapa:'mercado',...(estado.experiencia===3?{janela:permanencia===null?'fim':'mercado'}:{}),ofertas,permanencia,ultimasOfertas:estado.fluxoDireto?[...(estado.ultimasOfertas||[]),...ofertas.map(o=>o.clube)].slice(-9):ofertas.map(o=>o.clube)};
  }
  if(etapa==='mercado'&&acao.tipo==='clube'){

@@ -54,17 +54,16 @@ test('História, Express e Treinador direto salvam e retomam carreiras próprias
   await page.getByRole('button', {name: /Modo Express/}).click();
   await page.getByLabel('Nome do atleta').fill('Atleta Express');
   await page.getByRole('button', {name: 'Ver ofertas da base'}).click();
-  await expect(page.getByRole('heading', {name: 'Seu primeiro clube'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Primeiro clube'})).toBeVisible();
   await expect(page.locator('.ex-oferta')).toHaveCount(3);
   await page.locator('.ex-oferta').first().click();
   await dispensarCelebracaoExpress(page);
-  await expect(page.getByRole('heading', {name: 'Resumo da temporada'})).toBeVisible({timeout:30000});
+  await expect(page.getByRole('region', {name: 'Decisão da temporada'})).toBeVisible({timeout:30000});
   await page.reload();
   await page.getByRole('button', {name: /Modo Express.*Atleta Express/}).click();
-  await expect(page.getByRole('heading', {name: 'Resumo da temporada'})).toBeVisible({timeout: 30000});
-  await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
+    await expect(page.getByRole('region',{name:'Decisão da temporada'})).toBeVisible();
   await expect.poll(async () => (await lerSave(page, SAVE_EXPRESS_ANUAL)).etapa).toBe('resumo');
-  expect(await page.locator('.ex-oferta').count()).toBeGreaterThanOrEqual(1);
+  expect(await page.locator('.pa-carta').count()).toBeGreaterThanOrEqual(2);
   const express = await lerSave(page, SAVE_EXPRESS_ANUAL);
   expect(express.temporadas).toHaveLength(1);
   expect(express.ano).toBe(antiga.ano + 1);
@@ -134,12 +133,12 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  await expect(page.locator('.ex-oferta')).toHaveCount(3);
  await page.locator('.ex-oferta').first().click();
  await dispensarCelebracaoExpress(page);
- await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Decisão da temporada'})).toBeVisible();
  const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
  expect(antes.perfil.aparencia.tom).toBe('original');expect(antes.perfil.numero).toBe(27);expect(antes.perfil.posicao).toBe('PD');expect(antes.temporadas[0].ovrAntes).toBe(50);
  await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Novo atleta/}).click();
- await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Decisão da temporada'})).toBeVisible();
  expect(await lerSave(page,SAVE_EXPRESS_ANUAL)).toEqual(antes);
  expect((await lerSave(page,SAVE_EXPRESS)).c.nome).toBe('Atleta clássico');
  await page.getByRole('button',{name:'Voltar ao menu'}).click();
@@ -150,7 +149,7 @@ for(const width of [320,1366]) test('Express anual preserva carreira clássica e
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });
 
-for(const width of [390,1366]) test('Express abre mercado em quatro temporadas consecutivas e preserva a decisão em '+width+'px',async ({page})=>{
+for(const width of [390,1366]) test('Express abre uma decisão por ano em quatro temporadas consecutivas e preserva a decisão em '+width+'px',async ({page})=>{
  test.setTimeout(120000);
  await page.setViewportSize({width,height:850});
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
@@ -161,29 +160,27 @@ for(const width of [390,1366]) test('Express abre mercado em quatro temporadas c
  await page.locator('.ex-oferta').first().click();
  for(let i=0;i<4;i++){
   await dispensarCelebracaoExpress(page);
-  await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
-  await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Decisão da temporada'})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Decisão da temporada'})).toBeVisible();
   const antes=await lerSave(page,SAVE_EXPRESS_ANUAL);
   expect(antes.temporadas).toHaveLength(i+1);
   expect(antes.etapa).toBe('resumo');
-  const janela=avancarCarreiraExpress(antes,{tipo:'continuar'},cat);
-  expect(janela.ofertas.length).toBeGreaterThanOrEqual(1);
-  expect(janela.ofertas.length+Number(!!janela.permanencia)).toBeLessThanOrEqual(3);
+  const janela=avancarCarreiraExpress({...antes,experiencia:3},{tipo:'continuar'},cat);
+  expect(['mercado','fim','emprestimo','retorno','dilema']).toContain(janela.janela);
+  const cartas=janela.janela==='dilema'?2:janela.ofertas.length+Number(!!janela.permanencia)+Number(!!janela.dono);
+  expect(cartas).toBeGreaterThanOrEqual(2);
+  await expect(page.locator('.pa-carta')).toHaveCount(cartas);
   expect(janela.ofertas.every(o=>o.clube!==antes.clube)).toBe(true);
   if(i===1){
    await page.reload();
    await page.getByRole('button',{name:/Modo Express.*Mercado anual/}).click();
-   await expect(page.getByRole('region',{name:'Propostas da próxima temporada'})).toBeVisible();
+   await expect(page.getByRole('region',{name:'Decisão da temporada'})).toBeVisible();
    expect(await lerSave(page,SAVE_EXPRESS_ANUAL)).toEqual(antes);
   }
-  const fica=i%2===1&&!!janela.permanencia;
-  const destino=fica?antes.clube:janela.ofertas[0].clube;
-  if(fica)await page.getByRole('button',{name:/Permanecer no|Continuar contrato no/}).click();
-  else await page.locator('.ex-oferta').first().click();
+  await page.locator('.pa-carta').first().click();
   await expect.poll(async()=> (await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.length).toBe(i+2);
   const depois=await lerSave(page,SAVE_EXPRESS_ANUAL);
-  expect(depois.clube).toBe(destino);
-  expect(depois.transferencias.length).toBe(antes.transferencias.length+Number(!fica));
+  if(janela.janela!=='dilema')expect(depois.clube).toBe(janela.ofertas[0].clube);
  }
  expect(erros).toEqual([]);
 });

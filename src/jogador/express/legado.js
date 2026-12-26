@@ -24,6 +24,21 @@ export function rankingPremioExpress({perfil,card,rivais=[],nivelLiga=1,semente}
  return {top3:ranking.slice(0,3),posicao:posicao||null,premios:posicao===1&&ranking.length>=3?[{tipo:'premio',nome:'Bola de Ouro'}]:[],valido:ranking.length>=3};
 }
 
+/** Prêmios da temporada além da Bola de Ouro, sempre comparados com os rivais simulados. */
+export function premiosTemporadaExpress({perfil,card,rivais=[],anteriores=[]}){
+ const out=[],aptos=rivais.filter(r=>r.jogos>=20);
+ if(!aptos.length||card.jogos<20)return out;
+ if(perfil.posicao!=='GOL'){
+  if(card.gols>=25&&card.gols>Math.max(...aptos.map(r=>r.gols||0)))out.push({tipo:'premio',nome:'Chuteira de Ouro'});
+  if(card.assist>=12&&card.assist>Math.max(...aptos.map(r=>r.assist||0)))out.push({tipo:'premio',nome:'Rei das Assistências'});
+ }else{
+  const goleiros=aptos.filter(r=>r.posicao==='GOL');
+  if(card.jogos>=25&&card.cleanSheets>=12&&card.cleanSheets>Math.max(0,...goleiros.map(r=>r.cleanSheets||0)))out.push({tipo:'premio',nome:'Luva de Ouro'});
+ }
+ if(perfil.idade<=21&&perfil.ovr>=72&&card.jogos>=25&&card.nota>=7&&!anteriores.some(a=>a.premios?.some(p=>p.nome==='Joia do Ano')))out.push({tipo:'premio',nome:'Joia do Ano'});
+ return out;
+}
+
 export function classificarProximaTemporadaExpress({classificacao,regra,campeaoCopa=null}){
  if(!Array.isArray(classificacao)||new Set(classificacao.map(x=>x.nome)).size!==classificacao.length)throw Error('Tabela inválida');
  const usados=new Set(),vagas={};

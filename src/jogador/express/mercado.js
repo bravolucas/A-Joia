@@ -73,6 +73,19 @@ export function interesseRenovacaoExpress({perfil,atual,ultima,ano}){
  return rngExpress(`${perfil.codigo}|${ano}|renovar-express`)()<interesse;
 }
 
+/** Empréstimos: clubes jogáveis em que o atleta teria espaço de verdade. */
+export function ofertasEmprestimoExpress({perfil,atual,clubes,ligas,ano,recentes=[],fora=[],limite=3}){
+ const rng=rngExpress(`${perfil.codigo}|${ano}|emprestimo-v1`),out=[],casa=mercadoOrigemExpress(perfil.nac);
+ const base=catalogo(clubes,ligas).filter(c=>c.nome!==atual.nome&&!fora.includes(c.nome)&&c.liga!=='arabia');
+ let pool=base.filter(c=>c.forca>=perfil.ovr-7&&c.forca<=perfil.ovr+3);
+ if(pool.length<limite)pool=[...base].sort((a,b)=>Math.abs(a.forca-perfil.ovr)-Math.abs(b.forca-perfil.ovr)||a.nome.localeCompare(b.nome)).slice(0,8);
+ while(out.length<limite){
+  const c=sortear(pool.filter(c=>!out.some(o=>o.clube===c.nome)),c=>(c.liga===atual.liga?1.6:1)*(casa.includes(c.liga)?1.8:1)*(recentes.includes(c.nome)?.15:1),rng);
+  if(!c)break;out.push({...oferta(c,perfil,ligas,'Empréstimo'),emprestimo:true});
+ }
+ return out;
+}
+
 export function ofertasTransferenciaExpress({perfil,atual,clubes,ligas,ano,ultima={},pedido=null,recentes=[],limite=null,fluxoDireto=false}){
  if(fluxoDireto)return ofertasDiretasExpress({perfil,atual,clubes,ligas,ano,ultima,pedido,recentes,limite:limite??3});
  if(!atual||perfil.idade<17||perfil.idade>=40)return [];

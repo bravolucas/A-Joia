@@ -23,14 +23,10 @@ for(const width of [390,1366])test('Express: estadual real na campanha, históri
  await instalarSave(page,fim,SAVE_EXPRESS_ANUAL);
  await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Atleta Estadual/}).click();
- await expect(page.getByRole('heading',{name:'Resumo da temporada'})).toBeVisible();
- await page.getByText('Conquistas e resultados',{exact:true}).click();
- await expect(page.locator('.ex-campanha').filter({hasText:titulo})).toContainText('Campeão');
- await page.getByRole('button',{name:'Títulos',exact:true}).click();
- const taca=page.locator('.ex-vitrine li').filter({hasText:titulo});
+ const taca=page.locator('.pa-lado .pa-vitrine').getByRole('img',{name:titulo});
  await expect(taca).toHaveCount(1);await expect(taca.locator('[data-origem-taca]')).toHaveCount(1);
- await page.getByRole('button',{name:'Histórico',exact:true}).click();
- await expect(page.locator('.ex-historico')).toBeVisible();
+ await page.getByRole('button',{name:/^Ver temporada/}).click();
+ await expect(page.locator('.pa-detalhe li').filter({hasText:titulo})).toContainText('Campeão');
  expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas[0].titulos.filter(t=>t.tipo==='estadual')).toEqual([{tipo:'estadual',nome:titulo}]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  expect(erros).toEqual([]);

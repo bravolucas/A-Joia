@@ -14,7 +14,7 @@ for(const width of [320,390,768,1366])test('Hall preserva cartas ao iniciar outr
  await page.getByRole('button',{name:'Nova carreira · Modo Express'}).click();
  await page.getByLabel('Nome do atleta').fill('Atleta novo');
  await page.getByRole('button',{name:'Ver ofertas da base'}).click();
- await expect(page.getByRole('heading',{name:'Seu primeiro clube'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Primeiro clube'})).toBeVisible();
  expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).perfil.nome).toBe('Atleta novo');
  await page.getByRole('button',{name:'Voltar ao menu'}).click();
  await page.getByRole('button',{name:'Hall da Fama',exact:true}).click();

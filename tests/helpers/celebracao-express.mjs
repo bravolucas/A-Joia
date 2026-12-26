@@ -1,9 +1,7 @@
 import {expect} from '@playwright/test';
-// O modal bloqueia o jogo até o usuário confirmar. Verificar o resumo DOM
-// (não a árvore acessível atrás do modal) antes de dispensar a celebração.
+/** Espera a temporada terminar de ser mostrada; se houver festa, clica para pular. */
 export async function dispensarCelebracaoExpress(page){
- await expect(page.locator('.ex-v6-resumo-col h1')).toBeVisible({timeout:30000});
- const modal=page.locator('dialog.ex-aviso-titulo[open]');
- if(await modal.isVisible())await modal.getByRole('button',{name:'Fechar celebração',exact:true}).click();
- await expect(modal).toHaveCount(0);
+ const livre=page.locator('.pa-moldura[aria-busy="false"]'),festa=page.locator('.pa-festa');
+ await expect.poll(async()=>{if(await festa.count())await festa.click({timeout:1000}).catch(()=>{});return livre.count();},{timeout:30000}).toBe(1);
+ await expect(festa).toHaveCount(0);
 }

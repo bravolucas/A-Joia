@@ -13,9 +13,10 @@ for(const width of [320,390,1366])test('coleção modular de cartas em '+width+'
  await page.goto(url);await instalarSave(page,estado,SAVE_EXPRESS_ANUAL);await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Atleta da Coleção/}).click();
  // Os totais do clube e da seleção são grupos distintos desde a reformulação anual.
- const trajetoria=page.getByRole('region',{name:'Trajetória recente e histórico completo'});
- await expect(trajetoria.locator('.ex-v7-totais dd')).toHaveText(['104','53','23']);
- await expect(trajetoria.getByRole('region',{name:'Estatísticas da seleção'}).locator('dd')).toHaveText(['0','0','0']);
+ const linha=page.getByRole('table',{name:'Temporadas por clubes'});
+ await expect(linha.locator('.pa-ano')).toHaveCount(3);
+ await expect(linha.locator('.pa-ano').nth(2)).toContainText('44');
+ await expect(linha.locator('tfoot td').nth(3)).toHaveText('0');
  await page.getByRole('button',{name:'Cartas',exact:true}).click();
  const carta=page.locator('.cx-carta');
  await expect(carta).toHaveClass(/cx-elite/);

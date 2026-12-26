@@ -127,3 +127,13 @@ test('criação: camisa da seleção, sem segundo atacante e meias laterais abai
  const y=async p=>(await page.locator(`[data-posicao=${p}]`).boundingBox()).y;expect(await y('ME')).toBeGreaterThan(await y('MEI')+8);expect(await y('MD')).toBe(await y('ME'));expect(await y('ME')).toBeLessThan(await y('MC'));
  const cor=()=>page.locator('.pa-camisa g path').first().getAttribute('fill'),bra=await cor();await page.locator('select[name=nac]').selectOption('FRA');expect(await cor()).not.toBe(bra);
 });
+
+test('fim de carreira vira imagem 1080x1350 para baixar',async({page})=>{
+ let s=criarCarreiraExpress({codigo:'cartao-tela',nome:'Atleta Contextual',nac:'BRA',posicao:'ATA',fluxoDireto:true,experiencia:3},cat);s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[2].clube});
+ while(s.perfil.idade<40){const j=agir(s,{tipo:'continuar'});s=agir(s,j.janela==='dilema'?{tipo:'dilema',opcao:j.dilema.opcoes[0].id}:j.janela==='emprestimo'?{tipo:'emprestimo',clube:j.ofertas[0].clube}:{tipo:'clube-e-simular',clube:(j.ofertas.find(o=>!o.emprestimo)||{clube:s.clube}).clube});}
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));await page.route('**/upload.wikimedia.org/**',r=>r.abort());
+ await abrir(page,agir(s,{tipo:'continuar'}),390);await page.getByRole('button',{name:'Compartilhar carreira'}).click();
+ const img=page.locator('.pa-cartao img');await expect(img).toBeVisible({timeout:30000});await expect.poll(()=>img.evaluate(i=>[i.naturalWidth,i.naturalHeight])).toEqual([1080,1350]);
+ const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'Baixar imagem'}).click()]);expect(d.suggestedFilename()).toBe('a-joia-atleta-contextual.png');
+ await page.getByRole('button',{name:'Fechar'}).click();await expect(page.locator('.pa-cartao')).toHaveCount(0);expect(erros).toEqual([]);
+});

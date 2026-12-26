@@ -16,5 +16,5 @@ export function destaqueHall(cartas,id){
 }
 export function resumoHall(carreira){
  const t=carreira.totais||{};
- return [{nome:'Temporadas',valor:num(carreira.temporadas)},{nome:'Jogos',valor:num(t.jogos)},...(carreira.posicao==='GOL'?[{nome:'Defesas',valor:num(t.defesas)},{nome:'Jogos sem sofrer gols',valor:num(t.cleanSheets)}]:[{nome:'Gols',valor:num(t.gols)},{nome:'Assistências',valor:num(t.assist)}]),{nome:'Títulos',valor:num(carreira.titulos)},{nome:'Prêmios',valor:num(carreira.premios)}];
+ return [{nome:'Temporadas',valor:num(carreira.temporadas)},{nome:'Jogos',valor:num(t.jogos)},...(carreira.soloTecnico?[]:carreira.posicao==='GOL'?[{nome:'Defesas',valor:num(t.defesas)},{nome:'Jogos sem sofrer gols',valor:num(t.cleanSheets)}]:[{nome:'Gols',valor:num(t.gols)},{nome:'Assistências',valor:num(t.assist)}]),{nome:'Títulos',valor:num(carreira.titulos)},{nome:'Prêmios',valor:num(carreira.premios)}];
 }

@@ -108,3 +108,6 @@
 .pa-linha-tecnico .pa-linha-rolagem{max-height:628px}.pa-cartas[data-quantas="4"],.pa-cartas[data-quantas="5"]{max-height:none}.pa-cartas[data-quantas="5"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(min-width:900px){.pa-moldura .pa-cartas[data-quantas="4"] .pa-carta,.pa-moldura .pa-cartas[data-quantas="5"] .pa-carta{min-height:126px;padding:9px 6px;gap:4px}.pa-cartas[data-quantas="4"] .pa-carta-clube .pa-escudo,.pa-cartas[data-quantas="5"] .pa-carta-clube .pa-escudo{max-width:38px;max-height:38px;margin:2px 0}.pa-cartas[data-quantas="4"] .pa-carta-rotulo,.pa-cartas[data-quantas="5"] .pa-carta-rotulo{margin-bottom:-2px}.pa-cartas+.pa-aposentar{margin-top:4px;padding:6px}}
 @media(max-width:899px){.pa-linha-tecnico .pa-linha-rolagem{max-height:206px}.pa-final-topo-tecnico{grid-template-columns:minmax(0,1fr)}}
+
+.pa-papel-inicial{grid-template-columns:repeat(2,1fr);max-width:340px;margin:0 0 16px}.pa-criacao-dupla[data-solo=true]{grid-template-columns:minmax(0,1fr)}
+.pa-criacao-tecnico{border-radius:14px;padding:22px;background:repeating-linear-gradient(180deg,#0d4a36 0 46px,#0b4130 46px 92px);border:1px solid #1f6b50}.pa-criacao-tecnico h2{margin:0 0 12px;font-family:inherit;font-weight:800;font-size:19px;color:#fff}.pa-criacao-tecnico ul{margin:0;padding-left:18px;display:grid;gap:12px;font-size:14px;line-height:1.5;color:#e2f7ed}

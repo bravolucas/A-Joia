@@ -103,8 +103,9 @@ function CartaClube({nome,rotulo,ligaId,ligaNome,papel,tipo,...resto}){
  return <button type="button" className="pa-carta pa-carta-clube ex-oferta" style={{'--pa-cor':corDe(nome)}} {...resto}>
   <small className="pa-carta-rotulo">{rotulo}</small><strong>{nome}</strong><Escudo nome={nome} size={72}/><span className="pa-carta-liga">{ligaNome||LIGAS[ligaId]?.nome}</span>{papel&&<span className="pa-papel" data-papel={papel}>{papel}</span>}{tipo&&<small className="pa-carta-tipo">{tipo}</small>}</button>;
 }
-const FOTOS={nutricao:'casa','treino-extra':'equipamentos',retiro:'porDoSol',improviso:'treino',concorrente:'salaApresentacao',aprendiz:'vestiario',crise:'protesto',vaias:'protesto',saudade:'aviao',faculdade:'casa',tatuagem:'festa',video:'mental',churrasco:'festa',joelho:'fisio',faixa:'vestiario',mundial:'torcida'};
-function CartaDilema({opcao,foto,destino,sorteado,girando,...resto}){
+const FOTOS={racha:'vestiario',craque:'salaApresentacao',cobranca:'salaApresentacao',base:'treino',entrevista:'mental',preparador:'equipamentos',medalhao:'vestiario',esquema:'mental',organizada:'protesto',corda:'protesto',nutricao:'casa','treino-extra':'equipamentos',retiro:'porDoSol',improviso:'treino',concorrente:'salaApresentacao',aprendiz:'vestiario',crise:'protesto',vaias:'protesto',saudade:'aviao',faculdade:'casa',tatuagem:'festa',video:'mental',churrasco:'festa',joelho:'fisio',faixa:'vestiario',mundial:'torcida'};
+export const fotoDilema=id=>ARTE[FOTOS[id]];
+export function CartaDilema({opcao,foto,destino,sorteado,girando,...resto}){
  const clube=opcao.sair?destino?.clube:null;
  return <button type="button" className={'pa-carta pa-carta-dilema'+(clube?' pa-carta-saida':'')} style={{'--pa-cor':clube?corDe(clube):'#3b4252',...(!clube&&foto?{'--pa-foto':`url(${foto})`}:{})}} data-girando={girando} {...resto}>
   <strong>{opcao.nome}</strong>{clube&&<><Escudo nome={clube} size={44}/><span className="pa-carta-liga">{clube}</span></>}
@@ -175,7 +176,7 @@ export default function PainelAnual({estado,janela,onAcao,onNova,onTecnico,ocupa
  let cartas=null,titulo,texto;
  if(!encerrada||quadro){
   if(tipo==='dilema'){titulo=decisao.dilema.titulo;texto=decisao.dilema.texto;
-   cartas=decisao.dilema.opcoes.map(o=><CartaDilema key={o.id} opcao={o} foto={ARTE[FOTOS[decisao.dilema.id]]} destino={decisao.dilema.destino} {...estadoCarta(o.id)} girando={quadro?.id===o.id&&!!quadro.girando} sorteado={quadro?.id===o.id?quadro.sorteado:null} onClick={()=>escolher(o.id,{tipo:'dilema',opcao:o.id},{chance:o.resultados.length>1})}/>);}
+   cartas=decisao.dilema.opcoes.map(o=><CartaDilema key={o.id} opcao={o} foto={fotoDilema(decisao.dilema.id)} destino={decisao.dilema.destino} {...estadoCarta(o.id)} girando={quadro?.id===o.id&&!!quadro.girando} sorteado={quadro?.id===o.id?quadro.sorteado:null} onClick={()=>escolher(o.id,{tipo:'dilema',opcao:o.id},{chance:o.resultados.length>1})}/>);}
   else if(decisao.etapa==='decisao'){titulo='Tudo pronto';texto='Temporada '+decisao.ano+' no '+decisao.clube+'.';cartas=<button type="button" className="pa-botao pa-botao-claro" disabled={travado} onClick={()=>escolher('simular',{tipo:'simular',treino:'equilibrio'})}>Simular temporada no {decisao.clube}</button>;}
   else{[titulo,texto]=TEXTOS[tipo]||TEXTOS.mercado;
    const lista=decisao.ofertas.map(o=>({...o,rotulo:o.emprestimo?'Emprestado ao':tipo==='retorno'?'Assinar com':'Jogar no',acao:o.emprestimo?{tipo:'emprestimo',clube:o.clube}:{tipo:'clube-e-simular',clube:o.clube}}));

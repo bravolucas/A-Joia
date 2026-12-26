@@ -65,3 +65,7 @@
 .resumo-pressao-barra{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#92a9cc25}.resumo-pressao-barra span{display:block;height:100%}
 .resumo-pressao-barra [data-lado="casa"]{background:var(--casa-legivel,#5aa0ff)}.resumo-pressao-barra [data-lado="fora"]{background:var(--fora-legivel,#ff8a5a)}
 .resumo-partida-cartoes{padding:10px 12px;border-bottom:1px solid #92a9cc25;font-size:12px}.resumo-partida-cartoes summary{cursor:pointer}.resumo-partida-cartoes ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+.resumo-var{padding:12px;border-bottom:1px solid #92a9cc25;text-align:left}.resumo-var header{display:grid;gap:5px;margin-bottom:8px}.resumo-var header strong{font-size:11px;color:#adcfff}.resumo-var header small{font-size:11px;color:#b5c4da;justify-self:start}
+.resumo-var ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.resumo-var li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:12px}
+.resumo-var time{font-variant-numeric:tabular-nums;color:#b5c4da}.resumo-var span{min-width:0;overflow-wrap:anywhere}.resumo-var b{font-size:11px;color:#3fcf7a;white-space:nowrap}
+@media (max-width:420px){.resumo-var li{grid-template-columns:34px minmax(0,1fr)}.resumo-var b{grid-column:2}}

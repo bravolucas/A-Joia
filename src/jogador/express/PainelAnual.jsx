@@ -12,13 +12,13 @@ import './PainelAnual.css';
 const IDADES=Array.from({length:24},(_,i)=>16+i);
 const clubeDe=nome=>CLUBES.find(c=>c.nome===nome);
 // Clubes de cor quase preta ganham um cinza legível; o escudo continua identificando.
-const corDe=nome=>{const cor=clubeDe(nome)?.cor||'#64748b',m=/^#([0-9a-f]{6})$/i.exec(cor);if(!m)return cor;const n=parseInt(m[1],16),luz=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return luz<42?'#4b5160':cor;};
+export const corDe=nome=>{const cor=clubeDe(nome)?.cor||'#64748b',m=/^#([0-9a-f]{6})$/i.exec(cor);if(!m)return cor;const n=parseInt(m[1],16),luz=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return luz<42?'#4b5160':cor;};
 const nivel=ovr=>ovr>=90?'joia':ovr>=80?'ouro':ovr>=70?'prata':'bronze';
-const conquistas=c=>[...(c?.titulos||[]),...(c?.premios||[])];
+export const conquistas=c=>[...(c?.titulos||[]),...(c?.premios||[])];
 const euroCurto=mil=>{const v=mil*1000;return v>=1e6?'€'+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:v<1e7?1:0})+' mi':'€'+Math.round(v/1e3)+' mil';};
-const esperar=ms=>new Promise(r=>setTimeout(r,ms));
-const reduzido=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const agrupar=itens=>{const m=new Map();for(const t of itens){const k=t.tipo+':'+t.nome;m.set(k,{...t,quantidade:(m.get(k)?.quantidade||0)+1});}return [...m.values()];};
+export const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+export const reduzido=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const agrupar=itens=>{const m=new Map();for(const t of itens){const k=t.tipo+':'+t.nome;m.set(k,{...t,quantidade:(m.get(k)?.quantidade||0)+1});}return [...m.values()];};
 
 export function Escudo({nome,size=24}){
  const src=escudoDe(nome),[falhou,setFalhou]=useState(null);
@@ -33,11 +33,11 @@ export function PilhaTaca({taca,size=40}){
   {n>1&&<b className="pa-pilha-numero" aria-hidden="true">{n}</b>}
  </span>;
 }
-function Vitrine({itens,size=40,vazia='Vitrine vazia'}){
+export function Vitrine({itens,size=40,vazia='Vitrine vazia'}){
  if(!itens.length)return <p className="pa-vitrine-vazia">{vazia}</p>;
  return <div className="pa-vitrine">{itens.map(t=><PilhaTaca key={t.tipo+t.nome} taca={t} size={size}/>)}</div>;
 }
-function Contador({valor}){
+export function Contador({valor}){
  const [v,setV]=useState(valor),de=useRef(valor);
  useEffect(()=>{
   const a=de.current;de.current=valor;
@@ -111,10 +111,10 @@ function CartaDilema({opcao,foto,destino,sorteado,girando,...resto}){
   <span className="pa-resultados">{opcao.resultados.map((r,i)=><span key={i} className="pa-resultado" data-tom={r.tom} data-sorteado={sorteado===i} data-perdeu={sorteado!=null&&sorteado!==i}><span>{r.texto}{r.extra&&<small>{r.extra}</small>}</span>{r.p!=null&&<b>{Math.round(r.p*100)}%</b>}</span>)}</span></button>;
 }
 /** Festa: a taça salta no centro do painel e some sozinha; clicar pula. */
-function Festa({itens,rebaixado,acesso,clube,onFim}){
+export function Festa({itens,rebaixado,acesso,clube,titulo:rotulo,onFim}){
  const fim=useRef(onFim);fim.current=onFim;
  useEffect(()=>{const t=setTimeout(()=>fim.current(),reduzido()?900:itens.length>1?2400:1900);return()=>clearTimeout(t);},[]);
- const queda=!itens.length&&rebaixado,titulo=queda?'REBAIXADO':!itens.length&&acesso?'ACESSO!':itens.every(t=>t.tipo==='premio')?'PREMIADO!':'CAMPEÃO!';
+ const queda=!itens.length&&rebaixado,titulo=rotulo||(queda?'REBAIXADO':!itens.length&&acesso?'ACESSO!':itens.every(t=>t.tipo==='premio')?'PREMIADO!':'CAMPEÃO!');
  return <button type="button" className="pa-festa" data-queda={!!queda} onClick={()=>fim.current()} aria-label={titulo+' '+(itens.map(t=>t.nome).join(', ')||clube)+'. Continuar'}>
   <span className="pa-festa-brilho"/>{!queda&&Array.from({length:18},(_,i)=><i key={i} className="pa-faisca" style={{'--pa-angulo':i*20+'deg','--pa-dist':(120+(i%3)*36)+'px','--pa-atraso':(i%4)*45+'ms','--pa-tom':['#D8B44A','#12A876','#7dd3fc'][i%3]}}/>)}
   <span className="pa-festa-tacas">{itens.length?itens.map((t,i)=><span className="pa-festa-item" key={t.nome} style={{animationDelay:i*140+'ms'}}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={itens.length>3?74:108}/>{t.vez>1&&<b className="pa-festa-vez">{t.vez}ª</b>}</span>):<span className="pa-festa-item"><Escudo nome={clube} size={96}/></span>}</span>

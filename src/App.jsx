@@ -178,7 +178,7 @@ export default function App({aberturaSeletiva=false}={}) {
       {salvos.expressLegado && <details className="menu-recuperacao"><summary>Recuperar carreira anterior</summary><p>Seu save anterior do Express está preservado. Abra somente para consultar ou continuar essa carreira no formato antigo.</p><button onClick={()=>abrir('expressLegado')}>Abrir carreira arquivada · {salvos.expressLegado.nome}</button></details>}
       <details>
         <summary>Créditos e versão</summary>
-        <p>Clubes, competições e atletas reais aparecem para identificação na simulação. Ícones de game-icons.net (CC BY 3.0) e bandeiras de flag-icons (MIT).</p>
+        <p>Clubes, competições e atletas reais aparecem para identificação na simulação. Ícones de game-icons.net (CC BY 3.0) e bandeiras de flag-icons (MIT). Fotos dos prêmios individuais: Tkotw12, ACFlo e CarlosVdeHabsburgo, via Wikimedia Commons (CC BY-SA 4.0 e CC0), recortadas na exibição.</p>
         <p>Revisão <span data-testid="ajoia-revisao">{import.meta.env.VITE_AJOIA_REVISAO || 'local'}</span></p>
       </details>
     </footer>

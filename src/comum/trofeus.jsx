@@ -2,6 +2,8 @@ import React from "react";
 import { logoCompeticao } from "./arte.js";
 import { imagemEstadualCommons } from "./arteCompeticoes.js";
 import { svgDaTaca, metalDaTaca } from "./tacas.js";
+import { chaveCompeticao } from "./arteCompeticoes.js";
+import { FOTOS_PREMIOS, FotoPremio } from "./fotosPremios.jsx";
 
 /* O acervo apresenta a taça da competição quando existe uma imagem licenciada.
    As demais usam uma silhueta original do A JOIA, definida pelo tipo e nome. */
@@ -16,6 +18,8 @@ const METAIS = {
 export function TacaCompeticao({ tipo = "liga", size = 40, nome = null, preferirTaca = false }) {
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const [imagensFalharam, setImagensFalharam] = React.useState([]);
+  const premio = tipo === 'premio' && nome ? FOTOS_PREMIOS[chaveCompeticao(nome)] : null;
+  if (premio && !preferirTaca && !imagensFalharam.includes(premio.src)) return <FotoPremio foto={premio} size={size} onError={() => setImagensFalharam(anteriores => [...anteriores, premio.src])} />;
   // Imagem da taça da competição; algumas são fornecidas pelo autor do jogo.
   const local = nome ? logoCompeticao(nome) : null;
   const externa = nome ? imagemEstadualCommons(nome) : null;

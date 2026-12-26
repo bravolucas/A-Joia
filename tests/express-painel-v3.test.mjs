@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {CLUBES,LIGAS,NACIONALIDADES,POSICOES,CONFEDERACAO_POR_NACAO} from '../src/dados/data.js';
 import {criarCarreiraExpress,avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
 import {DILEMAS_EXPRESS} from '../src/jogador/express/dilemas.js';
+import {legadoTorcidas,STATUS_TORCIDA} from '../src/jogador/express/torcida.js';
 const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,anoInicio:2026,selecoes:NACIONALIDADES.map(n=>({nome:n.label,nac:n.id,forca:n.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[n.id]||'UEFA'}))};
 const agir=(s,a)=>avancarCarreiraExpress(s,a,cat);
 export function carreira(k,escolher,posicao=['ATA','MEI','ZAG','GOL'][k%4]){
@@ -12,9 +13,15 @@ export function carreira(k,escolher,posicao=['ATA','MEI','ZAG','GOL'][k%4]){
  while(s.perfil.idade<40){
   const j=agir(s,{tipo:'continuar'});tipos.push(j.janela);
   let a;
-  if(j.janela==='dilema')a={tipo:'dilema',opcao:j.dilema.opcoes[k%2].id};
+  if(j.janela==='dilema'){
+   const o=j.dilema.opcoes[(k+s.ano)%j.dilema.opcoes.length],tela=[s.clube,...j.ofertas.map(x=>x.clube)];
+   assert.ok(j.ofertas.length>=1&&j.permanencia!==null,'dilema divide a tela com clubes e o clube atual');
+   for(const x of j.dilema.opcoes){assert.ok(x.clubes.length>0);assert.ok(x.clubes.every(c=>tela.includes(c)));}
+   a={tipo:'dilema',opcao:o.id,clube:o.clubes[s.ano%o.clubes.length]};
+   assert.equal(agir(s,{...a,clube:'Clube que não ligou'}),s);
+  }
   else if(j.janela==='emprestimo')a={tipo:'emprestimo',clube:j.ofertas[k%j.ofertas.length].clube};
-  else if(j.janela==='retorno')a={tipo:'clube-e-simular',clube:j.dono||s.clube};
+  else if(j.janela==='retorno')a=j.ofertas.some(o=>o.renovacao)?{tipo:'emprestimo',clube:s.clube}:{tipo:'clube-e-simular',clube:j.dono||s.clube};
   else{const l=[...j.ofertas,...(j.permanencia!==null?[{clube:s.clube,forca:CLUBES.find(c=>c.nome===s.clube).forca}]:[])];
    a={tipo:'clube-e-simular',clube:(escolher?escolher(l,s):l[(s.ano+k)%l.length]).clube};}
   const n=agir(s,a);
@@ -45,13 +52,48 @@ test('24 carreiras completas com mercado, empréstimo, retorno, fim de contrato 
 });
 test('cada dilema tem ganho e custo coerentes e probabilidades que somam 1',()=>{
  assert.equal(new Set(DILEMAS_EXPRESS.map(d=>d.id)).size,DILEMAS_EXPRESS.length);
- for(const d of DILEMAS_EXPRESS){assert.equal(d.opcoes.length,2);for(const o of d.opcoes){
+ for(const d of DILEMAS_EXPRESS){assert.ok([2,3].includes(d.opcoes.length));for(const o of d.opcoes){
   if(o.resultados.length>1)assert.ok(Math.abs(o.resultados.reduce((n,r)=>n+r.p,0)-1)<1e-9,d.id);
-  if(o.sair)assert.ok(d.destino,d.id);
+  assert.ok(!(o.sair&&o.fica),d.id);
  }}
 });
 test('sem a nova experiência o motor antigo não muda de janela',()=>{
  let s=criarCarreiraExpress({codigo:'legado',nome:'Atleta',nac:'BRA',posicao:'ATA',fluxoDireto:true},cat);
  s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[2].clube});
  for(let i=0;i<8;i++){const j=agir(s,{tipo:'continuar'});assert.equal(j.janela,undefined);assert.equal(agir(s,{tipo:'dilema',opcao:'topar'}),s);s=agir(s,{tipo:'clube-e-simular',clube:j.ofertas[0].clube});}
+});
+test('empréstimo: renovar ou ficar de vez se alternam, sem passar de três anos no mesmo clube',()=>{
+ let renovar=0,definitivo=0,repetidos=0;
+ for(let k=0;k<60;k++){
+  let s=criarCarreiraExpress({codigo:'renova-'+k,nome:'Atleta',nac:'BRA',posicao:'ATA',fluxoDireto:true,experiencia:3},cat);s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[2].clube});
+  while(s.perfil.idade<25){
+   const j=agir(s,{tipo:'continuar'});let a;
+   if(j.janela==='retorno'){
+    const r=j.ofertas.find(o=>o.renovacao);assert.equal(!!r,j.permanencia===null,'uma saída ou a outra');
+    if(r){renovar++;assert.equal(r.clube,s.clube);assert.ok(j.ofertas.length>=2);const dono=s.emprestimo.dono;s=agir(s,{tipo:'emprestimo',clube:r.clube});assert.equal(s.temporadas.at(-1).emprestimo,dono);assert.equal(s.clube,r.clube);repetidos++;
+     let n=0;for(const t of [...s.temporadas].reverse()){if(t.clube!==s.clube||!t.emprestimo)break;n++;}assert.ok(n<=3);continue;}
+    definitivo++;a={tipo:'clube-e-simular',clube:s.clube};
+   }else if(j.janela==='emprestimo')a={tipo:'emprestimo',clube:j.ofertas[0].clube};
+   else if(j.janela==='dilema')a={tipo:'dilema',opcao:j.dilema.opcoes[0].id};
+   else a={tipo:'clube-e-simular',clube:[...j.ofertas].sort((x,y)=>y.forca-x.forca)[0].clube};
+   s=agir(s,a);
+  }
+ }
+ assert.ok(renovar>5&&definitivo>5,`renovar ${renovar}, definitivo ${definitivo}`);
+});
+test('legado: ídolo, bagre e turista saem do que o atleta fez em cada clube',()=>{
+ const ano=(clube,ano,x={})=>({clube,ano,idade:ano-2010,jogos:38,gols:6,assist:3,nota:7,titulos:[],premios:[],...x});
+ const st=(l,o)=>Object.fromEntries(legadoTorcidas(l,o).map(c=>[c.nome,c.status]));
+ const taca=[{tipo:'liga',nome:'Liga'},{tipo:'copa',nome:'Copa'}],craque=[{tipo:'premio',nome:'Craque da Galera'}];
+ const historia=[ano('A',2030,{jogos:6,nota:6.1}),...[31,32,33,34,35].map(a=>ano('B',2000+a,{nota:7.9,titulos:taca,premios:craque})),ano('C',2036,{nota:5.6}),ano('C',2037,{nota:5.5})];
+ const r=st(historia,{posicao:'MC'});assert.equal(r.A,'Turista');assert.ok(['Ídolo','Lenda'].includes(r.B),r.B);assert.equal(r.C,'Bagre');
+ const medio=[ano('D',2030)];assert.ok(legadoTorcidas(medio,{clubeAtual:'D'})[0].atual);
+ const com=x=>legadoTorcidas([ano('D',2030,x)])[0].pontos;assert.ok(com({premios:craque})>com({}));assert.ok(com({dilema:{torcida:-14}})<com({}));assert.ok(com({acesso:'Rebaixamento'})<com({}));
+ const vistos=new Set();for(let k=0;k<24;k++){const {s}=carreira(k);for(const c of legadoTorcidas(s.temporadas,{posicao:s.perfil.posicao})){assert.ok(STATUS_TORCIDA.includes(c.status),c.status);assert.ok(c.termometro>=0&&c.termometro<=100);vistos.add(c.status);}}
+ assert.ok(vistos.size>=10,[...vistos].join());
+});
+test('prêmios individuais do campeonato aparecem na carreira e não se repetem no mesmo ano',()=>{
+ const conta={};for(let k=0;k<24;k++)for(const t of carreira(k,l=>[...l].sort((a,b)=>b.forca-a.forca)[0]).s.temporadas){assert.equal(new Set(t.premios.map(p=>p.nome)).size,t.premios.length);for(const p of t.premios)conta[p.nome]=(conta[p.nome]||0)+1;}
+ console.log('PRÊMIOS',conta);for(const n of ['Seleção do Campeonato','Craque da Galera','Artilheiro do Campeonato'])assert.ok(conta[n]>0,n);
+ assert.ok(conta['Seleção do Campeonato']/24<9);
 });

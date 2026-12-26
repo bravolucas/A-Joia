@@ -46,3 +46,10 @@ Brasileirão, Copa do Brasil e Libertadores receberam novas renderizações prod
 Oito imagens específicas foram obtidas de [TheSMF-Group/assets](https://github.com/TheSMF-Group/assets), commit `da3e8b2a8264b6d30fa2222da2c643aa250103b3`, pasta `trophys`: Paulista, Carioca, Mineiro, Gaúcho, Paranaense, Catarinense, Goiano e Alagoano. Foram apenas reduzidas e convertidas para WebP, preservando a transparência e a composição. Não foram geradas por IA neste trabalho. O acervo não comprova autoria fotográfica, licença individual ou aprovação das federações; não são apresentadas como fotografias oficiais. A correspondência e as pendências estão em `estaduais-fontes.json`.
 
 O arquivo Amazonense foi descartado por identificar um título de turno. Sergipano, Baiano, Cearense, Pernambucano, Paraense e Amazonense continuam pendentes de fonte adequada; não recebem a taça de outro estadual.
+
+## Prêmios individuais do Express
+
+`the-best.webp` veio do repositório Football-Career (MIT), sem a margem transparente. Os demais
+prêmios usam fotografias reais de troféus hospedadas no Wikimedia Commons, carregadas de lá e
+recortadas na exibição: autores, licenças e páginas em `premios-fontes.json`. As fotos ilustram
+os prêmios do jogo; não significam que o prêmio do jogo seja o troféu fotografado.

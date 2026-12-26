@@ -44,7 +44,7 @@ test('taças repetidas ficam empilhadas, com número, e se abrem no foco',async(
  const pilha=page.locator('.pa-lado').getByRole('img',{name:'Brasileirão, 3 vezes'});
  await expect(pilha.locator('.pa-pilha-item')).toHaveCount(3);await expect(pilha.locator('.pa-pilha-numero')).toHaveText('3');
  const antes=(await pilha.boundingBox()).width;await pilha.focus();
- await expect.poll(async()=>(await pilha.boundingBox()).width).toBeGreaterThan(antes+30);
+ await expect.poll(async()=>(await pilha.boundingBox()).width).toBeGreaterThan(antes+8);
  await expect(page.locator('.pa-lado').getByRole('img',{name:'Copa do Brasil',exact:true}).locator('.pa-pilha-numero')).toHaveCount(0);
 });
 test('movimento reduzido mantém o fluxo e o OVR final',async({page})=>{

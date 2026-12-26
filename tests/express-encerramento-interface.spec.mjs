@@ -23,6 +23,6 @@ for(const width of [320,390,1366])test('fim da carreira: mosaico por clube com a
  await page.reload();await page.getByRole('button',{name:/Modo Express.*Atleta do Mosaico/}).click();await expect(final).toBeVisible();
  await page.getByRole('button',{name:'Continuar como treinador'}).click();
  await expect.poll(async()=>(await lerSave(page,SAVE_EXPRESS_ANUAL)).etapa).toBe('tecnico');
- await expect(page.getByText('TREINADOR EXPRESS').first()).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Primeiro time no banco'})).toBeVisible();
  expect(erros).toEqual([]);
 });

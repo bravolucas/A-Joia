@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test';
+import {instalarSave,lerSave} from './helpers/save-browser.mjs';
+import {dispensarCelebracaoExpress} from './helpers/celebracao-express.mjs';
+import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
+import {CLUBES,LIGAS,NACIONALIDADES,POSICOES,CONFEDERACAO_POR_NACAO} from '../src/dados/data.js';
+import {criarTreinadorExpress,avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
+import {dilemaTecnicoExpress} from '../src/jogador/express/dilemasTecnico.js';
+const url='http://127.0.0.1:4173/A-Joia/';
+const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,anoInicio:2027,selecoes:NACIONALIDADES.map(n=>({nome:n.label,nac:n.id,forca:n.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[n.id]||'UEFA'}))};
+const agir=(s,a)=>avancarCarreiraExpress(s,a,cat);
+for(const width of [320,390,1440])test('começar direto como treinador '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ await page.goto(url);await page.getByRole('button',{name:/Modo Express/}).first().click();
+ await page.getByRole('group',{name:'Começar como'}).getByRole('button',{name:'Treinador'}).click();
+ await expect(page.getByLabel('Número da camisa')).toHaveCount(0);
+ await page.getByLabel('Nome do treinador').fill('Professor');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+ await page.getByRole('button',{name:'Ver propostas de clubes'}).click();
+ await expect(page.getByRole('heading',{name:'Primeiro time no banco'})).toBeVisible();
+ await page.locator('.pa-carta').first().click();await dispensarCelebracaoExpress(page);
+ const s=await lerSave(page,SAVE_EXPRESS_ANUAL);
+ expect(s.perfil.soloTecnico).toBe(true);expect(s.tecnicoExpress.temporadas).toHaveLength(1);
+ await page.getByRole('button',{name:'Cartas',exact:true}).click();
+ await expect(page.getByText('As cartas aparecem depois da primeira temporada.')).toHaveCount(0);
+ await page.getByRole('button',{name:/Voltar ao menu/}).click();
+ await page.getByRole('button',{name:'Hall da Fama'}).click();
+ await expect(page.getByRole('complementary',{name:'Carreiras arquivadas'})).toContainText('REP');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);expect(erros).toEqual([]);
+});
+for(const width of [390,1440])test('dilema do banco mostra chance e grava o resultado '+width,async({page})=>{
+ let s,d;for(let k=0;k<60&&!(d&&d.opcoes[0].resultados.length>1);k++){s=criarTreinadorExpress({codigo:'dil-'+k,nome:'Professor',nac:'BRA'},cat);s=agir(agir(s,{tipo:'clube-tecnico',clube:s.tecnicoExpress.ofertas[0].clube}),{tipo:'simular-tecnico',plano:'equilibrio'});d=dilemaTecnicoExpress(s);}
+ const o=d.opcoes[0];await page.setViewportSize({width,height:900});
+ await page.goto(url);await instalarSave(page,s,SAVE_EXPRESS_ANUAL);await page.reload();await page.getByRole('button',{name:/Modo Express.*Professor/}).click();
+ await expect(page.getByRole('heading',{name:d.titulo})).toBeVisible();
+ if(width===1440)expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight)).toBe(true);
+ const carta=page.locator('.pa-carta').filter({hasText:o.nome});await carta.click();
+ const c=agir(s,{tipo:'dilema-tecnico',opcao:o.id,plano:'equilibrio'}).tecnicoExpress.temporadas.at(-1).dilema;
+ await expect(carta.locator('[data-sorteado=true]')).toContainText(c.texto);await dispensarCelebracaoExpress(page);
+ expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).tecnicoExpress.temporadas.at(-1).dilema).toEqual(c);
+ page.once('dialog',x=>x.accept());await page.getByRole('button',{name:'Encerrar carreira de treinador'}).click();
+ await expect(page.getByRole('region',{name:'Resumo como treinador'})).toBeVisible();await expect(page.getByRole('button',{name:'Como jogador'})).toHaveCount(0);
+});

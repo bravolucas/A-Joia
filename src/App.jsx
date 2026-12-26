@@ -164,7 +164,7 @@ export default function App({aberturaSeletiva=false}={}) {
       <section className="menu-outros" aria-labelledby="menu-outros-titulo">
         <h2 id="menu-outros-titulo">Outras carreiras</h2>
         <div className="menu-grade">
-          <AcessoModo modo="express" titulo="Modo Express" descricao="Uma decisão por temporada." icone="⚡" salvo={salvos.express} onAbrir={nova => abrir('express', nova)} />
+          <AcessoModo modo="express" titulo="Modo Express" descricao="Jogador ou treinador, uma decisão por temporada." icone="⚡" salvo={salvos.express} onAbrir={nova => abrir('express', nova)} />
 
           <AcessoModo modo="treinador" titulo="Modo Treinador" descricao="Treinador História · gestão e carreira independente." icone="📋" salvo={salvos.treinador} onAbrir={nova => abrir('treinador', nova)} />
         </div>

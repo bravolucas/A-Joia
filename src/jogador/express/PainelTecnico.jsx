@@ -5,8 +5,9 @@ import {CLUBES,LIGAS,NACIONALIDADES} from '../../dados/data.js';
 import {formatarEuro} from '../../simulacao/economia.js';
 import {TacaCompeticao} from '../../comum/trofeus.jsx';
 import {PLANOS_TREINADOR_EXPRESS} from './carreira.js';
+import {dilemaTecnicoExpress} from './dilemasTecnico.js';
 import {painelCarreiraExpress} from './painelCarreira.js';
-import {agrupar,conquistas,corDe,Contador,Escudo,esperar,Festa,MosaicoFinal,reduzido,Vitrine} from './PainelAnual.jsx';
+import {agrupar,CartaDilema,fotoDilema,conquistas,corDe,Contador,Escudo,esperar,Festa,MosaicoFinal,reduzido,Vitrine} from './PainelAnual.jsx';
 
 const nacaoDe=id=>NACIONALIDADES.find(n=>n.id===id)?.label||id;
 const ESTILOS={equilibrio:'Equilíbrio',preparacao:'Ataque',continuidade:'Defesa'};
@@ -36,6 +37,7 @@ function DetalheTecnico({a,onFechar}){
  const p=a.premiacaoTecnica,b=a.balancoClube;
  return <section className="pa-detalhe" aria-label={'Temporada '+a.ano} style={{'--pa-cor':corDe(a.clube)}}><header><Marca nome={a.clube} nac={a.nac} size={34}/><div><h2>{a.ano} · {a.clube}</h2><p>{a.posLiga?a.posLiga+'º em '+a.ligaNome:a.ligaNome} · {a.vitorias}V {a.empates}E {a.derrotas}D</p></div><button type="button" className="pa-fechar" onClick={onFechar} aria-label="Fechar temporada">×</button></header>
  {a.demitido&&<p className="pa-detalhe-dilema" data-tom="ruim">A diretoria encerrou seu contrato no fim do ano.</p>}
+ {a.dilema&&<p className="pa-detalhe-dilema" data-tom={a.dilema.tom}><b>{a.dilema.titulo}:</b> {a.dilema.nome}. {a.dilema.texto}.</p>}
  {Number.isFinite(a.diretoria)&&<p className="pa-detalhe-dilema">Diretoria {a.diretoria}/100 · Torcida {a.torcida}/100{b?' · Caixa '+formatarEuro(b.caixa):''}</p>}
  <ul>{a.campanhas.map((c,i)=>{const campeao=a.titulos.some(t=>t.nome===c.nome);return <li key={i} data-campeao={campeao}><TacaCompeticao nome={c.nome} tipo={c.tipo} size={24}/><span>{c.nome}</span><b>{campeao?'Campeão':c.resultado}</b></li>;})}{p&&<li data-campeao={p.posicao===1}><span className="pa-estrela" aria-hidden="true">★</span><span>Treinador do ano</span><b>{p.posicao}º lugar</b></li>}</ul></section>;
 }
@@ -50,15 +52,17 @@ export default function PainelTecnico({estado,onAcao,onNova,ocupado,erro}){
  const [quadro,setQuadro]=useState(null),[aberta,setAberta]=useState(null),[fase,setFase]=useState('tecnico');
  const ultimo=estado.tecnicoExpress.temporadas.at(-1),[plano,setPlano]=useState(PLANO_DO_ESTILO[ultimo?.estilo]||'equilibrio');
  const vivo=useRef(true),fimFesta=useRef(null);useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;};},[]);
- const mostra=quadro&&quadro.fase==='escolha'?quadro.antes:estado,decisao=quadro?quadro.antes:estado,t=mostra.tecnicoExpress,d=decisao.tecnicoExpress;
+ const mostra=quadro&&['escolha','sorteio'].includes(quadro.fase)?quadro.antes:estado,decisao=quadro?quadro.antes:estado,t=mostra.tecnicoExpress,d=decisao.tecnicoExpress;
  const dadosJogador=useMemo(()=>painelCarreiraExpress(estado.temporadas),[estado.temporadas]);
- const total=somar(t.temporadas),guardadas=quadro&&quadro.fase!=='escolha'?t.temporadas.slice(0,-1):t.temporadas;
- async function escolher(id,acoes){
+ const total=somar(t.temporadas),guardadas=quadro&&!['escolha','sorteio'].includes(quadro.fase)?t.temporadas.slice(0,-1):t.temporadas;
+ const dilema=useMemo(()=>dilemaTecnicoExpress(decisao),[decisao]);
+ async function escolher(id,acoes,{chance=false}={}){
   if(quadro||ocupado)return;
   setAberta(null);const antes=estado,base={antes,id},rapido=reduzido();setQuadro({...base,fase:'escolha'});
   const [prox]=await Promise.all([onAcao(acoes),esperar(rapido?60:320)]);if(!vivo.current)return;
   const nova=prox?.tecnicoExpress.temporadas.at(-1);
   if(!nova||prox.tecnicoExpress.temporadas.length===antes.tecnicoExpress.temporadas.length){setQuadro(null);return;}
+  if(chance){setQuadro({...base,fase:'sorteio',girando:true});await esperar(rapido?100:950);if(!vivo.current)return;setQuadro({...base,fase:'sorteio',sorteado:nova.dilema?.resultado});await esperar(rapido?350:800);if(!vivo.current)return;}
   setQuadro({...base,fase:'linha',ano:nova.ano});await esperar(rapido?80:750);if(!vivo.current)return;
   const todas=prox.tecnicoExpress.temporadas.flatMap(conquistas),itens=conquistas(nova).map(c=>({...c,vez:todas.filter(x=>x.nome===c.nome&&x.tipo===c.tipo).length}));
   const caiu=nova.acesso==='Rebaixamento',subiu=nova.acesso==='Acesso';
@@ -66,11 +70,11 @@ export default function PainelTecnico({estado,onAcao,onNova,ocupado,erro}){
   setQuadro(null);
  }
  const encerrar=async()=>{if(d.idade>=85||window.confirm('Encerrar definitivamente a carreira como treinador?')){await onAcao([{tipo:'aposentar-tecnico'}]);}};
- if(estado.tecnicoExpress.fase==='fim')return <div className="pa-moldura pa-moldura-final"><nav className="pa-abas" aria-label="Carreiras">{[['tecnico','Como treinador'],['jogador','Como jogador']].map(([id,nome])=><button key={id} type="button" aria-pressed={fase===id} onClick={()=>setFase(id)}>{nome}</button>)}</nav>
+ if(estado.tecnicoExpress.fase==='fim')return <div className="pa-moldura pa-moldura-final">{!estado.perfil.soloTecnico&&<nav className="pa-abas" aria-label="Carreiras">{[['tecnico','Como treinador'],['jogador','Como jogador']].map(([id,nome])=><button key={id} type="button" aria-pressed={fase===id} onClick={()=>setFase(id)}>{nome}</button>)}</nav>}
   {fase==='tecnico'?<MosaicoTecnico estado={estado} acoes={<button type="button" className="pa-botao pa-botao-claro" disabled={ocupado} onClick={onNova}>Jogar de novo</button>}/>:<MosaicoFinal estado={estado} dados={dadosJogador} acoes={<button type="button" className="pa-botao pa-botao-claro" disabled={ocupado} onClick={onNova}>Jogar de novo</button>}/>}</div>;
  const travado=!!quadro||ocupado,ano=!quadro&&aberta&&t.temporadas.find(a=>a.ano===aberta),ultimaT=d.temporadas.at(-1);
  const simular={tipo:'simular-tecnico',plano},opcoes=[];
- const time=t.selecao?nacaoDe(t.selecao):t.clube||(quadro&&quadro.fase!=='escolha'?t.temporadas.at(-1)?.clube:null);
+ const time=t.selecao?nacaoDe(t.selecao):t.clube||(quadro&&!['escolha','sorteio'].includes(quadro.fase)?t.temporadas.at(-1)?.clube:null);
  if(d.fase!=='decisao'&&d.idade<85){
   for(const o of (d.ofertas||[]))opcoes.push({id:o.clube,nome:o.clube,rotulo:'Treinar o',sub:o.ligaNome||LIGAS[o.ligaId]?.nome,nota:VAGAS[o.motivoVaga]||'Vaga aberta',acoes:[{tipo:'clube-tecnico',clube:o.clube},simular]});
   for(const o of (d.ofertasSelecao||[]).filter(o=>o.nac!==d.selecao).slice(0,1))opcoes.push({id:'s:'+o.nac,nome:o.nome||nacaoDe(o.nac),nac:o.nac,rotulo:'Assumir a seleção',sub:'Seleção nacional',nota:'Convite da federação',acoes:[{tipo:'selecao-tecnico',nac:o.nac},simular]});
@@ -78,7 +82,7 @@ export default function PainelTecnico({estado,onAcao,onNova,ocupado,erro}){
   if(d.selecao)opcoes.push({id:'s:'+d.selecao,nome:nacaoDe(d.selecao),nac:d.selecao,rotulo:'Ficar na seleção',sub:'Seleção nacional',nota:'Seguir o ciclo',fica:true,acoes:[{tipo:'selecao-tecnico',nac:d.selecao},simular]});
   if(!d.clube&&!d.selecao)opcoes.push({id:'aguardar',nome:'Aguardar',rotulo:'Sem time',sub:'Um ano parado',nota:'Novas vagas em '+(decisao.ano+1),acoes:[{tipo:'aguardar-tecnico'}]});
  }
- const texto=d.fase==='decisao'?['Como você vai jogar?','A temporada '+decisao.ano+' começa agora.']:!ultimaT&&!d.periodosSemClube?.length?['Primeiro time no banco','Da chuteira para a prancheta. Quem vai apostar em você?']:d.demitido?['Demitido','Hora de achar um novo projeto ou esperar um ano.']:d.clube||d.selecao?['Próxima temporada','Fique no projeto ou aceite um convite.']:['Sem time','Escolha um projeto ou espere a próxima janela.'];
+ const texto=dilema?[dilema.titulo,dilema.texto]:d.fase==='decisao'?['Como você vai jogar?','A temporada '+decisao.ano+' começa agora.']:!ultimaT&&!d.periodosSemClube?.length?['Primeiro time no banco',estado.perfil.soloTecnico?'Ninguém conhece você ainda. Quem vai apostar primeiro?':'Da chuteira para a prancheta. Quem vai apostar em você?']:d.demitido?['Demitido','Hora de achar um novo projeto ou esperar um ano.']:d.clube||d.selecao?['Próxima temporada','Fique no projeto ou aceite um convite.']:['Sem time','Escolha um projeto ou espere a próxima janela.'];
  const estadoCarta=id=>({disabled:travado,'data-escolhida':quadro?.id===id,'data-apagada':!!quadro&&quadro.id!==id});
  return <div className="pa-moldura" aria-busy={travado}><div className="pa-lado">
   <div className="pa-topo"><Rep valor={t.reputacao} grande/><div className="pa-identidade" style={{'--pa-cor':corDe(time)}}><div className="pa-identidade-linha"><span className="pa-selo">{estado.perfil.nome}</span><span className="pa-selo pa-selo-posicao">Treinador</span><span className="pa-dado"><small>Idade</small><b>{t.idade}</b></span></div><div className="pa-identidade-linha"><span className="pa-clube-nome">{time&&<Marca nome={time} nac={t.selecao} size={26}/>}<strong>{time||'Sem time'}</strong></span><span className="pa-dado"><small>Aprov.</small><b>{aproveitamento(total)}</b></span></div></div></div>
@@ -87,10 +91,10 @@ export default function PainelTecnico({estado,onAcao,onNova,ocupado,erro}){
   :<section className="pa-decisao" aria-label="Decisão da temporada" key={decisao.ano+d.fase}><h2>{texto[0]}</h2><p>{texto[1]}</p>
    {d.fase==='decisao'?<div className="pa-cartas" data-quantas="3">{PLANOS_TREINADOR_EXPRESS.map(p=><button key={p.id} type="button" className="pa-carta" {...estadoCarta(p.id)} style={{'--pa-cor':'#12a876'}} onClick={()=>escolher(p.id,[{tipo:'simular-tecnico',plano:p.id}])}><strong>{p.nome}</strong><span className="pa-carta-liga">{p.desc}</span></button>)}</div>
    :<><div className="pa-estilo" role="group" aria-label="Estilo de jogo">{PLANOS_TREINADOR_EXPRESS.map(p=><button key={p.id} type="button" disabled={travado} aria-pressed={plano===p.id} title={p.desc} onClick={()=>setPlano(p.id)}>{ESTILOS[p.id]}</button>)}</div>
-   <div className="pa-cartas" data-quantas={opcoes.length}>{opcoes.map(o=><button key={o.id} type="button" className="pa-carta pa-carta-clube" style={{'--pa-cor':o.id==='aguardar'?'#3b4252':corDe(o.nome)}} {...estadoCarta(o.id)} onClick={()=>escolher(o.id,o.acoes)}><small className="pa-carta-rotulo">{o.rotulo}</small><strong>{o.nome}</strong>{o.id!=='aguardar'&&<Marca nome={o.nome} nac={o.nac} size={opcoes.length>3?48:66}/>}<span className="pa-carta-liga">{o.sub}</span><span className="pa-papel">{o.nota}</span></button>)}</div></>}
+   {dilema?<div className="pa-cartas" data-quantas="2">{dilema.opcoes.map(o=><CartaDilema key={o.id} opcao={o} foto={fotoDilema(dilema.id)} {...estadoCarta(o.id)} girando={quadro?.id===o.id&&!!quadro.girando} sorteado={quadro?.id===o.id?quadro.sorteado:null} onClick={()=>escolher(o.id,[{tipo:'dilema-tecnico',opcao:o.id,plano}],{chance:o.resultados.length>1})}/>)}</div>:<div className="pa-cartas" data-quantas={opcoes.length}>{opcoes.map(o=><button key={o.id} type="button" className="pa-carta pa-carta-clube" style={{'--pa-cor':o.id==='aguardar'?'#3b4252':corDe(o.nome)}} {...estadoCarta(o.id)} onClick={()=>escolher(o.id,o.acoes)}><small className="pa-carta-rotulo">{o.rotulo}</small><strong>{o.nome}</strong>{o.id!=='aguardar'&&<Marca nome={o.nome} nac={o.nac} size={opcoes.length>3?48:66}/>}<span className="pa-carta-liga">{o.sub}</span><span className="pa-papel">{o.nota}</span></button>)}</div>}</>}
    {(d.temporadas.length>0||d.fase!=='decisao')&&<button type="button" className="pa-aposentar" disabled={travado} onClick={encerrar}>Encerrar carreira de treinador</button>}</section>}
   {erro&&<p role="alert" className="pa-erro">{erro}</p>}</div>
-  <LinhaTecnico t={t} aberta={aberta} onAbrir={x=>!quadro&&setAberta(aberta===x?null:x)} nova={quadro?.ano} etapa="Escolhendo time…"/>
+  <LinhaTecnico t={t} aberta={aberta} onAbrir={x=>!quadro&&setAberta(aberta===x?null:x)} nova={quadro?.ano} etapa={dilema?'Decisão no banco…':'Escolhendo time…'}/>
   {quadro?.fase==='festa'&&<Festa {...quadro.festa} onFim={()=>fimFesta.current?.()}/>}
  </div>;
 }

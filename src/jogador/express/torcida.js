@@ -1,4 +1,5 @@
 // Legado: como a torcida de cada clube enxerga o atleta. Derivado do histórico, sem campo novo no save.
+import {rngExpress} from './motorAnual.js';
 const limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
 const PESO={liga:12,continental:16,copa:8,estadual:4,mundial:12};
 /** Quanto a torcida gostou (ou não) de uma temporada. */
@@ -10,6 +11,8 @@ export function carinhoTemporada(a){
  if(a.acesso==='Acesso')p+=7;
  if(a.acesso==='Rebaixamento')p-=a.nota>=7.2?5:11;
  if(jogos<8)p-=3;
+ if(a.volta)p+=10;
+ if(a.reencontro?.gol)p+=3;
  return p+(a.dilema?.torcida||0);
 }
 const FAIXAS=[
@@ -53,10 +56,28 @@ export function legadoTorcidas(temporadas=[],{clubeAtual=null,estados={},posicao
   const c=m.get(a.clube)||{nome:a.clube,anos:[],pontos:0,jogos:0,gols:0,assist:0,cleanSheets:0,titulos:0,viraCasaca:false};
   c.anos.push(a);for(const k of ['jogos','gols','assist','cleanSheets'])c[k]+=a[k]||0;c.titulos+=(a.titulos||[]).filter(t=>t.tipo!=='selecao').length;
   c.pontos+=carinhoTemporada(a)+(c.anos.length>4?2:0);
+  // Marcar contra o ex-clube machuca, menos quando ele não comemorou.
+  const ex=a.reencontro&&m.get(a.reencontro.clube);if(ex&&a.reencontro.gol&&a.reencontro.recepcao!=='aplausos')ex.pontos-=4;
   const prox=temporadas[i+1];
   if(prox&&prox.clube!==a.clube&&!a.emprestimo&&estados[a.clube]&&estados[a.clube]===estados[prox.clube])c.viraCasaca=true;
   m.set(a.clube,c);
  });
  return [...m.values()].map(c=>{const atual=c.nome===clubeAtual;return {nome:c.nome,atual,temporadas:c.anos.length,pontos:Math.round(c.pontos),termometro:Math.round(limitar(30+c.pontos*.58,3,100)),...situacao({...c,atual},posicao)};});
+}
+const CENAS={
+ aplausos:['Foi aplaudido de pé antes do apito.','Fez o gol e não comemorou. O estádio aplaudiu mesmo assim.'],
+ vaias:['Vaiado a cada toque na bola.','Vaiado o jogo inteiro. Fez o gol e o estádio calou.'],
+ respeito:['Alguns aplausos tímidos na entrada.','Fez o gol e pediu desculpas com as mãos.']
+};
+/** Primeiro jogo na casa de um ex-clube desde a saída, com o placar real da liga. No máximo um por ano. */
+export function reencontroExpress({temporadas,card,partidas=[],dono=null,legado=[],semente}){
+ const liga=card.porCompeticao?.find(c=>c.nome===card.ligaNome);if(!liga||liga.jogos<12)return null;
+ const ultima=nome=>temporadas.findLastIndex(t=>t.clube===nome),jaFoi=nome=>temporadas.slice(ultima(nome)+1).some(t=>t.reencontro?.clube===nome);
+ const ex=legado.filter(c=>c.nome!==card.clube&&c.nome!==dono&&c.tom!=='neutro'&&partidas.some(p=>p.adversario===c.nome)&&!jaFoi(c.nome)).sort((a,b)=>Math.abs(b.pontos)-Math.abs(a.pontos))[0];
+ if(!ex)return null;
+ const jogo=partidas.find(p=>p.adversario===ex.nome),rng=rngExpress(`${semente}|reencontro|${ex.nome}`);
+ const gol=jogo.golsPro>0&&rng()<Math.min(.75,liga.gols/liga.jogos*1.25);
+ const recepcao=ex.tom==='ruim'?'vaias':['joia','ouro'].includes(ex.tom)?'aplausos':'respeito';
+ return {clube:ex.nome,status:ex.status,recepcao,golsPro:jogo.golsPro,golsContra:jogo.golsContra,gol,texto:CENAS[recepcao][Number(gol)]};
 }
 export const STATUS_TORCIDA=[...FAIXAS.map(f=>f[1]),...Object.values(NO_CLUBE).map(x=>x[0]),'Vira-casaca','Meteoro','Chinelinho','Pé-quente','Pé-frio','Carregador de piano','Turista','Cria da base','Matador','Garçom','Paredão','Xerife','Talismã','Pipoqueiro'];

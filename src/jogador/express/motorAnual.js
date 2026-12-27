@@ -29,8 +29,8 @@ function registrar(t,gp,gc){t.jogos++;t.golsPro+=gp;t.golsContra+=gc;t.cleanShee
  * Turnos e desempates são parâmetros do futuro catálogo de regulamentos.
  * O padrão é ida e volta, pontos, vitórias, saldo e gols pró.
  */
-export function simularLigaExpress({clubes,semente,turnos=2,criterios=['pontos','vitorias','saldo','golsPro']}){
- validarClubes(clubes);
+export function simularLigaExpress({clubes,semente,turnos=2,criterios=['pontos','vitorias','saldo','golsPro'],usuario=null}){
+ validarClubes(clubes);const partidas=[];
  if(!Number.isInteger(turnos)||turnos<1||turnos>4)throw new Error('Turnos inválidos.');
  if(criterios.some(c=>!['pontos','vitorias','saldo','golsPro'].includes(c)))throw new Error('Desempate inválido.');
  const rng=rngExpress(semente), ordenados=[...clubes].sort((a,b)=>a.nome.localeCompare(b.nome)), tabela=ordenados.map(linha);
@@ -41,11 +41,12 @@ export function simularLigaExpress({clubes,semente,turnos=2,criterios=['pontos',
    const [gp,gc]=placar(a,b,rng,.13);
    if(tecnico){formas[casa]=atualizarFormaTecnico(formas[casa],gp,gc);formas[fora]=atualizarFormaTecnico(formas[fora],gc,gp);}
    registrar(tabela[casa],gp,gc);registrar(tabela[fora],gc,gp);
+   if(usuario&&ordenados[fora].nome===usuario)partidas.push({adversario:ordenados[casa].nome,fora:true,golsPro:gc,golsContra:gp});
  }
  const classificacao=tabela.map(t=>({...t,saldo:t.golsPro-t.golsContra,desempate:rng()}))
  .sort((a,b)=>{for(const k of criterios){if(a[k]!==b[k])return b[k]-a[k];}return a.desempate-b.desempate;})
  .map(({desempate,...t},i)=>({...t,posicao:i+1}));
- return {campeao:classificacao[0].nome,classificacao};
+ return {campeao:classificacao[0].nome,classificacao,...(usuario?{partidas}:{})};
 }
 /** Mata-mata em campo neutro. Entrada já classificada (2^n equipes).
  * Não substitui grupos, pré-fases ou ida/volta oficiais: adaptadores futuros

@@ -97,3 +97,26 @@ test('prêmios individuais do campeonato aparecem na carreira e não se repetem 
  console.log('PRÊMIOS',conta);for(const n of ['Seleção do Campeonato','Craque da Galera','Artilheiro do Campeonato'])assert.ok(conta[n]>0,n);
  assert.ok(conta['Seleção do Campeonato']/24<9);
 });
+test('reencontro usa o placar real da liga, uma vez por saída, e a recepção segue o legado',()=>{
+ let n=0;const recepcoes=new Set();
+ for(let k=0;k<24;k++){const {s}=carreira(k);
+  s.temporadas.forEach((t,i)=>{const r=t.reencontro;if(!r)return;n++;recepcoes.add(r.recepcao);
+   assert.notEqual(r.clube,t.clube);assert.notEqual(r.clube,t.emprestimo);assert.ok(s.temporadas.slice(0,i).some(a=>a.clube===r.clube));
+   assert.ok(Number.isInteger(r.golsPro)&&Number.isInteger(r.golsContra));if(r.gol)assert.ok(r.golsPro>0);
+   const saida=s.temporadas.slice(0,i).findLastIndex(a=>a.clube===r.clube);assert.ok(!s.temporadas.slice(saida+1,i).some(a=>a.reencontro?.clube===r.clube));
+  });}
+ assert.ok(n>10);assert.deepEqual([...recepcoes].sort(),['aplausos','respeito','vaias']);
+});
+test('volta do ídolo: só depois dos 32, para clube que ama o atleta, com espaço para jogar e uma vez',()=>{
+ let voltas=0;
+ for(let k=0;k<70;k++){const chamou=[];let s=criarCarreiraExpress({codigo:'top'+k,nome:'Atleta',nac:'BRA',posicao:['ATA','PE','MEI'][k%3],fluxoDireto:true,experiencia:3},cat);s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[2].clube});const f=x=>CLUBES.find(c=>c.nome===x).forca;
+  while(s.perfil.idade<40){const j=agir(s,{tipo:'continuar'}),c=j.ofertas.find(o=>o.chamado),l=[...j.ofertas.filter(o=>!o.emprestimo).map(o=>o.clube),...(j.permanencia!==null?[s.clube]:[])],melhor=[...l].sort((x,y)=>f(y)-f(x))[0],q=c?.clube||(j.permanencia!==null&&f(s.clube)>=f(melhor)-4?s.clube:melhor);
+   if(c){assert.ok(s.perfil.idade>=32);assert.ok(legadoTorcidas(s.temporadas,{posicao:s.perfil.posicao}).find(x=>x.nome===c.clube).pontos>=70);assert.equal(j.ofertas.filter(o=>o.clube===c.clube).length,1);assert.ok(!['Reserva','Pouco utilizado','Base'].includes(c.status));chamou.push(s.ano);}
+   const o=j.janela==='dilema'&&(j.dilema.opcoes.find(o=>o.clubes.includes(q))||j.dilema.opcoes[0]);
+   s=agir(s,o?{tipo:'dilema',opcao:o.id,clube:o.clubes.includes(q)?q:o.clubes[0]}:j.janela==='emprestimo'?{tipo:'emprestimo',clube:j.ofertas[0].clube}:{tipo:'clube-e-simular',clube:q});
+   assert.equal(s.chamado,undefined);if(c&&s.clube===c.clube)assert.equal(s.temporadas.at(-1).volta,true);
+  }
+  const v=s.temporadas.filter(t=>t.volta).length;assert.ok(v<=1);voltas+=v;
+ }
+ assert.ok(voltas>=4,'voltas '+voltas);
+});

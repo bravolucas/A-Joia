@@ -15,3 +15,10 @@
 - [ ] Preservar saves e demais modos; testar distribuição, persistência, negociação e regressão. Não publicar sem aprovação.
 
 Status: requisitos registrados; implementação e artes ainda pendentes. Indicadores e fórmula apresentados no chat são protótipos, não dados reais.
+
+## Numeração da camisa — negociação inicial
+- [ ] Remover etapa independente de escolha de número no fluxo Signature; escolher dentro da proposta antes da assinatura.
+- [ ] Cada clube oferece cinco números distintos e livres no elenco: um sorteado uniformemente entre 1–11 e quatro sorteados sem reposição entre 20–40. Persistir opções por proposta; reabrir envelope não sorteia novamente.
+- [ ] Validar disponibilidade na assinatura e persistir número escolhido no atleta, contrato e apresentação no vestiário. Não sobrescrever números de saves existentes.
+- [ ] Se não houver números livres suficientes em alguma faixa, definir tratamento com o usuário antes de flexibilizar a regra; nunca oferecer número ocupado.
+- [ ] Testar faixas, duplicidades, persistência, confirmação e regressão dos demais modos.

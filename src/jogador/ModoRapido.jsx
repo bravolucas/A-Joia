@@ -3,6 +3,7 @@ import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {estiloCenarioDiamond} from '../comum/diamond/estiloCenarioDiamond.js';
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
 import CentralSignature from './CentralSignature.jsx';
+import MeuJogadorSignature from './MeuJogadorSignature.jsx';
 import CaixaEntradaSignature from './CaixaEntradaSignature.jsx';
 import {projetarComunicados,projetarConversas} from './mensagensCarreira.js';
 import CriacaoTecnico from '../treinador/CriacaoTecnico.jsx';
@@ -1225,10 +1226,10 @@ function ResumoCompacto({ c, card, onDetalhes }) {
 }
 
 /* Gaveta que sobe de baixo (ficha, foco, patrimônio; ou o resumo completo) */
-function Gaveta({ titulo, onFechar, children }) {
+function Gaveta({ titulo, onFechar, children, signature=false }) {
  const ref=useRef(null);
  useEffect(()=>{const el=ref.current,anterior=document.activeElement;el.showModal();const liberar=bloquearRolagem(document.body);return()=>{el.close();liberar();anterior?.focus({preventScroll:true});};},[]);
- return createPortal(<dialog ref={ref} className="jr-gaveta" aria-label={titulo} onCancel={e=>{e.preventDefault();onFechar();}} onClick={e=>{if(e.target===e.currentTarget)onFechar();}}><div className="jr-gaveta-painel"><header><h2>{titulo}</h2><button onClick={onFechar}>Fechar</button></header><div className="jr-gaveta-corpo">{children}</div></div></dialog>,document.body);
+ return createPortal(<dialog ref={ref} className={signature?"jr-gaveta mjs-dialog":"jr-gaveta"} aria-label={titulo} onCancel={e=>{e.preventDefault();onFechar();}} onClick={e=>{if(e.target===e.currentTarget)onFechar();}}><div className="jr-gaveta-painel"><header><h2>{signature?"Meu jogador":titulo}</h2><button onClick={onFechar}>Fechar</button></header><div className="jr-gaveta-corpo">{children}</div></div></dialog>,document.body);
 }
 
 /* ---------- traço de carreira ---------- */
@@ -3054,6 +3055,19 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const centralSignature=chaveSave===SAVE_HISTORIA&&etapa==="evento"&&!primeiroClube;
   const irDecisaoInbox=()=>{setGaveta(null);requestAnimationFrame(()=>{const alvo=document.getElementById("csg-proximo-passo");alvo?.focus({preventScroll:true});alvo?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});};
   const painelCentralH2=centralH2&&<CentralHistoria2 modelo={centralH2} onDecisao={centralSignature?irDecisaoInbox:undefined} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onPatrocinio={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento'||st.c?.historia2?.motorLiga!==1)return st;const c2=assinarPatrocinioH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onFocoTreino={salvando?undefined:(atributo=>setEstado(st=>{if(st.c?.historia2?.motorEvolucao!==1||!st.card)return st;const k=escolherFocoTreinoH7(st.card,st.c.posicao,atributo);return k===st.card?st:{...st,card:k,auto:false};}))} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>;
+  const fichaSignature=chaveSave===SAVE_HISTORIA&&c&&!c.tecnico;
+  const fichaAcoes=gaveta==="ficha"&&c&&<>
+          {etapa==='evento'&&!evento&&!estado.auto&&!resultado&&!c.emprestimo&&c.flags.baseEscolhida&&(c.contrato?.restantes??0)>0&&c.lojaAnoEmCurso!==c.ano&&<button className="rp-opcao px-4 py-3 text-left" onClick={pedirEmprestimo}>Pedir propostas por empréstimo</button>}
+          {c.emprestimo&&<p className="text-sm text-[#C9D9E8]">Empréstimo no <LinkEntidade tipo="clube" nome={c.emprestimo.destino}/> · {c.emprestimo.restantes??1} temporada(s) restante(s). Retorno ao <LinkEntidade tipo="clube" nome={c.clubeNome}/>.</p>}
+          <button onClick={() => { setGaveta(null); setPatrimonioAberto(true); }} className="rp-painel px-4 py-3 flex items-center gap-3 text-left hover:border-[#D8B44A]/50">
+            <span className="text-2xl">💼</span>
+            <span className="flex-1"><span className="block text-[13px] font-bold uppercase tracking-[0.15em] text-[#9EB5C9]">Loja e patrimônio</span><span className="font-stat text-lg text-[#EBC557]">{formatarValor(c.patrimonio || 0)}</span></span>
+            <span className="text-[15px] font-bold text-[#EBC557]">Ver loja →</span>
+          </button>
+  </>;
+  const fichaMenu=gaveta==="ficha"&&c&&(
+          <button onClick={sairParaMenu} className="rp-btn rp-sec text-[15px]">Voltar ao menu (o jogo fica salvo)</button>
+  );
   return (
     <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : "rp rp-jogador"}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
@@ -3164,20 +3178,12 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
       {selo && <div key={selo.k} className="rp-selo display text-[22px] px-5 py-2 rounded-2xl" style={{ background: "#071321", color: selo.cor, border: `2px solid ${selo.cor}`, boxShadow: `0 0 30px ${selo.cor}66` }}>{selo.txt}</div>}
       {gaveta === "inbox" && centralSignature && <CaixaEntradaSignature {...projetarComunicados(estado)} conversas={projetarConversas(ultimo)} ano={c.ano} onFechar={()=>setGaveta(null)} onFicha={()=>setGaveta("ficha")} onDecisao={irDecisaoInbox}/>}
       {gaveta === "ficha" && c && (
-        <Gaveta titulo={c.nome} onFechar={() => setGaveta(null)}>
-          <Ficha c={c} />
-          <Idolatria c={c}/>
-          <Personalizacao/>
-          <SeletorFoco c={c} onFoco={mudarFoco} />
-          {etapa==='evento'&&!evento&&!estado.auto&&!resultado&&!c.emprestimo&&c.flags.baseEscolhida&&(c.contrato?.restantes??0)>0&&c.lojaAnoEmCurso!==c.ano&&<button className="rp-opcao px-4 py-3 text-left" onClick={pedirEmprestimo}>Pedir propostas por empréstimo</button>}
-          {c.emprestimo&&<p className="text-sm text-[#C9D9E8]">Empréstimo no <LinkEntidade tipo="clube" nome={c.emprestimo.destino}/> · {c.emprestimo.restantes??1} temporada(s) restante(s). Retorno ao <LinkEntidade tipo="clube" nome={c.clubeNome}/>.</p>}
-          <button onClick={() => { setGaveta(null); setPatrimonioAberto(true); }} className="rp-painel px-4 py-3 flex items-center gap-3 text-left hover:border-[#D8B44A]/50">
-            <span className="text-2xl">💼</span>
-            <span className="flex-1"><span className="block text-[13px] font-bold uppercase tracking-[0.15em] text-[#9EB5C9]">Loja e patrimônio</span><span className="font-stat text-lg text-[#EBC557]">{formatarValor(c.patrimonio || 0)}</span></span>
-            <span className="text-[15px] font-bold text-[#EBC557]">Ver loja →</span>
-          </button>
-          <BotaoSom />
-          <button onClick={sairParaMenu} className="rp-btn rp-sec text-[15px]">Voltar ao menu (o jogo fica salvo)</button>
+        <Gaveta titulo={c.nome} signature={!!fichaSignature} onFechar={() => setGaveta(null)}>
+          {fichaSignature?<MeuJogadorSignature c={c} onOvr={()=>setGaveta("ovr")}
+            evolucao={<><GraficoCarreira c={c} titulo="Evolução por temporada"/><SeletorFoco c={c} onFoco={mudarFoco}/></>}
+            carreira={<><Idolatria c={c}/>{fichaAcoes}<BotaoHistoria c={c} nome={clubeDe(c.emprestimo?.destino||c.clubeNome).nome} className="hf-link">Galeria do clube e marcos da carreira →</BotaoHistoria><BotaoMuseuPessoal c={c}/></>}
+            configuracoes={<><Personalizacao/><BotaoSom/>{fichaMenu}</>}/>
+          :<><Ficha c={c}/><Idolatria c={c}/><Personalizacao/><SeletorFoco c={c} onFoco={mudarFoco}/>{fichaAcoes}<BotaoSom/>{fichaMenu}</>}
         </Gaveta>
       )}
       {gaveta === "ovr" && c && (

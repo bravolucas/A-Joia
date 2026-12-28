@@ -3,16 +3,16 @@ import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
 import {TONS_PELE,CORES_CABELO,normalizarAparencia} from '../comum/aparenciaCinematica.js';
 import CamisaSignature from './CamisaSignature.jsx';
 import NacionalidadeSignature from './NacionalidadeSignature.jsx';
+import PosicaoSignature from './PosicaoSignature.jsx';
 import {ARTE} from '../comum/arte.js';
 import {POSICOES,NACIONALIDADES,PERSONALIDADES} from '../dados/data.js';
-import {ORIGENS_RAPIDO,PES,NUMERO_PADRAO,dadosDoDia,codigoDoDia,normalizarCodigo,miniDaPosicao} from './rapido.js';
+import {ORIGENS_RAPIDO,PES,NUMERO_PADRAO,dadosDoDia,codigoDoDia,normalizarCodigo} from './rapido.js';
 import CenaFotografica from '../comum/CenaFotografica.jsx';
 import {cenaOrigem} from '../comum/direcaoCenas.js';
 import './CriacaoCarreira.css';
 import './CriacaoSignature.css';
 import {focosFormacaoH3} from './historia2/formacaoSelecaoFinancas.js';
 const titulos=['Sua primeira camisa','De onde vem o seu futebol?','Onde você decide o jogo?','Toda joia tem uma origem','Qual é o seu jeito de jogar?'];
-const pontos={ME:[22,46],MD:[78,46],ALE:[13,58],ALD:[87,58],GOL:[50,91],ZAG:[50,76],LD:[86,70],LE:[14,70],VOL:[50,61],MC:[50,49],MEI:[50,37],PD:[86,26],PE:[14,26],SA:[50,24],ATA:[50,12]};
 const sortear=(todos,anteriores=[])=>{let pool=todos.filter(x=>!anteriores.includes(x.id));if(pool.length<3)pool=todos;return [...pool].map(x=>({x,r:Math.random()})).sort((a,b)=>a.r-b.r).slice(0,3).map(v=>v.x);};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function fotoPerfil(id){return ['midiatico','carismatico','festeiro'].includes(id)?ARTE.coletiva:['estudioso','maturado','resiliente'].includes(id)?ARTE.mental:ARTE.treino;}
@@ -31,7 +31,7 @@ export default function TelaCriacao({onCriar,ritmoInicial='normal',previewHistor
  const pode=passo===0?nome.trim().length>=2&&+numero>=1:passo===1?!!nac:passo===2?!!pos:passo===3?!!origem:!!perfil;
  function escolherCarta(id){if(anim||gerando)return;if(passo===3){O(id);S(4);window.scrollTo({top:0,behavior:'instant'});}else{PE(id);G(true);onCriar({nome,nac,posicao:pos,origem,personalidade:id,pe,numero:+numero,numeroFavorito:+numero,codigo:normalizarCodigo(codigo),ritmo:ritmoInicial,simulacaoLiga,aparencia,...(previewHistoria2&&focosFormacaoH3(pos).includes(prologo)?{prologoH3:prologo}:{})});}}
  function avancar(){if(anim||gerando||!pode)return;A(true);const reduz=window.matchMedia('(prefers-reduced-motion: reduce)').matches;timer.current=setTimeout(()=>{A(false);if(dia||passo===4){G(true);onCriar(dia?{nome,...dia,ritmo:ritmoInicial,simulacaoLiga,aparencia}:{nome,nac,posicao:pos,origem,personalidade:perfil,pe,numero:+numero,numeroFavorito:+numero,codigo:normalizarCodigo(codigo),ritmo:ritmoInicial,simulacaoLiga,aparencia});}else{S(passo+1);window.scrollTo({top:0,behavior:'instant'});}},reduz?0:passo===0?1100:650);}
- return <div className={`cc ${passo<=1?'cc-signature':''} ${anim?'cc-avancando':''}`} data-passo={passo}>
+ return <div className={`cc ${passo<=2?'cc-signature':''} ${anim?'cc-avancando':''}`} data-passo={passo}>
  <nav className="cc-progresso" aria-label="Etapas da criação">{['Identidade','País','Posição','Origem','Perfil'].map((t,i)=><span key={t} aria-current={passo===i?'step':undefined} className={passo>=i?'cc-feito':''}><b>{i+1}</b>{t}</span>)}</nav>
  <header><span className="cc-kicker">A JOIA · PRIMEIRO CAPÍTULO</span><h1 tabIndex="-1" ref={heading}>{titulos[passo]}</h1><p>{['Seu nome nas costas. O número favorito é um desejo; a camisa será escolhida no clube.','Escolha seu país ou deixe o destino decidir.','Toque em uma posição no campo.','Três caminhos possíveis. Um deles é o seu.','Talento é só o começo. Escolha como construir sua carreira.'][passo]}</p></header>
  <div className="cc-corpo" key={passo}>
@@ -57,7 +57,7 @@ export default function TelaCriacao({onCriar,ritmoInicial='normal',previewHistor
    </div>
  </>}
  {passo===1&&<NacionalidadeSignature nac={nac} nome={nome} onEscolher={NA} onSortear={()=>NA(pick(NACIONALIDADES.filter(n=>n.id!==nac)).id)}/>}
- {passo===2&&<><div className="cc-campo" aria-label="Campo de posições"><div className="cc-linhas"><i/><i/><i/></div>{POSICOES.map(p=><button key={p.id} style={{left:pontos[p.id][0]+'%',top:pontos[p.id][1]+'%'}} aria-label={`${p.id} — ${p.label}`} aria-pressed={pos===p.id} onClick={()=>PO(p.id)}>{p.id}</button>)}</div><div className="cc-controles"><h2>{POSICOES.find(p=>p.id===pos)?.label||'O campo espera por você'}</h2><p>{pos?`Nas decisões, você entra em ação ${({penalti:'no pênalti',falta:'na falta',passe:'no último passe',defesa:'defendendo o gol'})[miniDaPosicao(pos)]}.`:'Defender, criar ou marcar: toque no lugar onde quer jogar.'}</p><button className="cc-aleatorio" onClick={()=>{const p=pick(POSICOES.filter(p=>p.id!==pos));PO(p.id);}}>↻ Sortear posição</button></div></>}
+ {passo===2&&<PosicaoSignature pos={pos} nome={nome} onEscolher={PO} onSortear={()=>PO(pick(POSICOES.filter(p=>p.id!==pos)).id)}/>}
  {passo===4&&previewHistoria2&&modo==='livre'&&<fieldset className="cc-controles"><legend>Prólogo opcional · seu primeiro treino</legend><p>Escolha o foco da sua avaliação inicial. O registro não aumenta atributos nem muda o sorteio dos clubes.</p><div className="cc-pes"><button type="button" aria-pressed={!prologo} onClick={()=>PR('')}>Início direto</button>{focosFormacaoH3(pos).map(a=><button type="button" key={a} aria-pressed={prologo===a} onClick={()=>PR(a)}>{nomesFoco[a]}</button>)}</div></fieldset>}
  {passo>=3&&<div className="cc-sorteio"><div className="cc-baralho" role="group" aria-label={passo===3?'Origens disponíveis':'Personalidades disponíveis'}>{(passo===3?origens:perfis).map(i=><button key={i.id} className="cc-carta" aria-pressed={(passo===3?origem:perfil)===i.id} disabled={gerando||anim} onClick={()=>escolherCarta(i.id)}><>{passo===3?<CenaFotografica cena={cenaOrigem(i.id)} className="cc-carta-foto"/>:<img src={fotoPerfil(i.id)} alt=""/>}</><span><small>{passo===3?'SEU COMEÇO':'SEU PERFIL'}</small><h2>{i.nome||i.label}</h2><p>{i.desc}</p>{i.perk&&<b>{i.perk}</b>}<em>{(passo===3?origem:perfil)===i.id?'✓ Escolhido':'Escolher este caminho'}</em></span></button>)}</div><button className="cc-aleatorio" disabled={(passo===3?ro:rp)>=3} onClick={()=>{if(passo===3){if(ro>=3)return;OS(sortear(ORIGENS_RAPIDO,origens.map(x=>x.id)));RO(v=>v+1);O('');}else{if(rp>=3)return;PS(sortear(PERSONALIDADES,perfis.map(x=>x.id)));RP(v=>v+1);PE('');}}}>↻ Novas opções · {3-(passo===3?ro:rp)} restantes</button><p role="status">{passo===3?origens.map(i=>i.nome).join(' · '):perfis.map(i=>i.label).join(' · ')}</p></div>}
  </div><footer><button className="cc-voltar" disabled={passo===0||anim||gerando} onClick={()=>S(passo-1)}>← Voltar</button><span>{passo+1} / 5</span>{passo<3&&<button className="cc-avancar" disabled={!pode||anim||gerando} onClick={avancar}>{gerando?'Montando sua carreira…':anim?passo===0?'Preparando sua camisa…':'Vamos nessa…':dia||passo===4?'Começar carreira':'Avançar →'}</button>}{passo>=3&&<span>{gerando?'Montando sua carreira…':'Toque em uma carta para seguir'}</span>}</footer>

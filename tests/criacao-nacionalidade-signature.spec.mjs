@@ -28,6 +28,7 @@ for(const width of [320,390,1440])test(`Signature nacionalidade em ${width}px`,a
  await select.selectOption('FRA');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await tela.getByRole('button',{name:'Avançar →'}).click();
+ await expect(page.locator('.cc-signature[data-passo="2"]')).toBeVisible();
  await expect(tela).toHaveCount(0);
  await page.getByRole('button',{name:'← Voltar'}).click();
  await expect(select).toHaveValue('FRA');

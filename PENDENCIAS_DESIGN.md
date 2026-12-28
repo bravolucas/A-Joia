@@ -29,3 +29,10 @@ Status: requisitos registrados; implementação e artes ainda pendentes. Indicad
 - [ ] Vestiário permanente opcional nos dois modos História; objetos interativos por hover/toque: camisa, chuteiras, prancheta, celular, bolsa, fotografias e saída. Reutilizar sistemas existentes de identidade, hierarquia, mensagens, condição física e memórias.
 - [ ] Atualizar ambiente sem cinematográfica em transferências, renovações e mudança de número; preservar objetos pessoais, memórias, conquistas e braçadeira quando aplicável.
 - [ ] Preservar Express, saves e navegação rápida; testar desktop/mobile e acessibilidade. Artes e implementação pendentes.
+
+## Diretriz prioritária — Modo História
+- História: profundidade, ritmo e simulação Football Manager; apresentação visual inspirada no modo carreira FIFA/EA FC. Não usar Copero como referência para História; manter Express independente.
+- Redesenhar central confusa em painéis explícitos, com acesso direto e identidade visual consistente; inventariar funcionalidades existentes antes de migrar, sem esconder ou perder recursos.
+- Caixa de entrada com e-mails, notificações, decisões pendentes e comunicação contextual do mundo simulado; celular com conversas interativas em aplicativo fictício de mensagens, contatos e histórico. Integrar eventos reais do motor, consequências das respostas e persistência, evitando notificações decorativas ou duplicadas.
+- Proposta de navegação a validar: Central, Caixa de entrada, Celular, Meu jogador, Meu clube, Competições, Mercado, Mundo do futebol, Vida pessoal, Minha história, Vestiário.
+- Artes, implementação e testes pendentes; não publicar sem aprovação.

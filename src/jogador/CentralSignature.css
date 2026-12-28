@@ -1,0 +1,59 @@
+/* Signature — scoped to the story player's decision hub. */
+html body .rp-jogador .rp-jornada.csg-central{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,.9fr);align-items:start;gap:20px;max-width:1260px;margin:20px auto;padding:0 24px}
+html body .rp-jogador .rp-jornada.csg-central>.csg-hero{grid-column:1/-1;grid-row:1;order:-2;min-width:0;overflow:hidden;color:#f4efe2;background:#11283e;border:1px solid #7e8a9445;box-shadow:0 14px 32px #03091166}
+.csg-hero-corpo{position:relative;isolation:isolate;min-height:232px;padding:30px 34px;display:flex;align-items:end;justify-content:space-between;gap:24px;background:linear-gradient(90deg,#081929f5 0%,#081929b8 42%,#07152328 75%),linear-gradient(0deg,#071523b8,transparent 70%),url('../../arte/criacao/central-signature.webp') 50% 52%/cover}
+.csg-hero-corpo:after{content:"";position:absolute;inset:12px;z-index:-1;border:1px solid #d8bd8433;clip-path:polygon(0 0,36px 0,36px 2px,calc(100% - 36px) 2px,calc(100% - 36px) 0,100% 0,100% 36px,calc(100% - 2px) 36px,calc(100% - 2px) calc(100% - 36px),100% calc(100% - 36px),100% 100%,0 100%)}
+.csg-identidade{min-width:0;flex:1}
+.csg-marca{display:flex;align-items:center;gap:10px;color:#e0c18a;font-size:12px;font-weight:800;letter-spacing:.19em}
+.csg-marca i,.csg-sinal i{width:10px;height:10px;transform:rotate(45deg);border:1px solid currentColor;box-shadow:inset 0 0 0 2px #13283b;background:currentColor;flex:none}
+.csg-marca span{color:#8292a1}
+.csg-central-titulo{margin:25px 0 2px;color:#bfcbd4;font-size:15px;font-weight:650}
+.csg-identidade h2{font-family:Barlow Condensed,Oswald,Impact,'Arial Narrow',sans-serif;font-size:clamp(42px,5vw,76px);letter-spacing:-.015em;font-weight:800;text-transform:uppercase;line-height:.98;margin:0;text-shadow:0 3px 15px #061321;overflow-wrap:anywhere}
+.csg-dados{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;color:#e1e0d9;font-size:13px;font-weight:700}
+.csg-dados span+span:before{content:'◆';font-size:6px;color:#d9bb7c;margin-right:12px;vertical-align:2px}
+.csg-comando{width:min(320px,42%);flex:none;padding:17px 19px 18px;background:linear-gradient(145deg,#172e45ed,#071827f5);border:1px solid #bdab7866;border-left:3px solid #ccaf77;box-shadow:0 12px 25px #030b1266;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.csg-sinal{display:flex;align-items:center;gap:8px;color:#c4d3dd;font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.csg-sinal[data-pendente=true]{color:#f4c47b}
+.csg-comando strong{display:block;margin:8px 0 14px;font-size:19px;font-weight:800;line-height:1.22;color:#f5eee0;overflow-wrap:anywhere}
+.csg-avancar{display:flex;width:100%;min-height:53px;align-items:center;justify-content:space-between;padding:0 19px;background:linear-gradient(145deg,#f5e3bb,#c8a76b);color:#142432;border:1px solid #ffe9be;box-shadow:inset 0 2px 0 #fff9,0 4px 0 #806436;transform:translateY(-2px);font-size:19px;font-weight:900;letter-spacing:.02em;transition:transform .18s,filter .18s}
+.csg-avancar:hover{filter:brightness(1.12);transform:translateY(-4px)}.csg-avancar:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #66532e}
+.csg-avancar span:last-child{font-size:26px;font-weight:400}
+.csg-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #93a3ad33;background:linear-gradient(180deg,#20354a,#0e2235);padding:0 12px}
+.csg-nav button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;color:#aebdca;font-size:13px;font-weight:750;border-right:1px solid #7b8d9d2e;border-bottom:3px solid transparent;transition:color .15s,background .15s}
+.csg-nav button:last-child{border-right:0}.csg-nav button:hover,.csg-nav .csg-nav-atual{color:#f9e5bc;background:linear-gradient(0deg,#c4a36c22,transparent);border-bottom-color:#d1b175}
+.csg-icon{display:block;width:18px;height:18px;position:relative;color:inherit;flex:none}
+.csg-grid{border:1px solid currentColor;box-shadow:inset 0 0 0 3px #192c3e;transform:rotate(45deg) scale(.78);background:currentColor}
+.csg-player:before{content:"";position:absolute;top:0;left:5px;width:8px;height:8px;border:1px solid currentColor;border-radius:50%}
+.csg-player:after{content:"";position:absolute;bottom:0;left:2px;width:14px;height:8px;border:1px solid currentColor;border-radius:7px 7px 1px 1px}
+.csg-chart{border-left:1px solid currentColor;border-bottom:1px solid currentColor;background:linear-gradient(135deg,transparent 44%,currentColor 45% 52%,transparent 53%)}
+.csg-trophy:before{content:"";position:absolute;left:3px;top:1px;width:12px;height:11px;border:1px solid currentColor;border-radius:1px 1px 5px 5px}
+.csg-trophy:after{content:"";position:absolute;bottom:0;left:5px;width:8px;height:6px;border-bottom:1px solid currentColor;background:linear-gradient(90deg,transparent 43%,currentColor 44% 56%,transparent 57%)}
+html body .rp-jogador .rp-jornada.csg-central>.rp-proxima{grid-column:1;grid-row:2;order:0;max-width:none;width:100%;min-width:0;margin:0;padding:0;gap:12px}
+html body .rp-jogador .rp-jornada.csg-central>.dx-coluna-trajetoria{display:flex;flex-direction:column;grid-column:2;grid-row:2;order:1;gap:14px;min-width:0;max-width:none;margin:0;padding:0}
+.csg-central #csg-proximo-passo,.csg-central #csg-trajetoria{scroll-margin-top:210px}
+html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo{border-radius:0;border:1px solid #8ca1b243;border-left:3px solid #c8ac78;padding:18px 20px;background:linear-gradient(115deg,#20374e,#0d2133);box-shadow:0 8px 22px #01070d33}
+html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo h1{font-family:Barlow Condensed,Oswald,Impact,'Arial Narrow',sans-serif;font-size:clamp(24px,3vw,35px);text-transform:uppercase;color:#f3eddf;line-height:1.06;letter-spacing:.01em}
+html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo p{color:#bfd0de;font-size:13px;line-height:1.45}
+html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo .rp-etiqueta{color:#d9bb82;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.csg-central :is(button,[tabindex]):focus-visible{outline:2px solid #efd39b;outline-offset:3px}
+@media(max-width:767px){
+ html body .rp-jogador .rp-jornada.csg-central{grid-template-columns:minmax(0,1fr);padding:0 12px;margin:12px auto;gap:14px}
+ .csg-hero-corpo{min-height:0;display:grid;gap:18px;padding:19px 18px;background-position:62% center}
+ .csg-central-titulo{margin-top:17px}
+ .csg-identidade h2{font-size:clamp(38px,10vw,52px)}
+ .csg-dados{gap:5px 8px;margin-top:10px;font-size:12px}
+ .csg-dados span+span:before{margin-right:6px}
+ .csg-comando{width:100%;padding:13px 15px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px}
+ .csg-sinal{grid-column:1/-1}
+ .csg-comando strong{margin:0;font-size:15px}
+ .csg-avancar{min-height:46px;padding:0 11px;gap:10px;font-size:14px}
+ .csg-avancar span:last-child{font-size:20px}
+ .csg-nav{padding:0 3px}
+ .csg-nav button{min-height:62px;flex-direction:column;gap:5px;font-size:10px;line-height:1.1;text-align:center}
+ .csg-central #csg-proximo-passo,.csg-central #csg-trajetoria{scroll-margin-top:185px}
+ html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo{padding:13px 14px}
+}
+@media(prefers-reduced-motion:reduce){.csg-central *{transition:none!important;scroll-behavior:auto!important}}
+
+html body .rp-jogador .rp-jornada.csg-central .rp-historico{width:100%;max-width:none;margin:0;padding:0;background:transparent}
+@media(max-width:767px){html body .rp-jogador .rp-jornada.csg-central>.dx-coluna-trajetoria{grid-column:1;grid-row:3}html body .rp-jogador .rp-jornada.csg-central>.rp-proxima{grid-column:1;grid-row:2}}

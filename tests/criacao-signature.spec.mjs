@@ -47,7 +47,7 @@ for(const width of [320,390,1440]) test(`Signature: identidade e isolamento em $
   expect(bounds.y).toBeGreaterThanOrEqual(body.y+body.height-1);
   await avancar.click();
   await expect(page.getByRole('heading',{name:'De onde vem o seu futebol?'})).toBeVisible();
-  await expect(tela).toHaveCount(0);
+  await expect(tela).toHaveAttribute("data-passo","1");
   await page.getByRole('button',{name:'← Voltar'}).click();
   await expect(tela).toBeVisible();
   await expect(nome).toHaveValue('Lucas Bravo');

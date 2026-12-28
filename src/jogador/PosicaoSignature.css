@@ -9,27 +9,30 @@
  color:#bccade;font:600 12px/1.2 var(--sig-display);letter-spacing:.08em;
 }
 .cc-tatica-cab span:last-child,.cc-tatica-rodape span:last-child {color:#e6d0a5;}
+/* A raised pitch with a real perspective transform. Figurines counter-rotate,
+   standing upright relative to the camera instead of lying flat on the pitch. */
+.cc-tatica-palco {
+ position:relative;display:grid;place-items:center;min-height:615px;flex:1;
+ perspective:950px;isolation:isolate;
+ background:radial-gradient(ellipse at 50% 52%,#354c4b80,transparent 65%);
+}
 .cc-tatica-base {
- position:relative;padding:9px 12px 14px;
- background:linear-gradient(150deg,#708595,#263d54 40%,#102236 65%,#5a6b75);
- border:1px solid #86969d; border-bottom:6px solid #132235;
- box-shadow:0 8px 14px #0008,inset 0 1px 1px #c7d6df77;
- clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+ --inclinacao:32deg;position:relative;width:min(77%,430px);height:595px;
+ transform-style:preserve-3d;transform:rotateX(var(--inclinacao));
+ background:#284735;border:6px solid #294838;border-bottom:10px solid #163327;
+ box-shadow:0 17px 0 #142b24,0 22px 0 #0e1c1b,0 34px 35px #000a;
 }
 .cc-tatica-campo {
- position:relative; min-height:485px;width:100%;isolation:isolate;
- background:#294b37;border:1px solid #9aa99177;box-shadow:inset 0 0 20px #0008;
+ position:relative;width:100%;height:100%;transform-style:preserve-3d;
+ background:#294b37;
 }
 .cc-tatica-gramado {
- position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;
- box-shadow:inset 0 0 40px #001a12b7;
+ position:absolute;inset:0; background-size:cover;background-position:center;
+ box-shadow:inset 0 0 30px #001a128b;border:1px solid #66865f;
 }
-.cc-tatica-gramado::before {
- content:"";position:absolute;inset:0;background:linear-gradient(155deg,#c1d7a316,transparent 28%,#071c1695),
- repeating-linear-gradient(0deg,#081a140e 0 10%,#b3ce8d0c 10% 20%);
-}
-.cc-tatica-linhas {position:absolute;inset:4.5% 5%;border:1.5px solid #e4f0d9ad;box-shadow:0 0 2px #dcebd2;}
-.cc-tatica-linhas i {position:absolute;display:block;border:1.5px solid #e4f0d9ad;}
+.cc-tatica-gramado::before {content:"";position:absolute;inset:0;background:linear-gradient(155deg,#c1d7a322,transparent 38%,#071c1640),repeating-linear-gradient(0deg,#081a1416 0 10%,#b3ce8d18 10% 20%);}
+.cc-tatica-linhas {position:absolute;inset:4.5% 5%;border:1.5px solid #e4f0d9c9;box-shadow:0 0 2px #dcebd2;}
+.cc-tatica-linhas i {position:absolute;display:block;border:1.5px solid #e4f0d9b0;}
 .cc-tatica-meio {top:50%;left:0;right:0;height:0;border-width:1px 0 0!important;}
 .cc-tatica-circulo {left:50%;top:50%;width:24%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);}
 .cc-tatica-area,.cc-tatica-pequena {left:50%;transform:translateX(-50%);}
@@ -40,23 +43,36 @@
 .cc-tatica-linhas .cc-tatica-ponto {width:4px;height:4px;border-radius:50%;background:#d7e6cf;left:50%;transform:translate(-50%,-50%);}
 .cc-tatica-ponto.superior{top:11%}.cc-tatica-ponto.inferior{top:89%}
 .cc-signature .cc-tatica-marcador {
- position:absolute;transform:translate(-50%,-50%);z-index:1;display:grid;place-items:center;
- width:49px;height:44px;padding:0;border:1px solid #9bb4c8;border-bottom:4px solid #081322;
- border-radius:5px;background:linear-gradient(140deg,#526c83,#233b54 42%,#13263c);
- color:#f3f6fa;font:700 16px/1 var(--sig-display);letter-spacing:.035em;
- box-shadow:inset 0 1px 1px #d1deef6b,0 5px 7px #00120dcc;
- text-shadow:0 1px 2px #000;transition:background .2s,box-shadow .2s;
+ position:absolute;transform-origin:50% 100%;transform:translate(-50%,-100%) rotateX(calc(-1 * var(--inclinacao)));
+ display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+ width:62px;height:76px;padding:0;gap:0;border:0;border-radius:4px;background:transparent;
+ color:#f4f5ef;text-shadow:0 1px 3px #000;box-shadow:none;isolation:isolate;
+ touch-action:manipulation;
 }
-.cc-signature .cc-tatica-marcador[aria-pressed="true"] {
- z-index:2;border-color:#ffe5ad;border-bottom-color:#987348;
- background:linear-gradient(140deg,#f6e3b3,#c2a168 74%,#a17e45);
- color:#13243b; text-shadow:none;
- box-shadow:inset 0 1px 1px #fff4d5,0 4px 7px #000a,0 0 0 5px #f2d49740,0 0 22px 3px #ffd27f80;
+.cc-tatica-avatar {
+ position:relative;display:block;width:49px;height:64px;line-height:0;
+ transform-origin:50% 100%;transition:transform .22s cubic-bezier(.2,.75,.2,1.25),filter .2s;
+ filter:drop-shadow(2px 3px 2px #00170fb0);
 }
-.cc-tatica-marcador[aria-pressed="true"]::after {
- content:"";position:absolute;width:7px;height:7px;background:#fff1c7;border:1px solid #9c793f;transform:rotate(45deg);top:-6px;left:calc(50% - 4px);
+.cc-tatica-avatar img {width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;}
+.cc-tatica-avatar b {display:none;}
+.cc-tatica-apoio {position:absolute;bottom:13px;left:50%;width:42px;height:12px;transform:translateX(-50%);background:#020b0877;border-radius:50%;box-shadow:0 0 5px #0008;transition:all .2s;}
+.cc-tatica-nome {
+ display:block;position:relative;min-width:34px;padding:2px 6px 3px;line-height:1;letter-spacing:.04em;
+ color:#e9f2f6;background:#102636e8;border-bottom:1px solid #83a0b6;
+ font:700 13px/1 var(--sig-display);box-shadow:0 2px 3px #001b1277;
 }
-.cc-signature .cc-tatica-marcador:hover {border-color:#f2d9a2;filter:brightness(1.12);}
+.cc-signature .cc-tatica-marcador[aria-pressed="true"],.cc-signature .cc-tatica-marcador[data-preview="true"] {background:transparent;border:0;box-shadow:none;z-index:3;}
+.cc-tatica-marcador[aria-pressed="true"] .cc-tatica-avatar,.cc-tatica-marcador[data-preview="true"] .cc-tatica-avatar {
+ transform:translateY(-5px) scale(1.18);
+ filter:drop-shadow(1px 0 #ffe5ad) drop-shadow(-1px 0 #ffe5ad) drop-shadow(0 1px #ffe5ad) drop-shadow(0 -1px #ffe5ad) drop-shadow(0 0 6px #ffe1a8bb);
+}
+.cc-tatica-marcador[data-preview="true"] .cc-tatica-avatar {filter:drop-shadow(1px 0 #a8e0ff) drop-shadow(-1px 0 #a8e0ff) drop-shadow(0 1px #a8e0ff) drop-shadow(0 -1px #a8e0ff) drop-shadow(0 0 6px #92d5ffbb);}
+.cc-tatica-marcador[aria-pressed="true"] .cc-tatica-apoio,.cc-tatica-marcador[data-preview="true"] .cc-tatica-apoio {background:#e3c17b55;border:2px solid #ffe6ad;box-shadow:0 0 9px #ffe1a8a0;width:49px;transform:translateX(-50%) scale(1.1);}
+.cc-tatica-marcador[data-preview="true"] .cc-tatica-apoio {border-color:#a8e0ff;background:#6bc5fc44;box-shadow:0 0 9px #7dc8ff;}
+.cc-tatica-marcador[aria-pressed="true"] .cc-tatica-nome {color:#142238;background:linear-gradient(110deg,#fae7bb,#c3a16a);border:1px solid #ffe8b5;text-shadow:none;}
+.cc-tatica-marcador[data-preview="true"] .cc-tatica-nome {background:#356e9e;border-color:#a8e0ff;}
+.cc-signature .cc-tatica-marcador:focus-visible {outline:2px solid #a8e0ff;outline-offset:2px;}
 .cc-tatica-rodape {letter-spacing:0;font:500 11px/1.2 Inter,sans-serif;}
 .cc-signature .cc-tatica-controles {min-width:0;justify-content:center;gap:20px;}
 .cc-tatica-dossie {
@@ -72,10 +88,11 @@
 }
 .cc-tatica-dossie-top {display:flex;justify-content:space-between;gap:12px;align-items:flex-start; color:#e2c99c;font:600 11px/1.4 Inter,sans-serif;letter-spacing:.10em;}
 .cc-tatica-dossie-top span:last-child {color:#b9ccdf;max-width:45%;overflow-wrap:anywhere;text-align:right;letter-spacing:.03em;}
-.cc-tatica-insignia {margin:28px auto 24px;width:106px;height:106px;transform:rotate(45deg);padding:5px;background:linear-gradient(145deg,#f7e5b9,#5f758d 40%,#c2a574 85%);box-shadow:5px 6px 10px #0007;position:relative;}
-.cc-tatica-insignia::before {content:"";position:absolute;inset:6px;border:1px solid #d0bc8955;z-index:1;}
-.cc-tatica-insignia div {width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#2d4f79,#13283f 65%,#304763);box-shadow:inset 2px 3px 9px #0007;}
-.cc-tatica-insignia span {transform:rotate(-45deg);color:#f1e6ca;font:700 47px/1 var(--sig-display);text-shadow:0 2px 3px #0008;}
+/* Player presentation, rather than a static badge. */
+.cc-tatica-retrato {height:200px;position:relative;display:grid;place-items:center;isolation:isolate;margin:15px auto 8px;width:100%;overflow:hidden;}
+.cc-tatica-retrato-letra {position:absolute;color:#98b5d125;font:700 clamp(120px,16vw,200px)/1 var(--sig-display);letter-spacing:-.06em;z-index:-1;}
+.cc-tatica-retrato-aro {position:absolute;bottom:5px;left:50%;width:154px;height:35px;transform:translateX(-50%);background:radial-gradient(ellipse,#a8c7eb44,#172a42 66%);border:1px solid #ac9366;border-radius:50%;box-shadow:0 0 15px #0008;}
+.cc-tatica-retrato img{position:relative;height:184px;max-width:100%;object-fit:contain;filter:drop-shadow(3px 5px 5px #0009);align-self:end;z-index:1;}
 .cc-tatica-papel {text-align:center;position:relative;}
 .cc-tatica-papel>span {color:#e2c99c;text-transform:uppercase;letter-spacing:.16em;font:600 11px/1.25 Inter,sans-serif;}
 .cc-signature .cc-tatica-papel h2 {margin:8px 0;font:700 clamp(30px,4vw,54px)/1.08 var(--sig-display);text-transform:uppercase;color:var(--sig-paper);overflow-wrap:anywhere;}
@@ -87,17 +104,43 @@
 .cc-signature[data-passo="2"] .cc-voltar{color:#e0e9f4;border:1px solid #506b8b;border-bottom:3px solid #0b1728;background:linear-gradient(150deg,#314e72,#152740);border-radius:3px;min-height:50px;font:600 16px/1 var(--sig-display);text-transform:uppercase;}
 @media(max-width:820px){
  .cc-signature[data-passo="2"] .cc-tatica {padding:12px 10px 14px;}
- .cc-tatica-base {padding:6px 5px 9px;}
- .cc-tatica-campo {min-height:408px;}
- .cc-signature .cc-tatica-marcador {width:43px;height:42px;font-size:14px;}
+ .cc-tatica-palco {min-height:525px;perspective:1000px;}
+ .cc-tatica-base {--inclinacao:27deg;width:84%;height:505px;border-width:4px;}
+ .cc-signature .cc-tatica-marcador {width:44px;height:58px;}
+ .cc-tatica-avatar {width:37px;height:45px;}
+ .cc-tatica-nome {font-size:11px;min-width:28px;padding:2px 4px;}
+ .cc-tatica-apoio {width:31px;bottom:11px;height:9px;}
+ .cc-tatica-marcador[aria-pressed="true"] .cc-tatica-apoio,.cc-tatica-marcador[data-preview="true"] .cc-tatica-apoio{width:35px;}
  .cc-tatica-dossie {padding:17px 15px;}
- .cc-tatica-insignia {width:86px;height:86px;margin:24px auto 22px;}
- .cc-tatica-insignia span {font-size:39px;}
+ .cc-tatica-retrato {height:150px;}
+ .cc-tatica-retrato img {height:140px;}
  .cc-signature .cc-tatica-papel h2 {font-size:34px;}
 }
-@media(max-width:359px){.cc-tatica-base{padding:5px 3px 8px}.cc-signature .cc-tatica-marcador{width:39px;height:39px}.cc-tatica-campo{min-height:390px}.cc-tatica-rodape{font-size:10px}}
-.cc-tatica-base {width:min(100%,430px);align-self:center;transform:perspective(1500px) rotateX(5deg);}
-.cc-tatica-campo {min-height:510px;}
-.cc-tatica-dossie {min-height:385px;}
-@media(max-width:820px){.cc-tatica-campo {min-height:408px}.cc-tatica-base{transform:none}.cc-tatica-dossie{min-height:0}}
-@media(max-width:359px){.cc-tatica-campo{min-height:390px}}
+@media(max-width:359px){.cc-tatica-palco{min-height:490px}.cc-tatica-base{height:470px;width:83%}.cc-signature .cc-tatica-marcador{width:42px;height:53px}.cc-tatica-avatar{width:32px;height:40px}.cc-tatica-rodape{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.cc-tatica-avatar,.cc-tatica-apoio{transition:none!important;}}
+.cc-tatica-avatar b {display:block;position:absolute;top:26%;left:50%;transform:translateX(-50%);font:700 8px/1 var(--sig-display);letter-spacing:-.04em;color:#f3f1e5;text-shadow:0 1px 1px #17324c;}
+.cc-tatica-retrato-camisa {position:absolute;z-index:2;top:27%;left:50%;transform:translateX(-50%);font:700 20px/1 var(--sig-display);color:#f3f1e5;text-shadow:0 1px 1px #17324c;pointer-events:none;}
+@media(max-width:820px){.cc-tatica-avatar b{font-size:6px}.cc-tatica-retrato-camisa{font-size:15px}}
+/* Projected overlay: no stacking/occlusion from the tilted grass plane. */
+.cc-tatica-palco {--field-width:min(77%,430px);--field-height:595px;min-height:655px;}
+.cc-tatica-base{width:var(--field-width);height:var(--field-height);pointer-events:none}
+.cc-tatica-jogadores{position:absolute;inset:0;z-index:2;pointer-events:none;}
+.cc-signature .cc-tatica-marcador {
+ --dx:var(--dx-d);--dy:var(--dy-d);
+ left:calc(50% + var(--field-width) * var(--dx));top:calc(50% + var(--field-height) * var(--dy));
+ transform:translate(-50%,-100%);pointer-events:auto;overflow:visible;
+ width:54px;height:67px;
+}
+.cc-tatica-avatar {width:43px;height:54px;overflow:visible;flex-shrink:0;}
+.cc-tatica-nome {flex-shrink:0;}
+.cc-signature .cc-tatica-marcador[data-preview="true"]{z-index:4}
+@media(max-width:820px){
+ .cc-tatica-palco{--field-width:84%;--field-height:505px;min-height:563px}
+ .cc-signature .cc-tatica-marcador{--dx:var(--dx-m);--dy:var(--dy-m);width:44px;height:51px}
+ .cc-tatica-avatar{width:34px;height:41px}
+}
+@media(max-width:359px){
+ .cc-tatica-palco{--field-width:83%;--field-height:470px;min-height:530px}
+ .cc-signature .cc-tatica-marcador{--dx:var(--dx-p);--dy:var(--dy-p);width:42px;height:48px}
+ .cc-tatica-avatar{width:31px;height:38px}
+}

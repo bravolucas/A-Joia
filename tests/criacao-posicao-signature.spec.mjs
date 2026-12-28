@@ -11,6 +11,15 @@ for(const width of [320,390,1440])test(`Signature posição em ${width}px`,async
  const avancar=tela.getByRole('button',{name:'Avançar →'});
  await expect(tela.getByRole('heading',{name:'Onde você decide o jogo?'})).toBeVisible();
  await expect(markers).toHaveCount(15);await expect(avancar).toBeDisabled();
+ const meia=tela.getByRole('button',{name:'MEI — Meia'});
+ await meia.hover();await expect(meia).toHaveAttribute('data-preview','true');
+ await expect(tela.getByRole('heading',{name:'Meia',exact:true})).toBeVisible();
+ await expect(avancar).toBeDisabled();await expect(meia).toHaveAttribute('aria-pressed','false');
+ await page.mouse.move(0,0);await expect(tela.getByRole('heading',{name:'O campo espera por você'})).toBeVisible();
+ await meia.click();await expect(meia).toHaveAttribute('aria-pressed','true');
+ await tela.getByRole('button',{name:'GOL — Goleiro'}).hover();
+ await expect(meia).toHaveAttribute('aria-pressed','true');await expect(tela.getByRole('heading',{name:'Goleiro',exact:true})).toBeVisible();
+ await page.mouse.move(0,0);await expect(tela.getByRole('heading',{name:'Meia',exact:true})).toBeVisible();
  for(const marcador of await markers.all()){
    await marcador.click();await expect(marcador).toHaveAttribute('aria-pressed','true');
    await expect(tela.locator('.cc-tatica-marcador[aria-pressed="true"]')).toHaveCount(1);
@@ -29,4 +38,18 @@ for(const width of [320,390,1440])test(`Signature posição em ${width}px`,async
  await expect(page.locator('.cc-signature')).toHaveCount(0);
  await page.getByRole('button',{name:'← Voltar'}).click();
  await expect(tela.getByRole('button',{name:'GOL — Goleiro'})).toHaveAttribute('aria-pressed','true');
+});
+test('Signature posição: toque confirma sem hover em touchscreen',async({browser})=>{
+ const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ try{
+  const page=await ctx.newPage();await page.goto(process.env.AJOIA_TEST_URL||'http://127.0.0.1:4173/A-Joia/');
+  await page.getByRole('button',{name:/Começar carreira/}).tap();await page.getByRole('textbox',{name:'Nome do atleta'}).fill('Lucas Bravo');
+  await page.getByRole('button',{name:'Avançar →'}).tap();await page.getByRole('button',{name:'Avançar →'}).tap();
+  const tela=page.locator('.cc-signature[data-passo="2"]');
+  const goleiro=tela.getByRole('button',{name:'GOL — Goleiro'});
+  await goleiro.tap();await expect(goleiro).toHaveAttribute('aria-pressed','true');
+  const ata=tela.getByRole('button',{name:'ATA — Centroavante'});
+  await ata.tap();await expect(ata).toHaveAttribute('aria-pressed','true');await expect(goleiro).toHaveAttribute('aria-pressed','false');
+  await expect(tela.getByRole('heading',{name:'Centroavante'})).toBeVisible();
+ }finally{await ctx.close();}
 });

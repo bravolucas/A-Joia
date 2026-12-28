@@ -1,4 +1,5 @@
 import {numeroSelecaoDe} from './camisasCarreira.js';
+import VestiarioSignature from './VestiarioSignature.jsx';
 import TextoComLinks from '../historia/TextoComLinks.jsx';
 import {descreverMemoriaRival} from './narrativasContinuas.js';
 import {CLUBES} from '../dados/data.js';
@@ -136,7 +137,11 @@ export function ProjetoOferta({c,nome,projeto}){
  if(!projeto)return null;
  return <div className="jr-projeto"><b>{projeto.papel}</b>{projeto.contexto&&<span>{projeto.contexto.nome} · ciclo até {projeto.contexto.fim}</span>}<span>{projeto.jogos.join('–')} jogos projetados · clube força {projeto.forca}{projeto.forcaLiga?` · nível da liga ${projeto.forcaLiga}`:''}</span>{projeto.salario!=null&&<span>€ {projeto.salario>=1000?`${(projeto.salario/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi`:`${projeto.salario} mil`}/ano{projeto.anos?` · ${projeto.anos} temporada(s)`:''}</span>}{projeto.retorno&&<small>{projeto.retorno}</small>}<small>{projeto.beneficio} {projeto.custo}</small>{projeto.contexto&&<small>{projeto.contexto.vantagem} {projeto.contexto.limite}</small>}{projeto.reputacao&&<em>O projeto reconhece sua reputação: {projeto.reputacao}.</em>}<small>{projeto.mensagem}</small>{c?.jornada?.duplas?.some(d=>d.clube===nome&&!d.aposentado)&&<em>Você reencontra uma dupla conhecida neste clube.</em>}</div>;
 }
-export function CenasClube({c,mudanca,onFim,children}){
+export function CenasClube(props){
+ if(props.mudanca?.somentePrimeiroDia)return <VestiarioSignature c={props.c} mudanca={props.mudanca} onFim={props.onFim}/>;
+ return <CenasClubeLegado {...props}/>;
+}
+function CenasClubeLegado({c,mudanca,onFim,children}){
  const raiz=useRef(null);
  const [fase,F]=useState(mudanca?.somentePrimeiroDia?2:mudanca?.cena?0:1);
  const [ato,A]=useState(0);

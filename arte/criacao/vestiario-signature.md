@@ -1,0 +1,2 @@
+# Vestiário — A JOIA Signature
+Fotograma original gerado em 28/12/2026 para A JOIA: armário individual de uma academia de futebol fictícia, com madeira, parede azul, luz natural, banco, chuteiras, prancheta, celular e bolsa. Sem marcas, escudos, camisas ou nomes incorporados. A camisa real do catálogo, seu número e sobrenome, a placa do armário e os alvos de interação são renderizados separadamente. Esta é uma ambientação inicial genérica; não afirma a infraestrutura real de nenhum clube. A seleção por nível de infraestrutura fica pendente de dados próprios.

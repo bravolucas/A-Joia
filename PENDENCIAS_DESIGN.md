@@ -25,11 +25,11 @@ Status: mesa, envelopes e nova assinatura cinematográfica integrados ao fluxo e
 - [ ] Testar faixas, duplicidades, persistência, confirmação e regressão dos demais modos.
 
 ## Vestiário — conceito aprovado
-- [ ] Cinemática de apresentação apenas no início da carreira, curta e pulável; não repetir em transferências ou renovações.
-- [ ] Quatro cenários WebP reutilizáveis conforme infraestrutura efetiva do clube; escudo, cores, camisa, sobrenome e número negociado dinâmicos.
-- [ ] Vestiário permanente opcional nos dois modos História; objetos interativos por hover/toque: camisa, chuteiras, prancheta, celular, bolsa, fotografias e saída. Reutilizar sistemas existentes de identidade, hierarquia, mensagens, condição física e memórias.
+- [x] Primeira apresentação Signature integrada somente à chegada inicial: transição curta, botão de pular e saída explícita para que a consulta dos objetos não seja interrompida. A apresentação legada das transferências permanece intacta.
+- [ ] Quatro cenários WebP reutilizáveis conforme infraestrutura efetiva do clube. Primeiro cenário genérico original integrado, com escudo, cores, camisa, sobrenome e número efetivamente escolhido no fluxo existente; não inferir infraestrutura da força esportiva. Demais níveis dependem de dados próprios.
+- [ ] Vestiário permanente opcional nos dois modos História; na apresentação inicial foram integrados cinco objetos consultáveis (camisa, chuteiras, prancheta, celular/contato do orientador e bolsa/memória do primeiro contrato) por clique/toque e foco, com os dados existentes. Fotografias e a caixa de mensagens funcional permanecem pendentes.
 - [ ] Atualizar ambiente sem cinematográfica em transferências, renovações e mudança de número; preservar objetos pessoais, memórias, conquistas e braçadeira quando aplicável.
-- [ ] Preservar Express, saves e navegação rápida; testar desktop/mobile e acessibilidade. Artes e implementação pendentes.
+- [ ] Preservar Express, saves e navegação rápida; primeiro cenário testado desktop/mobile e movimento reduzido, testes de regressão da apresentação e numeração. Continuidade do vestiário permanente e infraestrutura ainda pendentes; publicação somente após aprovação.
 
 ## Diretriz prioritária — Modo História
 - História: profundidade, ritmo e simulação Football Manager; apresentação visual inspirada no modo carreira FIFA/EA FC. Não usar Copero como referência para História; manter Express independente.

@@ -1,3 +1,4 @@
+import {lerArquivo} from './helpers/arquivo-browser.mjs';
 import {instalarSave} from './helpers/save-browser.mjs';
 // Full-world fixtures include thousands of players and IndexedDB hydration.
 test.setTimeout(90000);
@@ -37,13 +38,13 @@ for(const width of [390,1366])test(`museu: coleção, detalhes e permanência em
  await expect(page.getByRole('button',{name:'Faro de gol, desbloqueado',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:`/tmp/ajoia-museu-${width}.png`,fullPage:true});
- const antes=await page.evaluate(k=>localStorage.getItem(k),CHAVE_MUSEU);
+ const antes=await lerArquivo(page,CHAVE_MUSEU);
  await page.getByRole('button',{name:'← Voltar ao museu',exact:true}).click();
  await page.getByRole('button',{name:'← Voltar ao menu',exact:true}).click();
  page.once('dialog', dialogo => dialogo.accept());
  await page.getByRole('button',{name:/Nova carreira/}).click();
  await expect(page.getByRole('button',{name:'Voltar ao menu',exact:true})).toBeVisible();
- expect(await page.evaluate(k=>localStorage.getItem(k),CHAVE_MUSEU)).toBe(antes);
+ expect(await lerArquivo(page,CHAVE_MUSEU)).toBe(antes);
  await page.getByRole('button',{name:'Voltar ao menu',exact:true}).click();
  await page.getByRole('button',{name:/Meu museu/}).click();
  await page.getByRole('button',{name:'Coleção permanente →',exact:true}).click();
@@ -61,12 +62,12 @@ test('exportar e importar a coleção preserva conquistas sem duplicar contagens
  const segundo=mesclarMuseu(museuVazio(),extrairConquistasMuseu({...cenario(),museuId:'outra',lista:[{nome:'Champions League',tipo:'continental',ano:2027,clube:'Barcelona'}]}));
  await page.locator('input[type=file]').setInputFiles({name:'outro.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(segundo))});
  await expect(page.getByRole('button',{name:'Champions League, desbloqueado',exact:true})).toBeVisible();
- const m=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),CHAVE_MUSEU);
+ const m=JSON.parse(await lerArquivo(page,CHAVE_MUSEU));
  expect(Object.keys(m.tacas['taca-brasileirao'].fontes)).toHaveLength(1);
  expect(Object.keys(m.tacas)).toHaveLength(3);
  await page.locator('input[type=file]').setInputFiles({name:'invalido.json',mimeType:'application/json',buffer:Buffer.from('{"versao":99}')});
  await expect(page.getByRole('status')).toHaveText(/não é uma coleção válida/);
- expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),CHAVE_MUSEU)).toEqual(m);
+ expect(JSON.parse(await lerArquivo(page,CHAVE_MUSEU))).toEqual(m);
 });
 
 test('coleção vazia mostra objetivos e permite navegar pelas abas com teclado',async({page})=>{

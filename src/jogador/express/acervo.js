@@ -1,15 +1,16 @@
 import {lerCarreira,compactarRegistro} from '../../simulacao/arquivoSave.js';
+import {arquivos} from '../../simulacao/arquivoPermanente.js';
 import {cartasDaCarreira,cartasTreinadorExpress} from './cartas.js';
 // Acervo independente do slot ativo: apenas metadados e resumos, sem imagens ou universo.
 export const CHAVE_ACERVO_EXPRESS='ajoia_express_acervo_v1';
 const vazio=()=>({versao:1,carreiras:[]});
-export function lerAcervoExpress(storage=globalThis.localStorage){
+export function lerAcervoExpress(storage=arquivos()){
  const txt=storage.getItem(CHAVE_ACERVO_EXPRESS);if(!txt)return vazio();
  const dados=lerCarreira(txt);
  if(dados?.versao!==1||!Array.isArray(dados.carreiras))throw Error('O acervo do Express está ilegível. Nenhum dado foi apagado.');
  return dados;
 }
-export function registrarAcervoExpress(estado,storage=globalThis.localStorage){
+export function registrarAcervoExpress(estado,storage=arquivos()){
  if(!estado?.perfil?.codigo)return null;
  const solo=!!estado.perfil.soloTecnico;
  if(!(solo?estado.tecnicoExpress?.temporadas:estado.temporadas)?.length)return null;

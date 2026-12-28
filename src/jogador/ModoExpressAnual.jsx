@@ -7,6 +7,7 @@ import {criarCarreiraExpress,criarTreinadorExpress,avancarCarreiraExpress} from 
 import ColecaoExpress,{ColecaoTreinadorExpress} from './express/CartaExpress.jsx';
 import {personalizarCarta} from './express/cartas.js';
 import {registrarAcervoExpress} from './express/acervo.js';
+import {aguardarArquivos} from '../simulacao/arquivoPermanente.js';
 import {uniformeSelecao} from '../dados/uniformesSelecoes.js';
 import PainelAnual,{MarcaPainel} from './express/PainelAnual.jsx';
 import PainelTecnico from './express/PainelTecnico.jsx';
@@ -31,8 +32,8 @@ function Camisa({nac,nome,numero,tecnico}){
 }
 /** Atualiza o acervo; se a área pequena do navegador encheu, abre espaço e tenta mais uma vez. */
 async function guardarNoAcervo(estado){
- try{return registrarAcervoExpress(estado);}
- catch(e){if(!faltaEspaco(e))throw e;await liberarEspacoLocal();try{return registrarAcervoExpress(estado);}catch(x){throw faltaEspaco(x)?Error(AVISO_ESPACO):x;}}
+ try{const r=registrarAcervoExpress(estado);await aguardarArquivos();return r;}
+ catch(e){if(!faltaEspaco(e))throw e;await liberarEspacoLocal();try{const r=registrarAcervoExpress(estado);await aguardarArquivos();return r;}catch(x){throw faltaEspaco(x)?Error(AVISO_ESPACO):x;}}
 }
 function Criacao({criar,ocupado}){
  const [nome,setNome]=useState(''),[posicao,setPosicao]=useState('ATA');

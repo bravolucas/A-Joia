@@ -1,9 +1,10 @@
 // Núcleo de leitura e validação do Museu, sem catálogo nem motor esportivo.
+import {arquivos} from '../simulacao/arquivoPermanente.js';
 export const CHAVE_MUSEU = 'ajoia_museu_v1';
 export const CATEGORIAS = ['tacas', 'camisas', 'feitos'];
 export const texto = x => typeof x === 'string' ? x.slice(0, 180) : '';
 export const numero = x => Number.isFinite(+x) ? Math.max(0, +x) : 0;
-export const armazenamentoMuseu = () => { try { return globalThis.localStorage; } catch { return null; } };
+export const armazenamentoMuseu = arquivos;
 export const museuVazio = () => ({ versao: 1, tacas: {}, camisas: {}, feitos: {} });
 export function historiaSegura(h){if(!h||typeof h!=='object')return undefined;return{anos:(Array.isArray(h.anos)?h.anos:[]).filter(Number.isFinite).slice(0,60),numeros:(Array.isArray(h.numeros)?h.numeros:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=99).slice(0,30),posicoes:(Array.isArray(h.posicoes)?h.posicoes:[]).filter(x=>typeof x==='string').map(texto).slice(0,15),feito:texto(h.feito),...(h.idolo===true?{idolo:true}:{})};}
 export function validarMuseu(dados) {

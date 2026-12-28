@@ -1,3 +1,4 @@
+import {lerArquivo} from './helpers/arquivo-browser.mjs';
 import {test, expect} from '@playwright/test';
 import {dispensarCelebracaoExpress} from './helpers/celebracao-express.mjs';
 import {instalarSave, lerSave} from './helpers/save-browser.mjs';
@@ -217,5 +218,5 @@ test('Meu museu lista Express e Treinador direto e arquiva o legado do Express',
   await expect(seletor.getByRole('option')).toHaveText(['Atleta do Acervo · Express clássico', 'Técnico do Acervo · Treinador']);
   await seletor.selectOption({label: 'Técnico do Acervo · Treinador'});
   await expect(page.getByRole('tab', {name: 'Treinador'})).toHaveAttribute('aria-selected', 'true');
-  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ajoia_museus_encerrados_v1')).carreiras))).toContain('rapido:express-acervo');
+  expect(Object.keys(JSON.parse(await lerArquivo(page,'ajoia_museus_encerrados_v1')).carreiras)).toContain('rapido:express-acervo');
 });

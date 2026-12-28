@@ -1,4 +1,5 @@
 import {prepararArmazenamento,diagnosticarRecuperacao,snapshotRecuperacaoSobDemanda,descarregarCarreiraPersistente} from './simulacao/armazenamentoMundo.js';
+import {prepararArquivos} from './simulacao/arquivoPermanente.js';
 import {MovimentoProvider} from './comum/efeitos/Movimento.jsx';
 import {aplicarVisualSalvo} from './comum/Personalizacao.jsx';
 import React from "react";
@@ -17,6 +18,7 @@ async function iniciar(){
 // Piloto de navegação: só habilitado explicitamente até homologar o fluxo inteiro.
 const aberturaSeletiva=new URLSearchParams(location.search).get('aberturaSeletiva')==='1';
 await prepararArmazenamento({seletivo:aberturaSeletiva});
+await prepararArquivos();
 aplicarVisualSalvo();
 aplicarDiamondPreview(document.documentElement,location.search);
 ReactDOM.createRoot(document.getElementById("root")).render(

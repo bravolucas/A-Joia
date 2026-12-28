@@ -1,11 +1,10 @@
 import React,{useState,useRef,useEffect} from 'react';
 import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
 import {TONS_PELE,CORES_CABELO,normalizarAparencia} from '../comum/aparenciaCinematica.js';
-import {CamisaPremium} from '../comum/VisualFutebol.jsx';
+import CamisaSignature from './CamisaSignature.jsx';
 import {ARTE,bandeiraDe} from '../comum/arte.js';
 import {POSICOES,NACIONALIDADES,PERSONALIDADES} from '../dados/data.js';
 import {ORIGENS_RAPIDO,PES,NUMERO_PADRAO,dadosDoDia,codigoDoDia,normalizarCodigo,miniDaPosicao} from './rapido.js';
-import inicio from '../../arte/criacao/inicio.webp';
 import CenaFotografica from '../comum/CenaFotografica.jsx';
 import {cenaOrigem} from '../comum/direcaoCenas.js';
 import './CriacaoCarreira.css';
@@ -36,14 +35,12 @@ export default function TelaCriacao({onCriar,ritmoInicial='normal',previewHistor
  <header><span className="cc-kicker">A JOIA · PRIMEIRO CAPÍTULO</span><h1 tabIndex="-1" ref={heading}>{titulos[passo]}</h1><p>{['Seu nome nas costas. O número favorito é um desejo; a camisa será escolhida no clube.','Escolha seu país ou deixe o destino decidir.','Toque em uma posição no campo.','Três caminhos possíveis. Um deles é o seu.','Talento é só o começo. Escolha como construir sua carreira.'][passo]}</p></header>
  <div className="cc-corpo" key={passo}>
  {passo===0&&<>
-   <div className="cc-visual cc-identidade" style={{'--sig-photo':`url(${inicio})`}}>
+   <div className="cc-visual cc-identidade">
+     <CamisaSignature nome={nome} numero={numero}/>
      <span className="cc-tag">16 ANOS · O PRIMEIRO SONHO</span>
-     <div className="cc-uniforme"><CamisaPremium soletrar cor="#245084" numero={numero||10} sobrenome={nome.toUpperCase()||'SEU NOME'}/></div>
      <div className="cc-editorial" aria-hidden="true">
-       <div><small>CAMISA DE FORMAÇÃO</small><strong>{nome.trim()||'Seu nome'}</strong></div>
-       <span className="cc-editorial-number">{numero||10}</span>
+       <div><strong>Categorias de base</strong></div>
      </div>
-     <div className="cc-presente" aria-hidden="true"><i/><span>O começo de uma história</span></div>
    </div>
    <div className="cc-controles">
      <div className="cc-id-fields">

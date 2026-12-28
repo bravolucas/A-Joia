@@ -16,6 +16,17 @@ for(const width of [320,390,1440]) test(`Signature: identidade e isolamento em $
   await numero.fill('27');
   await expect(tela.locator('.cc-uniforme')).toContainText('LUCAS BRAVO');
   await expect(tela.locator('.cc-uniforme')).toContainText('27');
+  await expect(tela.getByRole('img',{name:'Camisa de formação com LUCAS BRAVO, número 27'})).toBeVisible();
+  const foto=tela.locator('.cc-estampa-foto > image');
+  const fonte=await foto.getAttribute('href');
+  expect(fonte).toContain('base-signature');
+  expect(await page.evaluate(async src=>(await fetch(src)).ok,fonte)).toBe(true);
+  await expect(tela.locator('feDisplacementMap')).toHaveCount(1);
+  await nome.fill('ABCDEFGHIJKLMNOPQRSTUVWX');
+  await page.evaluate(()=>document.fonts.ready);
+  const medida=await tela.locator('.cc-estampa-tinta text').first().evaluate(el=>el.getBBox().width);
+  expect(medida).toBeLessThanOrEqual(415);
+  await nome.fill('Lucas Bravo');
   await page.getByRole('button',{name:/^Canhoto/}).click();
   await page.getByRole('button',{name:/^Principais jogos/}).click();
   await page.getByRole('button',{name:'Carreira do Dia'}).click();

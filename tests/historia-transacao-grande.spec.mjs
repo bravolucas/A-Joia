@@ -38,7 +38,7 @@ test('Blob grande: falha do principal desfaz arquivo anterior, recarga e nova te
   return {blob,bytes,ordem,falha,eventos,rollbackConfirmado,cacheAno,preservado,ok,hashNovo:await digest(novo.c.tecnico.universo.historico)};
  },{CHAVE,ARQ});
  expect(r.blob).toBe(true);expect(r.bytes).toBeGreaterThanOrEqual(16*1024*1024);
- expect(r.ordem).toEqual([ARQ,CHAVE]);expect(r.falha).toContain('Falha no segundo request');expect(r.eventos).toBe(1);expect(r.rollbackConfirmado).toBe(true);expect(r.cacheAno).toBe(2070);expect(r.preservado).toBe(true);expect(r.ok).toBe(true);
+ expect(r.ordem).toEqual([ARQ,CHAVE]);expect(r.falha).toContain('Suas carreiras salvas foram preservadas');expect(r.eventos).toBe(1);expect(r.rollbackConfirmado).toBe(true);expect(r.cacheAno).toBe(2070);expect(r.preservado).toBe(true);expect(r.ok).toBe(true);
  await page.reload();await page.addScriptTag({content:bundle});
  const final=await page.evaluate(async CHAVE=>{const a=window.__grande;await a.prepararArmazenamento();const t=a.consultarPersistente(CHAVE).c.tecnico;return {ano:t.ano,hash:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t.universo.historico))),x=>x.toString(16).padStart(2,'0')).join('')};},CHAVE);
  expect(final).toEqual({ano:2071,hash:r.hashNovo});

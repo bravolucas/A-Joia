@@ -63,7 +63,7 @@ import { registrarMuseu } from '../museu/museu.js';
    lê ou grava o save do Modo Carreira. */
 
 import {
-  ANO_INICIO, CONFEDERACAO_POR_NACAO, CLUBES, LIGAS, POSICOES, NACIONALIDADES, PERSONALIDADES, EMPRESARIOS, AFINIDADE_MERCADO, CLASSICOS, ORIGENS, CAMINHOS_POS_CARREIRA, LENDAS,
+  ANO_INICIO, CONFEDERACAO_POR_NACAO, CLUBES, LIGAS, POSICOES, POSICOES_COM_LEGADO, posicaoNova, NACIONALIDADES, PERSONALIDADES, EMPRESARIOS, AFINIDADE_MERCADO, CLASSICOS, ORIGENS, CAMINHOS_POS_CARREIRA, LENDAS,
 } from "../dados/data.js";
 import {
   rand, pick, clampR, clamp, poisson, calcOVR, evoluirAtributos,
@@ -131,7 +131,7 @@ export function dadosDoDia(codigo = codigoDoDia()) {
 }
 
 /* ---------- consultas básicas ---------- */
-export const posicaoDe = (id) => POSICOES.find((p) => p.id === id) || POSICOES[0];
+export const posicaoDe = (id) => POSICOES_COM_LEGADO.find((p) => p.id === id) || POSICOES[0];
 export const nacDe = (id) => NACIONALIDADES.find((n) => n.id === id) || NACIONALIDADES[0];
 export const personaDe = (id) => PERSONALIDADES.find((p) => p.id === id) || PERSONALIDADES[3];
 /* Liga ATUAL de cada clube nesta carreira. O cadastro (CLUBES) guarda só a liga de
@@ -277,7 +277,7 @@ export const precisaEscolherTraco = (c) => IDADES_TRACO.includes(c.idade) && !(c
 export function criarJogador(dados) {
   const codigo = normalizarCodigo(dados.codigo) || gerarCodigo();
   sincronizarLigas(null); // carreira nova: todo mundo na liga de origem
-  const c = comSemente(codigo, "criar", () => criarJogadorBase(dados));
+  const c = comSemente(codigo, "criar", () => criarJogadorBase({...dados,posicao:posicaoNova(dados.posicao)}));
   c.aparencia=normalizarAparencia(dados.aparencia);
   c.ajustesCadastro = {[AJUSTE_FORTALEZA]:true};
   c.codigo = codigo;
@@ -417,7 +417,7 @@ function criarJogadorBase({ nome, nac, posicao, personalidade, origem, pe, numer
 /* ---------- rival de geração ----------
    Um garoto da mesma idade, de outro país, que a imprensa vai comparar com você
    a carreira inteira. Ele evolui sozinho, troca de clube, ganha (ou não) títulos. */
-const GRUPO_POS = { GOL: ["GOL"], ZAG: ["ZAG"], LD: ["LD", "LE"], LE: ["LE", "LD"], VOL: ["VOL", "MC"], MC: ["MC", "MEI"], MEI: ["MEI", "MC"], PD: ["PD", "PE"], PE: ["PE", "PD"], SA: ["SA", "ATA"], ATA: ["ATA", "SA"] };
+const GRUPO_POS = { GOL: ["GOL"], ZAG: ["ZAG"], LD: ["LD", "LE"], LE: ["LE", "LD"], VOL: ["VOL", "MC"], MC: ["MC", "MEI"], MEI: ["MEI", "MC"], PD: ["PD", "PE"], PE: ["PE", "PD"], SA: ["ATA"], ATA: ["ATA"] };
 export function criarRival(c) {
   // só países com banco de nomes próprio, para o rival ter nome coerente
   const nac = pick(["BRA", "ARG", "ESP", "FRA", "ENG", "ALE", "ITA", "POR"].filter((n) => n !== c.nac));

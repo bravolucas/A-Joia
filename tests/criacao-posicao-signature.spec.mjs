@@ -10,7 +10,7 @@ for(const width of [320,390,1440])test(`Signature posição em ${width}px`,async
  const markers=tela.getByRole('group',{name:'Campo de posições'}).getByRole('button');
  const avancar=tela.getByRole('button',{name:'Avançar →'});
  await expect(tela.getByRole('heading',{name:'Onde você decide o jogo?'})).toBeVisible();
- await expect(markers).toHaveCount(15);await expect(avancar).toBeDisabled();
+ await expect(markers).toHaveCount(14);await expect(tela.getByRole('button',{name:/SA — Segundo atacante/})).toHaveCount(0);await expect(avancar).toBeDisabled();
  const meia=tela.getByRole('button',{name:'MEI — Meia'});
  await meia.hover();await expect(meia).toHaveAttribute('data-preview','true');
  await expect(tela.getByRole('heading',{name:'Meia',exact:true})).toBeVisible();
@@ -32,6 +32,8 @@ for(const width of [320,390,1440])test(`Signature posição em ${width}px`,async
  await expect(tela.getByRole('button',{name:'ATA — Centroavante'})).toHaveAttribute('aria-pressed','false');
  await tela.getByRole('button',{name:'GOL — Goleiro'}).click();
  await expect(tela.locator('.cc-tatica-decisao')).toContainText('Defendendo o gol');
+ await expect(tela.locator('.cc-tatica-retrato img')).toHaveAttribute('src',/goleiro-tatico/);
+ await expect(tela.getByRole('button',{name:'GOL — Goleiro'}).locator('img')).toHaveAttribute('src',/goleiro-tatico/);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await avancar.click();
  await expect(tela).toHaveCount(0);

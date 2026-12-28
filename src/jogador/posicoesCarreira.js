@@ -1,4 +1,4 @@
-import {POSICOES} from '../dados/data.js';
+import {POSICOES_COM_LEGADO} from '../dados/data.js';
 import {calcOVR} from '../comum/lib.js';
 import {clonarEstado} from '../simulacao/clonarEstado.js';
 
@@ -23,7 +23,7 @@ export const IDENTIDADES_POSICAO={
  SA:{nome:'Segundo homem',descricao:'Jogue atrás do centroavante, aproximando criação e finalização.',assinatura:'decisivo',feito:'primeiro-gol'},
  ATA:{nome:'Referência de área',descricao:'Ataque o espaço, finalize e decida as oportunidades do time.',assinatura:'decisivo',feito:'primeiro-gol'},
 };
-const ROTAS={ATA:['SA','MEI','PE','PD'],SA:['ATA','MEI','PE','PD'],PE:['PD','ME','MEI','MC','ALE','LE','SA','ATA'],PD:['PE','MD','MEI','MC','ALD','LD','SA','ATA'],MEI:['MC','SA','ME','MD'],MC:['VOL','MEI','ME','MD'],VOL:['MC','ZAG','LD','LE'],ZAG:['VOL','LD','LE'],LD:['ALD','MD','PD','LE','ZAG','VOL'],LE:['ALE','ME','PE','LD','ZAG','VOL'],ALD:['LD','MD','ALE','MC'],ALE:['LE','ME','ALD','MC'],MD:['ME','MC','MEI','PD','ALD','LD'],ME:['MD','MC','MEI','PE','ALE','LE'],GOL:[]};
+const ROTAS={ATA:['MEI','PE','PD'],SA:['ATA','MEI','PE','PD'],PE:['PD','ME','MEI','MC','ALE','LE','ATA'],PD:['PE','MD','MEI','MC','ALD','LD','ATA'],MEI:['MC','ME','MD'],MC:['VOL','MEI','ME','MD'],VOL:['MC','ZAG','LD','LE'],ZAG:['VOL','LD','LE'],LD:['ALD','MD','PD','LE','ZAG','VOL'],LE:['ALE','ME','PE','LD','ZAG','VOL'],ALD:['LD','MD','ALE','MC'],ALE:['LE','ME','ALD','MC'],MD:['ME','MC','MEI','PD','ALD','LD'],ME:['MD','MC','MEI','PE','ALE','LE'],GOL:[]};
 const LADOS=[['PE','PD'],['ME','MD'],['ALE','ALD'],['LE','LD']];
 const bruta=(c,p=c.posicao,attrs=c.attrs)=>calcOVR({...attrs,fintas:3,pernaRuim:3},p);
 export function penalidadePosicao(c){return c.jornada?.transicao?.restantes>0?c.jornada.transicao.penalidade:0;}
@@ -53,7 +53,7 @@ export function preverMudancaPosicao(c,destino){
  const attrs={...c.attrs,[chave]:Math.min(99,c.attrs[chave]+1)};
  const ovrBase=bruta(c,destino),ovrAntes=bruta(c)-penalidadePosicao(c);
  const motivo=c.idade>=30&&['MEI','MC','VOL','ZAG'].includes(destino)?'Recuar para usar leitura e passe, com menos dependência de arrancada.':trocaLado?'Mudar o corredor: novos ângulos de passe e finalização.':['MD','ME','PD','PE','ALE','ALD'].includes(destino)?'Aproveitar sua chegada, produção ofensiva e jogo pelo corredor.':'Explorar atributos próximos em uma função compatível.';
- return{destino,nome:POSICOES.find(p=>p.id===destino)?.label||destino,origem:c.posicao,duracao,penalidade,ovrAntes,ovrInicio:limitar(ovrBase-penalidade),ovrAdaptado:ovrBase,ovrPossivel:bruta(c,destino,attrs),ganho:chave,motivo};
+ return{destino,nome:POSICOES_COM_LEGADO.find(p=>p.id===destino)?.label||destino,origem:c.posicao,duracao,penalidade,ovrAntes,ovrInicio:limitar(ovrBase-penalidade),ovrAdaptado:ovrBase,ovrPossivel:bruta(c,destino,attrs),ganho:chave,motivo};
 }
 export function mudarPosicao(c0,destino){
  if(c0.lojaAnoEmCurso===c0.ano)throw new Error('Mude de posição entre temporadas.');

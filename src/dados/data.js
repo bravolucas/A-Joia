@@ -228,7 +228,8 @@ export const EMOJI_NACIONALIDADE = {
   TRI: "🇹🇹", HAI: "🇭🇹", ELS: "🇸🇻", NZL: "🇳🇿", FIJ:"🇫🇯",SOL:"🇸🇧",TAH:"🇵🇫",VAN:"🇻🇺",PNG:"🇵🇬",NCL:"🇳🇨",SAM:"🇼🇸",
 };
 
-export const POSICOES = [
+// O catálogo histórico mantém SA exclusivamente para carregar e calcular saves antigos.
+export const POSICOES_COM_LEGADO = [
   { id: "GOL", label: "Goleiro", pesos: { defesa: 3.2, finalizacao: 2.2, fisico: 1.8, drible: 1.4, passe: 1.0, velocidade: 0.6 }, golBase: 0, assistBase: 0.01 },
   { id: "ZAG", label: "Zagueiro", pesos: { defesa: 3.0, fisico: 2.4, velocidade: 1.0, passe: 0.9, finalizacao: 0.3, drible: 0.3 }, golBase: 0.06, assistBase: 0.03 },
   { id: "LD", label: "Lateral direito", pesos: { velocidade: 2.4, defesa: 2.0, fisico: 1.5, passe: 1.4, drible: 1.0, finalizacao: 0.4 }, golBase: 0.07, assistBase: 0.18 },
@@ -246,6 +247,10 @@ export const POSICOES = [
   {id:'ALD',label:'Ala direito',pesos:{velocidade:2.5,passe:1.9,fisico:1.8,defesa:1.5,drible:1.5,finalizacao:.7},golBase:.12,assistBase:.28},
 
 ];
+
+// SA não é mais uma posição disponível para novos jogadores ou mudanças de função.
+export const POSICOES = POSICOES_COM_LEGADO.filter(p=>p.id!=="SA");
+export const posicaoNova = id => id==="SA"?"ATA":id;
 
 export const NACIONALIDADES = [
   { id: "BRA", label: "Brasil", forcaSelecao: 88 }, { id: "ARG", label: "Argentina", forcaSelecao: 92 },

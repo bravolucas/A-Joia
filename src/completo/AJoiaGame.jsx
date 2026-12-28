@@ -37,7 +37,7 @@ import { ARTE } from "../comum/arte.js";
 import { TacaCompeticao } from "../comum/trofeus.jsx";
 import { competicaoDoTitulo } from "../comum/tacas.js";
 import { montarSave, resumoDoSave, salvarLocal, carregarLocal, apagarLocal, listarSaves, listarSavesSeletivos, carregarLocalSeletivo, salvarLocalSeletivo, apagarLocalSeletivo, aguardarSavesSeletivos, existeAlgumSave, baixarSave, lerArquivoSave, formatarData, normalizarSave, definirLabelSlot, SLOTS } from "./save.js";
-import { ANO_INICIO, anoInicioCarreira, anoTemporadaCarreira, APELIDOS_TORCIDA, ATTR_SLOTS, CAMINHOS_POS_CARREIRA, CATEGORIAS_HISTORICO, CLUBES, COMPETICOES_SELECAO, COMPS_PAIS, CONFEDERACAO_POR_NACAO, COSMETICOS, CRITERIOS_MEMORAVEL, DECISOES_JOGO, EIXOS_APROVACAO, EMPRESARIOS, EMOJI_NACIONALIDADE, ESPECIALIDADES_LISTA, ESTADUAIS, FAN_MSGS_NEG, FAN_MSGS_POS, FASES_COPA_MUNDO, FASES_COPINHA, FASES_POR_COMPETICAO, FUNCOES_ELENCO, JOGOS_FASE_CONTINENTAL, LANCES_POR_POSICAO, LENDAS, LIGAS, LOJA_ITENS, MARCOS_ESPECIAIS, METAS_COMPETICAO, NACIONALIDADES, NIVEIS, NIVEIS_INSIGNIA, NUM_ATTRS, OFERTAS_PATROCINIO, ORIGENS, PALMARES_HISTORICO, PAPEIS_TATICOS, PEDIDOS_DIRETORIA, PEDIDOS_TECNICO, PERSONALIDADES, PESO_OSTENTACAO, POSICOES, POSTURAS_JOGO, POS_GRUPO, PREPARACOES_SEMANA, REGRAS_CARTAO, RESPOSTAS_FA, RESPOSTAS_HATER, RIVAIS_PREMIO, ROTINAS_FISICAS, TIPOS_MARCO, TIPOS_NOTICIA, TIPOS_RELACAO, TONS_COLETIVA, TRAITS_DISPONIVEIS, multEfeitoInsignia, nomeDosTitulos, palmaresInicialDe, somaEfeitoInsignia } from "../dados/data.js";
+import { ANO_INICIO, anoInicioCarreira, anoTemporadaCarreira, APELIDOS_TORCIDA, ATTR_SLOTS, CAMINHOS_POS_CARREIRA, CATEGORIAS_HISTORICO, CLUBES, COMPETICOES_SELECAO, COMPS_PAIS, CONFEDERACAO_POR_NACAO, COSMETICOS, CRITERIOS_MEMORAVEL, DECISOES_JOGO, EIXOS_APROVACAO, EMPRESARIOS, EMOJI_NACIONALIDADE, ESPECIALIDADES_LISTA, ESTADUAIS, FAN_MSGS_NEG, FAN_MSGS_POS, FASES_COPA_MUNDO, FASES_COPINHA, FASES_POR_COMPETICAO, FUNCOES_ELENCO, JOGOS_FASE_CONTINENTAL, LANCES_POR_POSICAO, LENDAS, LIGAS, LOJA_ITENS, MARCOS_ESPECIAIS, METAS_COMPETICAO, NACIONALIDADES, NIVEIS, NIVEIS_INSIGNIA, NUM_ATTRS, OFERTAS_PATROCINIO, ORIGENS, PALMARES_HISTORICO, PAPEIS_TATICOS, PEDIDOS_DIRETORIA, PEDIDOS_TECNICO, PERSONALIDADES, PESO_OSTENTACAO, POSICOES, POSICOES_COM_LEGADO, POSTURAS_JOGO, POS_GRUPO, PREPARACOES_SEMANA, REGRAS_CARTAO, RESPOSTAS_FA, RESPOSTAS_HATER, RIVAIS_PREMIO, ROTINAS_FISICAS, TIPOS_MARCO, TIPOS_NOTICIA, TIPOS_RELACAO, TONS_COLETIVA, TRAITS_DISPONIVEIS, multEfeitoInsignia, nomeDosTitulos, palmaresInicialDe, somaEfeitoInsignia } from "../dados/data.js";
 import { nomeMundo, agregarPorCompeticao, ajustarMeta, ajustesDoContexto, aplicarCartao, aplicarEfeitoCosmetico, aplicarEfeitosVestiario, aplicarLesao, aplicarPreparacaoSemana, artilhariaLiga, attrsIniciais, atualizarTraits, avaliarApelido, avaliarConvocacao, avaliarMetaIndividual, avaliarMetasCompeticao, avaliarPermanenciaTecnico, avaliarPremios, bonusEspecialidades, bonusParceria, bonusTraitsMataMata, calcOVR, calcularSucessoDecisivo, calcularSucessoFalta, canticoDoApelido, categorizarEvento, chanceFaseCopaMundo, chanceFaseGenerica, checarMarcosEspeciais, clamp, clampR, clubeAtual, competicaoSelecaoDoAno, concorrentesSelecao, continentalDaSelecao, definirImportanciaPartida, descreverMetaPromessa, detectarJogosMemoraveis, distribuirRodadasNaJanela, dividirPorCompeticao, efeitosOstentacao, ehClassicoReal, emojiClube, empresarioPorId, encaixeNoEstilo, escalacaoProvavel, escolherRivalDoMundo, especialidadesIniciais, estadoInicialClubes, estiloTecnico, evoluirAtributos, evoluirElenco, faixaValor, fatorDesempenhoTemporada, fatorTitulosTemporada, forcaEfetivaClube, formatarDinheiro, gerarChegadaClube, gerarColetivaPosJogo, gerarContextoLance, gerarElenco, gerarEventoAmbiente, gerarMetaIndividual, gerarMetasCompeticao, gerarMundoJogadores, gerarNoticias, gerarPlacar, gerarPromessaTecnico, gerarRecordeClube, gerarRelacoesVestiario, gerarRoteiroPartida, gerarTecnico, gerarTecnicoSelecao, girarLigas, imagemPost, janelasPorLiga, labelFaseCopaMundo, labelFaseGenerica, ligasOrdenadas, logHist, marcasDeGolAtingidas, melhoresEPioresConfrontos, nacDe, nivelDaInsignia, nivelFragilidade, noticia, ovrHexGradiente, palmaresDoClube, patrocinadoresDisponiveis, pick, poisson, pontosCampanhaCopa, poolRivalPorOvr, potencialDaOrigem, precoAjustado, promessaPorId, PIRAMIDE_LIGAS, rand, rankingBolaDeOuro, pesoTitulosBolaDeOuro, rankingPorPosicao, registrarConfrontos, registrarMarco, resolverLance, resumoConfronto, riscoLesao, rodarEventoClube, salarioClube, scoreInteresseClube, seguidoresBase, simularSelecao, simularTemporada, simularTemporadaMundo, situacaoAtual, sortearAdversario, sortearCartoes, sortearClima, sortearConcorrente, sortearFormacao, sortearPorInteresse, sortearRival, statsNoClube, statsSelecao, statusNoTime, statusSelecao, temporadaLabel, tierDoTeste, tierInfo, tierTorcida, tipoResultadoFalta, todosEmpresarios, valorDeMercado, valorMundo, veredito } from "../comum/lib.js";
 import { AttrBarDelta, AttrRadar, BallIcon, ApresentacaoNovoClube, Button, CalendarioTemporadaPopup, Card, CartaoCarreira,
   CenaAposentadoria, CenaAssinaturaContrato, CenaDespedidaClube, CenaEstreia, CenaLesaoGrave, CenaLevantarTaca, CenaRivalidade, ClubDot, ComparadorTemporadas, Confetti, CountUp, CurvaEvolucao, DadoIcon, Diamond, Gema, FichaPartida, FreeKickMini, GoalMini, GraficoEvolucaoCarreira, JogadorCard, LeitorNoticia, PasseMini, PlayerFutCard, PodiumBolaDeOuro, PopupConvocacao, PopupOverlay, SilhuetaJogador, Sparkle, TelaPartidaAoVivo, TimelineCarreira, TimingBar, TrophyIcon } from "../comum/components.jsx";
@@ -327,7 +327,7 @@ function gerarBloqueadosNumero() { const s = new Set(); while (s.size < 18) s.ad
     if (draftGirandoAgora || draftSlots.find((s) => s.attr === attr)?.valor !== null) return;
     setDraftGirandoAgora(attr);
     setTimeout(() => {
-      const pos = POSICOES.find((p) => p.id === posicao) || POSICOES[0];
+      const pos = POSICOES_COM_LEGADO.find((p) => p.id === posicao) || POSICOES[0];
       const relevante = (pos.pesos[attr] || 0) >= 2.0;
       const valor = clampR(Math.round(rand(0, 10) + (relevante ? rand(0, 2) : 0)), 0, 10);
       setDraftSlots((slots) => slots.map((s) => (s.attr === attr ? { ...s, valor } : s)));
@@ -3462,21 +3462,23 @@ function resolverTemporada(c, extraStats) {
     setPosTemporada((p) => ({ ...p, descansou: true }));
   }
   function aprenderNovaPosicao(novaPos) {
+    if (novaPos === "SA") return;
     const c = { ...carreira };
     const jaSabe = (c.posicoesAprendidas || [c.posicao]).includes(novaPos);
     if (!jaSabe) {
       c.posicoesAprendidas = [...(c.posicoesAprendidas || [c.posicao]), novaPos];
       c.energia = clampR((c.energia ?? 100) - 25, 0, 100);
-      logHist(c, `Aprendeu a jogar como ${POSICOES.find((p) => p.id === novaPos).label} — fica registrado pro resto da carreira.`);
+      logHist(c, `Aprendeu a jogar como ${POSICOES_COM_LEGADO.find((p) => p.id === novaPos).label} — fica registrado pro resto da carreira.`);
     }
     c.posicao = novaPos;
     setCarreira(c);
     setPosTemporada((p) => ({ ...p, posicaoMudada: true }));
   }
   function jogarComoPosicao(pos) {
+    if (pos === "SA" && carreira.posicao !== "SA") return;
     const c = { ...carreira };
     c.posicao = pos;
-    logHist(c, `Escalado como ${POSICOES.find((p) => p.id === pos).label} nessa temporada.`);
+    logHist(c, `Escalado como ${POSICOES_COM_LEGADO.find((p) => p.id === pos).label} nessa temporada.`);
     setCarreira(c);
   }
   function abrirDesafioTreinoExtra(tipo) {
@@ -4465,7 +4467,7 @@ function resolverTemporada(c, extraStats) {
                 <div className="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center text-lg shrink-0">{posicao ? "⚽" : "🙋"}</div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-bold truncate">{nome.trim() || "Seu jogador"}</div>
-                  <div className="text-[10px] text-zinc-500 truncate">{posicao ? POSICOES.find((p) => p.id === posicao)?.label : "posição por escolher"}{nacAtual ? ` · ${nacAtual.id}` : ""}{pernaDominante ? ` · ${pernaDominante}` : ""}</div>
+                  <div className="text-[10px] text-zinc-500 truncate">{posicao ? POSICOES_COM_LEGADO.find((p) => p.id === posicao)?.label : "posição por escolher"}{nacAtual ? ` · ${nacAtual.id}` : ""}{pernaDominante ? ` · ${pernaDominante}` : ""}</div>
                 </div>
                 <div className="text-[10px] text-zinc-600 shrink-0">{formEtapa + 1}/{etapas.length}</div>
               </div>
@@ -4674,7 +4676,7 @@ function resolverTemporada(c, extraStats) {
             {clubeSelecionadoInicial && numeroEscolhidoInicial && draftSlots.some((s) => s.valor === null) && (
               <div className="text-center mt-2 animate-[popIn_0.3s_ease-out]">
                 <div className="text-[10px] text-amber-400 uppercase tracking-widest mb-1">🎲 Draft de upgrades da base</div>
-                <p className="text-xs text-zinc-400 mb-3">Gire cada dado — cada um soma de 0 a 10 pontos direto no atributo correspondente. Seus melhores atributos pra {POSICOES.find((p) => p.id === posicao)?.label} têm uma leve vantagem no sorteio.</p>
+                <p className="text-xs text-zinc-400 mb-3">Gire cada dado — cada um soma de 0 a 10 pontos direto no atributo correspondente. Seus melhores atributos pra {POSICOES_COM_LEGADO.find((p) => p.id === posicao)?.label} têm uma leve vantagem no sorteio.</p>
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   {draftSlots.map((s) => {
                     const info = ATTR_SLOTS.find((a) => a.id === s.attr);
@@ -6597,7 +6599,7 @@ function resolverTemporada(c, extraStats) {
                         {(carreira.posicoesAprendidas || [carreira.posicao]).length > 1 && (
                           <select onChange={(e) => e.target.value && jogarComoPosicao(e.target.value)} value="" className="w-full bg-zinc-800 border border-zinc-700 rounded-sm px-2 py-1.5 text-[10px] outline-none mb-1.5">
                             <option value="">🔀 Jogar como... (já aprendidas)</option>
-                            {(carreira.posicoesAprendidas || [carreira.posicao]).map((pid) => <option key={pid} value={pid}>{pid} — {POSICOES.find((p) => p.id === pid)?.label}</option>)}
+                            {(carreira.posicoesAprendidas || [carreira.posicao]).filter(pid=>pid!=="SA"||carreira.posicao==="SA").map((pid) => <option key={pid} value={pid}>{pid} — {POSICOES_COM_LEGADO.find((p) => p.id === pid)?.label}</option>)}
                           </select>
                         )}
                         <select onChange={(e) => e.target.value && aprenderNovaPosicao(e.target.value)} disabled={(carreira.energia ?? 100) < 25} value="" className="w-full bg-zinc-800 border border-zinc-700 rounded-sm px-2 py-1.5 text-[10px] outline-none disabled:opacity-40 mb-3">
@@ -7204,7 +7206,7 @@ function resolverTemporada(c, extraStats) {
                 <Card accent="linear-gradient(90deg,#3b82f6,#9BDEFF)">
                   <div className="text-[10px] text-zinc-500 uppercase tracking-widest mb-3">Ficha do atleta</div>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="bg-zinc-950/40 rounded-sm p-2"><div className="text-[9px] text-zinc-500 uppercase">Posição atual</div><div className="text-sm font-bold">{POSICOES.find((p) => p.id === carreira.posicao)?.label}</div></div>
+                    <div className="bg-zinc-950/40 rounded-sm p-2"><div className="text-[9px] text-zinc-500 uppercase">Posição atual</div><div className="text-sm font-bold">{POSICOES_COM_LEGADO.find((p) => p.id === carreira.posicao)?.label}</div></div>
                     <div className="bg-zinc-950/40 rounded-sm p-2"><div className="text-[9px] text-zinc-500 uppercase">Nacionalidade</div><div className="text-sm font-bold">{nacDe(carreira.nacionalidade).label}</div></div>
                     <div className="bg-zinc-950/40 rounded-sm p-2"><div className="text-[9px] text-zinc-500 uppercase">Personalidade</div><div className="text-sm font-bold" style={{ color: PERSONALIDADES.find((p) => p.id === carreira.personalidade)?.cor }}>{PERSONALIDADES.find((p) => p.id === carreira.personalidade)?.icone} {PERSONALIDADES.find((p) => p.id === carreira.personalidade)?.label}</div></div>
                     <div className="bg-zinc-950/40 rounded-sm p-2"><div className="text-[9px] text-zinc-500 uppercase">Clube do coração</div><div className="text-sm font-bold"><LinkEntidade tipo="clube" nome={carreira.clubeCoracao?.nome||""}>{carreira.clubeCoracao?.nome||"—"}</LinkEntidade></div></div>
@@ -7343,7 +7345,7 @@ function resolverTemporada(c, extraStats) {
                         <div className="grid grid-cols-2 gap-2 mt-2">
                           <div className="bg-zinc-950/40 rounded-sm p-2.5 text-center">
                             <div className="font-mono text-xl font-bold" style={{ color: meuRankPos && meuRankPos.pos <= 10 ? "#D8B44A" : "#e4e4e7" }}>{meuRankPos ? `${meuRankPos.pos}º` : "—"}</div>
-                            <div className="text-[9px] text-zinc-500 uppercase">Melhor {POSICOES.find((p) => p.id === carreira.posicao)?.label} do mundo</div>
+                            <div className="text-[9px] text-zinc-500 uppercase">Melhor {POSICOES_COM_LEGADO.find((p) => p.id === carreira.posicao)?.label} do mundo</div>
                           </div>
                           <div className="bg-zinc-950/40 rounded-sm p-2.5 text-center">
                             <div className="font-mono text-xl font-bold" style={{ color: ultima?.postoBO && ultima.postoBO <= 3 ? "#D8B44A" : "#e4e4e7" }}>{ultima?.postoBO ? `${ultima.postoBO}º` : "—"}</div>
@@ -7461,7 +7463,7 @@ function resolverTemporada(c, extraStats) {
                                 )}
                               </div>
 
-                              <div className="text-[9px] text-zinc-600 uppercase tracking-widest mb-1">Disputa pela vaga de {POSICOES.find((p) => p.id === carreira.posicao)?.label}</div>
+                              <div className="text-[9px] text-zinc-600 uppercase tracking-widest mb-1">Disputa pela vaga de {POSICOES_COM_LEGADO.find((p) => p.id === carreira.posicao)?.label}</div>
                               <div className="grid gap-0.5 mb-2">
                                 {fila.slice(0, 6).map((x, i) => (
                                   <div key={i} className={`flex items-center gap-2 text-[10px] px-1.5 py-0.5 rounded-sm ${x.voce ? "bg-blue-500/15 border border-blue-500/30" : ""}`}>
@@ -7512,7 +7514,7 @@ function resolverTemporada(c, extraStats) {
                         )}
                         {mundoAba === "pos" && (
                           <>
-                            <p className="text-[10px] text-zinc-600 mb-2">Melhores {POSICOES.find((p) => p.id === carreira.posicao)?.label}s do mundo hoje, por OVR.</p>
+                            <p className="text-[10px] text-zinc-600 mb-2">Melhores {POSICOES_COM_LEGADO.find((p) => p.id === carreira.posicao)?.label}s do mundo hoje, por OVR.</p>
                             {rankPos.slice(0, Math.max(10, (meuRankPos?.pos || 0) + 2)).slice(0, 15).map((x, i) => <Linha key={i} x={x} campo="ovr" sufixo="" />)}
                           </>
                         )}
@@ -8730,7 +8732,7 @@ function resolverTemporada(c, extraStats) {
             <div className="grid grid-cols-2 gap-2">
               <a
                 href={`data:text/plain;charset=utf-8,${encodeURIComponent(
-                  `A JOIA — Resumo de carreira\n\nJogador: ${nome}\nPosição: ${POSICOES.find((p) => p.id === posicao)?.label}\nPersonalidade: ${PERSONALIDADES.find((p) => p.id === fim.c.personalidade)?.label}\nAposentou aos: ${fim.c.idade} anos\n\nGols: ${fim.c.gols}\nAssistências: ${fim.c.assist}\nTítulos: ${fim.c.titulos}\nCopas do Mundo: ${fim.c.copasDoMundo}\nBolas de Ouro: ${fim.c.bolasDeOuro}\nPrêmios individuais: ${fim.c.premiosIndividuais}\nOVR de pico: ${fim.c.picoOvr}\nPatrimônio: $${formatarDinheiro(fim.c.cofre)}\n\nVeredito final: Nível ${fim.nivel.n}/11 — ${fim.nivel.label}\n\nTemporada a temporada:\n${temporadas.map((t) => `${t.temporadaLabel} · ${t.clube} · ${posicao === "GOL" ? t.cleanSheets + " CS" : t.gols + "g"} ${t.assist}a · nota ${t.nota}`).join("\n")}`
+                  `A JOIA — Resumo de carreira\n\nJogador: ${nome}\nPosição: ${POSICOES_COM_LEGADO.find((p) => p.id === posicao)?.label}\nPersonalidade: ${PERSONALIDADES.find((p) => p.id === fim.c.personalidade)?.label}\nAposentou aos: ${fim.c.idade} anos\n\nGols: ${fim.c.gols}\nAssistências: ${fim.c.assist}\nTítulos: ${fim.c.titulos}\nCopas do Mundo: ${fim.c.copasDoMundo}\nBolas de Ouro: ${fim.c.bolasDeOuro}\nPrêmios individuais: ${fim.c.premiosIndividuais}\nOVR de pico: ${fim.c.picoOvr}\nPatrimônio: $${formatarDinheiro(fim.c.cofre)}\n\nVeredito final: Nível ${fim.nivel.n}/11 — ${fim.nivel.label}\n\nTemporada a temporada:\n${temporadas.map((t) => `${t.temporadaLabel} · ${t.clube} · ${posicao === "GOL" ? t.cleanSheets + " CS" : t.gols + "g"} ${t.assist}a · nota ${t.nota}`).join("\n")}`
                 )}`}
                 download={`a-joia-${nome.replace(/\s+/g, "_")}.txt`}
                 className="px-4 py-2.5 text-sm font-semibold uppercase tracking-wide rounded-sm text-center bg-zinc-800 border border-zinc-700 hover:border-emerald-500"

@@ -3,10 +3,11 @@ import {POSICOES} from '../dados/data.js';
 import {miniDaPosicao} from './rapido.js';
 import campo from '../../arte/criacao/campo-signature.webp';
 import jogador from '../../arte/criacao/jogador-tatico.webp';
+import goleiro from '../../arte/criacao/goleiro-tatico.webp';
 import './PosicaoSignature.css';
 
 // Coordinates are percentages of a single pitch, shared by its markings and hit targets.
-const pontos={ME:[22,46],MD:[78,46],ALE:[20,58],ALD:[80,58],GOL:[50,94],ZAG:[55,79],LD:[91,71],LE:[9,71],VOL:[41,64],MC:[59,51],MEI:[41,38],PD:[86,26],PE:[14,26],SA:[59,25],ATA:[50,12]};
+const pontos={ME:[22,46],MD:[78,46],ALE:[20,58],ALD:[80,58],GOL:[50,94],ZAG:[55,79],LD:[91,71],LE:[9,71],VOL:[41,64],MC:[59,51],MEI:[41,38],PD:[86,26],PE:[14,26],ATA:[50,17]};
 // Project the positions onto the exact perspective plane; interactive avatars
 // live on a separate flat layer so their silhouettes and hitboxes cannot be clipped.
 const projetar=([x,y],altura,angulo,perspectiva,borda)=>{
@@ -19,7 +20,7 @@ const coordenadas=p=>{
  const desktop=projetar(p,595,32,950,6),mobile=projetar(p,505,27,1000,4),pequeno=projetar(p,470,27,1000,4);
  return {'--dx-d':desktop[0],'--dy-d':desktop[1],'--dx-m':mobile[0],'--dy-m':mobile[1],'--dx-p':pequeno[0],'--dy-p':pequeno[1]};
 };
-const setores={GOL:'Gol',ZAG:'Defesa',LD:'Defesa',LE:'Defesa',ALE:'Defesa',ALD:'Defesa',VOL:'Meio-campo',MC:'Meio-campo',MEI:'Meio-campo',ME:'Meio-campo',MD:'Meio-campo',PD:'Ataque',PE:'Ataque',SA:'Ataque',ATA:'Ataque'};
+const setores={GOL:'Gol',ZAG:'Defesa',LD:'Defesa',LE:'Defesa',ALE:'Defesa',ALD:'Defesa',VOL:'Meio-campo',MC:'Meio-campo',MEI:'Meio-campo',ME:'Meio-campo',MD:'Meio-campo',PD:'Ataque',PE:'Ataque',ATA:'Ataque'};
 const descricoes={
  GOL:'Proteja a meta e seja a última linha de defesa.', ZAG:'Feche os espaços e comande a proteção da área.',
  LD:'Defenda o corredor direito e apoie o ataque.', LE:'Defenda o corredor esquerdo e apoie o ataque.',
@@ -27,7 +28,7 @@ const descricoes={
  VOL:'Proteja a defesa e faça a ligação com o meio.',MC:'Conecte os dois lados do campo, da defesa ao ataque.',
  MEI:'Crie espaços e encontre o passe que decide o jogo.',ME:'Construa jogadas pelo lado esquerdo do meio.',MD:'Construa jogadas pelo lado direito do meio.',
  PD:'Abra o jogo pela direita e ameace a defesa.',PE:'Abra o jogo pela esquerda e ameace a defesa.',
- SA:'Jogue entre linhas e aproxime-se da área.',ATA:'Ocupe a área e transforme oportunidades em gols.'
+ ATA:'Ocupe a área e transforme oportunidades em gols.'
 };
 const decisoes={penalti:'No pênalti',falta:'Na falta',passe:'No último passe',defesa:'Defendendo o gol'};
 export default function PosicaoSignature({pos,nome,onEscolher,onSortear}){
@@ -50,7 +51,7 @@ export default function PosicaoSignature({pos,nome,onEscolher,onSortear}){
       {POSICOES.map(p=><button type="button" key={p.id} className="cc-tatica-marcador" style={coordenadas(pontos[p.id])} aria-label={`${p.id} — ${p.label}`} aria-pressed={pos===p.id} data-preview={destaque===p.id&&pos!==p.id?'true':undefined}
        onPointerEnter={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')H(p.id);}} onPointerLeave={()=>H(null)}
        onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))F(p.id);}} onBlur={()=>F(null)} onClick={()=>escolher(p.id)}>
-       <span className="cc-tatica-apoio" aria-hidden="true"/><span className="cc-tatica-avatar" aria-hidden="true"><img src={jogador} alt="" draggable="false"/><b>{p.id}</b></span><span className="cc-tatica-nome">{p.id}</span>
+       <span className="cc-tatica-apoio" aria-hidden="true"/><span className="cc-tatica-avatar" aria-hidden="true"><img src={p.id==='GOL'?goleiro:jogador} alt="" draggable="false"/><b>{p.id}</b></span><span className="cc-tatica-nome">{p.id}</span>
       </button>)}
     </div>
    </div>
@@ -62,7 +63,7 @@ export default function PosicaoSignature({pos,nome,onEscolher,onSortear}){
     <div className="cc-tatica-retrato" aria-hidden="true">
      <span className="cc-tatica-retrato-letra">{papel?.id||'?'}</span>
      <span className="cc-tatica-retrato-aro"/>
-     <img src={jogador} alt="" draggable="false"/>
+     <img src={papel?.id==='GOL'?goleiro:jogador} alt="" draggable="false"/>
      {papel&&<b className="cc-tatica-retrato-camisa">{papel.id}</b>}
     </div>
     <div className="cc-tatica-papel">

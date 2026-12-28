@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Gema} from '../comum/components.jsx';
-import {NACIONALIDADES, POSICOES, CLUBES, LIGAS, ANO_INICIO, CONFEDERACAO_POR_NACAO} from '../dados/data.js';
+import {NACIONALIDADES, POSICOES, POSICOES_COM_LEGADO, CLUBES, LIGAS, ANO_INICIO, CONFEDERACAO_POR_NACAO} from '../dados/data.js';
 import {SAVE_EXPRESS_ANUAL} from '../simulacao/chavesCarreira.js';
 import {lerPersistente,gravarPersistente,liberarEspacoLocal,faltaEspaco,AVISO_ESPACO} from '../simulacao/armazenamentoMundo.js';
 import {criarCarreiraExpress,criarTreinadorExpress,avancarCarreiraExpress} from './express/carreira.js';
@@ -15,7 +15,7 @@ import SeletorAparencia from '../comum/SeletorAparencia.jsx';
 import './Carreiras.css';
 import './express/ExpressTemporada.css';
 
-const CAT={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES,anoInicio:ANO_INICIO,selecoes:NACIONALIDADES.map(n=>({nome:n.label,nac:n.id,forca:n.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[n.id]||'UEFA'}))};
+const CAT={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES_COM_LEGADO,anoInicio:ANO_INICIO,selecoes:NACIONALIDADES.map(n=>({nome:n.label,nac:n.id,forca:n.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[n.id]||'UEFA'}))};
 const luz=c=>{const n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255);};
 /** Camisa com as cores e o padrão da seleção escolhida. */
 function Camisa({nac,nome,numero,tecnico}){

@@ -1,5 +1,10 @@
 import React from "react";
 
+/* Depois de uma publicação, a página já aberta pede arquivos que não existem mais. Não é defeito
+   da carreira: basta carregar a versão nova. A mensagem muda conforme o navegador. */
+export const faltouArquivo = erro => /Unable to preload CSS|dynamically imported module|Importing a module script failed|error loading dynamically/i.test(erro?.message || "");
+const atualizar = () => window.atualizarAJoia ? window.atualizarAJoia() : window.location.reload();
+
 /* Quando algo quebra durante a renderização, o React apaga a tela inteira e
    não diz nada. Este componente intercepta o erro e mostra o que aconteceu,
    com opção de voltar pro último save em vez de perder a carreira. */
@@ -40,6 +45,15 @@ export default class LimiteDeErro extends React.Component {
 
   render() {
     if (!this.state.erro) return this.props.children;
+    if (faltouArquivo(this.state.erro)) return (
+      <div role="alert" style={{ minHeight: "100vh", background: "#071321", color: "#e4edf6", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, fontFamily: "system-ui, sans-serif" }}>
+        <div style={{ maxWidth: 460, width: "100%", background: "#0a1626", border: "1px solid #2b4460", borderRadius: 12, padding: 24 }}>
+          <h1 style={{ fontSize: 21, fontWeight: 800, margin: "0 0 10px", color: "#fff" }}>Saiu uma versão nova do jogo</h1>
+          <p style={{ fontSize: 14, lineHeight: 1.6, margin: "0 0 18px", color: "#a5b8cc" }}>Esta página estava aberta com a versão anterior e não conseguiu carregar esta tela. Suas carreiras salvas continuam guardadas. Se o aviso voltar, confira a internet.</p>
+          <button onClick={atualizar} style={{ width: "100%", minHeight: 48, background: "#9BDEFF", color: "#071321", fontWeight: 800, border: "none", borderRadius: 8, cursor: "pointer", fontSize: 15 }}>Atualizar e continuar</button>
+        </div>
+      </div>
+    );
     const msg = this.state.erro?.message || "erro desconhecido";
     return (
       <div style={{ minHeight: "100vh", background: "#09090b", color: "#e4e4e7", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, fontFamily: "system-ui, sans-serif" }}>

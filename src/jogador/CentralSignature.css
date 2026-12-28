@@ -18,7 +18,7 @@ html body .rp-jogador .rp-jornada.csg-central>.csg-hero{grid-column:1/-1;grid-ro
 .csg-avancar{display:flex;width:100%;min-height:53px;align-items:center;justify-content:space-between;padding:0 19px;background:linear-gradient(145deg,#f5e3bb,#c8a76b);color:#142432;border:1px solid #ffe9be;box-shadow:inset 0 2px 0 #fff9,0 4px 0 #806436;transform:translateY(-2px);font-size:19px;font-weight:900;letter-spacing:.02em;transition:transform .18s,filter .18s}
 .csg-avancar:hover{filter:brightness(1.12);transform:translateY(-4px)}.csg-avancar:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #66532e}
 .csg-avancar span:last-child{font-size:26px;font-weight:400}
-.csg-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #93a3ad33;background:linear-gradient(180deg,#20354a,#0e2235);padding:0 12px}
+.csg-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #93a3ad33;background:linear-gradient(180deg,#20354a,#0e2235);padding:0 12px}
 .csg-nav button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;color:#aebdca;font-size:13px;font-weight:750;border-right:1px solid #7b8d9d2e;border-bottom:3px solid transparent;transition:color .15s,background .15s}
 .csg-nav button:last-child{border-right:0}.csg-nav button:hover,.csg-nav .csg-nav-atual{color:#f9e5bc;background:linear-gradient(0deg,#c4a36c22,transparent);border-bottom-color:#d1b175}
 .csg-icon{display:block;width:18px;height:18px;position:relative;color:inherit;flex:none}
@@ -57,3 +57,5 @@ html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo .rp-etiqueta{col
 
 html body .rp-jogador .rp-jornada.csg-central .rp-historico{width:100%;max-width:none;margin:0;padding:0;background:transparent}
 @media(max-width:767px){html body .rp-jogador .rp-jornada.csg-central>.dx-coluna-trajetoria{grid-column:1;grid-row:3}html body .rp-jogador .rp-jornada.csg-central>.rp-proxima{grid-column:1;grid-row:2}}
+
+.csg-inbox{width:18px;height:13px;border:1px solid currentColor;clip-path:none;overflow:hidden}.csg-inbox:after{content:"";position:absolute;width:12px;height:12px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);left:2px;top:-7px}.csg-inbox-pendente{color:#f2d4a0;font-size:10px;padding:2px 4px;background:#774f28;border:1px solid #bd9355;line-height:1}.csg-nav button{position:relative}@media(max-width:767px){.csg-inbox-pendente{position:absolute;top:5px;right:5px}.csg-nav button{font-size:9px}}

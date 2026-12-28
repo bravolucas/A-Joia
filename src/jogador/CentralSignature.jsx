@@ -9,7 +9,7 @@ function irPara(id){
  alvo.scrollIntoView({block:'start',behavior:reduzir?'instant':'smooth'});
 }
 
-export default function CentralSignature({c,clube,posicao,numero,acao,pendente,onFicha,onEstante}){
+export default function CentralSignature({c,clube,posicao,numero,acao,pendente,onFicha,onEstante,onInbox,pendencias=0}){
  return <section className="csg-hero" aria-label="Central da carreira">
   <div className="csg-hero-corpo">
    <div className="csg-identidade">
@@ -26,6 +26,7 @@ export default function CentralSignature({c,clube,posicao,numero,acao,pendente,o
   </div>
   <nav aria-label="Atalhos da carreira" className="csg-nav">
    <button type="button" className="csg-nav-atual" onClick={()=>irPara('csg-proximo-passo')}><i className="csg-icon csg-grid" aria-hidden="true"/>Central</button>
+   <button type="button" onClick={onInbox}><i className="csg-icon csg-inbox" aria-hidden="true"/><span>Caixa de entrada</span>{pendencias>0&&<span className="csg-inbox-pendente" aria-label="Decisão pendente">{pendencias}</span>}</button>
    <button type="button" onClick={onFicha}><i className="csg-icon csg-player" aria-hidden="true"/>Meu jogador</button>
    <button type="button" onClick={()=>irPara('csg-trajetoria')}><i className="csg-icon csg-chart" aria-hidden="true"/>Trajetória</button>
    <button type="button" onClick={onEstante}><i className="csg-icon csg-trophy" aria-hidden="true"/>Conquistas</button>

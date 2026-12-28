@@ -3,6 +3,8 @@ import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {estiloCenarioDiamond} from '../comum/diamond/estiloCenarioDiamond.js';
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
 import CentralSignature from './CentralSignature.jsx';
+import CaixaEntradaSignature from './CaixaEntradaSignature.jsx';
+import {projetarComunicados,projetarConversas} from './mensagensCarreira.js';
 import CriacaoTecnico from '../treinador/CriacaoTecnico.jsx';
 import {SAVE_HISTORIA, SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
 import CentralHistoria2,{LegadoH15} from './historia2/CentralHistoria2.jsx';
@@ -3050,7 +3052,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   };
   const torneio = c && c.idade >= 18 ? (anoDeCopa(c.ano) ? "Copa do Mundo" : anoDeContinentalSelecao(c.ano) ? nomeCopaContinental(c.nac) : null) : null;
   const centralSignature=chaveSave===SAVE_HISTORIA&&etapa==="evento"&&!primeiroClube;
-  const painelCentralH2=centralH2&&<CentralHistoria2 modelo={centralH2} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onPatrocinio={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento'||st.c?.historia2?.motorLiga!==1)return st;const c2=assinarPatrocinioH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onFocoTreino={salvando?undefined:(atributo=>setEstado(st=>{if(st.c?.historia2?.motorEvolucao!==1||!st.card)return st;const k=escolherFocoTreinoH7(st.card,st.c.posicao,atributo);return k===st.card?st:{...st,card:k,auto:false};}))} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>;
+  const irDecisaoInbox=()=>{setGaveta(null);requestAnimationFrame(()=>{const alvo=document.getElementById("csg-proximo-passo");alvo?.focus({preventScroll:true});alvo?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});};
+  const painelCentralH2=centralH2&&<CentralHistoria2 modelo={centralH2} onDecisao={centralSignature?irDecisaoInbox:undefined} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onPatrocinio={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento'||st.c?.historia2?.motorLiga!==1)return st;const c2=assinarPatrocinioH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onFocoTreino={salvando?undefined:(atributo=>setEstado(st=>{if(st.c?.historia2?.motorEvolucao!==1||!st.card)return st;const k=escolherFocoTreinoH7(st.card,st.c.posicao,atributo);return k===st.card?st:{...st,card:k,auto:false};}))} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>;
   return (
     <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : "rp rp-jogador"}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
@@ -3065,7 +3068,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {primeiroClube&&<div className="pc-tela"><PrimeiroClube evento={evento} jogador={c} onEscolher={escolherEvento}/></div>}
         {etapa === "evento" && !primeiroClube && (
           <section className={centralSignature?"rp-jornada csg-central":"rp-jornada"} aria-label="Sua carreira e decisões">
-            {centralSignature&&<CentralSignature c={c} clube={c.emprestimo?.destino||c.clubeNome||"Sem clube"} posicao={posicaoDe(c.posicao).label} numero={numeroDe(c)} pendente={!!(evento&&!resultado)||!!(desafioPendente(c)&&!estado.desafioResultado&&!evento)} acao={estado.forcada?"Encerrar o ciclo":resultado||estado.desafioResultado?"Ver resultado":evento?evento.titulo:desafioPendente(c)?"Desafio da temporada":estado.auto?"Temporada em andamento":"Escolher treino"} onFicha={()=>setGaveta("ficha")} onEstante={()=>setEstanteAberta(true)}/>}
+            {centralSignature&&<CentralSignature c={c} clube={c.emprestimo?.destino||c.clubeNome||"Sem clube"} posicao={posicaoDe(c.posicao).label} numero={numeroDe(c)} pendente={!!(evento&&!resultado)||!!(desafioPendente(c)&&!estado.desafioResultado&&!evento)} acao={estado.forcada?"Encerrar o ciclo":resultado||estado.desafioResultado?"Ver resultado":evento?evento.titulo:desafioPendente(c)?"Desafio da temporada":estado.auto?"Temporada em andamento":"Escolher treino"} onFicha={()=>setGaveta("ficha")} onEstante={()=>setEstanteAberta(true)} onInbox={()=>setGaveta("inbox")} pendencias={evento&&!resultado?1:0}/>}
             <div className="dx-coluna-trajetoria" id={centralSignature?"csg-trajetoria":undefined} tabIndex={centralSignature?-1:undefined}><PainelCarreiraDiamond c={c} clube={c.clubeNome?clubeDe(c.emprestimo?.destino||c.clubeNome):null} nacionalidade={nacDe(c.nac).label} numero={numeroDe(c)} ovr={ovrDe(c)} posicao={posicaoDe(c.posicao).label}/><TabelaCarreira c={c} /></div>
             <div className="rp-proxima max-w-xl mx-auto px-3 pt-2.5 flex flex-col gap-2.5">
               <header className="rp-proximo-passo" id={centralSignature?"csg-proximo-passo":undefined} tabIndex={centralSignature?-1:undefined}><span className="rp-etiqueta">Temporada {c.ano}</span><h1>{estado.forcada ? "Hora de encerrar o ciclo" : estado.desafioResultado ? "Resultado do desafio" : resultado ? "Decisão tomada" : evento ? "Sua próxima decisão" : desafioPendente(c) ? "Desafio da temporada" : estado.auto ? "Temporada em andamento" : "Prepare sua temporada"}</h1><p>{estado.forcada ? "Confira o aviso e veja o legado da sua carreira." : estado.desafioResultado ? "Veja o que mudou e siga para preparar a temporada." : resultado ? "Confira o resultado da sua escolha antes de seguir." : evento ? "Compare as opções abaixo e escolha o próximo passo." : desafioPendente(c) ? "Uma escolha, um resultado. Tudo acontece aqui." : estado.auto ? "Acompanhe a simulação ou avance quando quiser." : "Escolha um treino abaixo para começar. O histórico fica disponível para consulta."}</p></header>
@@ -3159,6 +3162,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           onSair={sairParaMenu} />}
       </RevelacaoTela>
       {selo && <div key={selo.k} className="rp-selo display text-[22px] px-5 py-2 rounded-2xl" style={{ background: "#071321", color: selo.cor, border: `2px solid ${selo.cor}`, boxShadow: `0 0 30px ${selo.cor}66` }}>{selo.txt}</div>}
+      {gaveta === "inbox" && centralSignature && <CaixaEntradaSignature {...projetarComunicados(estado)} conversas={projetarConversas(ultimo)} ano={c.ano} onFechar={()=>setGaveta(null)} onFicha={()=>setGaveta("ficha")} onDecisao={irDecisaoInbox}/>}
       {gaveta === "ficha" && c && (
         <Gaveta titulo={c.nome} onFechar={() => setGaveta(null)}>
           <Ficha c={c} />

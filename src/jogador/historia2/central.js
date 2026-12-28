@@ -1,3 +1,4 @@
+import {projetarComunicados,projetarConversas} from '../mensagensCarreira.js';
 import {elegivelHistoria2,projetarAtletaHistoria2} from './contratos.js';
 import {diagnosticarTitularidadeH5} from './titularidade.js';
 import {resumirLivroH6} from './participacao.js';
@@ -42,19 +43,7 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    competicao:txt(proximo.campanha?.nome),rodada:num(proximo.rodada),
    fase:txt(proximo.fase)??txt(proximo.decisao?.fase)
  }:null;
- const mensagens=[],chaves=new Set();
- const add=(id,titulo,descricao)=>{
-   if(chaves.has(id))return;chaves.add(id);mensagens.push({id,titulo,descricao});
- };
- if(estado.etapa==='evento'&&estado.forcada)add('aposentadoria','Encerramento da carreira',txt(estado.forcada));
- if(estado.etapa==='evento'&&estado.evento&&!estado.resultado)add('decisao','Decisão em aberto',txt(estado.evento.titulo));
- if(estado.etapa==='evento'&&estado.resultado)add('resultado','Decisão registrada','Confira o resultado na área de decisões.');
- for(const s of lista(c.sondagensEmpresario)){
-   if(s?.ano!==ano||!txt(s.clube)||!txt(s.status))continue;
-   add(JSON.stringify(['sondagem',ano,s.clube]),'Empresário · '+s.clube,txt(s.texto)??s.status);
- }
- if(c.contrato?.restantes===0)add('contrato','Contrato encerrado','Consulte a situação contratual na ficha.');
- if(estado.etapa==='evento'&&txt(estado.aviso))add('aviso','Aviso da carreira',estado.aviso);
+ const {mensagens,totalMensagens}=projetarComunicados(estado);
  const proxima=estado.etapa==='evento'?(estado.forcada?'Consultar legado':estado.resultado?'Rever decisão':estado.evento?'Responder decisão':estado.auto?'Acompanhar avanço':'Preparar temporada'):(agenda?.titulo??'Retomar compromisso em andamento');
  return {
    atleta:{...a,ovr:num(ovr),moral:num(c.moral),confianca:num(c.jornada?.espacoClubes?.[a.clube]?.confianca)},
@@ -77,6 +66,6 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    coberturaCopas:andamento&&estado.card.livroH6?.atletaId===a.id?coberturaCopasH6(estado.card):null,
    narrativa:{identificacao:identificacaoClubesH11(c).slice(0,8),escolhas:diarioEscolhasH9(c),imprensa:imprensaH10(c),relacoes:relacoesH11(c),personalidade:txt(c.personalidade),fama:num(c.fama),
     ...(c.historia2?.motorEstatisticas===1?{cobertura:coberturaPartidasH10(c,andamento?estado.card:null),veiculos:relacoesImprensaH10(c,andamento?estado.card:null)}:{})},
-   mensagens:mensagens.slice(0,12),totalMensagens:mensagens.length
+   mensagens,totalMensagens,conversas:projetarConversas(estado.ultimo)
  };
 }

@@ -1,10 +1,11 @@
+import {lerCarreira,compactarRegistro} from '../../simulacao/arquivoSave.js';
 import {cartasDaCarreira,cartasTreinadorExpress} from './cartas.js';
 // Acervo independente do slot ativo: apenas metadados e resumos, sem imagens ou universo.
 export const CHAVE_ACERVO_EXPRESS='ajoia_express_acervo_v1';
 const vazio=()=>({versao:1,carreiras:[]});
 export function lerAcervoExpress(storage=globalThis.localStorage){
  const txt=storage.getItem(CHAVE_ACERVO_EXPRESS);if(!txt)return vazio();
- const dados=JSON.parse(txt);
+ const dados=lerCarreira(txt);
  if(dados?.versao!==1||!Array.isArray(dados.carreiras))throw Error('O acervo do Express está ilegível. Nenhum dado foi apagado.');
  return dados;
 }
@@ -29,7 +30,8 @@ export function registrarAcervoExpress(estado,storage=globalThis.localStorage){
  if(anterior?.tecnico&&(!registro.tecnico||anterior.tecnico.temporadas>registro.tecnico.temporadas||((anterior.tecnico.periodosSemClube?.length||0)>(registro.tecnico.periodosSemClube?.length||0)&&anterior.tecnico.temporadas===registro.tecnico.temporadas)||(anterior.tecnico.encerrada&&!registro.tecnico.encerrada&&anterior.tecnico.temporadas===registro.tecnico.temporadas)))registro.tecnico=anterior.tecnico;
  const novo={versao:1,carreiras:[...acervo.carreiras.filter(c=>c.id!==id),registro]};
  const json=JSON.stringify(novo);
- if(storage.getItem(CHAVE_ACERVO_EXPRESS)!==json)storage.setItem(CHAVE_ACERVO_EXPRESS,json);
+ // Sem espaço para o texto inteiro, guarda o mesmo conteúdo comprimido.
+ if(storage.getItem(CHAVE_ACERVO_EXPRESS)!==json)try{storage.setItem(CHAVE_ACERVO_EXPRESS,json);}catch{storage.setItem(CHAVE_ACERVO_EXPRESS,compactarRegistro(json));}
  return registro;
 }
 

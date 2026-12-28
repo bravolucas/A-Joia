@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Gema} from '../comum/components.jsx';
 import {NACIONALIDADES, POSICOES, CLUBES, LIGAS, ANO_INICIO, CONFEDERACAO_POR_NACAO} from '../dados/data.js';
 import {SAVE_EXPRESS_ANUAL} from '../simulacao/chavesCarreira.js';
-import {lerPersistente,gravarPersistente} from '../simulacao/armazenamentoMundo.js';
+import {lerPersistente,gravarPersistente,liberarEspacoLocal,faltaEspaco,AVISO_ESPACO} from '../simulacao/armazenamentoMundo.js';
 import {criarCarreiraExpress,criarTreinadorExpress,avancarCarreiraExpress} from './express/carreira.js';
 import ColecaoExpress,{ColecaoTreinadorExpress} from './express/CartaExpress.jsx';
 import {personalizarCarta} from './express/cartas.js';
@@ -29,6 +29,11 @@ function Camisa({nac,nome,numero,tecnico}){
   <path d="M82 12q38 26 76 0l-9-4q-29 17-58 0Z" fill={u.secundaria}/>
   <g fill={tinta} stroke={borda} strokeWidth="5" paintOrder="stroke" strokeLinejoin="round"><text x="120" y="72" fontSize={nome.length>11?14:19}>{(nome||'SEU NOME').toUpperCase().slice(0,16)}</text><text x="120" y="148" fontSize={tecnico?44:68}>{tecnico?'TEC':numero||'10'}</text></g></svg>;
 }
+/** Atualiza o acervo; se a área pequena do navegador encheu, abre espaço e tenta mais uma vez. */
+async function guardarNoAcervo(estado){
+ try{return registrarAcervoExpress(estado);}
+ catch(e){if(!faltaEspaco(e))throw e;await liberarEspacoLocal();try{return registrarAcervoExpress(estado);}catch(x){throw faltaEspaco(x)?Error(AVISO_ESPACO):x;}}
+}
 function Criacao({criar,ocupado}){
  const [nome,setNome]=useState(''),[posicao,setPosicao]=useState('ATA');
  const [aparencia,setAparencia]=useState({tom:'original',cabelo:'original'});
@@ -53,10 +58,10 @@ export default function ModoExpressAnual({onSair,nova}){
  if(lock.current)return null;lock.current=true;setOcupado(true);setErro('');
  try{await new Promise(r=>setTimeout(r,0));const prox=fn();if(prox!==estado){
  // Antes de substituir o slot, preservar a carreira anterior; se falhar, não sobrescrever.
- if(!estado){const anterior=lerPersistente(SAVE_EXPRESS_ANUAL);if(anterior)registrarAcervoExpress(anterior);}
+ if(!estado){const anterior=lerPersistente(SAVE_EXPRESS_ANUAL);if(anterior)await guardarNoAcervo(anterior);}
  const salvo=gravarPersistente(SAVE_EXPRESS_ANUAL,prox);if(!salvo.ok)throw Error('Não foi possível salvar.');if(salvo.pendente)await salvo.pendente;setEstado(prox);gravado=prox;
  if(focar){setAba('carreira');window.scrollTo(0,0);}
- try{registrarAcervoExpress(prox);}catch(e){setErro('Carreira salva. Não foi possível atualizar o acervo: '+e.message);}}}
+ try{await guardarNoAcervo(prox);}catch(e){setErro('Carreira salva. Não foi possível atualizar o acervo: '+e.message);}}}
  catch(e){setErro(e.message||'Não foi possível avançar.');}finally{lock.current=false;setOcupado(false);}
  return gravado;
  }

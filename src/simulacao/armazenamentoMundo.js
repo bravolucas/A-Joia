@@ -2,7 +2,7 @@ import {SAVES_DE_CARREIRA,SAVE_EXPRESS_ANUAL} from './chavesCarreira.js';
 import {candidatoPontoHistoria,atualizarPontoHistoria,identidadePontoAtleta,ORIGEM_PONTO_ATLETA} from './pontoRecuperacaoHistoria.js';
 import {validarBackupHistoria} from './validarBackupHistoria.js';
 import {clonarEstado} from './clonarEstado.js';
-import {serializarCarreira,lerCarreira} from './arquivoSave.js';
+import {serializarCarreira,lerCarreira,compactarRegistro} from './arquivoSave.js';
 import {codificarArquivoHistorico,decodificarArquivoHistorico} from './arquivoHistoricoGzip.js';
 const BANCO='ajoia-carreiras',LOJA='saves';
 let banco=null;
@@ -232,18 +232,40 @@ function restaurarCacheSeUltima(chave,snapshot){
  else cache.delete(chave);
 }
 function comunicar(chave,erro){if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('ajoia-salvamento',{detail:{chave,erro:erro||null}}));}
-export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{compressaoDireta=true}={}){
+const MARCADOR='{"arquivoMundo":1}';
+export const faltaEspaco=e=>e?.name==='QuotaExceededError'||e?.name==='NS_ERROR_DOM_QUOTA_REACHED'||e?.code===22;
+export const AVISO_ESPACO='O espaço que o navegador reserva para o jogo encheu. Suas carreiras salvas foram preservadas. Feche outras abas do jogo, libere espaço no aparelho e tente de novo, sem apagar os dados do site.';
+const traduzirEspaco=e=>faltaEspaco(e)?Object.assign(new Error(AVISO_ESPACO),{name:e.name}):e;
+/** Abre espaço na área pequena (localStorage) sem apagar nada: carreiras grandes passam para o
+ * banco do navegador, com troca só depois da confirmação, e o arquivo de museus é comprimido. */
+export async function liberarEspacoLocal(exceto=null){
+ if(typeof localStorage==='undefined')return false;
+ let liberou=false;
+ try{const k='ajoia_museus_encerrados_v1',txt=localStorage.getItem(k);
+  if(txt?.length>20000&&!txt.startsWith('{"formato"')){JSON.parse(txt);const menor=compactarRegistro(txt);if(menor.length<txt.length&&JSON.stringify(lerCarreira(menor))===JSON.stringify(JSON.parse(txt))){localStorage.setItem(k,menor);liberou=true;}}
+ }catch{/* arquivo ilegível ou sem espaço: fica como está */}
+ if(!banco)return liberou;
+ const grandes=chavesRecuperacao.filter(k=>k!==exceto&&!adiados.has(k)).map(k=>[k,localStorage.getItem(k)]).filter(([,t])=>t&&t!==MARCADOR&&t.length>20000).sort((a,b)=>b[1].length-a[1].length);
+ for(const [k,txt] of grandes)try{
+  const valor=lerCarreira(txt);if(!valor||typeof valor!=='object')continue;
+  if(await gravarPersistente(k,valor,localStorage,{forcarBanco:true,seTexto:txt}).pendente)liberou=true;
+ }catch{/* o original continua no lugar */}
+ return liberou;
+}
+export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{compressaoDireta=true,forcarBanco=false,seTexto=null}={}){
  if(storage===globalThis.localStorage&&adiados.has(chave))throw Error('Abra a carreira existente antes de salvar. Nenhum registro foi alterado.');
  // O Treinador Express também mantém um mundo persistente: universoCompacto,
  // mercadoTecnicosIA e edições acumuladas. O formato antigo gravava tudo no
  // localStorage e atingia a cota antes da aposentadoria.
  const expressTecnico=chave===SAVE_EXPRESS_ANUAL&&!!valor?.tecnicoExpress;
- const temArquivo=expressTecnico||[valor?.ativo?.c,valor?.c,valor?.carreira,valor].some(c=>c?.universo||c?.tecnico?.universo||c?.mundo?.jogadores)||confirmados.has(chave);
+ const temArquivo=forcarBanco||expressTecnico||[valor?.ativo?.c,valor?.c,valor?.carreira,valor].some(c=>c?.universo||c?.tecnico?.universo||c?.mundo?.jogadores)||confirmados.has(chave);
  if(!banco||storage!==globalThis.localStorage||!temArquivo){
   try{storage.setItem(chave,serializarCarreira(valor));return {ok:true};}
   catch(e){
-   if(expressTecnico&&e?.name==='QuotaExceededError')throw new Error('O navegador não disponibilizou espaço para salvar a carreira. A última temporada salva foi preservada. Reabra o jogo em uma janela normal, sem apagar os dados do site, e tente novamente.');
-   throw e;
+   // Área pequena cheia: libera o que der e grava esta carreira no banco do navegador.
+   if(faltaEspaco(e)&&banco&&storage===globalThis.localStorage)return {ok:true,pendente:liberarEspacoLocal(chave).then(()=>gravarPersistente(chave,valor,storage,{compressaoDireta,forcarBanco:true}).pendente)};
+   if(expressTecnico&&faltaEspaco(e))throw new Error('O navegador não disponibilizou espaço para salvar a carreira. A última temporada salva foi preservada. Reabra o jogo em uma janela normal, sem apagar os dados do site, e tente novamente.');
+   throw traduzirEspaco(e);
   }
  }
  // O banco clona ao gravar. A cópia isola o estado mutável; o arquivo histórico
@@ -279,6 +301,8 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{c
     if(erroGravacao){falhar(erroGravacao);return;}
     for(const [k,u] of novos)arquivosGravados.set(k,u);
     if(!vigente()){encerrada=true;resolve(false);return;}
+    // Mudança de área: se o save foi alterado enquanto isso, vale o texto mais novo.
+    if(seTexto!==null&&localStorage.getItem(chave)!==seTexto){if(cache.get(chave)===snapshot)cache.delete(chave);encerrada=true;resolve(false);return;}
     try{if(localStorage.getItem(chave)!=='{"arquivoMundo":1}')localStorage.setItem(chave,JSON.stringify({arquivoMundo:1}));confirmados.set(chave,snapshot);comunicar(chave);encerrada=true;resolve(true);}
     catch(e){falhar(e);}
    };
@@ -298,7 +322,7 @@ export function gravarPersistente(chave,valor,storage=globalThis.localStorage,{c
   }catch(erro){abortar(erro);}
  });};
  return {ok:true,pendente:enfileirar(chave,async()=>{
-  let ok;try{ok=await tarefa();}catch(erro){if(vigente()&&cache.get(chave)===snapshot){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}throw erro;}
+  let ok;try{ok=await tarefa();}catch(bruto){const erro=traduzirEspaco(bruto);if(vigente()&&cache.get(chave)===snapshot){restaurarCacheSeUltima(chave,snapshot);comunicar(chave,erro.message);}throw erro;}
   // Falha de backup nunca invalida a gravação principal já confirmada.
   const candidato=ok&&vigente()?candidatoPontoHistoria(chave,snapshot):null;
   if(atualizarPontoHistoria(pontosHistoria.get(chave),candidato)){

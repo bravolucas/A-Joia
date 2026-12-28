@@ -3,7 +3,7 @@ import {clubeDe} from './rapido.js';
 import {escudoDe} from '../comum/arte.js';
 import {CamisaPremium} from '../comum/VisualFutebol.jsx';
 import cena from '../../arte/criacao/primeiro-contrato.webp';
-import olheiros from '../../arte/criacao/primeiras-propostas-signature.webp';
+import MesaPropostasSignature from './MesaPropostasSignature.jsx';
 import './PrimeiroClube.css';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 
@@ -15,20 +15,8 @@ export default function PrimeiroClube({evento,jogador,onEscolher}){
  function escolher(op){if(lock.current)return;lock.current=true;S(op);const reduz=window.matchMedia('(prefers-reduced-motion: reduce)').matches;timer.current=setTimeout(()=>concluir(op),reduz?700:4200);}
  const clube=escolha?clubeDe(escolha.oferta.clube):null;
  const propostas=evento.opcoes.filter(op=>op.oferta);
- return <section className={`pc pc-signature ${escolha?'pc-assinando':''}`} aria-label="Seu primeiro clube" style={{'--pc-foto':`url(${cena})`,'--pc-olheiros':`url(${olheiros})`,'--pc-cor':clube?.cor||'#245ac2'}}>
- {!escolha?<><header className="pc-hero">
-   <div className="pc-hero-copy"><span className="pc-kicker">A JOIA · PRIMEIRO CONTRATO</span><h1>Seu primeiro<br/>grande sim.</h1><p>Os olheiros gostaram do seu futebol. Escolha onde sua carreira começa.</p><small>Categoria de base · 16 anos</small></div>
- </header>
- <div className="pc-mercado"><div className="pc-mercado-titulo"><h2>Propostas recebidas</h2><span>{propostas.length} {propostas.length===1?'clube interessado':'clubes interessados'}</span></div>
- <div className="pc-propostas">{propostas.map(op=>{const x=clubeDe(op.oferta.clube),escudo=escudoDe(x.nome);return <article key={op.id} className="pc-proposta" style={{'--pc-clube':x.cor}}>
-   <div className="pc-proposta-interior">
-    <span className="pc-oferta"><i aria-hidden="true"/> Convite da base</span>
-    <div className="pc-escudo-palco"><div className="pc-escudo">{escudo?<img src={escudo} alt=""/>:<b>{x.nome.slice(0,2)}</b>}</div></div>
-    <div className="pc-clube-identidade"><h2><LinkEntidade tipo="clube" nome={x.nome}/></h2><p><LinkEntidade tipo="competicao" nome={op.oferta.ligaNome}/></p></div>
-    <div className="pc-forca"><span>Força do clube</span><strong>{x.forca}</strong><div className="pc-forca-trilho" aria-hidden="true"><i style={{width:`${Math.min(100,Math.max(0,x.forca))}%`}}/></div></div>
-    <button type="button" className="pc-assinar" onClick={()=>escolher(op)} aria-label={`Assinar com o ${x.nome}`}>Assinar contrato <span aria-hidden="true">→</span></button>
-   </div>
- </article>;})}</div></div></>:<div className="pc-cinema" tabIndex="-1" ref={ref} role="status" aria-label={`Assinando com o ${clube.nome}`}>
+ return <section className={`pc pc-signature ${escolha?'pc-assinando':''}`} aria-label="Seu primeiro clube" style={{'--pc-foto':`url(${cena})`,'--pc-cor':clube?.cor||'#245ac2'}}>
+ {!escolha?<MesaPropostasSignature propostas={propostas} jogador={jogador} onAssinar={escolher}/>:<div className="pc-cinema" tabIndex="-1" ref={ref} role="status" aria-label={`Assinando com o ${clube.nome}`}>
    <div className="pc-cinema-foto"/><div className="pc-cinema-titulo"><span className="pc-kicker">A JOIA · PRIMEIRO CONTRATO</span><h2>O sonho ganhou<br/>um escudo.</h2></div>
    <div className="pc-assinatura-palco"><div className="pc-documento"><div className="pc-doc-topo">{escudoDe(clube.nome)&&<img src={escudoDe(clube.nome)} alt=""/>}<div><small>Categoria de base</small><strong><LinkEntidade tipo="clube" nome={clube.nome}/></strong></div></div>
     <h3>Termo de ingresso</h3><p>Uma oportunidade. Uma camisa.<br/>Uma vida inteira para fazer história.</p><div className="pc-doc-atleta"><small>Atleta</small><strong className="pc-nome"><LinkEntidade tipo="jogador" id="voce" nome={jogador?.nome||'Nova promessa'}/></strong></div>

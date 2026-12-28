@@ -2,19 +2,20 @@
 
 ## Design pendente (retomar após renovação da cota)
 - [ ] Cinemática curta de partida de base, atleta observado por olheiros, transição para mesa; capricho, realismo esportivo, opção de pular.
-- [ ] Mesa vista de cima, cenário realista, três envelopes fechados com cores, escudo e nome dinâmicos; sem escudos incorporados às artes estáticas.
-- [ ] Animação de hover, abertura de envelope, papel saindo e expandindo em documento interativo; fechar e retornar à mesa sem aceitar.
-- [ ] Documento personalizado por clube e assinatura cinematográfica; validar desktop/mobile e movimento reduzido.
-- [ ] Produzir artes WebP e aprovar visual antes de publicar.
+- [x] Mesa vista de cima, cenário realista, três envelopes fechados com cores, escudo e nome dinâmicos; sem escudos incorporados às artes estáticas.
+- [x] Animação de hover, abertura de envelope, papel saindo e expandindo em documento interativo; fechar e retornar à mesa sem aceitar.
+- [x] Documento personalizado por clube e assinatura cinematográfica; consulta antes de aceitar, arte e dados do catálogo. Validação desktop/mobile e movimento reduzido nesta etapa.
+- [x] Produzir artes WebP para mesa e envelope; aprovação/publicação ainda pendentes.
 
 ## Implementação técnica pendente
 - [ ] Sortear uniformemente dois clubes distintos entre TODOS os clubes jogáveis da nacionalidade e um terceiro entre TODOS os clubes jogáveis do mundo, excluindo os dois anteriores. Sem filtros de força, divisão, reputação ou base. Para países com menos de dois clubes, preservar os nacionais disponíveis e completar com clubes de países jogáveis geograficamente próximos: priorizar fronteira terrestre, ordenar por distância geodésica entre capitais, usar países distintos para as duas vagas regionais quando possível, e sortear uniformemente dentro de cada país elegível. Se só houver um país próximo elegível, permitir dois clubes distintos dele. Sem filtros esportivos; terceira vaga mundial permanece independente, sem duplicatas. Validar ilhas, países sem liga e catálogo insuficiente. Persistir sorteio na criação.
 - [ ] Condições da proposta calculadas por força, estrutura, elenco e concorrência posicional; nenhum efeito na elegibilidade do sorteio.
-- [ ] Consultar todas as ofertas sem aceitar; negociar remuneração, duração, número disponível e avaliar bônus, multa e plano de empréstimo; respostas reais do clube e confirmação explícita.
+- [x] Consultar todas as ofertas sem aceitar, com confirmação explícita pelo botão Assinar contrato.
+- [ ] Negociar remuneração, duração, número disponível e avaliar bônus, multa e plano de empréstimo; respostas reais do clube e confirmação explícita.
 - [ ] Auditar estrutura de base e treinamento, conectar ao desenvolvimento, potencial dinâmico e eficiência de treino; concorrência e política de base/empréstimo influenciam minutos e oportunidades. Sem garantias de titularidade. Calibrar e testar.
 - [ ] Preservar saves e demais modos; testar distribuição, persistência, negociação e regressão. Não publicar sem aprovação.
 
-Status: requisitos registrados; implementação e artes ainda pendentes. Indicadores e fórmula apresentados no chat são protótipos, não dados reais.
+Status: mesa e envelopes integrados ao fluxo existente; sorteio, condições de negociação, numeração negociada, cinemática de partida e demais sistemas ainda pendentes. Nesta etapa, os valores e a elegibilidade atuais não mudam; indicadores e fórmula propostos no chat continuam protótipos.
 
 ## Numeração da camisa — negociação inicial
 - [ ] Remover etapa independente de escolha de número no fluxo Signature; escolher dentro da proposta antes da assinatura.

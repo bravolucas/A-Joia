@@ -37,7 +37,7 @@ for(const width of [320,390,1440])test(`Signature posição em ${width}px`,async
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await avancar.click();
  await expect(tela).toHaveCount(0);
- await expect(page.locator('.cc-signature')).toHaveCount(0);
+ await expect(page.locator('.cc-signature[data-passo="3"]')).toBeVisible();
  await page.getByRole('button',{name:'← Voltar'}).click();
  await expect(tela.getByRole('button',{name:'GOL — Goleiro'})).toHaveAttribute('aria-pressed','true');
 });

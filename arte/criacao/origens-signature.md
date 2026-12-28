@@ -1,0 +1,2 @@
+# Signature — origens complementares
+Coleção fotográfica original gerada para A JOIA, com seis cenas fictícias em grade 2×3: rua, interior, prodígio, projeto social, início tardio e escola de goleiros (ordem de leitura). Imagens sem marcas comerciais e sem identificação de pessoas reais. WebP único, recortado na interface. As seis outras origens conservam as fotografias existentes da coleção de origem.

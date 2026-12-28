@@ -31,7 +31,7 @@ for(const width of [320,390,1440])test(`Signature primeiro clube: propostas e co
  const depois=await lerSave(page,'ajoia_rapido_v1');expect(depois.c.flags.baseEscolhida).not.toBe(true);expect(depois.c.clubeNome).toBe(antes.c.clubeNome);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const nome=nomes[0];
- await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.emulateMedia({reducedMotion:width===320?'reduce':'no-preference'});
  await cards.first().click();await expect(cards.first()).toHaveClass(/pc-envelope-abrindo/);
  const confirmacao=page.getByRole('dialog',{name:'Proposta do '+nome});await expect(confirmacao).toBeVisible();
  await confirmacao.getByRole('button',{name:'Assinar com o '+nome}).click();
@@ -39,9 +39,18 @@ for(const width of [320,390,1440])test(`Signature primeiro clube: propostas e co
  await expect(tela.locator('.pc-documento')).toContainText(nome);
  await expect(tela.locator('.pc-documento')).toContainText('Lucas Bravo');
  await expect(tela.locator('.pc-camisa')).toBeVisible();
+ await expect(tela.locator('.pc-assinatura-nome')).toHaveText('Lucas Bravo');
+ await expect(tela.locator('.pc-cinema-clube-texto strong')).toHaveText(nome);
+ await expect(tela.locator('.pc-doc-dados')).toContainText(antes.evento.opcoes.find(op=>op.oferta?.clube===nome).oferta.ligaNome);
+ const foto=await tela.locator('.pc-cinema-foto').evaluate(el=>getComputedStyle(el).backgroundImage);
+ expect(foto).toContain('assinatura-signature');
+ const arquivo=foto.match(/url\(["']?([^"')]+)["']?\)/)?.[1];expect(arquivo).toBeTruthy();
+ expect(await page.evaluate(async src=>(await fetch(src)).ok,arquivo)).toBe(true);
  const limites=await tela.locator('.pc-cinema').evaluate(el=>({altura:el.getBoundingClientRect().bottom,botao:el.querySelector('.pc-pular').getBoundingClientRect().bottom}));expect(limites.botao).toBeLessThanOrEqual(limites.altura);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await page.getByRole('button',{name:'Entrar no clube →'}).click();
+ if(width===320){await page.waitForTimeout(850);await expect(tela).toBeVisible();} 
+ if(width===1440){await expect(tela.locator('.pc-carimbo')).toBeVisible();await expect(tela).toHaveCount(0,{timeout:7000});}else await page.getByRole('button',{name:'Entrar no clube →'}).click();
  await expect(tela).toHaveCount(0);
  const save=await lerSave(page,'ajoia_rapido_v1');expect(save.c.clubeNome).toBe(nome);expect(save.c.flags.baseEscolhida).toBe(true);
+ await page.reload();await page.getByRole('button',{name:/Continuar · Lucas/}).click();await expect(tela).toHaveCount(0);
 });

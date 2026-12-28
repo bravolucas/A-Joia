@@ -4,7 +4,7 @@
 - [ ] Cinemática curta de partida de base, atleta observado por olheiros, transição para mesa; capricho, realismo esportivo, opção de pular.
 - [x] Mesa vista de cima, cenário realista, três envelopes fechados com cores, escudo e nome dinâmicos; sem escudos incorporados às artes estáticas.
 - [x] Animação de hover, abertura de envelope, papel saindo e expandindo em documento interativo; fechar e retornar à mesa sem aceitar.
-- [x] Documento personalizado por clube e assinatura cinematográfica; consulta antes de aceitar, arte e dados do catálogo. Validação desktop/mobile e movimento reduzido nesta etapa.
+- [x] Documento personalizado por clube e assinatura cinematográfica reformulada: fotograma original de centro de formação, papel timbrado, assinatura tipográfica animada com nome do atleta, competição, escudo/camisa dinâmicos, carimbo, progresso e botão de entrada. Transição automática de 5,6 s (ou antecipada por botão); movimento reduzido exige avanço explícito. Sem alterar o motor de ofertas ou a numeração.
 - [x] Produzir artes WebP para mesa e envelope; aprovação/publicação ainda pendentes.
 
 ## Implementação técnica pendente
@@ -15,7 +15,7 @@
 - [ ] Auditar estrutura de base e treinamento, conectar ao desenvolvimento, potencial dinâmico e eficiência de treino; concorrência e política de base/empréstimo influenciam minutos e oportunidades. Sem garantias de titularidade. Calibrar e testar.
 - [ ] Preservar saves e demais modos; testar distribuição, persistência, negociação e regressão. Não publicar sem aprovação.
 
-Status: mesa e envelopes integrados ao fluxo existente; sorteio, condições de negociação, numeração negociada, cinemática de partida e demais sistemas ainda pendentes. Nesta etapa, os valores e a elegibilidade atuais não mudam; indicadores e fórmula propostos no chat continuam protótipos.
+Status: mesa, envelopes e nova assinatura cinematográfica integrados ao fluxo existente; sorteio, condições de negociação, numeração negociada, cinemática de partida e demais sistemas ainda pendentes. Nesta etapa, os valores e a elegibilidade atuais não mudam; indicadores e fórmula propostos no chat continuam protótipos.
 
 ## Numeração da camisa — negociação inicial
 - [ ] Remover etapa independente de escolha de número no fluxo Signature; escolher dentro da proposta antes da assinatura.

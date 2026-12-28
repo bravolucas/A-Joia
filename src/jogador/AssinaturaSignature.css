@@ -1,0 +1,53 @@
+/* Cinemática de assinatura: um fotograma esportivo, papel timbrado e tinta animada.
+   Isolada da mesa de propostas e das demais cenas do jogo. */
+@font-face{font-family:CaveatSignature;src:url(../../arte/fontes/caveat-signature-400.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}
+.pc-tela .pc.pc-signature.pc-assinando .pc-cinema-signature{padding:0;min-height:0;overflow:visible;background:#0a1624}
+.pc-cinema-signature .pc-cinema-main{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,47%) minmax(0,1fr);gap:22px;align-items:end;min-height:620px;padding:34px clamp(22px,4vw,48px) 30px;overflow:hidden}
+.pc-cinema-signature .pc-cinema-foto{background:linear-gradient(90deg,#081522fa 0%,#0a1726ee 28%,#0a1726a8 42%,#0a172619 70%),linear-gradient(0deg,#081321 0%,transparent 28%),var(--pc-foto) 65% center/cover;animation:pcCamera 5.6s ease-out both}
+.pc-cinema-signature .pc-cinema-titulo h2{margin:12px 0 20px;font-size:clamp(36px,4.8vw,61px);line-height:.99;letter-spacing:-.035em}
+.pc-cinema-esquerda{position:relative;z-index:1;min-width:0;align-self:center}
+.pc-cinema-signature .pc-documento{width:100%;max-width:430px;padding:24px 26px 23px;margin:0;background:repeating-linear-gradient(135deg,#ad967616 0 1px,transparent 1px 21px),linear-gradient(145deg,#f8f1df,#e8dfc8);border:1px solid #d9c6a1;box-shadow:3px 5px 0 #aca18b,6px 9px 0 #786e60,0 19px 35px #0008,inset 0 0 0 4px #efe5cd,inset 0 0 0 5px #bfae8d;animation:pcPapel .65s ease both}
+.pc-cinema-signature .pc-doc-topo{gap:12px;padding-bottom:13px;border-bottom:1px solid #b4a88d}
+.pc-cinema-signature .pc-doc-topo img,.pc-doc-monograma{width:51px;height:51px;flex:none;object-fit:contain}
+.pc-doc-monograma{display:grid;place-items:center;border:1px solid #867657;color:#263d55;font:700 22px var(--pc-display)}
+.pc-cinema-signature .pc-doc-topo strong{font-size:clamp(20px,2.4vw,28px)}
+.pc-cinema-signature .pc-documento h3{font-size:clamp(22px,2.5vw,29px);margin:17px 0 17px;letter-spacing:-.015em}
+.pc-doc-dados{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:0}
+.pc-doc-dados>div{min-width:0;border-bottom:1px solid #b9ad945e;padding-bottom:7px}
+.pc-doc-dados dt{font:600 9px/1.3 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#586779}
+.pc-doc-dados dd{margin:4px 0 0;font:600 17px/1.25 var(--pc-display);color:#20354c;overflow-wrap:anywhere}
+.pc-doc-dados .pc-nome{font-size:21px}
+.pc-firma{position:relative;margin-top:15px;min-width:0}
+.pc-assinatura-nome{display:block;min-height:36px;line-height:1.35;padding:0 2px 3px;color:#203c64;font-family:CaveatSignature,"Segoe Script","Apple Chancery",cursive;font-style:normal;font-weight:400;font-size:clamp(29px,3vw,42px);overflow-wrap:anywhere;transform:rotate(-2deg);transform-origin:left center;clip-path:inset(0 100% 0 0);animation:pcSignatureInk 1.25s .7s ease-out forwards}
+.pc-firma-legenda{display:block;border-top:1px solid #b3a88e;padding-top:4px;font:500 9px/1.4 Inter,sans-serif;color:#596578;text-transform:uppercase;letter-spacing:.08em}
+.pc-cinema-signature .pc-doc-final{justify-content:flex-end;margin-top:10px}
+.pc-cinema-signature .pc-carimbo{font-size:12px;color:#286647;border:2px solid #286647;padding:5px 8px;animation:pcCarimbo .35s 2.1s both}
+.pc-cinema-clube{position:relative;z-index:1;justify-self:end;display:flex;align-items:center;gap:12px;max-width:100%;min-width:0;background:linear-gradient(100deg,#0c1a2be9,#0a1624f0);padding:12px 18px 12px 10px;border:1px solid #b39a6e;border-left:3px solid var(--pc-cor);box-shadow:0 12px 25px #0006;animation:pcRevela .55s 2.35s both}
+.pc-cinema-signature .pc-camisa{height:90px;width:84px;flex:0 0 84px;margin:0;bottom:auto;animation:none;filter:drop-shadow(0 3px 5px #0008)}
+.pc-cinema-clube-texto{min-width:0}
+.pc-cinema-clube-texto small{display:block;font:600 10px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:#d3bb91}
+.pc-cinema-clube-texto strong{display:block;max-width:270px;font:700 clamp(22px,3vw,40px)/1.05 var(--pc-display);text-transform:uppercase;overflow-wrap:anywhere;color:#f4efdf;margin-top:5px}
+.pc-cinema-signature .pc-cinema-rodape{display:flex;gap:24px;align-items:center;justify-content:space-between;padding:15px clamp(20px,4vw,48px);background:#0b1726;border-top:1px solid #8d7958}
+.pc-cinema-progresso{position:relative;flex:1;height:3px;background:#2d4054;overflow:hidden}
+.pc-cinema-progresso span{position:absolute;inset:0;background:linear-gradient(90deg,#8e744a,#f0d8a4);transform-origin:left;animation:pcSignatureProgress 5.6s linear both}
+.pc-cinema-signature .pc-pular{width:min(100%,245px);flex:0 0 auto;margin:0;bottom:auto}
+@keyframes pcSignatureInk{to{clip-path:inset(0 0 0 0)}}
+@keyframes pcSignatureProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:760px){
+ .pc-cinema-signature .pc-cinema-main{grid-template-columns:1fr;gap:12px;min-height:0;padding:16px 16px 15px}
+ .pc-cinema-signature .pc-cinema-esquerda{display:contents}
+ .pc-cinema-signature .pc-cinema-titulo{min-height:175px;align-self:start;display:flex;flex-direction:column;justify-content:flex-end}
+ .pc-cinema-signature .pc-cinema-titulo h2{font-size:clamp(35px,8.5vw,48px);max-width:80%;margin:9px 0 0;text-shadow:0 3px 12px #061323,0 2px 4px #061323}
+ .pc-cinema-signature .pc-cinema-foto{height:240px;background:linear-gradient(0deg,#0a1624 0%,#0a16241a 70%,#0a162421),linear-gradient(90deg,#071320b3 0%,transparent 70%),var(--pc-foto) 73% 36%/cover}
+ .pc-cinema-signature .pc-documento{justify-self:center;max-width:540px;padding:15px 17px}
+ .pc-cinema-signature .pc-doc-topo img,.pc-doc-monograma{width:42px;height:42px}
+ .pc-cinema-signature .pc-documento h3{margin:10px 0}.pc-cinema-signature .pc-doc-dados{gap:5px}.pc-cinema-signature .pc-doc-dados>div{padding-bottom:5px}.pc-cinema-signature .pc-firma{margin-top:9px}.pc-cinema-signature .pc-doc-final{margin-top:6px}
+ .pc-cinema-signature .pc-doc-final{margin-top:8px}
+ .pc-cinema-clube{justify-self:stretch;padding:9px 13px;gap:12px}
+ .pc-signature.pc-assinando .pc-cinema-signature .pc-camisa{height:56px;width:54px;flex-basis:54px;bottom:auto;margin:0}
+ .pc-cinema-clube-texto strong{font-size:25px}
+ .pc-cinema-signature .pc-cinema-rodape{padding:9px 16px;gap:8px;flex-direction:column}
+ .pc-cinema-progresso{width:100%;flex:auto}
+ .pc-cinema-signature .pc-pular{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.pc-cinema-signature .pc-assinatura-nome{clip-path:none}.pc-cinema-progresso span{transform:none}}

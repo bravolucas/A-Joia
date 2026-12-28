@@ -1,3 +1,4 @@
+import {lerArquivo} from './helpers/arquivo-browser.mjs';
 import {test,expect} from '@playwright/test';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
@@ -20,7 +21,7 @@ for(const width of [320,390,768,1366])test('Hall preserva cartas ao iniciar outr
  await page.getByRole('button',{name:'Hall da Fama',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Hall da Fama',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Atleta anterior'})).toBeVisible();
- const acervo=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),CHAVE_ACERVO_EXPRESS);
+ const acervo=JSON.parse(await lerArquivo(page,CHAVE_ACERVO_EXPRESS));
  expect(acervo.carreiras[0].cartas.some(c=>c.edicao==='libertadores')).toBe(true);
  expect(acervo.carreiras[0].pico).toBe(85);
  const dimensoes=await page.evaluate(()=>{
@@ -68,7 +69,7 @@ test('Hall pagina coleções extensas e permite filtrar as edições sem perder 
  expect(rect.height/rect.width).toBeLessThan(1.35);
  await page.emulateMedia({reducedMotion:'reduce'});
  expect(await destaque.locator('.cx-brilho').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
- const acervo=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),CHAVE_ACERVO_EXPRESS);
+ const acervo=JSON.parse(await lerArquivo(page,CHAVE_ACERVO_EXPRESS));
  expect(acervo.carreiras[0].cartas.length).toBeGreaterThan(16);
  expect(erros).toEqual([]);
 });

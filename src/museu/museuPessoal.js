@@ -1,5 +1,6 @@
 import {feitoEstadualHistoricoValido} from '../dados/estaduaisHistoricos.js';
 import {lerPersistente} from '../simulacao/armazenamentoMundo.js';
+import {arquivos} from '../simulacao/arquivoPermanente.js';
 import {lerCarreira,compactarRegistro} from '../simulacao/arquivoSave.js';
 import {SAVE_HISTORIA,SAVE_EXPRESS,SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
 import {podioTemporada,destaquesMuseu,marcasMuseu} from './curadoriaMuseu.js';
@@ -10,7 +11,7 @@ const n=x=>Number.isFinite(x)?Math.max(0,x):0;
 const texto=x=>typeof x==='string'?x:'';
 const slug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const hash=s=>[...s].reduce((h,v)=>Math.imul(h^v.charCodeAt(0),16777619)>>>0,2166136261).toString(36);
-const armazenamento=()=>{try{return globalThis.localStorage;}catch{return null;}};
+const armazenamento=arquivos;
 const premio=t=>/bola.?ouro|bota.?ouro|yashin|artilheiro|premio|melhor|revelacao/i.test(t.tipo||'');
 const anoDe=(t,c)=>anoRegistroTemporada(c,t);
 export const SALAS_MUSEU=[{id:'entrada',nome:'Salão de entrada',sub:'Uma vida em exposição',numero:'01'},{id:'camisas',nome:'Sala das camisas',sub:'Os lugares que viraram casa',numero:'02'},{id:'trofeus',nome:'Sala dos troféus',sub:'Cada conquista tem uma história',numero:'03'},{id:'lembrancas',nome:'Arquivo de lembranças',sub:'Os detalhes que ficaram',numero:'04'},{id:'tunel',nome:'Túnel da carreira',sub:'Volte a cada capítulo',numero:'05'},{id:'selecao',nome:'A camisa do país',sub:'Quando você representou uma nação',numero:'06'},{id:'pessoas',nome:'Quem esteve com você',sub:'Encontros que marcaram o caminho',numero:'07'},{id:'treinador',nome:'Do campo ao banco',sub:'Uma nova maneira de fazer história',numero:'08'}];
@@ -107,7 +108,7 @@ export function registrarMuseuEncerrado(c,{modo='rapido',chaveSave,temporadas,fa
  if(c.tecnico)copia.tecnico=Array.isArray(c.tecnico.temporadas)?{...selecionar(c.tecnico,['clube','aposentado','saidasVoluntarias']),temporadas:c.tecnico.temporadas.map(temporadaDoAcervo),memoriaJogador:{auxiliar:c.tecnico.memoriaJogador?.auxiliar}}:selecionar(c.tecnico,['nome','estilo','prestigio','temporadas']);
  if(c.tecnicoSelecao)copia.tecnicoSelecao=selecionar(c.tecnicoSelecao,['nome','estilo','prestigio']);
  const registro={id,c:copia,temporadas:ts,modo,chaveSave:chaveSave??anterior?.chaveSave,nome:c.nome||'Sua carreira',encerrada:true,vistos:[...new Set([...(Array.isArray(anterior?.vistos)?anterior.vistos:[]),...(visto?[fase]:[])])]};
- todos.carreiras[id]=registro;const json=JSON.stringify(todos);storage.setItem(CHAVE_MUSEUS_ENCERRADOS,json.length>200000?compactarRegistro(json):json);return true;
+ todos.carreiras[id]=registro;const json=JSON.stringify(todos);storage.setItem(CHAVE_MUSEUS_ENCERRADOS,!storage.semLimite&&json.length>200000?compactarRegistro(json):json);return true;
  }catch{return false;}
 }
 export function carreirasDisponiveis(storage=armazenamento(),{chaves=null,incluirEncerradas=true}={}){

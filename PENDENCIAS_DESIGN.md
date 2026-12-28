@@ -22,3 +22,10 @@ Status: requisitos registrados; implementação e artes ainda pendentes. Indicad
 - [ ] Validar disponibilidade na assinatura e persistir número escolhido no atleta, contrato e apresentação no vestiário. Não sobrescrever números de saves existentes.
 - [ ] Se não houver números livres suficientes em alguma faixa, definir tratamento com o usuário antes de flexibilizar a regra; nunca oferecer número ocupado.
 - [ ] Testar faixas, duplicidades, persistência, confirmação e regressão dos demais modos.
+
+## Vestiário — conceito aprovado
+- [ ] Cinemática de apresentação apenas no início da carreira, curta e pulável; não repetir em transferências ou renovações.
+- [ ] Quatro cenários WebP reutilizáveis conforme infraestrutura efetiva do clube; escudo, cores, camisa, sobrenome e número negociado dinâmicos.
+- [ ] Vestiário permanente opcional nos dois modos História; objetos interativos por hover/toque: camisa, chuteiras, prancheta, celular, bolsa, fotografias e saída. Reutilizar sistemas existentes de identidade, hierarquia, mensagens, condição física e memórias.
+- [ ] Atualizar ambiente sem cinematográfica em transferências, renovações e mudança de número; preservar objetos pessoais, memórias, conquistas e braçadeira quando aplicável.
+- [ ] Preservar Express, saves e navegação rápida; testar desktop/mobile e acessibilidade. Artes e implementação pendentes.

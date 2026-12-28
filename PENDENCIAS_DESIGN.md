@@ -36,3 +36,11 @@ Status: requisitos registrados; implementação e artes ainda pendentes. Indicad
 - Caixa de entrada com e-mails, notificações, decisões pendentes e comunicação contextual do mundo simulado; celular com conversas interativas em aplicativo fictício de mensagens, contatos e histórico. Integrar eventos reais do motor, consequências das respostas e persistência, evitando notificações decorativas ou duplicadas.
 - Proposta de navegação a validar: Central, Caixa de entrada, Celular, Meu jogador, Meu clube, Competições, Mercado, Mundo do futebol, Vida pessoal, Minha história, Vestiário.
 - Artes, implementação e testes pendentes; não publicar sem aprovação.
+
+## Career Hub — refinamento solicitado
+- Central como guia dinâmico e interativo, informações essenciais visíveis, atalhos contextuais, personalidade em resumo; acabamento visual posterior.
+- Botão Avançar fixo, destacado e contextual. Motor deve impedir avanço quando decisão indispensável à simulação estiver pendente; popup lista pendências e links diretos para resolução; validar resolução real, persistência e impedir bypass por outros caminhos de avanço. Mensagens informativas não bloqueiam.
+- Caixa de entrada com abas horizontais Mensagens e Comunicados oficiais. Conversas informais (inclusive treinador) no aplicativo; comunicados oficiais do clube, empresário e treinador. Decisões pendentes dentro do comunicado original, sem aba separada.
+- Meu jogador: atributos, overall e contrato (retirar contrato de Meu clube). Dar destaque a treinamento, evolução e condição física juntos; localização definitiva a validar. Personalidade em resumo na Central.
+- Competições, Mercado, Mundo do futebol e Vestiário mantidos. Vida pessoal (loja, finanças, relacionamentos, patrimônio) e Minha história aguardam detalhamento e aprovação.
+- Implementação e testes ainda pendentes; preservar saves e Express.

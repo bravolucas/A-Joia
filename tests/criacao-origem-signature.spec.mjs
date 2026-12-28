@@ -8,7 +8,7 @@ for(const width of [320,390,1440])test(`Signature origem: cartas e sorteio em ${
  await page.getByRole('button',{name:'Avançar →'}).click();await page.getByRole('button',{name:'Avançar →'}).click();
  await page.getByRole('button',{name:'ATA — Centroavante'}).click();await page.getByRole('button',{name:'Avançar →'}).click();
  const tela=page.locator('.cc-signature[data-passo="3"]'),cartas=tela.getByRole('group',{name:'Origens disponíveis'}).getByRole('button');
- await expect(tela).toBeVisible();await expect(cartas).toHaveCount(3);
+ await expect(tela).toBeVisible();await tela.getByRole("button",{name:"Abrir pacote de origem"}).click();await expect(cartas).toHaveCount(3);
  await expect(tela.getByRole('heading',{name:'Toda joia tem uma origem'})).toBeVisible();
  const conferir=async()=>{
   const nomes=await cartas.locator('h2').allTextContents();expect(new Set(nomes).size).toBe(3);
@@ -32,7 +32,7 @@ for(const width of [320,390,1440])test(`Signature origem: cartas e sorteio em ${
  const ultimas=await cartas.locator('h2').allTextContents();expect(ultimas).not.toEqual(iniciais);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await cartas.first().click();await expect(page.getByRole('heading',{name:'Qual é o seu jeito de jogar?'})).toBeVisible();
- await expect(page.locator('.cc-signature')).toHaveCount(0);
+ await expect(page.locator('.cc-signature[data-passo="4"]')).toBeVisible();await page.getByRole('button',{name:'Abrir pacote de perfil'}).click();await expect(page.locator('.cc-carta')).toHaveCount(3);
  await page.getByRole('button',{name:'← Voltar'}).click();
  expect(await cartas.locator('h2').allTextContents()).toEqual(ultimas);await expect(sortear).toBeDisabled();
  await expect(cartas.first()).toHaveAttribute('aria-pressed','true');

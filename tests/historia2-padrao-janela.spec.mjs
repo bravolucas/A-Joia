@@ -18,7 +18,7 @@ async function criarPelaTela(page,nome){
  await page.getByRole('textbox',{name:'Nome do atleta'}).fill(nome);await page.getByRole('textbox',{name:'Número favorito'}).fill('9');
  await page.getByRole('button',{name:'Avançar →'}).click();await page.getByRole('button',{name:'Avançar →'}).click();
  await page.getByRole('button',{name:'ATA — Centroavante',exact:true}).click();await page.getByRole('button',{name:'Avançar →'}).click();
- await page.locator('.cc-carta').first().click();await page.locator('.cc-carta').first().click();
+ await page.getByRole('button',{name:'Abrir pacote de origem'}).click();await page.locator('.cc-carta').first().click();await page.getByRole('button',{name:'Abrir pacote de perfil'}).click();await page.locator('.cc-carta').first().click();
  await expect(page.locator('.cc')).toHaveCount(0);
 }
 

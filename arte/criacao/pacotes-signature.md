@@ -1,0 +1,2 @@
+# A JOIA Signature — colecionáveis
+Embalagem original metalizada azul e champagne e mosaico de doze fotografias fictícias de futebol gerados para A JOIA. Sem marcas de terceiros. Na ordem de leitura do mosaico 3×4: precoce, maturado, midiatico, ascensao, guerreiro, festeiro, estudioso, destemido, disciplinado, carismatico, resiliente, intenso. As cartas de origem reutilizam as artes aprovadas anteriormente. A abertura e o rasgo são efeitos CSS sobre a imagem da embalagem; nenhum sorteio ou atributo depende da animação.

@@ -4,8 +4,7 @@ import {TONS_PELE,CORES_CABELO,normalizarAparencia} from '../comum/aparenciaCine
 import CamisaSignature from './CamisaSignature.jsx';
 import NacionalidadeSignature from './NacionalidadeSignature.jsx';
 import PosicaoSignature from './PosicaoSignature.jsx';
-import OrigemSignature from './OrigemSignature.jsx';
-import {ARTE} from '../comum/arte.js';
+import PacoteSignature from './PacoteSignature.jsx';
 import {POSICOES,NACIONALIDADES,PERSONALIDADES} from '../dados/data.js';
 import {ORIGENS_RAPIDO,PES,NUMERO_PADRAO,dadosDoDia,codigoDoDia,normalizarCodigo} from './rapido.js';
 import './CriacaoCarreira.css';
@@ -14,9 +13,10 @@ import {focosFormacaoH3} from './historia2/formacaoSelecaoFinancas.js';
 const titulos=['Sua primeira camisa','De onde vem o seu futebol?','Onde você decide o jogo?','Toda joia tem uma origem','Qual é o seu jeito de jogar?'];
 const sortear=(todos,anteriores=[])=>{let pool=todos.filter(x=>!anteriores.includes(x.id));if(pool.length<3)pool=todos;return [...pool].map(x=>({x,r:Math.random()})).sort((a,b)=>a.r-b.r).slice(0,3).map(v=>v.x);};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function fotoPerfil(id){return ['midiatico','carismatico','festeiro'].includes(id)?ARTE.coletiva:['estudioso','maturado','resiliente'].includes(id)?ARTE.mental:ARTE.treino;}
 export default function TelaCriacao({onCriar,ritmoInicial='normal',previewHistoria2=false}){
  const [passo,S]=useState(0),[modo,M]=useState('livre'),[nome,N]=useState(''),[numero,NU]=useState('10'),[pe,P]=useState('destro'),[nac,NA]=useState('BRA'),[pos,PO]=useState(''),[origem,O]=useState(''),[perfil,PE]=useState(''),[codigo,C]=useState(''),[anim,A]=useState(false),[gerando,G]=useState(false);
+ const [pacotes,PACK]=useState({origem:false,perfil:false});
+ const marcarPacote=tipo=>PACK(p=>p[tipo]?p:{...p,[tipo]:true});
  const [simulacaoLiga,SL]=useState('jogo-a-jogo');
  const [prologo,PR]=useState('');
  const nomesFoco={velocidade:'Velocidade',drible:'Drible',finalizacao:'Finalização',passe:'Passe',defesa:'Defesa',fisico:'Físico'};
@@ -30,7 +30,7 @@ export default function TelaCriacao({onCriar,ritmoInicial='normal',previewHistor
  const pode=passo===0?nome.trim().length>=2&&+numero>=1:passo===1?!!nac:passo===2?!!pos:passo===3?!!origem:!!perfil;
  function escolherCarta(id){if(anim||gerando)return;if(passo===3){O(id);S(4);window.scrollTo({top:0,behavior:'instant'});}else{PE(id);G(true);onCriar({nome,nac,posicao:pos,origem,personalidade:id,pe,numero:+numero,numeroFavorito:+numero,codigo:normalizarCodigo(codigo),ritmo:ritmoInicial,simulacaoLiga,aparencia,...(previewHistoria2&&focosFormacaoH3(pos).includes(prologo)?{prologoH3:prologo}:{})});}}
  function avancar(){if(anim||gerando||!pode)return;A(true);const reduz=window.matchMedia('(prefers-reduced-motion: reduce)').matches;timer.current=setTimeout(()=>{A(false);if(dia||passo===4){G(true);onCriar(dia?{nome,...dia,ritmo:ritmoInicial,simulacaoLiga,aparencia}:{nome,nac,posicao:pos,origem,personalidade:perfil,pe,numero:+numero,numeroFavorito:+numero,codigo:normalizarCodigo(codigo),ritmo:ritmoInicial,simulacaoLiga,aparencia});}else{S(passo+1);window.scrollTo({top:0,behavior:'instant'});}},reduz?0:passo===0?1100:650);}
- return <div className={`cc ${passo<=3?'cc-signature':''} ${anim?'cc-avancando':''}`} data-passo={passo}>
+ return <div className={`cc ${passo<=4?'cc-signature':''} ${anim?'cc-avancando':''}`} data-passo={passo}>
  <nav className="cc-progresso" aria-label="Etapas da criação">{['Identidade','País','Posição','Origem','Perfil'].map((t,i)=><span key={t} aria-current={passo===i?'step':undefined} className={passo>=i?'cc-feito':''}><b>{i+1}</b>{t}</span>)}</nav>
  <header><span className="cc-kicker">A JOIA · PRIMEIRO CAPÍTULO</span><h1 tabIndex="-1" ref={heading}>{titulos[passo]}</h1><p>{['Seu nome nas costas. O número favorito é um desejo; a camisa será escolhida no clube.','Escolha seu país ou deixe o destino decidir.','Toque em uma posição no campo.','Três caminhos possíveis. Um deles é o seu.','Talento é só o começo. Escolha como construir sua carreira.'][passo]}</p></header>
  <div className="cc-corpo" key={passo}>
@@ -57,9 +57,9 @@ export default function TelaCriacao({onCriar,ritmoInicial='normal',previewHistor
  </>}
  {passo===1&&<NacionalidadeSignature nac={nac} nome={nome} onEscolher={NA} onSortear={()=>NA(pick(NACIONALIDADES.filter(n=>n.id!==nac)).id)}/>}
  {passo===2&&<PosicaoSignature pos={pos} nome={nome} onEscolher={PO} onSortear={()=>PO(pick(POSICOES.filter(p=>p.id!==pos)).id)}/>}
- {passo===4&&previewHistoria2&&modo==='livre'&&<fieldset className="cc-controles"><legend>Prólogo opcional · seu primeiro treino</legend><p>Escolha o foco da sua avaliação inicial. O registro não aumenta atributos nem muda o sorteio dos clubes.</p><div className="cc-pes"><button type="button" aria-pressed={!prologo} onClick={()=>PR('')}>Início direto</button>{focosFormacaoH3(pos).map(a=><button type="button" key={a} aria-pressed={prologo===a} onClick={()=>PR(a)}>{nomesFoco[a]}</button>)}</div></fieldset>}
- {passo===3&&<OrigemSignature origens={origens} origem={origem} restantes={3-ro} bloqueado={gerando||anim} onEscolher={escolherCarta} onSortear={()=>{if(ro>=3)return;OS(sortear(ORIGENS_RAPIDO,origens.map(x=>x.id)));RO(v=>v+1);O('');}}/>}
- {passo===4&&<div className="cc-sorteio"><div className="cc-baralho" role="group" aria-label="Personalidades disponíveis">{perfis.map(i=><button key={i.id} className="cc-carta" aria-pressed={perfil===i.id} disabled={gerando||anim} onClick={()=>escolherCarta(i.id)}><img src={fotoPerfil(i.id)} alt=""/><span><small>SEU PERFIL</small><h2>{i.nome||i.label}</h2><p>{i.desc}</p>{i.perk&&<b>{i.perk}</b>}<em>{perfil===i.id?'✓ Escolhido':'Escolher este caminho'}</em></span></button>)}</div><button className="cc-aleatorio" disabled={rp>=3} onClick={()=>{if(rp>=3)return;PS(sortear(PERSONALIDADES,perfis.map(x=>x.id)));RP(v=>v+1);PE('');}}>↻ Novas opções · {3-rp} restantes</button><p role="status">{perfis.map(i=>i.label).join(' · ')}</p></div>}
- </div><footer><button className="cc-voltar" disabled={passo===0||anim||gerando} onClick={()=>S(passo-1)}>← Voltar</button><span>{passo+1} / 5</span>{passo<3&&<button className="cc-avancar" disabled={!pode||anim||gerando} onClick={avancar}>{gerando?'Montando sua carreira…':anim?passo===0?'Preparando sua camisa…':'Vamos nessa…':dia||passo===4?'Começar carreira':'Avançar →'}</button>}{passo>=3&&<span>{gerando?'Montando sua carreira…':'Toque em uma carta para seguir'}</span>}</footer>
+ {passo===4&&previewHistoria2&&modo==='livre'&&<fieldset className="cc-controles cc-pack-prologo"><legend>Prólogo opcional · seu primeiro treino</legend><p>Escolha o foco da sua avaliação inicial. O registro não aumenta atributos nem muda o sorteio dos clubes.</p><div className="cc-pes"><button type="button" aria-pressed={!prologo} onClick={()=>PR('')}>Início direto</button>{focosFormacaoH3(pos).map(a=><button type="button" key={a} aria-pressed={prologo===a} onClick={()=>PR(a)}>{nomesFoco[a]}</button>)}</div></fieldset>}
+ {passo===3&&<PacoteSignature tipo="origem" opcoes={origens} escolhido={origem} restantes={3-ro} bloqueado={gerando||anim} revelado={pacotes.origem} onRevelar={()=>marcarPacote('origem')} onEscolher={escolherCarta} onSortear={()=>{if(ro>=3)return;OS(sortear(ORIGENS_RAPIDO,origens.map(x=>x.id)));RO(v=>v+1);O('');}}/>}
+ {passo===4&&<PacoteSignature tipo="perfil" opcoes={perfis} escolhido={perfil} restantes={3-rp} bloqueado={gerando||anim} revelado={pacotes.perfil} onRevelar={()=>marcarPacote('perfil')} onEscolher={escolherCarta} onSortear={()=>{if(rp>=3)return;PS(sortear(PERSONALIDADES,perfis.map(x=>x.id)));RP(v=>v+1);PE('');}}/>}
+ </div><footer><button className="cc-voltar" disabled={passo===0||anim||gerando} onClick={()=>S(passo-1)}>← Voltar</button><span>{passo+1} / 5</span>{passo<3&&<button className="cc-avancar" disabled={!pode||anim||gerando} onClick={avancar}>{gerando?'Montando sua carreira…':anim?passo===0?'Preparando sua camisa…':'Vamos nessa…':dia||passo===4?'Começar carreira':'Avançar →'}</button>}{passo>=3&&<span>{gerando?'Montando sua carreira…':pacotes[passo===3?'origem':'perfil']?'Toque em uma carta para seguir':'Abra seu pacote'}</span>}</footer>
  </div>;
 }

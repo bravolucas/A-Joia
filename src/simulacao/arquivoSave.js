@@ -4,6 +4,8 @@ const MARCA='ajoia-arquivo-lz1';
 export function serializarCarreira(valor){
  return JSON.stringify(valor,(chave,v)=>((chave==='universo'&&v?.versao)||(chave==='mundo'&&v?.jogadores)||(chave==='historiaFutebol'&&v?.atletas)||(chave==='tecnicoExpress'&&(v?.universoCompacto||v?.mercadoTecnicosIA)))?{formato:MARCA,dados:LZString.compressToUTF16(JSON.stringify(v))}:v);
 }
+/** Comprime um registro inteiro (texto JSON). lerCarreira abre os dois formatos. */
+export const compactarRegistro=json=>JSON.stringify({formato:MARCA,dados:LZString.compressToUTF16(json)});
 export function lerCarreira(texto){
  return JSON.parse(texto,(chave,v)=>{
   if(v?.formato!==MARCA)return v;

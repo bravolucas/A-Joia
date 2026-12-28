@@ -1,5 +1,6 @@
 import {feitoEstadualHistoricoValido} from '../dados/estaduaisHistoricos.js';
 import {lerPersistente} from '../simulacao/armazenamentoMundo.js';
+import {lerCarreira,compactarRegistro} from '../simulacao/arquivoSave.js';
 import {SAVE_HISTORIA,SAVE_EXPRESS,SAVE_TREINADOR} from '../simulacao/chavesCarreira.js';
 import {podioTemporada,destaquesMuseu,marcasMuseu} from './curadoriaMuseu.js';
 import {conquistouLiga} from '../historia/historiaFutebol.js';
@@ -87,7 +88,7 @@ const ROTULOS_CARREIRA = {
  [SAVE_EXPRESS]: 'Express clássico',
  [SAVE_TREINADOR]: 'Treinador',
 };
-function lerAcervos(storage){const bruto=JSON.parse(storage?.getItem(CHAVE_MUSEUS_ENCERRADOS)||'{"versao":1,"carreiras":{}}');if(bruto?.versao!==1||!bruto.carreiras||typeof bruto.carreiras!=='object'||Array.isArray(bruto.carreiras))throw new Error('Acervo inválido');return bruto;}
+function lerAcervos(storage){const bruto=lerCarreira(storage?.getItem(CHAVE_MUSEUS_ENCERRADOS)||'{"versao":1,"carreiras":{}}');if(bruto?.versao!==1||!bruto.carreiras||typeof bruto.carreiras!=='object'||Array.isArray(bruto.carreiras))throw new Error('Acervo inválido');return bruto;}
 const selecionar=(obj,campos)=>Object.fromEntries(campos.filter(k=>obj?.[k]!==undefined).map(k=>[k,obj[k]]));
 function temporadaDoAcervo(t){const r=selecionar(t,['ano','idade','clube','ligaId','liga','ligaNome','temporadaLabel','jogos','gols','assist','defesas','cleanSheets','numero','torcidaFim','torcida','titulosLista','campeaoLiga','vencedorLiga','feitosHistoricos','lesao','rebaixado','premios','numeroSelecao','destaques','vitorias','empates','derrotas','posicao','titulosConquistados','campeao','competicao','interrompida','pediuDemissao','objetivo','bola','rankingBO','postoBO','ovr','ovrAntes','ovrDepois']);
  if(t.amistososSelecao)r.amistososSelecao=selecionar(t.amistososSelecao,['ano','nome','tipo','convocado','jogos','gols','assist','defesas']);
@@ -106,7 +107,7 @@ export function registrarMuseuEncerrado(c,{modo='rapido',chaveSave,temporadas,fa
  if(c.tecnico)copia.tecnico=Array.isArray(c.tecnico.temporadas)?{...selecionar(c.tecnico,['clube','aposentado','saidasVoluntarias']),temporadas:c.tecnico.temporadas.map(temporadaDoAcervo),memoriaJogador:{auxiliar:c.tecnico.memoriaJogador?.auxiliar}}:selecionar(c.tecnico,['nome','estilo','prestigio','temporadas']);
  if(c.tecnicoSelecao)copia.tecnicoSelecao=selecionar(c.tecnicoSelecao,['nome','estilo','prestigio']);
  const registro={id,c:copia,temporadas:ts,modo,chaveSave:chaveSave??anterior?.chaveSave,nome:c.nome||'Sua carreira',encerrada:true,vistos:[...new Set([...(Array.isArray(anterior?.vistos)?anterior.vistos:[]),...(visto?[fase]:[])])]};
- todos.carreiras[id]=registro;storage.setItem(CHAVE_MUSEUS_ENCERRADOS,JSON.stringify(todos));return true;
+ todos.carreiras[id]=registro;const json=JSON.stringify(todos);storage.setItem(CHAVE_MUSEUS_ENCERRADOS,json.length>200000?compactarRegistro(json):json);return true;
  }catch{return false;}
 }
 export function carreirasDisponiveis(storage=armazenamento(),{chaves=null,incluirEncerradas=true}={}){

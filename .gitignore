@@ -3,7 +3,6 @@ dist
 .DS_Store
 *.local
 .vite
-package-lock.json
 test-results
 playwright-report
 resultados-auditoria

@@ -1,0 +1,52 @@
+/* Exclusivo do calendário da carreira de jogador no História. */
+html body .rp-jogador .sig-agenda{
+ width:min(1150px,calc(100% - 24px));margin:16px auto 36px;
+ --ouro:#f2d59d;--linha:#acc8de31;--texto:#f7f1e4;
+}
+html body .sig-agenda .cal-temporada{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;
+}
+.sig-agenda .cal-topo{order:-3}
+.sig-agenda .cal-proximo{order:-2}
+html body .rp-jogador .sig-agenda .cal-topo{
+ background:linear-gradient(95deg,#061526ed,#10283c55),url('../../arte/diamond/r11-estadio-noite-1280.webp') center 52%/cover;
+ border:1px solid var(--linha);border-radius:22px;padding:22px;align-items:center;flex-wrap:wrap
+}
+.sig-agenda .cal-topo .dx-liga-marca>div>strong{font:700 30px/1.1 Oswald,sans-serif;color:var(--texto)}
+.sig-agenda .cal-situacao strong{color:var(--ouro);font:700 36px/1 Oswald,sans-serif}
+html body .rp-jogador .sig-agenda :is(.cal-lista,.cal-bloco,.cal-ritmo,.cal-proximo){
+ background:linear-gradient(135deg,#183349,#0d2033);border:1px solid var(--linha);border-radius:20px;padding:18px;min-width:0
+}
+html body .rp-jogador .sig-agenda .cal-proximo{
+ background:linear-gradient(115deg,#071726f5,#11293ce3 55%,#091a2bc9),url('../../arte/diamond/r10-estadio-grande-768.webp') center/cover;
+ gap:14px
+}
+html body .rp-jogador .sig-agenda .cal-proximo>small{color:var(--ouro);font-weight:750;line-height:1.6}
+html body .rp-jogador .sig-agenda .ct-season-preview{background:transparent;padding:8px 0;gap:18px;min-width:0}
+html body .rp-jogador .sig-agenda .ct-season-preview strong{font:700 clamp(26px,3vw,38px)/1.15 Oswald,sans-serif;color:var(--texto);overflow-wrap:anywhere}
+html body .rp-jogador .sig-agenda .ct-primary{background:linear-gradient(115deg,#ffedc7,#e5c28a);color:#0d2436;box-shadow:0 4px 0 #947649,0 9px 18px #03091666;border-radius:28px;min-height:48px}
+.sig-agenda .cal-pulos button:last-child{grid-column:1/-1}
+html body .rp-jogador .sig-agenda .cal-pulos button{background:#12283bbd;border-color:var(--linha)}
+html body .rp-jogador .sig-agenda .cal-ritmo button[aria-pressed=true]{background:#304552;border-color:var(--ouro);color:var(--ouro);box-shadow:inset 0 -2px var(--ouro)}
+html body .rp-jogador .sig-agenda :is(.cal-lista summary,.cal-bloco>h3,.cal-ritmo h3){font:600 22px/1.25 Oswald,sans-serif!important;color:var(--texto)}
+html body .rp-jogador .sig-agenda .cal-mes h3{color:var(--ouro);font-size:12px;text-transform:uppercase}
+html body .rp-jogador .sig-agenda .cal-item{border-color:var(--linha);min-height:49px}
+html body .rp-jogador .sig-agenda .cal-item time{font:600 20px/1 Oswald,sans-serif}
+html body .rp-jogador .sig-agenda .cal-hoje{color:var(--ouro);background:#cfa96f1c;border-radius:18px;padding:6px 9px}
+html body .rp-jogador .sig-agenda .cal-tabela td{padding:9px 6px;border-color:var(--linha)}
+html body .rp-jogador .sig-agenda .cal-tabela .cal-eu td{background:#edcf9220;color:var(--ouro)}
+.sig-agenda :is(button,summary):focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+@media(hover:hover){
+ html body .rp-jogador .sig-agenda button:enabled:hover{filter:brightness(1.16);border-color:var(--ouro)}
+ .sig-agenda .cal-item:hover{background:#acc8de0d}
+}
+@media(min-width:900px){
+ html body .sig-agenda .cal-temporada{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .sig-agenda .cal-topo{grid-column:1/-1}
+ .sig-agenda .cal-lista{grid-column:2;grid-row:2/4;max-height:690px;overflow:auto;scrollbar-color:#53748b transparent}
+ .sig-agenda .cal-ritmo,.sig-agenda .cal-proximo{grid-column:1}
+}
+@media(max-width:480px){
+ html body .rp-jogador .sig-agenda :is(.cal-lista,.cal-bloco,.cal-ritmo,.cal-proximo,.cal-topo){padding:13px}
+ .sig-agenda .cal-ritmo button{font-size:13px}
+}

@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test';
+import {criarJogador,jogarTemporada} from '../src/jogador/rapido.js';
+import {instalarSave,lerSave} from './helpers/save-browser.mjs';
+for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Calendário da História '+width,async({page})=>{
+ await page.setViewportSize({width,height});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const c=criarJogador({nome:'Atleta Teste',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,ritmo:'normal',simulacaoLiga:'jogo-a-jogo',codigo:'SIG-CAL'});
+ c.clubeNome='Santos';c.flags.baseEscolhida=true;c.desafioAno=c.ano;
+ const temporada=jogarTemporada(c,{copasInterativas:true});
+ await page.goto('http://127.0.0.1:4173/A-Joia/');
+ await instalarSave(page,{v:1,etapa:'estadual',c:temporada.c||c,card:temporada.card,auto:false});
+ await page.reload();await page.getByRole('button',{name:/Continuar · Atleta Teste/}).click();
+ const cal=page.getByRole('region',{name:'Calendário da temporada'});
+ await expect(cal).toBeVisible();
+ const fechar=page.getByRole('button',{name:'Fechar janela'});
+ if(await fechar.count())await fechar.first().click();
+ await page.evaluate(()=>document.fonts.ready);
+ if(process.env.CAL_FOTO&&width!==320)await page.screenshot({path:'/mnt/data/Competicoes-'+process.env.CAL_FOTO+'-'+width+'.png'});
+ await expect(page.locator(".sig-agenda .cal-proximo")).toBeVisible();
+ const antes=await lerSave(page);
+ await cal.locator('.cal-mais').click();
+ await expect(cal.locator('.cal-mais')).toHaveText('Mostrar menos');
+ expect(await cal.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ expect((await lerSave(page)).card.ligaPropria.indice).toBe(antes.card.ligaPropria.indice);
+});

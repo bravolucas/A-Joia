@@ -105,7 +105,7 @@ for(const width of [390,1366])test(`calendário do jogador: liga rodada a rodada
  const c=criarJogador({nome:'Atleta do calendário',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,codigo:'CAL-ATLETA-UI'});c.clubeNome='Flamengo';c.flags.baseEscolhida=true;c.desafioAno=c.ano;
  await page.goto('http://127.0.0.1:4173/A-Joia/');
  await instalarSave(page,{v:1,etapa:'evento',c,auto:false},'ajoia_rapido_v1');await page.reload();
- await page.getByRole('button',{name:/Continuar · Atleta do calendário/}).click();await page.locator('.tp-carta').first().click();
+ await page.getByRole('button',{name:/Continuar · Atleta do calendário/}).click();await page.locator('.tp-carta').first().click();await page.locator('.tps-jogar').click();
  const cal=page.getByRole('region',{name:'Calendário da temporada'});
  for(let i=0;i<40;i++){
   await page.waitForTimeout(500);const d=page.getByRole('dialog');

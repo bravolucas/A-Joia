@@ -15,7 +15,7 @@ for(const width of [390,1366])test(`loja do jogador: compra direta, UP e recarga
  await loja.getByRole('button',{name:'UPs temporários',exact:true}).click();await expect(loja.locator('.lj-grid article')).toHaveCount(17);
  const item=nome=>loja.locator('.lj-grid article').filter({has:page.getByRole('heading',{name:nome,exact:true})});
  await expect(loja.getByRole('button',{name:'Confirmar compra'})).toHaveCount(0);
- const antes=await item('UP de finalização').boundingBox();
+ await item('UP de finalização').getByRole('button',{name:/^Comprar/}).scrollIntoViewIfNeeded();const antes=await item('UP de finalização').boundingBox();
  await item('UP de finalização').getByRole('button',{name:/^Comprar/}).dblclick();
  await expect(loja.getByRole('status')).toContainText('ativado por 1 temporada');
  const depois=await item('UP de finalização').boundingBox();expect(Math.abs(depois.y-antes.y)).toBeLessThan(2);

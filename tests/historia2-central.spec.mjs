@@ -18,8 +18,9 @@ for(const width of [360,390,768,1024,1366,1920])test(`H16 central, navegação e
  await expect(central).toBeVisible();
  const antes=await lerSave(page);
  for(const nome of ['Visão geral','Agenda','Mensagens','Diário','Imprensa','Relações','Seleção','Finanças','Histórico']){
-  await central.getByRole('button',{name:nome,exact:nome!=='Mensagens'}).click();
-  await expect(central.getByRole('button',{name:nome,exact:nome!=='Mensagens'})).toHaveAttribute('aria-pressed','true');
+  const abaCentral=central.getByRole('navigation',{name:'Áreas da central'}).getByRole('button',{name:nome,exact:nome!=='Mensagens'});
+  await abaCentral.click();
+  await expect(abaCentral).toHaveAttribute('aria-pressed','true');
   const largura=await central.evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));expect(largura.scroll).toBeLessThanOrEqual(largura.client+2);
   await central.screenshot({path:info.outputPath('central-'+nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s/g,'-')+'.png')});
  }

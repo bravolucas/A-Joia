@@ -1,5 +1,6 @@
 import React,{useLayoutEffect,useRef} from 'react';
 import './CentralSignature.css';
+import TextoComLinks from '../historia/TextoComLinks.jsx';
 
 function irPara(id){
  const alvo=document.getElementById(id);
@@ -46,7 +47,7 @@ export default function CentralSignature({c,clube,posicao,numero,acao,pendente,o
     <div className="csg-marca"><i aria-hidden="true"/> MODO HISTÓRIA <span> / </span> {c.ano}</div>
     <p className="csg-central-titulo">Central da carreira</p>
     <h2>{c.nome}</h2>
-    <div className="csg-dados"><span>{clube}</span><span>{posicao}</span><span>#{numero}</span><span>{c.idade} anos</span></div>
+    <div className="csg-dados"><span><TextoComLinks c={c}>{clube}</TextoComLinks></span><span>{posicao}</span><span>#{numero}</span><span>{c.idade} anos</span></div>
    </div>
    <div className="csg-comando">
     <div className="csg-sinal" data-pendente={pendente}><i aria-hidden="true"/>{pendente?'Decisão pendente':'Próxima ação'}</div>

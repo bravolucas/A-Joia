@@ -1253,7 +1253,7 @@ function ResumoCompacto({ signature=false, card, onDetalhes }) {
       {signature ? <>
         <div className="rsg-topo">
           <ClubDot club={clubeDe(card.clube)} size={42}/>
-          <div><small>Temporada {card.ano}</small><strong>{card.clube}</strong></div>
+          <div><small>Temporada {card.ano}</small><strong><TextoComLinks>{card.clube}</TextoComLinks></strong></div>
           <AnelNota nota={card.nota}/>
         </div>
         <dl>{[["Jogos",card.jogos],["Gols",card.gols],["Assist.",card.assist],["OVR",delta>0?"+"+delta:delta||"="]].map(([nome,valor])=>

@@ -25,7 +25,19 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('decisões mo
  for(const o of evento.opcoes){const botao=painel.getByRole('button',{name:new RegExp(o.label)});await expect(botao).toBeVisible();await expect(botao).toContainText(o.dica);}
  expect(await painel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- if(process.env.DECISAO_CAPTURE&&width!==320)await capturar(page,painel,'A_JOIA_decisao_signature_'+width);
+ const deck=painel.locator('.eds-options--deck');
+ await expect(deck).toBeVisible();
+ expect(await deck.evaluate(e=>getComputedStyle(e).display)).toBe(width>=900?'grid':'flex');
+ const escolha=painel.getByRole('button',{name:/Aceitar a nova função/});
+ expect(await escolha.evaluate(e=>parseFloat(getComputedStyle(e).borderRadius))).toBeGreaterThan(12);
+ if(width>=900){
+  const pos=await deck.locator('button[data-risco]').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().top));
+  expect(new Set(pos.map(Math.round)).size).toBe(1);
+ }
+ if(process.env.DECISAO_CAPTURE&&width!==320)await capturar(page,painel,'A_JOIA_decisao_moderno_'+width);
+ await page.keyboard.press('Tab');
+ await escolha.focus();
+ await expect(escolha.locator('.eds-escolher b')).toHaveCSS('background-color','rgb(240, 214, 165)');
  await painel.getByRole('button',{name:/Aceitar a nova função/}).focus();expect((await lerSave(page)).c).toEqual(antes.c);
  await painel.getByRole('button',{name:/Aceitar a nova função/}).click();
  const depois=await lerSave(page);expect(depois.c).not.toEqual(antes.c);
@@ -35,5 +47,5 @@ test('probabilidades reais de decisão permanecem visíveis',async({page})=>{
  const painel=page.locator('.rp-evento'),op=evento.opcoes.find(o=>o.chances);
  const botao=painel.getByRole('button',{name:new RegExp(op.label)});
  for(const x of op.chances)await expect(botao).toContainText(Math.round(x.p*100)+'%');
- if(process.env.DECISAO_CAPTURE)await capturar(page,painel,'A_JOIA_decisao_risco_signature');
+ if(process.env.DECISAO_CAPTURE)await capturar(page,painel,'A_JOIA_decisao_moderno_risco');
 });

@@ -4,6 +4,7 @@ import {estiloCenarioDiamond} from '../comum/diamond/estiloCenarioDiamond.js';
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
 import CentralSignature from './CentralSignature.jsx';
 import './EventoDecisaoSignature.css';
+import comissaoDecisaoSignature from '../../arte/diamond/r36-comissao-tecnica-1280.webp';
 import MeuJogadorSignature from './MeuJogadorSignature.jsx';
 import MeuClubeSignature from './MeuClubeSignature.jsx';
 import CaixaEntradaSignature from './CaixaEntradaSignature.jsx';
@@ -1318,11 +1319,13 @@ function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedir
   const [ligas, setLigas] = useState(false);
   const [prazoEmprestimo,setPrazoEmprestimo]=useState(1);
   const opcoesVisiveis=evento.id==='emprestimo'?evento.opcoes.filter(o=>!o.oferta||(o.oferta.emprestimoAnos??1)===prazoEmprestimo):evento.opcoes;
+  const fotoEvento = signature && evento.id==='novoTecnico' ? comissaoDecisaoSignature : ARTE_EVENTO[evento.id];
+  const deckSignature = signature && opcoesVisiveis.length<=4 && opcoesVisiveis.every(o=>!o.oferta&&!o.escolherLiga&&!o.negociar);
   if(evento.id==='base'&&!resultado)return <PrimeiroClube evento={evento} jogador={jogador} onEscolher={onEscolher}/>;
   return (
     <div className={`rp-evento rp-painel overflow-hidden rp-entra ${resultado?'rp-evento-resultado':''} ${signature?'eds-signature':''}`}>
-      <div className={`relative px-4 pt-3.5 pb-2.5 flex items-start gap-3 ${signature?'eds-header':''}`} style={{ background: ARTE_EVENTO[evento.id]
-        ? `linear-gradient(90deg, ${signature?"rgba(7,19,33,.94) 0%, rgba(7,19,33,.72) 52%, rgba(7,19,33,.18) 100%":"rgba(7,19,33,.97) 0%, rgba(7,19,33,.88) 50%, rgba(7,19,33,.55) 100%"}), url(${ARTE_EVENTO[evento.id]}) right center/cover`
+      <div className={`relative px-4 pt-3.5 pb-2.5 flex items-start gap-3 ${signature?`eds-header ${fotoEvento?'':'eds-header--sem-foto'}`:''}`} style={{ background: fotoEvento
+        ? signature ? `linear-gradient(0deg,#0b1c2c 0%,#0b1c2ca6 33%,#0b1c2c00 85%),linear-gradient(90deg,#0b1c2ce8 0%,#0b1c2c38 65%,#0b1c2c00 100%),url(${fotoEvento}) center 42%/cover` : `linear-gradient(90deg, rgba(7,19,33,.97) 0%, rgba(7,19,33,.88) 50%, rgba(7,19,33,.55) 100%), url(${fotoEvento}) right center/cover`
         : evento.vida ? "linear-gradient(135deg, rgba(140,110,230,.18), transparent 70%)" : "linear-gradient(135deg, rgba(155,222,255,.14), transparent 70%)" }}>
         <span className="text-2xl w-11 h-11 rounded-xl bg-[#071321]/70 border border-white/10 flex items-center justify-center shrink-0"><Icone e={evento.icone} size={26} cor={evento.vida ? "#C7B8F5" : "#BCEAFF"} /></span>
         <div className="min-w-0">
@@ -1357,7 +1360,7 @@ function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedir
       )}
       {!resultado&&evento.id==='emprestimo'&&<div className="px-4 py-2 flex gap-2" role="group" aria-label="Duração do empréstimo">{[1,2].filter(anos=>evento.opcoes.some(o=>o.oferta?.emprestimoAnos===anos||(anos===1&&o.oferta&&!o.oferta.emprestimoAnos))).map(anos=><button key={anos} aria-pressed={prazoEmprestimo===anos} onClick={()=>setPrazoEmprestimo(anos)} className={`rp-opcao px-4 py-2 ${prazoEmprestimo===anos?'sel':''}`}>{anos} {anos===1?'temporada':'temporadas'}</button>)}</div>}
       {!resultado && (!evento.grade||evento.id==='emprestimo') && (
-        <div className="flex flex-col gap-2 p-4 pt-1">
+        <div className={`flex flex-col gap-2 p-4 pt-1 ${signature?'eds-options':''} ${deckSignature?'eds-options--deck':''}`}>
           {opcoesVisiveis.map((o) => {
             const r = RISCO[o.risco] || RISCO.seguro;
             if (o.escolherLiga) {
@@ -1399,7 +1402,7 @@ function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedir
                 <div className="flex items-center gap-2 eds-opcao-titulo">
                   {o.oferta && <ClubDot club={clubeDe(o.oferta.clube)} size={20} />}
                   <span className="font-bold text-[16px] text-[#F2F5F3] flex-1">{o.label}</span>
-                  {!o.chances && o.risco && (signature||o.risco !== "seguro") && <span className="rp-chip shrink-0" style={{ color: r.cor, background: r.bg }}>{r.label}</span>}
+                  {o.risco && (signature||(!o.chances && o.risco !== "seguro")) && <span className="rp-chip shrink-0 eds-risco" style={{ color: r.cor, background: r.bg }}>{r.label}</span>}
                 </div>
                 {o.oferta&&<ProjetoOferta c={jogador} nome={o.oferta.clube} projeto={o.oferta.projeto||projetoOferta(jogador,o.oferta.clube)}/>}
                 {o.dica && (o.oferta||signature) && <div className="text-[13px] text-[#9EB5C9] mt-0.5 eds-dica">{o.dica}</div>}
@@ -1412,7 +1415,7 @@ function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedir
                     ))}
                   </div>
                 )}
-                {signature&&<span className="eds-escolher" aria-hidden="true">Escolher <b>→</b></span>}
+                {signature&&<span className="eds-escolher" aria-hidden="true"><span>Escolher</span><b>→</b></span>}
               </button>
             );
           })}

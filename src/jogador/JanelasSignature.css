@@ -1,0 +1,104 @@
+/* A janela é um portal. A marca vem do jogador do História, inclusive na Copa. */
+dialog.jr-modal[data-jornada=signature]{
+  --ouro:#f2d39b;--marfim:#fff6e5;--gelo:#c8d9eb;--linha:1px solid #c0dcf52b;
+  --painel:linear-gradient(120deg,#1c3c5a,#0e243d);
+  color:var(--gelo);width:min(760px,calc(100vw - 20px));max-height:93dvh;
+  border:1px solid #adcae24a;border-radius:22px;background:linear-gradient(150deg,#132f4c,#061729 75%);
+  box-shadow:0 30px 90px #000a,inset 0 1px #ffffff20;overscroll-behavior:contain;
+}
+dialog[data-jornada=signature]::backdrop{background:#020d1dc9;backdrop-filter:blur(7px)}
+[data-jornada=signature]>.jr-modal-corpo{padding:18px 22px 22px;overflow-wrap:anywhere}
+[data-jornada=signature].jr-modal>header{
+  background:linear-gradient(105deg,#0b1c31 12%,#123451);border-bottom:var(--linha);padding:12px 22px;
+}
+[data-jornada=signature].jr-modal>header h2{
+  display:flex;align-items:center;gap:13px;color:var(--marfim);
+  font:italic 600 clamp(21px,3vw,28px)/1.18 Oswald,sans-serif;text-transform:uppercase;
+}
+[data-jornada=signature]>header h2:before{
+  content:'';width:10px;height:10px;flex:none;transform:rotate(45deg);
+  background:linear-gradient(135deg,#fff5d3 50%,#b48a50 51%);box-shadow:0 0 16px #fbd49166;
+}
+[data-jornada=signature].jr-modal>header button{
+  background:#0b203a;color:var(--marfim);width:44px;height:44px;flex:none;border:var(--linha);
+}
+[data-jornada=signature] :is(.car-planos button,.jr-escolha,.jr-parceiro,.jr-marcas article,.jr-selecionar label){
+  color:var(--gelo);background:var(--painel);border:var(--linha);border-radius:15px;
+}
+[data-jornada=signature] :is(.jr-marcas h3,.car-planos strong,.jr-escolha strong,.jr-parceiro h3,.jr-poster h2){
+  font:600 19px/1.25 Oswald,sans-serif;color:var(--marfim);
+}
+[data-jornada=signature] :is(.jr-escolha>b,.car-chegada-topo b,.jr-marcas a,.car-mais,.jr-poster article>b){color:var(--ouro)}
+[data-jornada=signature] :is(.car-planos span,.car-aviso,.car-legenda,.jr-elenco small,.jr-selecionar small,.jr-parceiro small,.jr-marcas article>span){color:var(--gelo)}
+[data-jornada=signature] .jr-escolha:disabled{opacity:1;background:#0c1f34;border-color:#bed5f11f}
+[data-jornada=signature] .jr-escolha:disabled>b{color:#adbed3}
+[data-jornada=signature] .jr-poster{background:linear-gradient(#071831b3,#061728 64%),url('../../arte/diamond/r11-estadio-noite-768.webp') center top/cover}
+[data-jornada=signature] .jr-selecionar label:has(:checked){border-color:var(--ouro);box-shadow:inset 3px 0 var(--ouro)}
+/* Vestiário */
+[data-jornada=signature] .car-chegada-topo{
+  padding:18px 24px;gap:22px;isolation:isolate;border:var(--linha);border-radius:18px;
+  background:linear-gradient(100deg,#04162b60,#05182edb 48%,#07152ac9),url('../../arte/diamond/r04-vestiario-prejogo-768.webp') center 45%/cover;
+}
+[data-jornada=signature] .car-chegada-topo>svg{width:132px;height:auto;filter:drop-shadow(0 9px 9px #010b1bb0)}
+[data-jornada=signature] .car-chegada-topo small{font:700 10px Inter,sans-serif;color:var(--ouro);letter-spacing:.16em}
+[data-jornada=signature] .car-chegada-topo h2{
+  color:var(--marfim);font:italic 600 clamp(23px,3.4vw,34px)/1.1 Oswald,sans-serif;text-transform:uppercase;margin:6px 0;
+}
+[data-jornada=signature] .car-chegada-topo p{color:#e2ecf6;font-size:13px}
+[data-jornada=signature] .car-aviso{margin:14px 0}
+[data-jornada=signature] .car-favorito{
+  text-align:center;border-radius:16px;color:#092039;border:1px solid #fff2c4;
+  background:linear-gradient(165deg,#ffefc7,#dfb779);box-shadow:inset 0 -3px #65451530;
+}
+[data-jornada=signature] .car-favorito:disabled{opacity:1;color:#c2d0e2;background:#091a30;border:var(--linha);box-shadow:none}
+[data-jornada=signature] .car-numeros{gap:8px}
+[data-jornada=signature] .car-numeros button{
+  background:linear-gradient(155deg,#2c547b,#112e4b 85%);border:1px solid #a7c7ec4a;
+  box-shadow:inset 0 1px #ffffff29,inset 0 -3px #06172b80,0 3px 7px #03112280;
+  color:var(--marfim);font:italic 600 23px Oswald,sans-serif;min-height:50px;
+}
+[data-jornada=signature] .car-legenda{font-size:11px;text-align:center}
+[data-jornada=signature] .car-mais{min-height:44px}
+/* Filtros, estatísticas e recordes */
+[data-jornada=signature] .jr-filtros{gap:5px;margin:10px 0}
+[data-jornada=signature] .jr-filtros button{
+  flex:1;background:#0b2139;color:#d7e6f6;border:var(--linha);border-radius:24px;padding:7px 9px;min-height:44px;font-weight:700;
+}
+[data-jornada=signature] .jr-elenco caption{font:italic 600 18px Oswald,sans-serif;text-transform:uppercase;color:var(--marfim)}
+[data-jornada=signature] .jr-elenco thead th{color:var(--ouro);text-align:center}
+[data-jornada=signature] .jr-elenco th:first-child{text-align:left}
+[data-jornada=signature] .jr-elenco tbody th{font-size:13px;color:var(--marfim)}
+[data-jornada=signature] .jr-elenco th small{font-size:11px;max-width:none}
+[data-jornada=signature] .jr-elenco td{font:500 16px Oswald,sans-serif}
+[data-jornada=signature] .jr-elenco td:nth-child(2){color:var(--ouro);font-weight:700}
+[data-jornada=signature] .jr-elenco tbody tr:nth-child(even){background:#94c7fd09}
+[data-jornada=signature] .jr-elenco tbody tr.jr-eu{background:linear-gradient(110deg,#28527a,#143552);box-shadow:inset 3px 0 var(--ouro)}
+[data-jornada=signature] .jr-elenco tbody th{padding-left:12px}
+[data-jornada=signature] .jr-elenco :is(td,th):not(:first-child){width:11%;white-space:nowrap}
+[data-jornada=signature] button:focus-visible{outline:2px solid #fff0c6;outline-offset:2px}
+[data-jornada=signature] :is(.car-numeros,.jr-filtros,header) button:enabled:is(:hover,:focus-visible),
+[data-jornada=signature] .jr-filtros button[aria-pressed=true]{
+  color:#071d34;background:linear-gradient(155deg,#fff0cc,#e4bd80);border-color:#fff0c6;box-shadow:inset 0 -3px #71502330;
+}
+[data-jornada=signature] :is(.jr-escolha,.car-planos button):enabled:is(:hover,:focus-visible){
+  background:linear-gradient(120deg,#2c5274,#13324e);border-color:var(--ouro);box-shadow:inset 4px 0 var(--ouro);
+}
+@media(max-width:540px){
+  [data-jornada=signature]>.jr-modal-corpo,[data-jornada=signature].jr-modal>header{padding:12px}
+  [data-jornada=signature] .car-chegada-topo{gap:10px;padding:14px 10px}
+  [data-jornada=signature] .car-chegada-topo>svg{width:30%}
+  [data-jornada=signature] .car-chegada-topo p{font-size:12px}
+  [data-jornada=signature] .car-numeros{gap:6px;grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+  [data-jornada=signature] .car-numeros button{min-height:45px}
+  [data-jornada=signature] .jr-filtros button{padding-inline:4px}
+  [data-jornada=signature] .jr-elenco :is(th,td){padding-inline:3px}
+  [data-jornada=signature] .jr-elenco tbody th{padding-left:8px}
+  [data-jornada=signature] .jr-elenco th small{font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+  dialog[data-jornada=signature][open]{animation:jrSignatureEntrada .22s cubic-bezier(.22,.76,.32,1)}
+  [data-jornada=signature] button{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+  [data-jornada=signature] .car-numeros button:is(:hover,:focus-visible){transform:translateY(-3px)}
+  [data-jornada=signature] .car-numeros button:active{transform:translateY(0)}
+}
+@keyframes jrSignatureEntrada{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}

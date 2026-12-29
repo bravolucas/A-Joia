@@ -1,3 +1,4 @@
+import "./JanelasSignature.css";
 import {numeroSelecaoDe} from './camisasCarreira.js';
 import VestiarioSignature from './VestiarioSignature.jsx';
 import TextoComLinks from '../historia/TextoComLinks.jsx';
@@ -43,10 +44,13 @@ export function FasesTemporada({etapa}){
  const idx=['estadual','copasClubes','calendarioLiga','calendario','momento','copa','janelaH8'].includes(etapa)?1:['fechamento','festa','resumo','coletiva','traco'].includes(etapa)?2:0;
  return <nav className="jr-fases" aria-label="Fases da temporada">{['Preparação','Campanha','Fechamento'].map((v,i)=><span key={v} aria-current={idx===i?'step':undefined} className={i===idx?'jr-atual':i<idx?'jr-passou':''}><b>{i+1}</b>{v}{i<2&&<i aria-hidden="true">→</i>}</span>)}</nav>;
 }
+export const JanelasSignature=React.createContext(false);
+
 export function Janela({titulo,onFechar,children,classe=''}){
+ const signature=React.useContext(JanelasSignature);
  const ref=useRef(null);
  useEffect(()=>{const anterior=document.activeElement,el=ref.current;el.showModal();const liberar=bloquearRolagem(document.body);return()=>{el.close();liberar();anterior?.focus({preventScroll:true});};},[]);
- return createPortal(<dialog className={`jr-modal ${classe}`} aria-label={titulo} ref={ref} onCancel={e=>{e.preventDefault();onFechar?.();}}><header><h2>{titulo}</h2>{onFechar&&<button onClick={onFechar} aria-label="Fechar jornada">×</button>}</header><div className="jr-modal-corpo">{children}</div></dialog>,document.body);
+ return createPortal(<dialog data-jornada={signature?"signature":undefined} className={`jr-modal ${classe}`} aria-label={titulo} ref={ref} onCancel={e=>{e.preventDefault();onFechar?.();}}><header><h2>{titulo}</h2>{onFechar&&<button onClick={onFechar} aria-label="Fechar jornada">×</button>}</header><div className="jr-modal-corpo">{children}</div></dialog>,document.body);
 }
 export function AlbumJornada({c}){
  const todos=[...Object.values(c.jornada?.primeiros||{}),...(c.jornada?.memorias||[])].filter((m,i,a)=>m?.id&&a.findIndex(v=>v?.id===m.id)===i);

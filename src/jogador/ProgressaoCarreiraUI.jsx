@@ -1,6 +1,6 @@
 import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import React,{useState} from 'react';
-import {Janela} from './JornadaUI.jsx';
+import {Janela,JanelasSignature} from './JornadaUI.jsx';
 import {CamisaPremium} from '../comum/VisualFutebol.jsx';
 import {CLUBES,NACIONALIDADES} from '../dados/data.js';
 import {camisaInfo,numeroSelecaoDe} from './camisasCarreira.js';
@@ -10,13 +10,23 @@ import LinkEntidade from '../historia/LinkEntidade.jsx';
 export function ChegadaCarreira({c,alvo='clube',precisaNumero=true,onNumero,onPlano}){
  const [todos,T]=useState(false),[aviso,V]=useState('');const info=camisaInfo(c,alvo),q=quadroTitularidade(c),nome=alvo==='selecao'?NACIONALIDADES.find(n=>n.id===c.nac)?.label||c.nac:info.nome;
  const escolher=n=>{try{onNumero(n,alvo);V('');}catch(e){V(e.message);}};
+ const signature=React.useContext(JanelasSignature);
+ const [sobMouse,setSobMouse]=useState(null);
+ const [emFoco,setEmFoco]=useState(null);
+ const previa=sobMouse??emFoco;
+ const destacar=n=>signature ? {
+   onMouseEnter:()=>setSobMouse(n),
+   onMouseLeave:()=>setSobMouse(null),
+   onFocus:()=>{setSobMouse(null);setEmFoco(n);},
+   onBlur:()=>setEmFoco(null),
+ } : {};
  const livres=todos?info.livres:info.livres.slice(0,18);
  return <Janela titulo={precisaNumero?`Sua camisa · ${nome}`:`Seu espaço · ${nome}`} classe="car-chegada" onFechar={undefined}>
   {alvo==='clube'&&nome&&!(c.temporadas||[]).length&&<CenarioDiamond id="r33-chegada-estadio"/>}
-  <div className="car-chegada-topo"><CamisaPremium nome={alvo==='clube'?nome:null} cor={CLUBES.find(x=>x.nome===nome)?.cor||'#217e52'} numero={precisaNumero?null:info.numero} sobrenome={String(c.nome||'Atleta').toUpperCase().split(' ').at(-1)}/><div><small>UM NOVO VESTIÁRIO</small><h2>{precisaNumero?'Escolha um número livre':'Como vai conquistar seu espaço?'}</h2><p>{precisaNumero?info.regra:`${q.projeto.nome}. ${q.projeto.texto}`}</p><b>Número favorito: {info.favorito}</b></div></div>
+  <div className="car-chegada-topo"><CamisaPremium nome={alvo==='clube'?nome:null} cor={CLUBES.find(x=>x.nome===nome)?.cor||'#217e52'} numero={precisaNumero?previa:info.numero} sobrenome={String(c.nome||'Atleta').toUpperCase().split(' ').at(-1)}/><div><small>UM NOVO VESTIÁRIO</small><h2>{precisaNumero?'Escolha um número livre':'Como vai conquistar seu espaço?'}</h2><p>{precisaNumero?info.regra:`${q.projeto.nome}. ${q.projeto.texto}`}</p><b>Número favorito: {info.favorito}</b></div></div>
   {precisaNumero?<><p className="car-aviso">{info.favoritoRetirado?`A camisa ${info.favorito} foi aposentada neste clube. Escolha outra para esta passagem.`:info.favorito>info.max?`Seu favorito não é permitido aqui. Guarde-o para o clube.`:info.ocupante?`A ${info.favorito} está com ${info.ocupante.nome}. ${info.requisito}`:`Seu favorito ${info.favorito} está livre.`}</p>
-   {info.favorito<=info.max&&!info.favoritoRetirado&&<button className="car-favorito" disabled={!!info.ocupante&&!info.podePedir} onClick={()=>escolher(info.favorito)}>{info.ocupante?'Pedir':'Escolher'} a camisa {info.favorito} ★<small>{info.ocupante?`Moral ${info.moral}/80 · prestígio ${info.prestigio}/75`:'Seu número favorito está disponível'}</small></button>}
-   <div className="car-numeros" aria-label="Números livres">{livres.map(n=><button key={n} onClick={()=>escolher(n)} aria-label={`Escolher camisa ${n}`}>{n}</button>)}</div>{!todos&&info.livres.length>18&&<button className="car-mais" onClick={()=>T(true)}>Ver todos os números livres</button>}
+   {info.favorito<=info.max&&!info.favoritoRetirado&&<button className="car-favorito" {...(!info.ocupante||info.podePedir?destacar(info.favorito):{})} disabled={!!info.ocupante&&!info.podePedir} onClick={()=>escolher(info.favorito)}>{info.ocupante?'Pedir':'Escolher'} a camisa {info.favorito} ★<small>{info.ocupante?`Moral ${info.moral}/80 · prestígio ${info.prestigio}/75`:'Seu número favorito está disponível'}</small></button>}
+   <div className="car-numeros" aria-label="Números livres">{livres.map(n=><button key={n} {...destacar(n)} onClick={()=>escolher(n)} aria-label={`Escolher camisa ${n}`}>{n}</button>)}</div>{!todos&&info.livres.length>18&&<button className="car-mais" onClick={()=>T(true)}>Ver todos os números livres</button>}
    <small className="car-legenda">Os demais números estão reservados no elenco simulado. Escolher um número salva e segue.</small>
   </>:<div className="car-planos">{PLANOS_ESPACO.map(p=><button key={p.id} onClick={()=>{try{onPlano(p.id);}catch(e){V(e.message);}}}><strong>{p.nome}</strong><span>{p.texto}</span></button>)}</div>}
   {aviso&&<p role="alert">{aviso}</p>}

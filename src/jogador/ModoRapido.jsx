@@ -3,6 +3,7 @@ import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {estiloCenarioDiamond} from '../comum/diamond/estiloCenarioDiamond.js';
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
 import CentralSignature from './CentralSignature.jsx';
+import './EventoDecisaoSignature.css';
 import MeuJogadorSignature from './MeuJogadorSignature.jsx';
 import MeuClubeSignature from './MeuClubeSignature.jsx';
 import CaixaEntradaSignature from './CaixaEntradaSignature.jsx';
@@ -1313,18 +1314,19 @@ function TelaTraco({ c, opcoes, onEscolher }) {
 }
 
 /* ---------- evento + preparação da próxima temporada ---------- */
-function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedirLiga, onAvancar, espera = 0 }) {
+function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedirLiga, onAvancar, espera = 0, signature = false }) {
   const [ligas, setLigas] = useState(false);
   const [prazoEmprestimo,setPrazoEmprestimo]=useState(1);
   const opcoesVisiveis=evento.id==='emprestimo'?evento.opcoes.filter(o=>!o.oferta||(o.oferta.emprestimoAnos??1)===prazoEmprestimo):evento.opcoes;
   if(evento.id==='base'&&!resultado)return <PrimeiroClube evento={evento} jogador={jogador} onEscolher={onEscolher}/>;
   return (
-    <div className={`rp-evento rp-painel overflow-hidden rp-entra ${resultado?'rp-evento-resultado':''}`}>
-      <div className="relative px-4 pt-3.5 pb-2.5 flex items-start gap-3" style={{ background: ARTE_EVENTO[evento.id]
-        ? `linear-gradient(90deg, rgba(7,19,33,.97) 0%, rgba(7,19,33,.88) 50%, rgba(7,19,33,.55) 100%), url(${ARTE_EVENTO[evento.id]}) right center/cover`
+    <div className={`rp-evento rp-painel overflow-hidden rp-entra ${resultado?'rp-evento-resultado':''} ${signature?'eds-signature':''}`}>
+      <div className={`relative px-4 pt-3.5 pb-2.5 flex items-start gap-3 ${signature?'eds-header':''}`} style={{ background: ARTE_EVENTO[evento.id]
+        ? `linear-gradient(90deg, ${signature?"rgba(7,19,33,.94) 0%, rgba(7,19,33,.72) 52%, rgba(7,19,33,.18) 100%":"rgba(7,19,33,.97) 0%, rgba(7,19,33,.88) 50%, rgba(7,19,33,.55) 100%"}), url(${ARTE_EVENTO[evento.id]}) right center/cover`
         : evento.vida ? "linear-gradient(135deg, rgba(140,110,230,.18), transparent 70%)" : "linear-gradient(135deg, rgba(155,222,255,.14), transparent 70%)" }}>
         <span className="text-2xl w-11 h-11 rounded-xl bg-[#071321]/70 border border-white/10 flex items-center justify-center shrink-0"><Icone e={evento.icone} size={26} cor={evento.vida ? "#C7B8F5" : "#BCEAFF"} /></span>
         <div className="min-w-0">
+          {signature&&<div className="eds-contexto">{evento.vida?"Vida fora de campo":"Carreira"} · {jogador.ano}</div>}
           <h2 className="display text-[14px] leading-snug text-[#F2F5F3]"><TextoComLinks>{evento.titulo}</TextoComLinks>{evento.vida && <span className="ml-1.5 align-middle rp-chip !text-[9px] !py-0.5" style={{ color: "#C7B8F5", background: "rgba(140,110,230,.18)" }}>vida</span>}</h2>
           <p className="text-[15px] text-[#C9D9E8] mt-1 leading-snug line-clamp-3"><TextoComLinks>{evento.texto}</TextoComLinks></p>
         </div>
@@ -1393,14 +1395,14 @@ function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedir
               );
             }
             return (
-              <button key={o.id} onClick={() => onEscolher(o.id)} className="rp-opcao px-3.5 py-2.5">
-                <div className="flex items-center gap-2">
+              <button key={o.id} onClick={() => onEscolher(o.id)} className="rp-opcao px-3.5 py-2.5" data-risco={signature?o.risco||"seguro":undefined}>
+                <div className="flex items-center gap-2 eds-opcao-titulo">
                   {o.oferta && <ClubDot club={clubeDe(o.oferta.clube)} size={20} />}
                   <span className="font-bold text-[16px] text-[#F2F5F3] flex-1">{o.label}</span>
-                  {!o.chances && o.risco && o.risco !== "seguro" && <span className="rp-chip shrink-0" style={{ color: r.cor, background: r.bg }}>{r.label}</span>}
+                  {!o.chances && o.risco && (signature||o.risco !== "seguro") && <span className="rp-chip shrink-0" style={{ color: r.cor, background: r.bg }}>{r.label}</span>}
                 </div>
                 {o.oferta&&<ProjetoOferta c={jogador} nome={o.oferta.clube} projeto={o.oferta.projeto||projetoOferta(jogador,o.oferta.clube)}/>}
-                {o.dica && o.oferta && <div className="text-[13px] text-[#9EB5C9] mt-0.5">{o.dica}</div>}
+                {o.dica && (o.oferta||signature) && <div className="text-[13px] text-[#9EB5C9] mt-0.5 eds-dica">{o.dica}</div>}
                 {o.chances && (
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {o.chances.map((x, i) => (
@@ -1410,6 +1412,7 @@ function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedir
                     ))}
                   </div>
                 )}
+                {signature&&<span className="eds-escolher" aria-hidden="true">Escolher <b>→</b></span>}
               </button>
             );
           })}
@@ -1423,6 +1426,7 @@ function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedir
               {efeitos.map((e) => <span key={e.txt} className="rp-chip" style={{ color: e.bom ? "#BCEAFF" : "#F0A99E", background: e.bom ? "rgba(155,222,255,.16)" : "rgba(227,107,91,.16)" }}><TextoComLinks>{e.txt}</TextoComLinks></span>)}
             </div>
           )}
+          {signature&&<span className="eds-continuar" aria-hidden="true">Continuar <b>→</b></span>}
           {espera > 0 && (
             <div className="mt-3 flex items-center gap-2">
               <div className="flex-1 h-1 rounded-full bg-white/10 overflow-hidden"><div key={resultado} className="rp-barra h-full bg-[#9BDEFF]" style={{ "--dur": `${espera}ms` }} /></div>
@@ -3101,7 +3105,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
                 </div>
               ) : evento ? (
                 <>
-                  <CartaoEvento jogador={c} key={`${evento.id}:${evento.texto}`} evento={evento} resultado={resultado} efeitos={estado.efeitos} onEscolher={escolherEvento} onPedirLiga={pedirLigaUI} onAvancar={avancar} espera={pausado ? 0 : espera} />
+                  <CartaoEvento jogador={c} signature={centralSignature} key={`${evento.id}:${evento.texto}`} evento={evento} resultado={resultado} efeitos={estado.efeitos} onEscolher={escolherEvento} onPedirLiga={pedirLigaUI} onAvancar={avancar} espera={pausado ? 0 : espera} />
                   {resultado && estado.manchete && c.ultimaTransferencia && <RecorteJornal manchete={estado.manchete} transf={c.ultimaTransferencia} />}
                 </>
               ) : estado.desafioResultado || desafioPendente(c) ? (

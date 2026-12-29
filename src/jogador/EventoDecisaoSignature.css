@@ -1,0 +1,48 @@
+/* Story decision dossier — existing events, choices and effects only. */
+html body .rp-jogador .rp-evento.eds-signature{background:linear-gradient(145deg,#233b51,#0b1d2e 75%);border:1px solid #849aad59;border-radius:0;box-shadow:0 12px 30px #02081066;color:#f6efe0;min-width:0}
+html body .rp-jogador .eds-signature .eds-header{min-height:160px;align-items:flex-end;padding:25px 23px 22px!important;gap:18px;position:relative;border-bottom:1px solid #b49a6866;isolation:isolate;overflow:hidden}
+.eds-header:before{content:"";position:absolute;inset:9px;z-index:-1;border:1px solid #d0bb873b;pointer-events:none}
+html body .rp-jogador .eds-signature .eds-header>span{width:54px;height:54px;background:linear-gradient(145deg,#31485a,#0b1a2b);border:1px solid #d3b57a91;border-radius:0;box-shadow:inset 0 1px #fff2,0 6px 15px #0005;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.eds-contexto{color:#e0c28a;text-transform:uppercase;letter-spacing:.15em;font-weight:800;font-size:10px;margin-bottom:7px}
+html body .rp-jogador .eds-signature .eds-header h2{font:800 clamp(27px,4vw,40px)/1.06 Oswald,'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#fff0d5;margin:0;text-shadow:0 2px 9px #0008;overflow-wrap:anywhere}
+html body .rp-jogador .eds-signature .eds-header p{display:block;overflow:visible;-webkit-line-clamp:unset;font-size:13px;line-height:1.5;color:#e3e8ed;margin:9px 0 0}
+html body .rp-jogador .eds-signature>.p-4{padding:15px!important;gap:12px}
+html body .rp-jogador .eds-signature>.p-3{padding:15px!important}
+html body .rp-jogador .eds-signature .rp-opcao{position:relative;min-width:0;border-radius:0;border:1px solid #8c9eae55;background:linear-gradient(135deg,#294257,#112538 75%);box-shadow:inset 0 1px #ffffff16,0 4px #071525;color:#f5ead6;transition:border-color .18s,background .18s,box-shadow .18s,transform .18s}
+html body .rp-jogador .eds-signature button.rp-opcao:hover,html body .rp-jogador .eds-signature button.rp-opcao:focus-visible,html body .rp-jogador .eds-signature div.rp-opcao:focus-within{border-color:#e0c38d;background:linear-gradient(135deg,#3b4d57,#1a3142);box-shadow:inset 0 1px #fff3,0 4px #755e39,0 8px 16px #0004;outline:0}
+html body .rp-jogador .eds-signature button.rp-opcao:active{transform:translateY(2px);box-shadow:0 1px #755e39}
+html body .rp-jogador .eds-signature button.rp-opcao[data-risco]{padding:14px 15px 12px!important;border-left:3px solid #9faeaa;text-align:left;display:block}
+html body .rp-jogador .eds-signature button.rp-opcao[data-risco=seguro]{border-left-color:#83bc9b}
+html body .rp-jogador .eds-signature button.rp-opcao[data-risco=equilibrado]{border-left-color:#d9bd84}
+html body .rp-jogador .eds-signature button.rp-opcao[data-risco=arriscado]{border-left-color:#de9a83}
+.eds-opcao-titulo{gap:10px;align-items:baseline}
+html body .rp-jogador .eds-signature .eds-opcao-titulo>span.font-bold{font:750 24px/1.15 Oswald,'Barlow Condensed',Impact,sans-serif;color:#fff0d5;text-transform:uppercase;overflow-wrap:anywhere}
+html body .rp-jogador .eds-signature .rp-chip{border-radius:0;font-size:10px;font-weight:750;padding:5px 8px;border:1px solid #adb3af33;white-space:normal}
+html body .rp-jogador .eds-signature .eds-dica{padding:8px 0;color:#cbd7df;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.eds-escolher{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#e5cca0;font-size:12px;font-weight:800;margin-top:8px;padding-top:9px;border-top:1px solid #c6b08335;min-height:30px}
+.eds-escolher b{font:500 22px/1 system-ui;color:#ebd19d}
+html body .rp-jogador .eds-signature button.rp-opcao:hover .eds-escolher{color:#fff1c9}
+html body .rp-jogador .eds-signature .rp-opcao.sel{border-color:#dcca98;background:linear-gradient(135deg,#66563b,#182b3c)}
+html body .rp-jogador .eds-signature [role=group][aria-label="Duração do empréstimo"]{padding:12px 15px 0}
+html body .rp-jogador .eds-signature .rp-opcao button:focus-visible,html body .rp-jogador .eds-signature button:not(.rp-opcao):focus-visible{outline:2px solid #efd49a;outline-offset:-2px}
+html body .rp-jogador .eds-signature.rp-evento-resultado{max-height:none}
+html body .rp-jogador .eds-signature>button[aria-label=Continuar]{position:relative;min-height:100px;padding:17px 15px!important;border-top:1px solid #b6a27a55;background:linear-gradient(145deg,#233d51,#132638)}
+html body .rp-jogador .eds-signature>button[aria-label=Continuar] p{color:#f6e8cf;font-size:16px;line-height:1.45}
+.eds-continuar{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;margin-top:14px;border:1px solid #f7e0b4;background:linear-gradient(145deg,#f7e4bf,#caaa73);box-shadow:inset 0 1px #fffa,0 3px #765c37;color:#162738;font-weight:850;font-size:14px}
+.eds-continuar b{font-weight:400;font-size:24px}
+@media(max-width:767px){
+ html body .rp-jogador .eds-signature .eds-header{min-height:156px;padding:18px 14px!important;gap:10px;align-items:flex-start}
+ html body .rp-jogador .eds-signature .eds-header>span{width:40px;height:40px;margin-top:6px}
+ html body .rp-jogador .eds-signature .eds-header>span svg{width:22px;height:22px}
+ .eds-contexto{font-size:9px;letter-spacing:.08em}
+ html body .rp-jogador .eds-signature .eds-header h2{font-size:clamp(24px,7vw,31px)}
+ html body .rp-jogador .eds-signature .eds-header p{font-size:12px}
+ html body .rp-jogador .eds-signature>.p-4,html body .rp-jogador .eds-signature>.p-3{padding:11px!important;gap:11px}
+ html body .rp-jogador .eds-signature button.rp-opcao[data-risco]{padding:11px 10px 8px!important}
+ html body .rp-jogador .eds-signature .eds-opcao-titulo>span.font-bold{font-size:20px}
+ html body .rp-jogador .eds-signature .rp-chip{font-size:9px;padding:4px 6px}
+ html body .rp-jogador .eds-signature .eds-dica{font-size:12px}
+ .eds-escolher{min-height:27px;margin-top:4px;padding-top:5px}
+ html body .rp-jogador .eds-signature .rp-opcao .truncate{white-space:normal;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){.eds-signature *{transition:none!important;animation:none!important}}

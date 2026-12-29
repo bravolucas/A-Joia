@@ -1,0 +1,27 @@
+import {test,expect} from '@playwright/test';
+import {criarJogador,jogarTemporada} from '../src/jogador/rapido.js';
+import {instalarSave,lerSave} from './helpers/save-browser.mjs';
+for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Partida da História '+width,async({page})=>{
+ await page.setViewportSize({width,height});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const c=criarJogador({nome:'Atleta Teste',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,ritmo:'normal',simulacaoLiga:'jogo-a-jogo',codigo:'SIG-CAL'});
+ c.clubeNome='Santos';c.flags.baseEscolhida=true;c.desafioAno=c.ano;
+ const temporada=jogarTemporada(c,{copasInterativas:true});
+ await page.addInitScript(()=>localStorage.setItem("a-joia:pular-sorteios","1"));
+ const {card}=temporada;
+ delete card.estadualEmJogo;delete card.calendarioCopas;
+ await page.goto('http://127.0.0.1:4173/A-Joia/');
+ await instalarSave(page,{v:1,etapa:'calendario',c:temporada.c||c,card,auto:false});
+ await page.reload();await page.getByRole('button',{name:/Continuar · Atleta Teste/}).click();
+ const jogo=page.locator('.liga-transmissao');
+ await expect(jogo.locator('.liga-duelo')).toContainText('Santos');
+ await page.evaluate(()=>document.fonts.ready);
+ const foto=async nome=>{if(process.env.FOTO&&width!==320)await page.screenshot({path:'/mnt/data/'+nome+'-'+process.env.FOTO+'-'+width+'.png'})};
+ await expect(jogo).toHaveClass(/sig-partida/);
+ expect(await jogo.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ await foto('Partida');
+ await jogo.locator('.cce-opcoes button').first().click();
+ await expect(jogo.locator('.liga-placar-topo')).toBeVisible({timeout:20000});
+ await foto('Placar');
+ expect((await lerSave(page)).card.ligaPropria.indice).toBe(1);
+});

@@ -1,0 +1,57 @@
+import {test,expect} from '@playwright/test';
+import {criarJogador,ovrDe} from '../src/jogador/rapido.js';
+import {instalarSave,lerSave} from './helpers/save-browser.mjs';
+const base='http://127.0.0.1:4173/A-Joia/';
+test.setTimeout(90000);
+function jogador(posicao='ATA'){
+ const c=criarJogador({nome:'Lucas Bravo',nac:'BRA',posicao,personalidade:'ascensao',origem:'base',pe:'destro',numero:posicao==='GOL'?1:9,ritmo:'normal',codigo:'PERFIL-SIG'});
+ c.flags.baseEscolhida=true;c.clubeNome='Santos';c.primeiroClube='Santos';c.idade=22;c.ano=2032;c.desafioAno=c.ano;
+ c.contrato={clube:'Santos',anos:3,restantes:2,salario:1000,multa:30000};c.torcida.Santos=68;c.moral=79;c.fama=34;c.patrimonio=5000;
+ Object.assign(c.attrs,{velocidade:78,finalizacao:82,passe:68,drible:75,defesa:48,fisico:72});
+ c.temporadas=[2029,2030,2031].map((ano,i)=>({ano,clube:'Santos',jogos:30+i,gols:10+i,assist:5,ovr:65+i*3,ovrDepois:68+i*3,idade:19+i,valor:3000+i*1000,titulos:[],nota:7,ligaId:'brasileirao',ligaNome:'Brasileirão',posLiga:5}));
+ c.totais={...c.totais,jogos:93,gols:33,assist:15};c.tracos=['finalizador','maestro'];return c;
+}
+async function abrir(page,c){
+ await page.goto(base);await instalarSave(page,{v:1,etapa:'evento',c,auto:false});await page.reload();await page.getByRole('button',{name:/Continuar · Lucas Bravo/}).click();
+ const botao=page.getByRole('button',{name:'Abrir ficha do jogador'});await botao.click();return botao;
+}
+for(const [width,height] of [[1440,1000],[390,844],[320,640]])test(`perfil responsivo preserva dados e atalhos ${width}`,async({page})=>{
+ await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:'reduce'});const c=jogador();const botao=await abrir(page,c);
+ const d=page.getByRole('dialog',{name:'Lucas Bravo',exact:true});await expect(d).toBeVisible();
+ if(process.env.PERFIL_BEFORE){if(width!==320)await page.screenshot({path:`/mnt/data/A_JOIA_perfil_antes_${width}.png`});return;}
+ await expect(d.getByRole('navigation',{name:'Áreas de Meu Jogador'}).getByRole('button',{name:'Perfil'})).toHaveAttribute('aria-current','location');
+ const antes=await lerSave(page);await expect(d.locator('.mjs-ovr strong')).toHaveText(String(ovrDe(c)));
+ await expect(d.getByLabel('Atributos atuais')).toContainText('Finalização');await expect(d.getByLabel('Atributos atuais')).toContainText('82');
+ await expect(d.getByRole('progressbar',{name:'Finalização'})).toHaveAttribute('aria-valuenow','82');
+ const tracos=d.getByLabel('Características de carreira');await expect(tracos).toContainText('Finalizador Clínico');await expect(tracos).toContainText('Maestro');await expect(tracos).toContainText('2 adquiridas');await expect(tracos.locator('article')).toHaveCount(2);
+ await expect(d.getByLabel('Números da carreira')).toContainText('93');
+ await expect(d.locator('.mjs-personagem')).toHaveAttribute('data-pose','neutro');
+ await expect.poll(()=>d.locator('.mjs-personagem').getAttribute('data-uniforme-status')).not.toBe('carregando');
+ expect(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ if(process.env.PERFIL_CAPTURE&&width!==320){await page.mouse.move(0,0);await page.screenshot({path:`/mnt/data/A_JOIA_meu_jogador_${width}.png`});}
+ if(process.env.PERFIL_CAPTURE&&width===1440){await tracos.scrollIntoViewIfNeeded();await page.screenshot({path:'/mnt/data/A_JOIA_meu_jogador_caracteristicas.png'});}
+ if(process.env.PERFIL_CAPTURE&&width===390){await d.locator('.mjs-atributos').scrollIntoViewIfNeeded();await page.screenshot({path:'/mnt/data/A_JOIA_meu_jogador_atributos_mobile.png'});}
+ await d.getByRole('navigation',{name:'Áreas de Meu Jogador'}).getByRole('button',{name:'Evolução',exact:true}).click();await expect(d.locator('#mjs-evolucao')).toBeFocused();await expect(d.getByText('Foco da temporada',{exact:true})).toBeVisible();
+ await expect(d.getByRole('progressbar',{name:'Moral'})).toHaveAttribute('aria-valuenow','79');
+ await expect(d.getByRole('progressbar',{name:'Torcida'})).toHaveAttribute('aria-valuenow','68');
+ const ult=d.getByLabel('Última temporada',{exact:true});await expect(ult).toContainText('2031');
+ const delta=ovrDe(c)-74;await expect(ult.locator('strong').last()).toHaveText(delta>0?'+'+delta:String(delta));
+ await expect(d.getByRole('navigation',{name:'Áreas de Meu Jogador'}).getByRole('button',{name:'Evolução',exact:true})).toHaveAttribute('aria-current','location');
+ if(process.env.PERFIL_CAPTURE&&width===1440)await page.screenshot({path:'/mnt/data/A_JOIA_meu_jogador_evolucao.png'});
+ await d.getByRole('navigation',{name:'Áreas de Meu Jogador'}).getByRole('button',{name:'Carreira',exact:true}).click();await expect(d.locator('#mjs-carreira')).toBeFocused();await expect(d.getByRole('button',{name:/Loja e patrimônio/})).toBeVisible();
+ await page.keyboard.press('Escape');await expect(d).toHaveCount(0);await expect(botao).toBeFocused();
+ const depois=await lerSave(page);expect(depois.c).toEqual(antes.c);
+});
+test('goleiro conserva atributos reais e nomenclatura da posição',async({page})=>{
+ await abrir(page,jogador('GOL'));const d=page.getByRole('dialog',{name:'Lucas Bravo',exact:true});await expect(d.getByLabel('Atributos atuais')).toContainText('Reflexo');await expect(d.getByLabel('Atributos atuais')).toContainText('Elasticidade');await expect(d.getByLabel('Atributos atuais')).toContainText('Posicionamento');await expect(d.getByLabel('Atributos atuais')).not.toContainText('Finalização');
+ await d.getByRole('button',{name:'Detalhar OVR'}).click();await expect(page.getByRole('dialog',{name:'Seu OVR'})).toBeVisible();
+});
+
+test('perfil iniciante não inventa características ou histórico',async({page})=>{
+ const c=jogador();c.tracos=[];c.temporadas=[];await abrir(page,c);const d=page.getByRole('dialog',{name:'Lucas Bravo',exact:true});
+ const antes=await lerSave(page);await expect(d.getByLabel('Características de carreira')).toContainText('Nenhuma característica conquistada');
+ expect(await d.getByLabel('Características de carreira').locator('article').count()).toBe(0);
+ await d.getByRole('navigation',{name:'Áreas de Meu Jogador'}).getByRole('button',{name:'Evolução',exact:true}).click();
+ await expect(d.getByLabel('Última temporada',{exact:true}).locator('strong')).toHaveText(['—','—','—']);
+ await page.keyboard.press('Escape');expect((await lerSave(page)).c).toEqual(antes.c);
+});

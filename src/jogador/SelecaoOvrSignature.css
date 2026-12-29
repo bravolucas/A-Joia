@@ -1,0 +1,111 @@
+/* Componentes do História. Os diálogos são renderizados fora da raiz .rp. */
+.sov-dialog,[data-selecao="signature"],.sov-resultado,[data-festa="signature"]{
+  --sov-ouro:#f2d398;
+  --sov-papel:#fff6e5;
+  --sov-linha:1px solid #bedafd30;
+  --sov-estadio:linear-gradient(100deg,#041528f7,#071e388f 56%,#05172b48),url('../../arte/diamond/r11-estadio-noite-1280.webp') center 52%/cover;
+}
+html body dialog.jr-gaveta.sov-dialog{
+  width:min(1000px,calc(100% - 16px));margin:auto;max-height:94dvh;
+  border-radius:22px;border:var(--sov-linha);background:#08192c;color:var(--sov-papel);
+}
+.sov-dialog::backdrop{background:#010b19c9;backdrop-filter:blur(7px)}
+.sov-dialog>.jr-gaveta-painel{max-height:93dvh}
+.sov-dialog .jr-gaveta-corpo{display:block;padding:12px}
+.sov-dialog .jr-gaveta-painel>header{background:#102942;padding:9px 20px;border-bottom:var(--sov-linha)}
+.sov-dialog header h2,.sov-dialog section>.tracking-wider{
+  color:var(--sov-papel);font:italic 600 22px/1.25 Oswald,sans-serif;letter-spacing:.01em;text-transform:uppercase;
+}
+.sov-dialog header button,.rp [data-selecao="signature"]>.jr-consultar{
+  border-radius:24px;min-height:44px;color:var(--sov-ouro);background:#143250;
+  border:1px solid #f0d39559;padding:8px 16px;font:700 13px Inter,sans-serif;
+}
+.sov-dialog header button:is(:hover,:focus-visible),.rp [data-selecao="signature"]>.jr-consultar:is(:hover,:focus-visible){background:var(--sov-ouro);color:#08192c}
+.sov-dialog section.rp-painel{
+  min-width:0;overflow-wrap:anywhere;border:var(--sov-linha);border-radius:17px;
+  padding:16px;background:linear-gradient(125deg,#14314e,#0c2036 80%);
+}
+.sov-dialog section>.tracking-wider{font-size:17px;color:var(--sov-ouro)}
+.sov-dialog section[aria-label="Próximo ponto de OVR"]{
+  background:linear-gradient(0deg,#0a1c31 3%,#071a3080 85%),linear-gradient(105deg,#102c4fd9,transparent),url('../../arte/diamond/r03-centro-treinamento-768.webp') center/cover;
+}
+.sov-dialog section:first-child .tracking-wider{color:var(--sov-ouro);letter-spacing:.13em;font-size:11px}
+.sov-dialog section:first-child .leading-none{font:italic 700 68px/1.08 Oswald,sans-serif;color:var(--sov-papel)}
+.sov-dialog section:first-child .text-right{font-size:15px;color:#fff}
+.sov-dialog section:first-child b{color:var(--sov-ouro);font-size:21px}
+.sov-dialog [role=progressbar]{margin-block:14px 8px;background:#061329;box-shadow:0 1px #ffffff21}
+.sov-dialog [role=progressbar]>div{background:linear-gradient(90deg,#ba8742,#ffe2ac);box-shadow:0 0 12px #fcd99873}
+.sov-dialog section p,.sov-dialog section small{color:#c3d5e6}
+.sov-dialog section[aria-label="Peso de cada atributo"] ul{gap:14px;margin-top:18px}
+.sov-dialog section[aria-label="Peso de cada atributo"] li>div:first-child{flex-wrap:wrap;row-gap:2px}
+.sov-dialog section[aria-label="Peso de cada atributo"] .font-bold{font-size:15px}
+.sov-dialog section[aria-label="Peso de cada atributo"] .font-bold>.font-stat{color:var(--sov-papel);font:600 19px Oswald,sans-serif;margin-left:4px}
+.sov-dialog section[aria-label="Peso de cada atributo"] li>div:last-child{gap:10px;flex-wrap:wrap;row-gap:0}
+@media(min-width:800px){
+  .sov-dialog [data-testid="painel-ovr"]{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.2fr);align-items:start}
+  .sov-dialog section.rp-painel{grid-column:1;padding:18px 22px}
+  .sov-dialog section[aria-label="Peso de cada atributo"]{grid-column:2;grid-row:1/6;align-self:stretch}
+}
+/* Seleção */
+.rp .cp-torneio[data-selecao="signature"]>section:first-child{
+  background:var(--sov-estadio)!important;border:var(--sov-linha);box-shadow:inset 0 1px #fff2;
+}
+[data-selecao="signature"]>section:first-child>.absolute{display:none}
+[data-selecao="signature"]>section:first-child .font-black{
+  color:var(--sov-papel);font:italic 600 clamp(24px,3.2vw,42px)/1.15 Oswald,sans-serif;text-transform:uppercase;
+}
+[data-selecao="signature"]>section:first-child .uppercase{color:var(--sov-ouro)}
+[data-selecao="signature"]>section:first-child .rounded-full{background:#05172dda!important;color:var(--sov-papel)!important;border:var(--sov-linha)}
+[data-selecao="signature"] [aria-label="Fases da Copa"] span{color:#c3d6e8}
+[data-selecao="signature"] [aria-label="Fases da Copa"] .text-\[\#EBC557\]{color:var(--sov-ouro)}
+.rp [data-selecao="signature"]>.cp-card{
+  background:linear-gradient(135deg,#13304e,#081a30);border:var(--sov-linha);border-radius:18px;
+}
+[data-selecao="signature"] .sov-jogo>.uppercase{color:var(--sov-ouro)}
+[data-selecao="signature"] .sov-jogo>.flex.justify-center{align-items:baseline}
+[data-selecao="signature"] .sov-jogo .truncate{white-space:normal;text-align:center;overflow-wrap:anywhere}
+[data-selecao="signature"] .sov-jogo .display{font:italic 600 20px Oswald,sans-serif;color:var(--sov-ouro)}
+[data-selecao="signature"] .sov-opcoes>button.text-left{
+  background:linear-gradient(125deg,#234569,#102943);border:var(--sov-linha);box-shadow:inset 0 1px #ffffff1c,0 3px 0 #031122;
+  transition:background-color .2s,border-color .2s,box-shadow .2s;
+}
+[data-selecao="signature"] .sov-opcoes>button.text-left:enabled:is(:hover,:focus-visible){
+  background:linear-gradient(125deg,#365b80,#183556);border-color:var(--sov-ouro)!important;box-shadow:inset 4px 0 var(--sov-ouro),0 5px 15px #01081755;
+}
+[data-selecao="signature"] .sov-opcoes .block.font-bold{font:600 17px/1.25 Oswald,sans-serif}
+[data-selecao="signature"] .sov-opcoes .block+.block{color:#c4d6e5;margin-top:3px}
+[data-selecao="signature"] .copa-chances>span{background:#06182b77;border:none;padding:4px 2px}
+[data-selecao="signature"] .copa-chances strong{font:600 17px Oswald,sans-serif}
+[data-selecao="signature"] .copa-grupo summary{color:var(--sov-ouro)}
+.sov-resultado.cp-resultado-copa{background:linear-gradient(#071831b0,#041427 78%),var(--sov-estadio)!important}
+.sov-resultado .janela-contexto,.sov-resultado .cp-copa-intro>.font-extrabold{color:var(--sov-papel);font-family:Oswald,sans-serif;font-style:italic}
+.sov-resultado .cp-pill.cp-branca,[data-festa="signature"]>.rp-btn.rp-ouro{
+  background:linear-gradient(#ffedc5,#dbb372);border-radius:28px;color:#091b30;font:italic 600 17px Oswald,sans-serif;text-transform:uppercase;
+}
+@media(min-width:1000px){
+  .rp [data-selecao="signature"]>section:first-child{grid-row:1;padding-right:300px}
+  .rp [data-selecao="signature"]>.jr-consultar{grid-area:1/2;justify-self:end;align-self:center;width:auto;margin-right:24px;z-index:1}
+  .rp [data-selecao="signature"]>.sov-jogo{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:1fr 1.25fr;gap:12px 26px;align-items:center;padding:20px}
+  [data-selecao="signature"] .sov-jogo>.uppercase{align-self:end;text-align:center}
+  [data-selecao="signature"] .sov-jogo>p{align-self:start;text-align:center;text-wrap:balance}
+  [data-selecao="signature"] .sov-jogo>.flex.justify-center{gap:30px;align-items:center}
+  [data-selecao="signature"] .sov-jogo .truncate{font:italic 600 24px Oswald,sans-serif;max-width:155px}
+  [data-selecao="signature"] .sov-opcoes{grid-area:1/2/4/3;margin:0}
+}
+@media(max-width:420px){
+  .sov-dialog section.rp-painel{padding:12px}
+  .sov-dialog .jr-gaveta-corpo{padding:7px}
+  [data-selecao="signature"] .sov-opcoes>button.text-left>div:first-child{display:grid;grid-template-columns:auto 1fr;gap:5px 9px}
+  [data-selecao="signature"] .sov-opcoes>button.text-left .rounded-full{justify-self:start;grid-column:2}
+}
+/* Conquistas em saves anteriores à sequência atual de premiações. */
+[data-festa="signature"] .sov-titulo>div{
+  background:linear-gradient(#02132844,#061629 90%),url('../../arte/diamond/r27-conquista-titulo-768.webp') center/cover!important;
+  border:1px solid #eecb8744;
+}
+[data-festa="signature"] .sov-titulo .text-3xl{font:italic 700 clamp(38px,8vw,65px)/1.1 Oswald,sans-serif;color:var(--sov-papel)}
+[data-festa="signature"] .sov-titulo .text-lg{font:600 25px Oswald,sans-serif;color:var(--sov-ouro)}
+@media(prefers-reduced-motion:reduce){
+  [data-festa="signature"] .sov-titulo *{animation:none!important;opacity:1}
+  [data-festa="signature"] .sov-titulo>div>.absolute{display:none}
+}

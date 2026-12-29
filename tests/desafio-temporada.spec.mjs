@@ -27,7 +27,7 @@ for (const width of [320, 390, 1366]) test(`desafio e resultado no mesmo painel,
   await page.reload(); await page.getByRole('button', { name: /Continuar · Desafio Visual/ }).click();
   await expect(desafio.getByRole('status')).toBeVisible();
   await page.getByRole('button', { name: 'Continuar para o treino' }).click();
-  await expect(page.getByText('Treino da pré-temporada', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Treinos da pré-temporada' })).toBeVisible();
   const depois = await lerSave(page,"ajoia_rapido_v1").then(salvo=>(salvo));
   expect(depois.c.desafios).toEqual(salvo.c.desafios);
   expect(depois.c.attrs).toEqual(salvo.c.attrs);

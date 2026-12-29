@@ -1,3 +1,4 @@
+import './JanelaSignature.css';
 import React from 'react';
 import {ClubDot} from '../comum/components.jsx';
 import {clubeDe,formatarValor,papelDe,PAPEIS_CONTRATO,chancePedidoJanelaH8,rivalJanelaH8} from './rapido.js';
@@ -11,7 +12,7 @@ const MODO = {
   'fim-temporada': 'A temporada do clube novo já terminou: acordo assinado agora, mudança no fim do ano',
 };
 
-export default function JanelaTransferenciasH8({c, card, ocupado, onNegociar, onDecidir}) {
+export default function JanelaTransferenciasH8({signature=false, c, card, ocupado, onNegociar, onDecidir}) {
   const j = card?.janelaH8;
   if (!j) return null;
   const abertas = j.ofertas.filter(o => o.situacao === 'aberta');
@@ -21,7 +22,7 @@ export default function JanelaTransferenciasH8({c, card, ocupado, onNegociar, on
     return i >= 0 && m > i ? PAPEIS_CONTRATO[i + 1] : null;
   };
   return (
-    <section className="max-w-xl mx-auto rp-painel p-4" aria-labelledby="janela-h8-titulo">
+    <section className={`max-w-xl mx-auto rp-painel p-4 ${signature?"jh-sig":""}`} aria-labelledby="janela-h8-titulo">
       <small className="text-[12px] tracking-wide opacity-80">JANELA DE TRANSFERÊNCIAS · {j.data <= 1.5 ? 'JANEIRO' : 'JULHO'} {card.ano}</small>
       <h2 id="janela-h8-titulo" className="text-xl font-bold mt-1">Propostas no meio da temporada</h2>
       <p className="text-sm my-2">
@@ -52,8 +53,9 @@ export default function JanelaTransferenciasH8({c, card, ocupado, onNegociar, on
           return (
             <li key={o.clube} className="rounded-lg border border-white/10 p-3">
               <div className="flex items-center gap-2">
-                <ClubDot club={clubeDe(o.clube)} size={28}/>
+                <ClubDot club={clubeDe(o.clube)} size={signature?48:28}/>
                 <div className="min-w-0">
+                  {signature && <span className="jh-prazo">{o.modo==='imediata'?'Mudança imediata':'Mudança no fim do ano'}</span>}
                   <strong className="block">{o.clube}</strong>
                   <small className="opacity-80">{o.ligaNome}{o.status ? ` · nível no elenco: ${o.status}` : ''}</small>
                 </div>
@@ -61,15 +63,15 @@ export default function JanelaTransferenciasH8({c, card, ocupado, onNegociar, on
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
                 <dt className="opacity-75">Transferência</dt><dd>{o.preContrato && o.modo !== 'imediata' ? 'Livre no fim do contrato' : o.valor ? formatarValor(o.valor) : 'Sem custo'}</dd>
                 <dt className="opacity-75">Salário anual</dt><dd>{formatarValor(o.salario)}</dd>
-                <dt className="opacity-75">Contrato</dt><dd>{o.anos} temporada(s)</dd>
+                <dt className="opacity-75">Contrato</dt><dd>{o.anos} {signature ? (o.anos===1?'temporada':'temporadas') : 'temporada(s)'}</dd>
                 <dt className="opacity-75">Luvas</dt><dd>{o.luvas ? formatarValor(o.luvas) : '—'}</dd>
                 {papel && <><dt className="opacity-75">Papel prometido</dt><dd>{papel.label} <span className="opacity-75">(≈{Math.round(papel.share * 100)}% dos jogos)</span></dd></>}
                 {o.multa > 0 && <><dt className="opacity-75">Multa rescisória</dt><dd>{formatarValor(o.multa)}</dd></>}
                 {o.cobriu && <><dt className="opacity-75">Concorrência</dt><dd>Igualou a proposta do {o.cobriu}</dd></>}
-                {garantido != null && <><dt className="opacity-75">Valor garantido</dt><dd>{formatarValor(garantido)}</dd></>}
+                {garantido != null && <><dt className="opacity-75 jh-total">Valor garantido</dt><dd>{formatarValor(garantido)}</dd></>}
               </dl>
               <p className="text-[12px] mt-2 opacity-85">{MODO[o.modo]}</p>
-              <div className="flex flex-wrap gap-2 mt-3">
+              <div className="jh-acoes flex flex-wrap gap-2 mt-3">
                 <button type="button" className="rp-btn rp-prim display text-sm px-4" disabled={ocupado} onClick={() => onDecidir({acao: 'aceitar', clube: o.clube})}>
                   {o.modo === 'imediata' ? 'Aceitar e mudar agora' : 'Assinar acordo'}
                 </button>

@@ -1,3 +1,4 @@
+import {CaixaEntradaPainel} from '../CaixaEntradaSignature.jsx';
 import React,{useState} from 'react';
 import './CentralHistoria2.css';
 const metricasH14=[['jogos','Jogos'],['gols','Gols'],['assist','Assistências'],['defesas','Defesas'],['cleanSheets','Sem sofrer gols'],['minutos','Minutos registrados']];
@@ -23,7 +24,7 @@ function Relacoes({r}){if(!r)return null;return <div className="h2-relacoes"><ar
 const valor=v=>v??'—';
 function Dados({dados}){return <dl className="h2-dados">{dados.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{valor(v)}</dd></div>)}</dl>}
 const NOME_ATRIBUTO={velocidade:'Velocidade',finalizacao:'Finalização',passe:'Passe',drible:'Drible',defesa:'Defesa',fisico:'Físico'};
-export default function CentralHistoria2({modelo,onFicha,onOvr,onLegado,onTreino,onFocoTreino,onPatrocinio}){
+export default function CentralHistoria2({modelo,onFicha,onOvr,onLegado,onTreino,onFocoTreino,onPatrocinio,onDecisao}){
  const [aba,A]=useState('inicio');
  if(!modelo)return null;
  const {atleta,contrato,agenda,proxima,ligaConfirmada,temporadaAnterior,mensagens,totalMensagens}=modelo;
@@ -47,7 +48,7 @@ export default function CentralHistoria2({modelo,onFicha,onOvr,onLegado,onTreino
   {aba==='inicio'&&modelo.participacao&&<article><h3>Participação individual · registros H6</h3><Dados dados={ [['Partidas registradas',modelo.participacao.partidas],['Fichas disponíveis',modelo.participacao.fichas],['Cobertura',modelo.participacao.cobertura===null?null:Math.round(modelo.participacao.cobertura*100)+'%'],['Jogos com participação',modelo.participacao.jogos],['Titularidades',modelo.participacao.titularidades],['Minutos registrados',modelo.participacao.minutos],['Gols registrados',modelo.participacao.gols],['Assistências registradas',modelo.participacao.assistencias],...(modelo.participacao.avaliacoes? [['Partidas avaliadas',modelo.participacao.avaliacoes.avaliadas],['Nota média experimental',modelo.participacao.avaliacoes.media]]:[])]}/><small>{modelo.participacao.conflito?'Conflito de registro: dados não liberados para evolução.':'Amostra observada; não representa todos os jogos da temporada.'}</small></article>}
   {aba==='inicio'&&modelo.titularidade&&<article><h3>Disputa pela posição · diagnóstico</h3><Dados dados={ [['Treinador atual',modelo.titularidade.treinador?.nome],['Concorrência',({'alta':'Alta','disputada':'Disputada','favoravel':'Favorável','sem-referencia':'Sem referência','desconhecida':'Desconhecida'})[modelo.titularidade.concorrencia]],['Concorrentes disponíveis',modelo.titularidade.candidatosAptos],['Acima do seu OVR',modelo.titularidade.acima]]}/><small>{modelo.titularidade.aviso}</small></article>}
   {aba==='agenda'&&<article><h3>{agenda?.titulo||'Agenda atual'}</h3>{agenda?<Dados dados={ [['Adversário',agenda.adversario],['Competição',agenda.competicao],['Rodada',agenda.rodada],['Fase',agenda.fase]]}/>:<p>Não há próximo compromisso confirmado nesta etapa.</p>}</article>}
-  {aba==='mensagens'&&<article><h3>Caixa de entrada</h3>{mensagens.length?<ul className="h2-mensagens">{mensagens.map(m=><li key={m.id}><strong>{m.titulo}</strong>{m.descricao&&<p>{m.descricao}</p>}</li>)}</ul>:<p>Nenhuma mensagem registrada nesta etapa.</p>}{totalMensagens>mensagens.length&&<small>Exibindo {mensagens.length} de {totalMensagens} registros.</small>}</article>}
+  {aba==='mensagens'&&<CaixaEntradaPainel mensagens={mensagens} totalMensagens={totalMensagens} conversas={[...(modelo.conversaTecnico?.treinador&&modelo.conversaTecnico?.fala?[{id:'conversa-tecnico',de:modelo.conversaTecnico.treinador,texto:modelo.conversaTecnico.fala,treinador:true}]:[]),...(modelo.conversas||[])]} ano={atleta.ano} onFicha={onFicha} onDecisao={onDecisao}/>}
   {aba==='diario'&&modelo.narrativa&&<Diario n={modelo.narrativa}/>}
   {aba==='imprensa'&&modelo.narrativa&&<Imprensa n={modelo.narrativa}/>}
   {aba==='relacoes'&&modelo.narrativa?.identificacao?.length>0&&<article aria-label="Identificação com os clubes"><h3>Identificação com os clubes</h3><ul className="h2-mensagens">{modelo.narrativa.identificacao.map(x=><li key={x.clube}><small>{x.temporadas} temporada(s) · {x.jogos} jogos · {x.gols} gols · {x.titulos} título(s){x.capitao?' · capitão':''} · torcida {x.torcida}</small><strong>{x.clube}{x.atual?' (atual)':''} · {x.rotulo} ({x.pontos})</strong></li>)}</ul></article>}

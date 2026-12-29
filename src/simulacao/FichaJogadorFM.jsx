@@ -5,7 +5,7 @@ import LinkEntidade from '../historia/LinkEntidade.jsx';
 import MiniaturaConquista from '../comum/MiniaturaConquista.jsx';
 import {tipoTransferencia,valorTransferencia} from './historicoTransferencias.js';
 import {montarFichaJogador,posicoesVisiveisFicha} from './fichaJogadorFM.js';
-import {POSICOES} from '../dados/data.js';
+import {POSICOES_COM_LEGADO} from '../dados/data.js';
 import {nomeNacionalidadeAtleta} from '../dados/nomeNacionalidadeAtleta.js';
 import './FichaJogadorFM.css';
 
@@ -16,7 +16,7 @@ import './FichaJogadorFM.css';
 const n=x=>Number.isFinite(x)?x.toLocaleString('pt-BR'):'—';
 const dec=(x,c=2)=>Number.isFinite(x)?x.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c}):'—';
 const iniciais=nome=>String(nome||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-const nomePosicao=pos=>POSICOES.find(x=>x.id===pos)?.label||pos||'—';
+const nomePosicao=pos=>POSICOES_COM_LEGADO.find(x=>x.id===pos)?.label||pos||'—';
 const faixaNota=x=>!Number.isFinite(x)?'':x>=7.5?'is-top':x>=7?'is-good':x>=6.4?'is-ok':'is-low';
 const faixaOvr=x=>!Number.isFinite(x)?'':x>=85?'is-top':x>=78?'is-good':x>=68?'is-ok':'is-low';
 const ABAS=[['geral','Visão geral'],['historico','Histórico'],['estatisticas','Estatísticas'],['transferencias','Transferências'],['trofeus','Troféus'],['selecao','Seleção'],['adversarios','Adversários']];

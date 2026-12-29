@@ -12,6 +12,7 @@ import {proximosPassos} from './perfilJogador.js';
 import {posicoesCompativeis} from './posicoesCarreira.js';
 import {bloquearRolagem} from '../comum/bloqueioRolagem.js';
 import './LojaJogador.css';
+import './VidaSignature.css';
 
 const categorias=['Todos','Staff pessoal','UPs temporários','Treino','Saúde','Adaptação','Carreira','Vida pessoal','Estilo de vida','Meus itens'];
 /** Texto de um efeito somado: negativo é bom para lesão, declínio e quedas de moral. */
@@ -47,7 +48,7 @@ function rotuloBloqueio(motivo){
  if(motivo==='Compre entre temporadas')return 'Entre temporadas';
  return motivo;
 }
-export default function LojaJogador({c,etapa,onComprar,onFechar}){
+export default function LojaJogador({signature=false,c,etapa,onComprar,onFechar}){
  const [soSaldo,SS]=useState(false),[ordem,OR]=useState('recomendados');
  const [categoria,setCategoria]=useState('Todos'),[busca,setBusca]=useState(''),[aviso,setAviso]=useState(null),[ultimaCompra,setUltimaCompra]=useState(null);
  const painel=useRef(null),fechar=useRef(onFechar),origem=useRef(document.activeElement),titulo=useId();fechar.current=onFechar;
@@ -86,8 +87,8 @@ export default function LojaJogador({c,etapa,onComprar,onFechar}){
   }catch(e){setAviso({texto:e.message,erro:true});}
  };
  return createPortal(<div className="lj-overlay" onClick={onFechar}>
-  <section className="lj" role="dialog" aria-modal="true" aria-labelledby={titulo} ref={painel} onClick={e=>e.stopPropagation()}>
-   <header className="lj-header" style={{'--lj-hero':`url(${vestiarioLoja})`}}><div className="lj-identidade"><span className="lj-eyebrow">A JOIA / SUA VIDA NO FUTEBOL</span><h2 id={titulo}>Loja do jogador</h2><p>Do primeiro salário ao sonho de craque.</p></div><div className="lj-wallet"><span>Seu saldo</span><strong key={c.patrimonio}>{formatarValor(c.patrimonio||0)}</strong></div><button onClick={onFechar} aria-label="Fechar loja">×</button></header>
+  <section className={signature?"lj vida-sig":"lj"} role="dialog" aria-modal="true" aria-labelledby={titulo} ref={painel} onClick={e=>e.stopPropagation()}>
+   <header className="lj-header" style={{'--lj-hero':`url(${vestiarioLoja})`}}><div className="lj-identidade"><span className="lj-eyebrow">{signature?"VIDA PESSOAL · "+c.ano:"A JOIA / SUA VIDA NO FUTEBOL"}</span><h2 id={titulo}>Loja do jogador</h2>{!signature&&<p>Do primeiro salário ao sonho de craque.</p>}</div><div className="lj-wallet"><span>Seu saldo</span><strong key={c.patrimonio}>{formatarValor(c.patrimonio||0)}</strong></div><button onClick={onFechar} aria-label="Fechar loja">×</button></header>
    <div className="lj-filtros">
     <label><span className="sr-only">Buscar melhoria</span><input type="search" placeholder="Treinos, conforto ou um sonho pessoal?" value={busca} onChange={e=>setBusca(e.target.value)}/></label>
     <div className="lj-categorias" aria-label="Categorias da loja">{categorias.map(nome=><button key={nome} aria-pressed={categoria===nome} onClick={()=>setCategoria(nome)}>{nome}</button>)}</div>
@@ -106,6 +107,7 @@ export default function LojaJogador({c,etapa,onComprar,onFechar}){
      return <article key={i.id} className={`${tem?'lj-item-adquirido':''} ${ultimaCompra===i.id?'lj-item-novo':''}`}>
       <div className="lj-arte" aria-hidden="true">{i.fotoExtra!=null?<svg viewBox={`${(i.fotoExtra%2)*3+.012} ${Math.floor(i.fotoExtra/2)*1.5+.012} 2.976 1.476`} preserveAspectRatio="xMidYMid slice"><image href={mobilidade} width="6" height="3" preserveAspectRatio="none"/></svg>:i.foto!=null||['carro','mansao','iate'].includes(i.id)?<svg viewBox={`${((i.foto??({carro:1,mansao:2,iate:4})[i.id])%2)*3+.012} ${Math.floor((i.foto??({carro:1,mansao:2,iate:4})[i.id])/2)*2+.012} 2.976 1.976`} preserveAspectRatio="xMidYMid slice"><image href={estiloVida} width="6" height="6" preserveAspectRatio="none"/></svg>:<img src={fotoItem(i)} alt="" loading="lazy"/>}<span className="lj-icone"><Icone e={i.icone} size={22}/></span></div>
       <div className="lj-info"><span className="lj-tipo">{recomendar.includes(i.id)?'PARA SEU MOMENTO · ':''}{i.temporario?'IMPULSO':i.consumivel?'AÇÃO':i.categoria}</span><h3>{i.nome}</h3><p title={i.desc}>{beneficios[i.id]||i.desc}</p><span className={`lj-duracao ${i.temporario?'lj-temporario':''}`}>{tempo}</span><small>{i.categoria==='Pessoal'||i.luxo?'Conquista pessoal · sem OVR direto':i.somenteGoleiro?'Exclusivo para goleiros':i.somenteLinha?'Para jogadores de linha':'Compatível com sua posição'}</small>{i.luxo&&<small>Manutenção {formatarValor(Math.round(i.custo*.06))}/ano</small>}{previa.length>0&&<ul className="lj-previa" aria-label="Antes e depois">{previa.map(p=><li key={p.rotulo}>{p.rotulo}: {p.de} → <b>{p.para}</b>{p.teto?' (teto)':''}</li>)}</ul>}</div>
+      {signature&&<div className="vs-saldo" aria-hidden={motivo?true:undefined} style={motivo?{visibility:'hidden'}:undefined}>Saldo após a compra <b>{formatarValor((c.patrimonio||0)-preco(i))}</b></div>}
       <button className="lj-comprar" disabled={!!motivo} onClick={()=>comprar(i)} title={motivo||`Comprar ${i.nome}`} aria-label={tem?`${adquirido}: ${i.nome}`:motivo?`${motivo}: ${i.nome}`:`Comprar ${i.nome} por ${formatarValor(preco(i))}`}>
        {tem?<><span aria-hidden="true">✓</span><span>{adquirido}</span></>:<><span>{motivo?rotuloBloqueio(motivo):'Comprar'}</span><strong>{formatarValor(preco(i))}</strong></>}
       </button>

@@ -1,0 +1,2 @@
+# Mesa de propostas — A JOIA Signature
+Fotografia original gerada para o A JOIA em plano superior de mesa de madeira, com prancheta tática, casaco e caneta. Envelope de papel neutro em WebP com transparência, também original. A cor, o escudo e o nome são aplicados em tempo real a partir do catálogo dos clubes; não há marcas, escudos ou nomes fixos nas imagens. O movimento de abertura utiliza as camadas do envelope e a transição do papel para o documento. Não altera a elegibilidade, o sorteio ou dados do contrato.

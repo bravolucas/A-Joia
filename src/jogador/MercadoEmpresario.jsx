@@ -49,7 +49,7 @@ export default function MercadoEmpresario({c,onAcao,interesses=[]}){
    <label>Liga<select aria-label="Selecionar liga" value={liga} onChange={e=>mudarLiga(e.target.value)}><option value="todas">Todas as ligas</option>{ligas.map(x=><option key={x.id} value={x.id}>{x.nome}</option>)}</select></label>
    <label>Buscar clube<input aria-label="Buscar clube" value={busca} onChange={e=>{B(e.target.value);G(1);}} placeholder="Nome do clube..."/></label>
   </div>
-  <p className="me-resultados">{filtrados.length} clubes encontrados · OVR do seu jogador: <strong>{ovrDe(c)}</strong></p>
+  <p className="me-resultados">{filtrados.length} {filtrados.length===1?'clube encontrado':'clubes encontrados'} · OVR do seu jogador: <strong>{ovrDe(c)}</strong></p>
   <div className="me-lista">
    {visiveis.map(clube=>{
     const status=statusDe(clube.nome);

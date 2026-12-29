@@ -1,0 +1,38 @@
+#csg-trajetoria .rp-historico .cp-card {
+ --champagne:#f3d79f;
+ container-type:inline-size;
+ padding:0 12px 12px;
+ background:linear-gradient(155deg,#163454,#08192d 48%);
+ border:1px solid #8db6e536;border-radius:20px;overflow:hidden;
+}
+#csg-trajetoria .rp-historico-titulo{
+ margin:0 -12px 12px;padding:18px 16px;
+ background:linear-gradient(95deg,#061628ef,#0b2038a8 54%,#091a30ee),url('../../arte/diamond/r27-conquista-titulo-768.webp') center 55%/cover;
+}
+#csg-trajetoria .rp-historico-titulo h2{font:italic 700 25px/1.15 Oswald,sans-serif;text-transform:uppercase;color:#fff7e7}
+#csg-trajetoria .rp-historico-titulo small{font:600 11px sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--champagne)}
+.traj-curva{display:flex;align-items:center;gap:8px;color:var(--champagne);font:600 14px/1.3 Oswald,sans-serif;white-space:nowrap}
+.traj-curva svg{width:clamp(52px,25cqw,120px)}
+#csg-trajetoria .rp-historico .grid{
+ grid-template-columns:46px minmax(0,1fr) 38px repeat(3,27px);
+ gap:4px;padding:6px 5px;font-variant-numeric:tabular-nums;
+}
+#csg-trajetoria .rp-historico .grid>span:first-child{background:none;width:auto;height:auto;flex-direction:column;text-align:center;border:none}
+#csg-trajetoria .rp-historico .grid>span:first-child small{color:#aec4d9;font-size:10px;font-weight:500;white-space:nowrap}
+#csg-trajetoria .rp-historico .grid>span:nth-child(2){flex-wrap:wrap;gap:4px}
+#csg-trajetoria .rp-historico .grid>span:nth-child(2) .truncate{white-space:normal;overflow-wrap:anywhere;min-width:0;flex:1 1 52px}
+#csg-trajetoria .rp-historico .grid>span:nth-last-child(-n+3){justify-content:center;text-align:center;color:#deebff}
+#csg-trajetoria .rp-historico .rp-historico-linha{background:#96caff0a;opacity:1;box-shadow:inset 0 1px #b9dfff12}
+#csg-trajetoria .rp-historico .rp-historico-atual{background:linear-gradient(105deg,#345679,#183452);border:none;box-shadow:inset 3px 0 var(--champagne),inset 0 1px #ffffff29}
+#csg-trajetoria .rp-historico .cp-ovr{background:#071829;color:#d1e6fb;border:1px solid #a8caea40}
+#csg-trajetoria .rp-historico-atual .cp-ovr{background:linear-gradient(#ffedc5,#dcb771);color:#102037}
+#csg-trajetoria .rp-historico .cp-card>button{min-height:38px;text-align:center;border-radius:12px;padding:6px;color:var(--champagne);background:#061426;margin:4px 0}
+#csg-trajetoria .rp-historico .cp-card>button:is(:hover,:focus-visible){background:var(--champagne);color:#07182a}
+@container (max-width:330px){
+ #csg-trajetoria .rp-historico .grid{grid-template-columns:40px minmax(0,1fr) 32px repeat(3,22px);gap:2px;padding-inline:2px}
+ #csg-trajetoria .rp-historico-titulo h2{font-size:19px}
+ .traj-curva{font-size:12px;gap:3px}
+}
+#csg-trajetoria .rp-historico .grid:not(.rp-historico-linha)>span:first-child{font-size:11px;white-space:nowrap}
+#csg-trajetoria .rp-historico .cp-card>.grid{color:#adc4d9}
+#csg-trajetoria .rp-historico .grid:not(.rp-historico-linha) .italic{font-size:12px}

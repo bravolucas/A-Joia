@@ -1,5 +1,6 @@
 // Motor individual leve do Express. Não carrega o universo nem o calendário do História.
 import {rngExpress} from './motorAnual.js';
+import {posicaoNova} from '../../dados/data.js';
 function limitar(x,a,b){return Math.max(a,Math.min(b,x));}
 
 function inteiro(rng,min,max){return min+Math.floor(rng()*(max-min+1));}
@@ -12,7 +13,7 @@ export function criarPerfilExpress({codigo,nome,posicao,nac,aparencia,numero,flu
  const classe=r<.08?'generacional':r<.30?'elite':r<.75?'promissor':'regular';
  const faixas={generacional:[91,98],elite:[83,91],promissor:[74,84],regular:[65,75]};
  const potencial=inteiro(rng,...faixas[classe]);
- return {codigo,nome,posicao,nac,numero:Number.isInteger(Number(numero))&&Number(numero)>=1&&Number(numero)<=99?Number(numero):10,...(aparencia?{aparencia:{...aparencia}}:{}),idade:16,ovr:fluxoDireto?50:limitar(potencial-inteiro(rng,22,31),44,69),potencial,classe,forma:0,moral:65,pico:0};
+ return {codigo,nome,posicao:posicaoNova(posicao),nac,numero:Number.isInteger(Number(numero))&&Number(numero)>=1&&Number(numero)<=99?Number(numero):10,...(aparencia?{aparencia:{...aparencia}}:{}),idade:16,ovr:fluxoDireto?50:limitar(potencial-inteiro(rng,22,31),44,69),potencial,classe,forma:0,moral:65,pico:0};
 }
 
 export function papelExpress(ovr,forca,idade){

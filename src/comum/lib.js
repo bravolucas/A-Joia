@@ -31,7 +31,7 @@ import { registrarHistoricoTemporada, registrarPremioIndividual } from '../simul
 import { destinosTransferenciaIA, fatorMobilidadeVeteranoIA, duracaoContratoIA } from '../simulacao/mercadoIA.js';
 import {ampliarParticipantesInternacionais,clubeInternacional} from '../competicoes/clubesInternacionais.js';
 import {adversarioCopaPorFase} from '../treinador/copasEscolha.js';
-import { ANO_INICIO, anoTemporadaCarreira, AFINIDADE_MERCADO, APELIDOS_TORCIDA, CARTAO_POR_POSICAO, CATEGORIAS_INFLACAO_SALARIAL, CLASSICOS, CLUBES, COMPETICOES_SELECAO, COMPS_PAIS, CONDICOES_CLIMA, CONFEDERACAO_POR_NACAO, CRITERIOS_MEMORAVEL, EMOJI_CLUBES, EMPRESARIOS, ESPECIALIDADES_LISTA, ESTADUAIS, ESTILOS_JOGO_MUNDO, ESTILOS_TECNICO, EVENTOS_CLUBE, FALTA_BONECO_POS, FALTA_GOAL, FALTA_SPOT, FALTA_ZONE_X, FASES_COPA_MUNDO, FASES_POR_COMPETICAO, FORMACAO_433, FORMACOES_TATICAS, JANELAS_BRASIL, JOGADORES_REAIS_BASE, LIGAS, LIGAS_ESPECIALISTA, MARCOS_ESPECIAIS, METAS_COMPETICAO, NACIONALIDADES, NIVEIS, NIVEIS_INSIGNIA, NOMES_MUNDO, NUM_ATTRS, OFERTAS_PATROCINIO, PAPEIS_TATICOS, PASSE_W, PEN_GOAL, PEN_SPOT, PEN_ZONE_X, PERSONALIDADES, PESO_OSTENTACAO, POSICOES, POSTURAS_JOGO, PREPARACOES_SEMANA, PROMESSAS_TECNICO, REGRAS_CARTAO, RIVAIS_POR_TIER, RIVAIS_PREMIO, ROTINAS_FISICAS, SOBRENOMES_TECNICO, TIERS_TORCIDA, TIPOS_LESAO, TODOS_ATTRS, TRACOS_MUNDO, TRAITS_DISPONIVEIS, multEfeitoInsignia, nomeDosTitulos, palmaresInicialDe, somaEfeitoInsignia } from "../dados/data.js";
+import { ANO_INICIO, anoTemporadaCarreira, AFINIDADE_MERCADO, APELIDOS_TORCIDA, CARTAO_POR_POSICAO, CATEGORIAS_INFLACAO_SALARIAL, CLASSICOS, CLUBES, COMPETICOES_SELECAO, COMPS_PAIS, CONDICOES_CLIMA, CONFEDERACAO_POR_NACAO, CRITERIOS_MEMORAVEL, EMOJI_CLUBES, EMPRESARIOS, ESPECIALIDADES_LISTA, ESTADUAIS, ESTILOS_JOGO_MUNDO, ESTILOS_TECNICO, EVENTOS_CLUBE, FALTA_BONECO_POS, FALTA_GOAL, FALTA_SPOT, FALTA_ZONE_X, FASES_COPA_MUNDO, FASES_POR_COMPETICAO, FORMACAO_433, FORMACOES_TATICAS, JANELAS_BRASIL, JOGADORES_REAIS_BASE, LIGAS, LIGAS_ESPECIALISTA, MARCOS_ESPECIAIS, METAS_COMPETICAO, NACIONALIDADES, NIVEIS, NIVEIS_INSIGNIA, NOMES_MUNDO, NUM_ATTRS, OFERTAS_PATROCINIO, PAPEIS_TATICOS, PASSE_W, PEN_GOAL, PEN_SPOT, PEN_ZONE_X, PERSONALIDADES, PESO_OSTENTACAO, POSICOES, POSICOES_COM_LEGADO, posicaoNova, POSTURAS_JOGO, PREPARACOES_SEMANA, PROMESSAS_TECNICO, REGRAS_CARTAO, RIVAIS_POR_TIER, RIVAIS_PREMIO, ROTINAS_FISICAS, SOBRENOMES_TECNICO, TIERS_TORCIDA, TIPOS_LESAO, TODOS_ATTRS, TRACOS_MUNDO, TRAITS_DISPONIVEIS, multEfeitoInsignia, nomeDosTitulos, palmaresInicialDe, somaEfeitoInsignia } from "../dados/data.js";
 import {VERSAO_ECONOMIA,valorMercadoEuro,salarioMensalEuro,fatorLiga} from '../simulacao/economia.js';
 import {sorteioTransferencia,escolherEstavel,valorTransferenciaMundo,verbasPorClube,renovarCaixaClubes,registroCentral,podarCentral} from '../simulacao/transferenciasMundo.js';
 
@@ -161,7 +161,7 @@ export function poisson(lambda) {
 
 export function calcOVR(attrs, posId, papelId) {
   // tolerante a posição inválida (save antigo, dado corrompido): cai no primeiro perfil
-  const pos = POSICOES.find((p) => p.id === posId) || POSICOES[0];
+  const pos = POSICOES_COM_LEGADO.find((p) => p.id === posId) || POSICOES[0];
   if (!attrs) attrs = {};
   const pesos = papelId && papelId !== "padrao" ? pesoComPapel(pos, papelId) : pos.pesos;
   let soma = 0, pesoTotal = 0;
@@ -877,7 +877,7 @@ export function salarioClube(clube, ovr) {
 }
 
 export function gerarMetaIndividual(c) {
-  const pos = POSICOES.find((p) => p.id === c.posicao);
+  const pos = POSICOES_COM_LEGADO.find((p) => p.id === c.posicao);
   const ovr = calcOVR(c.attrs, c.posicao, c.papelTatico);
   const nivel = Math.pow(Math.max(0.3, (ovr - 55) / 35), 1.3);
   const jogos = 28;
@@ -1373,7 +1373,7 @@ export function avaliarConvocacao(c, mundo, ultimaTemporada, meuOvr, meuNome) {
 export function simularSelecao(c, comp, meuOvr, titular) {
   const nacInfo = nacDe(c.nacionalidade);
   const forcaSel = (nacInfo?.forcaSelecao ?? 80) + (meuOvr - 80) * 0.12;
-  const pos = POSICOES.find((p) => p.id === c.posicao) || POSICOES[0];
+  const pos = POSICOES_COM_LEGADO.find((p) => p.id === c.posicao) || POSICOES[0];
   let campanha = null, titulo = false, jogos = comp.jogosBase;
   if (comp.id === "copa" || comp.id === "continental") {
     const r = forcaSel + (Math.random() - 0.5) * 22;
@@ -1715,7 +1715,7 @@ export function statsSelecao(c, card) {
   if (!r || r.resultado === "Não convocado") return null;
   const res = r.resultado || "";
   const jogos = r.titulo ? 7 : res.includes("Vice") ? 7 : res.includes("3º") || res.includes("4º") ? 7 : res.includes("semi") ? 6 : res.includes("quartas") ? 5 : res.includes("oitavas") ? 4 : 3;
-  const pos = POSICOES.find((p) => p.id === c.posicao);
+  const pos = POSICOES_COM_LEGADO.find((p) => p.id === c.posicao);
   const nivel = clamp((card.ovr - 70) / 30, 0.15, 1);
   const gols = c.posicao === "GOL" ? 0 : poisson(pos.golBase * jogos * nivel * 0.85);
   const assist = poisson(pos.assistBase * jogos * nivel * (c.posicao === "GOL" ? 0.1 : 0.9));
@@ -1729,7 +1729,7 @@ export function statsSelecao(c, card) {
 }
 
 export function simularTemporada(c) {
-  const pos = POSICOES.find((p) => p.id === c.posicao);
+  const pos = POSICOES_COM_LEGADO.find((p) => p.id === c.posicao);
   const ovr = clamp(calcOVR(c.attrs, c.posicao, c.papelTatico) + c.forma, 40, 99);
   const liga = LIGAS[c.clube.liga];
 
@@ -2056,7 +2056,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     const ovrInicial = creditoF2?baseF2.ovr:p.ovr;
     const clube = clubesPorNome.get(p.clubeNome) || { forca: 70, liga: p.liga };
     const liga = LIGAS[clube.liga] || { mult: 0.8 };
-    const pos = POSICOES.find((x) => x.id === p.posicao) || POSICOES[0];
+    const pos = POSICOES_COM_LEGADO.find((x) => x.id === p.posicao) || POSICOES[0];
     if(!p.clubeNome){
       p.idade++;p.jogos=0;p.gols=0;p.assist=0;p.defesas=0;p.cleanSheets=0;p.clubeTemporada=null;p.porCompeticao=[];p.nota=0;p.temporadaEstatisticas=(mundo.temporada||0)+1;
       if(desenvolvimentoHistoria&&mercadoTreinadorV2?aposentarAtletaHistoria(p,{ano,seed:desenvolvimentoHistoria.seed,utilizacao:0}):p.idade>=41){p.aposentado=true;if(desenvolvimentoHistoria&&mercadoTreinadorV2)p.aposentadoriaHistoria={ano,clube:null};}
@@ -2233,7 +2233,7 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     const nac = nacionalidadeNovoAtletaLiga(clube.liga, rng);
     const teto = clampR(Math.round(clube.forca + rand(-4, 12)), 60, 96);
     const novoAtleta={
-      id: proximoIdAposentadoria(), nome: nomeMundo(nac), nac, posicao: aposentado?.posicao||pick(POSICOES).id,
+      id: proximoIdAposentadoria(), nome: nomeMundo(nac), nac, posicao: posicaoNova(aposentado?.posicao)||pick(POSICOES).id,
       idade: rand(16, 19), ovr: clampR(teto - rand(10, 20), 48, 74), potencial: teto, picoIdade: rand(26, 30),
       clubeNome: clube.nome, clubeOrigem: clube.nome, liga: clube.liga,
       traco: pick(TRACOS_MUNDO).id, estilo: pick(ESTILOS_JOGO_MUNDO).id,
@@ -2399,7 +2399,7 @@ export function avaliarPremios(card, posicao, copaTitulo, nomeJogador, nomeRival
   }
   if (card.nota >= 7.4 && Math.random() < 0.5) {
     const venceu = Math.random() < 0.5;
-    premios.push({ nome: `Melhor ${POSICOES.find((p) => p.id === posicao).label} do ano`, vencedor: venceu ? nomeJogador : rival, doJogador: venceu });
+    premios.push({ nome: `Melhor ${POSICOES_COM_LEGADO.find((p) => p.id === posicao).label} do ano`, vencedor: venceu ? nomeJogador : rival, doJogador: venceu });
   }
   if (posicao === "GOL" && card.nota >= 7.4 && grandeTitulo && card.ligaMult >= 0.85 && Math.random() < 0.5) premios.push({ nome: "Luva de Ouro", vencedor: nomeJogador, doJogador: true });
   if (card.gols * card.ligaMult >= 26 && Math.random() < 0.7) premios.push({ nome: "Chuteira de Ouro", vencedor: nomeJogador, doJogador: true });

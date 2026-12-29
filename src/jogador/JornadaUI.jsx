@@ -1,4 +1,6 @@
+import "./JanelasSignature.css";
 import {numeroSelecaoDe} from './camisasCarreira.js';
+import VestiarioSignature from './VestiarioSignature.jsx';
 import TextoComLinks from '../historia/TextoComLinks.jsx';
 import {descreverMemoriaRival} from './narrativasContinuas.js';
 import {CLUBES} from '../dados/data.js';
@@ -42,10 +44,13 @@ export function FasesTemporada({etapa}){
  const idx=['estadual','copasClubes','calendarioLiga','calendario','momento','copa','janelaH8'].includes(etapa)?1:['fechamento','festa','resumo','coletiva','traco'].includes(etapa)?2:0;
  return <nav className="jr-fases" aria-label="Fases da temporada">{['Preparação','Campanha','Fechamento'].map((v,i)=><span key={v} aria-current={idx===i?'step':undefined} className={i===idx?'jr-atual':i<idx?'jr-passou':''}><b>{i+1}</b>{v}{i<2&&<i aria-hidden="true">→</i>}</span>)}</nav>;
 }
+export const JanelasSignature=React.createContext(false);
+
 export function Janela({titulo,onFechar,children,classe=''}){
+ const signature=React.useContext(JanelasSignature);
  const ref=useRef(null);
  useEffect(()=>{const anterior=document.activeElement,el=ref.current;el.showModal();const liberar=bloquearRolagem(document.body);return()=>{el.close();liberar();anterior?.focus({preventScroll:true});};},[]);
- return createPortal(<dialog className={`jr-modal ${classe}`} aria-label={titulo} ref={ref} onCancel={e=>{e.preventDefault();onFechar?.();}}><header><h2>{titulo}</h2>{onFechar&&<button onClick={onFechar} aria-label="Fechar jornada">×</button>}</header><div className="jr-modal-corpo">{children}</div></dialog>,document.body);
+ return createPortal(<dialog data-jornada={signature?"signature":undefined} className={`jr-modal ${classe}`} aria-label={titulo} ref={ref} onCancel={e=>{e.preventDefault();onFechar?.();}}><header><h2>{titulo}</h2>{onFechar&&<button onClick={onFechar} aria-label="Fechar jornada">×</button>}</header><div className="jr-modal-corpo">{children}</div></dialog>,document.body);
 }
 export function AlbumJornada({c}){
  const todos=[...Object.values(c.jornada?.primeiros||{}),...(c.jornada?.memorias||[])].filter((m,i,a)=>m?.id&&a.findIndex(v=>v?.id===m.id)===i);
@@ -136,7 +141,11 @@ export function ProjetoOferta({c,nome,projeto}){
  if(!projeto)return null;
  return <div className="jr-projeto"><b>{projeto.papel}</b>{projeto.contexto&&<span>{projeto.contexto.nome} · ciclo até {projeto.contexto.fim}</span>}<span>{projeto.jogos.join('–')} jogos projetados · clube força {projeto.forca}{projeto.forcaLiga?` · nível da liga ${projeto.forcaLiga}`:''}</span>{projeto.salario!=null&&<span>€ {projeto.salario>=1000?`${(projeto.salario/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi`:`${projeto.salario} mil`}/ano{projeto.anos?` · ${projeto.anos} temporada(s)`:''}</span>}{projeto.retorno&&<small>{projeto.retorno}</small>}<small>{projeto.beneficio} {projeto.custo}</small>{projeto.contexto&&<small>{projeto.contexto.vantagem} {projeto.contexto.limite}</small>}{projeto.reputacao&&<em>O projeto reconhece sua reputação: {projeto.reputacao}.</em>}<small>{projeto.mensagem}</small>{c?.jornada?.duplas?.some(d=>d.clube===nome&&!d.aposentado)&&<em>Você reencontra uma dupla conhecida neste clube.</em>}</div>;
 }
-export function CenasClube({c,mudanca,onFim,children}){
+export function CenasClube(props){
+ if(props.mudanca?.somentePrimeiroDia)return <VestiarioSignature c={props.c} mudanca={props.mudanca} onFim={props.onFim}/>;
+ return <CenasClubeLegado {...props}/>;
+}
+function CenasClubeLegado({c,mudanca,onFim,children}){
  const raiz=useRef(null);
  const [fase,F]=useState(mudanca?.somentePrimeiroDia?2:mudanca?.cena?0:1);
  const [ato,A]=useState(0);

@@ -1,3 +1,4 @@
+import "./ResumoSignature.css";
 import "./ArenaSignature.css";
 import "./SecundariasSignature.css";
 import PersonagemCinematico from "../comum/PersonagemCinematico.jsx";
@@ -1031,7 +1032,7 @@ function Delta({ v, fmt = (x) => x }) {
   return <span className={v > 0 ? "text-[#BCEAFF]" : "text-[#E36B5B]"}> {v > 0 ? "▲" : "▼"}{fmt(Math.abs(v))}</span>;
 }
 
-function TelaResumo({ c, card, onContinuar, onAposentar, onRever, voar, onPousou, gaveta = false }) {
+function TelaResumo({ signature=false, c, card, onContinuar, onAposentar, onRever, voar, onPousou, gaveta = false }) {
   const noticias = noticiasDaTemporada(c, card);
   const forcada = aposentadoriaForcada(c);
   const [detalhes0, setDetalhes] = useState(false);
@@ -1046,12 +1047,12 @@ function TelaResumo({ c, card, onContinuar, onAposentar, onRever, voar, onPousou
   const corLiga = card.posLiga === 1 ? "ouro" : card.rebaixado ? "ruim" : null;
   const contRes = card.continental ? (card.titulos.some((t) => t.tipo === "continental") ? "Campeão" : card.continental.faseNome) : null;
   return (
-    <div className="max-w-xl mx-auto px-3 py-3 flex flex-col gap-3 rp-entra">
+    <div className={signature?"rsg-resumo flex flex-col gap-3 rp-entra":"max-w-xl mx-auto px-3 py-3 flex flex-col gap-3 rp-entra"}>
       {!gaveta && voar && pequenas.length > 0 && <TacasVoando titulos={pequenas} onPousou={onPousou} />}
       <EcosDaTemporada card={card}/>{card.protagonismo&&<aside className="car-painel" aria-label="Balanço do seu espaço"><div className="car-fase"><span>{card.novoPatamar?`Novo capítulo: ${card.novoPatamar.nome}`:card.patamar?.nome}</span><b>Confiança {card.protagonismo.confiancaAntes} → {card.protagonismo.confiancaDepois}</b></div><p>{card.protagonismo.projeto.nome} · {card.protagonismo.papel}</p>{card.reputacaoEstilo?.length>0&&<p>Sua marca: {card.reputacaoEstilo.slice(0,2).map(r=>`${r.nome} ${r.pontos}/100`).join(" · ")}</p>}</aside>}
-      <div className="rp-painel overflow-hidden">
-        <div className="px-4 pt-3 pb-2 flex items-center gap-3" style={{ background: `linear-gradient(120deg, ${card.cor}44, transparent 75%)` }}>
-          <ClubDot club={clubeDe(card.clube)} size={36} />
+      <div className="rp-painel overflow-hidden rsg-balanco">
+        <div className="rsg-capa px-4 pt-3 pb-2 flex items-center gap-3" style={signature?undefined:{ background: `linear-gradient(120deg, ${card.cor}44, transparent 75%)` }}>
+          <ClubDot club={clubeDe(card.clube)} size={signature?54:36} />
           <div className="min-w-0 flex-1">
             <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#C9D9E8]">Temporada {card.ano} · {card.idade} anos</div>
             <h2 className="display text-[15px] text-[#F2F5F3] truncate"><LinkEntidade tipo="clube" nome={card.clube}/>{card.emprestado ? " (empréstimo)" : ""}</h2>
@@ -1060,7 +1061,7 @@ function TelaResumo({ c, card, onContinuar, onAposentar, onRever, voar, onPousou
           <AnelNota nota={card.nota} />
         </div>
         {/* números do jogador */}
-        <div className="grid grid-cols-3 gap-2 px-3 pt-2">
+        <div className="rsg-numeros grid grid-cols-3 gap-2 px-3 pt-2">
           <Stat label="JOGOS" valor={card.jogos} />
           <Stat label="GOLS" valor={card.gols} />
           <Stat label="ASSIST." valor={card.assist} />
@@ -1072,14 +1073,14 @@ function TelaResumo({ c, card, onContinuar, onAposentar, onRever, voar, onPousou
           <p className="mt-1 text-[11px] text-[#9EB5C9]">Risco de lesão na temporada: {card.pretemporada.riscoLesao != null ? `${card.pretemporada.riscoLesao}%` : 'não registrado'} · Ganhos em atributos incluídos no overall.</p>
         </div>}
         {/* overall, torcida e valor logo abaixo */}
-        <div className="grid grid-cols-3 gap-2 px-3 pt-2">
+        <div className="rsg-evolucao grid grid-cols-3 gap-2 px-3 pt-2">
           <div className="rounded-xl bg-[#071321]/70 px-2.5 py-2"><div className="text-[10px] font-bold tracking-wider text-[#9EB5C9]">OVERALL</div><div className="font-stat text-[19px] text-[#F2F5F3] leading-tight">{card.ovrDepois}<Delta v={delta} /></div></div>
           <div className="rounded-xl bg-[#071321]/70 px-2.5 py-2"><div className="text-[10px] font-bold tracking-wider text-[#9EB5C9]">TORCIDA</div><div className="font-stat text-[19px] text-[#F2F5F3] leading-tight">{card.torcida}<Delta v={card.torcidaDelta} /></div></div>
           <div className="rounded-xl bg-[#071321]/70 px-2.5 py-2 min-w-0"><div className="text-[10px] font-bold tracking-wider text-[#9EB5C9]">VALOR</div><div className="font-stat text-[19px] text-[#F2F5F3] leading-tight truncate">{formatarValor(card.valor).replace(/\s/g, "")}</div>{card.valorAntes != null && card.valor !== card.valorAntes && <div className="font-stat text-[13px] leading-tight truncate"><Delta v={card.valor - card.valorAntes} fmt={(x) => formatarValor(x).replace(/€\s?/, "").replace(/\s/g, "")} /></div>}</div>
         </div>
         {/* Central de notícias: manchetes baseadas nos dados simulados */}
         {noticias.length > 0 && <section className="px-3 pt-3" aria-label="Notícias da temporada">
-          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9EB5C9] mb-2">📰 Na imprensa</div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9EB5C9] mb-2">{!signature&&"📰 "}Na imprensa</div>
           <div className="flex flex-col gap-1.5">
             {noticias.map((noticia, i) => <div key={i} className="rounded-xl border border-white/5 bg-[#071321]/70 px-3 py-2">
               <div className="text-[13px] font-bold text-[#F2F5F3]"><TextoComLinks pessoas={noticia.pessoas}>{noticia.titulo}</TextoComLinks></div>
@@ -1088,7 +1089,7 @@ function TelaResumo({ c, card, onContinuar, onAposentar, onRever, voar, onPousou
           </div>
         </section>}
         {/* o time na temporada */}
-        <div className="px-4 pt-3 pb-2">
+        <div className="rsg-equipe px-4 pt-3 pb-2">
           <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9EB5C9] mb-0.5">O time na temporada</div>
           <LinhaTime icone={<TacaCompeticao tipo={ehSegundaDivisao(card.ligaId) ? "segunda" : "liga"} nome={card.ligaNome} size={18} />} nome={card.ligaNome}
             resultado={card.acesso ? `${ligaRes} · acesso!` : card.rebaixado ? `${ligaRes} · rebaixado` : card.ligaId === 'serieB' && card.posLiga >= 3 && card.posLiga <= 6 && card.playoffsSerieB ? `${ligaRes} · eliminado no playoff` : ligaRes} destaque={card.acesso ? "ouro" : corLiga} />
@@ -1236,7 +1237,7 @@ function TelaResumo({ c, card, onContinuar, onAposentar, onRever, voar, onPousou
 }
 
 /* Resumo da temporada em três linhas, acima da próxima ação (o resto fica na gaveta) */
-function ResumoCompacto({ c, card, onDetalhes }) {
+function ResumoCompacto({ signature=false, card, onDetalhes }) {
   const delta = card.ovrDepois - (card.ovrAntes ?? card.ovr);
   const contRes = card.continental ? (card.titulos.some((t) => t.tipo === "continental") ? "Campeão" : card.continental.faseNome) : null;
   // cada competição é um link (como no FM); o resto do card abre os detalhes
@@ -1247,28 +1248,38 @@ function ResumoCompacto({ c, card, onDetalhes }) {
     card.selecao?.convocado && [null, card.selecao.nome, `: ${(card.selecao.campeao ? "campeão" : card.selecao.resultado || "").toLowerCase()}`],
   ].filter(Boolean);
   return (
-    <div onClick={(e) => { if (!e.target.closest("button")) onDetalhes(); }} className="rp-painel w-full text-left px-3.5 py-2.5 rp-entra cursor-pointer" role="group" aria-label={`Resumo da temporada ${card.ano}`}>
+    <div onClick={(e) => { if (!e.target.closest("button")) onDetalhes(); }} className={signature?"rsg-ultimo rp-entra cursor-pointer":"rp-painel w-full text-left px-3.5 py-2.5 rp-entra cursor-pointer"} role="group" aria-label={`Resumo da temporada ${card.ano}`}>
+      {signature ? <>
+        <div className="rsg-topo">
+          <ClubDot club={clubeDe(card.clube)} size={42}/>
+          <div><small>Temporada {card.ano}</small><strong>{card.clube}</strong></div>
+          <AnelNota nota={card.nota}/>
+        </div>
+        <dl>{[["Jogos",card.jogos],["Gols",card.gols],["Assist.",card.assist],["OVR",delta>0?"+"+delta:delta||"="]].map(([nome,valor])=>
+          <div key={nome}><dt>{nome}</dt><dd>{valor}</dd></div>)}</dl>
+      </> : (
       <div className="flex items-center gap-2">
         <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9EB5C9]">{card.ano}</span>
         <span className="font-stat text-[17px] px-1.5 rounded-md text-[#071321]" style={{ background: card.nota >= 7.5 ? "#BCEAFF" : card.nota >= 6.6 ? "#EBC557" : "#E36B5B" }}>{card.nota ? card.nota.toFixed(1) : "—"}</span>
         <span className="font-stat text-[16px] text-[#F2F5F3]">{card.jogos}J · {card.gols}G · {card.assist}A</span>
         <span className={`ml-auto font-stat text-[16px] ${delta > 0 ? "text-[#BCEAFF]" : delta < 0 ? "text-[#E36B5B]" : "text-[#9EB5C9]"}`}>{delta > 0 ? `+${delta}` : delta < 0 ? delta : "="} OVR</span>
       </div>
+      )}
       <div className="text-[13px] text-[#C9D9E8] mt-1 truncate">{time.map(([comp, rotulo, resto], i) => <React.Fragment key={i}>{i > 0 && " · "}{comp ? <LinkEntidade tipo="competicao" nome={comp}>{rotulo}</LinkEntidade> : <TextoComLinks>{rotulo}</TextoComLinks>}{resto}</React.Fragment>)}</div>
       <div className="flex items-center gap-1.5 mt-1.5 min-h-[22px]">
         {card.titulos.map((t, i) => <IconeTitulo key={i} tipo={t.tipo} nome={t.nome} size={20} />)}
         {card.lesao && <span className="text-[12px] text-[#F0A99E]">🩹 {card.lesao}</span>}
-        <button type="button" onClick={onDetalhes} className="ml-auto text-[12px] font-bold text-[#BCEAFF]" aria-label={`Resumo da temporada ${card.ano}. Toque para ver os detalhes`}>detalhes ›</button>
+        <button type="button" onClick={onDetalhes} className="ml-auto text-[12px] font-bold text-[#BCEAFF]" aria-label={`Resumo da temporada ${card.ano}. Toque para ver os detalhes`}>{signature?"Ver temporada ›":"detalhes ›"}</button>
       </div>
     </div>
   );
 }
 
 /* Gaveta que sobe de baixo (ficha, foco, patrimônio; ou o resumo completo) */
-function Gaveta({ titulo, onFechar, children, signature=false }) {
+function Gaveta({ titulo, onFechar, children, signature=false, resumo=false }) {
  const ref=useRef(null);
  useEffect(()=>{const el=ref.current,anterior=document.activeElement;el.showModal();const liberar=bloquearRolagem(document.body);return()=>{el.close();liberar();anterior?.focus({preventScroll:true});};},[]);
- return createPortal(<dialog ref={ref} className={signature?"jr-gaveta mjs-dialog":"jr-gaveta"} aria-label={titulo} onCancel={e=>{e.preventDefault();onFechar();}} onClick={e=>{if(e.target===e.currentTarget)onFechar();}}><div className="jr-gaveta-painel"><header><h2>{signature?"Meu jogador":titulo}</h2><button onClick={onFechar}>Fechar</button></header><div className="jr-gaveta-corpo">{children}</div></div></dialog>,document.body);
+ return createPortal(<dialog ref={ref} className={signature?"jr-gaveta mjs-dialog":resumo?"jr-gaveta rsg-dialog":"jr-gaveta"} aria-label={titulo} onCancel={e=>{e.preventDefault();onFechar();}} onClick={e=>{if(e.target===e.currentTarget)onFechar();}}><div className="jr-gaveta-painel"><header><h2>{signature?"Meu jogador":titulo}</h2><button onClick={onFechar}>Fechar</button></header><div className="jr-gaveta-corpo">{children}</div></div></dialog>,document.body);
 }
 
 /* ---------- traço de carreira ---------- */
@@ -3149,7 +3160,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
               {!preparacaoSignature&&<header className="rp-proximo-passo" id={centralSignature?"csg-proximo-passo":undefined} tabIndex={centralSignature?-1:undefined}><span className="rp-etiqueta">Temporada {c.ano}</span><h1>{estado.forcada ? "Hora de encerrar o ciclo" : estado.desafioResultado ? "Resultado do desafio" : resultado ? "Decisão tomada" : evento ? "Sua próxima decisão" : desafioPendente(c) ? "Desafio da temporada" : estado.auto ? "Temporada em andamento" : "Prepare sua temporada"}</h1><p>{estado.forcada ? "Confira o aviso e veja o legado da sua carreira." : estado.desafioResultado ? "Veja o que mudou e siga para preparar a temporada." : resultado ? "Confira o resultado da sua escolha antes de seguir." : evento ? "Compare as opções abaixo e escolha o próximo passo." : desafioPendente(c) ? "Uma escolha, um resultado. Tudo acontece aqui." : estado.auto ? "Acompanhe a simulação ou avance quando quiser." : "Escolha um treino abaixo para começar. O histórico fica disponível para consulta."}</p></header>}
               {!centralSignature&&<>
               <button className="lj-atalho" onClick={()=>setPatrimonioAberto(true)}><span>Loja do jogador<small>{upsAtivosJogador(c).length} UPs ativos · melhorias permanentes e temporárias</small></span><strong>{formatarValor(c.patrimonio||0)} →</strong></button>
-              {ultimo && !evento && <><ResumoCompacto c={c} card={ultimo} onDetalhes={() => setGaveta("resumo")} /><EcosDaTemporada card={ultimo}/></>}
+              {ultimo && !evento && <><ResumoCompacto signature={centralSignature} card={ultimo} onDetalhes={() => setGaveta("resumo")} /><EcosDaTemporada card={ultimo}/></>}
               {!estado.desafioResultado&&<PainelProgressaoCarreira c={c} onNumero={receberNumero}/>}
               {!estado.desafioResultado&&<PainelJornada c={c} onAcao={acaoJornada} caminho={caminhoSelecao(c)} interesses={interesseMercado(c)} onAbrirLoja={()=>setPatrimonioAberto(true)}/>}
               </>}
@@ -3174,7 +3185,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
               )}
               {centralSignature&&<>
               <button className="lj-atalho" onClick={()=>setPatrimonioAberto(true)}><span>Loja do jogador<small>{upsAtivosJogador(c).length} UPs ativos · melhorias permanentes e temporárias</small></span><strong>{formatarValor(c.patrimonio||0)} →</strong></button>
-              {ultimo && !evento && <><ResumoCompacto c={c} card={ultimo} onDetalhes={() => setGaveta("resumo")} /><EcosDaTemporada card={ultimo}/></>}
+              {ultimo && !evento && <><ResumoCompacto signature={centralSignature} card={ultimo} onDetalhes={() => setGaveta("resumo")} /><EcosDaTemporada card={ultimo}/></>}
               {!estado.desafioResultado&&<PainelProgressaoCarreira c={c} onNumero={receberNumero}/>}
               {!estado.desafioResultado&&<PainelJornada c={c} onAcao={acaoJornada} caminho={caminhoSelecao(c)} interesses={interesseMercado(c)} onAbrirLoja={()=>setPatrimonioAberto(true)}/>}
               </>}
@@ -3195,7 +3206,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {etapa === "momento" && card?.pendente && <TelaMomento key={`${card.ano}:${(card.momentos || []).length}`} c={c} momento={card.pendente} onReacao={tipo=>setEstado(st=>({...st,c:reagirReencontro(st.c,{...st.card.pendente,adversario:contextoMomento(st.c,st.card.pendente).adversario},tipo)}))} onRegistrar={r=>setEstado(st=>({...st,auto:false,card:{...st.card,pendente:{...st.card.pendente,mini:r.mini,decisaoJogo:r,lance:{...(st.card.pendente.lance||{}),disputa:false,minuto:st.card.pendente.lance?.minuto||89,gp:st.card.pendente.lance?.gp||0,gc:st.card.pendente.lance?.gc||0}}}}))} onFim={fimMomento} />}
 
         {etapa === "festa" && <TelaFesta c={c} card={card} onFim={() => { if (estado.retorno) setEstado({ ...estado.retorno, voar: false }); else setEstado({etapa:"fechamento",c,card,ultimo:card,auto:false}); }} />}
-        {etapa === "resumo" && <TelaResumo c={c} card={card} voar={!!estado.voar} onPousou={() => setContadorPulsa((x) => x + 1)} onContinuar={continuar} onAposentar={encerrar} onRever={() => setEstado({etapa:"fechamento",c,card,retorno:estado,auto:false})} />}
+        {etapa === "resumo" && <TelaResumo signature={fichaSignature} c={c} card={card} voar={!!estado.voar} onPousou={() => setContadorPulsa((x) => x + 1)} onContinuar={continuar} onAposentar={encerrar} onRever={() => setEstado({etapa:"fechamento",c,card,retorno:estado,auto:false})} />}
         {etapa === "coletiva" && estado.coletiva && <TelaColetiva signature={!!fichaSignature} c={c} coletiva={estado.coletiva} resposta={estado.resposta} onResponder={responder} onSeguir={() => abrirJanela(c, estado.ultimo, false)} />}
         {etapa === "traco" && <TelaTraco signature={!!fichaSignature} c={c} opcoes={(opcoesTraco || []).map(tracoDe).filter(Boolean)} onEscolher={escolherT} />}
         {etapa === "fim" && !apresentacao && <MuseuFimCarreira signature={!!fichaSignature} c={c} chaveSave={chaveSave} fase={c.tecnico&&carreiraTecnicoEncerrada(c.tecnico,c.idade)?"treinador":"jogador"} automatico={!c.tecnico||carreiraTecnicoEncerrada(c.tecnico,c.idade)} solicitacao={solicitacaoMuseuFinal}/>}
@@ -3254,8 +3265,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         </Gaveta>
       )}
       {gaveta === "resumo" && ultimo && (
-        <Gaveta titulo={`Temporada ${ultimo.ano}`} onFechar={() => setGaveta(null)}>
-          <TelaResumo c={c} card={ultimo} gaveta onRever={() => { setGaveta(null); setEstado((st) => ({ etapa: "fechamento", c: st.c, card: ultimo, retorno: st,auto:false })); }} />
+        <Gaveta resumo={fichaSignature} titulo={`Temporada ${ultimo.ano}`} onFechar={() => setGaveta(null)}>
+          <TelaResumo signature={fichaSignature} c={c} card={ultimo} gaveta onRever={() => { setGaveta(null); setEstado((st) => ({ etapa: "fechamento", c: st.c, card: ultimo, retorno: st,auto:false })); }} />
         </Gaveta>
       )}
       {card?.ligaPropria&&(estado.resultadoLiga||(ligaAberta&&['liga','playoff'].includes(proximoCompromissoJogador(card)?.tipo)))&&<PartidaLiga signature={chaveSave===SAVE_HISTORIA} key={estado.resultadoLiga?`resultado-${estado.resultadoLiga.ano}-${estado.resultadoLiga.rodada}`:'pre-jogo'} dados={dadosCalendarioJogador(card)} resultado={estado.resultadoLiga} ocupado={salvando} onEscolher={estrategia=>acaoCalendarioJogador({modo:'jogar',estrategia})} onFechar={()=>{if(estado.resultadoLiga){setLigaMinimizada(null);seguirAgendaJogador(c,card);}else setLigaMinimizada(chaveLiga);}}/>}

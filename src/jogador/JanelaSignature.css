@@ -1,0 +1,39 @@
+.rp-jogador section.jh-sig{
+ --ouro:#f2d69f;--marfim:#fff6e6;
+ width:min(1120px,100%);max-width:none;
+ background:linear-gradient(100deg,#06172bec,#08192a88),linear-gradient(transparent,#07182b 185px),url('../../arte/diamond/r06-negociacao-contratual-1280.webp') center top/100% auto no-repeat,#07182b;
+ border:1px solid #c8e3ff26;border-radius:22px;padding:clamp(14px,2vw,26px)
+}
+.jh-sig>small,.jh-sig .jh-prazo{font:600 12px Oswald,sans-serif;letter-spacing:.11em;color:var(--ouro);text-transform:uppercase;opacity:1}
+.jh-sig>small:before{content:"";display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--ouro);margin-right:10px}
+.jh-sig #janela-h8-titulo{font:italic 700 clamp(25px,3vw,40px)/1.12 Oswald,sans-serif;text-transform:uppercase;color:var(--marfim);margin:9px 0}
+.jh-sig>p{max-width:730px;color:#d2e3f6;line-height:1.45}
+.jh-sig>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:20px 0 10px}
+.jh-sig li{
+ min-width:0;padding:0 16px 16px;border-radius:20px;overflow:hidden;
+ background:linear-gradient(145deg,#152f4a,#091b31);border:1px solid #a5c9ec44;box-shadow:0 10px 25px #020b1838
+}
+.jh-sig li>div:first-child{
+ margin:0 -16px 12px;padding:18px;gap:14px;
+ background:linear-gradient(95deg,#07192ff5,#132c4599),url('../../arte/diamond/r11-estadio-noite-768.webp') center 50%/cover;
+ border-bottom:1px solid #eed49b42
+}
+.jh-sig li strong.block{font:italic 700 26px/1.2 Oswald,sans-serif;color:var(--marfim);overflow-wrap:anywhere;text-transform:uppercase}
+.jh-sig li dl{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);row-gap:7px;align-items:baseline}
+.jh-sig li dd{color:#edf5ff;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.jh-sig li dd span{font-weight:400}
+.jh-sig li .jh-total,.jh-sig li .jh-total+dd{color:var(--ouro);font:600 18px Oswald,sans-serif;opacity:1;padding-top:6px}
+.jh-sig li p{color:#c1d3e8;opacity:1;line-height:1.45}
+.jh-sig li dl+p{min-height:2.9em}
+.jh-sig .jh-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jh-sig .jh-acoes .rp-btn{width:100%;padding:9px;line-height:1.3;border-radius:14px;white-space:normal}
+.jh-sig .jh-acoes .rp-prim,.jh-sig .jh-acoes .rp-ouro,.jh-sig .jh-acoes .rp-sec:last-child:nth-child(even){grid-column:1/-1}
+.jh-sig .jh-acoes .rp-prim{background:linear-gradient(165deg,#fff0ca,#dbb576);color:#071a30;box-shadow:inset 0 -3px #6b420e33;font:italic 600 17px Oswald,sans-serif;text-transform:uppercase;border-radius:26px}
+.jh-sig .jh-acoes .rp-sec{background:linear-gradient(135deg,#204362,#102b47);border:1px solid #afcde83d;color:#e2efff}
+.jh-sig>.rp-sec{border-radius:26px;border:1px solid #ddb97a70;color:var(--ouro)}
+.jh-sig button:not(:disabled):is(:hover,:focus-visible){box-shadow:0 0 0 2px var(--ouro),0 4px 18px #efc47733;filter:brightness(1.1)}
+@media(max-width:480px){
+ .jh-sig .jh-acoes{grid-template-columns:1fr}
+ .jh-sig li dl+p{min-height:0}
+ .jh-sig .jh-total{font-size:15px}
+}

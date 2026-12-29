@@ -2,6 +2,7 @@ import {agirPreliminarF12} from '../treinador/listaPreliminarF12.js';
 import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {estiloCenarioDiamond} from '../comum/diamond/estiloCenarioDiamond.js';
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
+import './MercadoSignature.css';
 import './CompeticoesSignature.css';
 import CentralSignature from './CentralSignature.jsx';
 import './EventoDecisaoSignature.css';
@@ -1386,8 +1387,9 @@ function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedir
             // proposta: tocar assina direto; negociar é opcional
             if (o.negociar) {
               return (
-                <div key={o.id} className="rp-opcao flex items-stretch overflow-hidden">
+                <div key={o.id} className="rp-opcao flex items-stretch overflow-hidden" data-oferta-signature={signature&&o.oferta?true:undefined}>
                   <button onClick={() => onEscolher(o.id, true)} className="flex-1 min-w-0 text-left px-3.5 py-2.5">
+                    {signature&&o.oferta&&<span className="ms-assinar">Assinar contrato →</span>}
                     <div className="flex items-center gap-2">
                       {o.oferta && <ClubDot club={clubeDe(o.oferta.clube)} size={22} />}
                       <span className="font-bold text-[16px] text-[#F2F5F3] truncate">{o.oferta ? o.oferta.clube : o.label}</span>
@@ -1553,7 +1555,7 @@ function TelaEvento({ c, evento, resultado, efeitos, temMais, aviso, manchete, o
 }
 
 /* ---------- mesa de negociação ---------- */
-function TelaNegociacao({ c, n, onAjustar, onAssinar, onSair, onTrocaLuvas }) {
+function TelaNegociacao({ signature=false, c, n, onAjustar, onAssinar, onSair, onTrocaLuvas }) {
   const cl = clubeDe(n.clube);
   const t = n.termos, o = n.original;
   const corPac = n.paciencia >= 60 ? "#BCEAFF" : n.paciencia >= 30 ? "#EBC557" : "#E36B5B";
@@ -1563,7 +1565,7 @@ function TelaNegociacao({ c, n, onAjustar, onAssinar, onSair, onTrocaLuvas }) {
   const cenarioContrato=n.tipo === "renovacao" ? "r30-renovacao-contrato" : "r06-negociacao-contratual";
   const estiloContrato=estiloCenarioDiamond(cenarioContrato);
   return (
-    <div className="max-w-xl mx-auto px-4 py-5 flex flex-col gap-4 rp-entra">
+    <div data-mesa-signature={signature||undefined} className="max-w-xl mx-auto px-4 py-5 flex flex-col gap-4 rp-entra">
       <div className="rp-painel overflow-hidden">
         <div className="p-4 pt-16 flex items-center gap-3" data-cenario-id={estiloContrato?cenarioContrato:undefined} style={{ ...estiloContrato, background: `linear-gradient(180deg, rgba(16,35,55,.1) 0%, rgba(16,35,55,.85) 70%), linear-gradient(120deg, ${cl.cor}44, transparent 75%), var(--dx-contrato-foto,url(${ARTE.contrato})) center 40%/cover` }}>
           <ClubDot club={cl} size={44} />
@@ -3134,7 +3136,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           </section>
         )}
         {centralSignature&&painelCentralH2}
-        {etapa === "negociacao" && estado.neg && <TelaNegociacao c={c} n={estado.neg} onAjustar={ajustarNeg} onAssinar={assinar} onSair={sairNeg} onTrocaLuvas={(p) => setEstado((st) => ({ ...st, neg: trocarSalarioPorLuvas(st.neg, p) }))} />}
+        {etapa === "negociacao" && estado.neg && <TelaNegociacao signature={chaveSave===SAVE_HISTORIA} c={c} n={estado.neg} onAjustar={ajustarNeg} onAssinar={assinar} onSair={sairNeg} onTrocaLuvas={(p) => setEstado((st) => ({ ...st, neg: trocarSalarioPorLuvas(st.neg, p) }))} />}
         {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className={chaveSave===SAVE_HISTORIA?"sig-agenda":"max-w-xl mx-auto rp-painel p-4"}><CalendarioTemporada modoJogador signature={chaveSave===SAVE_HISTORIA} dados={dadosCalendarioJogador(card)} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirLiga={()=>setLigaMinimizada(null)} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && !estadualAberto && <section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">Copa de seleções</h2><p className="my-3 text-sm">O sorteio, o chaveamento e suas estratégias estão salvos.</p><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>Retomar Copa do Mundo →</button></section>}

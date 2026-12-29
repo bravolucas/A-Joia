@@ -1,3 +1,4 @@
+import "./TrajetoriaSignature.css";
 import "./EstanteSignature.css";
 import {agirPreliminarF12} from '../treinador/listaPreliminarF12.js';
 import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
@@ -360,7 +361,24 @@ const IcoAssist = ({ s = 13 }) => (<svg width={s} height={s} viewBox="0 0 24 24"
 
 /* Tabela ano a ano no estilo Copero: idade em quadradinho, OVR em pílula laranja,
    as próximas idades apagadas abaixo e a linha do país no fim */
-function TabelaCarreira({ c, proxima = true, compacta = true }) {
+function CurvaTrajetoria({ temporadas }) {
+  const valores = temporadas.map(s => s.ovrDepois ?? s.ovr).filter(Number.isFinite);
+  if (valores.length < 2) return null;
+  const min = Math.min(...valores), amplitude = Math.max(...valores) - min;
+  const y = v => amplitude ? 34 - (v - min) * 26 / amplitude : 21;
+  const pontos = valores.map((v,i) => `${4 + 112 * i / (valores.length - 1)},${y(v)}`).join(" ");
+  const ultimo = valores[valores.length - 1];
+  return <div className="traj-curva">
+    <svg viewBox="0 0 120 42" aria-hidden="true">
+      <polygon points={`4,42 ${pontos} 116,42`} fill="currentColor" opacity=".1"/>
+      <polyline points={pontos} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/>
+      <circle cx="116" cy={y(ultimo)} r="3" fill="currentColor"/>
+    </svg>
+    <span>OVR<br/>{valores[0]} → {ultimo}</span>
+  </div>;
+}
+
+function TabelaCarreira({ c, proxima = true, compacta = true, signature = false }) {
   const [aberta, setAberta] = useState(false);
   const ts = c.temporadas || [];
   const caixa = useRef(null);
@@ -374,9 +392,12 @@ function TabelaCarreira({ c, proxima = true, compacta = true }) {
   return (
     <div className="rp-historico max-w-xl mx-auto px-3 pt-2 cp">
       <div className="cp-card px-3 py-2">
-        <div className="rp-historico-titulo"><h2>Sua trajetória</h2><span>{ts.length} {ts.length === 1 ? "temporada" : "temporadas"}</span></div>
+        <div className="rp-historico-titulo">{signature ? <>
+          <div><h2>Sua trajetória</h2><small>{ts.length} {ts.length === 1 ? "temporada" : "temporadas"}</small></div>
+          <CurvaTrajetoria temporadas={ts}/>
+        </> : <><h2>Sua trajetória</h2><span>{ts.length} {ts.length === 1 ? "temporada" : "temporadas"}</span></>}</div>
         <div className={`${grid} text-[10px] font-semibold uppercase tracking-wide text-[#71717A] pb-1.5`}>
-          <span>Idade</span><span>Clube</span><span className="text-center">OVR</span>
+          <span>{signature ? "Ano" : "Idade"}</span><span>Clube</span><span className="text-center">OVR</span>
           <span className="flex justify-end" title="Jogos"><IcoJogos /></span><span className="flex justify-end" title="Gols"><IcoGol /></span><span className="flex justify-end" title="Assistências"><IcoAssist /></span>
         </div>
         {escondidas > 0 && <button onClick={() => setAberta(true)} className="w-full text-left text-[12px] font-semibold text-[#A1A1AA] pb-1">↑ ver as {ts.length} temporadas</button>}
@@ -388,9 +409,9 @@ function TabelaCarreira({ c, proxima = true, compacta = true }) {
             const ultima = i === ts.length - 1;
             return (
               <div key={i} className={`${grid} rp-historico-linha rounded-xl py-1 ${ultima ? "rp-linha-nova rp-historico-atual bg-white/[.04]" : ""}`}>
-                <span className="w-[30px] h-[26px] rounded-lg bg-[#27272A] flex items-center justify-center text-[13px] font-bold text-[#E4E4E7]">{s.idade}</span>
+                <span className="w-[30px] h-[26px] rounded-lg bg-[#27272A] flex items-center justify-center text-[13px] font-bold text-[#E4E4E7]">{signature && s.ano != null ? <>{s.ano}<small>{s.idade} anos</small></> : s.idade}</span>
                 <span className="flex items-center gap-1.5 min-w-0">
-                  <ClubDot club={clubeDe(s.clube)} size={18} />
+                  <ClubDot club={clubeDe(s.clube)} size={signature ? 24 : 18} />
                   <span className="truncate text-[14px] font-semibold text-[#F4F4F5]"><LinkEntidade tipo="clube" nome={s.clube}/></span>
                   {tit > 0 && <span className="shrink-0 flex items-center gap-0.5 text-[11px] font-bold text-[#EBC557]" title={`${tit} título(s) pelo clube`}><TacaCompeticao tipo="liga" size={11} />{tit > 1 ? tit : ""}</span>}
                   {titSel > 0 && <span className="shrink-0 flex items-center gap-0.5 text-[11px] font-bold text-[#EBC557]" title={`${titSel} título(s) pela seleção`} aria-label={`${titSel} título(s) pela seleção`}><Bandeira nac={c.nac} size={11} /><TacaCompeticao tipo="copaMundo" size={11} />{titSel > 1 ? titSel : ""}</span>}
@@ -406,7 +427,7 @@ function TabelaCarreira({ c, proxima = true, compacta = true }) {
           })}
           {futuras.map((idade, n) => (
             <div key={`f${idade}`} className={`${grid} py-1`} style={{ opacity: n === 0 ? 0.55 : 0.28 }}>
-              <span className="w-[30px] h-[26px] rounded-lg border border-[#3F3F46] flex items-center justify-center text-[13px] font-bold text-[#A1A1AA]">{idade}</span>
+              <span className="w-[30px] h-[26px] rounded-lg border border-[#3F3F46] flex items-center justify-center text-[13px] font-bold text-[#A1A1AA]">{idade}{signature && " anos"}</span>
               <span className="flex items-center gap-1.5 min-w-0">
                 {n === 0 && temClube ? <ClubDot club={clubeDe(c.emprestimo?.destino || c.clubeNome)} size={18} /> : <span className="w-[18px] h-[18px] rounded-full border border-dashed border-[#52525B] text-[10px] text-[#71717A] flex items-center justify-center">?</span>}
                 <span className="truncate text-[13px] italic text-[#A1A1AA]">{n === 0 ? (temClube ? "próxima temporada" : "escolhendo clube…") : ""}</span>
@@ -3104,7 +3125,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {etapa === "evento" && !primeiroClube && (
           <section className={centralSignature?"rp-jornada csg-central":"rp-jornada"} aria-label="Sua carreira e decisões">
             {centralSignature&&<CentralSignature c={c} clube={c.emprestimo?.destino||c.clubeNome||"Sem clube"} posicao={posicaoDe(c.posicao).label} numero={numeroDe(c)} pendente={!!(evento&&!resultado)||!!(desafioPendente(c)&&!estado.desafioResultado&&!evento)} acao={estado.forcada?"Encerrar o ciclo":resultado||estado.desafioResultado?"Ver resultado":evento?evento.titulo:desafioPendente(c)?"Desafio da temporada":estado.auto?"Temporada em andamento":"Escolher treino"} onFicha={()=>setGaveta("ficha")} onEstante={()=>setEstanteAberta(true)} onInbox={()=>setGaveta("inbox")} onClube={()=>setGaveta("clube")} pendencias={evento&&!resultado?1:0}/>}
-            <div className="dx-coluna-trajetoria" id={centralSignature?"csg-trajetoria":undefined} tabIndex={centralSignature?-1:undefined}><PainelCarreiraDiamond c={c} clube={c.clubeNome?clubeDe(c.emprestimo?.destino||c.clubeNome):null} nacionalidade={nacDe(c.nac).label} numero={numeroDe(c)} ovr={ovrDe(c)} posicao={posicaoDe(c.posicao).label}/><TabelaCarreira c={c} /></div>
+            <div className="dx-coluna-trajetoria" id={centralSignature?"csg-trajetoria":undefined} tabIndex={centralSignature?-1:undefined}><PainelCarreiraDiamond c={c} clube={c.clubeNome?clubeDe(c.emprestimo?.destino||c.clubeNome):null} nacionalidade={nacDe(c.nac).label} numero={numeroDe(c)} ovr={ovrDe(c)} posicao={posicaoDe(c.posicao).label}/><TabelaCarreira c={c} signature={centralSignature} /></div>
             <div className="rp-proxima max-w-xl mx-auto px-3 pt-2.5 flex flex-col gap-2.5">
               {!preparacaoSignature&&<header className="rp-proximo-passo" id={centralSignature?"csg-proximo-passo":undefined} tabIndex={centralSignature?-1:undefined}><span className="rp-etiqueta">Temporada {c.ano}</span><h1>{estado.forcada ? "Hora de encerrar o ciclo" : estado.desafioResultado ? "Resultado do desafio" : resultado ? "Decisão tomada" : evento ? "Sua próxima decisão" : desafioPendente(c) ? "Desafio da temporada" : estado.auto ? "Temporada em andamento" : "Prepare sua temporada"}</h1><p>{estado.forcada ? "Confira o aviso e veja o legado da sua carreira." : estado.desafioResultado ? "Veja o que mudou e siga para preparar a temporada." : resultado ? "Confira o resultado da sua escolha antes de seguir." : evento ? "Compare as opções abaixo e escolha o próximo passo." : desafioPendente(c) ? "Uma escolha, um resultado. Tudo acontece aqui." : estado.auto ? "Acompanhe a simulação ou avance quando quiser." : "Escolha um treino abaixo para começar. O histórico fica disponível para consulta."}</p></header>}
               {!centralSignature&&<>

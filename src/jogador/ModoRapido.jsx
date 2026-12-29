@@ -1,3 +1,4 @@
+import "./EstanteSignature.css";
 import {agirPreliminarF12} from '../treinador/listaPreliminarF12.js';
 import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {estiloCenarioDiamond} from '../comum/diamond/estiloCenarioDiamond.js';
@@ -504,20 +505,28 @@ function Cabecalho({ c, onSair, onEstante, treinador = false, etapa }) {
 }
 
 /* Estante de troféus + momentos marcantes: abre por cima de qualquer tela */
-function Estante({ c, onFechar }) {
+function Estante({ c, onFechar, signature }) {
   const porTipo = agruparTitulos(c.lista);
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center" onClick={onFechar}>
-      <div className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#121916] border border-white/10 p-5 rp-entra" onClick={(e) => e.stopPropagation()}>
+      <div className={`${signature ? "est-sig" : ""} w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#121916] border border-white/10 p-5 rp-entra`} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h2 className="display text-base text-[#F2F5F3]">Estante de troféus</h2>
+          <h2 className="display text-base text-[#F2F5F3]">{signature ? "Minha história" : "Estante de troféus"}</h2>
           <button onClick={onFechar} className="min-h-[44px] px-3 text-[15px] font-bold text-[#9EB5C9]">Fechar</button>
         </div>
+        {signature && <>
+          <span className="est-capa" aria-hidden="true"/>
+          <dl className="est-resumo">
+            {[["Jogos",c.totais?.jogos],["Gols",c.totais?.gols],["Assist.",c.totais?.assist],["Conquistas",c.lista.length]].map(([label,n]) =>
+              <div key={label}><dt>{label}</dt><dd className="font-stat">{n ?? 0}</dd></div>)}
+          </dl>
+          <h3>Estante de troféus</h3>
+        </>}
         {!porTipo.length && <p className="text-[16px] text-[#9EB5C9] mt-3">Ainda vazia. O primeiro troféu vai ter um lugar de honra aqui.</p>}
         <div className="grid grid-cols-2 gap-2 mt-4">
           {porTipo.map((g) => (
             <div key={g.tipo + g.nome} className="rounded-2xl bg-[#071321] border border-white/5 p-3 flex items-center gap-3">
-              <IconeTitulo tipo={g.tipo} nome={g.nome} size={34} />
+              <IconeTitulo tipo={g.tipo} nome={g.nome} size={signature ? 54 : 34} />
               <div className="min-w-0">
                 <div className="font-stat text-xl text-[#F2F5F3] leading-none">{g.n}</div>
                 <div className="text-[13px] text-[#C9D9E8] leading-tight">{g.nome}</div>
@@ -3214,7 +3223,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
       {etapa==='copasClubes'&&card?.calendarioCopas&&estadualAberto&&<CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} calendario={contextoAgenda(card.calendarioCopas)} campanha={card.calendarioCopas.campeonatos[card.calendarioCopas.indice]} chave={chaveCopaJogador(card)} onEscolher={responderCopaJogador} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
       {etapa==='estadual'&&card?.estadualEmJogo&&estadualAberto&&<CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} calendario={contextoAgenda(card.calendarioCopas)} campanha={card.estadualEmJogo} chave={card.calendarioCopas?chaveCopaJogador(card):chaveEstadualJogador(card)} onEscolher={responderEstadual} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
       {chegadaPendente&&!popup&&<ChegadaCarreira key={clubePendente?'clube':'selecao'} c={clubePendente?c:cDaSelecao} alvo={clubePendente?'clube':'selecao'} precisaNumero={clubePendente?!infoChegada.escolhido:true} onNumero={receberNumero} onPlano={receberPlano}/>}
-      {estanteAberta && c && <Estante c={c} onFechar={() => setEstanteAberta(false)} />}
+      {estanteAberta && c && <Estante signature={!!fichaSignature} c={c} onFechar={() => setEstanteAberta(false)} />}
       {patrimonioAberto && c && <Patrimonio signature={chaveSave===SAVE_HISTORIA} c={c} etapa={etapa} onComprar={comprar} onFechar={() => setPatrimonioAberto(false)} />}
       {apresentacao && !chegadaPendente && <CenasClube c={apresentacao.c||c} mudanca={apresentacao.mudanca} onFim={()=>setApresentacao(null)}>{fechar=>apresentacao.curto?<ApresentacaoNovoClube aparencia={c.aparencia} clube={apresentacao.clube} nome={c.nome} numero={numeroDe(c)} posicao={posicaoDe(c.posicao).label} idade={c.idade} grandeChegada={apresentacao.grande} curto={apresentacao.curto} deOnde={apresentacao.deOnde} contrato={apresentacao.contrato} valor={apresentacao.valor} onConcluir={fechar}/>:<ApresentacaoGrande aparencia={c.aparencia} fama={c.fama} clube={apresentacao.clube} nome={c.nome} numero={numeroDe(c)} posicao={posicaoDe(c.posicao).label} idade={c.idade} deOnde={apresentacao.deOnde} contrato={apresentacao.contrato} valor={apresentacao.valor} onConcluir={fechar}/>}</CenasClube>}
       {["fechamento","bolaOuro"].includes(etapa)&&card&&c&&!apresentacao&&<PopupTemporada key={card.ano} c={c} card={card} celebracaoIndice={estado.celebracaoIndice||0} onCelebracao={indice=>setEstado(st=>({...st,etapa:"fechamento",celebracaoIndice:indice,auto:false}))} onFechar={()=>{if(estado.retorno){return setEstado(estado.retorno);}if(card.titulos.length){setContadorPulsa(x=>x+1);vibrar(20);}return posTemporada(c,card);}}/>}

@@ -1,3 +1,5 @@
+import PersonagemCinematico from "../comum/PersonagemCinematico.jsx";
+import "./LegadoSignature.css";
 import "./TrajetoriaSignature.css";
 import "./EstanteSignature.css";
 import {agirPreliminarF12} from '../treinador/listaPreliminarF12.js';
@@ -1964,7 +1966,7 @@ function conquistasDeCarreira(c) {
     ["Ídolo", Object.values(c.torcida || {}).some((v) => v >= 85)], ["Veterano", c.idade - 1 >= 38],
   ];
 }
-function GaleriaFim({ c }) {
+function GaleriaFim({ c, signature }) {
   const L = c.legado || calcularLegado(c);
   const valorMax = Math.max(0, ...c.temporadas.map((x) => x.valor || 0));
   const nacLabel = nacDe(c.nac).label;
@@ -1987,7 +1989,21 @@ function GaleriaFim({ c }) {
     <div className="cp rounded-[24px] border border-[#26262A] bg-[#111113] p-3 sm:p-4 flex flex-col gap-2.5">
       <div className="cp-topo-fim">
         {/* o jogador */}
-        <div className="rounded-[18px] bg-[#18181B] border border-white/5 p-4 flex flex-col justify-between gap-3 cp-surge min-w-0">
+        {signature ? <section className="lf-capa" aria-label="Legado do jogador">
+          <PersonagemCinematico className="lf-retrato" pose="aposentadoria" semente={c.nome}
+            clube={clubeDe(c.temporadas.at(-1)?.clube || c.clubeNome)} numero={numeroDe(c)}
+            aparencia={c.aparencia} idade={c.idade}/>
+          <div className="lf-dados">
+            <small>Carreira finalizada</small>
+            <h1>{c.nome}</h1>
+            <p>#{numeroDe(c)} · {c.posicao} · {L.nivel.nome}</p>
+            <dl>
+              <div><dt>OVR máximo</dt><dd>{c.picoOvr}</dd></div>
+              <div><dt>Valor máximo</dt><dd>{formatarValor(valorMax)}</dd></div>
+            </dl>
+          </div>
+          <LinhaJGA j={c.totais.jogos} g={c.totais.gols} a={c.totais.assist} escura />
+        </section> : <div className="rounded-[18px] bg-[#18181B] border border-white/5 p-4 flex flex-col justify-between gap-3 cp-surge min-w-0">
           <div className="flex items-start gap-3">
             <AvatarJogador clube={clubeDe(c.temporadas[c.temporadas.length - 1]?.clube || c.clubeNome)} size={62} numero={numeroDe(c)} />
             <div className="min-w-0 flex-1">
@@ -2009,7 +2025,7 @@ function GaleriaFim({ c }) {
             </div>
           </div>
           <LinhaJGA j={c.totais.jogos} g={c.totais.gols} a={c.totais.assist} escura />
-        </div>
+        </div>}
         {/* seleção */}
         <div className="rounded-[18px] p-4 flex flex-col gap-2.5 cp-surge" style={{ background: "linear-gradient(150deg, #6B5D13, #3A3410 70%)", animationDelay: ".08s" }}>
           <div className="flex items-center gap-3">
@@ -2082,8 +2098,8 @@ function FimDeCarreira(props) {
   };
   if (completo) return <TelaFim {...props} />;
   return (
-    <div className="flex flex-col gap-3 pb-8 rp-entra">
-      <div className="max-w-6xl mx-auto w-full px-3 pt-4"><div ref={galeriaRef} className="rounded-[24px]"><GaleriaFim c={c} /></div></div>
+    <div className="lf-galeria flex flex-col gap-3 pb-8 rp-entra">
+      <div className="max-w-6xl mx-auto w-full px-3 pt-4"><div ref={galeriaRef} className="rounded-[24px]"><GaleriaFim c={c} signature={props.signature} /></div></div>
       <div className="max-w-6xl mx-auto w-full px-3 flex flex-wrap justify-end gap-2">
         <button onClick={salvarImagem} disabled={img === "gerando"} className="cp-pill cp-branca text-[15px] min-h-[46px]">{img === "gerando" ? "Gerando imagem…" : img === "ok" ? "Imagem pronta!" : img === "erro" ? "Não deu, tente de novo" : "📸 Salvar imagem"}</button>
         <button onClick={() => { setCompleto(true); window.scrollTo({ top: 0 }); }} className="cp-pill cp-contorno text-[15px] min-h-[46px]">Ver resumo completo</button>
@@ -3111,7 +3127,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           <button onClick={sairParaMenu} className="rp-btn rp-sec text-[15px]">Voltar ao menu (o jogo fica salvo)</button>
   );
   return (
-    <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : "rp rp-jogador"}>
+    <ProvedorLinks c={c}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : etapa==="fim" && fichaSignature ? "rp rp-jogador lf-signature" : "rp rp-jogador"}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
       {painel ? <CartaoCarreira c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
         : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
@@ -3187,7 +3203,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           <button className="expresso-primario" onClick={etapa === 'fim' ? sairParaMenu : () => setLegadoTecnicoAberto(false)}>{etapa === 'fim' ? 'Voltar ao início' : 'Voltar à carreira'}</button>
         </section>}
         {previewH2&&chaveSave===SAVE_HISTORIA&&etapa==='fim'&&!apresentacao&&c?.aposentado&&<LegadoH15 l={consultarLegadoH15(c)} r={c.historia2?.motorEstatisticas===1?reconhecimentoH15(c):null}/>}
-        {etapa === "fim" && !treinadorDireto && <FimDeCarreira c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={sairParaMenu} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
+        {etapa === "fim" && !treinadorDireto && <FimDeCarreira signature={!!fichaSignature} c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={sairParaMenu} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
         {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onPreliminarF12={acao=>setEstado(st=>{const novo=agirPreliminarF12(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onConvivenciaHistoria={acao=>setEstado(st=>{const novo=agirConvivenciaHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onScoutingHistoria={acao=>setEstado(st=>{const novo=agirScoutingHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}
           onEscolhaRapida={(chave,op) => setEstado(st => ({...st,c:escolherPretemporadaRapidaTecnico(st.c,chave,op,undefined,{interativo:true,copasInterativas:true,calendario:true})}))}

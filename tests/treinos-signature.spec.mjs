@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {criarJogador,opcoesPretemporada,textoCarta,ganhosDaCarta,efeitosDaCarta} from '../src/jogador/rapido.js';
+import {impactoCartaOvr,nomeAtributo} from '../src/jogador/detalheOvr.js';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 const base='http://127.0.0.1:4173/A-Joia/';
 test.setTimeout(90000);
@@ -18,7 +19,7 @@ async function capturar(page,el,nome){
  await el.scrollIntoViewIfNeeded();
  await el.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode().catch(()=>{}))));
  await el.locator('svg image').evaluateAll(imgs=>Promise.all(imgs.map(async im=>{const i=new Image();i.src=im.href.baseVal;await i.decode().catch(()=>{});})));
- await page.screenshot({path:'/mnt/data/'+nome+'.png',animations:'disabled'});
+ await el.screenshot({path:'/mnt/data/'+nome+'.png',animations:'disabled'});
 }
 for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('treino Signature responsivo e efeitos preservados '+width,async({page})=>{
  const c=jogador(width===320?'GOL':'ATA');await abrir(page,c,width,height);
@@ -28,24 +29,61 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('treino Signa
  await expect(painel).toHaveClass(/tp-signature/);
  const antes=await lerSave(page);
  const opcoes=opcoesPretemporada(c);
+ const previa=painel.getByRole('article',{name:'Prévia do plano selecionado'});
  for(const [i,k] of opcoes.entries()){
   await expect(cartas.nth(i).locator('h3')).toHaveText(textoCarta(k,c.posicao).nome);
-  const ganhos=ganhosDaCarta(k,c.posicao);
-  for(const n of Object.values(ganhos))await expect(cartas.nth(i).locator('.tp-ganhos')).toContainText(n>0?'+'+n:String(n));
-  for(const e of efeitosDaCarta(k,c.posicao))await expect(cartas.nth(i).locator('.tp-efeitos')).toContainText(e);
+  await cartas.nth(i).click();
+  await expect(cartas.nth(i)).toHaveAttribute('aria-pressed','true');
+  await expect(previa.locator('h3')).toHaveText(textoCarta(k,c.posicao).nome);
+  const impacto=impactoCartaOvr(c,k);
+  for(const attr of Object.keys(ganhosDaCarta(k,c.posicao))){
+   const linha=previa.locator('.tps-atributo').filter({hasText:nomeAtributo(attr,c.posicao)});
+   const n=impacto.aplicados[attr]||0;
+   await expect(linha.locator('strong')).toHaveText(n>0?'+'+n:String(n));
+   await expect(linha).toContainText(c.attrs[attr]+' → '+(c.attrs[attr]+n));
+  }
+  for(const e of efeitosDaCarta(k,c.posicao))await expect(previa.locator('.tp-efeitos')).toContainText(e);
+  expect((await lerSave(page)).c).toEqual(antes.c);
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(await painel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
  if(process.env.TRAIN_CAPTURE&&width!==320){
-  await capturar(page,painel,'A_JOIA_treino_signature_'+width);
+  await cartas.first().click();
+  await page.mouse.move(0,0);
+  await capturar(page,painel,'A_JOIA_preparacao_nova_'+width);
   if(width===390){
    await painel.evaluate(e=>window.scrollBy({top:e.getBoundingClientRect().top-184,behavior:'instant'}));
-   await page.screenshot({path:'/mnt/data/A_JOIA_treino_mobile_cabecalho.png',animations:'disabled'});
+   await page.screenshot({path:'/mnt/data/A_JOIA_preparacao_mobile_inicio.png',animations:'disabled'});
+   await previa.evaluate(e=>window.scrollBy({top:e.getBoundingClientRect().top-184,behavior:'instant'}));
+   await page.screenshot({path:'/mnt/data/A_JOIA_preparacao_mobile_detalhe.png',animations:'disabled'});
+  }
+  if(width===1440){
+   await cartas.nth(1).click();
+   await capturar(page,painel,'A_JOIA_preparacao_alternativa_1440');
+   await painel.evaluate(e=>window.scrollBy({top:e.getBoundingClientRect().top-184,behavior:'instant'}));
+   await page.screenshot({path:'/mnt/data/A_JOIA_preparacao_contexto_1440.png',animations:'disabled'});
   }
  }
- await cartas.first().focus();await expect(cartas.first()).toBeFocused();
+ await cartas.last().focus();await expect(cartas.last()).toBeFocused();
  expect((await lerSave(page)).c).toEqual(antes.c);
- await cartas.first().click();
+ await cartas.last().click();
+ expect((await lerSave(page)).c).toEqual(antes.c);
+ await painel.getByRole('button',{name:'Confirmar treino e jogar'}).click();
  const s=await lerSave(page),treino=s.card?.pretemporada||s.c.temporadas?.at(-1)?.pretemporada;
- expect(treino.nome).toBe(textoCarta(opcoes[0],c.posicao).nome);expect(s.c.lojaAnoEmCurso).toBe(c.ano);
+ expect(treino.nome).toBe(textoCarta(opcoes.at(-1),c.posicao).nome);expect(s.c.lojaAnoEmCurso).toBe(c.ano);
+});
+test('troca única reseta a comparação sem escolher o treino',async({page})=>{
+ const c=jogador();await abrir(page,c,1440,1000);
+ const painel=page.getByLabel('Treinos da pré-temporada'),cartas=painel.locator('.tp-carta');
+ await cartas.last().click();
+ const antes=await lerSave(page);
+ const troca=painel.getByRole('button',{name:/Trocar opções/});
+ await troca.click();
+ await expect(painel.getByRole('button',{name:'Troca utilizada'})).toBeDisabled();
+ await expect(cartas.first()).toHaveAttribute('aria-pressed','true');
+ const depois=await lerSave(page);
+ expect(depois.c.pretemporada).toEqual(antes.c.pretemporada);
+ expect(depois.c.pretemporadaTroca.ano).toBe(c.ano);
+ expect(depois.c.pretemporadaTroca.rodada).toBe(1);
+ expect(depois.c.attrs).toEqual(antes.c.attrs);
 });

@@ -3195,7 +3195,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {etapa === "resumo" && <TelaResumo c={c} card={card} voar={!!estado.voar} onPousou={() => setContadorPulsa((x) => x + 1)} onContinuar={continuar} onAposentar={encerrar} onRever={() => setEstado({etapa:"fechamento",c,card,retorno:estado,auto:false})} />}
         {etapa === "coletiva" && estado.coletiva && <TelaColetiva c={c} coletiva={estado.coletiva} resposta={estado.resposta} onResponder={responder} onSeguir={() => abrirJanela(c, estado.ultimo, false)} />}
         {etapa === "traco" && <TelaTraco c={c} opcoes={(opcoesTraco || []).map(tracoDe).filter(Boolean)} onEscolher={escolherT} />}
-        {etapa === "fim" && !apresentacao && <MuseuFimCarreira c={c} chaveSave={chaveSave} fase={c.tecnico&&carreiraTecnicoEncerrada(c.tecnico,c.idade)?"treinador":"jogador"} automatico={!c.tecnico||carreiraTecnicoEncerrada(c.tecnico,c.idade)} solicitacao={solicitacaoMuseuFinal}/>}
+        {etapa === "fim" && !apresentacao && <MuseuFimCarreira signature={!!fichaSignature} c={c} chaveSave={chaveSave} fase={c.tecnico&&carreiraTecnicoEncerrada(c.tecnico,c.idade)?"treinador":"jogador"} automatico={!c.tecnico||carreiraTecnicoEncerrada(c.tecnico,c.idade)} solicitacao={solicitacaoMuseuFinal}/>}
         {treinadorDireto && (etapa === "fim" || legadoTecnicoAberto) && <section className="expresso-painel treinador-criacao">
           <span className="expresso-kicker">Legado no banco</span>
           <h1>{c.nome}</h1>
@@ -3240,7 +3240,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         <Gaveta titulo={c.nome} signature={!!fichaSignature} onFechar={() => setGaveta(null)}>
           {fichaSignature?<MeuJogadorSignature c={c} onOvr={()=>setGaveta("ovr")}
             evolucao={<><GraficoCarreira c={c} titulo="Evolução por temporada"/><SeletorFoco c={c} onFoco={mudarFoco}/></>}
-            carreira={<><Idolatria c={c}/>{fichaAcoes}<BotaoHistoria c={c} nome={clubeDe(c.emprestimo?.destino||c.clubeNome).nome} className="hf-link">Galeria do clube e marcos da carreira →</BotaoHistoria><BotaoMuseuPessoal c={c}/></>}
+            carreira={<><Idolatria c={c}/>{fichaAcoes}<BotaoHistoria c={c} nome={clubeDe(c.emprestimo?.destino||c.clubeNome).nome} className="hf-link">Galeria do clube e marcos da carreira →</BotaoHistoria><BotaoMuseuPessoal signature c={c}/></>}
             configuracoes={<><Personalizacao/><BotaoSom/>{fichaMenu}</>}/>
           :<><Ficha c={c}/><Idolatria c={c}/><Personalizacao/><SeletorFoco c={c} onFoco={mudarFoco}/>{fichaAcoes}<BotaoSom/>{fichaMenu}</>}
         </Gaveta>

@@ -62,3 +62,33 @@ html body .rp-jogador .rp-jornada.csg-central .rp-historico{width:100%;max-width
 
 .csg-club{border:1px solid currentColor;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);background:linear-gradient(90deg,transparent 44%,currentColor 45% 55%,transparent 56%)}
 @media(max-width:767px){.csg-nav{grid-template-columns:repeat(6,minmax(56px,1fr));overflow-x:auto}.csg-nav button{min-width:0}}
+
+/* Navigation stays within the same accessible Central; dock it after the banner scrolls away. */
+.csg-nav-slot{min-height:var(--csg-slot-height,62px)}
+.csg-nav-slot[data-docked=true]>.csg-nav{
+ position:fixed;z-index:29;top:var(--csg-dock-top,180px);left:var(--csg-dock-left,0px);width:var(--csg-dock-width,100%);
+ background:#11283bef;border:1px solid #b5cce333;border-radius:0 0 17px 17px;
+ box-shadow:0 9px 28px #020b17a0;backdrop-filter:blur(16px);padding:5px 8px;
+ gap:4px
+}
+.csg-nav-slot[data-docked=true]>.csg-nav button{
+ border:0;min-height:48px;border-radius:12px;font-weight:720;
+}
+.csg-nav-slot[data-docked=true]>.csg-nav :is(.csg-nav-atual,button:hover){
+ background:#e7d5b419;color:#f0d5a1
+}
+.csg-nav-slot[data-docked=true]>.csg-nav .csg-nav-atual:after{
+ content:"";position:absolute;bottom:3px;left:22%;right:22%;height:2px;border-radius:2px;background:#e4c994
+}
+.csg-nav-slot[data-docked=true]>.csg-nav button:focus-visible{outline-offset:-3px}
+.csg-central #csg-proximo-passo,.csg-central #csg-trajetoria{scroll-margin-top:calc(var(--csg-hud-height,180px) + var(--csg-nav-height,62px) + 12px)}
+@media(max-width:767px){
+ .csg-nav-slot[data-docked=true]>.csg-nav{
+  top:auto;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto;
+  grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;border-radius:19px;padding:5px 4px;overflow:visible
+ }
+ .csg-nav-slot[data-docked=true]>.csg-nav button{min-height:56px;padding:4px 1px;gap:5px;font-size:9px;text-wrap:balance}
+ .csg-nav-slot[data-docked=true]>.csg-nav .csg-inbox-pendente{border-radius:10px;top:2px;right:3px}
+ .csg-central #csg-proximo-passo,.csg-central #csg-trajetoria{scroll-margin-top:calc(var(--csg-hud-height,180px) + 10px)}
+ html body .rp-jogador:has(.csg-nav-slot)>main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}

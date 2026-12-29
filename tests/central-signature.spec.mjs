@@ -26,8 +26,24 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test(`central resp
  await hero.getByRole('button',{name:'Avançar',exact:true}).click();
  await expect(page.locator('#csg-proximo-passo')).toBeFocused();
  await expect(page.locator('.rp-proxima')).toContainText('Prepare sua temporada');
+ const nav=hero.getByRole('navigation',{name:'Atalhos da carreira'});
+ const slot=hero.locator('.csg-nav-slot');
+ await page.evaluate(()=>window.scrollBy(0,180));
+ await expect(slot).toHaveAttribute('data-docked','true');
+ await expect(nav).toHaveCSS('position','fixed');
+ const pos=await nav.evaluate(e=>{const r=e.getBoundingClientRect(),hud=document.querySelector('.rp-jogador>header').getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,hud:hud.bottom,largura:innerWidth,altura:innerHeight,semOverflow:e.scrollWidth<=e.clientWidth+1};});
+ expect(pos.left).toBeGreaterThanOrEqual(0);expect(pos.right).toBeLessThanOrEqual(width+1);expect(pos.semOverflow).toBe(true);
+ if(width>=768)expect(Math.abs(pos.top-pos.hud)).toBeLessThanOrEqual(2);else expect(pos.altura-pos.bottom).toBeLessThanOrEqual(25);
+ if(process.env.DOCK_CAPTURE&&width!==320)await page.screenshot({path:`/mnt/data/A_JOIA_menu_fixo_${width}.png`,animations:'disabled'});
+ await nav.getByRole('button',{name:'Caixa de entrada'}).click();
+ await expect(page.getByRole('dialog',{name:'Caixa de entrada'})).toBeVisible();
+ await page.keyboard.press('Escape');await expect(nav.getByRole('button',{name:'Caixa de entrada'})).toBeFocused();
+ await expect(slot).toHaveAttribute('data-docked','true');
  await hero.getByRole('button',{name:'Meu jogador',exact:true}).click();
  await expect(page.getByRole('dialog').first()).toBeVisible();await page.keyboard.press('Escape');
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ await expect(slot).toHaveAttribute('data-docked','false');
+ await expect(nav).not.toHaveCSS('position','fixed');
  const depois=await lerSave(page);expect(depois.c).toEqual(antes.c);expect(depois.etapa).toBe(antes.etapa);
 });
 test('decisão existente aparece na central e permanece pendente ao navegar',async({page})=>{

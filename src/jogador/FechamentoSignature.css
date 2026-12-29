@@ -1,0 +1,39 @@
+dialog.ft-modal.ft-signature {
+ --marfim:#fff5df;--champagne:#f1d397;--gelo:#b9cfe4;
+ border-color:#efd59c50;color:var(--marfim);background:linear-gradient(135deg,#102b48,#061526 64%);
+ box-shadow:0 30px 100px #000b,inset 0 1px #ffffff21;
+}
+.ft-signature .ft-cabecalho>span{font:600 13px Oswald,sans-serif;color:var(--champagne);letter-spacing:.11em}
+.ft-signature .ft-cabecalho>strong{color:var(--gelo);text-align:right}
+.ft-signature .ft-palco{
+ background:linear-gradient(0deg,#081b30,transparent 70%),linear-gradient(#07142787,#07142766),url('../../arte/diamond/r27-conquista-titulo-768.webp') center/cover;
+ background-size:100% 305px,100% 305px,auto 305px;background-position:center top;background-repeat:no-repeat;background-color:#081b30;
+ padding-top:14px;border-radius:18px;box-shadow:inset 0 1px #ffffff30;
+}
+.ft-signature .ft-palco-curto{background:linear-gradient(#06162b80,#081b30 210px),url('../../arte/diamond/r11-estadio-noite-768.webp') top center/auto 230px no-repeat}
+.ft-signature .ft-clube{color:white;font-weight:700}
+.ft-signature .ft-palco h1,.ft-signature .ft-resultado h1{font:italic 700 clamp(32px,5vw,48px)/1.12 Oswald,sans-serif;color:var(--marfim);text-shadow:0 4px 16px #001024;margin:8px 0}
+.ft-signature .ft-palco h2,.ft-signature .ft-anos{color:var(--champagne)}
+.ft-signature .ft-taca b{background:#0b2038;color:var(--champagne)}
+.ft-signature .ft-numeros{margin:12px 0;padding:9px 0;background:linear-gradient(110deg,#26496a,#132d49);border-radius:14px;box-shadow:inset 0 1px #ffffff30;gap:0}
+.ft-signature .ft-numeros>div{background:none;border:none;border-radius:0;padding:0}
+.ft-signature .ft-numeros>div+div{border-left:1px solid #ffffff22}
+.ft-signature .ft-numeros strong{color:var(--marfim);line-height:1.2}
+.ft-signature .ft-numeros span,.ft-signature .ft-evolucao :is(span,small),.ft-signature .ft-comp small,.ft-signature .ft-mensagem p{color:var(--gelo)}
+.ft-signature .ft-resumo>h2{font:italic 600 21px/1.25 Oswald,sans-serif;text-transform:uppercase;color:var(--marfim)}
+.ft-signature .ft-resumo>h2:before{content:"";display:inline-block;background:var(--champagne);width:8px;height:8px;transform:rotate(45deg);margin:0 10px 4px 3px}
+.ft-signature .ft-evolucao>div,.ft-signature .mv-impacto,.ft-signature .ft-fatos span,.ft-signature .ft-mensagem{background:#112c47;border-color:#aacbeb33;color:#deebfc}
+.ft-signature .ft-evolucao strong,.ft-signature .ft-evolucao i{color:var(--champagne)}
+.ft-signature .ft-comp,.ft-signature .ft-tabela{background:#051527}
+.ft-signature .ft-comp span strong{white-space:normal;overflow-wrap:anywhere;color:#edf5ff}
+.ft-signature .ft-comp>b{white-space:normal;max-width:100px}
+.ft-signature .ft-tabela li:not(.ft-eu){color:var(--gelo)}
+.ft-signature.ft-modal>footer{background:#061426}
+.ft-signature.ft-modal>footer>small{color:var(--gelo)}
+.ft-signature.ft-modal>footer>button{background:linear-gradient(165deg,#fff2ce,#e1bc7c);border-radius:24px;color:#081932;font:italic 600 17px Oswald,sans-serif;text-transform:uppercase;box-shadow:inset 0 -3px #83591c44}
+.ft-signature.ft-modal>footer>button:is(:hover,:focus-visible){background:#fff2cd;box-shadow:0 0 18px #ffd08450}
+@media(max-width:500px){
+ .ft-signature .ft-cabecalho>span{font-size:11px;white-space:nowrap}
+ .ft-signature .ft-cabecalho>strong{font-size:10px}
+ .ft-signature .ft-comp>b{max-width:80px}
+}

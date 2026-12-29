@@ -1,3 +1,4 @@
+import "./FechamentoSignature.css";
 import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {ImpactoJogador} from '../simulacao/MundoVivo.jsx';
 import TextoComLinks from '../historia/TextoComLinks.jsx';
@@ -17,7 +18,7 @@ import './FechamentoTemporada.css';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 
 /** A carreira já foi fechada; esta tela apenas apresenta o registro salvo. */
-export default function FechamentoTemporada({c,card,onContinuar,celebracaoIndice=0,onCelebracao}){
+export default function FechamentoTemporada({signature=false,c,card,onContinuar,celebracaoIndice=0,onCelebracao}){
  const ref=useRef(null),trava=useRef(false),[indice,I]=useState(0);
  const ordem=['copaMundo','continentalSelecao','continental','mundial','liga','segunda','copa','estadual','bolaOuro','botaOuro'];
  const grupos=agruparConquistasTecnico(card.titulos||[]).sort((a,b)=>ordem.indexOf(a.tipo)-ordem.indexOf(b.tipo)),historico=agruparConquistasTecnico(c.lista||[]),selecionado=grupos[indice]||grupos[0],ganhou=grupos.length>0;
@@ -41,23 +42,26 @@ export default function FechamentoTemporada({c,card,onContinuar,celebracaoIndice
   card.lesao&&{icone:'🩹',texto:`Lesão: ${card.lesao}`},
   card.fidelidade&&{icone:'🏠',texto:`${card.fidelidade}º ano seguido no clube`},
  ].filter(Boolean);
- return createPortal(<dialog ref={ref} className={`ft-modal ${evento?'ft-apresentacao':''} ${ganhou&&(!evento||evento.tipo!=='bolaOuro'||evento.posicao===1)?'ft-campeao':''}`} aria-label={evento?`Resultado da temporada ${card.ano} · ${evento.tipo==='bolaOuro'?'Bola de Ouro':evento.tipo==='titulo'?'Título conquistado':evento.titulo}`:`Fim da temporada ${card.ano}`} onCancel={e=>{e.preventDefault();evento?avancar():continuar();}}>
+ const numeros=<div className="ft-numeros">{[['Jogos',card.jogos],['Gols',card.gols],['Assistências',card.assist]].map(([rotulo,valor])=><div key={rotulo}><strong>{valor??0}</strong><span>{rotulo}</span></div>)}</div>;
+ return createPortal(<dialog ref={ref} className={`ft-modal ${signature?'ft-signature':''} ${evento?'ft-apresentacao':''} ${ganhou&&(!evento||evento.tipo!=='bolaOuro'||evento.posicao===1)?'ft-campeao':''}`} aria-label={evento?`Resultado da temporada ${card.ano} · ${evento.tipo==='bolaOuro'?'Bola de Ouro':evento.tipo==='titulo'?'Título conquistado':evento.titulo}`:`Fim da temporada ${card.ano}`} onCancel={e=>{e.preventDefault();evento?avancar():continuar();}}>
   {evento?<><header className="ft-cabecalho"><span>TEMPORADA {card.ano}</span><strong>{celebracaoIndice+1} de {eventos.length}</strong></header><ResultadoTemporada key={evento.id} evento={evento} card={card} c={c}/><footer><button onClick={avancar}>{celebracaoIndice+1<eventos.length?'Próximo resultado':'Ver resumo da temporada'} <span>→</span></button></footer></>:<>
   <header className="ft-cabecalho"><span>TEMPORADA {card.ano}</span><strong>{ganhou?'Uma conquista para a sua história':'Temporada concluída'}</strong></header>
-  <div className="ft-corpo"><ImpactoJogador avaliacao={card.avaliacaoForca}/>
+  <div className="ft-corpo" role={signature?"region":undefined} aria-label={signature?"Resumo da temporada":undefined}>{!signature&&<ImpactoJogador avaliacao={card.avaliacaoForca}/>}
    <section className={`ft-palco ${selecionado?'':'ft-palco-curto'}`} aria-label="Conquistas da temporada">
     <div className="ft-clube">{emblema&&<img src={emblema} alt={nacional?`Bandeira de ${nomeEquipe}`:''}/>}<span><LinkEntidade tipo={nacional?'selecao':'clube'} nome={nomeEquipe}/></span></div>
     {selecionado?<><h1>{premio?'É SEU!':'CAMPEÃO!'}</h1><div className="ft-taca" key={selecionado.id}><div className="ft-halo"/>{Array.from({length:12},(_,i)=><i key={i} className="ft-papel" style={{'--i':i}}/>)}<TacaCompeticao nome={selecionado.nome} tipo={selecionado.tipo} size={112}/><b aria-label={`${n} conquistas na carreira`}>×{n}</b></div><h2><LinkEntidade tipo={premio?'premio':'competicao'} nome={selecionado.nome}/></h2><p className="ft-anos">{carreira?.conquistas?.map(x=>x.ano).filter(Boolean).filter((a,i,v)=>v.indexOf(a)===i).sort((a,b)=>a-b).join(' · ')||card.ano}</p>{grupos.length>1&&<div className="ft-titulos" aria-label="Todas as conquistas desta temporada">{grupos.map((g,i)=><button key={g.id} aria-pressed={indice===i} onClick={()=>I(i)}>{g.nome}<small>×{historico.find(h=>h.id===g.id)?.quantidade||g.quantidade}</small></button>)}</div>}</>
      :<div className="ft-sem-taca"><strong>{card.acesso?'ACESSO!':card.rebaixado?'REBAIXADO':'SEM TÍTULOS NESTE ANO'}</strong><p><TextoComLinks>{card.acesso?`O ${card.clube} sobe para ${card.acesso.para}.`:card.rebaixado?`O ${card.clube} vai jogar ${card.rebaixado.para}.`:'Veja abaixo como foi cada competição.'}</TextoComLinks></p></div>}
+    {signature&&numeros}
     <div className="ft-campanha-lista" aria-label="Campanha nas competições">{campanha.map(x=><div key={x.nome} className={`ft-comp ft-${x.tom}`}>
      <TacaCompeticao nome={x.nome} tipo={x.tipo} size={24}/><span><strong><TextoComLinks c={c}>{x.nome}</TextoComLinks></strong>{x.detalhe&&<small><TextoComLinks>{x.detalhe}</TextoComLinks></small>}</span><b><TextoComLinks c={c}>{x.res}</TextoComLinks></b></div>)}</div>
     {card.tabelaLiga?.length>0&&<MiniTabela card={card}/>}
     {card.amistososSelecao?.convocado&&<details className="ft-amistosos"><summary>Amistosos da seleção · {card.amistososSelecao.jogos} jogos · {card.amistososSelecao.gols} gols</summary>{card.amistososSelecao.partidas.map((j,i)=><p key={i}>{NACIONALIDADES.find(n=>n.id===c.nac)?.label} {j.gp} × {j.gc} {j.adv.label}<small>{j.gols} gols · {j.assist} assistências suas</small></p>)}</details>}
    </section>
-   <section className="ft-resumo" aria-label="Resumo da temporada">
+   <section className="ft-resumo" aria-label={signature?"Desempenho individual":"Resumo da temporada"}>
     <h2>Seus números</h2>
-    <div className="ft-numeros">{[['Jogos',card.jogos],['Gols',card.gols],['Assistências',card.assist]].map(([rotulo,valor])=><div key={rotulo}><strong>{valor??0}</strong><span>{rotulo}</span></div>)}</div>
+    {!signature&&numeros}
     <div className="ft-evolucao"><div><span>OVR</span><strong>{antes}<i>→</i>{depois}</strong><small>{delta>0?'+':''}{delta} na temporada</small></div><div><span>Nota</span><strong>{Number.isFinite(card.nota)?card.nota.toFixed(1):'—'}</strong><small>{card.status||'Temporada registrada'}</small></div></div>
+    {signature&&<ImpactoJogador avaliacao={card.avaliacaoForca}/>}
     {fatos.length>0&&<div className="ft-fatos">{fatos.map(f=><span key={f.texto}><i aria-hidden="true">{f.icone}</i><TextoComLinks>{f.texto}</TextoComLinks></span>)}</div>}
     {porCompeticaoTemporada(card).length>1&&<div className="ft-por-competicao" aria-label="Seus números por competição">{porCompeticaoTemporada(card).map(x=><p key={x.nome}><strong><LinkEntidade tipo="competicao" nome={x.nome}/></strong><span>{x.jogos} jogos · {x.gols} gols · {x.assist} assist.</span></p>)}</div>}
     {card.selecao?.convocado&&<p className="ft-internacional">Seleção · {card.selecao.jogos||0} jogos · {card.selecao.gols||0} gols · {card.selecao.assist||0} assistências</p>}

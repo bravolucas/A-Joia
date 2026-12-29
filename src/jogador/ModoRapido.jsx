@@ -2497,9 +2497,9 @@ export function PopupResultado({ info, onFechar }) {
 }
 
 /* Resultado exclusivo primeiro; resumo completo depois, sem repetir a simulação. */
-function PopupTemporada({c,card,onFechar,celebracaoIndice,onCelebracao}){
+function PopupTemporada({signature,c,card,onFechar,celebracaoIndice,onCelebracao}){
  useEffect(()=>{apito(3);if(!card.titulos?.length)return;const timer=setTimeout(()=>{torcida(2.8,.2);tocar("conquista",.5);if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)festejar(card.titulos.length>1?'chuva':'titulo',['#EBC557','#FFFFFF']);},400);return()=>clearTimeout(timer);},[card.ano]);
- return <FechamentoTemporada c={c} card={card} onContinuar={onFechar} celebracaoIndice={celebracaoIndice} onCelebracao={onCelebracao}/>;
+ return <FechamentoTemporada signature={signature} c={c} card={card} onContinuar={onFechar} celebracaoIndice={celebracaoIndice} onCelebracao={onCelebracao}/>;
 }
 
 /* Desafio de OVR de toda temporada: três apostas com chances diferentes */
@@ -3247,7 +3247,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
       {estanteAberta && c && <Estante signature={!!fichaSignature} c={c} onFechar={() => setEstanteAberta(false)} />}
       {patrimonioAberto && c && <Patrimonio signature={chaveSave===SAVE_HISTORIA} c={c} etapa={etapa} onComprar={comprar} onFechar={() => setPatrimonioAberto(false)} />}
       {apresentacao && !chegadaPendente && <CenasClube c={apresentacao.c||c} mudanca={apresentacao.mudanca} onFim={()=>setApresentacao(null)}>{fechar=>apresentacao.curto?<ApresentacaoNovoClube aparencia={c.aparencia} clube={apresentacao.clube} nome={c.nome} numero={numeroDe(c)} posicao={posicaoDe(c.posicao).label} idade={c.idade} grandeChegada={apresentacao.grande} curto={apresentacao.curto} deOnde={apresentacao.deOnde} contrato={apresentacao.contrato} valor={apresentacao.valor} onConcluir={fechar}/>:<ApresentacaoGrande aparencia={c.aparencia} fama={c.fama} clube={apresentacao.clube} nome={c.nome} numero={numeroDe(c)} posicao={posicaoDe(c.posicao).label} idade={c.idade} deOnde={apresentacao.deOnde} contrato={apresentacao.contrato} valor={apresentacao.valor} onConcluir={fechar}/>}</CenasClube>}
-      {["fechamento","bolaOuro"].includes(etapa)&&card&&c&&!apresentacao&&<PopupTemporada key={card.ano} c={c} card={card} celebracaoIndice={estado.celebracaoIndice||0} onCelebracao={indice=>setEstado(st=>({...st,etapa:"fechamento",celebracaoIndice:indice,auto:false}))} onFechar={()=>{if(estado.retorno){return setEstado(estado.retorno);}if(card.titulos.length){setContadorPulsa(x=>x+1);vibrar(20);}return posTemporada(c,card);}}/>}
+      {["fechamento","bolaOuro"].includes(etapa)&&card&&c&&!apresentacao&&<PopupTemporada signature={!!fichaSignature} key={card.ano} c={c} card={card} celebracaoIndice={estado.celebracaoIndice||0} onCelebracao={indice=>setEstado(st=>({...st,etapa:"fechamento",celebracaoIndice:indice,auto:false}))} onFechar={()=>{if(estado.retorno){return setEstado(estado.retorno);}if(card.titulos.length){setContadorPulsa(x=>x+1);vibrar(20);}return posTemporada(c,card);}}/>}
       {apresentacaoSelecao&&!apresentacao&&!chegadaPendente&&!["fechamento","bolaOuro","estadual","copasClubes","calendarioLiga"].includes(etapa)&&!popup&&<PrimeiraSelecao c={apresentacaoSelecao.c} estreia={apresentacaoSelecao.estreia} onFim={()=>setApresentacaoSelecao(null)}/>}
       {popup && !["fechamento","bolaOuro","estadual","copasClubes","calendarioLiga"].includes(etapa) && <PopupResultado key={popup.k} info={popup} onFechar={() => setPopup(null)} />}
       <PortalHistorico c={c} />

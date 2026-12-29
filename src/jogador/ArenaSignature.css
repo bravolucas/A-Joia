@@ -1,0 +1,58 @@
+/* As coordenadas, zonas jogáveis e tempos de animação são os originais. */
+.dj-faixas{display:none}
+.arena-signature .arena-quadro{--ouro:#f1d399;--marfim:#fff6e2;--gelo:#c9dced}
+.arena-signature .arena-quadro .vf-confronto{
+ background:linear-gradient(105deg,#183652,#07192f 47%,#16324f);
+ border:1px solid #d2e8ff35;box-shadow:inset 0 1px #fff2;
+}
+.arena-signature .arena-quadro .vf-versus{color:var(--ouro);font:italic 700 20px Oswald,sans-serif}
+.arena-signature .arena-quadro .vf-contexto-lance{color:var(--gelo)}
+.arena-signature .vf-cabecalho-momento .rp-chip{color:var(--ouro)!important;background:#e7c6891c!important;letter-spacing:.07em}
+.arena-signature .arena-quadro .vf-cabecalho-momento h2{
+ color:var(--marfim);font:italic 600 clamp(16px,2vw,25px)/1.2 Oswald,sans-serif;text-transform:uppercase
+}
+.arena-signature .dj-painel,.arena-signature .arena-quadro.lc .lc-jogo{
+ background:linear-gradient(135deg,#15314dea,#08182c 60%);border-color:#adc9eb4a;box-shadow:inset 0 1px #fff2
+}
+.arena-signature .dj-painel>header>b,.arena-signature .lc-jogo>header>b{
+ font-family:Oswald,sans-serif;font-style:italic;letter-spacing:0;text-transform:uppercase;color:var(--marfim)
+}
+.arena-signature .dj-painel>header>span,.arena-signature .arena-quadro.lc .lc-jogo>header>span,.arena-signature .dj-rival{color:var(--ouro)}
+.arena-signature .dj-painel>header>p,.arena-signature .lc-dica{color:var(--gelo)}
+.arena-signature .dj-campo{background:linear-gradient(140deg,#071829,#10263c);box-shadow:inset 0 0 0 1px #c6ddf533;filter:drop-shadow(0 5px 9px #030b19a0)}
+.arena-signature .dj-faixas{display:block}
+.arena-signature .dj-campo>g>circle:first-child{stroke:#ffd3bb;stroke-width:1}
+.arena-signature .dj-campo>circle[fill="#f1d99b"]{stroke:#fff5d2;stroke-width:2;filter:drop-shadow(0 0 5px #ffdf94)}
+.arena-signature .dj-escolhas button,
+.arena-signature .arena-quadro .vf-falta-alvos button,
+.arena-signature .arena-quadro .vf-passe-opcoes button,
+.arena-signature .arena-quadro.lc .lc-opcoes button{
+ background:linear-gradient(150deg,#254768,#10263e);color:var(--marfim);border-color:#abc9e44d;box-shadow:inset 0 1px #fff2,0 2px #061324
+}
+.arena-signature .dj-escolhas button:is(:hover,:focus-visible),
+.arena-signature .arena-quadro :is(.vf-falta-alvos,.vf-passe-opcoes,.lc-opcoes) button:not(:disabled):is(:hover,:focus-visible){
+ background:linear-gradient(150deg,#375a7a,#19354e);border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro),inset 0 0 20px #f4d09426
+}
+.arena-signature .dj-escolhas strong{font-family:Oswald,sans-serif;letter-spacing:.01em}
+.arena-signature .dj-escolhas small{color:var(--gelo)}
+.arena-signature .dj-numero{
+ width:24px;height:24px;display:grid;place-items:center;flex:none;background:#08192b;border:1px solid #d4be8a7a;color:var(--ouro);border-radius:7px;font:600 11px Oswald,sans-serif
+}
+.arena-signature .dj-resultado{background:#0a2038;border-color:#b0d0ef36}
+.arena-signature .dj-resultado>strong{font-family:Oswald,sans-serif;font-style:italic;color:#c2f2cf}
+.arena-signature .dj-falhou>strong{color:#f4b4a9}
+.arena-signature .dj-resultado p{color:var(--gelo)}
+.arena-signature .arena-quadro.lc .lc-controles{background:#10263d;border-color:#c9dcf529}
+.arena-signature .arena-quadro .lc-impacto{background:#06152cba}
+.arena-signature .arena-quadro .lc-impacto strong{font-style:italic}
+.arena-signature .arena-quadro :is(.dj-continuar,.lc-continuar,.lc-saltar,.mini-continuar){
+ background:linear-gradient(165deg,#fff0c8,#dcb67a);color:#0a1a2c;border-radius:26px;box-shadow:inset 0 -3px #7d4b1640;
+ font:italic 600 16px/1.2 Oswald,sans-serif;text-transform:uppercase
+}
+.arena-signature .arena-quadro .mini-feedback>p,.arena-signature .arena-quadro .lc-ajuda{color:var(--gelo)}
+@media(max-width:360px){.arena-signature .dj-numero{width:20px;height:20px;font-size:10px}.arena-signature .dj-escolhas button{gap:6px}}
+@media(max-height:600px) and (max-width:600px){
+ .arena-signature .arena-quadro.lc .lc-jogo>header{padding-top:6px}
+ .arena-signature .arena-quadro.lc .lc-dica{padding-bottom:4px}
+ .arena-signature .arena-quadro.lc .lc-tempo{margin-block:5px}
+}

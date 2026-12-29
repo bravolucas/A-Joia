@@ -9,8 +9,8 @@ function Lance({cena,res}){
  const caminho=res?.acao==='passe'&&res.acertou?'M180 155 Q235 130 245 65 Q215 15 180 12':`M${origem} Q${defensivo?'145 95':'140 100'} ${destino}`;
  const reduzir=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  return <svg className="dj-campo" viewBox="0 0 360 200" aria-label="Diagrama do lance" role="img">
-  <defs><linearGradient id="dj-relva" x2="0" y2="1"><stop stopColor="#153f32"/><stop offset="1" stopColor="#0c2723"/></linearGradient></defs>
-  <rect x="8" y="3" width="344" height="194" rx="15" fill="url(#dj-relva)"/><path d="M22 15H338V186H22ZM22 100H338M126 15V55H234V15M126 186V148H234V186" fill="none" stroke="#9ac9b0" strokeOpacity=".25"/><circle cx="180" cy="100" r="29" fill="none" stroke="#9ac9b040"/><path d="M156 15V5H204V15M156 186V196H204V186" fill="none" stroke="#d9d5b5" strokeWidth="2"/>
+  <defs><linearGradient id="dj-relva" x2="0" y2="1"><stop stopColor="#153f32"/><stop offset="1" stopColor="#0c2723"/></linearGradient><pattern id="dj-faixas" width="344" height="44" patternUnits="userSpaceOnUse"><rect width="344" height="22" fill="#cfedc0" opacity=".09"/></pattern></defs>
+  <rect x="8" y="3" width="344" height="194" rx="15" fill="url(#dj-relva)"/><rect className="dj-faixas" x="8" y="3" width="344" height="194" rx="15" fill="url(#dj-faixas)" style={{pointerEvents:"none"}}/><path d="M22 15H338V186H22ZM22 100H338M126 15V55H234V15M126 186V148H234V186" fill="none" stroke="#9ac9b0" strokeOpacity=".25"/><circle cx="180" cy="100" r="29" fill="none" stroke="#9ac9b040"/><path d="M156 15V5H204V15M156 186V196H204V186" fill="none" stroke="#d9d5b5" strokeWidth="2"/>
   {[[175,95],[90,65],[270,115]].map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r="9" fill="#c27564"/><circle cx={x} cy={y} r="15" fill="none" stroke="#c2756435"/></g>)}
   <circle cx="245" cy="65" r="10" fill="#72d3b5"/><text x="245" y="69" textAnchor="middle" fill="#071c17" fontSize="10" fontWeight="800">7</text>
   <circle cx="180" cy={defensivo?128:155} r="13" fill="#f1d99b"/><text x="180" y={defensivo?132:159} textAnchor="middle" fill="#14261e" fontSize="8" fontWeight="800">VOCÊ</text>

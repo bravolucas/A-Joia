@@ -1,0 +1,47 @@
+html body .csg-central .lj-atalho{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;
+ padding:18px 22px;border-radius:18px;border:1px solid #e6cf9a42;
+ background:linear-gradient(95deg,#091a2bf7,#142c42ba,#091829b8),url('../../arte/loja/vestiario-premium.webp') center 60%/cover;
+ color:#fff0d5;font:600 22px/1.2 Oswald,sans-serif
+}
+.csg-central .lj-atalho small{display:block;font:500 12px/1.5 Inter,sans-serif;color:#c6d7e1;margin-top:5px}
+.csg-central .lj-atalho strong{color:#efd09a;white-space:nowrap}
+html body .lj.vida-sig{background:#091827;border:1px solid #a4c5e33b;border-radius:22px;--champ:#f2d39c}
+html body .vida-sig .lj-header{background-image:linear-gradient(95deg,#091627fa,#0b1e33c9 48%,#09172655),var(--lj-hero);padding:18px 24px}
+html body .vida-sig .lj-identidade h2{font:700 clamp(26px,3.2vw,40px)/1.12 Oswald,sans-serif;color:#fff1dd;margin:4px 0}
+html body .vida-sig :is(.lj-eyebrow,.lj-wallet strong,.lj-tipo){color:var(--champ)}
+html body .vida-sig .lj-wallet{background:#08182cd9;border:1px solid #e0bd8166;border-radius:14px}
+html body .vida-sig .lj-filtros{background:#0e2236}
+html body .vida-sig .lj-feedback:empty{display:none}
+html body .vida-sig .lj-resumo{padding-bottom:9px}
+html body .vida-sig :is(.lj-categorias,.lj-toolbar) button[aria-pressed=true]{
+ background:linear-gradient(120deg,#ffedc8,#debd84);color:#0c2134;border-color:#ffdfaa;box-shadow:inset 0 -3px #b99356
+}
+html body .vida-sig .lj-content{padding-top:14px}
+html body .vida-sig .lj-content>.personalizacao{background:#122b41;border:1px solid #acc5df33}
+html body .vida-sig .lj-grid{align-items:stretch}
+html body .vida-sig .lj-grid article{
+ display:flex;flex-direction:column;gap:10px;padding:0 15px 15px;overflow:hidden;
+ border-radius:19px;background:linear-gradient(130deg,#1b394f,#102539);border:1px solid #afcde138
+}
+html body .vida-sig .lj-grid article:is(:hover,:focus-within){border-color:#e9c783ad;box-shadow:0 6px 19px #0004}
+html body .vida-sig .lj-grid .lj-arte{margin:0 -15px;width:auto;height:clamp(120px,12vw,160px);border-radius:0;flex:none}
+html body .vida-sig .lj-arte:after{background:linear-gradient(0deg,#142c40,transparent 38%)}
+html body .vida-sig .lj-icone{background:#10263c;border-color:#ebca8e88;color:var(--champ)}
+html body .vida-sig .lj-grid .lj-info{flex:1}
+html body .vida-sig .lj-info h3{font:600 22px/1.2 Oswald,sans-serif;color:#fff4df;margin:4px 0}
+html body .vida-sig .lj-info :is(p,small){font-size:12px;color:#c2d4e2}
+.vida-sig .vs-saldo{display:flex;justify-content:space-between;gap:6px;color:#b6cada;font-size:12px}
+.vida-sig .vs-saldo b{color:#f6ecdb}
+html body .vida-sig .lj-grid .lj-comprar{min-height:44px;border-radius:22px;width:100%;padding:8px 16px}
+html body .vida-sig .lj-grid .lj-comprar:enabled{background:linear-gradient(120deg,#ffedc8,#debd84);color:#0b2032;box-shadow:inset 0 -3px #bc9657}
+html body .vida-sig .lj-grid .lj-comprar strong{font-size:15px}
+@media(max-width:600px){
+ html body .vida-sig .lj-header{padding:12px 14px;gap:7px}
+ html body .vida-sig .lj-grid .lj-arte{height:124px}
+ html body .vida-sig .lj-grid article{gap:7px}
+}
+@media(max-height:680px){
+ html body .vida-sig{overflow-y:auto;display:block}
+ html body .vida-sig .lj-content{overflow:visible}
+}

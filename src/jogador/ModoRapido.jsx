@@ -1,3 +1,4 @@
+import "./SecundariasSignature.css";
 import PersonagemCinematico from "../comum/PersonagemCinematico.jsx";
 import "./LegadoSignature.css";
 import "./TrajetoriaSignature.css";
@@ -1271,7 +1272,7 @@ function Gaveta({ titulo, onFechar, children, signature=false }) {
 
 /* ---------- traço de carreira ---------- */
 /* ---------- coletiva de imprensa ---------- */
-function TelaColetiva({ c, coletiva, resposta, onResponder, onSeguir }) {
+function TelaColetiva({ signature, c, coletiva, resposta, onResponder, onSeguir }) {
   const raiz = useRef(null);
   useEffect(() => {
     if (!resposta) return;
@@ -1282,12 +1283,12 @@ function TelaColetiva({ c, coletiva, resposta, onResponder, onSeguir }) {
     return () => observer.disconnect();
   }, [resposta]);
   return (
-    <div ref={raiz} className={`fluxo-coletiva max-w-xl mx-auto px-4 py-5 flex flex-col gap-4 rp-entra ${resposta?'fluxo-coletiva-resultado':''}`}>
+    <div ref={raiz} className={`fluxo-coletiva ${signature?"sig-imprensa":""} max-w-xl mx-auto px-4 py-5 flex flex-col gap-4 rp-entra ${resposta?'fluxo-coletiva-resultado':''}`}>
       <div className="rp-painel overflow-hidden">
         <CenarioDiamond id="r05-sala-imprensa" fallback={<div aria-hidden="true" className="h-36 -mb-16" style={{ background: `linear-gradient(180deg, rgba(16,35,55,0) 0%, rgba(16,35,55,.75) 60%, rgba(16,35,55,1) 100%), url(${ARTE.coletiva}) center 45%/cover` }} />}/>
         <div className="relative px-5 pb-4">
-          <span className="rp-chip" style={{ color: "#9CC3FF", background: "rgba(46,111,224,.2)" }}>🎙️ Coletiva de imprensa</span>
-          <div className="text-[13px] text-[#9EB5C9] mt-3">{coletiva.veiculo} pergunta:</div>
+          <span className="rp-chip" style={{ color: "#9CC3FF", background: "rgba(46,111,224,.2)" }}>{signature?"Coletiva de imprensa":"🎙️ Coletiva de imprensa"}</span>
+          <div className="text-[13px] text-[#9EB5C9] mt-3">{coletiva.veiculo}{!signature && " pergunta:"}</div>
           <p className="display text-[15px] leading-snug text-[#F2F5F3] mt-1">“{coletiva.pergunta}”</p>
         </div>
         {!resposta && (
@@ -1304,6 +1305,7 @@ function TelaColetiva({ c, coletiva, resposta, onResponder, onSeguir }) {
           <div className="px-5 pb-5 rp-entra">
             <p className="text-[17px] italic text-[#E1E6E3]">{resposta.fala}</p>
             {resposta.notas.map((n, i) => <p key={i} className="text-[16px] text-[#C9D9E8] mt-2">{n}</p>)}
+            {signature && resposta.efeitos.length > 0 && <h3 className="sig-efeitos">Impacto da resposta</h3>}
             {resposta.efeitos.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-3">
                 {resposta.efeitos.map((e) => <span key={e} className="rp-chip" style={{ color: "#C9D9E8", background: "rgba(255,255,255,.07)" }}>{e}</span>)}
@@ -1326,17 +1328,17 @@ function TelaColetiva({ c, coletiva, resposta, onResponder, onSeguir }) {
   );
 }
 
-function TelaTraco({ c, opcoes, onEscolher }) {
+function TelaTraco({ signature, c, opcoes, onEscolher }) {
   const marco = IDADES_TRACO.indexOf(c.idade) + 1;
   return (
-    <div className="rp-tracos max-w-xl mx-auto px-4 py-6 flex flex-col gap-4 rp-entra">
+    <div className={`rp-tracos max-w-xl mx-auto px-4 py-6 flex flex-col gap-4 rp-entra ${signature?"sig-tracos":""}`}>
       <div>
         <span className="rp-chip" style={{ color: "#EBC557", background: "rgba(216,180,74,.14)" }}>Marco {marco} de 3 · {c.idade} anos</span>
         <h2 className="display text-lg text-[#F2F5F3] mt-3">Que jogador você quer ser?</h2>
         <p className="text-[17px] text-[#9EB5C9] mt-1">Escolha um traço. Ele fica com você até o fim e muda como sua carreira é simulada.</p>
       </div>
       {opcoes.map((t) => (
-        <button key={t.id} onClick={() => onEscolher(t.id)} className="rp-opcao px-4 py-4 flex items-center gap-4">
+        <button key={t.id} data-traco={signature?t.id:undefined} onClick={() => onEscolher(t.id)} className="rp-opcao px-4 py-4 flex items-center gap-4">
           <span className="text-3xl w-12 h-12 rounded-2xl bg-[#D8B44A]/12 border border-[#D8B44A]/30 flex items-center justify-center shrink-0"><Icone e={t.icone} /></span>
           <span>
             <span className="block font-bold text-[18px] text-[#F2F5F3]">{t.nome}</span>
@@ -3193,8 +3195,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
 
         {etapa === "festa" && <TelaFesta c={c} card={card} onFim={() => { if (estado.retorno) setEstado({ ...estado.retorno, voar: false }); else setEstado({etapa:"fechamento",c,card,ultimo:card,auto:false}); }} />}
         {etapa === "resumo" && <TelaResumo c={c} card={card} voar={!!estado.voar} onPousou={() => setContadorPulsa((x) => x + 1)} onContinuar={continuar} onAposentar={encerrar} onRever={() => setEstado({etapa:"fechamento",c,card,retorno:estado,auto:false})} />}
-        {etapa === "coletiva" && estado.coletiva && <TelaColetiva c={c} coletiva={estado.coletiva} resposta={estado.resposta} onResponder={responder} onSeguir={() => abrirJanela(c, estado.ultimo, false)} />}
-        {etapa === "traco" && <TelaTraco c={c} opcoes={(opcoesTraco || []).map(tracoDe).filter(Boolean)} onEscolher={escolherT} />}
+        {etapa === "coletiva" && estado.coletiva && <TelaColetiva signature={!!fichaSignature} c={c} coletiva={estado.coletiva} resposta={estado.resposta} onResponder={responder} onSeguir={() => abrirJanela(c, estado.ultimo, false)} />}
+        {etapa === "traco" && <TelaTraco signature={!!fichaSignature} c={c} opcoes={(opcoesTraco || []).map(tracoDe).filter(Boolean)} onEscolher={escolherT} />}
         {etapa === "fim" && !apresentacao && <MuseuFimCarreira signature={!!fichaSignature} c={c} chaveSave={chaveSave} fase={c.tecnico&&carreiraTecnicoEncerrada(c.tecnico,c.idade)?"treinador":"jogador"} automatico={!c.tecnico||carreiraTecnicoEncerrada(c.tecnico,c.idade)} solicitacao={solicitacaoMuseuFinal}/>}
         {treinadorDireto && (etapa === "fim" || legadoTecnicoAberto) && <section className="expresso-painel treinador-criacao">
           <span className="expresso-kicker">Legado no banco</span>

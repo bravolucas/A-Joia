@@ -3109,7 +3109,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
               ) : estado.auto ? (
                 <AutoAvanco c={c} ms={ESPERA_AUTO} onAgora={() => jogar(null)} onPausar={() => setEstado((s) => ({ ...s, auto: false }))} />
               ) : (
-                <SeletorPretemporada key={c.ano} c={c} onJogar={jogar} onTrocar={()=>setEstado(s=>({...s,c:trocarTreinos(s.c)}))}
+                <SeletorPretemporada key={c.ano} c={c} signature={centralSignature} onJogar={jogar} onTrocar={()=>setEstado(s=>({...s,c:trocarTreinos(s.c)}))}
                   dica={c.temporadas.length === 0 ? "Cada carta é um treino diferente. Escolha uma e a temporada começa." : torneio ? `🌎 Ano de ${torneio}: jogue bem para ser convocado.` : null} />
               )}
               {centralSignature&&<>

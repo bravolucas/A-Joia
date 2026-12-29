@@ -1,3 +1,4 @@
+import "./SelecaoOvrSignature.css";
 import "./ResumoSignature.css";
 import "./ArenaSignature.css";
 import "./SecundariasSignature.css";
@@ -824,7 +825,7 @@ function TelaBolaDeOuro({ c, card, onFim }) {
 /* Compatibilidade de festas legadas; novas temporadas usam FechamentoTemporada para todas as conquistas. */
 const TIPOS_GRANDES = ["copaMundo", "bolaOuro"];
 export const temFestaGrande = (card) => card.titulos.some((t) => TIPOS_GRANDES.includes(t.tipo));
-function TelaFesta({ c, card, onFim }) {
+function TelaFesta({ signature=false, c, card, onFim }) {
   const titulos = card.titulos.filter((t) => TIPOS_GRANDES.includes(t.tipo));
   const slides = [...titulos.filter((t) => t.tipo !== "bolaOuro").map((t) => ({ tipo: "titulo", t })), ...(card.bola.pos === 1 ? [{ tipo: "bola" }] : [])];
   const [i, setI] = useState(0);
@@ -832,11 +833,11 @@ function TelaFesta({ c, card, onFim }) {
   if (!s) return null;
   const ultimo = i === slides.length - 1;
   return (
-    <div className="max-w-xl mx-auto px-4 py-6 flex flex-col gap-4">
+    <div className="max-w-xl mx-auto px-4 py-6 flex flex-col gap-4" data-festa={signature?"signature":undefined}>
       {slides.length > 1 && (
         <div className="flex gap-1.5 justify-center">{slides.map((_, k) => <span key={k} className="h-1.5 rounded-full transition-all" style={{ width: k === i ? 22 : 8, background: k <= i ? "#D8B44A" : "#30475D" }} />)}</div>
       )}
-      <div key={i}>{s.tipo === "titulo" ? <SlideTitulo c={c} card={card} titulo={s.t} /> : <SlideBolaDeOuro c={c} card={card} />}</div>
+      <div key={i} className={s.tipo==="titulo"?"sov-titulo":undefined}>{s.tipo === "titulo" ? <SlideTitulo c={c} card={card} titulo={s.t} /> : <SlideBolaDeOuro c={c} card={card} />}</div>
       <button onClick={() => (ultimo ? onFim() : setI(i + 1))} className="rp-btn rp-ouro display text-sm">
         {ultimo ? "Ver a temporada" : "Próxima conquista"}
       </button>
@@ -1276,10 +1277,10 @@ function ResumoCompacto({ signature=false, card, onDetalhes }) {
 }
 
 /* Gaveta que sobe de baixo (ficha, foco, patrimônio; ou o resumo completo) */
-function Gaveta({ titulo, onFechar, children, signature=false, resumo=false }) {
+function Gaveta({ titulo, onFechar, children, signature=false, resumo=false, ovr=false }) {
  const ref=useRef(null);
  useEffect(()=>{const el=ref.current,anterior=document.activeElement;el.showModal();const liberar=bloquearRolagem(document.body);return()=>{el.close();liberar();anterior?.focus({preventScroll:true});};},[]);
- return createPortal(<dialog ref={ref} className={signature?"jr-gaveta mjs-dialog":resumo?"jr-gaveta rsg-dialog":"jr-gaveta"} aria-label={titulo} onCancel={e=>{e.preventDefault();onFechar();}} onClick={e=>{if(e.target===e.currentTarget)onFechar();}}><div className="jr-gaveta-painel"><header><h2>{signature?"Meu jogador":titulo}</h2><button onClick={onFechar}>Fechar</button></header><div className="jr-gaveta-corpo">{children}</div></div></dialog>,document.body);
+ return createPortal(<dialog ref={ref} className={signature?"jr-gaveta mjs-dialog":resumo?"jr-gaveta rsg-dialog":ovr?"jr-gaveta sov-dialog":"jr-gaveta"} aria-label={titulo} onCancel={e=>{e.preventDefault();onFechar();}} onClick={e=>{if(e.target===e.currentTarget)onFechar();}}><div className="jr-gaveta-painel"><header><h2>{signature?"Meu jogador":titulo}</h2><button onClick={onFechar}>Fechar</button></header><div className="jr-gaveta-corpo">{children}</div></div></dialog>,document.body);
 }
 
 /* ---------- traço de carreira ---------- */
@@ -2553,7 +2554,7 @@ function LinhaJogoCopa({ j, nac, i = 0 }) {
     </div>
   );
 }
-function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
+function TelaCopa({ signature=false, c, card, onAvancar, jogadaSalva, onRegistrar }) {
   const k = card.copa;
   const info = opcoesCopa(c, card);
   const [jogada, setJogada] = useState(jogadaSalva||null); // resultado fica salvo antes de continuar
@@ -2603,7 +2604,7 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
   const tabela=tabelaGrupoCopa(jogada?.card?.copa||k);
   const corTela = !r ? "#3F3F46" : !revelado ? "#3F3F46" : r.venceu ? (jogada.card.copa.campeao ? "#CA8A04" : "#16A34A") : r.empate?"#CA8A04":"#DC2626";
   return (
-    <div className="cp cp-torneio px-4 pt-4 flex flex-col gap-3 max-w-md mx-auto">
+    <div className="cp cp-torneio px-4 pt-4 flex flex-col gap-3 max-w-md mx-auto" data-selecao={signature?"signature":undefined}>
       {/* cabeçalho da Copa */}
       <section className="relative rounded-[22px] overflow-hidden border border-[#D8B44A]/35 rp-entra" style={{ background: "radial-gradient(120% 90% at 85% 0%, rgba(216,180,74,.28), transparent 60%), linear-gradient(160deg, #0F2A20, #0B0B0C 70%)" }}>
         <div className="absolute inset-0 opacity-[.18]" style={{ background: `url(${ARTE.torcida}) center/cover`, mixBlendMode: "luminosity" }} aria-hidden="true" />
@@ -2646,7 +2647,7 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
 
       {/* a etapa de agora */}
       {info && (
-        <div className="cp-card p-3 rp-entra" style={{ borderColor: "rgba(235,197,87,.4)" }}>
+        <div className="cp-card p-3 rp-entra sov-jogo" style={{ borderColor: "rgba(235,197,87,.4)" }}>
           <div className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#EBC557] px-1">{info.titulo}</div>
           {info.adversario && (
             <div className="flex items-center justify-center gap-3 py-3">
@@ -2656,7 +2657,7 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
             </div>
           )}
           <p className="text-[14px] text-[#D4D4D8] px-1 mt-1"><TextoComLinks>{info.texto}</TextoComLinks></p>
-          <div className="flex flex-col gap-2 mt-2.5">
+          <div className="flex flex-col gap-2 mt-2.5 sov-opcoes">
             {info.opcoes.map((o) => {
               if (o.p == null) return <button key={o.id} disabled={gravando||!!jogada} onClick={() => escolher(o)} className="rp-btn rp-ouro display text-[14px] tracking-wide flex items-center justify-center gap-2"><Icone e={o.icone} size={20} /> {o.nome}</button>;
               const f = FAIXA_COPA[o.faixa] || FAIXA_COPA.baixo;
@@ -2686,7 +2687,7 @@ function TelaCopa({ c, card, onAvancar, jogadaSalva, onRegistrar }) {
 
       {/* resultado da escolha */}
       {jogada && (
-        <TelaCheia classe={cenaConvocacao?'cp-resultado-copa cp-convocacao-pop':'cp-resultado-copa'} rotulo={`${k.nome||"Copa do Mundo"} ${k.ano}`} cor={corTela} centro botao={revelado ? "Continuar" : cenaConvocacao ? "Pular cerimônia" : "Pular sorteio"} bloqueado={!revelado} ocupado={avancando||gravando} onFechar={() => (revelado ? seguir() : revelar())}>
+        <TelaCheia classe={cenaConvocacao?'cp-resultado-copa cp-convocacao-pop':signature?'cp-resultado-copa sov-resultado':'cp-resultado-copa'} rotulo={`${k.nome||"Copa do Mundo"} ${k.ano}`} cor={corTela} centro botao={revelado ? "Continuar" : cenaConvocacao ? "Pular cerimônia" : "Pular sorteio"} bloqueado={!revelado} ocupado={avancando||gravando} onFechar={() => (revelado ? seguir() : revelar())}>
           {cenaConvocacao ? <ConvocacaoSelecaoCinema jogador={c} copa={k} resultado={r} revelado={revelado} onRevelar={revelar}/> : <>
           <div className="cp-copa-intro flex flex-col items-center text-center pt-2">
             <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.2em] text-[#A1A1AA]"><Bandeira nac={k.nac} size={16} /> {k.nome||"Copa do Mundo"} {k.ano}</div>
@@ -3200,12 +3201,12 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className={chaveSave===SAVE_HISTORIA?"sig-agenda":"max-w-xl mx-auto rp-painel p-4"}><CalendarioTemporada modoJogador signature={chaveSave===SAVE_HISTORIA} dados={dadosCalendarioJogador(card)} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirLiga={()=>setLigaMinimizada(null)} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && !estadualAberto && <section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">Copa de seleções</h2><p className="my-3 text-sm">O sorteio, o chaveamento e suas estratégias estão salvos.</p><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>Retomar Copa do Mundo →</button></section>}
-        {etapa === "copa" && (!card?.copaCompartilhada||card.copa.fim) && card?.copa && <TelaCopa key={`${card.copa.etapa}:${card.copa.fase}:${card.copa.jogos.length}`} c={c} card={card} jogadaSalva={estado.copaJogada} onRegistrar={jogada=>setEstado(st=>({...st,copaJogada:jogada,auto:false}))} onAvancar={avancarCopa} />}
+        {etapa === "copa" && (!card?.copaCompartilhada||card.copa.fim) && card?.copa && <TelaCopa signature={fichaSignature} key={`${card.copa.etapa}:${card.copa.fase}:${card.copa.jogos.length}`} c={c} card={card} jogadaSalva={estado.copaJogada} onRegistrar={jogada=>setEstado(st=>({...st,copaJogada:jogada,auto:false}))} onAvancar={avancarCopa} />}
         {etapa === "janelaH8" && card?.janelaH8 && <JanelaTransferenciasH8 signature={!!fichaSignature} c={c} card={card} ocupado={salvando} onNegociar={(clube,objetivo)=>{try{setEstado(st=>({...st,card:negociarJanelaH8(c,card,clube,objetivo),auto:false}));}catch(erro){ERRO_SAVE(erro.message||'Não foi possível negociar esta proposta.');}}} onDecidir={decisao=>{try{const r=decidirJanelaH8(c,card,decisao);seguirAgendaJogador(r.c,r.card);}catch(erro){ERRO_SAVE(erro.message||'Não foi possível registrar a decisão da janela.');}}}/>}
         {etapa === "retomarTemporada" && <section className="max-w-xl mx-auto rp-painel p-5"><button className="rp-btn rp-ouro" disabled={salvando} onClick={()=>seguirAgendaJogador(c,card)}>Continuar temporada →</button></section>}
         {etapa === "momento" && card?.pendente && <TelaMomento key={`${card.ano}:${(card.momentos || []).length}`} c={c} momento={card.pendente} onReacao={tipo=>setEstado(st=>({...st,c:reagirReencontro(st.c,{...st.card.pendente,adversario:contextoMomento(st.c,st.card.pendente).adversario},tipo)}))} onRegistrar={r=>setEstado(st=>({...st,auto:false,card:{...st.card,pendente:{...st.card.pendente,mini:r.mini,decisaoJogo:r,lance:{...(st.card.pendente.lance||{}),disputa:false,minuto:st.card.pendente.lance?.minuto||89,gp:st.card.pendente.lance?.gp||0,gc:st.card.pendente.lance?.gc||0}}}}))} onFim={fimMomento} />}
 
-        {etapa === "festa" && <TelaFesta c={c} card={card} onFim={() => { if (estado.retorno) setEstado({ ...estado.retorno, voar: false }); else setEstado({etapa:"fechamento",c,card,ultimo:card,auto:false}); }} />}
+        {etapa === "festa" && <TelaFesta signature={fichaSignature} c={c} card={card} onFim={() => { if (estado.retorno) setEstado({ ...estado.retorno, voar: false }); else setEstado({etapa:"fechamento",c,card,ultimo:card,auto:false}); }} />}
         {etapa === "resumo" && <TelaResumo signature={fichaSignature} c={c} card={card} voar={!!estado.voar} onPousou={() => setContadorPulsa((x) => x + 1)} onContinuar={continuar} onAposentar={encerrar} onRever={() => setEstado({etapa:"fechamento",c,card,retorno:estado,auto:false})} />}
         {etapa === "coletiva" && estado.coletiva && <TelaColetiva signature={!!fichaSignature} c={c} coletiva={estado.coletiva} resposta={estado.resposta} onResponder={responder} onSeguir={() => abrirJanela(c, estado.ultimo, false)} />}
         {etapa === "traco" && <TelaTraco signature={!!fichaSignature} c={c} opcoes={(opcoesTraco || []).map(tracoDe).filter(Boolean)} onEscolher={escolherT} />}
@@ -3260,7 +3261,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         </Gaveta>
       )}
       {gaveta === "ovr" && c && (
-        <Gaveta titulo="Seu OVR" onFechar={() => setGaveta(null)}>
+        <Gaveta ovr={fichaSignature} titulo="Seu OVR" onFechar={() => setGaveta(null)}>
           <PainelOvr c={c} motivos={ultimo?.ovrMotivos || []} />
         </Gaveta>
       )}

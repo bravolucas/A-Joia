@@ -29,11 +29,12 @@ export function dadosCalendarioTecnico(t,nomeLiga){
  return {ano:t.ano,clube:t.clube,...(t.partidaManualHistoria?{manualEmCurso:t.partidaManualHistoria.sessao.estado.ate}:{}),simulacaoLiga:t.simulacaoLiga||'jogo-a-jogo',forca:forcaClubeTecnico(t),nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
   recentes:(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano),totalJogos:p?.calendario?.filter(x=>!x.folga).length,mundo:p?.mundo};
 }
-export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,modoJogador=false}){
+export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,signature=false,modoJogador=false}){
  const {ano,clube,nomeLiga,proximo:prox,agenda=[],tabela=[],recentes=[],totalJogos,mundo,manualEmCurso}=dados;
  const manualPendente=Number.isInteger(manualEmCurso);
  const t={ano,clube};
  const [verTodas,setVerTodas]=useState(false);
+ const [completa,setCompleta]=useState(false);
  const minha=tabela.find(x=>x.meuClube);
  const lista=useMemo(()=>{
   const itens=agenda.map(x=>({...x,chave:`l${x.indice}`}));
@@ -93,9 +94,11 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
 
   {recentes.length>0&&<section className="cal-bloco" aria-label="Últimos resultados"><h3>Últimos resultados</h3><ol className="cal-recentes">{recentes.slice(0,5).map((j,i)=><Placar key={j.partidaId??`${j.ano}|${j.data}|${j.competicao}|${j.casa}|${j.fora}|${i}`} j={j} clube={t.clube} nomeLiga={nomeLiga}/>)}</ol></section>}
 
-  {tabela.length>0&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{nomeLiga}</h3><table className="cal-tabela"><thead><tr><th>#</th><th>Clube</th><th>J</th><th>SG</th><th>Pts</th></tr></thead><tbody>
-   {tabela.filter((x,i)=>i<6||x.meuClube).map(x=><tr key={x.nome} className={x.meuClube?'cal-eu':''}><td>{x.posicao}</td><td><LinkEntidade tipo="clube" nome={x.nome}/></td><td>{x.jogos}</td><td>{x.saldoGols??(x.golsPro??0)-(x.golsContra??0)}</td><td><b>{x.pontos}</b></td></tr>)}
-  </tbody></table></section>}
+  {tabela.length>0&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{signature?"Classificação · ":""}{nomeLiga}</h3><table className="cal-tabela"><thead><tr><th>#</th><th>Clube</th><th>J</th><th>SG</th><th>Pts</th></tr></thead><tbody>
+   {tabela.filter((x,i)=>signature&&completa||i<6||x.meuClube).map(x=><tr key={x.nome} className={x.meuClube?'cal-eu':''}><td>{x.posicao}</td><td><span className={signature?"sig-time":undefined}>{signature&&<Escudo nome={x.nome} size={23}/>}<LinkEntidade tipo="clube" nome={x.nome}/></span></td><td>{x.jogos}</td><td>{x.saldoGols??(x.golsPro??0)-(x.golsContra??0)}</td><td><b>{x.pontos}</b></td></tr>)}
+  </tbody></table>
+  {signature&&tabela.some((x,i)=>i>=6&&!x.meuClube)&&<button type="button" className="sig-expandir" aria-expanded={completa} onClick={()=>setCompleta(v=>!v)}>{completa?'Mostrar resumo':'Ver classificação completa'}</button>}
+  </section>}
 
   {(noticias.length>0||lideres.length>0)&&<section className="cal-bloco" aria-label="Pelo mundo"><h3>Pelo mundo</h3>
    {noticias.length>0&&<ul className="cal-noticias">{noticias.map((n,i)=><li key={i}><small>{LIGAS[n.liga]?.nome||n.liga}</small>{n.texto}</li>)}</ul>}

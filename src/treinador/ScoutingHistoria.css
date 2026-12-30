@@ -26,3 +26,7 @@
 
 /* F8: condições iniciais visíveis, sem impedir contrapropostas. */
 .sch-condicoes-proposta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}.sch-condicoes-proposta>div{display:grid;gap:5px;padding:10px 12px;border:1px solid #46638a;border-radius:8px;background:#142741;min-width:0}.sch-condicoes-proposta small{color:#b8c9e1;line-height:1.4}.sch-condicoes-proposta strong{font-size:1.1rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sch .sch-grupos{margin:12px 16px;font-size:.85rem;line-height:1.5}
+.sch .sch-grupos summary{padding:8px 0;font-weight:600;cursor:pointer}
+.sch .sch-grupos ul{margin:8px 0;padding:0;list-style:none}
+.sch .sch-grupos li{padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}

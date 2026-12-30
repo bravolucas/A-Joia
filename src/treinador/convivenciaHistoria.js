@@ -196,6 +196,23 @@ export function moralIndividualHistoria(t,acordo,atleta=acordo?.id){
  // A conversa é registrada, mas não apaga a promessa nem compra satisfação.
  return {valor:limitar(Math.round(base+impacto),0,100),impacto,avaliado:(!!avaliacao&&avaliacao.status!=='avaliando')||anteriores!==0};
 }
+// F6.1/F6.6: peso de cada grupo na média do vestiário. Quem lidera e quem joga
+// mais contagia mais; o cargo sozinho não dá bônus, só amplia o que já existe.
+export const PESO_GRUPO_F6=Object.freeze({capitao:2,'vice-capitao':1.5,referencia:1.5,nucleo:1.2,jovem:1,elenco:1});
+const impactoPonderadoF6=lista=>{
+ const peso=lista.reduce((n,j)=>n+PESO_GRUPO_F6[j.influencia],0);
+ return peso?lista.reduce((n,j)=>n+j.moral.impacto*PESO_GRUPO_F6[j.influencia],0)/peso:0;
+};
+// Humor de cada grupo, só com atletas já avaliados; sem amostra fica "sem-amostra".
+function climaGruposF6(jogadores){
+ return Object.keys(PESO_GRUPO_F6).flatMap(grupo=>{
+  const membros=jogadores.filter(j=>j.influencia===grupo);if(!membros.length)return [];
+  const avaliados=membros.filter(j=>j.moral.avaliado),impacto=avaliados.length?avaliados.reduce((n,j)=>n+j.moral.impacto,0)/avaliados.length:null;
+  return [{grupo,total:membros.length,avaliados:avaliados.length,peso:PESO_GRUPO_F6[grupo],
+   clima:impacto===null?'sem-amostra':impacto<=-14?'insatisfeito':impacto<0?'atencao':'satisfeito',
+   insatisfeitos:avaliados.filter(j=>j.moral.impacto<=-14).map(j=>({id:j.id,nome:j.nome}))}];
+ });
+}
 export function painelVestiarioHistoria(t,atletas=elenco(t)){
  const s=estadoConvivenciaHistoria(t);if(!s)return null;
  const ativos=new Map(elenco(t).map(j=>[id(j),j]));
@@ -224,8 +241,8 @@ export function painelVestiarioHistoria(t,atletas=elenco(t)){
  }
  const grupos=Object.fromEntries(['capitao','vice-capitao','referencia','nucleo','jovem','elenco'].map(k=>[k,jogadores.filter(j=>j.influencia===k).length]));
  const avaliados=jogadores.filter(j=>j.moral.avaliado);
- const coesao=avaliados.length>=3?limitar(Math.round(50+avaliados.reduce((n,j)=>n+j.moral.impacto,0)/avaliados.length*2),0,100):null;
- return {capitao:jogadores.find(j=>j.capitao)||null,viceCapitao:jogadores.find(j=>j.viceCapitao)||null,grupos,partidasLideranca:partidas,jogadores,avaliados:avaliados.length,coesao,insatisfeitos:avaliados.filter(j=>j.moral.impacto<=-14).length};
+ const coesao=avaliados.length>=3?limitar(Math.round(50+impactoPonderadoF6(avaliados)*2),0,100):null;
+ return {capitao:jogadores.find(j=>j.capitao)||null,viceCapitao:jogadores.find(j=>j.viceCapitao)||null,grupos,clima:climaGruposF6(jogadores),partidasLideranca:partidas,jogadores,avaliados:avaliados.length,coesao,insatisfeitos:avaliados.filter(j=>j.moral.impacto<=-14).length};
 }
 // Só os titulares comprovados contribuem para o ajuste extra de vestiário.
 // O impacto é relativo às promessas (o motor já considera a moral coletiva).
@@ -235,8 +252,7 @@ export function ajusteVestiarioHistoria(t,folha){
  const titulares=new Set(folha.titulares.flatMap(x=>x.jogador?.id!=null?[id(x.jogador)]:[]));
  const avaliados=p.jogadores.filter(j=>titulares.has(j.id)&&j.moral.avaliado);
  if(avaliados.length<3)return 0;
- const impacto=avaliados.reduce((n,j)=>n+j.moral.impacto,0)/avaliados.length;
- return limitar(impacto*.035,-.6,.35);
+ return limitar(impactoPonderadoF6(avaliados)*.035,-.6,.35);
 }
 
 

@@ -1,0 +1,51 @@
+/* Acabamento da homologação F16.5: respiro nas bordas e texto legível no modo Treinador. Só aparência. */
+.ct-manager{--ctm-recuo:24px}
+@media(max-width:650px){.ct-manager{--ctm-recuo:16px}}
+
+/* O painel não tem espaço interno: cabeçalho, indicadores e tabelas trazem o próprio.
+   Conteúdo solto (sem classe) e os blocos abaixo ficavam colados na borda. */
+.ct-manager .ctm-panel>:is(h3,h4,p,ul,ol,label,details,button,small,article,div,section,input):not([class]),
+.ct-manager .ctm-panel>:is(.ctm-panel,.ge-integrada,.ctm-decisao-principal,.ctm-filtros-profissionais,.ctm-f12-filtros,.ctm-f12-paginacao),
+.ct-manager .ctm-panel>:is([class^="pfh-"],[class^="sch-"],[class^="cti-"]){margin-inline:var(--ctm-recuo)}
+.ct-manager .ctm-panel>:is(ul,ol):not([class]){list-style:none;padding:0;display:grid;gap:10px}
+.ct-manager .ctm-panel>:is(h3,h4):not([class]){margin-block:18px 10px}
+.ct-manager .ctm-panel>:is(p,label,details,article,div,section,button):not([class]){margin-block:10px}
+.ct-manager .ctm-panel>:last-child:not(.ctm-note,.ctm-table-scroll,.ctm-panel-heading){margin-bottom:18px}
+.ct-manager .ctm-panel.busca-global>label{display:grid;gap:8px;margin-block:16px;font-size:13px}
+.ct-manager .ctm-panel.busca-global>label input{width:100%;min-width:0;padding:11px 12px;border:1px solid #34485b;border-radius:9px;background:#111d29;color:#e4edf6;font-size:14px}
+
+/* Indicadores em quantidade ímpar: o último ocupa a linha em vez de deixar um quadro vazio. */
+.ct-manager .ctm-metrics{background:#142332}
+.ct-manager .ctm-metrics article{box-shadow:0 0 0 1px #293c4c}
+@media(max-width:650px){.ct-manager .ctm-metrics article:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* Rótulos que tinham de 7 a 9,5 px. */
+.ct-manager :is(.ctm-eyebrow,.ctm-brand small,.ctm-sidebar-foot,.ctm-season-tag,.ctm-season-tag i,.ctm-hero-bottom>span,.ctm-metrics span,.ctm-table th,.ctm-table td>small,.ctm-table small,.ctm-section-title label,.ctm-competition-card small,.ctm-competition-card em,.ctm-shortcuts strong),
+.ct-manager :is(.ct-timeline-row.ct-timeline-heading>span,.ct-stats span,.ct-contract span,.ct-rating span,.ct-badges span,.ct-wallet-button small,.ct-offer-label,.ct-offer-league,.ct-offer-country span,.ct-offer-pick strong),
+.ct-manager :is(.jr-fases span,.jr-fases b,.jr-fases i,.mt-legacy-grid span,.ge-setor,.ge-financas span,.ge-tabela th,.ge-tabela td small,li>p>small,[class*="text-[8px]"],[class*="text-[9px]"]){font-size:11px}
+.ct-manager .ctm-eyebrow{letter-spacing:.8px}
+.ct-manager .ctm-nav-curto{font-size:10.5px}
+.ct-manager .ct-timeline .ct-timeline-heading.ct-timeline-row>span{font-size:11px}
+.ct-manager .ctm-panel>label:not([class]){display:grid;gap:6px}
+
+/* Celular: cada partida vira um confronto de três colunas, com o placar sempre à vista. */
+@media(max-width:650px){
+ .ct-manager .ctm-jogos{display:block;min-width:0}
+ .ct-manager .ctm-jogos :is(caption,tbody){display:block}
+ .ct-manager .ctm-jogos thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .ct-manager .ctm-jogos tr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px 10px;padding:12px 16px;border-bottom:1px solid #243847}
+ .ct-manager .ctm-jogos tbody td{display:block;padding:0;border:0;background:none;white-space:normal;text-align:center}
+ .ct-manager .ctm-jogos td:first-child{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;text-align:left;color:#a4b7c7}
+ .ct-manager .ctm-jogos td:first-child small{margin:0}
+ .ct-manager .ctm-jogos .ctm-table-club{overflow-wrap:anywhere;text-align:left}
+ .ct-manager .ctm-jogos td:nth-child(4) .ctm-table-club{flex-direction:row-reverse;text-align:right}
+ .ct-manager .ctm-jogos .ctm-score{font-size:16px;white-space:nowrap}
+ /* O placar fica entre os times e a escalação ocupa a linha de baixo. */
+ .ct-manager .ctm-jogos tbody td:nth-child(3){display:contents}
+ .ct-manager .ctm-jogos td:nth-child(2){grid-area:2/1}
+ .ct-manager .ctm-jogos .ctm-score{grid-area:2/2}
+ .ct-manager .ctm-jogos td:nth-child(4){grid-area:2/3}
+ .ct-manager .ctm-jogos .ctm-match-lineup{grid-area:3/1/4/-1;margin:0;text-align:left}
+}
+/* Área de toque maior nos nomes, sem mexer no layout. */
+@media(pointer:coarse){.ct-manager .ctm-table .ajoia-entity-link{padding-block:7px;margin-block:-7px}}

@@ -411,6 +411,21 @@ Mediana de simulação em 10 anos: 12,7 s por temporada; na [bateria de 45 anos 
 
 Observação: o serializador LZ de reserva (`serializarCarreira`, usado só sem IndexedDB) não termina em tempo útil a partir de ~10 temporadas (~75 MB); a primeira versão da bateria o usava e foi interrompida no CI por isso. Nesse cenário o localStorage também não comportaria o save.
 
+**F16 — homologação do candidato consolidado (30/12/2026):** `main` em `422c3935` mais #459, #460, #461 e #462, no mesmo contêiner de desenvolvimento da linha de base.
+
+| Temporada | Simulação | Registro principal | Arquivo gzip | `tecnico.temporadas` | Recarga | Heap |
+|---|---|---|---|---|---|---|
+| 4 | 12,6 s | 21,3 MB (era 23,7) | 5,4 MB (era 9,8) | 4,1 MB | 0,6 s | 144 MB (era 153) |
+| 10 | 19,5 s | 37,4 MB (era 44,7) | 14,3 MB (era 27,6) | 8,9 MB | 1,8 s | 273 MB (era 309) |
+| 30 | 17,9 s | 70,0 MB (era 89,7) | 48,8 MB (era 104,0) | 29,8 MB | 3,8 s | 583 MB (era 691) |
+| 45 | 18,8 s | 86,4 MB (era 99,2) | 75,4 MB (era 146,9) | 45,5 MB | 4,2 s | 787 MB (era 869) |
+
+Os tempos desta bateria foram medidos com outros testes rodando ao mesmo tempo. Isolada, a mediana de 10 temporadas foi 13,2 s (era 12,7 s, +4%, dentro do limite). A proposta de tirar `registroPartida` das temporadas encerradas já está em vigor: o campo ficou estável em ~1,5 MB até o 45º ano.
+
+- **Regras (F16.1):** 543 arquivos de teste aprovados localmente; as baterias longas ficam no CI.
+- **Visual (F16.5):** as nove áreas do Treinador foram percorridas em 390 e 1366 px. Corrigidos conteúdo colado na borda dos painéis, texto de 7 a 9 px, quadro vazio em indicadores ímpares e, no celular, o placar do Calendário que ficava fora da tela. `tests/treinador-visual-f16.spec.mjs` protege esses pontos.
+- **Pendente:** teste em aparelho físico.
+
 **Aceite:** zero falhas bloqueantes, regressões conhecidas tratadas, métricas dentro do orçamento ou exceção formalmente justificada, integridade e interface confirmadas, release verificável no site. Uma branch aberta, build aprovado ou merge isolado não comprova publicação.
 
 ## 3. Orçamento técnico e critérios de homologação

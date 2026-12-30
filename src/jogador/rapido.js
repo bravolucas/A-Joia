@@ -29,6 +29,7 @@ import {prepararCopasJogador,avancarCalendarioJogador,proximoCompromissoJogador,
 import {avaliarPromessaH5,bonusJanelaPromessaH5} from './historia2/conversaTecnicoH5.js';
 import {efeitoJanelaIdentificacaoH11} from './historia2/identificacaoH11.js';
 import {receitaPatrocinioH13} from './historia2/patrociniosH13.js';
+import {rotinaH13,custoRotinaH13,movimentarH13} from './historia2/vidaPessoalH13.js';
 import {promessaQuebradaH9,registrarDilemaH9,bonusJanelaDilemaH9,ESCOLHAS_PROMESSA_H9} from './historia2/dilemasH9.js';
 import {criarSerieCCalendario,aplicarResultadoFinalSerieC} from './serieCCalendario.js';
 import {ordemFinalSerieC} from '../simulacao/serieC.js';
@@ -891,10 +892,10 @@ export function efeitoTrocaLuvas(termos, pct) {
   return { salario, luvasTroca: Math.round((termos.salario - salario) * termos.anos * 0.9) };
 }
 export function fecharNegociacao(c0, n) {
-  const c = clone(c0);
+  let c = clone(c0);
   c.repNeg = clampR((c.repNeg || 0) + n.duro * 4 - n.cedeu * 2, -60, 60);
   const troca = n.trocaLuvas ? efeitoTrocaLuvas(n.termos, n.trocaLuvas) : null;
-  if (troca?.luvasTroca) c.patrimonio = (c.patrimonio || 0) + troca.luvasTroca;
+  if (troca?.luvasTroca) { c.patrimonio = (c.patrimonio || 0) + troca.luvasTroca; c = movimentarH13(c0.patrimonio, c, `Luvas · ${n.clube}`); }
   return { c, contrato: { ...n.termos, ...(troca ? { salario: troca.salario, luvasTroca: troca.luvasTroca } : {}), clube: n.clube, restantes: n.termos.anos } };
 }
 export const fama_negociador = (c) => ((c.repNeg || 0) >= 15 ? "Osso duro" : (c.repNeg || 0) <= -15 ? "Fácil de negociar" : "Equilibrado");
@@ -951,10 +952,11 @@ export function multaEfetiva(c) {
 export function comprarInvestimento(c0, id) {
   const item=investimentoDe(id),motivo=impedimentoLojaJogador(c0,item);
   if(motivo)return {c:c0,ok:false,motivo};
-  const c = clone(c0);
+  let c = clone(c0);
   const inv = investimentoDe(id), preco = precoItemJogador(c0, inv);
   if (!inv || (c.investimentos || []).includes(id) || c.patrimonio < preco) return { c, ok: false };
   c.patrimonio = Math.round((c.patrimonio-preco)*1000)/1000;
+  c = movimentarH13(c0.patrimonio, c, inv.nome);
   if (inv.consumivel) { aplicarAcaoCarreira(c, id); return { c, ok: true }; }
   c.investimentos = [...(c.investimentos || []), id];
   if (inv.curaCronica) c.flags.cronica = false;
@@ -979,12 +981,16 @@ function fecharFinancas(c, card) {
   const patro = c.historia2?.motorLiga === 1 ? receitaPatrocinioH13(c, card.ano, card.gols) : null;
   const patrocinio = patro?.valor || 0;
   if (patro?.fama) c.fama = clampR((c.fama || 0) + patro.fama, 0, 100);
-  const total = salario + bonus + patrocinio - comissao - manutencao;
+  const vida = custoRotinaH13(c);
+  const total = salario + bonus + patrocinio - comissao - manutencao - vida;
+  const antes = c.patrimonio;
   c.patrimonio = Math.max(0, (c.patrimonio || 0) + total);
+  const { livroH13 } = movimentarH13(antes, c, 'Fechamento da temporada');
+  if (livroH13) c.livroH13 = livroH13;
   c.ganhosTotais = (c.ganhosTotais || 0) + salario + bonus + patrocinio;
   k.restantes = Math.max(0, (k.restantes ?? 1) - 1);
   c.contrato = k;
-  return { salario, bonus, comissao, manutencao, total, ...(patro ? { patrocinio, marcaPatrocinio: patro.marca } : {}) };
+  return { salario, bonus, comissao, manutencao, total, ...(vida ? { vida } : {}), ...(patro ? { patrocinio, marcaPatrocinio: patro.marca } : {}) };
 }
 
 /* ---------- pós-carreira (os mesmos caminhos do Modo Carreira) ---------- */
@@ -1681,7 +1687,7 @@ function jogarTemporadaBase(c0, interativo) {
 
   // lesão durante a temporada
   const corpoPronto = c.origem === "tardio" && c.idade <= 21 ? 0.5 : 1;
-  const riscoLesao = clampR((0.07 + (moral < 30 ? 0.03 : 0) + (mod.lesaoAdd || 0) + (fx.lesaoAdd || 0) + (carta?.lesao || 0) + (c.flags.cronica ? 0.05 : 0) + Math.max(0, c.idade - 30) * 0.01) * persona.risco * multTraco(c, "lesaoMult") * multInv(c, "lesaoMult") * corpoPronto, 0.01, 0.4);
+  const riscoLesao = clampR((0.07 + (moral < 30 ? 0.03 : 0) + (mod.lesaoAdd || 0) + (fx.lesaoAdd || 0) + (carta?.lesao || 0) + (c.flags.cronica ? 0.05 : 0) + Math.max(0, c.idade - 30) * 0.01) * persona.risco * multTraco(c, "lesaoMult") * multInv(c, "lesaoMult") * (rotinaH13(c).lesao || 1) * corpoPronto, 0.01, 0.4);
   const lesao = chance(riscoLesao) ? pick([
     { nome: "estiramento na coxa", fator: 0.8 }, { nome: "entorse no tornozelo", fator: 0.75 },
     { nome: "lesão muscular", fator: 0.7 }, { nome: "ruptura de ligamento", fator: 0.35 },
@@ -2187,7 +2193,7 @@ function fecharTemporadaBase(c0, card0) {
     if (ef.fria) c.flags.selecaoFria = (c.flags.selecaoFria || 0) + ef.fria;
   }
   const famaGanho = (Math.max(0, (card.nota - 6.5)) * 6 + nTit * 4 + (card.bola.pos <= 10 ? 8 : 0)) * (persona.famaMult || 1) * multTraco(c, "famaMult") * (c.foco === "vitrine" ? 1.4 : 1);
-  c.fama = clampR(Math.round(c.fama * 0.92 + famaGanho + somaInv(c, "famaAno")), 0, 100);
+  c.fama = clampR(Math.round(c.fama * 0.92 + famaGanho + somaInv(c, "famaAno") + (rotinaH13(c).fama || 0)), 0, 100);
 
   // torcida do clube em que jogou
   const tc = card.clube;
@@ -2360,7 +2366,7 @@ function fecharTemporadaBase(c0, card0) {
 
   // cabeça: a temporada mexe com o estado mental, que tende a voltar ao normal
   const dMoral = (card.nota ? (card.nota - 7.0) * 6 : -6) + nTit * 3 + ((card.share ?? 0.5) < 0.4 ? -5 : 0)
-    + (card.lesao ? -6 : 0) + (card.bola.pos <= 3 ? 4 : 0) + (card.acesso ? 6 : 0) + (card.rebaixado ? -8 : 0) + dMomentos + ((c.torcida[tc] ?? 30) <= 20 ? -4 : (c.torcida[tc] ?? 30) >= 75 ? 2 : 0) + (65 - moralAntes) * 0.3 + somaInv(c, "moralAno") + (c.mod?.moralAno || 0);
+    + (card.lesao ? -6 : 0) + (card.bola.pos <= 3 ? 4 : 0) + (card.acesso ? 6 : 0) + (card.rebaixado ? -8 : 0) + dMomentos + ((c.torcida[tc] ?? 30) <= 20 ? -4 : (c.torcida[tc] ?? 30) >= 75 ? 2 : 0) + (65 - moralAntes) * 0.3 + somaInv(c, "moralAno") + (c.mod?.moralAno || 0) + (rotinaH13(c).moral || 0);
   mexerMoral(c, dMoral * (dMoral < 0 ? multInv(c, "moralQueda") : 1));
   card.moral = c.moral; card.moralDelta = c.moral - moralAntes;
 
@@ -4091,7 +4097,7 @@ function resolverEventoBase(c0, evento, opcaoId, extra = null) {
   c.flags.historicoEventos = [...(c.flags.historicoEventos || []), evento.id].slice(-8);
   const ultima = c.temporadas[c.temporadas.length - 1];
   if (ultima) ultima.decisao = { evento: evento.titulo, escolha: op?.label || "", resultado };
-  return { c, resultado };
+  return { c: movimentarH13(c0.patrimonio, c, evento.titulo || 'Decisão'), resultado };
 }
 
 /* ---------- ligas que o empresário pode sondar ---------- */

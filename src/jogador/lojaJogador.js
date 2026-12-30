@@ -1,3 +1,4 @@
+import {movimentarH13} from './historia2/vidaPessoalH13.js';
 export const MELHORIAS_JOGADOR = [
   {id:'equipamento',descontinuado:true,nome:'Equipamento profissional',icone:'⚽',categoria:'Treino',custo:500,desc:'Evolução 3% mais rápida.',evolucao:1.03},
   {id:'finalizador',descontinuado:true,nome:'Treinador de finalização',icone:'🎯',categoria:'Treino',custo:900,desc:'Produção de gols +4%.',golsMult:1.04,somenteLinha:true},
@@ -97,7 +98,8 @@ export function impedimentoLojaJogador(c,item,emTemporada=false){
 export function comprarUpJogador(c,id,emTemporada=false){
  const item=upJogadorDe(id),motivo=impedimentoLojaJogador(c,item,emTemporada);
  if(motivo)return {c,ok:false,motivo};
- return {ok:true,c:{...c,patrimonio:Math.round((c.patrimonio-precoItemJogador(c,item))*1000)/1000,upsTemporarios:[...(c.upsTemporarios||[]),{id,inicio:c.ano,fim:c.ano+item.duracao,custo:precoItemJogador(c,item)}]}};
+ const novo={...c,patrimonio:Math.round((c.patrimonio-precoItemJogador(c,item))*1000)/1000,upsTemporarios:[...(c.upsTemporarios||[]),{id,inicio:c.ano,fim:c.ano+item.duracao,custo:precoItemJogador(c,item)}]};
+ return {ok:true,c:movimentarH13(c.patrimonio,novo,item.nome)};
 }
 
 /* ---------- ações de uso único ---------- */

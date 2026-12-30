@@ -130,7 +130,7 @@ Metas propostas, ainda sem teste com jogadores. Em cinco segundos, o jogador dev
 
 Ordem técnica. Primeiro React, CSS e SVG sobre as artes disponíveis. Depois medir navegação por teclado e controle, memória e fluidez em celular real. Avaliar Motion ou Rive somente se resolverem uma transição que a equipe precise editar ou reutilizar. Não exigir WebGL para abrir um menu.
 
-## Catálogo anotado das 58 referências
+## Catálogo anotado das 61 referências
 
 ### Estúdios e designers
 
@@ -204,6 +204,36 @@ Ordem técnica. Primeiro React, CSS e SVG sobre as artes disponíveis. Depois me
 - **56** [Accessible Game Design · Menus](https://accessiblegamedesign.com/guidelines/menus.html) — Conferir orientação, saída e legibilidade com diferentes dispositivos.
 - **57** [Xbox Accessibility Guideline 112](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/112) — Procurar caminhos sem saída e inconsistências de navegação.
 - **58** [Games User Research · Playtest Kit](https://gamesuserresearch.com/playtest-kit/) — Preparar sessões de teste com tarefas observáveis e perguntas neutras.
+- **59** [Taste Skill](https://www.tasteskill.dev/) · [Guia de revisão](https://www.tasteskill.dev/guide) — definir a tarefa do jogador, registrar o que preservar e comparar a mesma cena em várias larguras antes e depois.
+- **60** [Transitions.dev](https://transitions.dev/) · [Tabs sliding](https://transitions.dev/transitions/tabs-sliding/) · [Panel reveal](https://transitions.dev/transitions/panel-reveal/) · [Focus ring](https://transitions.dev/transitions/focus-ring/) · [Number subtle change](https://transitions.dev/transitions/number-subtle-change/) — orientar deslocamento, leitura e resposta dos controles.
+- **61** [React Bits](https://reactbits.dev/) · [Animated List](https://reactbits.dev/components/animated-list) · [Tilted Card](https://reactbits.dev/components/tilted-card) · [Glare Hover](https://reactbits.dev/animations/glare-hover) — estudar seleção de linhas, profundidade e tratamento de superfície.
+
+## Aplicações propostas para as referências 59–61
+
+Consulta de 30/12/2026. Páginas oficiais e exemplos acima. As durações e os tratamentos abaixo são hipóteses para o Atlas. Esta revisão é documental. Nenhum pacote, comando de instalação ou serviço externo é necessário para seguir as propostas. Conferir a licença da versão escolhida caso se decida incorporar código de terceiros.
+
+### Primeiro protótipo sugerido • Caixa de Entrada
+
+Em `CaixaEntradaSignature.jsx` e `CaixaEntradaSignature.css`, cada linha recebe um fundo e bordas. A régua dourada aparece tanto na seleção quanto na pendência. Separar as perguntas “o que estou lendo?” e “o que precisa de resposta?”.
+
+1. Compor uma lista contínua em azul profundo com divisórias finas. Remetente em primeiro plano, prévia em segundo. Reservar a composição editorial maior para o comunicado aberto, com a identidade do remetente quando disponível.
+2. Ao alternar Mensagens e Comunicados oficiais, mover um traço champagne sob a aba ativa em 160 ms. Manter contadores e rótulos parados. Na lista, destacar a conversa aberta com uma faixa azul. Usar contorno marfim para foco de teclado e um losango com “Responder” na decisão pendente, inclusive quando outra linha estiver selecionada.
+3. Na troca de remetente, revelar o texto com deslocamento de 8 px em 180 ms. Conservar a posição da lista. No celular, priorizar o assunto e a ação ao abrir a leitura. Ao voltar, devolver o foco à linha anterior. Evitar animar todas as mensagens em sequência.
+4. Comparar o mesmo save com uma decisão pendente e outra mensagem aberta. A pendência deve continuar identificável sem cor. Navegação e foco não podem responder uma decisão nem avançar a carreira.
+
+### Onde testar depois
+
+| Cena | Aplicação proposta | Limite |
+|---|---|---|
+| Central e Agenda em `CentralHistoria2.jsx` | Manter atleta e navegação estáveis. Deslocar o indicador entre seções e revelar apenas o conteúdo atualizado. | Preservar o botão Avançar e a sinalização de bloqueio. Não repetir a entrada da cena inteira. |
+| Copas | Na volta, manter os dois escudos fixos. Dar destaque ao agregado e, se houver disputa, apresentar os pênaltis em linha própria. | Atualizar apenas o número alterado com um pulso curto. Não contar desde zero, inventar gols intermediários ou antecipar o vencedor. |
+| Origem e estilo em `PacoteSignature.css` | Após a revelação, testar inclinação de até 4° na arte interna e um reflexo estreito na moldura da carta em foco. Manter o nome imóvel. | Já existem rasgo, leque, brilho e revelação. Reaproveitar o reflexo atual. Não sobrepor outra animação, exigir mouse ou acessar câmera. |
+
+### Critérios para Claude e Codex
+
+- Começar pela composição estática. Remover molduras repetidas e identificar uma ação principal antes de estudar movimento. Usar as artes e dados reais da carreira.
+- Comparar 1440, 768, 390 e 320 px com textos longos e lista vazia. Verificar recortes, foco visível, contraste e navegação por toque e teclado. Com movimento reduzido, exibir imediatamente o estado final sem perder a indicação da seleção.
+- Preferir CSS local e animações curtas de transformação e opacidade. Evitar fundos WebGL permanentes, partículas contínuas, cursores decorativos e efeitos em cada linha. Nenhuma ação do motor deve depender do fim de uma animação.
 
 ## Outros endereços registrados durante a pesquisa
 

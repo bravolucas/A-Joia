@@ -62,6 +62,16 @@ for(const width of [390,1440]){
   await dispensarCelebracaoExpress(page);
   expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.at(-1).dilema).toEqual(esperado);
  });
+ test('jovem recusa o empréstimo, briga por vaga e vê o resultado '+width+'px',async({page})=>{
+  const {s}=ate('emprestimo');await abrir(page,s,width);
+  await expect(page.locator('.pa-carta')).toHaveCount(3);
+  await page.locator('.pa-carta').filter({hasText:'Brigar por vaga no'}).click();await dispensarCelebracaoExpress(page);
+  await expect.poll(async()=>(await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.length).toBe(s.temporadas.length+1);
+  const u=(await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.at(-1);
+  expect(u.clube).toBe(s.clube);expect(u.situacao.id).toBe('briga-por-vaga');
+  await page.getByRole('button',{name:'Ver temporada '+u.ano+' no '+u.clube}).click();
+  await expect(page.locator('.pa-detalhe-dilema').filter({hasText:'Brigar por vaga'})).toContainText(u.situacao.nome);
+ });
  test('empréstimo marca o ano na linha do tempo e volta com escolha '+width+'px',async({page})=>{
   const {s,j}=ate('emprestimo');await abrir(page,s,width);
   await expect(page.getByRole('heading',{name:'Hora de jogar'})).toBeVisible();

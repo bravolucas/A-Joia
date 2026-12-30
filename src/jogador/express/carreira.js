@@ -399,6 +399,11 @@ function valorDaSaida(estado,janela,destino,cat){
  const clubes=clubesAtuais(estado,cat),liga=nome=>clubes.find(c=>c.nome===nome)?.liga,{codigo,ovr,idade}=estado.perfil;
  return precoTransferencia({codigo,ano:estado.ano,ovr,idade,origem:liga(estado.emprestimo?.dono||estado.clube),destino:liga(destino),clube:destino});
 }
+/** Recusou o empréstimo: pode conquistar espaço no elenco ou passar o ano quase sem jogar. */
+function brigaPorVaga({perfil,ano}){
+ const ganhou=rngExpress(`${perfil.codigo}|${ano}|briga-por-vaga`)()<.4;
+ return {id:'briga-por-vaga',titulo:'Brigar por vaga',opcao:ganhou?'ganhou':'banco',nome:ganhou?'Ganhou espaço no elenco':'Seguiu no banco',share:0,risco:0,moral:0,titulo2:0,...(ganhou?{papel:.55}:{})};
+}
 export function avancarCarreiraExpress(estado,acao,cat){
  if(!estado||estado.versao!==1)return estado;
  if(acao.tipo==='iniciar-tecnico')return iniciarTreinadorExpress(estado,cat);
@@ -409,6 +414,7 @@ export function avancarCarreiraExpress(estado,acao,cat){
   const escolhido=avancarCarreiraExpress(base,{tipo:'clube',clube:acao.clube},cat);
   if(escolhido===base)return estado;
   const c=escolhido.chamado&&clubesAtuais(escolhido,cat).find(x=>x.nome===escolhido.chamado);
+  if(acao.clube===estado.clube&&etapa==='resumo'&&avancarCarreiraExpress(estado,{tipo:'continuar'},cat).janela==='emprestimo')return simularAno(escolhido,cat,'equilibrio',brigaPorVaga(estado));
   return simularAno(escolhido,cat,'equilibrio',c?{id:'volta-idolo',titulo:'Volta do ídolo',opcao:'voltar',nome:'Voltar para casa',share:0,risco:0,moral:0,titulo2:0,papel:papelDoChamado(escolhido.perfil,c).share}:null);
  }
  if(acao.tipo==='dilema'&&etapa==='resumo'&&estado.experiencia===3){
@@ -474,7 +480,7 @@ export function avancarCarreiraExpress(estado,acao,cat){
   const u=estado.temporadas.at(-1);
   if(perfil.idade>=17&&perfil.idade<=21&&atual&&u.jogos<14&&atual.forca>=perfil.ovr+7){
    const ofertas=ofertasEmprestimoExpress({...mercado,limite:3});
-   if(ofertas.length>=2)return {...estado,etapa:'mercado',janela:'emprestimo',ofertas,permanencia:null,ultimasOfertas:lembrar(ofertas)};
+   if(ofertas.length>=2){const duas=ofertas.slice(0,2);return {...estado,etapa:'mercado',janela:'emprestimo',ofertas:duas,permanencia:'briga',ultimasOfertas:lembrar(duas)};}
   }
  }
  const interesse=estado.fluxoDireto?interesseRenovacaoExpress({...mercado,anosNoClube:anosNoClubeExpress(estado.temporadas,estado.clube)}):true;

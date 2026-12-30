@@ -124,6 +124,7 @@ export function Detalhe({ano,onFechar}){
  return <section className="pa-detalhe" aria-label={'Temporada '+ano.ano} style={{'--pa-cor':corDe(ano.clube)}} tabIndex={-1} ref={ref} onKeyDown={e=>e.key==='Escape'&&onFechar()}>
   <header><Escudo nome={ano.clube} size={34}/><div><h2>{ano.ano} · {ano.clube}</h2><p>{ano.posLiga}º em {ano.ligaNome} · {ano.papel} · nota {ano.nota?.toFixed(2).replace('.',',')}</p></div><button type="button" className="pa-fechar" onClick={onFechar} aria-label="Fechar temporada">×</button></header>
   {ano.dilema&&<p className="pa-detalhe-dilema" data-tom={ano.dilema.tom}><b>{ano.dilema.titulo}:</b> {ano.dilema.nome}. {ano.dilema.texto}.</p>}
+  {ano.situacao?.id==='briga-por-vaga'&&<p className="pa-detalhe-dilema" data-tom={ano.situacao.opcao==='ganhou'?'bom':'ruim'}><b>Brigar por vaga:</b> {ano.situacao.nome}.</p>}
   {ano.volta&&<p className="pa-detalhe-dilema" data-tom="bom"><b>Volta do ídolo:</b> a torcida chamou e ele voltou.</p>}
   {ano.reencontro&&<p className="pa-detalhe-dilema" data-tom={ano.reencontro.recepcao==='vaias'?'ruim':'bom'}><b>Reencontro, {ano.reencontro.clube} {ano.reencontro.golsContra} x {ano.reencontro.golsPro} {ano.clube}:</b> {ano.reencontro.texto}</p>}
   {ano.lesao&&<p className="pa-detalhe-dilema" data-tom="ruim">Perdeu parte do ano por lesão.</p>}
@@ -137,7 +138,7 @@ const TEXTOS={
  mercado:['Janela aberta','O telefone tocou. Aceite uma proposta ou fique onde está.'],
  fim:['Fim de contrato','O clube não vai renovar. Escolha a próxima camisa.'],
  venda:['À venda','O clube decidiu negociar você. Escolha a próxima camisa.'],
- emprestimo:['Hora de jogar','O clube quer ver você em campo, em outro lugar, por um ano.'],
+ emprestimo:['Hora de jogar','O clube sugere um ano de empréstimo. Você pode aceitar ou ficar e brigar por vaga.'],
  retorno:['Fim do empréstimo','O ano emprestado acabou. Fique de vez ou siga outro caminho.'],
  renovar:['Fim do empréstimo','O clube quer você por mais um ano, ainda emprestado.']
 };
@@ -248,9 +249,10 @@ export default function PainelAnual({estado,janela,onAcao,onNova,onTecnico,convi
   if(decisao.etapa==='decisao'){titulo='Tudo pronto';texto='Temporada '+decisao.ano+' no '+decisao.clube+'.';cartas=<button type="button" className="pa-botao pa-botao-claro" disabled={travado} onClick={()=>escolher('simular',{tipo:'simular',treino:'equilibrio'})}>Simular temporada no {decisao.clube}</button>;}
   else{[titulo,texto]=(decisao.ofertas.some(o=>o.renovacao)&&TEXTOS.renovar)||(tipo==='fim'&&!saiLivre(decisao.permanencia,tipo,decisao.perfil.idade)&&TEXTOS.venda)||TEXTOS[tipo]||TEXTOS.mercado;
    const chama=decisao.ofertas.find(o=>o.chamado);if(chama&&tipo!=='dilema')texto='A torcida do '+chama.clube+' pede a sua volta. '+texto;
+   const briga=decisao.temporadas.at(-1);if(briga?.situacao?.id==='briga-por-vaga'&&tipo!=='dilema')texto=(briga.situacao.opcao==='ganhou'?'Valeu ficar: você ganhou espaço e fez ':'Você ficou, mas seguiu no banco: ')+briga.jogos+(briga.jogos===1?' jogo. ':' jogos. ')+texto;
    const doDilema=tipo==='dilema',opcao=doDilema&&decisao.dilema.opcoes.find(o=>o.id===resposta);
    const lista=decisao.ofertas.map(o=>({...o,rotulo:o.chamado?'Voltar para o':o.renovacao?'Renovar empréstimo no':o.emprestimo?'Emprestado ao':tipo==='retorno'?'Assinar com':'Jogar no',acao:o.emprestimo?{tipo:'emprestimo',clube:o.clube}:{tipo:'clube-e-simular',clube:o.clube}}));
-   if(tipo!=='base'&&tipo!=='emprestimo'&&decisao.permanencia!==null)lista.push({clube:decisao.clube,ligaId:decisao.divisoes?.[decisao.clube]||clubeDe(decisao.clube)?.liga,rotulo:tipo==='retorno'?'Ficar de vez no':'Ficar no',status:papelNo(decisao.clube),acao:{tipo:'clube-e-simular',clube:decisao.clube}});
+   if(tipo!=='base'&&decisao.permanencia!==null)lista.push({clube:decisao.clube,ligaId:decisao.divisoes?.[decisao.clube]||clubeDe(decisao.clube)?.liga,rotulo:tipo==='retorno'?'Ficar de vez no':tipo==='emprestimo'?'Brigar por vaga no':'Ficar no',status:papelNo(decisao.clube),acao:{tipo:'clube-e-simular',clube:decisao.clube}});
    if(tipo==='retorno'&&decisao.dono)lista.push({clube:decisao.dono,ligaId:decisao.divisoes?.[decisao.dono]||clubeDe(decisao.dono)?.liga,rotulo:'Voltar ao',status:papelNo(decisao.dono),acao:{tipo:'clube-e-simular',clube:decisao.dono}});
    for(const o of lista)o.salario=salarioOferta({contrato,perfil:decisao.perfil,clube:o.clube,liga:o.ligaId,forcas:FORCAS,emprestimo:o.emprestimo});
    const maior=Math.max(...lista.map(o=>o.salario)),destaca=lista.filter(o=>o.salario===maior).length===1;

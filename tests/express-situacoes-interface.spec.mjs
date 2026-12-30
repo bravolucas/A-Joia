@@ -39,9 +39,7 @@ for(const width of [320,390,1366])for(const posicao of ['ATA','GOL'])test('Expre
  const decisao=page.getByRole('region',{name:'Decisão da temporada'});
  await expect(decisao).toBeVisible();
  await expect(page.getByRole('table',{name:'Temporadas por clubes'})).toContainText(estado.clube);
- await page.getByRole('button',{name:'Cartas',exact:true}).click();
- await expect(page.getByRole('region',{name:'Coleção de cartas'})).toBeVisible();
- await page.getByRole('button',{name:'Carreira',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Cartas',exact:true})).toHaveCount(0);
  if(await decisao.locator('.pa-opcao').count())await decisao.locator('.pa-opcao').first().click();
  await decisao.locator('.pa-carta:not([disabled])').first().click();await dispensarCelebracaoExpress(page);
  expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas).toHaveLength(2);

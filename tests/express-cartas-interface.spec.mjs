@@ -1,7 +1,10 @@
 import {test,expect} from '@playwright/test';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
+import {CHAVE_PREVIA_CARTAS} from '../src/jogador/express/cartasVisiveis.js';
 const url='http://127.0.0.1:4173/A-Joia/';
+// As cartas estão escondidas no jogo; aqui a prévia fica ligada para continuar testando a coleção.
+test.beforeEach(({page})=>page.addInitScript(k=>localStorage.setItem(k,'1'),CHAVE_PREVIA_CARTAS));
 const estado={versao:1,etapa:'decisao',ano:2029,perfil:{codigo:'colecao-teste',nome:'Atleta da Coleção',nac:'BRA',posicao:'ATA',idade:19,ovr:83,potencial:94,aparencia:{tom:'original',cabelo:'original'}},clube:'Flamengo',divisoes:{},ofertas:[],temporadas:[
  {ano:2026,idade:16,clube:'Flamengo',ligaId:'brasileirao',ligaNome:'Brasileirão',ovrAntes:58,ovrDepois:64,jogos:22,gols:5,assist:4,titulos:[]},
  {ano:2027,idade:17,clube:'Flamengo',ligaId:'brasileirao',ligaNome:'Brasileirão',ovrAntes:64,ovrDepois:75,jogos:38,gols:18,assist:9,titulos:[]},

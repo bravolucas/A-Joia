@@ -6,6 +6,7 @@ import {lerPersistente,gravarPersistente,liberarEspacoLocal,faltaEspaco,AVISO_ES
 import {criarCarreiraExpress,criarTreinadorExpress,avancarCarreiraExpress} from './express/carreira.js';
 import ColecaoExpress,{ColecaoTreinadorExpress} from './express/CartaExpress.jsx';
 import {personalizarCarta} from './express/cartas.js';
+import {cartasVisiveis} from './express/cartasVisiveis.js';
 import {registrarAcervoExpress} from './express/acervo.js';
 import {aguardarArquivos} from '../simulacao/arquivoPermanente.js';
 import {uniformeSelecao} from '../dados/uniformesSelecoes.js';
@@ -53,7 +54,7 @@ function Criacao({criar,ocupado}){
 export default function ModoExpressAnual({onSair,nova}){
  const [estado,setEstado]=useState(()=>{if(nova)return null;const s=lerPersistente(SAVE_EXPRESS_ANUAL);return s?.versao===1?{...s,fluxoDireto:true,...(s.etapa==='tecnico'?{}:{experiencia:3})}:null;});
  const [ocupado,setOcupado]=useState(false),[erro,setErro]=useState(''),[aba,setAba]=useState('carreira');
- const lock=useRef(false);
+ const lock=useRef(false),comCartas=cartasVisiveis();
  async function enviar(fn,{focar=true}={}){
  let gravado=null;
  if(lock.current)return null;lock.current=true;setOcupado(true);setErro('');
@@ -75,8 +76,8 @@ export default function ModoExpressAnual({onSair,nova}){
  if(!estado)return <div className="ex-painel-anual"><header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>Modo Express</span></header><main className="pa-pagina"><Criacao criar={({papel,...d})=>enviar(()=>papel==='treinador'?criarTreinadorExpress(d,CAT):criarCarreiraExpress({...d,fluxoDireto:true,experiencia:3},CAT))} ocupado={ocupado}/>{erro&&<p role="alert" className="pa-erro">{erro}</p>}</main></div>;
  const recomecar=()=>{setAba('carreira');setEstado(null);};
  return <div className="ex-painel-anual"><header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>Modo Express</span></header><main className="pa-pagina">
- <nav className="pa-abas" aria-label="Navegação da carreira">{[['carreira','Carreira'],['cartas','Cartas']].map(([id,nome])=><button key={id} type="button" aria-pressed={aba===id} onClick={()=>setAba(id)}>{nome}</button>)}</nav>
+ {comCartas&&<nav className="pa-abas" aria-label="Navegação da carreira">{[['carreira','Carreira'],['cartas','Cartas']].map(([id,nome])=><button key={id} type="button" aria-pressed={aba===id} onClick={()=>setAba(id)}>{nome}</button>)}</nav>}
  <div hidden={aba!=='carreira'}>{estado.etapa==='tecnico'?<PainelTecnico key={p.codigo+'-tecnico'} estado={estado} onAcao={jogar} onNova={recomecar} ocupado={ocupado} erro={erro}/>:<PainelAnual key={p.codigo} estado={estado} janela={janela} onAcao={jogar} onTecnico={()=>acao({tipo:'iniciar-tecnico'})} onNova={recomecar} ocupado={ocupado} erro={erro}/>}</div>
- {aba==='cartas'&&<div className="ex-anual pa-colecao">{estado.tecnicoExpress&&<ColecaoTreinadorExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/>}{p.soloTecnico?null:estado.temporadas.length?<ColecaoExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/>:<p>As cartas aparecem depois da primeira temporada.</p>}</div>}
+ {comCartas&&aba==='cartas'&&<div className="ex-anual pa-colecao">{estado.tecnicoExpress&&<ColecaoTreinadorExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/>}{p.soloTecnico?null:estado.temporadas.length?<ColecaoExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/>:<p>As cartas aparecem depois da primeira temporada.</p>}</div>}
  </main></div>;
 }

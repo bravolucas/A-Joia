@@ -23,7 +23,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test(`central resp
  if(width<768)expect(decisao.y).toBeLessThan(trajetoria.y);else expect(decisao.width).toBeGreaterThan(trajetoria.width);
  const antes=await lerSave(page);
  if(process.env.CENTRAL_CAPTURE&&width!==320)await page.screenshot({path:`/mnt/data/A_JOIA_central_signature_${width}.png`});
- await hero.getByRole('button',{name:'Avançar',exact:true}).click();
+ await hero.getByRole('button',{name:'Ver opções',exact:true}).click();
  await expect(page.locator('#csg-proximo-passo')).toBeFocused();
  await expect(page.locator('.rp-proxima')).toContainText('Prepare sua temporada');
  const nav=hero.getByRole('navigation',{name:'Atalhos da carreira'});
@@ -49,7 +49,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test(`central resp
 test('decisão existente aparece na central e permanece pendente ao navegar',async({page})=>{
  const c=jogador();c.idade=30;c.ano=2040;c.desafioAno=c.ano;c.flags.impasseAno=c.ano;for(const k of Object.keys(c.attrs)){c.attrs[k]=76;c.potencial[k]=90;}c.temporadas=[2038,2039].map(ano=>({ano,clube:'Santos',jogos:30,titulos:[],nota:7,gols:10,assist:5,ovr:76,ovrDepois:76,idade:28,ligaId:'brasileirao',ligaNome:'Brasileirão',posLiga:5}));const evento=sortearEvento(c,{somente:'propostas'});expect(evento).toBeTruthy();await abrir(page,c,{evento});
  const hero=page.getByLabel('Central da carreira');await expect(hero).toContainText('Decisão pendente');
- const antes=await lerSave(page);await hero.getByRole('button',{name:'Avançar',exact:true}).click();
+ const antes=await lerSave(page);await hero.getByRole('button',{name:'Ver opções',exact:true}).click();
  await expect(page.locator('#csg-proximo-passo')).toBeFocused();await expect(page.locator('.rp-evento')).toBeVisible();
  const depois=await lerSave(page);expect(depois.evento).toEqual(antes.evento);
 });

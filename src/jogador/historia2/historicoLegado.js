@@ -28,7 +28,7 @@ export function projetarHistoricoH14(c){
    if(!txt(x?.nome)||!txt(x.tipo))continue;
    const id=chaveTitulo(t.ano,x);
    if(registros.has(id))continue;
-   registros.add(id);titulos.push({id,ano:t.ano,nome:x.nome,tipo:x.tipo,escopo:premio(x.tipo)?'individual':selecao(x.tipo)?'selecao':'clube',clube:selecao(x.tipo)||premio(x.tipo)?null:txt(t.clube)});
+   registros.add(id);titulos.push({id,ano:t.ano,nome:x.nome,tipo:x.tipo,escopo:premio(x.tipo)?'individual':selecao(x.tipo)?'selecao':'clube',clube:selecao(x.tipo)||premio(x.tipo)?null:txt(x.clube)??txt(t.clube)});
   }
   if(Number.isSafeInteger(t.bola?.pos)&&t.bola.pos>=1&&t.bola.pos<999){
    premios.push({ano:t.ano,posicao:t.bola.pos,podio:arr(t.bola.top).slice(0,3).map((p,i)=>({posicao:i+1,id:p?.id==null?null:String(p.id),nome:txt(p?.nome),clube:txt(p?.clube),voce:p?.voce===true}))});

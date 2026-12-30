@@ -52,7 +52,7 @@ export default function CentralSignature({c,clube,posicao,numero,acao,pendente,o
    <div className="csg-comando">
     <div className="csg-sinal" data-pendente={pendente}><i aria-hidden="true"/>{pendente?'Decisão pendente':'Próxima ação'}</div>
     <strong>{acao}</strong>
-    <button type="button" className="csg-avancar" onClick={()=>irPara('csg-proximo-passo')}><span>Avançar</span><span aria-hidden="true">→</span></button>
+    <button type="button" className="csg-avancar" onClick={()=>irPara('csg-proximo-passo')}><span>Ver opções</span><span aria-hidden="true">→</span></button>
    </div>
   </div>
   <div className="csg-nav-slot" ref={slotRef}><nav ref={navRef} aria-label="Atalhos da carreira" className="csg-nav">

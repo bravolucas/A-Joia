@@ -37,3 +37,6 @@
  .jh-sig li dl+p{min-height:0}
  .jh-sig .jh-total{font-size:15px}
 }
+.jh-sig>dl{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);row-gap:9px;padding:14px 16px;border-radius:18px;background:#091b31b3;border:1px solid #a5c9ec44}
+.jh-sig>dl dd{color:#edf5ff;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.jh-sig>.rp-prim{background:linear-gradient(165deg,#fff0ca,#dbb576);color:#071a30;border-radius:26px;font:italic 600 17px Oswald,sans-serif;text-transform:uppercase}

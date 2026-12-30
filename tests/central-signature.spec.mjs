@@ -53,3 +53,23 @@ test('decisão existente aparece na central e permanece pendente ao navegar',asy
  await expect(page.locator('#csg-proximo-passo')).toBeFocused();await expect(page.locator('.rp-evento')).toBeVisible();
  const depois=await lerSave(page);expect(depois.evento).toEqual(antes.evento);
 });
+
+for(const width of [390,1440])test('Atlas alterna o destaque sem avançar o save '+width,async({page})=>{
+ await page.setViewportSize({width,height:width===390?844:1000});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const c=jogador();
+ await abrir(page,c);
+ const antes=await lerSave(page);
+ const hero=page.getByLabel('Central da carreira');
+ await hero.getByRole('button',{name:/Ver atleta/}).click();
+ await expect(hero.locator('.atlas-totais')).toContainText('Assistências');
+ await expect(hero.locator('.atlas-atleta')).toHaveAttribute('data-pose','drible');
+ await hero.getByRole('button',{name:'Abrir ficha'}).click();
+ await expect(page.getByRole('dialog').first()).toBeVisible();
+ await page.keyboard.press('Escape');
+ await hero.getByRole('button',{name:'Central',exact:true}).click();
+ await expect(hero).toBeFocused();
+ await expect(hero).toContainText('Escolher treino');
+ await expect(hero.locator('.atlas-atleta')).toHaveAttribute('data-pose','determinacao');
+ expect((await lerSave(page)).c).toEqual(antes.c);
+});

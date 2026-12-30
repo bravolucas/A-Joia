@@ -24,6 +24,14 @@ O protótipo usa Caio Lima, Santos, datas, atributos e situações simuladas. N�
 4. **Evolução**. Atleta no centro, especialidades à esquerda e comparação à direita. Linha de fundo, Corte seco e Visão de jogo são exemplos. Treinador, preparador e diretoria poderão ter objetivos diferentes. Insígnias, bônus e efeitos em fama, finanças e mercado aguardam definição de regras. Não conceder atributos ao navegar.
 5. **Tática**. Alternar com bola e sem bola, iluminar a camisa selecionada e explicar função, minutos e nota do jogador real. Preservar goleiro de preto e a retirada de SA da criação. Não assumir controle do treinador na carreira do atleta.
 
+## Estado da implementação em design/atlas-central-historia
+
+- CentralSignature já usa o personagem real, uniforme, túnel, número e alternância entre próxima ação e perfil com estatísticas. Central devolve foco ao destaque. Ver opções mantém a ação da main (antes chamada Avançar no estudo inicial). O calendário não progride ao navegar.
+- A caixa de entrada independente em CaixaEntradaSignature.css ganhou o vestiário nas pendências. Mensagens e Comunicados oficiais continuam lado a lado. Documentos arquivados conservam o papel. A aba embutida da História 2.0 continua com o tratamento anterior.
+- A aba Agenda de CentralHistoria2 já apresenta o duelo de liga, playoff ou copa com os escudos disponíveis se houver adversário. Mantenha a elegibilidade original do modo. Abertura de partida pode sobrepor a agenda, então feche a janela da partida para consultar a prévia sem simular.
+- Próxima etapa visual sugerida para Claude — adaptar a composição de Evolução à ficha e aos treinos reais existentes. Depois, levar Tática ao elenco, respeitando o nível de detalhe disponível. A estrutura da página abaixo do destaque, o HUD e a navegação secundária ainda precisam de harmonização. Não criar um segundo motor de progresso.
+- Para validar, gerar a build com GITHUB_PAGES=true, servir o preview com a mesma variável na porta 4173 e executar Playwright com os arquivos de testes atlas-agenda, central-signature, caixa-entrada-signature, meu-jogador-signature e trajetoria-signature. Conferir ainda os testes Node historia2-central e meu-clube-signature. A captura de referência usa saves sintéticos e o jogo compilado.
+
 ## Como retomar a pesquisa
 
 As consultas abaixo são formulações reproduzíveis por objetivo. O histórico literal completo das buscas não está disponível. O catálogo adiante foi extraído do Atlas aprovado e contém as 58 fichas com respectivas URLs e anotações.

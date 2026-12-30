@@ -23,6 +23,7 @@ export const FATOR_MERCADO_LIGA = {
   argentina: .3, sulamericano: .18,
   inglaterra2: .35, alemanha2: .22, espanha2: .2, italia2: .2, franca2: .18, portugal2: .12,
   serieB: .3, serieC: .18, serieD: .08,
+  inglaterra3: .15, alemanha3: .1, espanha3: .09, italia3: .09, franca3: .08, portugal3: .05,
 };
 const FATOR_PADRAO = .3;
 
@@ -32,6 +33,7 @@ const PISO_SALARIAL = {
   portugal: 8, holanda: 10, turquia: 10, mls: 12, brasileirao: 12, argentina: 5, sulamericano: 3,
   inglaterra2: 10, alemanha2: 6, espanha2: 5, italia2: 5, franca2: 5, portugal2: 2,
   serieB: 5, serieC: 2, serieD: .8,
+  inglaterra3: 4, alemanha3: 2, espanha3: 2, italia3: 2, franca3: 1.5, portugal3: .8,
 };
 const PISO_PADRAO = 4;
 

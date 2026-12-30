@@ -14,12 +14,12 @@ export function pontuarPremioExpress(a){
  return +(ovr*.52+(nota-6)*12+producao*nivel+Math.min(titulos,15)+Math.min(j,55)*.16+(nivel-.5)*12).toFixed(3);
 }
 
-export function rankingPremioExpress({perfil,card,rivais=[],nivelLiga=1,semente}){
+export function rankingPremioExpress({perfil,card,rivais=[],nivelLiga=1,semente,bonus=0}){
  const rng=rngExpress(`${semente}|premios`),candidatos=rivais.filter(r=>r.id&&r.id!=='usuario'&&r.jogos>=20&&Number.isFinite(r.ovr)&&Number.isFinite(r.nota));
  if(new Set(candidatos.map(r=>r.id)).size!==candidatos.length)throw Error('Rivais duplicados.');
  const elegivel=perfil.idade>=18&&card.jogos>=25&&perfil.ovr>=75;
  if(elegivel)candidatos.push({...card,id:'usuario',nome:perfil.nome,posicao:perfil.posicao,ovr:perfil.ovr,nivelLiga});
- const ranking=[...candidatos].sort((a,b)=>a.id.localeCompare(b.id)).map(a=>({id:a.id,nome:a.nome,clube:a.clube,posicao:a.posicao,pontos:+(pontuarPremioExpress(a)+rng()*2).toFixed(3)})).sort((a,b)=>b.pontos-a.pontos||a.id.localeCompare(b.id));
+ const ranking=[...candidatos].sort((a,b)=>a.id.localeCompare(b.id)).map(a=>({id:a.id,nome:a.nome,clube:a.clube,posicao:a.posicao,pontos:+(pontuarPremioExpress(a)+rng()*2+(a.id==='usuario'?bonus:0)).toFixed(3)})).sort((a,b)=>b.pontos-a.pontos||a.id.localeCompare(b.id));
  const posicao=ranking.findIndex(a=>a.id==='usuario')+1;
  return {top3:ranking.slice(0,3),posicao:posicao||null,premios:posicao===1&&ranking.length>=3?[{tipo:'premio',nome:'Bola de Ouro'}]:[],valido:ranking.length>=3};
 }

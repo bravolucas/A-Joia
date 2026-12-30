@@ -2,6 +2,14 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 30/12/2026 — Express: rebaixamento de verdade, seleções e carreira de técnico
+
+- **Rebaixamento em todas as divisões:** a segunda divisão agora rebaixa no Brasil (Séries B, C e D), Inglaterra, Espanha, Itália, Alemanha, França e Portugal. As terceiras divisões europeias existem só no Express; dá para cair, continuar no clube e subir de novo.
+- **Técnico de seleção:** disputa Copa do Mundo, Eurocopa, Copa América, Copa da Ásia, Copa Africana, Copa Ouro, Copa da Oceania e eliminatórias. A vaga na Copa sai da tabela das eliminatórias. O torneio aparece no convite, na festa do fim do ano, na linha do tempo e no detalhe da temporada.
+- **Técnico sem estilo de jogo:** saem Equilíbrio, Ataque e Defesa. Escolheu o clube, joga a temporada.
+- **De jogador para técnico:** a partir dos 33 anos um clube pode convidar o atleta para o banco, ao lado das propostas para seguir jogando. No fim da carreira a passagem é direta. A linha do tempo mostra as duas fases, idade por idade.
+- **Bola de Ouro** um pouco mais acessível no auge.
+
 ## 30/12/2026 — Express: mais títulos coletivos, menos prêmios individuais
 
 - **Temporada mágica:** todo ano, alguns times sorteados em cada liga jogam perto do nível dos favoritos. Vale só naquele ano, para o seu clube ou para um rival, no jogador e no treinador.

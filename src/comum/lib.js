@@ -12,6 +12,7 @@ import {atualizarAcademiasV2,evoluirAtletaV2,estruturaBaseV2} from '../treinador
 import {planejarCessoesAcademiaIAHistoria} from '../treinador/emprestimosAcademiaHistoria.js';
 import {prepararFinancasClubesV2,registrarMovimentoFinanceiroV2,finalizarFinancasClubesV2} from '../treinador/financasClubesV2.js';
 import {planejarReforcosTreinadorIA,podeLiberarPosicaoIA} from '../treinador/planejamentoElencosIA.js';
+import {adaptarPosicoesIAHistoria} from '../treinador/versatilidadeIAHistoria.js';
 import {perfilInstitucionalClube} from '../treinador/perfilInstitucional.js';
 import {normalizarPosicao} from '../simulacao/profundidadeElenco.js';
 import {ajustarEvolucaoObservada, prepararProjetosClubes, finalizarProjetosClubes} from '../simulacao/planejamentoLigasRapidas.js';
@@ -2261,6 +2262,8 @@ export function simularTemporadaMundo(mundo, rng = Math.random, {clubes = CLUBES
     const cessao=planejarCessoesAcademiaIAHistoria({jogadores:baseV2.jogadores,academias:baseV2.academias,clubes,ano,temporada:temporadaNova,clubeControlado,caixa,tetos:Object.fromEntries(Object.entries(preparoFinanceiro.balancos).map(([nome,b])=>[nome,b.tetoSalarial])),comissoes:Object.fromEntries(Object.entries(mundo.gestoesClubes||{}).map(([nome,g])=>[nome,(g.comissao||[]).filter(p=>p.ano===ano+1).reduce((n,p)=>n+(p.salario||0),0)]))});
     baseV2.jogadores=cessao.jogadores;baseV2.academias=cessao.academias;central.push(...cessao.negocios);
   }
+  // Depois de mercado, promoções e cessões: a IA adapta quem já tem às posições curtas.
+  if(desenvolvimentoHistoria&&baseV2)baseV2.jogadores=adaptarPosicoesIAHistoria({jogadores:baseV2.jogadores,clubes,clubeControlado});
   const jogadoresLimpos=baseV2?.jogadores||completarCarenciasMundo(ativosArquivados,clubes,rng);
   if(desenvolvimentoHistoria&&baseV2&&preparoFinanceiro){
     const obras=investirAcademiasIAHistoria({clubes,academias:baseV2.academias,caixa,balancos:preparoFinanceiro.balancos,folhas:folhasSalariaisHistoria(jogadoresLimpos,p=>p.salario??salarioMensalEuro(p)),ano:ano+1,clubeControlado,seed:desenvolvimentoHistoria.seed});

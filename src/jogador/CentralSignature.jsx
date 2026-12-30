@@ -5,6 +5,7 @@ import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
 import {ClubDot} from '../comum/components.jsx';
 import {clubeDe,ovrDe,peDe} from './rapido.js';
 import TextoComLinks from '../historia/TextoComLinks.jsx';
+import BotaoHistoria from '../historia/HistoriaFutebol.jsx';
 
 function irPara(id){
  const alvo=document.getElementById(id);
@@ -95,7 +96,9 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
    </div>
   </div>
   <div className="atlas-rodape">
-   <div>{equipe&&<ClubDot club={equipe} size={28}/>}<TextoComLinks c={c}>{clube}</TextoComLinks></div>
+   <div>{equipe&&<ClubDot club={equipe} size={28}/>}<span className="atlas-clube-link"><TextoComLinks c={c}>{clube}</TextoComLinks></span>
+    {/* No celular o clube sai do topo: o atalho para a história dele fica aqui. */}
+    {equipe&&<BotaoHistoria c={c} nome={equipe.nome} className="atlas-clube-historia">{clube}</BotaoHistoria>}</div>
    <button type="button" aria-pressed={perfil} onClick={()=>setPerfil(p=>!p)}>{perfil?'← Voltar à ação':'Ver atleta →'}</button>
   </div>
  </section>;

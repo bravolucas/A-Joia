@@ -418,7 +418,7 @@ function TemporadaAtlas({temporadas}){
       <button type="button" aria-label="Temporada anterior" disabled={!indice} onClick={()=>selecionar(indice-1)}>‹</button>
       <div aria-live="polite" aria-atomic="true">
         <strong>{s.ano}</strong>
-        <span>{escudo&&<img src={escudo} alt=""/>}{s.clube||'—'}</span>
+        <span>{escudo&&<img src={escudo} alt=""/>}{s.clube?<TextoComLinks>{s.clube}</TextoComLinks>:'—'}</span>
       </div>
       <button type="button" aria-label="Temporada seguinte" disabled={indice===temporadas.length-1} onClick={()=>selecionar(indice+1)}>›</button>
     </div>

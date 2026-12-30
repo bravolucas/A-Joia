@@ -64,3 +64,30 @@
 
 /* A aba H2 tem regras genéricas de article/p; mantenha a identidade de papel e chat. */
 .h2-central .cis-app .cis-documento{background:#f2ecdf;border:0;border-radius:0;padding:0}.h2-central .cis-app .cis-chat{background:#0a1e2d;border:1px solid #617b8d50;border-radius:0;padding:0}.h2-central .cis-app .cis-doc-body p{color:#344856;margin:0}.h2-central .cis-app .cis-chat-body p{color:#f2eee6;margin:0}.h2-central .cis-app .cis-vazio p{color:#b6c7d3;margin:0}
+
+/* Atlas • Bastidores. A correspondência arquivada mantém o papel original. */
+.cis-dialog{border:0;border-radius:18px;background:#06152d}
+.cis-dialog .cis-cab{background:linear-gradient(110deg,#06152d,#12396e);border:0}
+.cis-dialog .cis-cab h2{font:clamp(28px,4vw,48px)/1.1 Anton,sans-serif}
+.cis-dialog .cis-cab button{border-radius:50%}
+.cis-dialog .cis-tabs,.cis-dialog .cis-corpo{background:#06152d}
+.cis-dialog .cis-tabs button{background:none;border:0;border-bottom:3px solid #bfdbff20}
+.cis-dialog .cis-tabs button[aria-pressed=true]{color:#ffdf96;border-color:#ffdf96}
+.cis-dialog .cis-item{background:transparent;border:0;border-bottom:1px solid #b5d1ff35}
+.cis-dialog .cis-item:hover{background:#153764}
+.cis-dialog .cis-item[aria-pressed=true]{background:#f8eed9;color:#07162d;border-radius:7px 22px 7px 7px}
+.cis-dialog .cis-item[aria-pressed=true] .cis-item-texto>*{color:#122440}
+.cis-dialog .cis-cta{border-radius:32px;background:linear-gradient(110deg,#ffedc5,#efbd6a);border:0;color:#06152d}
+.cis-dialog .cis-leitura{
+ background:linear-gradient(95deg,#04152ef7,#061d3db0),url('../../arte/diamond/r04-vestiario-prejogo-1280.webp') center/cover;
+}
+.cis-dialog .cis-documento:has([data-pendente=true]){align-self:center;background:none;box-shadow:none;color:#fff9eb}
+.cis-dialog .cis-documento:has([data-pendente=true]) :is(.cis-doc-cab,.cis-doc-rodape){display:none}
+.cis-dialog .cis-doc-body:has([data-pendente=true]){background:none;padding:clamp(10px,2vw,28px);min-height:0}
+.cis-dialog .cis-classificacao[data-pendente=true]{color:#ffdf96}
+.cis-dialog .cis-doc-body:has([data-pendente=true]) h3{color:#fff9eb;font:clamp(30px,4vw,54px)/1.09 Anton,sans-serif;text-transform:uppercase}
+.cis-dialog .cis-doc-body:has([data-pendente=true]) p{color:#e4efff}
+.cis-dialog .cis-chat{background:#04152e99;border:none;border-radius:16px;overflow:hidden}
+.cis-dialog .cis-chat header{background:#12305ad9}
+.cis-dialog .cis-chat-body{background:none}
+.cis-dialog .cis-chat-body p{background:#163c72;border:none;border-radius:3px 18px 18px}

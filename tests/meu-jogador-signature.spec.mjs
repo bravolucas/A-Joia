@@ -55,3 +55,21 @@ test('perfil iniciante não inventa características ou histórico',async({page}
  await expect(d.getByLabel('Última temporada',{exact:true}).locator('strong')).toHaveText(['—','—','—']);
  await page.keyboard.press('Escape');expect((await lerSave(page)).c).toEqual(antes.c);
 });
+
+for(const [pos,width] of [['ATA',1440],['GOL',390]])test('Peso dos atributos na ficha Atlas '+pos,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const c=jogador(pos);
+ await abrir(page,c);
+ const antes=await lerSave(page);
+ const {detalharOvr}=await import('../src/jogador/detalheOvr.js');
+ const painel=page.getByLabel('Atributos atuais');
+ const botoes=painel.locator('.mjs-at-linha');
+ for(const [i,a] of detalharOvr(c).atributos.entries()){
+  await botoes.nth(i).click();
+  await expect(botoes.nth(i)).toHaveAttribute('aria-pressed','true');
+  await expect(painel.locator('.mjs-impacto b')).toHaveText(a.nome);
+  await expect(painel.locator('.mjs-impacto strong')).toHaveText((100*a.porPonto).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%');
+ }
+ expect((await lerSave(page)).c).toEqual(antes.c);
+});

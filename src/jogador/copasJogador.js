@@ -318,7 +318,9 @@ export function registrarLanceLegadoJogador(card,momento){
    próxima partida escolhendo a estratégia, pula a próxima (estratégia padrão) ou simula
    até um dia, sem paradas. O resto do mundo anda junto com o calendário. */
 const totalFaseSerieC=card=>{const s=card?.ligaPropria?.liga==='serieC'&&card.calendarioLigasExternas?.serieC;return s?{total:rodadasPrimeiraFase(s)}:{};};
-function proximaRodadaPropria(card){const l=card?.ligaPropria;return l&&!l.concluida&&l.indice<l.rodadas.length?{...l.rodadas[l.indice],indice:l.indice,total:l.rodadas.length}:null;}
+/** Rodadas da liga. Após a troca no meio do ano (H8), `rodadas` traz só as que faltam. */
+const totalRodadasLiga=l=>l?.trechoH8?Math.max(l.rodadas.length,...l.rodadas.map(r=>r.rodada||0)):l?.rodadas.length;
+function proximaRodadaPropria(card){const l=card?.ligaPropria;return l&&!l.concluida&&l.indice<l.rodadas.length?{...l.rodadas[l.indice],indice:l.indice,total:totalRodadasLiga(l)}:null;}
 export function proximoCompromissoJogador(card){
  const rodada=proximaRodadaPropria(card),p=card?.calendarioCopas;
  let copa=null;
@@ -487,7 +489,7 @@ export function avancarCalendarioJogador(card,acao={}){
  return atual;
 }
 function resumoFaseLiga(card){
- const l=card.ligaPropria,cal=card.calendarioLigasExternas,totalJogos=l?.rodadas.length;
+ const l=card.ligaPropria,cal=card.calendarioLigasExternas,totalJogos=totalRodadasLiga(l);
  if(l?.liga!=='serieC'||!cal?.serieC)return {totalJogos};
  const {fase}=tabelaClubeSerieC(cal.ligas?.serieC,card.clube);
  return {faseLiga:fase,totalJogos:fase==='primeira-fase'?rodadasPrimeiraFase(cal.serieC):6};

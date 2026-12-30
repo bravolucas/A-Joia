@@ -36,6 +36,7 @@ import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chancePedid
 import {veiculoColetivaH10,registrarColetivaH10,relacoesImprensaH10} from './historia2/coberturaImprensaH10.js';
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
 import {perfilProducaoH6} from './historia2/producaoPartida.js';
+import {notaNaReguaH6} from './historia2/notaPartida.js';
 import {completarHistoricoCopasMundo} from '../simulacao/copasExternasMundo.js';
 import {iniciarCopaCompartilhada} from './copaSelecaoCompartilhada.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
@@ -1424,6 +1425,8 @@ const campanhaSemVoce = (fs) => {
   return chance(mataMata(fs, 82)) ? "foi campeã" : "foi vice-campeã";
 };
 
+/** Pontos abaixo do corte até onde ainda dá para brigar pela última vaga na lista. */
+export const DISTANCIA_MAXIMA_CONVOCACAO = 8;
 export function iniciarCopa(c, ovr, torneio={nome:"Copa do Mundo",tipo:"copaMundo"}) {
   if (c.idade < 18 || c.flags.semSelecao) return null;
   const fs = forcaSelecao(c);
@@ -1433,6 +1436,8 @@ export function iniciarCopa(c, ovr, torneio={nome:"Copa do Mundo",tipo:"copaMund
   // fora da lista, o evento aparece mesmo assim: quanto mais longe do corte, menor a chance de entrar
   const bolha = !dentro;
   const selecao = { ano: c.ano, nome: torneio.nome, tipo: torneio.tipo, convocado: dentro, titular: ovr >= fs - 2, fase: 0, resultado: dentro ? "Convocado" : "Fora da convocação", gols: 0, assist: 0, jogos: 0 };
+  // Longe demais do corte não há última vaga em disputa: a seleção joga sem ele.
+  if (corte - ovr > DISTANCIA_MAXIMA_CONVOCACAO) return { selecao: { ...selecao, titular: false, semVoce: campanhaSemVoce(fs) }, copa: null };
   const copa = {
     ano: c.ano, nome: torneio.nome, tipo:torneio.tipo, nac: c.nac, label: nacDe(c.nac).label, fs, ovr, corte, titular: selecao.titular,
     etapa: dentro ? "grupos" : "convocacao", fase: 0, arenga: true, convocado: dentro, bolha,
@@ -1776,7 +1781,7 @@ function jogarTemporadaBase(c0, interativo) {
     : anoDeContinentalSelecao(c.ano) ? { nome: nomeCopaContinental(c.nac), tipo: "continentalSelecao" } : null;
   // Amistosos têm placares e participações próprios, separados dos torneios.
   card.amistososSelecao=simularAmistososSelecao(c,ovr,torneio?4:6);
-  if(torneio){const ini=iniciarCopa(c,ovr,torneio);if(ini){card.selecao=ini.selecao;card.copa=ini.copa;}}
+  if(torneio){const ini=iniciarCopa(c,ovr,torneio);if(ini){card.selecao=ini.selecao;if(ini.copa)card.copa=ini.copa;else card.destaques.push(`Fora da lista de ${torneio.nome}: sem você, a seleção ${ini.selecao.semVoce}`);}}
 
   if(card.selecao?.convocado||card.copa?.convocado||card.amistososSelecao?.convocado){const elenco=card.copa?.elenco||card.selecao?.elenco||card.amistososSelecao?.elenco;prepararCamisaSelecao(c,elenco?.jogadores||[]);card.numeroSelecao=c.numeroSelecao;for(const e of [card.copa?.elenco,card.selecao?.elenco,card.amistososSelecao?.elenco])if(e)sincronizarCamisasSelecao(c,e);}
   momentos.forEach((m, i) => { if(m.tipo==='selecao'&&card.selecao?.finalAdversario)m.adversario=card.selecao.finalAdversario; m.mini = miniParaMomento(c,m,momentos.slice(0,i).map(x=>x.mini)); Object.assign(m,contextoMomento(c,m)); m.texto = textoDoMomento(m.mini, m, c); m.lance={minuto:84+hashTexto(c.codigo+':'+c.ano+':'+i)%7,gp:0,gc:0,simulado:true,disputa:['penalti','defesa'].includes(m.mini)}; m.ordem = i + 1; m.total = momentos.length; });
@@ -2168,7 +2173,8 @@ function fecharTemporadaBase(c0, card0) {
   const internacionais=[card.selecao,card.amistososSelecao].filter(t=>t?.convocado);
   for(const t of internacionais){const sel={...t,ano:card.ano,nome:'Seleção'};simularDefesas(c,sel);if(Number.isFinite(sel.defesas)){t.defesas=sel.defesas;c.selecao.defesas=(c.selecao.defesas||0)+sel.defesas;}}
   c.totais.jogos+=card.jogos;c.totais.gols+=card.gols;c.totais.assist+=card.assist;
-  for(const t of internacionais){c.totais.gols+=t.gols||0;c.selecao.jogos=(c.selecao.jogos||0)+(t.jogos||0);c.selecao.gols=(c.selecao.gols||0)+(t.gols||0);c.selecao.assist=(c.selecao.assist||0)+(t.assist||0);}
+  // c.totais é só de clubes: jogos, gols e assistências pela seleção ficam em c.selecao.
+  for(const t of internacionais){c.selecao.jogos=(c.selecao.jogos||0)+(t.jogos||0);c.selecao.gols=(c.selecao.gols||0)+(t.gols||0);c.selecao.assist=(c.selecao.assist||0)+(t.assist||0);}
   if(card.amistososSelecao?.convocado)c.selecao.convocacoes+=Math.ceil(card.amistososSelecao.jogos/2);
   // Copa do Mundo jogada na tela: a convocação conta aqui, e as escolhas deixam marca
   if (card.copa) {
@@ -2294,11 +2300,12 @@ function fecharTemporadaBase(c0, card0) {
   let swing = 0, swingTxt = "";
   // limites calibrados na distribuição real das notas: ~20% das temporadas empurram
   // a fase pra cima e ~20% pra baixo (gala e "muito abaixo" são os ~6% das pontas)
-  if (card.jogos >= 15 && card.nota >= 8.2) { swing = 2; swingTxt = "temporada de gala"; }
-  else if (card.jogos >= 15 && card.nota >= 7.65) { swing = 1; swingTxt = "temporada de afirmação"; }
+  const notaRegua = notaNaReguaH6(card);
+  if (card.jogos >= 15 && notaRegua >= 8.2) { swing = 2; swingTxt = "temporada de gala"; }
+  else if (card.jogos >= 15 && notaRegua >= 7.65) { swing = 1; swingTxt = "temporada de afirmação"; }
   // garoto é cobrado menos: a régua das notas ruins baixa até os 21 anos
-  else if (card.jogos >= 10 && card.nota < 6.05 - (c.idade < 20 ? 0.45 : c.idade < 22 ? 0.2 : 0)) { swing = -2; swingTxt = "temporada muito abaixo"; }
-  else if (card.jogos >= 10 && card.nota < 6.5 - (c.idade < 20 ? 0.45 : c.idade < 22 ? 0.2 : 0)) { swing = -1; swingTxt = "temporada abaixo do esperado"; }
+  else if (card.jogos >= 10 && notaRegua < 6.05 - (c.idade < 20 ? 0.45 : c.idade < 22 ? 0.2 : 0)) { swing = -2; swingTxt = "temporada muito abaixo"; }
+  else if (card.jogos >= 10 && notaRegua < 6.5 - (c.idade < 20 ? 0.45 : c.idade < 22 ? 0.2 : 0)) { swing = -1; swingTxt = "temporada abaixo do esperado"; }
   else if (card.jogos < 8 && !card.lesao && c.idade >= 20) { swing = -1; swingTxt = "sem ritmo de jogo"; }
   // só uma temporada de gala eleva o teto (permanente), e no máximo 3 vezes na carreira
   if (swing === 2 && (c.tetoExtra || 0) < 3) {
@@ -4682,6 +4689,8 @@ export function transferirMeioTemporadaH8(c0, card0, oferta) {
   delete card.escalacaoH;
   if (livro) {
     const perfil = perfilProducaoH6(c, {...card, livroH6: livro});
+    // A temporada termina com a mesma régua de notas com que começou.
+    if (perfil && livro.perfilProducao?.reguaNota !== 1) delete perfil.reguaNota;
     card.livroH6 = {...livro, ...(perfil ? {perfilProducao: perfil} : livro.perfilProducao ? {perfilProducao: {...livro.perfilProducao, clube: destino.nome}} : {})};
   }
   if (card.evolucaoH4) card.evolucaoH4 = {...card.evolucaoH4, clube: destino.nome};

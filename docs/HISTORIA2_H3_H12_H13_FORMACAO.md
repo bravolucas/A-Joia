@@ -25,3 +25,10 @@ Base: #347, commit 1709d5ae. Candidato empilhado; não publicar.
 - "Aprovado" passou de 65 para 52: aos 16 anos a nota fica entre 45 e 60, e ninguém era aprovado.
 - Os placares dos amistosos quase não variavam entre atletas; o sorteio foi corrigido.
 - Fora do escopo: categorias por idade e temporada completa de base.
+
+## H13 — vida pessoal e livro de movimentos (30/12/2026)
+- `vidaPessoalH13.js`: rotina escolhida na Central → Finanças, entre as temporadas, e que vale até a troca. Equilibrada (sem custo nem efeito, padrão), Família por perto (8% do salário, +3 de estado mental, −1 de fama), Descanso e disciplina (5%, risco de lesão ×0,93, −1 de fama) e Vida pública (10%, +2 de fama, −1 de estado mental, risco ×1,05).
+- O custo sai no fechamento da temporada e entra no extrato anual, que continua conciliando.
+- `c.livroH13`: cada compra, luva, decisão de evento e fechamento de temporada registra a diferença real do patrimônio e o saldo. Guarda os últimos 120 movimentos. Movimentos anteriores a este registro não são reconstruídos.
+- Só vale com o motor História 2.0. Carreiras antigas não mudam.
+- Conferido em carreiras simuladas parciais (5 a 7 temporadas por rotina): livro igual ao saldo em todas as temporadas. O efeito em carreiras longas foi calculado pela fórmula, não medido em massa.

@@ -33,6 +33,7 @@ import {iniciarSaudeH7} from './historia2/saudeLiga.js';
 import {escolherTreinoH7} from './historia2/treinoCalendario.js';
 import {escolherFocoTreinoH7} from './historia2/preparacao.js';
 import {assinarPatrocinioH13} from './historia2/patrociniosH13.js';
+import {escolherRotinaH13} from './historia2/vidaPessoalH13.js';
 import {reconhecimentoH15} from './historia2/reconhecimentoH15.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
 import {registrarPrologoH3,registrarSessaoBaseH3,resultadoBaseH3,jogarAmistosoBaseH3,mediaAmistososBaseH3,registrarRecusasBaseH3} from './historia2/formacaoSelecaoFinancas.js';
@@ -1200,7 +1201,7 @@ function TelaResumo({ signature=false, c, card, onContinuar, onAposentar, onReve
             <span className="font-stat text-lg text-[#BCEAFF]">+{formatarValor(card.ganhos.total)}</span>
           </div>
           <div className="text-[14px] text-[#9EB5C9] mt-1">
-            Salário {formatarValor(card.ganhos.salario)} · bônus {formatarValor(card.ganhos.bonus)} · empresário −{formatarValor(card.ganhos.comissao)}{card.ganhos.manutencao ? ` · luxos −${formatarValor(card.ganhos.manutencao)}` : ""}
+            Salário {formatarValor(card.ganhos.salario)} · bônus {formatarValor(card.ganhos.bonus)} · empresário −{formatarValor(card.ganhos.comissao)}{card.ganhos.manutencao ? ` · luxos −${formatarValor(card.ganhos.manutencao)}` : ""}{card.ganhos.vida ? ` · vida pessoal −${formatarValor(card.ganhos.vida)}` : ""}
           </div>
           <div className="text-[14px] mt-1"><span className="text-[#C9D9E8]">Patrimônio: {formatarValor(card.patrimonio)}</span>{card.contratoRestante <= 1 && <span className="text-[#EBC557] font-bold"> · {card.contratoRestante <= 0 ? "contrato encerrado" : "último ano de contrato"}</span>}</div>
         </div>
@@ -3143,7 +3144,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const centralSignature=chaveSave===SAVE_HISTORIA&&etapa==="evento"&&!primeiroClube;
   const preparacaoSignature=centralSignature&&!estado.forcada&&!evento&&!estado.desafioResultado&&!desafioPendente(c)&&!estado.auto;
   const irDecisaoInbox=()=>{setGaveta(null);requestAnimationFrame(()=>{const alvo=document.getElementById("csg-proximo-passo");alvo?.focus({preventScroll:true});alvo?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});};
-  const painelCentralH2=centralH2&&<CentralHistoria2 modelo={centralH2} onDecisao={centralSignature?irDecisaoInbox:undefined} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onPatrocinio={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento'||st.c?.historia2?.motorLiga!==1)return st;const c2=assinarPatrocinioH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onFocoTreino={salvando?undefined:(atributo=>setEstado(st=>{if(st.c?.historia2?.motorEvolucao!==1||!st.card)return st;const k=escolherFocoTreinoH7(st.card,st.c.posicao,atributo);return k===st.card?st:{...st,card:k,auto:false};}))} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>;
+  const painelCentralH2=centralH2&&<CentralHistoria2 modelo={centralH2} onDecisao={centralSignature?irDecisaoInbox:undefined} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onRotina={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento')return st;const c2=escolherRotinaH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onPatrocinio={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento'||st.c?.historia2?.motorLiga!==1)return st;const c2=assinarPatrocinioH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onFocoTreino={salvando?undefined:(atributo=>setEstado(st=>{if(st.c?.historia2?.motorEvolucao!==1||!st.card)return st;const k=escolherFocoTreinoH7(st.card,st.c.posicao,atributo);return k===st.card?st:{...st,card:k,auto:false};}))} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>;
   const fichaSignature=chaveSave===SAVE_HISTORIA&&c&&!c.tecnico;
   const fichaAcoes=gaveta==="ficha"&&c&&<>
           {etapa==='evento'&&!evento&&!estado.auto&&!resultado&&!c.emprestimo&&c.flags.baseEscolhida&&(c.contrato?.restantes??0)>0&&c.lojaAnoEmCurso!==c.ano&&<button className="rp-opcao px-4 py-3 text-left" onClick={pedirEmprestimo}>Pedir propostas por empréstimo</button>}

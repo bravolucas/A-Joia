@@ -10,6 +10,7 @@ import {identificacaoClubesH11} from './identificacaoH11.js';
 import {radarSelecaoH12,legadoInternacionalH12} from './radarSelecaoH12.js';
 import {coberturaPartidasH10,relacoesImprensaH10} from './coberturaImprensaH10.js';
 import {ofertasPatrocinioH13,patrocinioVigenteH13} from './patrociniosH13.js';
+import {ROTINAS_H13,rotinaH13,custoRotinaH13,livroH13} from './vidaPessoalH13.js';
 import {recordesPartidasH14} from './recordesPartidasH14.js';
 import {consultarFormacaoH3,projetarSelecaoH12,projetarFinancasH13} from './formacaoSelecaoFinancas.js';
 import {projetarHistoricoH14} from './historicoLegado.js';
@@ -55,7 +56,7 @@ export function projetarCentralHistoria2(estado,chave,{preview=false,ovr,proximo
    producaoComparativa:andamento&&estado.card.livroH6?.atletaId===a.id?resumirProducaoH6(estado.card.livroH6):ultimo?.livroH6?.atletaId===a.id?resumirProducaoH6(ultimo.livroH6):null,
    ligaConfirmada:liga?{jogos:num(liga.jogos),gols:num(liga.gols),assistencias:num(liga.assist)}:null,
    temporadaAnterior:ultimo?{ano:ultimo.ano,clube:txt(ultimo.clube),jogos:num(ultimo.jogos),gols:num(ultimo.gols),assistencias:num(ultimo.assist),nota:num(ultimo.nota)}:null,
-   formacao:consultarFormacaoH3(c),selecao:(()=>{const sel=projetarSelecaoH12(c,caminhoSelecao);if(!sel||c.historia2?.motorLiga!==1)return sel;return {...sel,radar:sel.referencia?radarSelecaoH12({ovr:sel.referencia.ovr,corte:sel.referencia.corte,elegivel:sel.referencia.elegivel,idade:num(c.idade),rivais:sel.rivais,card:andamento?estado.card:null}):null,legado:legadoInternacionalH12(sel.campanhas)};})(),financas:projetarFinancasH13(c),...(c.historia2?.motorLiga===1?{patrocinio:{vigente:patrocinioVigenteH13(c),ofertas:estado.etapa==='evento'?ofertasPatrocinioH13(c):[]}}:{}),
+   formacao:consultarFormacaoH3(c),selecao:(()=>{const sel=projetarSelecaoH12(c,caminhoSelecao);if(!sel||c.historia2?.motorLiga!==1)return sel;return {...sel,radar:sel.referencia?radarSelecaoH12({ovr:sel.referencia.ovr,corte:sel.referencia.corte,elegivel:sel.referencia.elegivel,idade:num(c.idade),rivais:sel.rivais,card:andamento?estado.card:null}):null,legado:legadoInternacionalH12(sel.campanhas)};})(),financas:projetarFinancasH13(c),...(c.historia2?.motorLiga===1?{patrocinio:{vigente:patrocinioVigenteH13(c),ofertas:estado.etapa==='evento'?ofertasPatrocinioH13(c):[]},vidaPessoal:{atual:rotinaH13(c).id,opcoes:ROTINAS_H13.map(r=>({id:r.id,nome:r.nome,descricao:r.descricao,custo:custoRotinaH13(c,r)}))},livro:livroH13(c)}:{}),
    participacaoSelecao:andamento&&estado.card.livroH6?.atletaId===a.id?resumirSelecaoH12(estado.card,c.nac):ultimo?.livroH6?.atletaId===a.id?resumirSelecaoH12(ultimo,c.nac):null,
    historico:projetarHistoricoH14(c),recordesPartidas:c.historia2?.motorEstatisticas===1?recordesPartidasH14(c):null,
    ciclo:andamento&&estado.card.livroH6?.atletaId===a.id?projetarCicloH(estado.card):null,

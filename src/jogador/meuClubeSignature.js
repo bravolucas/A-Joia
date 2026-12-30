@@ -1,3 +1,4 @@
+import {posicaoNova} from '../dados/data.js';
 import {jogouPeloClube,numerosPeloClube,trocouNoMeio} from './passagensTemporada.js';
 // Projeção somente de leitura. A lista de camisas não é um elenco real.
 export function jogadoresDoClube(c,nome=c.emprestimo?.destino||c.clubeNome){
@@ -14,4 +15,10 @@ export function dadosMeuClube(c){
  return {nome,elenco:jogadoresDoClube(c,nome),tecnico:tecnico?.clube===nome?tecnico:null,
   temporadas:(c.temporadas||[]).filter(t=>jogouPeloClube(t,nome)).map(t=>trocouNoMeio(t)?{...t,...numerosPeloClube(t,nome)}:t).sort((a,b)=>b.ano-a.ano),
   confianca:c.jornada?.espacoClubes?.[nome]?.confianca,torcida:c.torcida?.[nome]};
+}
+
+// Inclui cada atleta uma vez, apenas em posições registradas no save.
+export function opcoesDaPosicao(atletas,pos){
+ return atletas.filter(p=>posicaoNova(p.posicao)===pos||
+  (Array.isArray(p.posicoesSecundarias)&&p.posicoesSecundarias.some(s=>s?.apto===true&&posicaoNova(s.posicao)===pos)));
 }

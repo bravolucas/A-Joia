@@ -411,7 +411,7 @@ Mediana de simulação em 10 anos: 12,7 s por temporada; na [bateria de 45 anos 
 
 Observação: o serializador LZ de reserva (`serializarCarreira`, usado só sem IndexedDB) não termina em tempo útil a partir de ~10 temporadas (~75 MB); a primeira versão da bateria o usava e foi interrompida no CI por isso. Nesse cenário o localStorage também não comportaria o save.
 
-**F16 — homologação do candidato consolidado (30/12/2026):** `main` em `422c3935` mais #459, #460, #461 e #462, no mesmo contêiner de desenvolvimento da linha de base.
+**F16 — homologação do candidato consolidado (30/12/2026):** `main` em `422c3935` mais #459, #460, #461 e #462 (o #461 recebeu depois correções só de interface), no mesmo contêiner de desenvolvimento da linha de base.
 
 | Temporada | Simulação | Registro principal | Arquivo gzip | `tecnico.temporadas` | Recarga | Heap |
 |---|---|---|---|---|---|---|

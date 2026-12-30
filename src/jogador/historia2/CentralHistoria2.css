@@ -20,3 +20,14 @@
 /* Ampliar somente histórico/legado, sem alterar as outras abas. */
 @media(min-width:1024px){.h2-central:has(.h2-historico){width:min(100% - 24px,1120px)}.h2-historico{align-items:start}.h2-historico>article:first-child .h2-dados{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.h2-historico .h2-dados{gap:4px}.h2-historico .h2-dados div{gap:6px}.h2-historico article{padding:10px}.h2-historico{gap:8px}.h2-historico summary{padding-block:10px}}
+
+/* A agenda só exibe confrontos confirmados pelo motor da carreira. */
+.atlas-duelo{
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ align-items:center;text-align:center;gap:3%;margin-bottom:18px;padding:28px 3%;
+ background:linear-gradient(#03132888,#06152dd9),url('../../../arte/diamond/r11-estadio-noite-768.webp') center/cover;
+ color:#fff9eb;
+}
+.atlas-duelo img{width:clamp(54px,10vw,98px);aspect-ratio:1;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 4px 9px #05132c)}
+.atlas-duelo strong{font:clamp(18px,3vw,34px)/1.12 Anton;text-transform:uppercase;overflow-wrap:anywhere}
+.atlas-duelo span{font:36px Anton;color:#ffdf96}

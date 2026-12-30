@@ -20,6 +20,17 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Partida da H
  await expect(jogo).toHaveClass(/sig-partida/);
  expect(await jogo.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  await foto('Partida');
+ const planos=jogo.locator('.atlas-planos button');
+ await planos.first().focus();
+ await page.keyboard.press('ArrowRight');
+ await expect(planos.nth(1)).toBeFocused();
+ await expect(planos.nth(1)).toHaveCSS('color','rgb(4, 20, 55)');
+ await expect(planos.first()).not.toHaveCSS('color','rgb(4, 20, 55)');
+ await expect(planos.first()).toHaveCSS("background-image",/rgba\(25, 115, 221/);
+ expect((await lerSave(page)).card.ligaPropria.indice).toBe(0);
+ await foto('Estrategia');
+ await page.keyboard.press('ArrowLeft');
+ await expect(planos.first()).toBeFocused();
  await jogo.locator('.cce-opcoes button').first().click();
  await expect(jogo.locator('.liga-placar-topo')).toBeVisible({timeout:20000});
  await foto('Placar');

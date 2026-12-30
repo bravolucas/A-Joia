@@ -35,7 +35,8 @@ import {escolherFocoTreinoH7} from './historia2/preparacao.js';
 import {assinarPatrocinioH13} from './historia2/patrociniosH13.js';
 import {reconhecimentoH15} from './historia2/reconhecimentoH15.js';
 import {detalharEscolhaH9} from './historia2/narrativa.js';
-import {registrarPrologoH3,registrarSessaoBaseH3,resultadoBaseH3,focosFormacaoH3,interesseClubeBaseH3,jogarAmistosoBaseH3,mediaAmistososBaseH3,relatorioObservadorH3} from './historia2/formacaoSelecaoFinancas.js';
+import {registrarPrologoH3,registrarSessaoBaseH3,resultadoBaseH3,jogarAmistosoBaseH3,mediaAmistososBaseH3,registrarRecusasBaseH3} from './historia2/formacaoSelecaoFinancas.js';
+import BaseH3 from './BaseH3.jsx';
 import './Carreiras.css';
 import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
@@ -2987,6 +2988,13 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     if(!fn) return;
     const novo=fn(c,valor);setEstado(st=>({...st,c:novo,...(tipo==='posicao'&&st.evento?{evento:sortearEvento(novo,{somente:st.evento.id}),auto:false}:{})}));
   };
+  const avaliarBaseH3=atributo=>setEstado(st=>{const novo=registrarSessaoBaseH3(st.c,atributo,{optIn:true});if(novo===st.c)return st;return {...st,c:novo,evento:resultadoBaseH3(novo)?.media!=null?sortearEvento(novo,{somente:'base'}):st.evento};});
+  const jogarBaseH3=escolha=>setEstado(st=>{
+    const novo=jogarAmistosoBaseH3(st.c,{optIn:true,escolha});if(novo===st.c)return st;
+    if(mediaAmistososBaseH3(novo)==null)return {...st,c:novo};
+    const evento=sortearEvento(novo,{somente:'base'}),ofertas=e=>(e?.opcoes||[]).map(o=>o.oferta);
+    return {...st,c:registrarRecusasBaseH3(novo,ofertas(st.evento),ofertas(evento)),evento};
+  });
   const pedirEmprestimo=()=>{const proposta=sortearEvento(c,{somente:'emprestimo'});setGaveta(null);setEstado(s=>({...s,etapa:'evento',evento:proposta,resultado:null,efeitos:null,auto:false}));};
   const escolherEvento = (opId, direto = false) => {
     const op = evento.opcoes.find((o) => o.id === opId);
@@ -3151,8 +3159,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {!centralSignature&&painelCentralH2}
         {etapa === "criacao" && (treinadorDireto
           ? <CriacaoTecnico onCriar={criarTecnico} salvando={salvando} />
-          : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} previewHistoria2={previewH2&&chaveSave===SAVE_HISTORIA} />)}
-        {primeiroClube&&chaveSave===SAVE_HISTORIA&&c.formacaoH3&&<section className="rp-jornada" aria-label="Avaliações da base"><h2>Avaliações técnicas da base</h2><p>Etapa opcional antes do primeiro contrato. Ao concluir as três avaliações, as oportunidades são recalculadas conforme o mérito, sem alterar seus atributos.</p>{focosFormacaoH3(c.formacaoH3.posicao).map(atributo=>{const sessao=resultadoBaseH3(c)?.sessoes.find(s=>s.atributo===atributo);return <button type="button" className="rp-opcao px-4 py-3 text-left" key={atributo} disabled={!!sessao||salvando} onClick={()=>setEstado(st=>{const novo=registrarSessaoBaseH3(st.c,atributo,{optIn:true});if(novo===st.c)return st;return {...st,c:novo,evento:resultadoBaseH3(novo)?.media!=null?sortearEvento(novo,{somente:'base'}):st.evento};})}>{atributo} · {sessao?'Nota '+sessao.nota:'Realizar avaliação'}</button>})}{resultadoBaseH3(c)?.media!=null&&<p role="status">Nota geral: {resultadoBaseH3(c).media}/100 · {resultadoBaseH3(c).resultado==='aprovado'?'Aprovado':'Em desenvolvimento'}</p>}{resultadoBaseH3(c)?.media!=null&&<div><h3>Compatibilidade técnica com os clubes</h3>{(evento?.opcoes||[]).filter(op=>op.oferta?.clube).map(op=><p key={op.id}>{op.oferta.clube} · {({alto:'Alta',moderado:'Moderada',baixo:'Baixa'})[interesseClubeBaseH3(c,op.oferta.forca)]||'Não avaliada'}</p>)}<small>Estimativa técnica das propostas disponíveis, sem garantia de titularidade.</small></div>}{resultadoBaseH3(c)?.media!=null&&<div><h3>Amistosos de avaliação</h3>{(c.formacaoH3.amistosos||[]).map(j=><p key={j.rodada}>Amistoso {j.rodada} · {j.adversario&&`${j.golsEquipe} × ${j.golsAdversario} · ${j.adversario} · `}Nota {j.nota}/100 {j.gols!=null&&` · ${j.gols} gol(s), ${j.assistencias} assistência(s)`}{j.defesas!=null&&` · ${j.defesas} defesa(s)`}</p>)}<button type="button" className="rp-opcao px-4 py-3 text-left" disabled={salvando||(c.formacaoH3.amistosos||[]).length>=3} onClick={()=>setEstado(st=>{const novo=jogarAmistosoBaseH3(st.c,{optIn:true});if(novo===st.c)return st;return {...st,c:novo,evento:mediaAmistososBaseH3(novo)!=null?sortearEvento(novo,{somente:'base'}):st.evento};})}>Simular próximo amistoso</button>{mediaAmistososBaseH3(c)!=null&&<p role="status">Média esportiva: {mediaAmistososBaseH3(c)}/100 · propostas atualizadas.</p>}<small>Resultados da base separados das estatísticas profissionais.</small></div>}{relatorioObservadorH3(c)&&<article aria-label="Relatório do observador"><h3>Relatório do observador</h3><p>Nota de mérito: {relatorioObservadorH3(c).merito}/100</p><p>Ponto forte: {relatorioObservadorH3(c).pontoForte}</p><p>Prioridade de desenvolvimento: {relatorioObservadorH3(c).focoDesenvolvimento}</p><p>{relatorioObservadorH3(c).recomendacao}</p></article>}<p>Você pode escolher seu primeiro clube mesmo sem concluir as avaliações.</p></section>}
+          : <TelaCriacao onCriar={criar} ritmoInicial={ritmoInicial} previewHistoria2={chaveSave===SAVE_HISTORIA&&['preview','pilot','engine'].includes(modoHistoria2NaCriacao(chaveSave))} />)}
+        {primeiroClube&&chaveSave===SAVE_HISTORIA&&c.formacaoH3&&<BaseH3 c={c} evento={evento} ocupado={salvando} onAvaliar={avaliarBaseH3} onJogar={jogarBaseH3}/>}
         {primeiroClube&&<div className="pc-tela"><PrimeiroClube evento={evento} jogador={c} onEscolher={escolherEvento}/></div>}
         {etapa === "evento" && !primeiroClube && (
           <section className={centralSignature?"rp-jornada csg-central":"rp-jornada"} aria-label="Sua carreira e decisões">

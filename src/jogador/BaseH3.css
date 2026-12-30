@@ -1,0 +1,21 @@
+.base-h3{max-width:680px;width:calc(100% - 24px);margin:14px auto;padding:16px;display:flex;flex-direction:column;gap:12px;color:#e6f0fb}
+.base-h3>small{font:600 12px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#f2d69f}
+.base-h3 h2{font:italic 700 26px/1.15 Oswald,sans-serif;text-transform:uppercase;color:#fff6e6;margin:0}
+.base-h3 h3{font:600 17px Oswald,sans-serif;color:#f2d69f;margin:0 0 6px}
+.base-h3 p{margin:0;line-height:1.45}
+.base-h3-lance{font-size:18px;color:#fff6e6}
+.base-h3-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.base-h3-opcoes button{min-height:56px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:3px;border-radius:14px;border:1px solid #afcde83d;background:linear-gradient(135deg,#204362,#102b47);color:#e2efff}
+.base-h3-opcoes button strong{font:600 17px Oswald,sans-serif;color:#fff6e6}
+.base-h3-opcoes button span{font-size:14px;line-height:1.3}
+.base-h3-opcoes button:not(:disabled):is(:hover,:focus-visible){box-shadow:0 0 0 2px #f2d69f}
+.base-h3 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.base-h3 li{padding:10px 12px;border-radius:12px;background:#0b2138;border:1px solid #a5c9ec33;min-width:0}
+.base-h3-jogos li div,.base-h3-clubes li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
+.base-h3-jogos strong{font:600 18px Oswald,sans-serif;color:#fff6e6}
+.base-h3-jogos div span{flex:1}
+.base-h3 .ok{color:#9fe0b4}
+.base-h3 .ruim{color:#f0a99e}
+.base-h3-nota{font-size:14px;color:#c1d3e8}
+.base-h3 article{display:grid;gap:8px}
+.base-h3 article h3{margin:0}

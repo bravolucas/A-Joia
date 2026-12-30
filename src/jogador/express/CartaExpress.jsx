@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import PersonagemCinematico from '../../comum/PersonagemCinematico.jsx';
 import {bandeiraDe,escudoDe} from '../../comum/arte.js';
 import {TacaCompeticao} from '../../comum/trofeus.jsx';
-import {CLUBES} from '../../dados/data.js';
+import {CLUBES_EXPRESS as CLUBES} from './catalogoExpress.js';
 import {rangoCarta,EDICOES_CARTA,cartasDaCarreira,visualCarta,FUNDOS_CARTA,POSES_CARTA,cartaFormal,posePermitidaCarta,resolverPoseCarta,familiaCarta,cartasTreinadorExpress} from './cartas.js';
 import {MolduraCarta} from './MolduraCarta.jsx';
 import './CartaExpress.css';

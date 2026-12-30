@@ -25,31 +25,31 @@ for(const width of [390,1366])test('Técnico Express: estadual no resumo, galeri
  await page.goto('http://127.0.0.1:4173/A-Joia/');
  await instalarSave(page,inicio,SAVE_EXPRESS_ANUAL);await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Técnico Estadual/i}).click();
- await page.getByRole('button',{name:/Manter o equilíbrio/}).click();
+ await page.getByRole('button',{name:'Jogar a temporada no Palmeiras'}).click();
  await dispensarCelebracaoExpress(page);
  const taca=page.locator('.pa-lado .pa-vitrine').getByRole('img',{name:titulo});
  await expect(taca).toHaveCount(1);
  await page.reload();await page.getByRole('button',{name:/Modo Express.*Técnico Estadual/i}).click();
  await expect(taca).toHaveCount(1);
- await page.getByRole('button',{name:/^Ver temporada/}).click();
+ await page.getByRole('button',{name:/^Ver temporada 2046/}).click();
  await expect(page.locator('.pa-detalhe li').filter({hasText:titulo})).toContainText('Campeão');
  const save=await lerSave(page,SAVE_EXPRESS_ANUAL);
  expect(save.temporadas).toEqual(fim.temporadas);expect(save.tecnicoExpress.temporadas[0].titulos).toEqual(fim.tecnicoExpress.temporadas[0].titulos);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);expect(erros).toEqual([]);
 });
 
-for(const width of [320,390,1440])test('Técnico Express: um toque joga o ano no estilo escolhido '+width,async({page})=>{
+for(const width of [320,390,1440])test('Técnico Express: um toque joga o ano, sem escolher estilo '+width,async({page})=>{
  const {fim}=fixture();
  await page.setViewportSize({width,height:900});const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.goto('http://127.0.0.1:4173/A-Joia/');await instalarSave(page,fim,SAVE_EXPRESS_ANUAL);await page.reload();
  await page.getByRole('button',{name:/Modo Express.*Técnico Estadual/i}).click();
- await page.getByRole('group',{name:'Estilo de jogo'}).getByRole('button',{name:'Ataque'}).click();
+ await expect(page.getByRole('group',{name:'Estilo de jogo'})).toHaveCount(0);
  const clube=fim.tecnicoExpress.clube||fim.tecnicoExpress.ofertas[0].clube;
  if(width===1440)expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight)).toBe(true);
  await page.locator('.pa-carta').filter({hasText:clube}).click();await dispensarCelebracaoExpress(page);
  const t=(await lerSave(page,SAVE_EXPRESS_ANUAL)).tecnicoExpress;
- expect(t.temporadas).toHaveLength(2);expect(t.temporadas[1].clube).toBe(clube);expect(t.temporadas[1].estilo).toBe('ofensivo');
- await expect(page.getByRole('table',{name:'Temporadas como treinador'}).locator('.pa-ano')).toHaveCount(2);
+ expect(t.temporadas).toHaveLength(2);expect(t.temporadas[1].clube).toBe(clube);
+ await expect(page.getByRole('table',{name:'Carreira por idade'}).locator('.pa-ano')).toHaveCount(3);
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Encerrar carreira de treinador'}).click();
  await expect(page.getByRole('region',{name:'Resumo como treinador'})).toBeVisible();
  await page.getByRole('button',{name:'Como jogador'}).click();await expect(page.getByRole('region',{name:'Resumo da carreira'})).toBeVisible();

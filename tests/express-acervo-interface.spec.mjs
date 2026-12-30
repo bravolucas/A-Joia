@@ -3,7 +3,10 @@ import {test,expect} from '@playwright/test';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
 import {CHAVE_ACERVO_EXPRESS} from '../src/jogador/express/acervo.js';
+import {CHAVE_PREVIA_CARTAS} from '../src/jogador/express/cartasVisiveis.js';
 const url='http://127.0.0.1:4173/A-Joia/';
+// As cartas estão escondidas no jogo; aqui a prévia fica ligada para continuar testando a coleção.
+test.beforeEach(({page})=>page.addInitScript(k=>localStorage.setItem(k,'1'),CHAVE_PREVIA_CARTAS));
 const antigo={versao:1,etapa:'fim',ano:2028,clube:'Flamengo',perfil:{codigo:'antigo-hall',nome:'Atleta anterior',nac:'BRA',posicao:'ATA',idade:34,ovr:76,pico:85},temporadas:[{ano:2027,idade:33,clube:'Flamengo',ligaId:'brasileirao',ligaNome:'Brasileirão',ovrAntes:85,ovrDepois:76,jogos:30,gols:15,assist:5,titulos:[{nome:'Libertadores',tipo:'continental'}]}],totais:{jogos:30,gols:15,assist:5}};
 for(const width of [320,390,768,1366])test('Hall preserva cartas ao iniciar outra carreira em '+width+'px',async({page})=>{
  await page.setViewportSize({width,height:850});

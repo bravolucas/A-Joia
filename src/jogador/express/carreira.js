@@ -275,6 +275,17 @@ function assumirPrancheta(estado,cat,{reputacao,origem}){
  return {...novo,tecnicoExpress:{...tecnicoExpress,ofertas:opcoesTreinadorExpress(novo,cat)}};
 }
 function janelaSelecoes(estado,cat){const t=estado.tecnicoExpress;return t.idade>=85?[]:ofertasSelecaoTecnicoExpress({tecnico:t,selecoes:selecoesExpressV2(cat.selecoes||[],t.mundoSelecoes?.selecoes,estado.ano,estado.perfil.codigo),ano:estado.ano,seed:estado.perfil.codigo});}
+/** Ano de estudo de quem ficou sem propostas: a reputação sobe só até o mínimo que o mercado daquele ano pede. */
+function voltarDoEstudo(estado,cat,ano){
+ const t=estado.tecnicoExpress,com=reputacao=>{const e={...estado,tecnicoExpress:{...t,reputacao,estudos:[...(t.estudos||[]),ano]}};return {...e,tecnicoExpress:{...e.tecnicoExpress,ofertas:opcoesTreinadorExpress(e,cat)}};};
+ let melhor=null;
+ for(let r=Math.min(99,t.reputacao+3);r<=99;r++){
+  const e=com(r),n=e.tecnicoExpress.ofertas.length;
+  if(!melhor||n>melhor.tecnicoExpress.ofertas.length)melhor=e;
+  if(n>=2)break;
+ }
+ return {...melhor,tecnicoExpress:{...melhor.tecnicoExpress,ofertasSelecao:janelaSelecoes(melhor,cat)}};
+}
 function avancarTreinadorExpress(estado,acao,cat){
  const t=estado.tecnicoExpress;if(!t||t.fase==='fim')return estado;
  if(acao.tipo==='aposentar-tecnico'&&['clube','decisao','resumo'].includes(t.fase)){const mercadoTecnicosIA=t.mercadoTecnicosIA?trocarClubeMercadoIA(t.mercadoTecnicosIA,clubesAtuais(estado,cat),null,estado.ano):undefined;return {...estado,tecnicoExpress:{...t,mercadoTecnicosIA,mudanca:null,anoFim:estado.ano,clubeFinal:t.clube||t.selecao||null,fase:'fim',ofertas:[],ofertasSelecao:[]}};}
@@ -304,6 +315,7 @@ function avancarTreinadorExpress(estado,acao,cat){
   const edicoes=premiacaoTecnicoExpress({ano:estado.ano,clubes,ranking,campeoes,mercado:mercadoTecnicosIA,nomeUsuario:estado.perfil.nome});
   const tecnicoExpress={...t,mudanca:null,premiacoesTecnicas:[...(t.premiacoesTecnicas||[]),{ano:estado.ano,ligas:edicoes}],universoCompacto,mundoSelecoes,fase:'clube',idade:t.idade+1,anosDesempregado:(t.anosDesempregado||0)+1,periodosSemClube:[...(t.periodosSemClube||[]),estado.ano],mercadoTecnicosIA,ofertas:[]};
   const novo={...estado,ano:estado.ano+1,divisoes,fasesClubes:fases,...virada,tecnicoExpress};
+  if(acao.estudar&&!t.ofertas?.length&&!t.ofertasSelecao?.length&&tecnicoExpress.idade<85)return voltarDoEstudo(novo,cat,estado.ano);
   return {...novo,tecnicoExpress:{...tecnicoExpress,ofertasSelecao:janelaSelecoes(novo,cat),ofertas:tecnicoExpress.idade>=85?[]:opcoesTreinadorExpress(novo,cat)}};
  }
  if(acao.tipo==='clube-tecnico'&&['clube','resumo'].includes(t.fase)){

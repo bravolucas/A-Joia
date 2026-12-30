@@ -538,3 +538,25 @@
 .fm27-transfers{min-width:610px}
 .fm27-transfers th:last-child,.fm27-transfers td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .fm27-transfer-note{display:block;margin-top:4px;color:#9cacc1;font-size:9px;font-weight:400}
+
+/* F15 — revisão visual do Arquivo: leitura mínima de 11 px, títulos com o mesmo
+   peso, respiro entre blocos e painéis antigos na paleta do Arquivo. */
+.fm27-historico :is(.hf-eyebrow,.fm27-eyebrow,.fj-eyebrow,.fj-status,.rf-periodo,.rf-sem-dado,.cf-destaque>small){font-size:11px}
+.fm27-historico .hf-eyebrow{letter-spacing:.1em}
+.fm27-historico .hf-corpo :is(small,dt,em,small>.ajoia-entity-link,span>.ajoia-entity-link){font-size:max(11px,.85em)}
+.fm27-historico .hf-corpo :is(label,label>span,.hf-sugestoes button,.hf-numeros span,.fm27-kpi>span,.fj-kpi>span,.fj-ovr>span,.pi-hall>span,.pj-titulos>span,.hf-taca p,.hf-marcos article>:is(p,a),.fm27-archive-footnote,.hf-nota a,.rf-valor a,.rf-tabela thead th,.hf-tabela th){font-size:11px}
+.fm27-historico .hf-corpo .hf-nota,.fm27-historico .hf-historico-estadual{font-size:12px}
+.fm27-historico .hf-corpo :is(h2,h3){font-weight:700}
+.fm27-historico .hf-corpo>*>.mv-painel,.fm27-historico .mv-painel+.mv-painel,.fm27-historico details.mv-painel{margin-top:28px}
+.fm27-historico .hf-vazio{grid-column:1/-1}
+.fm27-historico .hf-vazio+*,.fm27-historico .fm27-coach-profile .fm27-kpis{margin-top:16px}
+.fm27-historico .hf-corpo :is(.hf-taca small,.hf-taca a,.hf-marcos article small,table th,.hf-referencias p,.hf-referencias a,.hf-campeao-atual span,.hf-historico-estadual a,.pi-selo,.lt-mov,.pt-camisa,.pt-linha strong){font-size:11px}
+.fm27-historico .rf-painel{background:var(--fm-surface);border-color:var(--fm-border);color:var(--fm-text)}
+.fm27-historico .rf-tabela-scroll,.fm27-historico .rf-tabela :is(th,td){border-color:var(--fm-border)}
+.fm27-historico .rf-tabela thead th{background:#1a2a41;color:var(--fm-muted)}
+.fm27-historico .rf-tabela tbody th>small,.fm27-historico .rf-valor small,.fm27-historico .rf-sem-dado,.fm27-historico .rf-eventos li small{color:var(--fm-muted)}
+.fm27-historico .rf-filtros button:not([aria-pressed=true]),.fm27-historico .hf-sugestoes button{background:var(--fm-raised);border-color:var(--fm-border);color:var(--fm-text)}
+.fm27-historico :is(.rf-eventos li,.hf-historico-estadual,.hf-marcos article,.hf-historico-estadual li){background:var(--fm-raised);border-color:var(--fm-border)}
+.fm27-historico .hf-classificacao :is(th,td):first-child{width:44px;min-width:0;text-align:left;white-space:nowrap}
+.fm27-historico .hf-classificacao :is(th,td):nth-child(2){min-width:120px;text-align:left;white-space:normal}
+.fm27-historico .hf-classificacao td:last-child{min-width:0}

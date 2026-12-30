@@ -736,6 +736,19 @@ export function contratarComissaoNominalHistoria(c,id,opcoes={}){
  return aplicarNegociacaoMundo(c,gestao);
 }
 
+/** Quem da lista de confiança pode ir para o clube atual agora, na ordem da lista, com o caixa e o teto já descontados. */
+export function planejarComissaoConfiancaF7(c){
+ let atual=c;const itens=[],fora=[];
+ for(const p of consultarComissaoPessoalF7(c)){
+  if(p.status==='equipe')continue;
+  if(!p.disponivel){fora.push({id:p.id,nome:p.nome,motivo:p.status==='vinculado'?'Contratado por '+p.clube+'.':'Fora do mercado.'});continue;}
+  const q=consultarComissaoNominalHistoria(atual,p.id);
+  if(q.status!=='negociavel'){fora.push({id:p.id,nome:p.nome,motivo:q.motivo});continue;}
+  atual=contratarComissaoNominalHistoria(atual,p.id,{cotacao:q});itens.push(q);
+ }
+ return {itens,fora,salario:itens.reduce((s,q)=>s+q.salario,0),custo:itens.reduce((s,q)=>s+q.custo,0),c:atual};
+}
+
 export function negociarElencoTecnico(c,tipo,id,anos=3){
  try {
   if(tipo==='bolas-paradas-f46'){
@@ -754,6 +767,12 @@ export function negociarElencoTecnico(c,tipo,id,anos=3){
    if(!consultarComissaoPessoalF7(c).some(p=>p.id===String(id)&&p.disponivel))throw Error('Profissional de confiança não está livre para novo contrato.');
    const novo=contratarComissaoNominalHistoria(c,id,anos);
    return {...novo,tecnico:{...novo.tecnico,avisoGestao:{texto:'Novo contrato do profissional de confiança confirmado.',erro:false}}};
+  }
+  if(tipo==='trazer-comissao-pessoal-f7'){
+   const plano=planejarComissaoConfiancaF7(c);
+   if(!plano.itens.length)throw Error('Ninguém da sua lista de confiança pode ser contratado agora.');
+   if(anos?.clube!==c.tecnico.clube||anos.ano!==c.tecnico.ano||anos.custo!==plano.custo||String(anos.ids)!==String(plano.itens.map(q=>q.id)))throw Error('A proposta mudou. Consulte novamente.');
+   return {...plano.c,tecnico:{...plano.c.tecnico,avisoGestao:{texto:plano.itens.length+(plano.itens.length>1?' profissionais acompanham':' profissional acompanha')+' você nesta temporada.',erro:false}}};
   }
   if(tipo==='foco-individual-f5'){
    const novo=definirFocoIndividualF5(c,id,anos);

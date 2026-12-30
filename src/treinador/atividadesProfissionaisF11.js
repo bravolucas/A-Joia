@@ -3,7 +3,7 @@ import {registrarFluxoF11} from './fluxoMercadoF11.js';
 import {registrarPromocoesF11} from './aproveitamentoBaseF11.js';
 // Evidências de atividades efetivamente confirmadas pelo motor.
 // Não são notas de habilidade, nem alteram resultados ou candidaturas.
-const tipos=Object.freeze({'promocao-base-historia':['promocao-base'],'investimento-base-historia':['investimento-base'],compra:['compra'],'compra-scouting':['compra'],venda:['venda'],'venda-intermediaria':['venda'],renovacao:['renovacao'],'renovacao-intermediaria':['renovacao'],emprestimo:['emprestimo-entrada'],'emprestimo-scouting':['emprestimo-entrada'],'opcao-compra-historia':['compra'],'dispensa-historia':['dispensa'],'oferta-aceitar':['venda','emprestimo-saida'],comissao:['comissao'],'comissao-nominal-historia':['comissao']});
+const tipos=Object.freeze({'promocao-base-historia':['promocao-base'],'investimento-base-historia':['investimento-base'],compra:['compra'],'compra-scouting':['compra'],venda:['venda'],'venda-intermediaria':['venda'],renovacao:['renovacao'],'renovacao-intermediaria':['renovacao'],emprestimo:['emprestimo-entrada'],'emprestimo-scouting':['emprestimo-entrada'],'opcao-compra-historia':['compra'],'dispensa-historia':['dispensa'],'oferta-aceitar':['venda','emprestimo-saida'],comissao:['comissao'],'comissao-nominal-historia':['comissao'],'convidar-comissao-pessoal-f7':['comissao'],'trazer-comissao-pessoal-f7':['comissao']});
 const categorias=Object.freeze(['promocao-base','investimento-base','compra','venda','renovacao','emprestimo-entrada','emprestimo-saida','dispensa','comissao']);
 const historia=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2;
 const texto=x=>typeof x==='string'&&x.trim();

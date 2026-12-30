@@ -26,6 +26,7 @@ import {perfilAdversarioIAHistoria} from './identidadeTaticaIAHistoria.js';
 import {iniciarPlayoffInterativoSerieB,proximoPlayoffSerieB,avancarPlayoffSerieB} from '../simulacao/playoffsSerieB.js';
 import {importanciaLiga} from '../simulacao/importanciaLiga.js';
 import {contratarComissoesIAHistoria} from './comissaoIAHistoria.js';
+import {contatosComissaoPessoalF7,reservadosComissaoPessoalF7} from './comissaoPessoalF7.js';
 import {prepararGestaoTecnico} from './mercadoTecnico.js';
 import {recuperarExClubeAntesDaTemporadaF8} from './recuperacaoTransicaoF8.js';
 import {manchetesDoTecnico} from '../jogador/manchetesJogador.js';
@@ -172,9 +173,9 @@ function atualizarMercadoHistoria(c,a){
  const t=c.tecnico;if(t.motorTecnicoVersao!==2||t.mercadoTecnicosIA?.ultimoAno>=a.ano)return c;
  const seed=String(c.codigo||c.nome||'historia'),clubes=clubesMercadoHistoria(t);
  const titulosPorClube={};for(const e of c.historiaFutebol?.titulos||[])if(e.ano===a.ano&&e.clube)(titulosPorClube[e.clube]??=[]).push(e.nome);
- const mercadoTecnicosIA=avancarMercadoTecnicosIA({mercado:t.mercadoTecnicosIA,clubes,ranking:rankingMercadoIA(a.classificacoesMundo),ano:a.ano,seed,clubeUsuario:a.tipoEquipe==='selecao'?null:a.clube||null,demitido:!!t.demitido,titulosPorClube,...(t.modalidade==='historia'?{transicoes:candidatosTransicaoHistoria(c.mundo?.jogadores,a.ano,seed)}:{})});
+ const mercadoTecnicosIA=avancarMercadoTecnicosIA({mercado:t.mercadoTecnicosIA,clubes,ranking:rankingMercadoIA(a.classificacoesMundo),ano:a.ano,seed,clubeUsuario:a.tipoEquipe==='selecao'?null:a.clube||null,demitido:!!t.demitido,titulosPorClube,...(t.modalidade==='historia'?{transicoes:candidatosTransicaoHistoria(c.mundo?.jogadores,a.ano,seed),confianca:contatosComissaoPessoalF7(t).map(p=>p.id)}:{})});
  const novo={...t,mercadoTecnicosIA};novo.propostas=gerarPropostasTecnico(novo,geradorTecnico(seed+'|vagas|'+a.ano));
- const mundo=t.modalidade==='historia'?contratarComissoesIAHistoria({mundo:c.mundo,mercado:mercadoTecnicosIA,clubes,ano:a.ano+1,clubeControlado:a.tipoEquipe==='selecao'?null:a.clube,clubeGestao:t.gestao?.clube,seed}):c.mundo;
+ const mundo=t.modalidade==='historia'?contratarComissoesIAHistoria({mundo:c.mundo,mercado:mercadoTecnicosIA,clubes,ano:a.ano+1,clubeControlado:a.tipoEquipe==='selecao'?null:a.clube,clubeGestao:t.gestao?.clube,seed,reservados:a.tipoEquipe==='selecao'?[]:reservadosComissaoPessoalF7(c,a.clube,a.ano)}):c.mundo;
  return {...c,mundo,tecnico:novo};
 }
 function registrarHistoriaTecnico(c){

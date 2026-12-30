@@ -5,15 +5,17 @@ import {perfilInstitucionalClube} from './perfilInstitucional.js';
 import {folhasSalariaisHistoria} from './emprestimoHistoria.js';
 import {salarioMensalEuro,VERSAO_ECONOMIA} from '../simulacao/economia.js';
 const hash=s=>{let n=2166136261;for(const c of String(s))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
-export function contratarComissoesIAHistoria({mundo,mercado,clubes,ano,clubeControlado,clubeGestao,seed='mundo'}){
+export function contratarComissoesIAHistoria({mundo,mercado,clubes,ano,clubeControlado,clubeGestao,seed='mundo',reservados=[]}){
  if(!mundo?.jogadores||!Number.isInteger(ano)||mundo.comissaoIAHistoriaAno>=ano)return mundo;
  const caixa={...mundo.caixaClubes},financas={...mundo.financasClubesV2},gestoes={...mundo.gestoesClubes};
  const folhas=folhasSalariaisHistoria(mundo.jogadores,p=>p.salario??salarioMensalEuro(p)),ocupados=new Set(),atletasComissao=new Set(),atletasTecnicos=new Set(Object.values(mercado?.tecnicos||{}).filter(p=>p.atletaId!=null).map(p=>String(p.atletaId)));
  for(const g of Object.values(gestoes))for(const p of g.comissao||[])if(p.ano===ano){if(p.profissionalId!=null)ocupados.add(String(p.profissionalId));if(p.atletaId!=null)atletasComissao.add(String(p.atletaId));}
  const candidatos=(mercado?.candidatosComissaoHistoria||[]).filter(p=>p?.id!=null&&p.atletaId!=null&&p.nome&&p.anoEntrada<=ano&&p.anoEntrada>=ano-4&&!atletasTecnicos.has(String(p.atletaId))).slice().sort((a,b)=>hash(seed+'|'+ano+'|'+a.id)-hash(seed+'|'+ano+'|'+b.id)||String(a.id).localeCompare(String(b.id)));
  const cs=[...new Map((clubes||[]).filter(c=>c.nome&&c.nome!==clubeControlado&&c.nome!==clubeGestao&&!['fora-piramide','serieD'].includes(c.liga)).map(c=>[c.nome,c])).values()];
- const usados=new Set();
+ const usados=new Set(),aguardam=new Set(reservados);
  for(const p of candidatos){
+ // Quem fechou a temporada na equipe do usuário espera por ele nesta janela.
+ if(aguardam.has(String(p.id)))continue;
  // Novos cargos consultivos ainda não orientam decisões da IA.
   if(ocupados.has(String(p.id))||atletasComissao.has(String(p.atletaId))||['analista-desempenho','diretor-base','diretor-esportivo','especialista-bolas-paradas'].includes(p.cargo))continue;
   const opcoes=[];

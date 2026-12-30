@@ -1,7 +1,8 @@
+import {LIGAS_SUL_2027} from '../../dados/ligasSul2027.js';
 // Mercado anual independente: catálogo compartilhado, decisões e propostas leves.
 import {rngExpress} from './motorAnual.js';
 import {papelExpress} from './atleta.js';
-const home={"BRA":["brasileirao","serieB"],"ARG":["argentina"],"ENG":["inglaterra","inglaterra2"],"ESP":["espanha","espanha2"],"ITA":["italia","italia2"],"ALE":["alemanha","alemanha2"],"FRA":["franca","franca2"],"POR":["portugal","portugal2"],"HOL":["holanda"],"TUR":["turquia"],"EUA":["mls"],"CAN":["mls"],"MEX":["mls"],"COL":["brasileirao","serieB","espanha2"],"URU":["argentina","brasileirao"],"PAR":["argentina","serieB"],"CHI":["argentina","espanha2"],"ECU":["argentina","serieB"],"EQU":["argentina","serieB"],"PER":["argentina","serieB"],"BOL":["argentina","serieB"],"JAP":["alemanha2","portugal2"],"COR":["alemanha2","portugal2"],"MAR":["franca","franca2"],"SNE":["franca","franca2"],"ALG":["franca","franca2"],"CMR":["franca","franca2"],"CSC":["franca","franca2"],"NIG":["franca2","portugal2"],"BEL":["holanda","franca2"],"SUI":["alemanha2","franca2"],"AUT":["alemanha2"],"DIN":["alemanha2","holanda"],"CRO":["italia2","alemanha2"],"ARS":["arabia"],"QAT":["arabia"],"EAU":["arabia"]};
+const home={"BRA":["brasileirao","serieB"],"ARG":["argentina"],"ENG":["inglaterra","inglaterra2"],"ESP":["espanha","espanha2"],"ITA":["italia","italia2"],"ALE":["alemanha","alemanha2"],"FRA":["franca","franca2"],"POR":["portugal","portugal2"],"HOL":["holanda"],"TUR":["turquia"],"EUA":["mls"],"CAN":["mls"],"MEX":["mls"],"COL":["colombia","brasileirao","serieB","espanha2"],"URU":["uruguai","argentina","brasileirao"],"PAR":["argentina","serieB"],"CHI":["chile","argentina","espanha2"],"ECU":["argentina","serieB"],"EQU":["argentina","serieB"],"PER":["argentina","serieB"],"BOL":["argentina","serieB"],"JAP":["alemanha2","portugal2"],"COR":["alemanha2","portugal2"],"MAR":["franca","franca2"],"SNE":["franca","franca2"],"ALG":["franca","franca2"],"CMR":["franca","franca2"],"CSC":["franca","franca2"],"NIG":["franca2","portugal2"],"BEL":["holanda","franca2"],"SUI":["alemanha2","franca2"],"AUT":["alemanha2"],"DIN":["alemanha2","holanda"],"CRO":["italia2","alemanha2"],"ARS":["arabia"],"QAT":["arabia"],"EAU":["arabia"]};
 const elite=new Set(["inglaterra","espanha","italia","alemanha","franca"]);
 const europa=new Set(["inglaterra","espanha","italia","alemanha","franca","portugal","holanda","turquia","inglaterra2","espanha2","italia2","alemanha2","franca2","portugal2"]);
 const alternativas=new Set(["brasileirao","serieB","argentina","mls","arabia"]);
@@ -29,7 +30,9 @@ function oferta(c,perfil,ligas,tipo){
 
 export function clubesIniciaisExpress({perfil,clubes,ligas}){
  const todos=catalogo(clubes,ligas),mercados=mercadoOrigemExpress(perfil.nac),rng=rngExpress(`${perfil.codigo}|base|express`);
- let pool=todos.filter(c=>mercados.includes(c.liga));
+ const local=Object.keys(LIGAS_SUL_2027).find(id=>LIGAS_SUL_2027[id].nac===perfil.nac);
+ const nacionais=local?todos.filter(c=>c.liga===local):[];
+ let pool=nacionais.length>=3?nacionais:todos.filter(c=>mercados.includes(c.liga));
  if(pool.length<3)pool=[...pool,...todos.filter(c=>!mercados.includes(c.liga)&&['portugal2','franca2','inglaterra2'].includes(c.liga))];
  if(pool.length<3)pool=todos;
  if(pool.length<3)throw new Error('Express precisa de três clubes iniciais distintos.');

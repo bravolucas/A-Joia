@@ -19,7 +19,7 @@ function tabelaDe(equipes,jogos,rng,criterios=['pontos','saldo','golsPro']){
  return [...map.values()].sort((a,b)=>{for(const k of criterios){if(a[k]!==b[k])return b[k]-a[k];}return a.sorte-b.sorte;}).map(({sorte,...t},i)=>({...t,posicao:i+1}));
 }
 
-function confronto(a,b,rng,{pernas=1,melhorCampanha=false}={}){
+export function confronto(a,b,rng,{pernas=1,melhorCampanha=false}={}){
  const jogos=pernas===2?[partida(b,a,rng,.13),partida(a,b,rng,.13)]:[partida(a,b,rng)];
  const ga=pernas===2?jogos[0].gb+jogos[1].ga:jogos[0].ga,gb=pernas===2?jogos[0].ga+jogos[1].gb:jogos[0].gb;
  const pontos=(x,y)=>x>y?3:x===y?1:0;

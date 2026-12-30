@@ -12,7 +12,7 @@ const IDADE=[[21,1.1],[24,1.15],[27,1],[29,.85],[31,.62],[33,.4],[35,.22],[Infin
 /** [peso no valor de mercado, peso no salário] em relação à Premier League. Arábia e MLS têm regra própria no salário. */
 const LIGAS={
  inglaterra:[1,1],espanha:[.95,.82],alemanha:[.9,.76],italia:[.88,.74],franca:[.84,.62],portugal:[.68,.32],holanda:[.58,.28],
- brasileirao:[.52,.48],turquia:[.48,.45],arabia:[.55,.82],mls:[.42,.45],argentina:[.36,.18],sulamericano:[.22,.12],
+ brasileirao:[.52,.48],turquia:[.48,.45],arabia:[.55,.82],mls:[.42,.45],argentina:[.36,.18],colombia:[.28,.14],uruguai:[.24,.12],chile:[.26,.13],sulamericano:[.22,.12],
  inglaterra2:[.45,.32],espanha2:[.28,.2],italia2:[.28,.2],alemanha2:[.3,.24],franca2:[.24,.16],portugal2:[.16,.1],
  serieB:[.32,.2],serieC:[.2,.1],serieD:[.1,.06],
  inglaterra3:[.18,.14],espanha3:[.12,.09],italia3:[.12,.09],alemanha3:[.13,.1],franca3:[.1,.08],portugal3:[.07,.05]

@@ -1,3 +1,4 @@
+import {NOVOS_SUL_2027,REBAIXADOS_SUL_2026} from '../dados/ligasSul2027.js';
 import {simularLigaMundo} from '../treinador/classificacoesMundoTecnico.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {CLUBES_EUROPEUS_EXTRAS} from './clubesEuropeusExtras.js';
@@ -13,7 +14,11 @@ const sul = [
  ['Chile', [['Palestino',67,'#278251'],['Unión Española',65,'#c62b35'],['Huachipato',66,'#285d9c'],['Cobresal',64,'#ed8e33'],['Audax Italiano',63,'#2f8a52'],['Everton de Viña del Mar',64,'#e7c33d'],['Coquimbo Unido',66,'#e1b938'],['Cobreloa',62,'#ec8333']]],
  ['Colômbia', [['América de Cali',69,'#cf2938'],['Deportivo Cali',66,'#258556'],['Once Caldas',65,'#eeeeee'],['Independiente Medellín',69,'#c82a3a'],['Independiente Santa Fe',69,'#d12e3d'],['Deportes Tolima',70,'#8c293d'],['Deportivo Pereira',64,'#e4bc34'],['Atlético Bucaramanga',65,'#dabb38']]],
 ];
-export const CLUBES_SULAMERICANOS_EXTRAS=sul.flatMap(([pais,times])=>times.map(([nome,forca,cor])=>({nome,forca,elenco:forca,cor,pais,liga:'sulamericano-extra',extra:true,naoJogavel:true,regiao:'sul'})));
+const anteriores=sul.flatMap(([pais,times])=>times.map(([nome,forca,cor])=>({nome,forca,elenco:forca,cor,pais,liga:'sulamericano-extra',extra:true,naoJogavel:true,regiao:'sul'})));
+const novos=NOVOS_SUL_2027.map(c=>({...c,elenco:c.forca,liga:'sulamericano-extra',extra:true,naoJogavel:true,regiao:'sul'}));
+// Manter os rebaixados consultáveis em chaves já salvas.
+export const CLUBES_SULAMERICANOS_EXTRAS=[...anteriores,...novos];
+export const extrasSulDoAno=ano=>ano<2027?anteriores:CLUBES_SULAMERICANOS_EXTRAS.filter(c=>!REBAIXADOS_SUL_2026.has(c.nome));
 const paisSul={
  'Peñarol':'Uruguai','Nacional de Montevidéu':'Uruguai','Atlético Nacional':'Colômbia','Millonarios':'Colômbia','Junior de Barranquilla':'Colômbia','Colo-Colo':'Chile','Universidad de Chile':'Chile','Universidad Católica':'Chile','Olimpia':'Paraguai','Cerro Porteño':'Paraguai','LDU de Quito':'Equador','Independiente del Valle':'Equador','Barcelona de Guayaquil':'Equador',
 };
@@ -42,7 +47,7 @@ const ordemAno=(times,ano)=>{
 
 // Edições variam sem sortear de novo ao recarregar. Um clube só disputa um continental.
 export function classificacaoInternacionalSul(ano=2026,catalogo=[],{campeoesContinentais=[]}={}){
- const clubes=unicos([...catalogo.filter(c=>paisSul[c.nome]).map(c=>({...c,pais:paisSul[c.nome]})),...CLUBES_SULAMERICANOS_EXTRAS]);
+ const clubes=unicos([...catalogo.filter(c=>paisSul[c.nome]).map(c=>({...c,pais:paisSul[c.nome]})),...extrasSulDoAno(ano)]);
  const vagas={};
  for(const pais of new Set(clubes.map(c=>c.pais))){
   const ordem=ordemAno(clubes.filter(c=>c.pais===pais),ano);

@@ -1,3 +1,4 @@
+import {IDS_SUL_2027} from '../../dados/ligasSul2027.js';
 // Temporada mágica, Sul-Americana e taças de jogo único do Express.
 import {rngExpress} from './motorAnual.js';
 const limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -22,10 +23,10 @@ export function aplicarMagiaExpress(c,ganhos){
  const mais=v=>limitar(v+g,10,99);
  return {...c,forca:mais(c.forca),...(Number.isFinite(c.ataque)?{ataque:mais(c.ataque)}:{}),...(Number.isFinite(c.defesa)?{defesa:mais(c.defesa)}:{})};
 }
-/** Dezesseis clubes de Brasil e Argentina que ficaram fora da Libertadores, pela classificação do ano. */
+/** Dezesseis clubes sul-americanos que ficaram fora da Libertadores, pela classificação do ano. */
 export function vagasSulAmericanaExpress({ranking,divisoes={},ligaDe,libertadores=[]}){
  const fora=new Set(libertadores),fila=id=>(ranking[id]||[]).filter(n=>!fora.has(n)&&(divisoes[n]||ligaDe(n))===id);
- const bra=fila('brasileirao'),arg=fila('argentina'),out=[];
+ const bra=fila('brasileirao'),arg=fila('argentina'),out=IDS_SUL_2027.flatMap(id=>fila(id).slice(0,2));
  for(let i=0;i<Math.max(bra.length,arg.length);i++)out.push(...[bra[i],arg[i]].filter(Boolean));
  // Em anos com poucas sobras na elite, os melhores da Série B completam a chave.
  out.push(...(ranking.serieB||[]).filter(n=>!fora.has(n)));

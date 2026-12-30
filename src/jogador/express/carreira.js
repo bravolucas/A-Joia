@@ -10,7 +10,7 @@ import {selecoesExpressV2,ofertasSelecaoTecnicoExpress,simularSelecoesTecnicoExp
 import {iniciarUniversoTecnicoExpress,clubesUniversoTecnicoExpress,aplicarMomentoTecnicoExpress,atualizarUniversoTecnicoExpress,avaliarDiretoriaExpress} from './universoTecnico.js';
 import {fasesClubesExpress,aplicarFasesClubesExpress} from './fasesClubes.js';
 import {criarPerfilExpress,simularAtletaExpress,papelExpress} from './atleta.js';
-import {clubesIniciaisExpress,ofertasTransferenciaExpress,interesseRenovacaoExpress,ofertasEmprestimoExpress,mercadoOrigemExpress} from './mercado.js';
+import {clubesIniciaisExpress,ofertasTransferenciaExpress,interesseRenovacaoExpress,anosNoClubeExpress,ofertasEmprestimoExpress,mercadoOrigemExpress} from './mercado.js';
 import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress,estadualExpress,finalUnicaExpress} from './competicoes.js';
 import {temporadaMagicaExpress,aplicarMagiaExpress,vagasSulAmericanaExpress,supercopasExpress,intercontinentalExpress} from './surpresas.js';
 import {fecharHistoricoExpress,rankingPremioExpress,gerarRivaisPremiosExpress,premiosTemporadaExpress} from './legado.js';
@@ -356,7 +356,7 @@ function avancarTreinadorExpress(estado,acao,cat){
  const card={ano:estado.ano,idade:t.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,pontos:linha.pontos,jogos:linha.jogos,vitorias:linha.vitorias,empates:linha.empates,derrotas:linha.derrotas,golsPro:linha.golsPro,golsContra:linha.golsContra,forcaClube:efetiva.forca,forcaNominal:nominais.find(c=>c.nome===clube.nome)?.forca,faseClube:fases[clube.nome],estilo:efetiva.estilo,motorTecnicoVersao:2,titulos,campanhas,campeoes,acesso,plano:acao.plano??'equilibrio',reputacaoAntes:t.reputacao};
  const esperado=clubes.filter(c=>c.liga===clube.liga).sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).findIndex(c=>c.nome===clube.nome)+1;
  card.posicaoEsperada=esperado;card.cumpriuObjetivo=linha.posicao<=esperado;
- const avaliacao=avaliarDiretoriaExpress({clube,linha,esperado,acesso,titulos,dirAnterior:t.diretoria??60,torcidaAnterior:t.torcida??60});
+ const avaliacao=avaliarDiretoriaExpress({clube,linha,esperado,acesso,titulos,dirAnterior:t.diretoria??60,torcidaAnterior:t.torcida??60,estreia:t.temporadas.at(-1)?.clube!==clube.nome});
  Object.assign(card,avaliacao);
  const reputacao=reputacaoAposTemporadaTecnico(t.reputacao,card);
  const universoCompacto=atualizarUniversoTecnicoExpress({universo,clubes:semReservas(nominais,estado),ranking:rankingUniverso(ranking,cat,clube?.liga),campeoes,divisoes,ano:estado.ano,seed:estado.perfil.codigo});
@@ -477,7 +477,7 @@ export function avancarCarreiraExpress(estado,acao,cat){
    if(ofertas.length>=2)return {...estado,etapa:'mercado',janela:'emprestimo',ofertas,permanencia:null,ultimasOfertas:lembrar(ofertas)};
   }
  }
- const interesse=estado.fluxoDireto?interesseRenovacaoExpress(mercado):true;
+ const interesse=estado.fluxoDireto?interesseRenovacaoExpress({...mercado,anosNoClube:anosNoClubeExpress(estado.temporadas,estado.clube)}):true;
  const holofote=estado.holofote||0;
  const ofertas=ofertasTransferenciaExpress({...mercado,...(holofote?{perfil:{...perfil,ovr:Math.min(97,perfil.ovr+holofote)}}:{}),limite:estado.fluxoDireto?(interesse?2:3):null}).map(o=>holofote?{...o,status:papelExpress(perfil.ovr,o.forca,perfil.idade).nome}:o);
  if(estado.experiencia===3){

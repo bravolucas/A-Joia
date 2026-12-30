@@ -64,12 +64,19 @@ export function pesoTransferenciaExpress({perfil,atual,destino,ultima={},pedido=
  return peso;
 }
 
-export function interesseRenovacaoExpress({perfil,atual,ultima,ano}){
+/** Temporadas seguidas no clube atual, sem contar o período de empréstimo. */
+export function anosNoClubeExpress(temporadas,clube){
+ let n=0;for(const t of [...temporadas].reverse()){if(t.clube!==clube||t.emprestimo)break;n++;}
+ return n;
+}
+/** O contrato garante as primeiras temporadas; depois, o clube decide ano a ano pelo que o atleta entrega. */
+export function interesseRenovacaoExpress({perfil,atual,ultima,ano,anosNoClube=Infinity}){
  if(!atual)return false;
+ if(anosNoClube<(perfil.idade>=33?2:3))return true;
  const diferenca=perfil.ovr-atual.forca;
  const nota=ultima?.nota??6.6, jogos=ultima?.jogos??0;
  const conquistas=(ultima?.titulos||[]).filter(t=>t.tipo!=='selecao').length;
- const interesse=limitar(.62+diferenca*.025+(nota-6.6)*.18+(jogos>=25?.12:0)+Math.min(.1,conquistas*.035)-(perfil.idade>=35?.16:0),.12,.96);
+ const interesse=limitar(.8+diferenca*.025+(nota-6.6)*.18+(jogos>=25?.12:0)+Math.min(.1,conquistas*.035)-(perfil.idade>=35?.16:0),.12,.98);
  return rngExpress(`${perfil.codigo}|${ano}|renovar-express`)()<interesse;
 }
 

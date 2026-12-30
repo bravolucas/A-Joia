@@ -37,6 +37,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './CarreiraTecnico.css';
 import './CentroTreinador.css';
+import './AcabamentoTreinador.css';
 import confetti from 'canvas-confetti';
 import { TacaCompeticao } from '../comum/trofeus.jsx';
 import { NACIONALIDADES, LIGAS } from '../dados/data.js';

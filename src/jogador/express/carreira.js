@@ -1,5 +1,6 @@
 // Orquestrador anual independente do modo História.
 // O catálogo é injetado para permitir testes e não carregar elencos completos.
+import {precoTransferencia,saiLivre} from './economiaExpress.js';
 import {divisoesIniciaisPorAno,VAGAS_BRASIL_2027} from '../../dados/temporadaInicial2027.js';
 import {premiacaoTecnicoExpress,premioPessoalTecnicoExpress,mudancaTecnicoExpress} from './premiosTecnico.js';
 import {rngExpress,simularLigaExpress} from './motorAnual.js';
@@ -380,6 +381,12 @@ export function propostaTecnicoExpress(estado,cat){
  if(rngExpress(`${estado.perfil.codigo}|${estado.ano}|convite-tecnico`)()>=.3+(idade-33)*.12)return null;
  return iniciarTreinadorExpress({...estado,etapa:'fim'},cat).tecnicoExpress?.ofertas[0]||null;
 }
+/** Preço pago ao dono do passe; zero quando ele sai livre. */
+function valorDaSaida(estado,janela,destino,cat){
+ if(saiLivre(janela.permanencia,janela.janela,estado.perfil.idade))return 0;
+ const clubes=clubesAtuais(estado,cat),liga=nome=>clubes.find(c=>c.nome===nome)?.liga,{codigo,ovr,idade}=estado.perfil;
+ return precoTransferencia({codigo,ano:estado.ano,ovr,idade,origem:liga(estado.emprestimo?.dono||estado.clube),destino:liga(destino),clube:destino});
+}
 export function avancarCarreiraExpress(estado,acao,cat){
  if(!estado||estado.versao!==1)return estado;
  if(acao.tipo==='iniciar-tecnico')return iniciarTreinadorExpress(estado,cat);
@@ -402,7 +409,7 @@ export function avancarCarreiraExpress(estado,acao,cat){
   if(!possiveis.includes(destino))return estado;
   const chamado=janela.ofertas.find(o=>o.clube===destino&&o.chamado);
   const base={...janela,etapa:'decisao',clube:destino,ofertas:[],dilema:undefined,emprestimo:undefined,...(chamado?{chamado:destino}:{}),
-   ...(destino!==estado.clube?{perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},transferencias:[...estado.transferencias,{ano:estado.ano,clube:destino,origem:estado.clube}]}:{})};
+   ...(destino!==estado.clube?{perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},transferencias:[...estado.transferencias,{ano:estado.ano,clube:destino,origem:estado.clube,valor:valorDaSaida(estado,janela,destino,cat)}]}:{})};
   // O efeito permanente entra antes da temporada; o de fase sai quando ela termina.
   const permanente=limitar(base.perfil.ovr+(x.ovr||0),40,97),fase=x.fase||0;
   const pronto={...base,perfil:{...base.perfil,ovr:limitar(permanente+fase,40,97),potencial:limitar(Math.max(base.perfil.potencial+(x.teto||0),permanente),40,97)}};
@@ -483,7 +490,7 @@ export function avancarCarreiraExpress(estado,acao,cat){
  if(etapa==='mercado'&&acao.tipo==='clube'){
  if(acao.clube===estado.clube&&(!estado.fluxoDireto||estado.permanencia!==null))return {...estado,situacoesVersao:2,equilibrioVersao:estado.equilibrioVersao??2,etapa:'decisao',ofertas:[],...(estado.emprestimo?{emprestimo:undefined}:{})};
  const o=estado.ofertas.find(x=>x.clube===acao.clube&&!x.emprestimo)||(estado.dono===acao.clube?{clube:estado.dono}:null);if(!o)return estado;
- return {...estado,...(o.chamado?{chamado:o.clube}:{}),situacoesVersao:2,equilibrioVersao:estado.equilibrioVersao??2,clube:o.clube,perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},etapa:'decisao',ofertas:[],...(estado.emprestimo?{emprestimo:undefined}:{}),transferencias:[...estado.transferencias,{ano:estado.ano,clube:o.clube,origem:estado.clube}]};
+ return {...estado,...(o.chamado?{chamado:o.clube}:{}),situacoesVersao:2,equilibrioVersao:estado.equilibrioVersao??2,clube:o.clube,perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},etapa:'decisao',ofertas:[],...(estado.emprestimo?{emprestimo:undefined}:{}),transferencias:[...estado.transferencias,{ano:estado.ano,clube:o.clube,origem:estado.clube,...(o.clube===estado.emprestimo?.dono?{}:{valor:valorDaSaida(estado,estado,o.clube,cat)})}]};
  }
  return estado;
 }

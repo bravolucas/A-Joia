@@ -1,0 +1,12 @@
+.pa-insignias{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.pa-insignias li{display:flex;align-items:center;gap:7px}
+.pa-insignia{width:28px;height:28px;flex:none;display:grid;place-items:center;color:#f5cf62;background:linear-gradient(150deg,#f5cf6233,#f5cf620d);clip-path:polygon(22% 0,78% 0,100% 24%,100% 70%,78% 100%,22% 100%,0 70%,0 24%);animation:pa-insignia .6s cubic-bezier(.2,1.5,.4,1) both}
+.pa-insignia svg{width:58%;height:58%}
+.pa-insignias b{font:600 12px/1.2 Inter,sans-serif;color:#f4f5f7}
+.pa-insignias[data-nomes=true]{gap:8px 16px;padding:2px 0}
+/* Presas às taças: a linha divisória passa para baixo das insígnias. */
+.pa-lado>.pa-vitrine:has(+.pa-insignias){border-bottom:0;padding-bottom:0}
+.pa-lado>.pa-insignias{margin-top:-4px;padding-bottom:9px;border-bottom:1px solid var(--pa-fio)}
+@keyframes pa-insignia{from{opacity:0;transform:scale(.3)}}
+@media(max-width:899px){.pa-lado>.pa-insignias{order:3;margin-top:-6px}}
+@media(prefers-reduced-motion:reduce){.pa-insignia{animation:none}}

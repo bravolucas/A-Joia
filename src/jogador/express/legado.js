@@ -14,40 +14,35 @@ export function pontuarPremioExpress(a){
  return +(ovr*.52+(nota-6)*12+producao*nivel+Math.min(titulos,15)+Math.min(j,55)*.16+(nivel-.5)*12).toFixed(3);
 }
 
-export function rankingPremioExpress({perfil,card,rivais=[],nivelLiga=1,semente}){
+export function rankingPremioExpress({perfil,card,rivais=[],nivelLiga=1,semente,bonus=0}){
  const rng=rngExpress(`${semente}|premios`),candidatos=rivais.filter(r=>r.id&&r.id!=='usuario'&&r.jogos>=20&&Number.isFinite(r.ovr)&&Number.isFinite(r.nota));
  if(new Set(candidatos.map(r=>r.id)).size!==candidatos.length)throw Error('Rivais duplicados.');
  const elegivel=perfil.idade>=18&&card.jogos>=25&&perfil.ovr>=75;
  if(elegivel)candidatos.push({...card,id:'usuario',nome:perfil.nome,posicao:perfil.posicao,ovr:perfil.ovr,nivelLiga});
- const ranking=[...candidatos].sort((a,b)=>a.id.localeCompare(b.id)).map(a=>({id:a.id,nome:a.nome,clube:a.clube,posicao:a.posicao,pontos:+(pontuarPremioExpress(a)+rng()*2).toFixed(3)})).sort((a,b)=>b.pontos-a.pontos||a.id.localeCompare(b.id));
+ const ranking=[...candidatos].sort((a,b)=>a.id.localeCompare(b.id)).map(a=>({id:a.id,nome:a.nome,clube:a.clube,posicao:a.posicao,pontos:+(pontuarPremioExpress(a)+rng()*2+(a.id==='usuario'?bonus:0)).toFixed(3)})).sort((a,b)=>b.pontos-a.pontos||a.id.localeCompare(b.id));
  const posicao=ranking.findIndex(a=>a.id==='usuario')+1;
  return {top3:ranking.slice(0,3),posicao:posicao||null,premios:posicao===1&&ranking.length>=3?[{tipo:'premio',nome:'Bola de Ouro'}]:[],valido:ranking.length>=3};
 }
 
 /** Prêmios da temporada além da Bola de Ouro. Os mundiais comparam com os rivais simulados;
- * os do campeonato, com a tabela daquela liga; o Craque da Galera, com o próprio elenco. */
-export function premiosTemporadaExpress({perfil,card,rivais=[],anteriores=[],liga=[],forcaClube=null,semente=''}){
+ * os do campeonato, com a tabela daquela liga. Lista curta de propósito: sem votos de torcida, seleção da liga ou assistências. */
+export function premiosTemporadaExpress({perfil,card,rivais=[],anteriores=[],liga=[],semente=''}){
  const out=[],dar=nome=>out.push({tipo:'premio',nome}),aptos=rivais.filter(r=>r.jogos>=20);
  if(!aptos.length||card.jogos<20)return out;
  const rng=rngExpress(`${semente}|premios-liga-v1`),goleiro=perfil.posicao==='GOL';
- if(card.bolaOuro?.posicao&&card.bolaOuro.posicao<=5&&rng()<[.72,.34,.18,.1,.06][card.bolaOuro.posicao-1])dar('The Best');
  const campeonato=card.porCompeticao?.find(c=>c.nome===card.ligaNome),n=liga.length;
  if(campeonato&&campeonato.jogos>=15&&n>=10){
   const outros=liga.filter(c=>c.nome!==card.clube);
-  const artilheiro=Math.max(...outros.map(c=>c.golsPro*(.24+rng()*.16))),garcom=Math.max(...outros.map(c=>c.golsPro*(.12+rng()*.1)));
+  const artilheiro=Math.max(...outros.map(c=>c.golsPro*(.24+rng()*.16)));
   const colocacao=(card.posLiga||n)/n,merito=card.nota+(1-colocacao)*.55+(rng()-.5)*.35;
   if(!goleiro&&campeonato.gols>=10&&campeonato.gols>artilheiro)dar('Artilheiro do Campeonato');
-  if(!goleiro&&campeonato.assist>=6&&campeonato.assist>garcom)dar('Rei das Assistências');
   if(merito>=8.05&&colocacao<=.25&&(!anteriores.length||rng()<.6))dar('Craque do Campeonato');
-  if(merito>=7.7)dar('Seleção do Campeonato');
  }
  if(!goleiro){if(card.gols>=25&&card.gols>Math.max(...aptos.map(r=>r.gols||0)))dar('Chuteira de Ouro');}
  else{
   const goleiros=aptos.filter(r=>r.posicao==='GOL');
   if(card.jogos>=25&&card.cleanSheets>=12&&card.cleanSheets>Math.max(0,...goleiros.map(r=>r.cleanSheets||0)))dar('Luva de Ouro');
  }
- // Voto da arquibancada: melhor do próprio elenco no ano.
- if(Number.isFinite(forcaClube)&&card.jogos>=25&&card.nota>=6.9&&rng()<limitar(.12+(perfil.ovr-forcaClube)*.045+(card.nota-7)*.35,0,.6))dar('Craque da Galera');
  if(perfil.idade<=21&&perfil.ovr>=68&&card.jogos>=25&&card.nota>=6.9&&!anteriores.some(a=>a.premios?.some(p=>p.nome==='Joia do Ano')))dar('Joia do Ano');
  return out;
 }

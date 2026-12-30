@@ -3,7 +3,10 @@ import {existsSync} from 'node:fs';
 import {POSES_OBRIGATORIAS} from '../src/comum/identidadesCinematicas.js';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
+import {CHAVE_PREVIA_CARTAS} from '../src/jogador/express/cartasVisiveis.js';
 const url='http://127.0.0.1:4173/A-Joia/';
+// As cartas estão escondidas no jogo; aqui a prévia fica ligada para continuar testando a coleção.
+test.beforeEach(({page})=>page.addInitScript(k=>localStorage.setItem(k,'1'),CHAVE_PREVIA_CARTAS));
 const arquivos=POSES_OBRIGATORIAS.filter(p=>existsSync(new URL('../arte/jornada/personagens/identidades/modelo-01/'+p+'.webp',import.meta.url)));
 test('seletor só disponibiliza modelo 01 após pacote completo',async({page})=>{
  await page.goto(url);

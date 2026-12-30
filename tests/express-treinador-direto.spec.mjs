@@ -20,11 +20,11 @@ for(const width of [320,390,1440])test('começar direto como treinador '+width,a
  if(await page.locator('.pa-opcao').count())await page.locator('.pa-opcao').first().click();await page.locator('.pa-carta:not([disabled])').first().click();await dispensarCelebracaoExpress(page);
  const s=await lerSave(page,SAVE_EXPRESS_ANUAL);
  expect(s.perfil.soloTecnico).toBe(true);expect(s.tecnicoExpress.temporadas).toHaveLength(1);
- await page.getByRole('button',{name:'Cartas',exact:true}).click();
- await expect(page.getByText('As cartas aparecem depois da primeira temporada.')).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Cartas',exact:true})).toHaveCount(0);
  await page.getByRole('button',{name:/Voltar ao menu/}).click();
  await page.getByRole('button',{name:'Hall da Fama'}).click();
  await expect(page.getByRole('complementary',{name:'Carreiras arquivadas'})).toContainText('REP');
+ await expect(page.locator('.cx-hall .cx-carta')).toHaveCount(0);await expect(page.locator('.cx-hall')).not.toContainText(/cartas/i);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);expect(erros).toEqual([]);
 });
 for(const width of [390,1440])test('dilema do banco mostra chance e grava o resultado '+width,async({page})=>{

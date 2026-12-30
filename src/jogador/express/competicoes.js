@@ -39,6 +39,13 @@ function mataMata(equipes,rng,pernas=()=>1){
 
 function resumoUsuario(jogos,usuario){const partidas=jogos.filter(j=>j.a===usuario||j.b===usuario);return {jogos:partidas.length,golsPro:partidas.reduce((s,j)=>s+(j.a===usuario?j.ga:j.gb),0),golsContra:partidas.reduce((s,j)=>s+(j.a===usuario?j.gb:j.ga),0),cleanSheets:partidas.filter(j=>(j.a===usuario?j.gb:j.ga)===0).length};}
 
+/** Decisão em jogo único e campo neutro, com pênaltis no empate. */
+export function finalUnicaExpress({equipes,semente,usuario,nome}){
+ validar(equipes,2);
+ const r=confronto(...equipes,rngExpress(semente));
+ return {nome,campeao:r.vencedor.nome,vice:r.perdedor.nome,estatisticas:Object.fromEntries(equipes.map(e=>[e.nome,{nome,...resumoUsuario(r.jogos,e.nome)}])),usuario:resumoUsuario(r.jogos,usuario)};
+}
+
 export function gruposExpress({equipes,semente,usuario,tamanho=4,avancam=2,terceiros=0,turnos=1,pernasMata=1,nome='Copa',detalhar=false}){
  validar(equipes);
  if(!Number.isInteger(tamanho)||tamanho<3||equipes.length%tamanho||![1,2].includes(turnos)||avancam!==2)throw Error('Formato de grupos inválido.');

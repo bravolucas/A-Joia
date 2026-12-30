@@ -6,7 +6,7 @@ const num=(n,d)=>Number.isFinite(n)?n:d;
 const PRINCIPAIS=new Set(['inglaterra','espanha','italia','alemanha','franca']);
 const OUTRAS=new Set(['brasileirao','argentina','portugal','holanda','turquia','arabia','mls','sulamericano']);
 const DIVISOES={serieB:2,serieC:3,serieD:4};
-export function divisaoMercadoTecnico(liga=''){return DIVISOES[liga]||(/2$/.test(liga)?2:1);}
+export function divisaoMercadoTecnico(liga=''){return DIVISOES[liga]||(/2$/.test(liga)?2:/3$/.test(liga)?3:1);}
 export function nivelLigaMercadoTecnico(liga=''){
  const d=divisaoMercadoTecnico(liga);
  const raiz=liga.replace(/2$/,'');
@@ -38,7 +38,7 @@ export function avaliarTemporadaMercado(a={}){
  return {merito:clamp(merito,-15,22),tituloElite,continental,acesso:acesso&&!queda,queda,campeao,divisao,liga,surpresa};
 }
 const historia=t=>t?.modalidade==='historia'&&t.motorTecnicoVersao===2;
-const raizLiga=l=>typeof l==='string'?l.replace(/2$/,'').replace(/^serie[B-D]$/,'brasileirao'):null;
+const raizLiga=l=>typeof l==='string'?l.replace(/[23]$/,'').replace(/^serie[B-D]$/,'brasileirao'):null;
 // Só temporadas concluídas, com resultado verificável; avaliações de copas
 // pendentes não são usadas como mérito definitivo. Não altera o histórico salvo.
 export function temporadasMeritoHistoria(t={}){

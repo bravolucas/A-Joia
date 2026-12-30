@@ -2,6 +2,27 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 30/12/2026 — Express: a tela veste o clube atual
+
+- Fundo, moldura, linha do tempo, quadros e destaques assumem as duas cores do clube em que você está, como jogador ou técnico; na seleção, as cores do país.
+- Taças, notas, acesso, queda e os outros clubes da carreira mantêm as próprias cores. O contraste dos textos é calculado para cada clube.
+- Sem clube e no resumo final, volta o azul do A JOIA.
+
+## 30/12/2026 — Express: rebaixamento de verdade, seleções e carreira de técnico
+
+- **Rebaixamento em todas as divisões:** a segunda divisão agora rebaixa no Brasil (Séries B, C e D), Inglaterra, Espanha, Itália, Alemanha, França e Portugal. As terceiras divisões europeias existem só no Express; dá para cair, continuar no clube e subir de novo.
+- **Técnico de seleção:** disputa Copa do Mundo, Eurocopa, Copa América, Copa da Ásia, Copa Africana, Copa Ouro, Copa da Oceania e eliminatórias. A vaga na Copa sai da tabela das eliminatórias. O torneio aparece no convite, na festa do fim do ano, na linha do tempo e no detalhe da temporada.
+- **Técnico sem estilo de jogo:** saem Equilíbrio, Ataque e Defesa. Escolheu o clube, joga a temporada.
+- **De jogador para técnico:** a partir dos 33 anos um clube pode convidar o atleta para o banco, ao lado das propostas para seguir jogando. No fim da carreira a passagem é direta. A linha do tempo mostra as duas fases, idade por idade.
+- **Bola de Ouro** um pouco mais acessível no auge.
+
+## 30/12/2026 — Express: mais títulos coletivos, menos prêmios individuais
+
+- **Temporada mágica:** todo ano, alguns times sorteados em cada liga jogam perto do nível dos favoritos. Vale só naquele ano, para o seu clube ou para um rival, no jogador e no treinador.
+- **Taças novas:** Copa Sul-Americana, supercopas nacionais, Recopa Sul-Americana, Supercopa da UEFA e Copa Intercontinental FIFA.
+- **Prêmios individuais:** saem Craque da Galera, Seleção do Campeonato, Rei das Assistências e The Best. Ficam Bola de Ouro, Chuteira de Ouro, Luva de Ouro, Craque do Campeonato, Artilheiro e Joia do Ano, sem limite por temporada.
+- Carreiras em andamento mantêm o histórico; as regras novas valem das próximas temporadas em diante.
+
 ## 10/12/2026 — Ficha de jogador no padrão Football Manager + integração do Treinador História
 
 - **Ficha de jogador nova** (seu jogador, atletas reais do jogo e jogadores criados ao longo da carreira), aberta pela História do futebol → Jogadores:

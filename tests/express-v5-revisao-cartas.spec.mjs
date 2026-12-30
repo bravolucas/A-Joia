@@ -4,8 +4,11 @@ import {POSES_OBRIGATORIAS} from '../src/comum/identidadesCinematicas.js';
 import {FUNDOS_CARTA} from '../src/jogador/express/cartas.js';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import {SAVE_EXPRESS_ANUAL} from '../src/simulacao/chavesCarreira.js';
+import {CHAVE_PREVIA_CARTAS} from '../src/jogador/express/cartasVisiveis.js';
 
 const url='http://127.0.0.1:4173/A-Joia/';
+// As cartas estão escondidas no jogo; aqui a prévia fica ligada para continuar testando a coleção.
+test.beforeEach(({page})=>page.addInitScript(k=>localStorage.setItem(k,'1'),CHAVE_PREVIA_CARTAS));
 const modelos=Array.from({length:10},(_,i)=>'modelo-'+String(i+1).padStart(2,'0'));
 const completo=m=>POSES_OBRIGATORIAS.every(p=>existsSync(new URL('../arte/jornada/personagens/identidades/'+m+'/'+p+'.webp',import.meta.url)));
 const estado=modelo=>({versao:1,etapa:'decisao',ano:2031,perfil:{codigo:'revisao-'+modelo,nome:'Atleta Revisao',nac:'BRA',posicao:'ATA',idade:21,ovr:88,potencial:95,aparencia:{modelo,tom:'original'}},clube:'Flamengo',ofertas:[],divisoes:{},transferencias:[],totais:{jogos:42,gols:32,assist:10},temporadas:[{ano:2030,idade:20,clube:'Flamengo',ovrAntes:85,ovrDepois:88,jogos:42,gols:32,assist:10,titulos:[{tipo:'continental',nome:'Libertadores'}],premios:[{tipo:'premio',nome:'Bola de Ouro'}]}]});

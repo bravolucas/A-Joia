@@ -1,7 +1,7 @@
 // Legado: como a torcida de cada clube enxerga o atleta. Derivado do histórico, sem campo novo no save.
 import {rngExpress} from './motorAnual.js';
 const limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
-const PESO={liga:12,continental:16,copa:8,estadual:4,mundial:12};
+const PESO={liga:12,continental:16,copa:8,estadual:4,supercopa:4,mundial:12};
 /** Quanto a torcida gostou (ou não) de uma temporada. */
 export function carinhoTemporada(a){
  const jogos=a.jogos||0,presenca=Math.min(1,jogos/36);

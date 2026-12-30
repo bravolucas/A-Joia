@@ -1,3 +1,4 @@
+import {passagensTemporada,trocouNoMeio} from './passagensTemporada.js';
 import "./FechamentoSignature.css";
 import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {ImpactoJogador} from '../simulacao/MundoVivo.jsx';
@@ -62,8 +63,9 @@ export default function FechamentoTemporada({signature=false,c,card,onContinuar,
     {!signature&&numeros}
     <div className="ft-evolucao"><div><span>OVR</span><strong>{antes}<i>→</i>{depois}</strong><small>{delta>0?'+':''}{delta} na temporada</small></div><div><span>Nota</span><strong>{Number.isFinite(card.nota)?card.nota.toFixed(1):'—'}</strong><small>{card.status||'Temporada registrada'}</small></div></div>
     {signature&&<ImpactoJogador avaliacao={card.avaliacaoForca}/>}
+    {trocouNoMeio(card)&&<div className="ft-por-competicao" aria-label="Seus clubes na temporada">{passagensTemporada(card).map(p=><p key={p.clube}><strong><LinkEntidade tipo="clube" nome={p.clube}/></strong><span>{p.semNumeros?'até a janela':`${p.jogos} jogos · ${p.gols} gols · ${p.assist} assist.`}</span></p>)}</div>}
     {fatos.length>0&&<div className="ft-fatos">{fatos.map(f=><span key={f.texto}><i aria-hidden="true">{f.icone}</i><TextoComLinks>{f.texto}</TextoComLinks></span>)}</div>}
-    {porCompeticaoTemporada(card).length>1&&<div className="ft-por-competicao" aria-label="Seus números por competição">{porCompeticaoTemporada(card).map(x=><p key={x.nome}><strong><LinkEntidade tipo="competicao" nome={x.nome}/></strong><span>{x.jogos} jogos · {x.gols} gols · {x.assist} assist.</span></p>)}</div>}
+    {porCompeticaoTemporada(card).length>1&&<div className="ft-por-competicao" aria-label="Seus números por competição">{porCompeticaoTemporada(card).map(x=><p key={`${x.clube||""}:${x.nome}`}><strong><LinkEntidade tipo="competicao" nome={x.nome}/>{x.clube&&<small> · {x.clube}</small>}</strong><span>{x.jogos} jogos · {x.gols} gols · {x.assist} assist.</span></p>)}</div>}
     {card.selecao?.convocado&&<p className="ft-internacional">Seleção · {card.selecao.jogos||0} jogos · {card.selecao.gols||0} gols · {card.selecao.assist||0} assistências</p>}
     {card.manchetes?.length>0&&<><h2 className="ft-sub">Na imprensa</h2><ul className="ft-manchetes" aria-label="Manchetes sobre você">{card.manchetes.map((m,i)=><li key={i}><span><TextoComLinks>{m.texto}</TextoComLinks></span>{(m.torcida||m.moral)?<small>{m.torcida?`Torcida ${m.torcida>0?'+':''}${m.torcida}`:''}{m.torcida&&m.moral?' · ':''}{m.moral?`Moral ${m.moral>0?'+':''}${m.moral}`:''}</small>:null}</li>)}</ul></>}
     {destaques.length>0&&<><h2 className="ft-sub">O que marcou o ano</h2><ul className="ft-destaques">{destaques.slice(0,3).map((t,i)=><li key={i}><TextoComLinks pessoas={pessoasRecordes}>{t}</TextoComLinks></li>)}</ul></>}

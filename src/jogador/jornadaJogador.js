@@ -1,3 +1,4 @@
+import {clubesDaTemporada,jogouPeloClube} from './passagensTemporada.js';
 import {iniciarCamisas,prepararCamisaClube,numeroSelecaoDe} from './camisasCarreira.js';
 import {iniciarProjetoChegada,prepararProjetoTemporada,fecharProjetoTemporada,projetoDoClube,reputacaoDeEstilo} from './projetosCarreira.js';
 import {narrarEco,noticiaRival} from './narrativasContinuas.js';
@@ -100,7 +101,7 @@ export function pesoProjeto(c,destino){
  return peso;
 }
 export function memoriaTorcida(c,nome=clubeAtual(c)){
- const anos=(c.temporadas||[]).filter(t=>t.clube===nome),titulos=(c.lista||[]).filter(t=>t.clube===nome&&semPremio(t));
+ const anos=(c.temporadas||[]).filter(t=>jogouPeloClube(t,nome)),titulos=(c.lista||[]).filter(t=>t.clube===nome&&semPremio(t));
  const volta=(c.transferencias||[]).findLast(t=>t.para===nome&&anos.some(a=>a.ano<t.ano));
  const ruim=(c.transferencias||[]).findLast(t=>t.de===nome&&(['traicao','forcada'].includes(t.tipo)||t.cena?.tipo==='ruptura'));
  if(volta)return `A torcida lembra do seu retorno em ${volta.ano}${titulos.length?` e de ${titulos.length} título(s) juntos`:''}.`;
@@ -109,7 +110,7 @@ export function memoriaTorcida(c,nome=clubeAtual(c)){
  return anos.length?`${anos.length} temporada(s) defendendo este clube fazem parte da sua história.`:'Uma relação que começa a ser construída em campo.';
 }
 export function cenaDespedida(c,t,saida){
- const anos=(c.temporadas||[]).filter(a=>a.clube===t.de),titulos=(c.lista||[]).filter(a=>a.clube===t.de&&semPremio(a)),torcida=c.torcida?.[t.de]??30;
+ const anos=(c.temporadas||[]).filter(a=>jogouPeloClube(a,t.de)),titulos=(c.lista||[]).filter(a=>a.clube===t.de&&semPremio(a)),torcida=c.torcida?.[t.de]??30;
  const tipo=t.tipo==='aposentadoria'?'aposentadoria':t.tipo==='retornoEmprestimo'?'retornoEmprestimo':t.tipo==='emprestimo'?'emprestimo':t.tipo==='traicao'||saida==='forcada'?'ruptura':titulos.length>=3&&torcida>=65?'estadio':t.de===c.primeiroClube&&anos.length>=1&&torcida>=45?'base':c.idade<=23&&clubeDe(t.para).forca>=clubeDe(t.de).forca+8?'ascensao':anos.length>=4&&torcida>=60?'homenagem':t.valor===0&&anos.length>=2?'imprensa':'vestiario';
  const dados={ascensao:['Uma porta se abriu','O próximo desafio é maior. A despedida leva a gratidão por quem abriu o caminho.'],aposentadoria:['Obrigado pelo futebol','A última volta pelo gramado reúne quem fez parte desta história.'],retornoEmprestimo:['Aprendizado na bagagem','O empréstimo terminou. Os jogos e a evolução ficam registrados no relatório de volta.'],emprestimo:['Até breve, não adeus','Uma temporada longe pode abrir espaço para crescer. O vínculo com a casa continua.'],ruptura:['Pela porta dos fundos','O fim do ciclo aconteceu longe da festa. Uma saída difícil deixa marcas.'],estadio:['Uma volta para agradecer',`A torcida aplaude a passagem de ${anos.length} temporadas e ${titulos.length} títulos.`],base:['O abraço de quem acreditou','No CT, o primeiro orientador se despede do garoto que viu começar.'],homenagem:['A casa reconhece sua história','Companheiros e funcionários se reúnem para agradecer os anos juntos.'],imprensa:['Palavras antes da partida','Diante dos microfones, você encerra um capítulo e agradece pelo caminho.'],vestiario:['Última passagem pelo vestiário','A mala está pronta. Restam os cumprimentos de quem dividiu o campo.']}[tipo];
  return{tipo,titulo:dados[0],texto:dados[1],clube:t.de,ano:t.ano,temporadas:anos.length,titulos,torcida};
@@ -121,7 +122,7 @@ export function registrarTransferenciaJornada(c,t,saida){
  t.cena=cenaDespedida(c,t,saida);
  const conhecidos=j.duplas.filter(d=>!d.aposentado&&d.clube===t.para);
  const paisIgual=clubeDe(t.de).pais===clubeDe(t.para).pais,idiomaIgual=idiomaClube(t.de)===idiomaClube(t.para)||j.idiomas.includes(idiomaClube(t.para));
- const retornou=(c.temporadas||[]).some(a=>a.clube===t.para);
+ const retornou=(c.temporadas||[]).some(a=>jogouPeloClube(a,t.para));
  const total=paisIgual||retornou?1:idiomaIgual?1:2;
  j.ultimaMudanca=t;
  j.adaptacao={clube:t.para,de:t.de,idioma:idiomaClube(t.para),inicio:t.ano,total,restantes:retornou&&idiomaIgual?0:Math.max(1,total-(conhecidos.length?1:0)),continuidade:retornou,reuniao:conhecidos[0]?.nome||null};
@@ -229,7 +230,7 @@ export function fecharJornada(c,card){
  if(card.rival){const noticia=noticiaRival(c,card,j.rivalMemorias);if(noticia)n.noticias.push(noticia);const r=card.rival;const m={ano:card.ano,clube:r.clube,premio:r.bola&&r.bola<=20?r.bola:null,transferencia:r.mudou||null,gols:r.gols||0,assist:r.assist||0};j.rivalMemorias=[...j.rivalMemorias,m].slice(-8);}
  for(const m of momentos){
   const nome=m.adversario?.nome;if(!nome)continue;
-  if((c.temporadas||[]).some(t=>t.clube===nome))n.noticias.push({tipo:'reencontro',titulo:`Contra o antigo ${nome}`,detalhe:`${m.acertou?'Você decidiu o lance.':'A oportunidade escapou.'} ${memoriaTorcida(c,nome)}`});
+  if((c.temporadas||[]).some(t=>jogouPeloClube(t,nome)))n.noticias.push({tipo:'reencontro',titulo:`Contra o antigo ${nome}`,detalhe:`${m.acertou?'Você decidiu o lance.':'A oportunidade escapou.'} ${memoriaTorcida(c,nome)}`});
   if((card.rival?.clube||c.rival?.clube)===nome){const anterior=[...j.rivalMemorias].reverse().find(x=>x.confronto&&x.ano<card.ano);if(anterior&&typeof anterior.acertou==='boolean'&&typeof m.acertou==='boolean')n.noticias.push({tipo:'rival',titulo:`Outro capítulo contra ${c.rival?.nome||'seu rival'}`,detalhe:`Em ${anterior.ano}, ${anterior.acertou?'você decidiu o lance':'sua oportunidade escapou'}. Agora, contra o ${nome}, ${m.acertou?'você aproveitou a chance':'o lance não deu certo'}.`});j.rivalMemorias=[...j.rivalMemorias,{ano:card.ano,clube:nome,confronto:true,acertou:m.acertou}].slice(-8);}
  }
  if(j.mentor){
@@ -249,7 +250,7 @@ export function fecharJornada(c,card){
  n.noticias=n.noticias.sort((a,b)=>(a.tipo==='funcao'?1:0)-(b.tipo==='funcao'?1:0)).slice(0,6);
 }
 export function legadoNarrativo(c){
- const ts=c.temporadas||[],clubes=[...new Set(ts.map(t=>t.clube))],idolos=Object.values(c.torcida||{}).filter(n=>n>=75).length,labels=[];
+ const ts=c.temporadas||[],clubes=[...new Set(ts.flatMap(clubesDaTemporada))],idolos=Object.values(c.torcida||{}).filter(n=>n>=75).length,labels=[];
  if(idolos)labels.push({nome:'Ídolo local',motivo:`Identificação de ídolo em ${idolos} clube(s).`});
  if(clubes.length>=5)labels.push({nome:'Viajante do futebol',motivo:`Temporadas disputadas por ${clubes.length} clubes.`});
  if(c.jornada?.capitao||c.jornada?.memorias?.some(m=>m.tipo==='capitao'))labels.push({nome:'Líder de vestiário',motivo:'Recebeu a braçadeira pela trajetória e confiança.'});
@@ -281,7 +282,7 @@ export function atualizarGeracaoSelecao(c,ano=c.ano){
 export function contextoReencontro(c,momento){
  const nome=momento?.adversario?.nome;
  if(!nome||momento.adversario.tipo==='selecao')return null;
- const passagens=(c.temporadas||[]).filter(t=>t.clube===nome);
+ const passagens=(c.temporadas||[]).filter(t=>jogouPeloClube(t,nome));
  if(!passagens.length)return null;
  const id=`${c.ano}:${nome}`,reacao=c.jornada?.reacoesReencontro?.find(r=>r.id===id);
  return {id,clube:nome,temporadas:passagens.length,lembranca:memoriaTorcida(c,nome),reacao};
@@ -296,7 +297,7 @@ export function reagirReencontro(c,momento,tipo){
 }
 export function celebracaoMomento(c,momento){
  const adv=momento?.adversario?.nome,mini=momento?.mini;
- if(adv&&(c.temporadas||[]).some(t=>t.clube===adv))return{tipo:'reencontro',titulo:'Respeito pela história',texto:'Um lance decisivo diante do antigo clube.'};
+ if(adv&&(c.temporadas||[]).some(t=>jogouPeloClube(t,adv)))return{tipo:'reencontro',titulo:'Respeito pela história',texto:'Um lance decisivo diante do antigo clube.'};
  if(['defesa','reflexo'].includes(mini))return{tipo:'defesa',titulo:'Mãos que decidem',texto:'A defesa também escreve uma carreira.'};
  if(['interceptacao'].includes(mini))return{tipo:'defesa',titulo:'Leitura que decide',texto:'Você protegeu o time no lance decisivo.'};
  if(['passe','cruzamento'].includes(mini))return{tipo:'parceria',titulo:'O gol começou no seu passe',texto:'Uma decisão construída em equipe.'};

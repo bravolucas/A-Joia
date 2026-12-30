@@ -37,6 +37,7 @@ import {veiculoColetivaH10,registrarColetivaH10,relacoesImprensaH10} from './his
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
 import {perfilProducaoH6} from './historia2/producaoPartida.js';
 import {notaNaReguaH6} from './historia2/notaPartida.js';
+import {clubeDoTitulo,clubesDaTemporada,numerosPeloClube} from './passagensTemporada.js';
 import {completarHistoricoCopasMundo} from '../simulacao/copasExternasMundo.js';
 import {iniciarCopaCompartilhada} from './copaSelecaoCompartilhada.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
@@ -2159,15 +2160,16 @@ function fecharTemporadaBase(c0, card0) {
   // contagem de cada taça (para "seu 3º Brasileirão")
   card.titulos = card.titulos.map((t) => {
     const n = c.lista.filter((x) => x.nome === t.nome).length + 1;
-    return { ...t, n, primeiro: c.lista.length === 0 };
+    return { ...t, n, primeiro: c.lista.length === 0, ...(card.trechosH8?.length ? { clube: clubeDoTitulo(card, t) } : {}) };
   });
   const nTit = card.titulos.filter((t) => !ehPremioIndividual(t.tipo)).length;
   card.titulos.forEach((t) => {
     c.titulos[t.tipo] = (c.titulos[t.tipo] || 0) + 1;
     const pelaSelecao = ehTituloSelecao(t.tipo);
-    c.lista.push({ ano: card.ano, nome: t.nome, tipo: t.tipo, clube: pelaSelecao ? nacDe(c.nac).label : ehPremioIndividual(t.tipo) ? "Individual" : card.clube });
+    c.lista.push({ ano: card.ano, nome: t.nome, tipo: t.tipo, clube: pelaSelecao ? nacDe(c.nac).label : ehPremioIndividual(t.tipo) ? "Individual" : clubeDoTitulo(card, t) });
   });
-  c.campeaoContinental = card.titulos.some((t) => t.tipo === "continental" && !/Sul-Americana|Europa League|Conference/.test(t.nome)) && !card.emprestado ? card.clube : null;
+  const tituloContinental = card.titulos.find((t) => t.tipo === "continental" && !/Sul-Americana|Europa League|Conference/.test(t.nome));
+  c.campeaoContinental = tituloContinental && !card.emprestado ? clubeDoTitulo(card, tituloContinental) : null;
 
   simularDefesas(c,card);
   const internacionais=[card.selecao,card.amistososSelecao].filter(t=>t?.convocado);
@@ -3653,7 +3655,7 @@ export const EVENTOS_CAMPO = [
   },
   {
     id: "recordeClube", icone: "📜",
-    peso: (c) => { if (c.posicao === "GOL") return 0; const g = c.temporadas.filter((s) => s.clube === c.clubeNome).reduce((a, s) => a + s.gols, 0); return g >= 50 && unico(c, `recorde:${c.clubeNome}`) ? 2 : 0; },
+    peso: (c) => { if (c.posicao === "GOL") return 0; const g = c.temporadas.reduce((a, s) => a + numerosPeloClube(s, c.clubeNome).gols, 0); return g >= 50 && unico(c, `recorde:${c.clubeNome}`) ? 2 : 0; },
     titulo: (c) => `Perto de virar o maior artilheiro do ${c.clubeNome}`,
     texto: () => "Faltam poucos gols para a marca histórica. A imprensa faz contagem regressiva.",
     opcoes: () => [
@@ -4317,7 +4319,7 @@ export function textoCompartilhar(c) {
     `⚽ ${c.totais.gols} gols · 🅰️ ${c.totais.assist} assist. · ${c.totais.jogos} jogos · OVR máx. ${c.picoOvr}`,
     `🏆 ${tituloPorNome(c.lista) || "sem títulos"}`,
     `💼 Ganhou ${formatarValor(c.ganhosTotais || 0)} na carreira · patrimônio final ${formatarValor(c.patrimonio || 0)}`,
-    `Clubes: ${[...new Set(c.temporadas.map((s) => s.clube))].join(" → ")}`,
+    `Clubes: ${[...new Set(c.temporadas.flatMap(clubesDaTemporada))].join(" → ")}`,
   ];
   if (c.lenda) linhas.splice(3, 0, `🪞 Você foi como ${c.lenda.nome} (${c.lenda.similaridade}% de semelhança)`);
   if (c.posCarreira) linhas.push(`${c.posCarreira.icone} Depois da bola: ${c.posCarreira.nome} — ${c.posCarreira.manchete}${c.posCarreira.titulos?.length ? ` (${c.posCarreira.titulos.length} títulos)` : ""}`);

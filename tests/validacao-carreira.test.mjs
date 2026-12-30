@@ -4,6 +4,10 @@ import {avaliarNotaH6,notaNaReguaH6,ORIGEM_NOTA_H6} from '../src/jogador/histori
 import {criarJogador,iniciarCopa,jogarTemporada,aplicarMomento,fecharTemporada,DISTANCIA_MAXIMA_CONVOCACAO} from '../src/jogador/rapido.js';
 import {dadosCalendarioJogador} from '../src/jogador/copasJogador.js';
 
+import {passagensTemporada,jogouPeloClube,clubeDoTitulo} from '../src/jogador/passagensTemporada.js';
+import {porCompeticaoTemporada} from '../src/jogador/FechamentoTemporadaDados.js';
+import {dadosMeuClube} from '../src/jogador/meuClubeSignature.js';
+
 const card=(posicao,extra={})=>({ano:2030,clube:'A',posicao,livroH6:{versao:1,atletaId:'x',ano:2030,clube:'A',perfilProducao:{modo:'ativo',avaliacao:1,reguaNota:1,atletaId:'x',ano:2030,clube:'A',posicao}},...extra});
 const jogo=(golsCasa,golsFora)=>({casa:'A',fora:'B',golsCasa,golsFora});
 const lances={jogou:true,titular:true,minutos:90,gols:0,assist:0};
@@ -46,4 +50,16 @@ test('troca no meio do ano: o total continua sendo o da liga inteira',()=>{
  const k={ano:2026,clube:'A',ligaNome:'Série B',calendarioLigasExternas:{equipes:[],ligas:{}},ligaPropria:{liga:'serieB',indice:6,rodadas,trechoH8:1}};
  assert.equal(dadosCalendarioJogador(k).totalJogos,38);
  delete k.ligaPropria.trechoH8;assert.equal(dadosCalendarioJogador(k).totalJogos,19);
+});
+test('troca no meio do ano: cada clube fica com os próprios jogos, ligas e títulos',()=>{
+ const l=(nome,clube,jogos,gols)=>({nome,clube,jogos,gols,assist:0});
+ const t={ano:2026,clube:'Náutico',ligaNome:'Série B',jogos:29,gols:9,assist:0,trechosH8:[{clube:'Santos'}],copaLances:{Paulista:{jogos:3,gols:1}},
+  porCompeticao:[l('Paulista','Santos',3,1),l('Brasileirão','Santos',5,2),l('Série B','Náutico',21,6)],
+  torneios:[{nome:'Paulista',trechoH8:0},{nome:'Copa do Brasil',trechoH8:0,semAtletaH8:true}]};
+ assert.deepEqual(passagensTemporada(t).map(p=>[p.clube,p.jogos,p.gols]),[['Santos',8,3],['Náutico',21,6]]);
+ assert.deepEqual(porCompeticaoTemporada(t).map(x=>[x.nome,x.clube,x.jogos]),[['Paulista','Santos',3],['Brasileirão','Santos',5],['Série B','Náutico',21]]);
+ assert.equal(clubeDoTitulo(t,{nome:'Paulista'}),'Santos');assert.equal(clubeDoTitulo(t,{nome:'Série B'}),'Náutico');
+ assert.ok(jogouPeloClube(t,'Santos')&&!jogouPeloClube(t,'Vasco'));
+ assert.equal(dadosMeuClube({clubeNome:'Náutico',temporadas:[t]}).temporadas[0].jogos,21);
+ assert.deepEqual(passagensTemporada({clube:'Santos',jogos:10,gols:1,assist:2}),[{clube:'Santos',jogos:10,gols:1,assist:2}]);
 });

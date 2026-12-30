@@ -88,7 +88,8 @@
 .cc-signature .cc-tons button { border-radius: 2px; min-height: 44px; }
 .cc.cc-signature:has(footer) { padding-bottom: 28px; }
 .cc.cc-signature > footer { position: static; transform: none; width: 100%; border-top: 0; margin: 18px 0 0; padding: 0 0 env(safe-area-inset-bottom); background: transparent; backdrop-filter: none; }
-.cc-signature footer > span { color: var(--sig-muted); font-variant-numeric: tabular-nums; }
+.cc-signature footer > span { color: var(--sig-muted); font-variant-numeric: tabular-nums; text-align: center; }
+.cc-signature .cc-falta { display: block; margin-top: 4px; color: var(--sig-gold); font-size: 12px; }
 .cc-signature .cc-voltar { color: var(--sig-muted); }
 .cc-signature .cc-avancar { min-height: 54px; min-width: 208px; border-radius: 0; background: var(--sig-gold); color: var(--sig-ink); font: 600 18px/1.1 var(--sig-display); text-transform: uppercase; clip-path: polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%); }
 .cc-signature .cc-avancar:focus-visible { clip-path: none; }

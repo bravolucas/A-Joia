@@ -22,6 +22,28 @@ export function bonusPosicionalNotaH6(perfil,lances,duracao,golsSofridos){
   ?clamp(g.defesas*.07,0,.28):0;
  return clamp(acerto+acao+defesa,-.16,.38);
 }
+/**
+ * Régua por posição: `base` é a nota de partida sem lances e `media`/`desvio`
+ * descrevem a média de temporada (calibrados com 169 temporadas simuladas).
+ * Sem isso o goleiro ficava sempre abaixo de 6,5, por mais que jogasse bem.
+ */
+const REGUA_NOTA={
+ GOL:{base:6.7,media:6.7,desvio:.1},
+ defesa:{base:6.55,media:6.82,desvio:.2},
+ meio:{base:6.35,media:6.74,desvio:.22},
+ ataque:{base:6.2,media:6.95,desvio:.34}
+};
+const reguaDe=posicao=>REGUA_NOTA[posicao==='GOL'?'GOL':['VOL','MC'].includes(posicao)?'meio':defensivos.has(posicao)?'defesa':'ataque'];
+/**
+ * Nota da temporada na escala dos limites de `fecharTemporada` (6,05 a 8,2),
+ * comparando o atleta com o normal da posição. Temporada sem a régua: nota como está.
+ */
+export function notaNaReguaH6(card){
+ const p=card?.livroH6?.perfilProducao;
+ if(card?.origemNota!==ORIGEM_NOTA_H6||p?.reguaNota!==1||!Number.isFinite(card.nota))return card?.nota;
+ const {media,desvio}=reguaDe(p.posicao);
+ return 7.07+.64*(card.nota-media)/desvio;
+}
 export function avaliarNotaH6(card,jogo,usuario,lances){
  const h=card?.livroH6,p=h?.perfilProducao;
  if(p?.modo!=='ativo'||p.avaliacao!==1||h.versao!==1||h.conflito||p.atletaId!==h.atletaId||p.ano!==h.ano||p.ano!==card.ano||p.clube!==h.clube||p.clube!==card.clube||p.clube!==usuario||p.posicao!==card.posicao)return null;
@@ -38,7 +60,7 @@ export function avaliarNotaH6(card,jogo,usuario,lances){
   if(defensivos.has(p.posicao))saldo+=gc===0?.35:-Math.min(.45,gc*.12);
  }
  const contextoPosicional=bonusPosicionalNotaH6(p,lances,d,gc);
- const nota=Math.round(clamp(6.2+saldo+lances.gols*.95+lances.assist*.65+contextoPosicional,3,10)*10)/10;
+ const nota=Math.round(clamp((p.reguaNota===1?reguaDe(p.posicao).base:6.2)+saldo+lances.gols*.95+lances.assist*.65+contextoPosicional,3,10)*10)/10;
  return {nota,origemNota:ORIGEM_NOTA_H6};
 }
 export function resumirNotasH6(partidas){

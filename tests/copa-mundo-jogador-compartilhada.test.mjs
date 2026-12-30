@@ -44,7 +44,8 @@ test('estratégias, pênaltis, salvamento e resumo não duplicam títulos',()=>{
 });
 
 test('carreira automatica nao cria uma segunda Copa interativa',()=>{
- const {c}=origem();const r=jogarTemporada(c);
+ const {c}=origem();for(const k of Object.keys(c.attrs))c.attrs[k]=89; // nível de seleção: longe do corte não há Copa
+ const r=jogarTemporada(c);
  assert.equal(r.card.copaCompartilhada,undefined,'modo automatico deve conservar o fluxo anterior');
  assert.ok(r.card.copa,'a Copa legacy continua gerada');
 });

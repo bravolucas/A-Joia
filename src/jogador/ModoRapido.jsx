@@ -107,7 +107,8 @@ import confetti from "canvas-confetti";
 import { ARTE, ARTE_EVENTO, logoCompeticao, bandeiraDe, escudoDe } from "../comum/arte.js";
 import { POSICOES, NACIONALIDADES, PERSONALIDADES, EMPRESARIOS, EMOJI_NACIONALIDADE } from "../dados/data.js";
 import { Gema, ClubDot, Brasao, Confetti, ApresentacaoNovoClube, FreeKickMini, PasseMini } from "../comum/components.jsx";
-import JanelaTransferenciasH8 from './JanelaTransferenciasH8.jsx';
+import JanelaTransferenciasH8,{ConfirmacaoJanelaH8} from './JanelaTransferenciasH8.jsx';
+import {passagensTemporada,trocouNoMeio} from './passagensTemporada.js';
 import {abrirJanelaH8,negociarJanelaH8,decidirJanelaH8} from './rapido.js';
 import { calcularSucessoFalta, tipoResultadoFalta } from "../comum/lib.js";
 import { TacaCompeticao } from "../comum/trofeus.jsx";
@@ -419,7 +420,9 @@ function TabelaCarreira({ c, proxima = true, compacta = true, signature = false 
                 <span className="w-[30px] h-[26px] rounded-lg bg-[#27272A] flex items-center justify-center text-[13px] font-bold text-[#E4E4E7]">{signature && s.ano != null ? <>{s.ano}<small>{s.idade} anos</small></> : s.idade}</span>
                 <span className="flex items-center gap-1.5 min-w-0">
                   <ClubDot club={clubeDe(s.clube)} size={signature ? 24 : 18} />
-                  <span className="truncate text-[14px] font-semibold text-[#F4F4F5]"><LinkEntidade tipo="clube" nome={s.clube}/></span>
+                  <span className="truncate text-[14px] font-semibold text-[#F4F4F5]"><LinkEntidade tipo="clube" nome={s.clube}/>
+                    {trocouNoMeio(s) && passagensTemporada(s).slice(0, -1).map((p) => <small key={p.clube} className="block truncate text-[11px] font-normal text-[#A1A1AA]">veio do {p.clube}{p.semNumeros ? "" : ` · ${p.jogos} j · ${p.gols} g`}</small>)}
+                  </span>
                   {tit > 0 && <span className="shrink-0 flex items-center gap-0.5 text-[11px] font-bold text-[#EBC557]" title={`${tit} título(s) pelo clube`}><TacaCompeticao tipo="liga" size={11} />{tit > 1 ? tit : ""}</span>}
                   {titSel > 0 && <span className="shrink-0 flex items-center gap-0.5 text-[11px] font-bold text-[#EBC557]" title={`${titSel} título(s) pela seleção`} aria-label={`${titSel} título(s) pela seleção`}><Bandeira nac={c.nac} size={11} /><TacaCompeticao tipo="copaMundo" size={11} />{titSel > 1 ? titSel : ""}</span>}
                   {s.acesso && <span className="shrink-0 text-[10px] font-bold px-1.5 rounded-full bg-[#16A34A] text-white">ACESSO</span>}
@@ -1695,7 +1698,7 @@ function FotoMini({ src, size = 28, className = "" }) {
 /* clube onde jogou mais partidas */
 function clubeDaVida(c) {
   const jogos = {};
-  c.temporadas.forEach((s) => { jogos[s.clube] = (jogos[s.clube] || 0) + s.jogos; });
+  c.temporadas.forEach((s) => passagensTemporada(s).forEach((p) => { jogos[p.clube] = (jogos[p.clube] || 0) + p.jogos; }));
   return Object.entries(jogos).sort((a, b) => b[1] - a[1])[0]?.[0] || c.temporadas[c.temporadas.length - 1]?.clube;
 }
 
@@ -2896,7 +2899,11 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     const p=k.calendarioCopas;
     if(!p&&!proximoCompromissoJogador(k)){try{aposFechar(c,fecharTemporada(atleta,k));}catch(erro){ERRO_SAVE(erro.message||'Não foi possível encerrar a temporada.');}return;}
     const etapa=etapaAgendaJogador(k);
-    if(etapa==='janelaH8')k=abrirJanelaH8(atleta,k);
+    if(etapa==='janelaH8'){
+      k=abrirJanelaH8(atleta,k);
+      // Sem nenhuma proposta não há o que decidir: a temporada segue sem parar.
+      if(!k.janelaH8?.ofertas?.length){const r=decidirJanelaH8(atleta,k,{acao:'recusar'});seguirAgendaJogador(r.c,r.card);return;}
+    }
     setEstadualAberto(true);setEstado({etapa,c:atleta,card:k,ultimo:estado.ultimo,auto:false});
   };
   const retomadaSemEvento=useRef(null);
@@ -3075,7 +3082,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const nova = () => {setSolicitacaoMuseuFinal(0);setEstado({ etapa: "criacao" });};
   const comecarTecnico = () => {setSolicitacaoMuseuFinal(0);setEstado((st) => ({ ...st, etapa: "tecnico", c: st.c.tecnico?st.c:(()=>{const carreira=iniciarCarreiraTecnico(st.c);return {...carreira,tecnico:{...carreira.tecnico,motorTecnicoVersao:2}};})() }));};
 
-  const infoChegada=c&&c.camisas?.clubes?.[c.emprestimo?.destino||c.clubeNome]&&c.flags?.baseEscolhida&&!c.tecnico&&!c.aposentado&&etapa==='evento'&&evento?.id!=='base'?camisaInfo(c):null;
+  const infoChegada=c&&c.camisas?.clubes?.[c.emprestimo?.destino||c.clubeNome]&&c.flags?.baseEscolhida&&!c.tecnico&&!c.aposentado&&(etapa==='evento'&&evento?.id!=='base'||etapa==='janelaH8'&&card?.janelaH8?.decisao?.acao==='transferencia')?camisaInfo(c):null;
   const faltaPlano=!!(infoChegada&&infoChegada.chegada>0&&!c.jornada?.espacoClubes?.[c.emprestimo?.destino||c.clubeNome]?.plano&&c.lojaAnoEmCurso!==c.ano);
   const clubePendente=!!(infoChegada&&(!infoChegada.escolhido||faltaPlano));
   const chegadaSelecaoAtiva=!!(c&&!c.tecnico&&!c.aposentado&&(apresentacaoSelecao||(etapa==='copa'&&card?.copa?.convocado)||(etapa==='momento'&&card?.pendente?.tipo==='selecao')));
@@ -3092,7 +3099,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const chegadaPendente=clubePendente||temChegadaSelecao;
   const receberNumero=(numero,alvo='clube')=>{
     const novo=escolherCamisa(alvo==='selecao'?cDaSelecao:c,numero,alvo);
-    setEstado(st=>{const k=st.card?structuredClone(st.card):st.card;if(alvo==='selecao'&&k){k.numeroSelecao=novo.numeroSelecao;for(const e of [k.copa?.elenco,k.selecao?.elenco])if(e)sincronizarCamisasSelecao(novo,e);}return {...st,c:novo,card:k,auto:false};});
+    setEstado(st=>{const k=st.card?structuredClone(st.card):st.card;if(alvo==='clube'&&k&&st.etapa==='janelaH8')k.numero=novo.numero;if(alvo==='selecao'&&k){k.numeroSelecao=novo.numeroSelecao;for(const e of [k.copa?.elenco,k.selecao?.elenco])if(e)sincronizarCamisasSelecao(novo,e);}return {...st,c:novo,card:k,auto:false};});
     setApresentacao(v=>v?{...v,c:novo}:v);setApresentacaoSelecao(v=>v?{...v,c:novo}:v);
   };
   const receberPlano=id=>{const novo=definirPlanoEspaco(c,id);setEstado(st=>({...st,c:novo,auto:false}));setApresentacao(v=>v?{...v,c:novo}:v);};
@@ -3207,11 +3214,12 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         )}
         {centralSignature&&painelCentralH2}
         {etapa === "negociacao" && estado.neg && <TelaNegociacao signature={chaveSave===SAVE_HISTORIA} c={c} n={estado.neg} onAjustar={ajustarNeg} onAssinar={assinar} onSair={sairNeg} onTrocaLuvas={(p) => setEstado((st) => ({ ...st, neg: trocarSalarioPorLuvas(st.neg, p) }))} />}
-        {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className={chaveSave===SAVE_HISTORIA?"sig-agenda":"max-w-xl mx-auto rp-painel p-4"}><CalendarioTemporada modoJogador signature={chaveSave===SAVE_HISTORIA} dados={dadosCalendarioJogador(card)} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirLiga={()=>setLigaMinimizada(null)} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
+        {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className={chaveSave===SAVE_HISTORIA?"sig-agenda":"max-w-xl mx-auto rp-painel p-4"}>{c.transferenciaAcordadaH8?.ano===card.ano&&<p className="mb-3 rounded-lg border border-[#D8B44A]/40 p-2 text-sm" role="note">Acordo assinado com o <strong>{c.transferenciaAcordadaH8.clube}</strong>: você muda ao fim desta temporada.</p>}<CalendarioTemporada modoJogador signature={chaveSave===SAVE_HISTORIA} dados={dadosCalendarioJogador(card)} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirLiga={()=>setLigaMinimizada(null)} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && !estadualAberto && <section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">Copa de seleções</h2><p className="my-3 text-sm">O sorteio, o chaveamento e suas estratégias estão salvos.</p><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>Retomar Copa do Mundo →</button></section>}
         {etapa === "copa" && (!card?.copaCompartilhada||card.copa.fim) && card?.copa && <TelaCopa signature={fichaSignature} key={`${card.copa.etapa}:${card.copa.fase}:${card.copa.jogos.length}`} c={c} card={card} jogadaSalva={estado.copaJogada} onRegistrar={jogada=>setEstado(st=>({...st,copaJogada:jogada,auto:false}))} onAvancar={avancarCopa} />}
-        {etapa === "janelaH8" && card?.janelaH8 && <JanelaTransferenciasH8 signature={!!fichaSignature} c={c} card={card} ocupado={salvando} onNegociar={(clube,objetivo)=>{try{setEstado(st=>({...st,card:negociarJanelaH8(c,card,clube,objetivo),auto:false}));}catch(erro){ERRO_SAVE(erro.message||'Não foi possível negociar esta proposta.');}}} onDecidir={decisao=>{try{const r=decidirJanelaH8(c,card,decisao);seguirAgendaJogador(r.c,r.card);}catch(erro){ERRO_SAVE(erro.message||'Não foi possível registrar a decisão da janela.');}}}/>}
+        {etapa === "janelaH8" && card?.janelaH8?.decisao && <ConfirmacaoJanelaH8 signature={!!fichaSignature} c={c} card={card} ocupado={salvando} onSeguir={()=>seguirAgendaJogador(c,card)}/>}
+        {etapa === "janelaH8" && card?.janelaH8 && !card.janelaH8.decisao && <JanelaTransferenciasH8 signature={!!fichaSignature} c={c} card={card} ocupado={salvando} onNegociar={(clube,objetivo)=>{try{setEstado(st=>({...st,card:negociarJanelaH8(c,card,clube,objetivo),auto:false}));}catch(erro){ERRO_SAVE(erro.message||'Não foi possível negociar esta proposta.');}}} onDecidir={decisao=>{try{const r=decidirJanelaH8(c,card,decisao);if(decisao.acao==='recusar')seguirAgendaJogador(r.c,r.card);else setEstado(st=>({...st,etapa:'janelaH8',c:r.c,card:r.card,auto:false}));}catch(erro){ERRO_SAVE(erro.message||'Não foi possível registrar a decisão da janela.');}}}/>}
         {etapa === "retomarTemporada" && <section className="max-w-xl mx-auto rp-painel p-5"><button className="rp-btn rp-ouro" disabled={salvando} onClick={()=>seguirAgendaJogador(c,card)}>Continuar temporada →</button></section>}
         {etapa === "momento" && card?.pendente && <TelaMomento key={`${card.ano}:${(card.momentos || []).length}`} c={c} momento={card.pendente} onReacao={tipo=>setEstado(st=>({...st,c:reagirReencontro(st.c,{...st.card.pendente,adversario:contextoMomento(st.c,st.card.pendente).adversario},tipo)}))} onRegistrar={r=>setEstado(st=>({...st,auto:false,card:{...st.card,pendente:{...st.card.pendente,mini:r.mini,decisaoJogo:r,lance:{...(st.card.pendente.lance||{}),disputa:false,minuto:st.card.pendente.lance?.minuto||89,gp:st.card.pendente.lance?.gp||0,gc:st.card.pendente.lance?.gc||0}}}}))} onFim={fimMomento} />}
 

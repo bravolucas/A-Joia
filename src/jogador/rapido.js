@@ -30,6 +30,8 @@ import {avaliarPromessaH5,bonusJanelaPromessaH5} from './historia2/conversaTecni
 import {efeitoJanelaIdentificacaoH11} from './historia2/identificacaoH11.js';
 import {receitaPatrocinioH13} from './historia2/patrociniosH13.js';
 import {promessaQuebradaH9,registrarDilemaH9,bonusJanelaDilemaH9,ESCOLHAS_PROMESSA_H9} from './historia2/dilemasH9.js';
+import {criarSerieCCalendario,aplicarResultadoFinalSerieC} from './serieCCalendario.js';
+import {ordemFinalSerieC} from '../simulacao/serieC.js';
 import {janelaH8Ativa,dataJanelaH8,modoTransferenciaH8,preContratoH8,chancePedidoH8} from './historia2/janelaH8.js';
 import {veiculoColetivaH10,registrarColetivaH10,relacoesImprensaH10} from './historia2/coberturaImprensaH10.js';
 import {prepararEscalacaoH} from './historia2/escalacaoLiga.js';
@@ -1239,11 +1241,13 @@ function simularLiga(c, clube, ovr, share, extra, interativo) {
   });
   // Calendário contínuo: a liga do atleta também anda rodada a rodada, junto com o mundo,
   // e os jogos do clube dele são disputados (ou pulados) no calendário da temporada.
-  const ligaNoCalendario = interativo && clube.liga !== 'serieC' && local.length >= 4;
+  const serieC = interativo && clube.liga === 'serieC' ? criarSerieCCalendario(local, c.ano) : null;
+  const ligaNoCalendario = interativo && (clube.liga === 'serieC' ? !!serieC : local.length >= 4);
   const externas = ligaNoCalendario ? [...equipes.filter(x => x.liga !== clube.liga), ...local] : equipes.filter(x => x.liga !== clube.liga);
   const calendario = criarCalendarioLigasRapido(externas, c.codigo, c.ano,
     Object.fromEntries(externas.filter(x => elencos[x.nome] && x.nome !== clube.nome).map(x => [x.nome, elencos[x.nome]])),
     ligaNoCalendario ? {...(c.universo?.tecnicos || {}), ...tecnicosLocais} : c.universo?.tecnicos);
+  if (serieC) calendario.serieC = serieC;
   let ligaPropria = null;
   if (ligaNoCalendario) {
     calendario.usuario = clube.nome; calendario.estrategias = {};
@@ -1252,6 +1256,9 @@ function simularLiga(c, clube, ovr, share, extra, interativo) {
   const classificacoes = interativo ? (ligaNoCalendario ? {} : mundo) : {...mundo, ...finalizarCalendarioLigasRapido(calendario)};
   const tabela=mundo[clube.liga]?.classificacao||[];
   const pos=tabela.findIndex(x=>x.nome===clube.nome)+1;
+  // Série C: o título sai da final, não da liderança da primeira fase.
+  const finalC=ordemFinalSerieC(mundo.serieC?.edicaoSerieC);
+  if(clube.liga==='serieC'&&finalC)return {pos:finalC.indexOf(clube.nome)+1||1,total:finalC.length,campeao:finalC[0],ordem:finalC,classificacoes,calendario:interativo?calendario:null,ligaPropria,decididaNaFinal:true};
   return {pos:pos||1,total:tabela.length,campeao:tabela[0]?.nome,ordem:tabela.map(x=>x.nome),pontos:tabela.map(x=>x.pontos),classificacoes,calendario:interativo?calendario:null,ligaPropria};
 }
 
@@ -1725,7 +1732,7 @@ function jogarTemporadaBase(c0, interativo) {
   // Clássicos são partidas do calendário, nunca minigames avulsos, inclusive no fluxo automático.
   if (tab.pos === 1 && decisaoLiga?.tipo !== "liga" && !card.ligaPropria) {
     card.titulos.push({ tipo: ehSegundaDivisao(clube.liga) ? "segunda" : "liga", nome: liga.nome });
-    card.destaques.push(`Título do ${liga.nome} com ${tab.pontos && tab.pontos[1] != null && tab.pontos[0] - tab.pontos[1] < 3.2 ? "emoção até o fim" : "folga na tabela"}`);
+    card.destaques.push(`Título do ${liga.nome} ${tab.decididaNaFinal ? "conquistado na final" : tab.pontos && tab.pontos[1] != null && tab.pontos[0] - tab.pontos[1] < 3.2 ? "com emoção até o fim" : "com folga na tabela"}`);
   }
 
   // copa nacional: chegar à final é o difícil; a final em si é decidida em campo
@@ -2052,11 +2059,12 @@ export function fecharTemporada(c0, card0) { const concluida=(c0.temporadas||[])
 function fecharTemporadaBase(c0, card0) {
   const antes = c0;
   const c = clone(c0);
-  const card = aplicarDefesasConciliadasH14(c,aplicarEstatisticasH6(c,normalizarTitulosCopas(clone(card0),c)));
+  let card = aplicarDefesasConciliadasH14(c,aplicarEstatisticasH6(c,normalizarTitulosCopas(clone(card0),c)));
   if(card.calendarioLigasExternas){
     Object.assign(card.classificacoesMundo,finalizarCalendarioLigasRapido(card.calendarioLigasExternas));
     delete card.calendarioLigasExternas;
   }
+  card = aplicarResultadoFinalSerieC(card);
   const persona = personaDe(c.personalidade);
   const fx = efeitoFoco(c);
 
@@ -4587,7 +4595,7 @@ export function abrirJanelaH8(c, card) {
   const lista = ofertas.map(o => {
     const contrato = contratoPadrao(c, o.clube);
     const destinoEuropa = regiaoDaLiga(o.ligaId) === 'europa';
-    const modo = modoTransferenciaH8({dataJanela: data, destinoEuropa, destinoNoCalendario: naAgenda.has(o.clube) && o.ligaId !== 'serieC'});
+    const modo = modoTransferenciaH8({dataJanela: data, destinoEuropa, destinoNoCalendario: naAgenda.has(o.clube) && (o.ligaId !== 'serieC' || !!card.calendarioLigasExternas?.serieC)});
     return {clube: o.clube, cor: o.cor, forca: o.forca, ligaId: o.ligaId, ligaNome: o.ligaNome, status: o.status,
       valor: valorTransferencia(c, o.clube), salario: contrato.salario, anos: contrato.anos, luvas: 0,
       papel: contrato.papel, papelMaximo: papelMaximo(c, o.clube), multa: contrato.multa,
@@ -4660,7 +4668,7 @@ export function transferirMeioTemporadaH8(c0, card0, oferta) {
   if (!rodadas.length) throw new Error('A liga do clube de destino já terminou: a mudança fica para o fim da temporada.');
   const tabela = cal.ligas?.[l.liga]?.classificacao || [];
   const trecho = {clube: origem, ligaId: l.liga, ligaNome: card0.ligaNome, ate: data, rodadasDisputadas: l.indice,
-    posicaoNaSaida: tabela.findIndex(x => x.nome === origem) + 1 || null, forcaClube: card0.forcaClube,
+    posicaoNaSaida: tabela.find(x => x.nome === origem)?.posicao ?? null, forcaClube: card0.forcaClube,
     estadual: card0.estadual ?? null, copaNac: card0.copaNac ?? null, continental: card0.continental ?? null};
   let card = encerrarCopasClubeH8(card0, Number.isFinite(base?.forca) ? base.forca : undefined);
   const livro = card.livroH6 && {...card.livroH6, clube: destino.nome, partidas: card.livroH6.partidas.map(p => p.trechoH8 == null ? {...p, trechoH8: 0} : p)};

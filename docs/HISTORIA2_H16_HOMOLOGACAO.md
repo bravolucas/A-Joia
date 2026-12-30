@@ -98,3 +98,10 @@ Fonte: logs das duas auditorias de 100 carreiras completas no SHA do #412 (motor
 - Commit validado e publicado: `25d431a1` (merge da #424; "Validar A JOIA" e "Publicar no GitHub Pages" aprovados).
 - Notas prontas em `docs/RELEASE_HISTORIA_2_0.md`, tag sugerida `historia-2.0`. A sessão automatizada não tem permissão para criar releases ou tags; a criação fica com o dono do repositório (GitHub → Releases → Draft a new release, tag `historia-2.0`, alvo `25d431a1`).
 - Com isso, os gates da H16 ficam todos atendidos, exceto o próprio clique de publicação do release.
+
+## Série C no motor de liga (30/12/2026)
+- Com o atleta na Série C, a liga anda no calendário: primeira fase (19, 23 ou 26 rodadas conforme o ano), quadrangular de acesso (6) e final em ida e volta (2). A fase seguinte só entra na agenda quando a anterior termina. Nas demais carreiras a Série C continua resolvida de uma vez no fim do ano, sem custo adicional.
+- Título, colocação e campeão saem da final; antes valia a liderança da primeira fase, também no fluxo automático.
+- A troca de clube no meio do ano (H8) passa a ser imediata entre clubes da Série C.
+- Temporadas em andamento não migram: a mudança vale a partir da próxima temporada na Série C.
+- Cobertura: `tests/historia2-serie-c.test.mjs` (2026, 2027 e 2028, fichas H6 conciliadas, retomada de save, H8) e `tests/historia2-serie-c.spec.mjs` (360 e 1366 px com IndexedDB real).

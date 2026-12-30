@@ -2916,7 +2916,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
       if(acao.modo==='jogar'&&(antes?.tipo==='playoff'&&k!==card||antes?.tipo==='liga'&&k.ligaPropria?.indice>card.ligaPropria.indice)){
         const j=k.calendarioRecentes?.find(x=>x.competicao===(antes.tipo==='playoff'?'Playoffs da Série B':'liga')&&x.rodada===antes.rodada&&x.ano===card.ano);
         // Posições antes da rodada: a classificação mostra quem subiu e quem caiu.
-        const tabelaAntes=antes?.tipo==='liga'?(dadosCalendarioJogador(card)?.tabela||[]).filter(l=>l?.nome&&Number.isFinite(l.posicao)):[];
+        const mesmaFase=dadosCalendarioJogador(card)?.faseLiga===dadosCalendarioJogador(k)?.faseLiga;
+        const tabelaAntes=antes?.tipo==='liga'&&mesmaFase?(dadosCalendarioJogador(card)?.tabela||[]).filter(l=>l?.nome&&Number.isFinite(l.posicao)):[];
         const posicoesAntes=tabelaAntes.some(l=>(l.jogos||0)>0)?Object.fromEntries(tabelaAntes.map(l=>[l.nome,l.posicao])):null;
         if(j)return setEstado({...estado,etapa:'calendario',card:k,resultadoLiga:{...j,...(antes.motivoImportancia?{motivoImportancia:antes.motivoImportancia}:{}),...(posicoesAntes?{posicoesAntes}:{})},auto:false});
       }

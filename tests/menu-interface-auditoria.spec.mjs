@@ -4,8 +4,9 @@ import {dispensarCelebracaoExpress} from './helpers/celebracao-express.mjs';
 import {instalarSave, lerSave} from './helpers/save-browser.mjs';
 import {aposentar,criarJogador} from '../src/jogador/rapido.js';
 import {avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
-import {CLUBES,LIGAS,POSICOES} from '../src/dados/data.js';
-const cat={clubes:CLUBES,ligas:LIGAS,posicoes:POSICOES};
+import {POSICOES} from '../src/dados/data.js';
+import {CLUBES_EXPRESS,LIGAS_EXPRESS} from '../src/jogador/express/catalogoExpress.js';
+const cat={clubes:CLUBES_EXPRESS,ligas:LIGAS_EXPRESS,posicoes:POSICOES};
 import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
 import {iniciarCarreiraTecnicoDireta} from '../src/treinador/tecnico.js';
 

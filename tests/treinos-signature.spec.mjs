@@ -36,6 +36,9 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('treino Signa
   await expect(cartas.nth(i)).toHaveAttribute('aria-pressed','true');
   await expect(previa.locator('h3')).toHaveText(textoCarta(k,c.posicao).nome);
   const impacto=impactoCartaOvr(c,k);
+  const maior=Object.entries(impacto.aplicados).filter(([,valor])=>valor!==0).sort((a,b)=>b[1]-a[1])[0];
+  const resumo=maior?nomeAtributo(maior[0],c.posicao)+" "+(maior[1]>0?"+":"")+maior[1].toLocaleString("pt-BR"):"Sem ganho direto";
+  await expect(cartas.nth(i)).toHaveAccessibleDescription(resumo);
   for(const attr of Object.keys(ganhosDaCarta(k,c.posicao))){
    const linha=previa.locator('.tps-atributo').filter({hasText:nomeAtributo(attr,c.posicao)});
    const n=impacto.aplicados[attr]||0;

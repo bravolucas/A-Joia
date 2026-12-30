@@ -20,7 +20,7 @@ export function diagnosticarTitularidadeH5(c,ovr){
  const contrato=c.contrato?.clube===clube?texto(c.contrato.papel):null;
  return {clube,treinador,contrato,confiancaProjeto:Number.isFinite(c.jornada?.espacoClubes?.[clube]?.confianca)?c.jornada.espacoClubes[clube].confianca:null,
  concorrencia:elenco===null?'desconhecida':!aptos.length?'sem-referencia':aptos[0].ovr>=ovr+3?'alta':aptos[0].ovr>=ovr-2?'disputada':'favoravel',
- candidatosAptos:elenco===null?null:aptos.length,acima:elenco===null?null:acima,concorrentes:concorrentes.slice(0,10),aviso:'Comparação de OVR, não previsão de escalação. Formação, minutos e instruções do técnico ainda dependem de H6.'};
+ candidatosAptos:elenco===null?null:aptos.length,acima:elenco===null?null:acima,concorrentes:concorrentes.slice(0,10),aviso:'Compara só o OVR. A escalação também depende da sua fase e do técnico.'};
 }
 export function compararTecnicoH5(anterior,atual){
  if(!anterior?.treinador?.id||!atual?.treinador?.id||anterior.clube!==atual.clube)return null;

@@ -90,14 +90,22 @@ export function reputacaoAposTemporadaTecnico(reputacao,a){
  const atual=clamp(num(reputacao,40),10,99),m=avaliarTemporadaMercado(a).merito;
  return clamp(Math.round(atual+(m>=0?m*(1-atual/140):m*.65)),10,99);
 }
+// Calibração F11 (História): variação do teto em relação ao último clube e nível
+// mínimo sempre ao alcance, para que uma fase ruim não deixe o técnico sem saída.
+const PASSO_FRACASSO=-8,PASSO_REGULAR=2,NIVEL_ENTRADA=54;
 /** Propostas ordenadas por mérito e prestígio; vagas informadas são obrigatórias. */
 export function selecionarProjetosTecnico({tecnico,clubes,referencia,antigos=[],recentes=[],vagas=null,rng=Math.random,limite=3}){
  const p=perfilMercadoTecnico(tecnico),a=p.avaliacao;
  const ref=referencia?prestigioClubeMercado(referencia):null;
  const sucesso=!!p.ultima&&(a.merito>=5||a.acesso||a.tituloElite||a.continental);
  const parado=Math.max(0,num(tecnico.anosDesempregado,0)),livre=!!(tecnico.desempregado||tecnico.demitido||parado);
- const teto=clamp(Math.max(p.prestigio+14,ref==null?0:ref+(sucesso?12:4),a.tituloElite||a.continental?88:0),20,99);
- const piso=ref==null?10:clamp(ref-(sucesso?4:livre?18+parado*3:10),10,99);
+ // F11: no História, o clube anterior só puxa a próxima proposta para cima com
+ // trabalho bem avaliado. Demissão ou campanha ruim leva a projetos menores;
+ // sem isso, cada demissão abria um clube maior que o anterior.
+ const fracasso=historia(tecnico)&&!sucesso&&!!p.ultima&&(!!tecnico.demitido||!!p.ultima.demitido||a.merito<=-3);
+ const passo=sucesso?12:fracasso?PASSO_FRACASSO:historia(tecnico)?PASSO_REGULAR:4;
+ const teto=clamp(Math.max(p.prestigio+14,ref==null?0:ref+passo,historia(tecnico)?NIVEL_ENTRADA:0,a.tituloElite||a.continental?88:0),20,99);
+ const piso=ref==null?10:clamp(ref-(sucesso?4:livre?18+parado*3:fracasso?18:10),10,99);
  const conhecidos=new Set(antigos),vistos=new Set(recentes);
  const candidatas=clubes.filter(c=>c.nome&&c.nome!==tecnico.clube&&(!vagas||vagas.has(c.nome))&&!['serieD','fora-piramide'].includes(c.liga)).map(c=>{
   const nivel=prestigioClubeMercado(c),idolo=!!c.idolo,div=divisaoMercadoTecnico(c.liga);

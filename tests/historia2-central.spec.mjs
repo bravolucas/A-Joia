@@ -86,3 +86,21 @@ for(const width of [360,390,768,1024,1366,1920])test(`H16 histórico posicional 
  expect(depois.c.temporadas).toEqual(antes.c.temporadas);
  expect(erros).toEqual([]);
 });
+
+for(const width of [390,1047,1366])test(`carreira normal não mostra termos de desenvolvimento e o painel acompanha a Central em ${width}px`,async({page})=>{
+ test.setTimeout(60000);
+ await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(url);
+ await instalarSave(page,{v:1,etapa:'evento',c:jogadorComHistoricoPosicional(),auto:false});
+ await page.reload();await page.getByRole('button',{name:/Continuar · Auditoria H16/}).click();
+ const central=page.getByRole('region',{name:'Central do jogador História 2.0'});
+ await expect(central.getByRole('heading',{name:'Detalhes da carreira'})).toBeVisible();
+ await expect(central).not.toContainText('PRÓXIMA AÇÃO');
+ for(const aba of await central.getByRole('navigation',{name:'Áreas da central'}).getByRole('button').all()){
+  await aba.click();
+  expect((await central.innerText()).match(/pr[ée]via h|piloto|engine|diagnóstico|auditoria de|auditoria da|experimental|\bH\d{1,2}\b/i)?.[0]).toBeUndefined();
+ }
+ const caixa=l=>l.evaluate(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.right)];});
+ const topo=await caixa(page.locator('.csg-hero')),painel=await caixa(central);
+ expect(Math.abs(topo[0]-painel[0])).toBeLessThanOrEqual(2);expect(Math.abs(topo[1]-painel[1])).toBeLessThanOrEqual(2);
+ if(process.env.CAPTURA){await central.getByRole('button',{name:'Visão geral'}).click();await page.screenshot({path:`${process.env.CAPTURA}/painel-${width}.png`,fullPage:true,animations:'disabled'});}
+});

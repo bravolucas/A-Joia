@@ -20,3 +20,8 @@ test('clubes endividados, sem reserva ou com profissional já vinculado não con
  const m=structuredClone(mundo);m.financasClubesV2.B.divida=30000;m.caixaClubes.C=10;
  const r=contratarComissoesIAHistoria({mundo:m,mercado,clubes,ano:2031,clubeControlado:'A'});assert.deepEqual(r.gestoesClubes,{});assert.deepEqual(r.caixaClubes,m.caixaClubes);
 });
+test('F11.5: IA não contrata quem espera pelo treinador do usuário',()=>{
+ const args={mundo,mercado,clubes,ano:2031,clubeControlado:'A',seed:'teste'},nomes=r=>Object.values(r.gestoesClubes).flatMap(x=>x.comissao).map(x=>x.profissionalId);
+ const livres=nomes(contratarComissoesIAHistoria(args)),r=nomes(contratarComissoesIAHistoria({...args,reservados:livres}));
+ assert.equal(r.length,2);assert.ok(r.every(id=>!livres.includes(id)));
+});

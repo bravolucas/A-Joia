@@ -3,6 +3,84 @@
 Direção aprovada em 30/12/2026 • Guia de continuidade para Claude, Codex e equipe de design
 Ponto de partida da integração [main após o PR #450](https://github.com/bravolucas/A-Joia/commit/645ccaf46f91fcb3122ca2131477bba9893ef11a).
 
+## Guia de continuidade para Claude
+
+Revisão de 30/12/2026. O desenho do Atlas foi aprovado como direção visual. A implementação está na [branch de trabalho](https://github.com/bravolucas/A-Joia/tree/design/atlas-central-historia). O [último estado auditado](https://github.com/bravolucas/A-Joia/tree/1b419aa6801390dd290cab64b1dfa9807605902b) antecede esta revisão documental. A aprovação da direção não autoriza integrar à main ou publicar.
+
+| Se você precisa… | Abra primeiro |
+|---|---|
+| Localizar uma mudança e seus arquivos | [Histórico por entrega](#historico) e [mapa do código](#codigo) |
+| Entender a intenção de cada cena | [Cinco cenas](#cenas) e [estado implementado](#estado) |
+| Encontrar uma referência e entender o uso | [Índice por tarefa](#aplicacao), [consultas](#consultas) e [catálogo de links](#catalogo) |
+| Retomar a Caixa de Entrada | [Fluxo compartilhado](#caixa) e [protótipo sugerido](#prototipo) |
+| Planejar copas, evolução e cartas | [Sequência proposta](#sequencia) e [aplicações das três fontes novas](#novas) |
+| Verificar uma entrega | [Protocolo de validação](#validacao) |
+
+**Decisão de escopo.** Continuar o desenho da carreira do jogador no Modo História. Proteger a abertura aprovada, Express, Treinador, H13, saves antigos, regras de decisão, simulação, escudos e troféus. As notas originais registram intenções do protótipo. Para saber o que funciona hoje, consultar os arquivos e os testes da branch. A demonstração HTML não está versionada nesta árvore. O guia deve permitir retomar o trabalho sem ela.
+
+<a id="historico"></a>
+## Histórico por entrega
+
+[Comparar a base do PR #450 ao último estado auditado](https://github.com/bravolucas/A-Joia/compare/645ccaf46f91fcb3122ca2131477bba9893ef11a...1b419aa6801390dd290cab64b1dfa9807605902b). O intervalo cobre oito entregas e 29 arquivos distintos, incluindo este guia, 20 arquivos de interface ou apoio e oito arquivos de teste. Os números abaixo indicam a ordem das entregas. A comparação é com a base da branch, não com a main de hoje.
+
+| Etapa | O que mudou | Para que serve e onde conferir |
+|---|---|---|
+| 01 · Direção | Registro de cinco cenas e 58 referências originais | Recuperar intenção visual e critérios sem depender da conversa. |
+| 02 · Central | Personagem na abertura da semana, alternância de destaque, tratamento da correspondência e prévia da Agenda | Ver a próxima ação e conferir o confronto sem consumir uma rodada. Testar com e sem adversário confirmado. |
+| 03 · Cabeçalho | Identidade, OVR e navegação nos seis atalhos | Trocar de área mantendo contexto e acesso à ficha de cálculo. Testar teclado e janela estreita. |
+| 04 · Preparação | Comparativo do maior ganho aplicado e destaque do plano ativo | Diferenciar as opções mesmo quando o OVR arredondado permanece igual. Conferir a lista completa antes de confirmar. |
+| 05 · Ficha e trajetória | Consulta dos seis atributos, peso por posição e seletor de temporada | Explicar o perfil atual e permitir consultar o passado sem alterar o jogador. |
+| [06 · Meu clube](https://github.com/bravolucas/A-Joia/commit/80b01d61e32261b3fde1f97ec022928d49f9acf0) | Busca, filtros, duas fases de jogo e camisas interativas | Consultar companheiros por posição e voltar ao elenco com os filtros preservados. |
+| [07 · Liga](https://github.com/bravolucas/A-Joia/commit/5552b3f63a93e3691e70669b95eebb1a5378342a) | Três desenhos táticos, foco por setas, estádio, placar e participação | Distinguir a estratégia antes do clique e entender o resultado depois dele. |
+| [08 · Pesquisa](https://github.com/bravolucas/A-Joia/commit/1b419aa6801390dd290cab64b1dfa9807605902b) | Fontes 59–61 e recomendações de uso | Referências para protótipos. Nenhuma dessas ferramentas foi instalada por essa entrega. |
+
+Para recuperar os diffs individuais das oito entregas em um clone com histórico completo, use `git log --reverse --oneline --name-status 645ccaf..1b419aa` e depois `git show SHA` com o identificador retornado. Para consultar a versão corrente de um arquivo, clique no nome abaixo na branch. Para reproduzir a auditoria histórica, use a árvore fixada no topo.
+
+<a id="codigo"></a>
+## Mapa do código e dos dados
+
+O ponto de entrada é [ModoRapido.jsx](../src/jogador/ModoRapido.jsx). Procure o símbolo indicado com a busca do editor. O arquivo é compartilhado entre fluxos. Alterar uma regra global aqui pode atingir outros modos.
+
+| Onde chegar no jogo | Componente e estilo | Origem dos dados, ação e limite |
+|---|---|---|
+| História → evento após a escolha do primeiro clube | [CentralSignature.jsx](../src/jogador/CentralSignature.jsx) · [CentralSignature.css](../src/jogador/CentralSignature.css) | `centralSignature` exige `SAVE_HISTORIA`, etapa `evento` e ausência de `primeiroClube`. `perfil` alterna a chamada localmente. `irPara` desloca o foco. |
+| Faixa superior e atalhos | `CartaoCarreira` em ModoRapido · [CabecalhoAtlas.css](../src/jogador/CabecalhoAtlas.css) | `navegarAtalhos` movimenta o foco. Central retorna ao destaque. Caixa, jogador e clube abrem gavetas. Trajetória aponta para `csg-trajetoria`. Conquistas aciona `onEstante`. |
+| Central → Caixa de entrada | [CaixaEntradaSignature.jsx](../src/jogador/CaixaEntradaSignature.jsx) · [CSS](../src/jogador/CaixaEntradaSignature.css) · [mensagensCarreira.js](../src/jogador/mensagensCarreira.js) | `gaveta === "inbox"`. `projetarComunicados` e `projetarConversas` alimentam a janela. Preservar total, registros visíveis e ações condicionais. |
+| História 2.0 → Agenda ou Mensagens | [CentralHistoria2.jsx](../src/jogador/historia2/CentralHistoria2.jsx) · [CSS](../src/jogador/historia2/CentralHistoria2.css) · [central.js](../src/jogador/historia2/central.js) | `centralHistoria2Disponivel` controla a presença do painel. `projetarCentralHistoria2` prepara o modelo. Verificar [copasJogador.js](../src/jogador/copasJogador.js) para o próximo compromisso. |
+| Semana com preparação disponível | [PreparacaoSignature.jsx](../src/jogador/PreparacaoSignature.jsx) · [TreinosSignature.css](../src/jogador/TreinosSignature.css) | `preparacaoSignature` exclui encerramento forçado, evento, resultado de desafio, desafio pendente e automático. [catalogoTreinos.js](../src/jogador/catalogoTreinos.js) organiza opções. [detalheOvr.js](../src/jogador/detalheOvr.js) calcula o impacto. |
+| Meu jogador → atributo ou OVR | [MeuJogadorSignature.jsx](../src/jogador/MeuJogadorSignature.jsx) · [CSS](../src/jogador/MeuJogadorSignature.css) | `fichaSignature` exige atleta de História fora do papel de técnico. Conferir `detalharOvr` e `onOvr`. Alternar o atributo só consulta seu peso. |
+| Trajetória → temporada | `TemporadaAtlas` em ModoRapido · [TrajetoriaSignature.css](../src/jogador/TrajetoriaSignature.css) | Usa registros concluídos. Com a lista vazia o seletor não aparece. Selecionar uma temporada não deve abrir ou fechar linhas do histórico. |
+| Meu clube → Elenco → Tática | [MeuClubeSignature.jsx](../src/jogador/MeuClubeSignature.jsx) · [meuClubeSignature.js](../src/jogador/meuClubeSignature.js) · [CampoAtlas.jsx](../src/jogador/CampoAtlas.jsx) · [CSS](../src/jogador/CampoAtlas.css) | `dadosMeuClube`, `jogadoresDoClube` e `opcoesDaPosicao` sustentam a consulta. Separar o clube de empréstimo do contrato de origem. Não gravar uma escalação. |
+| Calendário → liga ou playoff | [PartidaLiga.jsx](../src/treinador/PartidaLiga.jsx) · [PlanoAtlas.jsx](../src/jogador/PlanoAtlas.jsx) · [DiaDeJogoAtlas.css](../src/jogador/DiaDeJogoAtlas.css) · [CompeticoesSignature.css](../src/jogador/CompeticoesSignature.css) | `signature && modoJogador` habilita Atlas. `dadosCalendarioJogador` fornece o confronto. `acaoCalendarioJogador` continua responsável por jogar. [ResumoPartida.jsx](../src/comum/ResumoPartida.jsx) interpreta a participação registrada. |
+| Calendário → copas | [CopaEscolha.jsx](../src/treinador/CopaEscolha.jsx) · [CSS compartilhado](../src/treinador/CopaEscolha.css) | Tela existente. A adaptação Atlas ainda é proposta. Procurar as chamadas em `copa`, `copasClubes` e `estadual`. Restringir os estilos ao atleta de História. |
+
+### Artes locais e composição
+
+| Cena | Abrir as artes | Enquadramento e função |
+|---|---|---|
+| Próxima ação | R32 [desktop](../arte/diamond/r32-tunel-1280.webp) · [celular](../arte/diamond/r32-tunel-768.webp) | O túnel direciona o olhar ao atleta. Reservar o lado da chamada para texto legível. |
+| Perfil e confronto | R11 [desktop](../arte/diamond/r11-estadio-noite-1280.webp) · [celular](../arte/diamond/r11-estadio-noite-768.webp) | Estádio como contexto. Na liga, manter o cenário específico quando disponível. Evitar luz forte por trás do placar. |
+| Comunicação do clube | R04 [desktop](../arte/diamond/r04-vestiario-prejogo-1280.webp) · [celular](../arte/diamond/r04-vestiario-prejogo-768.webp) | Vestiário para a decisão. Preservar a leitura em papel no arquivo e balões nas conversas. |
+
+[PersonagemCinematico.jsx](../src/comum/PersonagemCinematico.jsx) recebe a identidade do atleta. Tratar corte de busto e enquadramento separadamente do fundo. Verificar nome longo, número de dois dígitos, uniforme claro e idade diferente da usada na demonstração. Não gravar elementos da interface dentro da imagem.
+
+<a id="caixa"></a>
+## Caixa de Entrada por dentro
+
+O [painel compartilhado](../src/jogador/CaixaEntradaSignature.jsx) é `CaixaEntradaPainel`. Há dois caminhos. A janela independente usa `showModal()` e restaura o foco anterior ao fechar. A aba Mensagens da História 2.0 incorpora o painel diretamente. Um seletor iniciado por `.cis-dialog` só alcança a janela. Validar ambos sempre que a estrutura comum mudar.
+
+| Situação | Comportamento atual a preservar | Refinamento proposto |
+|---|---|---|
+| Abrir com uma decisão ou sem conversas | Abre em Comunicados oficiais. Em outros casos abre em Mensagens. | Dar prioridade visual à ação sem criar mensagens fictícias. |
+| Trocar de aba | `escolherAba` limpa a seleção anterior. `atual` cai no primeiro registro disponível. | Deslizar o traço da aba. Preservar os contadores e anunciar a seleção com `aria-pressed`. |
+| Ler uma correspondência | `.cis-lista` contém os botões. `.cis-leitura` exibe `.cis-documento` ou `.cis-chat`. | Separar visualmente o que está aberto, o foco atual e o que exige resposta. |
+| Ir para decisão | `onDecisao` chama `irDecisaoInbox` quando disponível, fecha a gaveta e leva o foco a `csg-proximo-passo`. | Conservar “Ir para decisão”. Só a escolha efetiva pode produzir um resultado. Não rotular a leitura como resposta. |
+| Abrir um contrato | `onFicha` permite consultar a ficha quando fornecido. | Evitar um botão sem destino quando o componente for incorporado sem esse callback. |
+| Lista vazia ou parcial | Há estados vazios e informação sobre o limite de registros. | Exibir a orientação no espaço da leitura sem preencher a lista com conteúdo inventado. |
+
+**Exemplo de revisão.** Abra uma decisão do treinador, consulte um contrato e volte aos comunicados. A pessoa precisa reconhecer a pendência mesmo com o contrato selecionado. Abra a decisão pelo botão existente, confira o foco no destino e compare o save antes de responder. Na versão incorporada, repita a consulta com os callbacks disponíveis. Um teste de navegação não deve escolher uma resposta automaticamente.
+
+
 ## Leia primeiro
 
 O usuário aprovou as cinco cenas do protótipo A-JOIA-Atlas.html. O pedido é substituir a organização de página por uma experiência de carreira centrada no atleta. Evitar recriar o painel antigo com novas bordas, várias caixas do mesmo peso ou uma nuvem de indicadores. Responder na primeira tela a três perguntas. Quem estou vivendo? O que aconteceu? O que posso fazer agora?
@@ -16,6 +94,7 @@ O protótipo usa Caio Lima, Santos, datas, atributos e situações simuladas. N�
 - Usar PersonagemCinematico com o modelo, idade, número e clube da carreira. Fundos locais em arte/diamond. Túnel R32 para preparação, estádio R11 para confronto e vestiário R04 para bastidores. Preservar o contraste do texto em qualquer arte. Evitar distorcer retratos e escudos.
 - Referências funcionais e artísticas, sem importar marcas, música, fotografias, código ou layouts proprietários dos outros jogos. Os fóruns registram hipóteses. Os artigos dos criadores explicam intenção. Verificar licenças antes de adotar dependências.
 
+<a id="cenas"></a>
 ## Roteiro das cinco cenas e limite desta integração
 
 1. **Protagonista**. Integrar primeiro em src/jogador/CentralSignature.jsx e CentralSignature.css, com a condição de exibição de ModoRapido.jsx. Central deve retornar ao destaque. Ver opções deve chegar à ação existente. A troca de cena é local, sem passar o tempo. Ao integrar avanço de calendário, respeitar bloqueios reais, indicar por que parou e oferecer acesso direto à decisão.
@@ -24,6 +103,7 @@ O protótipo usa Caio Lima, Santos, datas, atributos e situações simuladas. N�
 4. **Evolução**. Atleta no centro, especialidades à esquerda e comparação à direita. Linha de fundo, Corte seco e Visão de jogo são exemplos. Treinador, preparador e diretoria poderão ter objetivos diferentes. Insígnias, bônus e efeitos em fama, finanças e mercado aguardam definição de regras. Não conceder atributos ao navegar.
 5. **Tática**. Alternar com bola e sem bola, iluminar a camisa selecionada e explicar função, minutos e nota do jogador real. Preservar goleiro de preto e a retirada de SA da criação. Não assumir controle do treinador na carreira do atleta.
 
+<a id="estado"></a>
 ## Estado da implementação em design/atlas-central-historia
 
 - CentralSignature já usa o personagem real, uniforme, túnel, número e alternância entre próxima ação e perfil com estatísticas. Central devolve foco ao destaque. Ver opções mantém a ação da main (antes chamada Avançar no estudo inicial). O calendário não progride ao navegar.
@@ -45,9 +125,56 @@ O protótipo usa Caio Lima, Santos, datas, atributos e situações simuladas. N�
 - Conferir partida-signature.spec.mjs em 1440, 390 e 320 px. O placar usa o resultado do motor. Preservar a distinção entre ausência de registro e atleta que ficou no banco. Sem nota individual inferida.
 - Próxima adaptação sugerida para Claude — levar a mesma hierarquia às copas, mantendo o agregado, os pênaltis e as condições de classificação.
 
+<a id="aplicacao"></a>
+## Índice de referências por tarefa
+
+Use a busca do navegador pelo nome da fonte ou vá ao grupo indicado e procure o número em negrito. Cada ficha no [catálogo](#catalogo) inclui o endereço externo. A numeração é estável. Ao acrescentar uma fonte, guarde os números anteriores. Os usos abaixo são interpretações para A JOIA. Artigos oficiais, críticas da comunidade e ideias de portfólio têm pesos diferentes.
+
+| Pergunta de design | Onde investigar | O que observar e como aplicar |
+|---|---|---|
+| Como apresentar o protagonista? | [Estúdios](#estudios) 01–05 e 09, [vídeos](#videos) 28–29 | Observar a proporção entre atleta, título e comando no primeiro quadro. Na Central, reduzir métricas concorrentes e manter o rosto livre da navegação. Reservar entradas longas para momentos raros. |
+| Como dar caráter de futebol aos controles? | [Estúdios](#estudios) 06–08, [conceitos](#videos) 30–31 | Examinar tipografia, materiais, recortes e alinhamento. Na criação, usar a moldura como parte da carta. Em uma lista de mensagens, preferir a leitura contínua. |
+| O que merece ocupar a Central? | [Jogos](#jogos) 10–13 e 16, [comunidade](#comunidade) 32–36 | Comparar calendário, pendência e acesso ao próximo compromisso. Usar reclamações para formular testes de navegação, sem inferir que todo jogador encontra o mesmo problema. |
+| Como explicar o campo e a partida? | [Jogos](#jogos) 14–15, [código](#repos) 45–47 | Estudar as mudanças entre fases e como identificar papéis. Experimentar o mesmo atleta nas duas fases. No pré-jogo, comparar estratégias sem apresentar as rotas como previsão. |
+| Como comunicar a evolução? | [Jogos](#jogos) 17 e [vídeos](#videos) 27–28 | Comparar o destaque da escolha com o detalhe da consequência. Na preparação, mostrar o ganho aplicado. Na ficha, explicar pesos por posição. Guardar insígnias futuras para uma especificação de regras. |
+| Como buscar alternativas visuais? | [Acervos](#acervos) 18–26 | Procurar telas de elenco, notificações, resumo e pausa. Comparar a cena inicial, a selecionada e a volta. Os exemplos de outros gêneros servem para estudar hierarquia e navegação. Manter artes e identidade próprias. |
+| Como pensar navegação e dados? | [GitHub](#repos) 37–41 e 48–51 | Confrontar a base do projeto com menus de tela cheia e navegação espacial. Verificar destino do foco, persistência e licença antes de reutilizar código. Gamepad permanece uma possibilidade de pesquisa. |
+| Quando adotar animação mais complexa? | [Código](#repos) 42–44, [fontes recentes](#recentes) 60–61 | Começar com CSS e SVG. Motion já consta em [package.json](../package.json). Só avaliar uma ferramenta adicional depois de medir a dificuldade e o custo da alternativa local. |
+| Como avaliar qualidade? | [UX](#ux) 52–58 e [Taste Skill](#recentes) 59 | Verificar identidade, atenção, orientação e saída. Comparar a mesma carreira nas duas versões. Registrar o primeiro clique, erros e o caminho de volta. |
+
+### Roteiro de consulta das três fontes novas
+
+| Fonte e caminho de busca | Exercício para A JOIA | O que deixar de fora |
+|---|---|---|
+| 59 · [Taste Skill → Guide](https://www.tasteskill.dev/guide) → “A redesign or review” | Salvar um antes. Descrever a ação do jogador, a informação que a justifica e o que não pode mudar. Revisar o quadro estático em quatro larguras antes de animar. | Exemplos comerciais de páginas e regras genéricas de quantidade de imagens não devem determinar a interface de uma partida. |
+| 60 · [Transitions.dev](https://transitions.dev/) → Library → buscar “Tabs sliding”, “Panel reveal” e “Focus ring” | Reproduzir a troca de aba da Caixa. Observar começo, destino e interrupção durante cliques rápidos. [Drawer / sheet](https://transitions.dev/transitions/drawer-sheet/) é opção para leitura no celular. | Evitar travar ações até o fim do movimento e substituir o indicador de foco por efeito dependente do mouse. |
+| 60 · [Number subtle change](https://transitions.dev/transitions/number-subtle-change/) | Comparar placar, agregado e nota em momentos diferentes. Marcar apenas o valor que mudou, quando o dado existir. | Não incrementar placares artificialmente nem revelar pênaltis futuros. |
+| 61 · [React Bits → Animated List](https://reactbits.dev/components/animated-list) | Observar como a seleção acompanha a navegação. Adaptar a lista de mensagens sem perder a rolagem e sem depender do ponteiro. | Evitar entrada em cascata a cada leitura. A interação deve continuar possível com teclado e toque. |
+| 61 · [Tilted Card](https://reactbits.dev/components/tilted-card) e [Glare Hover](https://reactbits.dev/animations/glare-hover) | Testar profundidade na moldura de origem e estilo. Comparar a carta parada, em foco e escolhida. | Preservar o nome legível. [Reflective Card](https://reactbits.dev/components/reflective-card) é referência de material metálico. Descartar o uso de câmera. |
+| 61 · [Count Up](https://reactbits.dev/text-animations/count-up) | Estudar uma revelação pontual de premiação já registrada, acompanhada do valor final acessível. | Não usar em um saldo consultado repetidamente, uma negociação ou um valor que o jogador precisa comparar de imediato. |
+
+Se um endereço mudar, use o domínio e o título da ficha. Exemplos de busca reproduzível incluem `site:transitions.dev "Panel reveal"`, `site:reactbits.dev "Tilted Card"` e `site:tasteskill.dev "redesign"`. Registrar URL substituta, data, tela e motivo da substituição. As fontes apontam para exemplos externos. Esta revisão não redistribui seus arquivos nem certifica a disponibilidade de todos os links.
+
+<a id="sequencia"></a>
+## Sequência proposta e limites
+
+A revisão da Caixa é a aplicação sugerida das novas referências. As copas seguem como próxima frente esportiva após a liga. Esta ordem é uma recomendação de trabalho, sujeita à avaliação das prévias.
+
+| Frente | Onde e como experimentar | Critério para manter |
+|---|---|---|
+| 1 · Caixa | Comparar a seleção marfim atual com a proposta azul. Começar em `.cis-tabs`, `.cis-item`, `.cis-leitura` e verificar a precedência de `.cis-dialog`. Em tela larga manter lista e leitura em paralelo. No celular dar acesso direto ao assunto e à ação sem perder o retorno. | O leitor identifica a decisão mesmo ao abrir outra mensagem. As duas apresentações continuam funcionais. |
+| 2 · Copas | Em CopaEscolha, usar `d.perna` e `d.idaAnterior` para contextualizar a volta quando presentes. Consultar `r.jogo.agregado` e o estado de pênaltis antes de exibir cada linha. Priorizar resultado do jogo, depois do confronto e da disputa. | Em jogo único não aparecem espaços reservados à ida. Vitória na partida e classificação podem divergir. Preservar travas contra clique duplo e o comando manual. |
+| 3 · Origem e estilo | [PacoteSignature.jsx](../src/jogador/PacoteSignature.jsx) e [CSS](../src/jogador/PacoteSignature.css). Esperar terminar `rasgando` e `revelando` para aplicar o reflexo no interior da carta. Evitar disputar a transformação que abre o leque. | Um toque continua suficiente para escolher. Sem movimento, a carta selecionada permanece distinguível. |
+| 4 · Criação e ofertas | [Camisa](../src/jogador/CamisaSignature.jsx), [posição](../src/jogador/PosicaoSignature.jsx), [nacionalidade](../src/jogador/NacionalidadeSignature.jsx) e [mesa](../src/jogador/MesaPropostasSignature.jsx) pertencem ao trabalho anterior. Revisar somente a continuidade do foco e da composição ao atravessar essas etapas. | Preservar camisa, campo de criação, goleiro preto, ausência de SA na seleção, ofertas e numeração. Não confundir o campo de criação com CampoAtlas. |
+| 5 · Ficha, mercado e conquistas | Reavaliar [mercado](../src/jogador/MercadoSignature.css), [estante](../src/jogador/EstanteSignature.css) e [resumo](../src/jogador/ResumoSignature.css) somente após comparar as propostas anteriores. Reservar efeitos especiais para aquisições e prêmios reais. | Não trocar escudos e troféus por ilustrações genéricas. Conferir valor, temporada, clube e vínculo antes de compor o destaque. |
+
+**Assuntos reservados para outra etapa.** Orientações possivelmente divergentes do treinador, preparador particular e diretoria, desenvolvimento ao longo da temporada e insígnias com efeito em fama, dinheiro, torcida ou interesse de clubes exigem uma decisão de produto e testes de regras. O estudo visual pode reservar espaço para uma explicação futura. Não criar progresso fictício, bônus, novos bloqueios ou mudanças no save para preencher essa área.
+
+
+<a id="consultas"></a>
 ## Como retomar a pesquisa
 
-As consultas abaixo são formulações reproduzíveis por objetivo. O histórico literal completo das buscas não está disponível. O catálogo adiante foi extraído do Atlas aprovado e contém as 58 fichas com respectivas URLs e anotações.
+As consultas abaixo são formulações reproduzíveis por objetivo. O histórico literal completo das buscas não está disponível. O catálogo adiante foi extraído do Atlas aprovado e contém 58 fichas originais, complementadas pelas fontes 59–61, com endereços e anotações.
 
 - Autoria e composição — “NBA 2K26 main menu redesign Albert Carmona”, “NBA 2K MyCareer frontend art lead”, “EA Sports FC 24 motion design BUCK Uncommon”, “FIFA Ultimate Team UI designer portfolio”.
 - Decisões de produto — “EA FC 25 career mode task list legends return standings”, “FM26 portal reimagined user interface”, “FM26 possession out of possession roles”, “NBA 2K26 MyPLAYER builder scouting reports build by badges”.
@@ -57,6 +184,8 @@ As consultas abaixo são formulações reproduzíveis por objetivo. O histórico
 - Acessibilidade — “Xbox accessibility guideline 112 navigation”, “GDC UI personality Double Fine”, “games user research playtest kit”.
 
 ## Notas originais do Atlas aprovado
+
+> Registro histórico do conceito. Os exemplos abaixo incluem funcionalidades futuras. Os tempos de transição são sugestões para teste. No protótipo da Caixa, testar primeiro 160 ms para o indicador da aba e 180 ms para a leitura. O valor de 260 ms do estudo original fica como alternativa para comparação.
 
 Os parágrafos desta seção descrevem o protótipo de pesquisa. Não são uma declaração de funcionalidades disponíveis na main.
 
@@ -130,8 +259,10 @@ Metas propostas, ainda sem teste com jogadores. Em cinco segundos, o jogador dev
 
 Ordem técnica. Primeiro React, CSS e SVG sobre as artes disponíveis. Depois medir navegação por teclado e controle, memória e fluidez em celular real. Avaliar Motion ou Rive somente se resolverem uma transição que a equipe precise editar ou reutilizar. Não exigir WebGL para abrir um menu.
 
+<a id="catalogo"></a>
 ## Catálogo anotado das 61 referências
 
+<a id="estudios"></a>
 ### Estúdios e designers
 
 - **01** [Albert Carmona · NBA 2K26](https://albertcarmona.com/blog/nba-2k26-main-menu-redesign) — Veja as opções descartadas e como fotografia, iluminação e engenharia definiram a composição do menu.
@@ -143,6 +274,7 @@ Ordem técnica. Primeiro React, CSS e SVG sobre as artes disponíveis. Depois me
 - **07** [Stefan Dinca · FIFA 19](https://stefandinca.ro/fifa19.html) — Comparar escala do jogador, recompensas e leitura rápida de cards.
 - **08** [Stefan Dinca · FIFA 20](https://www.stefandinca.ro/fifa20.html) — Observar o que mudou entre edições sem perder identidade visual.
 - **09** [Creative Boom · Uncommon](https://www.creativeboom.com/work/uncommon-creates-triangle-based-identity-for-ea-sports-fc/) — Reportagem sobre a identidade triangular da EA. Procurar uma lógica própria no corte da joia.
+<a id="jogos"></a>
 ### Jogos e atualizações
 
 - **10** [EA · FC 25 Career Deep Dive](https://careers.ea.com/games/ea-sports-fc/fc-25/news/pitch-notes-fc-25-career-mode-deep-dive) — Estudar a lista de tarefas e a distinção entre objetivos e próximos passos.
@@ -153,6 +285,7 @@ Ordem técnica. Primeiro React, CSS e SVG sobre as artes disponíveis. Depois me
 - **15** [FM26 · Match Days](https://www.footballmanager.com/the-dugout/maximising-your-match-days-fm26) — Selecionar informações que realmente mudam a preparação para a partida.
 - **16** [FM26 Console](https://www.footballmanager.com/fm26/features/football-manager-26-console-new-features-unveiled) — Comparar prioridades de leitura quando há distância entre usuário e tela.
 - **17** [2K News · MyPLAYER Builder](https://newsroom-anz.2k.com/news/nbar-2k26-myplayer-builder-delivers-all-new-animation-glossary-scouting-reports-and-build-by-badges-for-increased-customisation) — Pensar na especialização desejada como ponto inicial para comparar caminhos de evolução.
+<a id="acervos"></a>
 ### Acervos visuais
 
 - **18** [Interface In Game](https://interfaceingame.com/) — Pesquisar telas por função. Comparar o que recebe foco primeiro em cada uma.
@@ -164,6 +297,7 @@ Ordem técnica. Primeiro React, CSS e SVG sobre as artes disponíveis. Depois me
 - **24** [Flomob](https://flomob.com/) — Estudar telas verticais e a distância entre os alvos de toque.
 - **25** [Interface In Game · The Finals](https://interfaceingame.com/screenshots/the-finals-game-mode/) — Observar a relação entre silhueta, fundo e escolha de modo.
 - **26** [Interface In Game · Hitman 2](https://interfaceingame.com/games/hitman-2) — Examinar a entrada em missões como referência de preparação pré-jogo.
+<a id="videos"></a>
 ### Vídeos e conceitos
 
 - **27** [2K · Vídeo do MyPLAYER Builder](https://www.youtube.com/watch?v=lpGQQtd4gzY) — Ver a sequência que transforma uma escolha em previsão do perfil final.
@@ -171,6 +305,7 @@ Ordem técnica. Primeiro React, CSS e SVG sobre as artes disponíveis. Depois me
 - **29** [Behance · NBA 2K21 Game Mode Animations](https://www.behance.net/gallery/130463649/NBA-2K21-_Game-Mode-Animations) — Comparar a entrada de cada modo e o momento em que o texto se torna legível.
 - **30** [Behance · FIFA Career Mode Concept](https://www.behance.net/gallery/88253465/EA-Sports-Fifa-Career-Mode-Concept-Design) — Conceito independente. Comparar quantos níveis de informação cabem na Central.
 - **31** [ArtStation · FIFA 20 Career Concept](https://www.artstation.com/artwork/Pm6bBr) — Conceito independente. Examinar distribuição de espaço entre atleta e menu.
+<a id="comunidade"></a>
 ### Comunidade
 
 - **32** [EA Forums · Calendário](https://forums.ea.com/discussions/fc-25-game-modes-en/please-return-the-calendar-to-the-main-screen/7867435) — Relato sobre o custo de sair da tela para planejar as próximas partidas.
@@ -178,6 +313,7 @@ Ordem técnica. Primeiro React, CSS e SVG sobre as artes disponíveis. Depois me
 - **34** [FifaCareers · Task List Issues](https://www.reddit.com/r/FifaCareers/comments/1fnro4g) — Separar recados persistentes de ações obrigatórias já resolvidas.
 - **35** [FifaCareers · Desconforto visual](https://www.reddit.com/r/FifaCareers/comments/1h08jll) — Motivo para testar movimento reduzido, contraste e sessões longas.
 - **36** [Football Manager · Utilidade da interface](https://www.reddit.com/r/footballmanager/comments/1oeydo4) — Verificar quantas informações úteis se perderam ao simplificar uma tela.
+<a id="repos"></a>
 ### GitHub e código
 
 - **37** [A JOIA · CentralSignature.jsx](https://github.com/bravolucas/A-Joia/blob/main/src/jogador/CentralSignature.jsx) — Ponto de partida da revisão. Conferir irPara e os destinos de Central e Avançar.
@@ -195,6 +331,7 @@ Ordem técnica. Primeiro React, CSS e SVG sobre as artes disponíveis. Depois me
 - **49** [ZenGM · Licença](https://github.com/zengm-games/zengm/blob/master/LICENSE.md) — Ler os limites expressos pelo autor antes de considerar qualquer reaproveitamento.
 - **50** [Gamepad API Mappings](https://github.com/ensemblejs/gamepad-api-mappings) — Investigar diferenças entre controles. Validar com aparelhos reais.
 - **51** [MDN · Gamepad API](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API) — Documentação para conexão, botões e consulta do estado do controle no navegador.
+<a id="ux"></a>
 ### UX e testes
 
 - **52** [Game Developer · Ben Humphreys](https://www.gamedeveloper.com/game-platforms/quick-dev-insights-03-creating-ui-for-games-ben-humphreys) — Relacionar escolhas de interface às necessidades específicas do jogo.
@@ -204,20 +341,25 @@ Ordem técnica. Primeiro React, CSS e SVG sobre as artes disponíveis. Depois me
 - **56** [Accessible Game Design · Menus](https://accessiblegamedesign.com/guidelines/menus.html) — Conferir orientação, saída e legibilidade com diferentes dispositivos.
 - **57** [Xbox Accessibility Guideline 112](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/112) — Procurar caminhos sem saída e inconsistências de navegação.
 - **58** [Games User Research · Playtest Kit](https://gamesuserresearch.com/playtest-kit/) — Preparar sessões de teste com tarefas observáveis e perguntas neutras.
+<a id="recentes"></a>
+### Direção e movimento
+
 - **59** [Taste Skill](https://www.tasteskill.dev/) · [Guia de revisão](https://www.tasteskill.dev/guide) — definir a tarefa do jogador, registrar o que preservar e comparar a mesma cena em várias larguras antes e depois.
 - **60** [Transitions.dev](https://transitions.dev/) · [Tabs sliding](https://transitions.dev/transitions/tabs-sliding/) · [Panel reveal](https://transitions.dev/transitions/panel-reveal/) · [Focus ring](https://transitions.dev/transitions/focus-ring/) · [Number subtle change](https://transitions.dev/transitions/number-subtle-change/) — orientar deslocamento, leitura e resposta dos controles.
 - **61** [React Bits](https://reactbits.dev/) · [Animated List](https://reactbits.dev/components/animated-list) · [Tilted Card](https://reactbits.dev/components/tilted-card) · [Glare Hover](https://reactbits.dev/animations/glare-hover) — estudar seleção de linhas, profundidade e tratamento de superfície.
 
+<a id="novas"></a>
 ## Aplicações propostas para as referências 59–61
 
 Consulta de 30/12/2026. Páginas oficiais e exemplos acima. As durações e os tratamentos abaixo são hipóteses para o Atlas. Esta revisão é documental. Nenhum pacote, comando de instalação ou serviço externo é necessário para seguir as propostas. Conferir a licença da versão escolhida caso se decida incorporar código de terceiros.
 
+<a id="prototipo"></a>
 ### Primeiro protótipo sugerido • Caixa de Entrada
 
-Em `CaixaEntradaSignature.jsx` e `CaixaEntradaSignature.css`, cada linha recebe um fundo e bordas. A régua dourada aparece tanto na seleção quanto na pendência. Separar as perguntas “o que estou lendo?” e “o que precisa de resposta?”.
+As regras comuns de `.cis-item` usam fundo e borda. Na janela independente, as regras de `.cis-dialog` já usam linhas transparentes, divisórias e seleção marfim. Comparar o resultado nas duas versões antes de mudar a cor. Separar as perguntas “o que estou lendo?” e “o que precisa de resposta?”.
 
 1. Compor uma lista contínua em azul profundo com divisórias finas. Remetente em primeiro plano, prévia em segundo. Reservar a composição editorial maior para o comunicado aberto, com a identidade do remetente quando disponível.
-2. Ao alternar Mensagens e Comunicados oficiais, mover um traço champagne sob a aba ativa em 160 ms. Manter contadores e rótulos parados. Na lista, destacar a conversa aberta com uma faixa azul. Usar contorno marfim para foco de teclado e um losango com “Responder” na decisão pendente, inclusive quando outra linha estiver selecionada.
+2. Ao alternar Mensagens e Comunicados oficiais, mover um traço champagne sob a aba ativa em 160 ms. Manter contadores e rótulos parados. Na lista, destacar a conversa aberta com uma faixa azul. Usar contorno marfim para foco de teclado e um losango com “Ação necessária” na decisão pendente, inclusive quando outra linha estiver selecionada.
 3. Na troca de remetente, revelar o texto com deslocamento de 8 px em 180 ms. Conservar a posição da lista. No celular, priorizar o assunto e a ação ao abrir a leitura. Ao voltar, devolver o foco à linha anterior. Evitar animar todas as mensagens em sequência.
 4. Comparar o mesmo save com uma decisão pendente e outra mensagem aberta. A pendência deve continuar identificável sem cor. Navegação e foco não podem responder uma decisão nem avançar a carreira.
 
@@ -234,6 +376,51 @@ Em `CaixaEntradaSignature.jsx` e `CaixaEntradaSignature.css`, cada linha recebe 
 - Começar pela composição estática. Remover molduras repetidas e identificar uma ação principal antes de estudar movimento. Usar as artes e dados reais da carreira.
 - Comparar 1440, 768, 390 e 320 px com textos longos e lista vazia. Verificar recortes, foco visível, contraste e navegação por toque e teclado. Com movimento reduzido, exibir imediatamente o estado final sem perder a indicação da seleção.
 - Preferir CSS local e animações curtas de transformação e opacidade. Evitar fundos WebGL permanentes, partículas contínuas, cursores decorativos e efeitos em cada linha. Nenhuma ação do motor deve depender do fim de uma animação.
+
+<a id="validacao"></a>
+## Protocolo de validação
+
+Os comandos abaixo são um roteiro para a próxima alteração visual. Nesta revisão documental, foram executados os quatro arquivos Node do primeiro bloco, com 18 testes aprovados. A conferência do documento inclui destinos locais, numeração e âncoras. O roteiro de navegador não equivale a uma nova homologação nesta revisão.
+
+Na raiz do projeto, em ambiente de desenvolvimento com dependências instaladas, execute o grupo de lógica. Em um clone novo, rode `npm ci` antes. A suíte de navegador exige Chromium e `@playwright/test`, instalado separadamente nos [fluxos do projeto](../.github/workflows/validar-capitulo6-historia.yml).
+
+```bash
+node --test tests/historia2-central.test.mjs tests/meu-clube-signature.test.mjs tests/cronologia-partida.test.mjs tests/cores-partida.test.mjs
+```
+
+Para comparar o jogo compilado, prepare o ambiente de teste e mantenha o preview aberto no primeiro terminal. O prefixo `GITHUB_PAGES=true` define a base `/A-Joia/` usada pelos testes locais. Estes comandos de build e preview não fazem deploy.
+
+```bash
+npm install --no-save --no-package-lock @playwright/test
+npx playwright install chromium
+GITHUB_PAGES=true npm run build
+GITHUB_PAGES=true npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+No segundo terminal, execute os grupos correspondentes à mudança.
+
+```bash
+npx playwright test tests/central-signature.spec.mjs tests/ovr-desktop.spec.mjs tests/atlas-agenda.spec.mjs tests/caixa-entrada-signature.spec.mjs --workers=1
+npx playwright test tests/treinos-signature.spec.mjs tests/meu-jogador-signature.spec.mjs tests/trajetoria-signature.spec.mjs tests/meu-clube-signature.spec.mjs --workers=1
+npx playwright test tests/partida-signature.spec.mjs tests/competicoes-signature.spec.mjs --workers=1
+```
+
+| Evidência | O que conferir |
+|---|---|
+| [Central](../tests/central-signature.spec.mjs), [OVR](../tests/ovr-desktop.spec.mjs), [Agenda](../tests/atlas-agenda.spec.mjs) | Alternar destaque, abrir ficha e voltar. Conferir o calendário com e sem confronto. Não avançar ao navegar. |
+| [Caixa](../tests/caixa-entrada-signature.spec.mjs) | Conferir pendência, conversa, vazio, Escape e restauração do foco. Validar a aba embutida. Acrescentar cenário de troca rápida ao prototipar. |
+| [Preparação](../tests/treinos-signature.spec.mjs), [ficha](../tests/meu-jogador-signature.spec.mjs), [trajetória](../tests/trajetoria-signature.spec.mjs) | Distinguir visualização de confirmação. Comparar impactos aplicados e dados já registrados. |
+| [Clube no navegador](../tests/meu-clube-signature.spec.mjs) e [dados do elenco](../tests/meu-clube-signature.test.mjs) | Revisar filtros, posições, empréstimo, fases e persistência após fechar. Identificar os elencos sintéticos nas capturas. |
+| [Partida](../tests/partida-signature.spec.mjs) e [calendário](../tests/competicoes-signature.spec.mjs) | Mover o foco sem simular. Confirmar uma vez, verificar índice da liga, placar e atleta sem minutos. |
+| [Copas](../tests/copas-calendario.spec.mjs), [retomada](../tests/copas-jogador-retomada.spec.mjs) e [pênaltis](../tests/penaltis-arte.spec.mjs) | Ampliar a cobertura ao iniciar a frente de copas. Conferir também ida, volta, jogo único, derrota com classificação e retorno ao save. |
+
+### Entrega de cada revisão visual
+
+1. Identificar branch, commit de origem, tela e tarefa. Salvar o mesmo estado de teste antes e depois. Para persistência, comparar o save após a hidratação com o retorno da consulta.
+2. Repetir em 1440, 768, 390 e 320 px. Incluir manualmente qualquer largura ausente na suíte. Validar teclado, toque, cursor e movimento reduzido. Em movimento normal gravar o início, a interrupção e o fim da transição.
+3. Guardar imagens de antes e depois com nomes diferentes. Anotar se o cenário é sintético e se há dados ausentes. Usar vídeo para avaliar ritmo. Uma captura isolada só demonstra o quadro escolhido.
+4. Registrar no guia a referência por número, o problema observado, a decisão, os arquivos, os testes executados e as limitações. Marcar como implementado só após conferir o código na branch. Apresentar ao responsável antes de integrar ou publicar.
+
 
 ## Outros endereços registrados durante a pesquisa
 

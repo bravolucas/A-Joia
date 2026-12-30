@@ -18,9 +18,15 @@ const daC=CLUBES.filter(x=>x.liga==='serieC').sort((a,b)=>b.forca-a.forca),daD=C
 function atleta(codigo,ano,clube){
  const c=criarJogador({nome:'Atleta C',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',codigo,simulacaoLiga:'jogo-a-jogo',ritmo:'normal'});
  c.museuId='serie-c-'+codigo;c.clubeNome=clube;c.primeiroClube=clube;c.flags.baseEscolhida=true;c.historia2={...FLAGS};
- c.ano=ano;
+ // O cenário parte do elenco de 2026, antes dos acessos reais de 2027.
+ // A carreira gerada hoje já traz Ferroviária e Santa Cruz na B.
+ c.ano=ano;c.anoInicio=ano;
+ delete c.vagasInternacionaisAno;delete c.vagasInternacionaisClubes;
+ delete c.mundo.ajusteInicial2027;
+ const origem=new Map(CLUBES.map(x=>[x.nome,x.liga]));
+ for(const p of c.mundo.jogadores)p.liga=origem.get(p.clubeNome)??p.liga;
  // Expansão do regulamento: 24 clubes em 2027 e 28 em 2028.
- c.ligas={...(c.ligas||{}),...Object.fromEntries(daD.slice(0,regulamentoSerieC(ano).participantes-daC.length).map(x=>[x.nome,'serieC']))};
+ c.ligas={...Object.fromEntries(daD.slice(0,regulamentoSerieC(ano).participantes-daC.length).map(x=>[x.nome,'serieC']))};
  return c;
 }
 /** Percorre a temporada; `passo` observa o card depois de cada avanço. */

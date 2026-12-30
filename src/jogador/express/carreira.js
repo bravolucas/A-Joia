@@ -1,6 +1,7 @@
 // Orquestrador anual independente do modo História.
 // O catálogo é injetado para permitir testes e não carregar elencos completos.
 import {precoTransferencia,saiLivre} from './economiaExpress.js';
+import {FORCAS_2027} from '../../dados/forcas2027.js';
 import {divisoesIniciaisPorAno,VAGAS_BRASIL_2027} from '../../dados/temporadaInicial2027.js';
 import {premiacaoTecnicoExpress,premioPessoalTecnicoExpress,mudancaTecnicoExpress} from './premiosTecnico.js';
 import {rngExpress,simularLigaExpress} from './motorAnual.js';
@@ -39,7 +40,7 @@ const fase=n=>({64:'32 avos',32:'16 avos',16:'Oitavas de final',8:'Quartas de fi
 const limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
 function clubesAtuais(estado,cat){
  const vistos=new Set();
- return cat.clubes.filter(c=>c.nome&&Number.isFinite(c.forca)&&cat.ligas[c.liga]&&!vistos.has(c.nome)&&vistos.add(c.nome)).map(c=>({...c,liga:estado.divisoes?.[c.nome]||c.liga}));
+ return cat.clubes.filter(c=>c.nome&&Number.isFinite(c.forca)&&cat.ligas[c.liga]&&!vistos.has(c.nome)&&vistos.add(c.nome)).map(c=>({...c,forca:estado.baseClubes===2027?(FORCAS_2027[c.nome]??c.forca):c.forca,liga:estado.divisoes?.[c.nome]||c.liga}));
 }
 function rankingInicial(clubes,ligas){
  const out={};for(const id of Object.keys(ligas))out[id]=clubes.filter(c=>c.liga===id).sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).map(c=>c.nome);
@@ -86,7 +87,7 @@ function classificarMundial(selecoes,semente){
  return vagas.slice(0,48);
 }
 export function criarCarreiraExpress(dados,cat){
- const perfil=criarPerfilExpress(dados),estado={versao:1,etapa:'clube',...(dados.fluxoDireto?{fluxoDireto:true}:{}),...(dados.experiencia===3?{experiencia:3}:{}),ano:cat.anoInicio??2026,perfil,clube:null,temporadas:[],divisoes:divisoesIniciaisPorAno(cat.anoInicio??2026,cat.clubes),transferencias:[],totais:{},recordes:{}};
+ const perfil=criarPerfilExpress(dados),estado={versao:1,etapa:'clube',...(dados.fluxoDireto?{fluxoDireto:true}:{}),...(dados.experiencia===3?{experiencia:3}:{}),...(cat.anoInicio===2027?{baseClubes:2027}:{}),ano:cat.anoInicio??2026,perfil,clube:null,temporadas:[],divisoes:divisoesIniciaisPorAno(cat.anoInicio??2026,cat.clubes),transferencias:[],totais:{},recordes:{}};
  const clubes=clubesAtuais(estado,cat);
  const vagas=vagasExpress(rankingInicial(clubes,cat.ligas),clubes);
  // Express não possui preliminar: mantém os oito classificados brasileiros no torneio simplificado.

@@ -1,8 +1,7 @@
 import {historiaV2Titulo,campeaoLigaArquivoHistoria,provaTituloSerieCHistoria} from './provaTituloSerieCHistoria.js';
 import {jogosLigaComRegistrosHistoria} from '../treinador/autoriaPartidaHistoria.js';
-import LZString from 'lz-string';
 import {compactarRegistroHistoria,expandirRegistroHistoria} from './codecRegistroHistoria.js';
-import {indexarLances,retirarLances,chaveLances,compactarLances,lerArquivoLZ,anexarArquivoLZ} from './lancesMundo.js';
+import {indexarLances,retirarLances,chaveLances,compactarLances,compactarTexto,lerArquivoLZ,anexarArquivoLZ} from './lancesMundo.js';
 import {CLUBES_REGIONAIS_EXTRAS} from '../competicoes/estaduaisRapidos.js';
 import {jogosDaCampanha,torneiosDaEdicao} from '../competicoes/jogosCampanha.js';
 import {registrarPartidasDetalhadasUsuario} from './historicoConfrontos.js';
@@ -262,10 +261,10 @@ export function compactarJogos(jogos=[], {arquivarSumulas=false}={}) {
     j.rodada||j.fase||'',j.vencedor?indices.get(j.vencedor):null,j.penaltis?1:0,
     ...(!arquivarSumulas&&j.sumula?[j.fase||null,j.sumula]:j.fase?[j.fase]:[])]);
   const sumulas=arquivarSumulas&&validos.some(j=>j.sumula)
-    ? LZString.compressToUTF16(JSON.stringify(validos.map(j=>j.sumula??null)))
+    ? compactarTexto(JSON.stringify(validos.map(j=>j.sumula??null)))
     : null;
   const historia=validos.some(j=>j.partidaId&&j.finalizacoes)
-    ? LZString.compressToUTF16(JSON.stringify(validos.map(compactarRegistroHistoria)))
+    ? compactarTexto(JSON.stringify(validos.map(compactarRegistroHistoria)))
     : null;
   const registros=validos.filter(j=>j.lancesAtletas).map(j=>[chaveLances(j),j.lancesAtletas]);
   return {nomes,partidas,...(historia?{registrosHistoria:historia}:{}),...(sumulas?{sumulas}:{}),...(registros.length?{lancesAtletas:compactarLances(registros)}:{})};

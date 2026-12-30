@@ -38,3 +38,7 @@ Escudos vetoriais específicos acrescentados para clubes que haviam entrado no c
 - `uberlandia.svg`: [limaalef/limaalef.github.io](https://github.com/limaalef/limaalef.github.io/blob/main/teams_logos/uberlandia.svg).
 
 Os repositórios de origem informam licença MIT para seus arquivos de código; as marcas e emblemas dos clubes permanecem sujeitos a seus respectivos titulares. Arquivos SVG foram verificados para ausência de scripts e atributos de evento.
+
+### Terceiras divisões europeias (Modo Express) — 30/12/2026
+
+Os 111 arquivos listados em [acervo-terceiras-divisoes-2026-12-30.json](acervo-terceiras-divisoes-2026-12-30.json) são os escudos indicados pelas páginas dos clubes na Wikipédia, convertidos para WebP (256 × 256 px) sem mudança no desenho. O manifesto guarda clube, arquivo original, referência e SHA-256. As condições de cada original permanecem nas respectivas páginas; as marcas pertencem aos clubes e são usadas só para identificação.

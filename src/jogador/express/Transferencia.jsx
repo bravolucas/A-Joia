@@ -17,7 +17,7 @@ export function dadosTransferencia(antes,depois){
 }
 export default function Transferencia({dados,onFim}){
  const fim=useRef(onFim);fim.current=onFim;
- useEffect(()=>{const t=setTimeout(()=>fim.current(),reduzido()?1100:1900);return()=>clearTimeout(t);},[]);
+ useEffect(()=>{const t=setTimeout(()=>fim.current(),reduzido()?1000:1300);return()=>clearTimeout(t);},[]);
  const [rotulo,valor]=TEXTO[dados.tipo](dados);
  const lado=nome=><span className="pa-transf-clube"><i><Escudo nome={nome} size={60}/></i><span>{nome}</span></span>;
  return <button type="button" className="pa-transf" style={{'--a':corDe(dados.de),'--b':corDe(dados.para)}} onClick={()=>fim.current()} aria-label={`${rotulo}: ${dados.de} para ${dados.para}, ${valor}. Continuar`}>

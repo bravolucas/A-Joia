@@ -17,7 +17,7 @@ const ROTULO_RESULTADO={V:'V',E:'E',D:'D'};
 function Placar({j,clube,nomeLiga}){
  const meu=j.casa===clube?'casa':'fora';
  const [aberto,setAberto]=useState(false);
- return <li className={`cal-recente cal-${j.resultado||'E'}`}><small>{rotuloDia(j.data,j.ano)} · {j.competicao==='liga'?`${nomeLiga||"Liga"} · rodada ${j.rodada}`:<LinkEntidade tipo="competicao" nome={j.competicao}/>}</small>
+ return <li className={`cal-recente cal-${j.resultado||'E'}`}><small>{rotuloDia(j.data,j.ano)} · {j.competicao==='liga'?`${nomeLiga||"Liga"} · ${j.fase||`rodada ${j.rodada}`}`:<LinkEntidade tipo="competicao" nome={j.competicao}/>}</small>
   <span><b className={meu==='casa'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.casa}/></b> <strong>{j.golsCasa} × {j.golsFora}</strong> <b className={meu==='fora'?'cal-eu':''}><LinkEntidade tipo="clube" nome={j.fora}/></b></span>
   <i aria-label={j.resultado==='V'?'Vitória':j.resultado==='D'?'Derrota':'Empate'}>{ROTULO_RESULTADO[j.resultado]||'E'}</i>
   {j.lances&&<small>{j.lances.jogou?`⚽ ${j.lances.gols||0} · 🎯 ${j.lances.assist||0}`:'Não entrou em campo'}</small>}{(j.lances||j.cronologia)&&<details className="cal-resumo-partida" style={{gridColumn:'1/-1'}} onToggle={e=>setAberto(e.currentTarget.open)}><summary>Ver resumo da partida</summary>{aberto&&<ResumoPartida jogo={j} usuario={clube} lances={j.lances||{cronologia:j.cronologia}} mostrarParticipacao={!!j.lances} penaltis={j.penaltis} vencedor={j.vencedor}/>}</details>}</li>;
@@ -55,7 +55,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
 
   <section className="cal-ritmo" aria-label="Ritmo da simulação"><h3>Como simular a temporada?</h3><div role="group" aria-label="Simulação das ligas">{[["jogo-a-jogo","Jogo a jogo","Decida em todas as rodadas"],["principais","Jogos importantes","Clássicos e jogos decisivos; copas interativas"]].map(([id,titulo,desc])=><button type="button" key={id} disabled={ocupado} aria-pressed={(dados.simulacaoLiga||"jogo-a-jogo")===id} onClick={()=>acao({modo:"ritmoLiga",ritmo:id})}><strong>{titulo}</strong><small>{desc}</small></button>)}</div><p>Você pode alterar o ritmo durante a carreira, sem perder os resultados já registrados.</p></section>
   {prox&&<div className="cal-proximo" aria-label="Próximo compromisso">
-   <small>PRÓXIMO COMPROMISSO · {prox.tipo==='playoff'?`Playoffs da Série B · jogo de ${prox.fase}`:prox.tipo==='liga'?`${nomeLiga} · rodada ${prox.rodada}${prox.total?` de ${prox.total}`:''}`:prox.tipo==='copa'?<><LinkEntidade tipo="competicao" nome={prox.campanha.nome}/>{d?` · ${d.fase}`:''}</>:prox.marco?.titulo}</small>
+   <small>PRÓXIMO COMPROMISSO · {prox.tipo==='playoff'?`Playoffs da Série B · jogo de ${prox.fase}`:prox.tipo==='liga'?`${nomeLiga} · ${prox.fase||`rodada ${prox.rodada}${prox.total?` de ${prox.total}`:''}`}`:prox.tipo==='copa'?<><LinkEntidade tipo="competicao" nome={prox.campanha.nome}/>{d?` · ${d.fase}`:''}</>:prox.marco?.titulo}</small>
    {adv&&(adv.folga?<p className="cal-folga">Rodada de folga: o {clube} não joga.</p>
     :<div className="ct-season-preview"><Escudo nome={adv.nome} size={48}/><div><strong><LinkEntidade tipo="clube" nome={adv.nome}/></strong><span>{adv.casa?'Em casa':'Fora de casa'}{Number.isFinite(adv.forca)?` · Força ${Math.round(adv.forca)}`:''}</span></div></div>)}
    {d&&<div className="ct-season-preview"><Escudo nome={d.adversario} size={48}/><div><strong><LinkEntidade tipo={['copaMundo','continentalSelecao'].includes(prox.campanha.tipo)?'selecao':'clube'} nome={d.adversario}/></strong><span>{d.penaltis?'Decisão nos pênaltis':d.casa?'Em casa':'Fora de casa'} · Força {Math.round(d.forcaAdv)}</span></div></div>}
@@ -85,7 +85,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
     return <li key={x.chave} className={x.tipo==='copa'?'cal-item cal-item-copa':'cal-item'}>
      <time>{rotuloDia(x.data,t.ano).split(' ')[0]}</time>
      <span className="cal-item-jogo">{x.tipo==='copa'?<><LinkEntidade tipo="competicao" nome={x.campanha.nome}/>{x.decisao?<> · <LinkEntidade tipo="clube" nome={x.decisao.adversario}/></>:''}</>
-      :x.adversario?.folga?<em>Folga · rodada {x.rodada}</em>:<>{x.tipo==='playoff'?`Playoff · ${x.fase}`:`${nomeLiga} ${x.rodada}ª`} · {(x.adversario?.casa??x.casa)?'vs':'em'} <LinkEntidade tipo="clube" nome={x.adversario?.nome??x.adversario}/></>}</span>
+      :x.adversario?.folga?<em>Folga · rodada {x.rodada}</em>:<>{x.tipo==='playoff'?`Playoff · ${x.fase}`:x.fase?`${nomeLiga} · ${x.fase}`:`${nomeLiga} ${x.rodada}ª`} · {(x.adversario?.casa??x.casa)?'vs':'em'} <LinkEntidade tipo="clube" nome={x.adversario?.nome??x.adversario}/></>}</span>
      {primeiro?<span className="cal-hoje">Próximo</span>:<button type="button" disabled={ocupado||manualPendente} onClick={()=>acao({modo:'ate',data:x.data})} aria-label={`Simular até ${rotuloDia(x.data,t.ano)}`}>Ir para este dia</button>}
     </li>;})}</ol></div>)}
    {lista.length>8&&<button type="button" className="cal-mais" onClick={()=>setVerTodas(v=>!v)}>{verTodas?'Mostrar menos':`Ver calendário completo (${lista.length} datas)`}</button>}

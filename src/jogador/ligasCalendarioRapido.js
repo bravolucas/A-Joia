@@ -4,6 +4,7 @@ import {regiaoDaLiga} from '../competicoes/regrasCopasRapidas.js';
 import {simularClassificacoesMundoTecnico,simularLigaMundo,simularPlacarDeLiga,chancesLiga} from '../treinador/classificacoesMundoTecnico.js';
 import {geradorTecnico} from '../treinador/momentosTecnico.js';
 import {melhorEmCampo} from '../simulacao/lancesMundo.js';
+import {avancarSerieCCalendario,rodadasDoClubeSerieC,totalRodadasSerieC} from './serieCCalendario.js';
 import {compactarJogos, anexarJogosCompactados, jogosDaEdicao} from '../simulacao/mundoVivo.js';
 
 function placaresRegistrados(edicao) {
@@ -42,6 +43,7 @@ function comEstrategia(time, estrategia) {
 
 /** Rodadas do clube na liga, na mesma ordem de confrontos do motor das ligas (sem simular placares). */
 export function rodadasDoClube(estado, clube, liga) {
+  if (liga === 'serieC' && estado.serieC) return rodadasDoClubeSerieC(estado, clube, placaresRegistrados(estado.ligas?.serieC));
   const participantes = estado.equipes.filter(x => x.liga === liga).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const {jogos} = simularLigaMundo(participantes, () => .5, liga, {disputarPartida: () => ({golsCasa: 0, golsFora: 0})});
   const total = Math.max(0, 2 * (participantes.length + participantes.length % 2 - 1));
@@ -81,7 +83,10 @@ export function avancarCalendarioLigasRapido(estado, data) {
     const ligasEmCurso = new Set(clubes.map(clube => clube.liga));
     const jogosAnteriores = Object.fromEntries([...ligasEmCurso].map(liga =>
       [liga, placaresRegistrados(ligas[liga])]));
-    const simuladas = simularLigas(estado, clubes, progresso, jogosAnteriores, disputar, iniciarRodada);
+    // Com o atleta na Série C, ela anda rodada a rodada (fase regular, quadrangulares e final).
+    const serieC = estado.serieC && ligasEmCurso.has('serieC');
+    const simuladas = simularLigas(estado, serieC ? clubes.filter(x => x.liga !== 'serieC') : clubes, progresso, jogosAnteriores, disputar, iniciarRodada);
+    if (serieC) simuladas.serieC = avancarSerieCCalendario(estado, progresso, jogosAnteriores.serieC, disputar, iniciarRodada);
     for (const [liga, edicao] of Object.entries(simuladas)) {
       const anterior = ligas[liga];
       const novos = edicao.jogos.slice(jogosAnteriores[liga].length);
@@ -89,7 +94,8 @@ export function avancarCalendarioLigasRapido(estado, data) {
         const eventos = (decisoes[liga] || []).filter(e => e.rodada >= novos[0].rodada);
         noticias.push(...eventos.map(e => ({liga, texto:e.texto, prioridade:e.tipo==='consequencia'?4:3})));
         const lider = edicao.classificacao[0];
-        if (lider && anterior?.classificacao[0]?.jogos > 0 && lider.nome !== anterior.classificacao[0].nome) {
+        const mataMata = novos.at(-1).fase && novos.at(-1).fase !== 'primeira-fase';
+        if (!mataMata && lider && anterior?.classificacao[0]?.jogos > 0 && lider.nome !== anterior.classificacao[0].nome) {
           noticias.push({liga, texto:`${lider.nome} assumiu a liderança com ${lider.pontos} pontos.`, prioridade:2});
         }
         // Headline from actual match events rather than a disconnected annual draw.
@@ -105,17 +111,19 @@ export function avancarCalendarioLigasRapido(estado, data) {
         } else {
           const vencedor = destaque.golsCasa > destaque.golsFora ? destaque.casa : destaque.fora;
           const linha = edicao.classificacao.find(t => t.nome === vencedor);
-          if (linha) noticias.push({liga, texto:`${destaque.casa} ${destaque.golsCasa} × ${destaque.golsFora} ${destaque.fora}. ${vencedor} terminou o avanço em ${linha.posicao}º, com ${linha.pontos} pontos.`,
+          if (linha && mataMata) noticias.push({liga, texto:`${destaque.casa} ${destaque.golsCasa} × ${destaque.golsFora} ${destaque.fora} na fase decisiva.`, prioridade:2});
+          else if (linha) noticias.push({liga, texto:`${destaque.casa} ${destaque.golsCasa} × ${destaque.golsFora} ${destaque.fora}. ${vencedor} terminou o avanço em ${linha.posicao}º, com ${linha.pontos} pontos.`,
             prioridade:1 + Math.abs(destaque.golsCasa - destaque.golsFora) / 20});
         }
       }
       const opcoesCompactacao = {arquivarSumulas:estado.compactacaoSumulasHistoria===true};
       // Só os jogos novos são compactados quando o arquivo anterior está no mesmo formato
       // e corresponde exatamente aos jogos já registrados (custo linear na temporada).
-      const incremental = edicao.origem === 'simulacao-global' && anterior?.jogos && !Array.isArray(anterior.jogos) &&
+      const rodadaARodada = edicao.origem === 'simulacao-global' || edicao.origem === 'serie-c-calendario';
+      const incremental = rodadaARodada && anterior?.jogos && !Array.isArray(anterior.jogos) &&
         Array.isArray(anterior.jogos.partidas) && anterior.jogos.partidas.length === jogosAnteriores[liga].length &&
         edicao.jogos.length >= jogosAnteriores[liga].length;
-      const jogos = edicao.origem !== 'simulacao-global' ? edicao.jogos
+      const jogos = !rodadaARodada ? edicao.jogos
         : incremental ? anexarJogosCompactados(anterior.jogos, edicao.jogos.slice(jogosAnteriores[liga].length), opcoesCompactacao)
         : compactarJogos(edicao.jogos, opcoesCompactacao);
       ligas[liga] = {...edicao, progresso, jogos, ...(decisoes[liga]?.length?{decisoes:decisoes[liga]}:{})};
@@ -141,7 +149,7 @@ export function prepararPartidasDeCopa(estado, data, competicao) {
     const periodo = estado.periodos?.[equipe.liga];
     if (!periodo) return 0;
     const n = contagens.get(equipe.liga);
-    const total = 2 * (n + n % 2 - 1);
+    const total = equipe.liga === 'serieC' && estado.serieC ? totalRodadasSerieC(estado.serieC) : 2 * (n + n % 2 - 1);
     return (data - periodo.inicio) / (periodo.fim - periodo.inicio) * total;
   };
   const {jogar} = prepararPartidasLigasRapidas(estado.elencos, estado.seed, {}, estado.tecnicos, memoria,{emergenciaHistoria:estado.emergenciaIAHistoria===true,baseTemporaria:estado.baseTemporariaIAHistoria});

@@ -20,5 +20,5 @@ Carreiras novas do modo História passam a usar o motor História 2.0 (saves ant
 - p95 por temporada: 12,8 s no motor ativo contra 9,1 s no legado; tamanho do save igual.
 - Navegador com IndexedDB real em 360 a 1920 px: criação pelo motor padrão e janela H8 decidida, gravada e relida.
 
-## Pendente
-- Série C no motor de liga (formato de grupos e quadrangulares).
+## Depois do release
+- Série C no motor de liga: primeira fase, quadrangulares de acesso e final jogados rodada a rodada.

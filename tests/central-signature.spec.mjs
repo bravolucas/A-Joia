@@ -73,3 +73,30 @@ for(const width of [390,1440])test('Atlas alterna o destaque sem avançar o save
  await expect(hero.locator('.atlas-atleta')).toHaveAttribute('data-pose','determinacao');
  expect((await lerSave(page)).c).toEqual(antes.c);
 });
+
+for(const width of [320,390,1440])test('Cabeçalho Atlas e atalhos por teclado '+width,async({page})=>{
+ await page.setViewportSize({width,height:width===1440?1000:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const c=jogador();
+ await abrir(page,c);
+ const antes=await lerSave(page);
+ const hud=page.locator('header.atlas-hud');
+ await expect(hud.getByRole('button',{name:'Abrir ficha do jogador'})).toHaveText(c.nome);
+ await expect(hud.getByRole('button',{name:'Voltar ao menu'})).toBeVisible();
+ await expect(hud.getByRole('button',{name:/Estante de troféus/})).toBeVisible();
+ await expect(hud.getByRole('progressbar')).toBeVisible();
+ await expect(hud.getByRole('button',{name:/Overall/})).toBeVisible();
+ expect(await hud.evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+ const nav=page.getByRole('navigation',{name:'Atalhos da carreira'});
+ const central=nav.getByRole('button',{name:'Central',exact:true});
+ await central.focus();
+ for(const [tecla,nome] of [['ArrowLeft','Conquistas'],['Home','Central'],['End','Conquistas'],['ArrowRight','Central'],['ArrowRight','Caixa de entrada']]){
+  await page.keyboard.press(tecla);
+  await expect(nav.getByRole('button',{name:nome})).toBeFocused();
+ }
+ await page.keyboard.press('Enter');
+ await expect(page.getByRole('dialog',{name:'Caixa de entrada'})).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(nav.getByRole('button',{name:'Caixa de entrada'})).toBeFocused();
+ expect((await lerSave(page)).c).toEqual(antes.c);
+});

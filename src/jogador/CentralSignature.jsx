@@ -1,5 +1,6 @@
 import React,{useLayoutEffect,useRef,useState} from 'react';
 import './CentralSignature.css';
+import './CabecalhoAtlas.css';
 import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
 import {ClubDot} from '../comum/components.jsx';
 import {clubeDe,ovrDe,peDe} from './rapido.js';
@@ -11,6 +12,18 @@ function irPara(id){
  const reduzir=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  alvo.focus({preventScroll:true});
  alvo.scrollIntoView({block:'start',behavior:reduzir?'instant':'smooth'});
+}
+
+function navegarAtalhos(event){
+ if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ const botoes=Array.from(event.currentTarget.querySelectorAll('button'));
+ const atual=botoes.indexOf(event.target);
+ if(atual<0)return;
+ const n=botoes.length;
+ const destino={ArrowLeft:(atual+n-1)%n,ArrowRight:(atual+1)%n,Home:0,End:n-1}[event.key];
+ if(destino===undefined)return;
+ event.preventDefault();
+ botoes[destino].focus({preventScroll:true});
 }
 
 export default function CentralSignature({treino,encerrando,c,clube,posicao,numero,acao,pendente,onFicha,onEstante,onInbox,onClube,pendencias=0}){
@@ -53,7 +66,7 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
  const titulo=perfil?c.nome:treino?'Pré-temporada':acao;
  const pose=perfil?'drible':encerrando?'despedida':'determinacao';
  return <section id="csg-inicio" tabIndex={-1} className="csg-hero" aria-label="Central da carreira" data-perfil={perfil}>
-  <div className="csg-nav-slot" ref={slotRef}><nav ref={navRef} aria-label="Atalhos da carreira" className="csg-nav">
+  <div className="csg-nav-slot" ref={slotRef}><nav onKeyDown={navegarAtalhos} ref={navRef} aria-label="Atalhos da carreira" className="csg-nav">
    <button type="button" className="csg-nav-atual" onClick={voltar}><i className="csg-icon csg-grid" aria-hidden="true"/>Central</button>
    <button type="button" onClick={onInbox}><i className="csg-icon csg-inbox" aria-hidden="true"/><span>Caixa de entrada</span>{pendencias>0&&<span className="csg-inbox-pendente" aria-label="Decisão pendente">{pendencias}</span>}</button>
    <button type="button" onClick={onFicha}><i className="csg-icon csg-player" aria-hidden="true"/>Meu jogador</button>

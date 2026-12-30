@@ -1,0 +1,125 @@
+/* Apenas a janela de liga do atleta na História. */
+html body .sig-partida.atlas-jogo {
+  --ouro:#ffdf96;
+  --papel:#f8f6eb;
+  --campo:url('../../arte/diamond/r11-estadio-noite-1280.webp');
+  background:#04102b;
+  border:1px solid #90beff42;
+  border-radius:22px;
+}
+html body .atlas-jogo.sig-partida>.ct-modal-header {
+  background:#071739;
+  padding:6px 20px;
+}
+.atlas-jogo>.ct-modal-header h2 {
+  color:var(--ouro);
+  text-transform:uppercase;
+  font:800 11px Inter,sans-serif;
+  letter-spacing:.18em;
+}
+.atlas-jogo>.ct-modal-header h2:before {content:'◆';margin-right:10px}
+html body .atlas-jogo.sig-partida .liga-corpo {
+  background:linear-gradient(125deg,#0c3166,#061634 42%,#030b1c);
+  padding:0 clamp(12px,2vw,24px) 20px;
+}
+.atlas-jogo .liga-corpo>.cce-foto {opacity:.1}
+html body .atlas-jogo.sig-partida .liga-corpo .liga-identidade h2 {
+  font:clamp(24px,3vw,34px)/1.15 Anton,sans-serif;
+  text-transform:uppercase;
+}
+html body .atlas-jogo.sig-partida.liga-transmissao .liga-corpo[data-resultado] :is(.liga-duelo,.liga-placar-topo) {
+  --foto-confronto:var(--dx-estadio-desktop,var(--campo));
+  background:linear-gradient(0deg,#04102bf7,transparent 74%),
+    linear-gradient(116deg,#065bc68a 30%,#001c4744 30.1% 70%,#1966c665 70.1%),
+    var(--foto-confronto) center 56%/cover;
+  border:0;
+  border-block:1px solid #99ceff59;
+  border-radius:0;
+  box-shadow:inset 0 12px 28px #02112c88;
+  margin:0;
+  padding:24px 6px;
+}
+html body .atlas-jogo.sig-partida .liga-corpo :is(.liga-duelo>div,.liga-time-placar)>strong {
+  font:clamp(20px,3.1vw,42px)/1.18 Anton,sans-serif;
+  text-transform:uppercase;
+  color:var(--papel);
+}
+.atlas-jogo.liga-transmissao .liga-duelo>b {
+  font:italic clamp(26px,4vw,54px)/1 Anton,sans-serif;
+  color:var(--ouro);
+  text-shadow:0 4px 14px #00102b;
+}
+html body .atlas-jogo.sig-partida .liga-corpo .cce-situacao {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font:26px Anton,sans-serif;
+  text-transform:uppercase;
+}
+.atlas-jogo .cce-situacao span {text-transform:none;letter-spacing:0}
+html body .atlas-jogo .liga-corpo .atlas-planos {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+html body .atlas-jogo.sig-partida .liga-corpo .atlas-planos button {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  min-width:0;
+  gap:12px;
+  padding:14px 18px 18px;
+  background:linear-gradient(118deg,#1973dd55 35%,transparent 35.2%),linear-gradient(#10468c,#071e46);
+  color:var(--papel);
+  border:1px solid #609fe577;
+  box-shadow:inset 0 1px #ffffff28,0 5px 0 #020920;
+  border-radius:16px;
+  text-align:left;
+}
+.atlas-planos .atlas-quadro {width:100%;height:82px;color:#97deff}
+.atlas-planos .atlas-legenda {display:flex;flex-direction:column;gap:6px;flex:1;font:500 13px/1.4 Inter,sans-serif}
+.atlas-planos .atlas-legenda b {font:clamp(20px,2vw,28px)/1.2 Anton,sans-serif;text-transform:uppercase}
+.atlas-planos .atlas-legenda small {margin-top:auto;padding-top:6px;font:800 11px Inter,sans-serif;color:var(--ouro);text-transform:uppercase}
+.atlas-planos button>i {position:absolute;right:16px;top:12px;font:28px/1 Inter,sans-serif}
+html body .atlas-jogo.sig-partida .liga-corpo .atlas-planos button:enabled:is(:focus-visible,:active,.atlas-planos:not(:has(:focus-visible)) button:hover) {
+  background:linear-gradient(118deg,#fff4d4 35%,transparent 35.2%),linear-gradient(#fff2c7,#f3c979);
+  color:#041437;
+  box-shadow:0 4px #c49544,0 0 24px #ffdb8044;
+  border-color:#fff9da;
+}
+.atlas-planos button:enabled:is(:focus-visible,:active,.atlas-planos:not(:has(:focus-visible)) button:hover) :is(.atlas-quadro,small) {color:#093478}
+@media(prefers-reduced-motion:no-preference) {
+  .atlas-planos button:is(:focus-visible,.atlas-planos:not(:has(:focus-visible)) button:hover) .atlas-rota {animation:atlas-passe 1s linear infinite}
+  @keyframes atlas-passe {to {stroke-dashoffset:-16}}
+}
+html body .atlas-jogo.sig-partida .liga-corpo .cce-placar>strong {font:clamp(44px,7vw,96px)/1 Anton,sans-serif;color:var(--ouro)}
+html body .atlas-jogo.sig-partida .liga-corpo .liga-placar-topo h3 {font:30px Anton,sans-serif;letter-spacing:.04em}
+html body .atlas-jogo.sig-partida .liga-corpo .liga-participacao {
+  margin:0 0 16px;
+  background:linear-gradient(108deg,#1356b1,#0b3268);
+  border:0;
+  border-radius:0 0 16px 16px;
+}
+.atlas-jogo .liga-participacao .resumo-partida-individual span {background:transparent}
+.atlas-jogo .liga-participacao .resumo-partida-individual b {font:26px Anton,sans-serif;color:var(--ouro)}
+.atlas-jogo .cce-resultado .resumo-partida {max-width:none;width:100%;background:#071c40}
+@media(max-width:740px) {
+  html body .atlas-jogo.sig-partida.liga-transmissao .liga-corpo[data-resultado] :is(.liga-duelo,.liga-placar-topo) {
+    --foto-confronto:var(--dx-estadio-mobile,url('../../arte/diamond/r11-estadio-noite-768.webp'));
+    padding:14px 2px;
+  }
+  html body .atlas-jogo.sig-partida .liga-corpo .cce-situacao {display:block;font-size:21px;margin:12px 0 8px}
+  html body .atlas-jogo .liga-corpo .atlas-planos {grid-template-columns:1fr;gap:10px}
+  html body .atlas-jogo.sig-partida .liga-corpo .atlas-planos button {
+    flex-direction:row;
+    align-items:center;
+    padding:12px 10px;
+    gap:9px;
+  }
+  .atlas-planos .atlas-quadro {width:26%;height:auto}
+  .atlas-planos .atlas-legenda {font-size:12px;gap:4px}
+  .atlas-planos .atlas-legenda b {font-size:18px}
+  .atlas-planos .atlas-legenda small {padding:0;font-size:10px}
+  .atlas-planos button>i {position:static;font-size:22px}
+}

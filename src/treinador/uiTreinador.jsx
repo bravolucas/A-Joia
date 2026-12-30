@@ -19,7 +19,7 @@ export function Bandeira({ pais }) {
 
 const janelasTreinador = [];
 
-export function JanelaTreinador({ titulo, onFechar, children, classe = '' }) {
+export function JanelaTreinador({ titulo, rotulo = titulo, onFechar, children, classe = '' }) {
   const painel = useRef(null);
   const focoAnterior = useRef(document.activeElement);
   const fechar = useRef(onFechar);
@@ -45,7 +45,7 @@ export function JanelaTreinador({ titulo, onFechar, children, classe = '' }) {
     return () => { liberarRolagem(); document.removeEventListener('keydown', teclado); janelasTreinador.splice(janelasTreinador.indexOf(janela), 1); if (inferior) inferior.inert = false; anterior?.focus({preventScroll:true}); };
   }, []);
   return createPortal(<div className="ct-overlay" onClick={onFechar}>
-    <section ref={painel} role="dialog" aria-modal="true" aria-label={titulo} className={`ct-modal ${classe}`} onClick={e => e.stopPropagation()}>
+    <section ref={painel} role="dialog" aria-modal="true" aria-label={rotulo} className={`ct-modal ${classe}`} onClick={e => e.stopPropagation()}>
       <header className="ct-modal-header"><h2>{titulo}</h2><button type="button" aria-label="Fechar janela" onClick={onFechar}>×</button></header>
       {children}
     </section>

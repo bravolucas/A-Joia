@@ -127,3 +127,7 @@ html body .rp-jogador .rp-jornada.csg-central .rp-historico{width:100%;max-width
  .atlas-atleta[data-enquadramento=busto]{top:1%;height:clamp(225px,75cqw,310px);mask-image:linear-gradient(black 47%,transparent 98%)}
  .atlas-totais{gap:1.3em}
 }
+
+.atlas-clube-historia{display:none;min-height:44px;text-align:left;overflow-wrap:anywhere}
+/* Mesmo corte em que o cabeçalho esconde o clube. */
+@media(max-width:767px){.atlas-clube-link:has(~.atlas-clube-historia){display:none}.atlas-clube-historia{display:block}}

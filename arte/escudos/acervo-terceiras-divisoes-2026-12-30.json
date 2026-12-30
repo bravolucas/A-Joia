@@ -1,0 +1,1121 @@
+{
+  "data": "2026-12-30",
+  "total": 111,
+  "descricao": "Escudos das terceiras divisões europeias do Modo Express, convertidos para WebP 256 × 256. Identificação de clubes de futebol.",
+  "fontes": [
+    "https://en.wikipedia.org/",
+    "https://fr.wikipedia.org/"
+  ],
+  "escudos": [
+    {
+      "clube": "Huddersfield Town",
+      "pais": "Inglaterra",
+      "arquivo": "huddersfield-town.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/43/Huddersfield_Town_AFC_crest.svg/500px-Huddersfield_Town_AFC_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Huddersfield_Town_A.F.C.",
+      "original": "Huddersfield_Town_AFC_crest.svg",
+      "sha256": "132784067b88891cda13e3e6a9bad772ae1e3dbb9a9795a855b071bf68e21dfb",
+      "bytes": 16348
+    },
+    {
+      "clube": "Reading",
+      "pais": "Inglaterra",
+      "arquivo": "reading.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/11/Reading_FC.svg/500px-Reading_FC.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Reading_F.C.",
+      "original": "Reading_FC.svg",
+      "sha256": "8a505270938f8a907eee0a385f20195a9653a8cc3b788e52566e6cf8a6db5cc4",
+      "bytes": 20894
+    },
+    {
+      "clube": "Barnsley",
+      "pais": "Inglaterra",
+      "arquivo": "barnsley.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c9/Barnsley_FC.svg/500px-Barnsley_FC.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Barnsley_F.C.",
+      "original": "Barnsley_FC.svg",
+      "sha256": "1f2142c5a295e3f2b114b418415828e1982e6c0b265c7cd15befb5f2d057293e",
+      "bytes": 21630
+    },
+    {
+      "clube": "Plymouth Argyle",
+      "pais": "Inglaterra",
+      "arquivo": "plymouth-argyle.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a8/Plymouth_Argyle_F.C._logo.svg/500px-Plymouth_Argyle_F.C._logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Plymouth_Argyle_F.C.",
+      "original": "Plymouth_Argyle_F.C._logo.svg",
+      "sha256": "5499ee330cdedf2d07aea1d4d411e92e864fc57aea2c3bf1f21b179aa5d2c31c",
+      "bytes": 17098
+    },
+    {
+      "clube": "Blackpool",
+      "pais": "Inglaterra",
+      "arquivo": "blackpool.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/df/Blackpool_FC_logo.svg/500px-Blackpool_FC_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Blackpool_F.C.",
+      "original": "Blackpool_FC_logo.svg",
+      "sha256": "a9d295c3388bd81af837d5ed95d88be4945b5566c6d12b56a782b6c7b79d8df6",
+      "bytes": 36374
+    },
+    {
+      "clube": "Rotherham United",
+      "pais": "Inglaterra",
+      "arquivo": "rotherham-united.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/42/Rotherham_United_F.C._svg.svg/500px-Rotherham_United_F.C._svg.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Rotherham_United_F.C.",
+      "original": "Rotherham_United_F.C._svg.svg",
+      "sha256": "d1c301caacfe3dcf7a2d71ad18c1bf01d9a1a8ecd75db10ecba5b309f2cd8889",
+      "bytes": 14400
+    },
+    {
+      "clube": "Wigan Athletic",
+      "pais": "Inglaterra",
+      "arquivo": "wigan-athletic.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/43/Wigan_Athletic.svg/500px-Wigan_Athletic.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Wigan_Athletic_F.C.",
+      "original": "Wigan_Athletic.svg",
+      "sha256": "a5ee75ac5e067f81081e34ddd9bf15be559abe2f664358514556139414d85e92",
+      "bytes": 18052
+    },
+    {
+      "clube": "Peterborough United",
+      "pais": "Inglaterra",
+      "arquivo": "peterborough-united.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/9a/Peterborough_United_FC_crest.svg/500px-Peterborough_United_FC_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Peterborough_United_F.C.",
+      "original": "Peterborough_United_FC_crest.svg",
+      "sha256": "707e2fcf45673c614be2c500868167e2b39f5694a85481e676dae0131844e454",
+      "bytes": 18584
+    },
+    {
+      "clube": "Stockport County",
+      "pais": "Inglaterra",
+      "arquivo": "stockport-county.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/43/Stockport_County_FC_logo_2020.svg/500px-Stockport_County_FC_logo_2020.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Stockport_County_F.C.",
+      "original": "Stockport_County_FC_logo_2020.svg",
+      "sha256": "ec66829f63e28180679c373663f79bf04d4093cfb2b656e7b2b16579d0cbb9a5",
+      "bytes": 25076
+    },
+    {
+      "clube": "Wycombe Wanderers",
+      "pais": "Inglaterra",
+      "arquivo": "wycombe-wanderers.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/fb/Wycombe_Wanderers_FC_logo.svg/500px-Wycombe_Wanderers_FC_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Wycombe_Wanderers_F.C.",
+      "original": "Wycombe_Wanderers_FC_logo.svg",
+      "sha256": "76fbc4fcc8e9d6d924711a850739f6ba873370e3d8259bdc80e8828ffd77cf90",
+      "bytes": 18896
+    },
+    {
+      "clube": "Leyton Orient",
+      "pais": "Inglaterra",
+      "arquivo": "leyton-orient.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a8/Leyton_Orient_F.C._logo.svg/500px-Leyton_Orient_F.C._logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Leyton_Orient_F.C.",
+      "original": "Leyton_Orient_F.C._logo.svg",
+      "sha256": "5a9559531d8bc9dc74d1e5dbe635d1dfc329d9d7be5d08c6087e87c9f25dcfb4",
+      "bytes": 31004
+    },
+    {
+      "clube": "Exeter City",
+      "pais": "Inglaterra",
+      "arquivo": "exeter-city.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/71/Exeter_City_FC.svg/500px-Exeter_City_FC.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Exeter_City_F.C.",
+      "original": "Exeter_City_FC.svg",
+      "sha256": "2b46b769def19a14ebbce9bc879981389cf17014d6b98177ceddd60294b4d14e",
+      "bytes": 19140
+    },
+    {
+      "clube": "Northampton Town",
+      "pais": "Inglaterra",
+      "arquivo": "northampton-town.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2d/Northampton_Town_F.C._logo.svg/500px-Northampton_Town_F.C._logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Northampton_Town_F.C.",
+      "original": "Northampton_Town_F.C._logo.svg",
+      "sha256": "132a639f506e4a45e9a498e3aee6543023f14775bcbfb22b74ac6805a50dbe4b",
+      "bytes": 15706
+    },
+    {
+      "clube": "Mansfield Town",
+      "pais": "Inglaterra",
+      "arquivo": "mansfield-town.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7d/Mansfield_Town_FC.svg/500px-Mansfield_Town_FC.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Mansfield_Town_F.C.",
+      "original": "Mansfield_Town_FC.svg",
+      "sha256": "3485129f5ab02f8a0967eef10ce02292d10ab8f129245e282cdf369027ede309",
+      "bytes": 7608
+    },
+    {
+      "clube": "Burton Albion",
+      "pais": "Inglaterra",
+      "arquivo": "burton-albion.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/93/Burton_Albion_FC_crest.svg/500px-Burton_Albion_FC_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Burton_Albion_F.C.",
+      "original": "Burton_Albion_FC_crest.svg",
+      "sha256": "4ba061059d06761a41f8c47b1b6632812ace3d1749e6afa33e26001f28b25dc9",
+      "bytes": 20874
+    },
+    {
+      "clube": "Stevenage",
+      "pais": "Inglaterra",
+      "arquivo": "stevenage.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/49/Stevenage_FC_crest.svg/500px-Stevenage_FC_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Stevenage_F.C.",
+      "original": "Stevenage_FC_crest.svg",
+      "sha256": "a19dd141b547a94862a17c60afc84cb706a7b256b1f6cb1adabfdb1b0bbffff1",
+      "bytes": 22404
+    },
+    {
+      "clube": "Doncaster Rovers",
+      "pais": "Inglaterra",
+      "arquivo": "doncaster-rovers.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c5/Doncaster_Rovers_F.C._logo.svg/500px-Doncaster_Rovers_F.C._logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Doncaster_Rovers_F.C.",
+      "original": "Doncaster_Rovers_F.C._logo.svg",
+      "sha256": "fb2104bab39de6969eedb50a5e63c4d991bc8b15ee50915a18e7845de868fb26",
+      "bytes": 14752
+    },
+    {
+      "clube": "Port Vale",
+      "pais": "Inglaterra",
+      "arquivo": "port-vale.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/5f/Port_Vale_logo.svg/500px-Port_Vale_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Port_Vale_F.C.",
+      "original": "Port_Vale_logo.svg",
+      "sha256": "d8da5f74988de53cfb93738316a263f7eaab17011a86eb286a9fcc33834991c8",
+      "bytes": 21994
+    },
+    {
+      "clube": "Bradford City",
+      "pais": "Inglaterra",
+      "arquivo": "bradford-city.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/04/Bradford_City_AFC_crest.svg/500px-Bradford_City_AFC_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Bradford_City_A.F.C.",
+      "original": "Bradford_City_AFC_crest.svg",
+      "sha256": "3e91b9b4d808060bcfe5daa8a8e27670290f00c754fc965df108a60195a620d6",
+      "bytes": 15502
+    },
+    {
+      "clube": "AFC Wimbledon",
+      "pais": "Inglaterra",
+      "arquivo": "afc-wimbledon.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/1b/AFC_Wimbledon_%282020%29_logo.svg/500px-AFC_Wimbledon_%282020%29_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/AFC_Wimbledon",
+      "original": "AFC_Wimbledon_(2020)_logo.svg",
+      "sha256": "7e4934900f4b829ee205c419c6f1252bb714ad4634e70486957783f7be82344a",
+      "bytes": 13034
+    },
+    {
+      "clube": "Ponferradina",
+      "pais": "Espanha",
+      "arquivo": "ponferradina.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/38/SD_Ponferradina_emblem.svg/500px-SD_Ponferradina_emblem.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/SD_Ponferradina",
+      "original": "SD_Ponferradina_emblem.svg",
+      "sha256": "8833aeff86cc8060ad5f44f4157812f129388e14e740ad9e83f01a32658400d6",
+      "bytes": 14848
+    },
+    {
+      "clube": "Gimnàstic",
+      "pais": "Espanha",
+      "arquivo": "gimnastic.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/be/Gimn%C3%A0stic_de_Tarragona_logo.svg/500px-Gimn%C3%A0stic_de_Tarragona_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Gimn%C3%A0stic_de_Tarragona",
+      "original": "Gimnàstic_de_Tarragona_logo.svg",
+      "sha256": "42fb56cb7b7cf9c784bebaa3331827aac21f67ee83a90f7b7542a139f4f6b6fb",
+      "bytes": 22890
+    },
+    {
+      "clube": "Ibiza",
+      "pais": "Espanha",
+      "arquivo": "ibiza.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/ce/UD_Ibiza_logo.svg/500px-UD_Ibiza_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/UD_Ibiza",
+      "original": "UD_Ibiza_logo.svg",
+      "sha256": "8381194e47e09d6c91e9300f232147095dd8bbe8160cc12bec0b88202ce2d372",
+      "bytes": 17044
+    },
+    {
+      "clube": "Real Murcia",
+      "pais": "Espanha",
+      "arquivo": "real-murcia.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/93/Real_Murcia_CF_logo.svg/500px-Real_Murcia_CF_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Real_Murcia_CF",
+      "original": "Real_Murcia_CF_logo.svg",
+      "sha256": "fa131b4a3ba612d0f1cd2b161a51f0643fa737cab9ca8bc00d5f95eee405af2a",
+      "bytes": 14280
+    },
+    {
+      "clube": "Hércules",
+      "pais": "Espanha",
+      "arquivo": "hercules.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/84/Hercules_CF_crest.svg/500px-Hercules_CF_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/H%C3%A9rcules_CF",
+      "original": "Hercules_CF_crest.svg",
+      "sha256": "6ee0801280f8c197996a0b915d61c304b9f1494bf124e2f9efea146e351d4dbc",
+      "bytes": 13282
+    },
+    {
+      "clube": "Algeciras",
+      "pais": "Espanha",
+      "arquivo": "algeciras.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d8/Algeciras_CF_logo.svg/500px-Algeciras_CF_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Algeciras_CF",
+      "original": "Algeciras_CF_logo.svg",
+      "sha256": "b8aa4eb5a6ce761383a05b20101da69773401f214f5deb1480040ca4217befc4",
+      "bytes": 13934
+    },
+    {
+      "clube": "Alcorcón",
+      "pais": "Espanha",
+      "arquivo": "alcorcon.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/28/AD_Alcorc%C3%B3n_logo.svg/500px-AD_Alcorc%C3%B3n_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/AD_Alcorc%C3%B3n",
+      "original": "AD_Alcorcón_logo.svg",
+      "sha256": "b68a5c9e87d88e3d70add4209836f7843d3f2b76f212c5ce72dcd5c986b9d275",
+      "bytes": 15454
+    },
+    {
+      "clube": "Lugo",
+      "pais": "Espanha",
+      "arquivo": "lugo.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/09/CD_Lugo_logo.svg/500px-CD_Lugo_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/CD_Lugo",
+      "original": "CD_Lugo_logo.svg",
+      "sha256": "6b462f6e664927d99f68b052ef848fdc5b595f8b799648ce1882f3710f950ea3",
+      "bytes": 13274
+    },
+    {
+      "clube": "Barakaldo",
+      "pais": "Espanha",
+      "arquivo": "barakaldo.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/df/Barakaldo_CF_logo.svg/500px-Barakaldo_CF_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Barakaldo_CF",
+      "original": "Barakaldo_CF_logo.svg",
+      "sha256": "36b7607e67e3dfd626b48b5e67a5a69798d2b3ca18d0035d65dfbfd9dab3b41f",
+      "bytes": 21834
+    },
+    {
+      "clube": "Arenteiro",
+      "pais": "Espanha",
+      "arquivo": "arenteiro.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f8/CD_Arenteiro_logo.svg/500px-CD_Arenteiro_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/CD_Arenteiro",
+      "original": "CD_Arenteiro_logo.svg",
+      "sha256": "e7483b843ab5b418684e74e311513fd1f2d4c7695f6938aff9ba41e1cc7dec60",
+      "bytes": 32840
+    },
+    {
+      "clube": "Cultural Leonesa",
+      "pais": "Espanha",
+      "arquivo": "cultural-leonesa.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/5c/Logo_of_Cultural_y_Deportiva_Leonesa.svg/500px-Logo_of_Cultural_y_Deportiva_Leonesa.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Cultural_y_Deportiva_Leonesa",
+      "original": "Logo_of_Cultural_y_Deportiva_Leonesa.svg",
+      "sha256": "4a850d17c5d62b0bf5008092633886113a02a7d68b9187d71a266b6c938179ef",
+      "bytes": 16282
+    },
+    {
+      "clube": "Unionistas",
+      "pais": "Espanha",
+      "arquivo": "unionistas.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/fa/Unionistas_de_Salamanca_CF_logo.svg/500px-Unionistas_de_Salamanca_CF_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Unionistas_de_Salamanca_CF",
+      "original": "Unionistas_de_Salamanca_CF_logo.svg",
+      "sha256": "a88f48e8fd481f7cfce8da780b5aad67ac0a0b3c902b760e851016a42755bfdd",
+      "bytes": 14882
+    },
+    {
+      "clube": "Sabadell",
+      "pais": "Espanha",
+      "arquivo": "sabadell.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/77/CE_Sabadell_FC_logo.svg/500px-CE_Sabadell_FC_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/CE_Sabadell_FC",
+      "original": "CE_Sabadell_FC_logo.svg",
+      "sha256": "aaebaab44e7b822d8001be73641a6062a77d5fb6b044d0dbb63024b16a77f5ae",
+      "bytes": 20330
+    },
+    {
+      "clube": "CE Europa",
+      "pais": "Espanha",
+      "arquivo": "ce-europa.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Club_Esportiu_Europa.svg/500px-Club_Esportiu_Europa.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/CE_Europa",
+      "original": "Club_Esportiu_Europa.svg",
+      "sha256": "53a85c641387d11c54f30311c89955b50df36a7be2d24b5f74690d862c636c21",
+      "bytes": 23650
+    },
+    {
+      "clube": "Antequera",
+      "pais": "Espanha",
+      "arquivo": "antequera.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/16/Antequera_CF_logo.svg/500px-Antequera_CF_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Antequera_CF",
+      "original": "Antequera_CF_logo.svg",
+      "sha256": "da869af5194f9d811d20e135f10ab737f0128b631649e416c43532871fdb1691",
+      "bytes": 25738
+    },
+    {
+      "clube": "Marbella",
+      "pais": "Espanha",
+      "arquivo": "marbella.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/6d/Marbella_FC_logo.svg/500px-Marbella_FC_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Marbella_FC",
+      "original": "Marbella_FC_logo.svg",
+      "sha256": "84d613a603e5b0c64a7bb91772173100629d3f4bfd90160437e2b16f3d861f59",
+      "bytes": 18848
+    },
+    {
+      "clube": "Teruel",
+      "pais": "Espanha",
+      "arquivo": "teruel.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a9/CD_Teruel_logo.svg/500px-CD_Teruel_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/CD_Teruel",
+      "original": "CD_Teruel_logo.svg",
+      "sha256": "63b7f1b6344a00fe541adc13c45d2f88de7abb7d9716e3ed8dff7ced1c4e9b05",
+      "bytes": 21092
+    },
+    {
+      "clube": "Mérida",
+      "pais": "Espanha",
+      "arquivo": "merida.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/M%C3%A9rida_AD_logo.svg/500px-M%C3%A9rida_AD_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/M%C3%A9rida_AD",
+      "original": "Mérida_AD_logo.svg",
+      "sha256": "a784083bd8a072d62371f15f2bcd0050bdb4b14e69bf3ddab3aa512b7e339f4c",
+      "bytes": 8186
+    },
+    {
+      "clube": "Talavera",
+      "pais": "Espanha",
+      "arquivo": "talavera.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2a/CF_Talavera_de_la_Reina.svg/500px-CF_Talavera_de_la_Reina.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/CF_Talavera_de_la_Reina",
+      "original": "CF_Talavera_de_la_Reina.svg",
+      "sha256": "45b33a4a33f2dae44459e4d044f3f56749da1918679670fb5f47765f5552afe0",
+      "bytes": 20924
+    },
+    {
+      "clube": "Vicenza",
+      "pais": "Itália",
+      "arquivo": "vicenza.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/LR_Vicenza_Virtus_%28logo%29.svg/500px-LR_Vicenza_Virtus_%28logo%29.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/LR_Vicenza",
+      "original": "LR_Vicenza_Virtus_(logo).svg",
+      "sha256": "a11b5b80b9adfeb85669a2196f8c2826b20a5fe8ffba57aeaf42ab3d2adf5843",
+      "bytes": 13252
+    },
+    {
+      "clube": "Triestina",
+      "pais": "Itália",
+      "arquivo": "triestina.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/28/US_Triestina_Calcio_1918_crest.svg/500px-US_Triestina_Calcio_1918_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/US_Triestina_Calcio_1918",
+      "original": "US_Triestina_Calcio_1918_crest.svg",
+      "sha256": "307b97c00c771dd31a8e4d36c048091c11eff233d134ece2d6f89629cddcf9a3",
+      "bytes": 13292
+    },
+    {
+      "clube": "Perugia",
+      "pais": "Itália",
+      "arquivo": "perugia.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/08/Ac_Perugia_logo.svg/500px-Ac_Perugia_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/AC_Perugia_Calcio",
+      "original": "Ac_Perugia_logo.svg",
+      "sha256": "df70c688797798a49bfba00fd36a08b81e797b6fff94be2dc53ed95a795baed1",
+      "bytes": 13562
+    },
+    {
+      "clube": "Ascoli",
+      "pais": "Itália",
+      "arquivo": "ascoli.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/23/Ascoli_Calcio_1898_logo.svg/500px-Ascoli_Calcio_1898_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Ascoli_Calcio_1898_FC",
+      "original": "Ascoli_Calcio_1898_logo.svg",
+      "sha256": "ae3a256cae8a7a82a46a6498ab4fdbb61e9965201d014275bc257bc4e6683115",
+      "bytes": 14734
+    },
+    {
+      "clube": "Ternana",
+      "pais": "Itália",
+      "arquivo": "ternana.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/ee/Ternana_Calcio_crest.svg/500px-Ternana_Calcio_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Nuova_Ternana_1925",
+      "original": "Ternana_Calcio_crest.svg",
+      "sha256": "da81716b7894344c37fd3eda460a1dad21ace249ec6fb0cd26ac0ebde3e18ef0",
+      "bytes": 19550
+    },
+    {
+      "clube": "Benevento",
+      "pais": "Itália",
+      "arquivo": "benevento.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/61/Benevento_Calcio_logo.svg/500px-Benevento_Calcio_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Benevento_Calcio",
+      "original": "Benevento_Calcio_logo.svg",
+      "sha256": "852e6793adbf67ff89a2862b340fe3b070f4f4daee5f4c3bbc7f74374031b80a",
+      "bytes": 13330
+    },
+    {
+      "clube": "Foggia",
+      "pais": "Itália",
+      "arquivo": "foggia.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/21/Calcio_Foggia_1920_crest.svg/500px-Calcio_Foggia_1920_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Calcio_Foggia_1920",
+      "original": "Calcio_Foggia_1920_crest.svg",
+      "sha256": "f1c013e010733b23cd438b20d048b6fa11c4c803900d63b0d0039bed5e49d2e7",
+      "bytes": 14856
+    },
+    {
+      "clube": "Pescara",
+      "pais": "Itália",
+      "arquivo": "pescara.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/06/Delfino_Pescara_logo.svg/500px-Delfino_Pescara_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Delfino_Pescara_1936",
+      "original": "Delfino_Pescara_logo.svg",
+      "sha256": "5c8b89d7b030f12e35dd3928e82595fc44fa4437465316ceeb6fab1837591c06",
+      "bytes": 10386
+    },
+    {
+      "clube": "Livorno",
+      "pais": "Itália",
+      "arquivo": "livorno.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Livorno-Stemma_semplificato.svg/500px-Livorno-Stemma_semplificato.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/US_Livorno_1915",
+      "original": "Livorno-Stemma_semplificato.svg",
+      "sha256": "f8cfc0079f41b836eff2bdf970bc9d318bfe3f354a99bd9b19137e10d966c6cf",
+      "bytes": 12868
+    },
+    {
+      "clube": "Arezzo",
+      "pais": "Itália",
+      "arquivo": "arezzo.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/45/SS_Arezzo_crest.svg/500px-SS_Arezzo_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/SS_Arezzo",
+      "original": "SS_Arezzo_crest.svg",
+      "sha256": "de7f03c2786dba005eec176168d8a3f958f7bd50f6c7aca630b7954ab2233194",
+      "bytes": 18012
+    },
+    {
+      "clube": "Siracusa",
+      "pais": "Itália",
+      "arquivo": "siracusa.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/87/Siracusa_Calcio_1924_crest.svg/500px-Siracusa_Calcio_1924_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Siracusa_Calcio_1924",
+      "original": "Siracusa_Calcio_1924_crest.svg",
+      "sha256": "08a4eac4fbf042d87281c79ca1cba72b71592d3edf20093d62a748701f02900c",
+      "bytes": 22238
+    },
+    {
+      "clube": "Catania",
+      "pais": "Itália",
+      "arquivo": "catania.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Logo_CATANIA_FC.svg/500px-Logo_CATANIA_FC.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Catania_FC",
+      "original": "Logo_CATANIA_FC.svg",
+      "sha256": "b74fc69fffd296fc22d4bcfdf65ad1ec74b0d565cc467564e2761b6db1922d08",
+      "bytes": 7330
+    },
+    {
+      "clube": "Crotone",
+      "pais": "Itália",
+      "arquivo": "crotone.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/db/FC_Crotone_logo.svg/500px-FC_Crotone_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Crotone",
+      "original": "FC_Crotone_logo.svg",
+      "sha256": "1f5efd0a38ec53bed85e599a05d9487ba54e4659e54642bd99cf99e3cc0c0e9d",
+      "bytes": 12526
+    },
+    {
+      "clube": "Cosenza",
+      "pais": "Itália",
+      "arquivo": "cosenza.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/6d/Cosenza_Calcio_crest.svg/500px-Cosenza_Calcio_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Cosenza_Calcio",
+      "original": "Cosenza_Calcio_crest.svg",
+      "sha256": "92b58903a3fb1aaf316a7291afda6db4746f4b82360fc8e34b5857cd3d49d62b",
+      "bytes": 13218
+    },
+    {
+      "clube": "Potenza",
+      "pais": "Itália",
+      "arquivo": "potenza.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/da/Potenza_Calcio_crest.svg/500px-Potenza_Calcio_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Potenza_Calcio",
+      "original": "Potenza_Calcio_crest.svg",
+      "sha256": "2cd5c84b9afcf06ba5215c5774625dc9edeeea9a481be2a279015a40e0f31d30",
+      "bytes": 13690
+    },
+    {
+      "clube": "Trapani",
+      "pais": "Itália",
+      "arquivo": "trapani.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/4c/FC_Trapani_1905_logo.svg/500px-FC_Trapani_1905_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Trapani_1905",
+      "original": "FC_Trapani_1905_logo.svg",
+      "sha256": "eaa682beea5e17f9ca2221237d86edc1764a8bf6d26024548bb3b21ab0d9c223",
+      "bytes": 16210
+    },
+    {
+      "clube": "Novara",
+      "pais": "Itália",
+      "arquivo": "novara.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/9a/Novara_FC_crest.svg/500px-Novara_FC_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Novara_FC",
+      "original": "Novara_FC_crest.svg",
+      "sha256": "b42332f9f3616f10be2a5c3f38daac1f510fdc15c766bdbf12e5c988ccfcaf85",
+      "bytes": 18166
+    },
+    {
+      "clube": "Lecco",
+      "pais": "Itália",
+      "arquivo": "lecco.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/98/Calcio_Lecco_1912_crest.svg/500px-Calcio_Lecco_1912_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Calcio_Lecco_1912",
+      "original": "Calcio_Lecco_1912_crest.svg",
+      "sha256": "25b914db6359ef0dc0c0ea4adc94f13952b23b49ff48356b7f8d1b65414eaaf6",
+      "bytes": 15058
+    },
+    {
+      "clube": "Pro Vercelli",
+      "pais": "Itália",
+      "arquivo": "pro-vercelli.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/04/FC_Pro_Vercelli_1892_crest.svg/500px-FC_Pro_Vercelli_1892_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Pro_Vercelli_1892",
+      "original": "FC_Pro_Vercelli_1892_crest.svg",
+      "sha256": "b4500970a82e95e6e18c1a1bf0e71796cddcc004aad827a62647942c2eac7637",
+      "bytes": 8810
+    },
+    {
+      "clube": "Casertana",
+      "pais": "Itália",
+      "arquivo": "casertana.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/e5/Casertana_FC_logo.svg/500px-Casertana_FC_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Casertana_FC",
+      "original": "Casertana_FC_logo.svg",
+      "sha256": "449a762d55bb7f1105aee323b15fadf25ca61586f4bf24cf6fe0fc1a06bf29ca",
+      "bytes": 19506
+    },
+    {
+      "clube": "Rot-Weiss Essen",
+      "pais": "Alemanha",
+      "arquivo": "rot-weiss-essen.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Logo_of_Rot-Weiss_Essen.svg/500px-Logo_of_Rot-Weiss_Essen.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Rot-Weiss_Essen",
+      "original": "Logo_of_Rot-Weiss_Essen.svg",
+      "sha256": "66a2356d4f5318ff2d02052ab2de14371322d1aa61fbad72a9be57ca2c1e8b34",
+      "bytes": 14954
+    },
+    {
+      "clube": "1860 München",
+      "pais": "Alemanha",
+      "arquivo": "1860-munchen.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/TSV_1860_M%C3%BCnchen.svg/500px-TSV_1860_M%C3%BCnchen.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/TSV_1860_Munich",
+      "original": "TSV_1860_München.svg",
+      "sha256": "dc7821c8c302a3f5141bbd9337ec67245c0b9ddc210e4c7906f05796d8dd94b3",
+      "bytes": 8572
+    },
+    {
+      "clube": "Hansa Rostock",
+      "pais": "Alemanha",
+      "arquivo": "hansa-rostock.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/F.C._Hansa_Rostock_Logo.svg/500px-F.C._Hansa_Rostock_Logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Hansa_Rostock",
+      "original": "F.C._Hansa_Rostock_Logo.svg",
+      "sha256": "59b8d15706a28173bb695a4121efe06b8f1c5593c256d650f8db1670668f3f06",
+      "bytes": 17040
+    },
+    {
+      "clube": "Alemannia Aachen",
+      "pais": "Alemanha",
+      "arquivo": "alemannia-aachen.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Alemannia_Aachen_2010.svg/500px-Alemannia_Aachen_2010.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Alemannia_Aachen",
+      "original": "Alemannia_Aachen_2010.svg",
+      "sha256": "bd64d8305d7fba79cbc10b8a32e6aaf665df73f7e0740f98544585f703d56d48",
+      "bytes": 13374
+    },
+    {
+      "clube": "Waldhof Mannheim",
+      "pais": "Alemanha",
+      "arquivo": "waldhof-mannheim.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Svwaldhof.svg/500px-Svwaldhof.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/SV_Waldhof_Mannheim",
+      "original": "Svwaldhof.svg",
+      "sha256": "5d481b8492605199383ce92abe9a9103f0cbabf543d39c2c00a65187673c70dd",
+      "bytes": 14936
+    },
+    {
+      "clube": "Saarbrücken",
+      "pais": "Alemanha",
+      "arquivo": "saarbrucken.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/36/1_FC_Saarbrucken_crest.svg/500px-1_FC_Saarbrucken_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/1._FC_Saarbr%C3%BCcken",
+      "original": "1_FC_Saarbrucken_crest.svg",
+      "sha256": "455ef57b6ba590a696b2292c9d6f6ec28fca4775b2a9f0d838eea1de2e0f6f40",
+      "bytes": 15814
+    },
+    {
+      "clube": "Osnabrück",
+      "pais": "Alemanha",
+      "arquivo": "osnabruck.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/VfL_Osnabrueck_Logo_2021%E2%80%93.svg/500px-VfL_Osnabrueck_Logo_2021%E2%80%93.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/VfL_Osnabr%C3%BCck",
+      "original": "VfL_Osnabrueck_Logo_2021–.svg",
+      "sha256": "a90cb8e688d5bc5921b63f42297b0a736c35e86e6b2f02f1d776f75155bcb0ae",
+      "bytes": 11984
+    },
+    {
+      "clube": "Duisburg",
+      "pais": "Alemanha",
+      "arquivo": "duisburg.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c8/Msv_duisburg%28new%29.svg/500px-Msv_duisburg%28new%29.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/MSV_Duisburg",
+      "original": "Msv_duisburg(new).svg",
+      "sha256": "1b190ae5b86345cab6865c5e8af6729bc046fd986df79c9d9117f25e80813437",
+      "bytes": 18378
+    },
+    {
+      "clube": "Energie Cottbus",
+      "pais": "Alemanha",
+      "arquivo": "energie-cottbus.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Logo_Energie_Cottbus.svg/500px-Logo_Energie_Cottbus.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Energie_Cottbus",
+      "original": "Logo_Energie_Cottbus.svg",
+      "sha256": "fa2bb4005f8b8f96aabed5de8c2037dcdcd312a9628d1addbd14db01751472be",
+      "bytes": 14412
+    },
+    {
+      "clube": "Viktoria Köln",
+      "pais": "Alemanha",
+      "arquivo": "viktoria-koln.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/FC_Viktoria_K%C3%B6ln_1904_Logo.svg/500px-FC_Viktoria_K%C3%B6ln_1904_Logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Viktoria_K%C3%B6ln",
+      "original": "FC_Viktoria_Köln_1904_Logo.svg",
+      "sha256": "b3d149df9b7e085b827afac62b17fe1fc1bcfad54118b917a68a3a6ddc734f94",
+      "bytes": 12844
+    },
+    {
+      "clube": "Verl",
+      "pais": "Alemanha",
+      "arquivo": "verl.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/SC_Verl_Logo.svg/500px-SC_Verl_Logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/SC_Verl",
+      "original": "SC_Verl_Logo.svg",
+      "sha256": "785269b0767bf3d5b7c0a4a42f8f8bbf70e8007848af3ee2371198c75693dc62",
+      "bytes": 7994
+    },
+    {
+      "clube": "Wehen Wiesbaden",
+      "pais": "Alemanha",
+      "arquivo": "wehen-wiesbaden.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0d/SV_Wehen_Wiesbaden_logo.svg/500px-SV_Wehen_Wiesbaden_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/SV_Wehen_Wiesbaden",
+      "original": "SV_Wehen_Wiesbaden_logo.svg",
+      "sha256": "496e73045196ae1a4e4b9200096773f6c955aadd759baf93199d6be2488da3ea",
+      "bytes": 20528
+    },
+    {
+      "clube": "Ingolstadt",
+      "pais": "Alemanha",
+      "arquivo": "ingolstadt.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0b/FC_Ingolstadt_04_logo.svg/500px-FC_Ingolstadt_04_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Ingolstadt_04",
+      "original": "FC_Ingolstadt_04_logo.svg",
+      "sha256": "6b1343af520b3824ab83049776e3d0212a28ae5040c29169446ec1f6f61cbc5b",
+      "bytes": 19108
+    },
+    {
+      "clube": "Erzgebirge Aue",
+      "pais": "Alemanha",
+      "arquivo": "erzgebirge-aue.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/9e/FC_Erzgebirge_Aue_logo.svg/500px-FC_Erzgebirge_Aue_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Erzgebirge_Aue",
+      "original": "FC_Erzgebirge_Aue_logo.svg",
+      "sha256": "88ffa5606d4de7961be10dc553acbefb896880957fe5a40d6320f9f4576632a8",
+      "bytes": 16120
+    },
+    {
+      "clube": "Jahn Regensburg",
+      "pais": "Alemanha",
+      "arquivo": "jahn-regensburg.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Jahn_Regensburg_logo2014.svg/500px-Jahn_Regensburg_logo2014.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/SSV_Jahn_Regensburg",
+      "original": "Jahn_Regensburg_logo2014.svg",
+      "sha256": "813ca11f887a0f6fbd7bbea7419c260a13a9ee7aefcadeccc21923e8855a9cc4",
+      "bytes": 8858
+    },
+    {
+      "clube": "Dynamo Dresden",
+      "pais": "Alemanha",
+      "arquivo": "dynamo-dresden.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/df/Dynamo_Dresden_crest.svg/500px-Dynamo_Dresden_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Dynamo_Dresden",
+      "original": "Dynamo_Dresden_crest.svg",
+      "sha256": "1d32557f61978be9c50c723dc3340df9a32a2eb058205f3f82fb7b9e51b4ae3a",
+      "bytes": 16638
+    },
+    {
+      "clube": "Arminia Bielefeld",
+      "pais": "Alemanha",
+      "arquivo": "arminia-bielefeld.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/1b/Arminia_Bielefeld_crest.svg/500px-Arminia_Bielefeld_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Arminia_Bielefeld",
+      "original": "Arminia_Bielefeld_crest.svg",
+      "sha256": "c1a57c30ec0162614d85ce0acb160e1d619e0f1dda33564916e334c59c7eaf74",
+      "bytes": 18826
+    },
+    {
+      "clube": "Havelse",
+      "pais": "Alemanha",
+      "arquivo": "havelse.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/TSV_Havelse_logo.svg/500px-TSV_Havelse_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/TSV_Havelse",
+      "original": "TSV_Havelse_logo.svg",
+      "sha256": "ac568a218fa077891c1b7fdeb3bbcd6aaeb9bc56ec3aa8f13a6ff291620f135e",
+      "bytes": 14618
+    },
+    {
+      "clube": "Schweinfurt",
+      "pais": "Alemanha",
+      "arquivo": "schweinfurt.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/86/1._FC_Schweinfurt_05_logo.svg/500px-1._FC_Schweinfurt_05_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/1._FC_Schweinfurt_05",
+      "original": "1._FC_Schweinfurt_05_logo.svg",
+      "sha256": "0bc7f66b6c0df6c81a12a9a987105b469386e0d5039a3b646c521bf2b0627c35",
+      "bytes": 8120
+    },
+    {
+      "clube": "Stuttgarter Kickers",
+      "pais": "Alemanha",
+      "arquivo": "stuttgarter-kickers.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Stuttgarter_Kickers_Logo.svg/500px-Stuttgarter_Kickers_Logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Stuttgarter_Kickers",
+      "original": "Stuttgarter_Kickers_Logo.svg",
+      "sha256": "060948d17f8868a9922a5102f29f8ac2466654cd3467fbe457ad22bcbed0ac41",
+      "bytes": 13716
+    },
+    {
+      "clube": "Sochaux",
+      "pais": "França",
+      "arquivo": "sochaux.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7c/FC_Sochaux-Montbeliard_logo.svg/500px-FC_Sochaux-Montbeliard_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Sochaux-Montb%C3%A9liard",
+      "original": "FC_Sochaux-Montbeliard_logo.svg",
+      "sha256": "e5fcd5c08a76818877d91d6951c56ab7ceb877d541a087bfefa7d52dad3c03c5",
+      "bytes": 17032
+    },
+    {
+      "clube": "Dijon",
+      "pais": "França",
+      "arquivo": "dijon.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f7/Dijon_FCO_logo.svg/500px-Dijon_FCO_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Dijon_FCO",
+      "original": "Dijon_FCO_logo.svg",
+      "sha256": "80a46a4601e3249fe4e8018f213b40ed04dc3565b000b7c7b8717b4ee89a8fa8",
+      "bytes": 20826
+    },
+    {
+      "clube": "Orléans",
+      "pais": "França",
+      "arquivo": "orleans.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/75/US_Orl%C3%A9ans_logo.svg/500px-US_Orl%C3%A9ans_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/US_Orl%C3%A9ans",
+      "original": "US_Orléans_logo.svg",
+      "sha256": "f35aca69d25f0026987552d8dfedbefd895be9c72506d8f69cd03015ceb42eee",
+      "bytes": 16010
+    },
+    {
+      "clube": "Valenciennes",
+      "pais": "França",
+      "arquivo": "valenciennes.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/Valenciennes_FC.svg/500px-Valenciennes_FC.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Valenciennes_FC",
+      "original": "Valenciennes_FC.svg",
+      "sha256": "9eda31c46873343799445f39a7a5871ab1fbbaa8c370532179c42f8274c3bdc9",
+      "bytes": 13354
+    },
+    {
+      "clube": "Châteauroux",
+      "pais": "França",
+      "arquivo": "chateauroux.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a6/LB_Chateauroux_logo.svg/500px-LB_Chateauroux_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/LB_Ch%C3%A2teauroux",
+      "original": "LB_Chateauroux_logo.svg",
+      "sha256": "da57e82b3a57d2f96fa64cd1ce5e1446861b6c5a5ec5d794aa0b1d8fc92c8f64",
+      "bytes": 21618
+    },
+    {
+      "clube": "Concarneau",
+      "pais": "França",
+      "arquivo": "concarneau.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/68/US_Concarneau_logo.svg/500px-US_Concarneau_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/US_Concarneau",
+      "original": "US_Concarneau_logo.svg",
+      "sha256": "ec0547ef2ab89fc404daebacc0cb509d3dfba291e94c170cccf772a8a75e8ff4",
+      "bytes": 14378
+    },
+    {
+      "clube": "Versailles",
+      "pais": "França",
+      "arquivo": "versailles.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/75/FC_Versailles_78_logo.svg/500px-FC_Versailles_78_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Versailles_78",
+      "original": "FC_Versailles_78_logo.svg",
+      "sha256": "cfb8284a1cf4ff01d509f2522cf840bdbfd437515d2fca1a8916b2826c63feb1",
+      "bytes": 17674
+    },
+    {
+      "clube": "Quevilly-Rouen",
+      "pais": "França",
+      "arquivo": "quevilly-rouen.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/39/US_Quevilly-Rouen_M%C3%A9tropole_logo.svg/500px-US_Quevilly-Rouen_M%C3%A9tropole_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/US_Quevilly-Rouen_M%C3%A9tropole",
+      "original": "US_Quevilly-Rouen_Métropole_logo.svg",
+      "sha256": "ef915e8aa3cc589800eb4215a18084e987aceeadab1481be0db2fe480812eece",
+      "bytes": 13282
+    },
+    {
+      "clube": "FC Rouen",
+      "pais": "França",
+      "arquivo": "fc-rouen.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/be/F.C._Rouen.svg/500px-F.C._Rouen.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Rouen",
+      "original": "F.C._Rouen.svg",
+      "sha256": "d9c60ca41d5188f57b65e3640713e0652d785f73416ac84bc9b7bb1c4b7d31b4",
+      "bytes": 17688
+    },
+    {
+      "clube": "Bourg-en-Bresse",
+      "pais": "França",
+      "arquivo": "bourg-en-bresse.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/42/Football_Bourg-en-Bresse_Peronnas_01_logo.svg/500px-Football_Bourg-en-Bresse_Peronnas_01_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Football_Bourg-en-Bresse_P%C3%A9ronnas_01",
+      "original": "Football_Bourg-en-Bresse_Peronnas_01_logo.svg",
+      "sha256": "4a8274f85c4c5f81bce90be551d187ffc3a63d2beecebab5639c557e80c44b17",
+      "bytes": 12540
+    },
+    {
+      "clube": "Le Puy",
+      "pais": "França",
+      "arquivo": "le-puy.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/1f/Le_Puy-en-Velay_FC_crest.svg/500px-Le_Puy-en-Velay_FC_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Le_Puy-en-Velay_FC",
+      "original": "Le_Puy-en-Velay_FC_crest.svg",
+      "sha256": "13c07002a025d583a0ab9013539e0ff00e1a3aa506a8634601b1becd9ebc6fc2",
+      "bytes": 24610
+    },
+    {
+      "clube": "Villefranche",
+      "pais": "França",
+      "arquivo": "villefranche.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2f/FC_Villefranche_Beaujolais_logo.svg/500px-FC_Villefranche_Beaujolais_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Villefranche_Beaujolais",
+      "original": "FC_Villefranche_Beaujolais_logo.svg",
+      "sha256": "489771cc25868cf7679cab07b02f0ebf353250f0d4123cea13c3947bb4499712",
+      "bytes": 15756
+    },
+    {
+      "clube": "Aubagne",
+      "pais": "França",
+      "arquivo": "aubagne.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0c/SC_Aubagne_Air_Bel_logo.svg/500px-SC_Aubagne_Air_Bel_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/SC_Aubagne_Air_Bel",
+      "original": "SC_Aubagne_Air_Bel_logo.svg",
+      "sha256": "451bb1a7f2b648dfff0015e6ef625234701d748634d6bddcc77e2fd4c781c4cb",
+      "bytes": 11638
+    },
+    {
+      "clube": "Fleury",
+      "pais": "França",
+      "arquivo": "fleury.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/fr/thumb/4/41/Logo_FC_Fleury_91_-_2023-11.svg/500px-Logo_FC_Fleury_91_-_2023-11.svg.png",
+      "referencia": "https://fr.wikipedia.org/wiki/Football_Club_Fleury_91",
+      "original": "Logo_FC_Fleury_91_-_2023-11.svg",
+      "sha256": "f20400cd1b2cbebd95b3788e47148f0c77bb2ce0497d5ae50296b9b6c8e486b3",
+      "bytes": 18418
+    },
+    {
+      "clube": "Nancy",
+      "pais": "França",
+      "arquivo": "nancy.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/4d/AS_Nancy_logo.svg/500px-AS_Nancy_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/AS_Nancy_Lorraine",
+      "original": "AS_Nancy_logo.svg",
+      "sha256": "1af39ee71c9db80cd4bc056b0d374cc5791c400bc304f56ceceb22fdc0d7b959",
+      "bytes": 16878
+    },
+    {
+      "clube": "Grenoble",
+      "pais": "França",
+      "arquivo": "grenoble.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/de/Grenoble_Foot_38_logo.svg/500px-Grenoble_Foot_38_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Grenoble_Foot_38",
+      "original": "Grenoble_Foot_38_logo.svg",
+      "sha256": "7ff1b7706c72daaea458addc1fb86de00ac732dec2b2726749e7affe56be6431",
+      "bytes": 16706
+    },
+    {
+      "clube": "Annecy",
+      "pais": "França",
+      "arquivo": "annecy.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/db/FC_Annecy_logo.svg/500px-FC_Annecy_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/FC_Annecy",
+      "original": "FC_Annecy_logo.svg",
+      "sha256": "4eb87e641454e3465ca68031170c34d90e85d88f33400994b1621005b0b5aa8c",
+      "bytes": 10470
+    },
+    {
+      "clube": "Boulogne",
+      "pais": "França",
+      "arquivo": "boulogne.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/31/US_Boulogne_crest.svg/500px-US_Boulogne_crest.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/US_Boulogne",
+      "original": "US_Boulogne_crest.svg",
+      "sha256": "ae8f7dc73e6cbb0fd2c05eab477ce8cd761053346adce0fe9015d41b739be6c7",
+      "bytes": 16264
+    },
+    {
+      "clube": "Académica",
+      "pais": "Portugal",
+      "arquivo": "academica.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f8/Acad%C3%A9mica_de_Coimbra_%28football%29_logo.svg/500px-Acad%C3%A9mica_de_Coimbra_%28football%29_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Acad%C3%A9mica_de_Coimbra_%28football%29",
+      "original": "Académica_de_Coimbra_(football)_logo.svg",
+      "sha256": "0eb9234ddbbd5df213be0d05309a98e21f858ba2e8617e3c810bd5b865f69c01",
+      "bytes": 6450
+    },
+    {
+      "clube": "Belenenses",
+      "pais": "Portugal",
+      "arquivo": "belenenses.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/08/C.F._Os_Belenenses_logo.svg/500px-C.F._Os_Belenenses_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/C.F._Os_Belenenses",
+      "original": "C.F._Os_Belenenses_logo.svg",
+      "sha256": "cd0a766116812c15cdae44132496fc3706ee30166fa4e6a770394074c853d233",
+      "bytes": 11804
+    },
+    {
+      "clube": "Varzim",
+      "pais": "Portugal",
+      "arquivo": "varzim.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/43/Varzim_S.C._logo.svg/500px-Varzim_S.C._logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Varzim_S.C.",
+      "original": "Varzim_S.C._logo.svg",
+      "sha256": "08e53b00b0086ab98faa884d4dd8bb576181a3cabd08c6d1ac76880a927d61fd",
+      "bytes": 20086
+    },
+    {
+      "clube": "Vitória de Setúbal",
+      "pais": "Portugal",
+      "arquivo": "vitoria-de-setubal.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0b/Vit%C3%B3ria_F.C._logo.svg/500px-Vit%C3%B3ria_F.C._logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Vit%C3%B3ria_F.C.",
+      "original": "Vitória_F.C._logo.svg",
+      "sha256": "c866d5b0045f7369414c4097206145de0cdf8dffb97c616e99e7b6dcec81af8e",
+      "bytes": 24670
+    },
+    {
+      "clube": "Sporting da Covilhã",
+      "pais": "Portugal",
+      "arquivo": "sporting-da-covilha.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/22/S.C._Covilh%C3%A3_logo.svg/500px-S.C._Covilh%C3%A3_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/S.C._Covilh%C3%A3",
+      "original": "S.C._Covilhã_logo.svg",
+      "sha256": "8fef80ae00f004479651a5e831e2ed1e1fa08a31b96f9b8a0dcd73c253ae4032",
+      "bytes": 13748
+    },
+    {
+      "clube": "Trofense",
+      "pais": "Portugal",
+      "arquivo": "trofense.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/41/C.D._Trofense_logo.svg/500px-C.D._Trofense_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/C.D._Trofense",
+      "original": "C.D._Trofense_logo.svg",
+      "sha256": "73b56a12d5c05ff85f077100c0267324f126a010a11ed3a49d68248d1b6c8008",
+      "bytes": 31880
+    },
+    {
+      "clube": "Amarante",
+      "pais": "Portugal",
+      "arquivo": "amarante.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/1a/Amarante_F.C._logo.svg/500px-Amarante_F.C._logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Amarante_F.C.",
+      "original": "Amarante_F.C._logo.svg",
+      "sha256": "937a4ffee8d6724840f1c998f72b367889814470b172c66f1262adb67ecce742",
+      "bytes": 17602
+    },
+    {
+      "clube": "Fafe",
+      "pais": "Portugal",
+      "arquivo": "fafe.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/9b/AD_Fafe_logo.svg/500px-AD_Fafe_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/AD_Fafe",
+      "original": "AD_Fafe_logo.svg",
+      "sha256": "8fc80594acc8b0d65d173140bf594790c634f370738d001465ceda978372f544",
+      "bytes": 16570
+    },
+    {
+      "clube": "União de Santarém",
+      "pais": "Portugal",
+      "arquivo": "uniao-de-santarem.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c9/Uni%C3%A3o_de_Santar%C3%A9m_logo.svg/500px-Uni%C3%A3o_de_Santar%C3%A9m_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Uni%C3%A3o_de_Santar%C3%A9m",
+      "original": "União_de_Santarém_logo.svg",
+      "sha256": "3a6e6a43624c4fa1c38c963c0c943816f52ba6b82b2a8c628dda49e013f7654a",
+      "bytes": 21492
+    },
+    {
+      "clube": "Atlético CP",
+      "pais": "Portugal",
+      "arquivo": "atletico-cp.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Logotipo_Atl%C3%A9tico_Clube_de_Portugal.svg/500px-Logotipo_Atl%C3%A9tico_Clube_de_Portugal.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Atl%C3%A9tico_Clube_de_Portugal",
+      "original": "Logotipo_Atlético_Clube_de_Portugal.svg",
+      "sha256": "790825cbfeda1284fe27b6bf96355314ea0a3dc0a4b9ede5b0f0a082b9419dfa",
+      "bytes": 14184
+    },
+    {
+      "clube": "Caldas",
+      "pais": "Portugal",
+      "arquivo": "caldas.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/fd/Caldas_S.C._logo.svg/500px-Caldas_S.C._logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/Caldas_S.C.",
+      "original": "Caldas_S.C._logo.svg",
+      "sha256": "c229b4c977fb661cb279d896bccd983938f6873fb5ab0f59a48709d2eef78c49",
+      "bytes": 21154
+    },
+    {
+      "clube": "1º Dezembro",
+      "pais": "Portugal",
+      "arquivo": "1-dezembro.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2c/S.U._1%C2%BA_Dezembro_logo.svg/500px-S.U._1%C2%BA_Dezembro_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/S.U._1%C2%BA_Dezembro",
+      "original": "S.U._1º_Dezembro_logo.svg",
+      "sha256": "c2d6e7b6979e43ae9b0b04a9e35c4db2cdf3f6e09d9589f169688549670b16df",
+      "bytes": 15272
+    },
+    {
+      "clube": "Sanjoanense",
+      "pais": "Portugal",
+      "arquivo": "sanjoanense.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7d/A.D._Sanjoanense_logo.svg/500px-A.D._Sanjoanense_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/A.D._Sanjoanense",
+      "original": "A.D._Sanjoanense_logo.svg",
+      "sha256": "c9a30899c8efba281fd4832b486d690c034cb7f4096fb8a5b5db4e093da0ff77",
+      "bytes": 10022
+    },
+    {
+      "clube": "Paredes",
+      "pais": "Portugal",
+      "arquivo": "paredes.webp",
+      "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a0/U.S.C._Paredes_logo.svg/500px-U.S.C._Paredes_logo.svg.png",
+      "referencia": "https://en.wikipedia.org/wiki/U.S.C._Paredes",
+      "original": "U.S.C._Paredes_logo.svg",
+      "sha256": "f812d886f578259b3cc6fd4f4adeaa93cb3f9ab7a668808e3bec0115b8cb6352",
+      "bytes": 20938
+    }
+  ]
+}

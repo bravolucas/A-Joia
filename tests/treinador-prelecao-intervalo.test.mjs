@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {iniciarSessaoPartidaHistoria,avancarSessaoPartidaHistoria,decidirSessaoPartidaHistoria} from '../src/treinador/sessaoPartidaHistoria.js';
-import {efeitoPrelecaoHistoria,taxasDinamicasHistoria} from '../src/simulacao/dinamicaPartidaHistoria.js';
+import {taxasDinamicasHistoria} from '../src/simulacao/dinamicaPartidaHistoria.js';
+import {efeitoPrelecaoHistoria,reacoesPrelecaoHistoria,TONS_PRELECAO_HISTORIA} from '../src/simulacao/prelecaoHistoria.js';
 const pos=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','PD','PE','ATA'];
 const folha=clube=>({clube,cadastroConfirmadoHistoria:true,banco:[],titulares:pos.map((vaga,i)=>({vaga,jogador:{id:clube+i,nome:clube+i,posicao:vaga,ovr:75}}))});
 const ctx=semente=>({semente,pro:'A',contra:'B',escalacao:folha('A'),escalacaoAdversariaHistoria:folha('B')});
@@ -51,4 +52,23 @@ test('fazer cera: só a partir dos 70 e esfria o jogo',()=>{
  for(let i=0;i<200;i++){const b=avancarSessaoPartidaHistoria(iniciarSessaoPartidaHistoria(taxas,ctx('c'+i)),70,calmo);
   const g=x=>{const f=avancarSessaoPartidaHistoria(x,90,calmo);return f.contra-b.contra;};mais+=g(b);menos+=g(decidirSessaoPartidaHistoria(b,{tipo:'tatica',estilo:'cera'}));}
  assert.ok(menos<mais,`gols sofridos depois dos 70: ${menos} com cera contra ${mais}`);
+});
+
+test('F6.4: preleção antes do jogo vale só no 1º tempo e não gasta a do intervalo',()=>{
+ const s=iniciarSessaoPartidaHistoria({pro:1,contra:2},ctx('pre')),a=decidirSessaoPartidaHistoria(s,{tipo:'prelecao',tom:'motivar'});
+ assert.equal(a.estado.prelecaoInicialHistoria.situacao,'azarao');
+ assert.throws(()=>decidirSessaoPartidaHistoria(a,{tipo:'prelecao',tom:'cobrar'}),/uma vez/);
+ const t=(e,m)=>taxasDinamicasHistoria({pro:1,contra:1},e.estado,m,calmo);
+ assert.notDeepEqual(t(a,20),t(s,20));assert.deepEqual(t(a,60),t(s,60));
+ const meio=avancarSessaoPartidaHistoria(a,45,calmo);
+ assert.ok(decidirSessaoPartidaHistoria(meio,{tipo:'prelecao',tom:'acalmar'}).estado.prelecaoHistoria);
+});
+test('F6.4: a personalidade muda o efeito, sem um tom sempre melhor e com limite de 3%',()=>{
+ const melhor={},soma=Object.fromEntries(TONS_PRELECAO_HISTORIA.map(t=>[t,0]));
+ for(let i=0;i<400;i++){
+  const e=iniciarSessaoPartidaHistoria(taxas,{...ctx('x'),escalacao:folha('T'+i+'-')}).estado;
+  const r=TONS_PRELECAO_HISTORIA.map(t=>{const x=reacoesPrelecaoHistoria(e,t);assert.ok(Math.abs(x.ajuste)<=.03);assert.ok(!x.bem.some(n=>x.mal.includes(n)));soma[t]+=x.ajuste/400;return [t,x.ajuste];}).sort((a,b)=>b[1]-a[1]);
+  melhor[r[0][0]]=(melhor[r[0][0]]||0)+1;
+ }
+ for(const t of TONS_PRELECAO_HISTORIA){assert.ok(Math.abs(soma[t])<.01,t+' '+soma[t]);assert.ok(melhor[t]>=40,JSON.stringify(melhor));}
 });

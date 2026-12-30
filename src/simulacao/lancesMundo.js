@@ -1,8 +1,17 @@
 import LZString from 'lz-string';
+import {deflateSync,inflateSync,strFromU8,strToU8} from 'fflate';
 import {multiplicadorAutoriaHistoria} from './atributosAutoriaHistoria.js';
 // One compressed archive per competition. IDs rather than names survive transfers.
 export const chaveLances=j=>JSON.stringify([j.casa,j.fora,j.golsCasa,j.golsFora,j.rodada||j.fase||'']);
-export function compactarLances(registros){return LZString.compressToUTF16(JSON.stringify(registros));}
+export function compactarLances(registros){return compactarTexto(JSON.stringify(registros));}
+// Textos novos usam deflate em base64, com prefixo; os saves antigos continuam em LZ e
+// são lidos como estão. O arquivo do save passa por gzip depois, e o LZ em UTF-16
+// quase não encolhia nessa segunda compactação.
+const PREFIXO_DEFLATE='z1:';
+export function compactarTexto(texto){return PREFIXO_DEFLATE+btoa(strFromU8(deflateSync(strToU8(texto),{level:6}),true));}
+function abrirTexto(b){
+ return b.startsWith(PREFIXO_DEFLATE)?strFromU8(inflateSync(strToU8(atob(b.slice(PREFIXO_DEFLATE.length)),true))):LZString.decompressFromUTF16(b);
+}
 // Arquivos compactados: um texto LZ (formato histórico) ou, durante a temporada em
 // andamento, uma lista de blocos anexados a cada avanço do calendário. Os blocos não
 // mudam depois de criados; o texto descompactado de cada um fica num cache limitado,
@@ -11,7 +20,7 @@ const cacheBlocosLZ=new Map();let caracteresCacheLZ=0;const LIMITE_CACHE_LZ=24e6
 function descompactarBloco(b){
  let v=cacheBlocosLZ.get(b);
  if(v!==undefined)return v;
- v=LZString.decompressFromUTF16(b)||'[]';
+ v=abrirTexto(b)||'[]';
  if(v.length<LIMITE_CACHE_LZ/4){
   while(caracteresCacheLZ+v.length>LIMITE_CACHE_LZ&&cacheBlocosLZ.size){const [k,x]=cacheBlocosLZ.entries().next().value;cacheBlocosLZ.delete(k);caracteresCacheLZ-=x.length;}
   cacheBlocosLZ.set(b,v);caracteresCacheLZ+=v.length;
@@ -20,10 +29,10 @@ function descompactarBloco(b){
 }
 export function lerArquivoLZ(arquivo){
  if(Array.isArray(arquivo))return arquivo.flatMap(b=>typeof b==='string'?JSON.parse(descompactarBloco(b)):[]);
- return typeof arquivo==='string'?JSON.parse(LZString.decompressFromUTF16(arquivo)||'null'):null;
+ return typeof arquivo==='string'?JSON.parse(abrirTexto(arquivo)||'null'):null;
 }
 export function anexarArquivoLZ(anterior,dados){
- const bloco=LZString.compressToUTF16(JSON.stringify(dados));
+ const bloco=compactarTexto(JSON.stringify(dados));
  return [...(Array.isArray(anterior)?anterior:typeof anterior==='string'?[anterior]:[]),bloco];
 }
 export function indexarLances(edicao){

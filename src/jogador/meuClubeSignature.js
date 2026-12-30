@@ -1,3 +1,4 @@
+import {jogouPeloClube,numerosPeloClube,trocouNoMeio} from './passagensTemporada.js';
 // Projeção somente de leitura. A lista de camisas não é um elenco real.
 export function jogadoresDoClube(c,nome=c.emprestimo?.destino||c.clubeNome){
  if(!nome)return [];
@@ -11,6 +12,6 @@ export function dadosMeuClube(c){
  const nome=c.emprestimo?.destino||c.clubeNome;
  const tecnico=c.universo?.tecnicos?.[nome];
  return {nome,elenco:jogadoresDoClube(c,nome),tecnico:tecnico?.clube===nome?tecnico:null,
-  temporadas:(c.temporadas||[]).filter(t=>t.clube===nome).sort((a,b)=>b.ano-a.ano),
+  temporadas:(c.temporadas||[]).filter(t=>jogouPeloClube(t,nome)).map(t=>trocouNoMeio(t)?{...t,...numerosPeloClube(t,nome)}:t).sort((a,b)=>b.ano-a.ano),
   confianca:c.jornada?.espacoClubes?.[nome]?.confianca,torcida:c.torcida?.[nome]};
 }

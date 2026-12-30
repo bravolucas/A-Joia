@@ -38,3 +38,9 @@ export function consultarComissaoPessoalF7(c){
   return {...p,clube,status:clube===t.clube&&clube?'equipe':clube?'vinculado':disponivel?'livre':'indisponivel',disponivel};
  });
 }
+/** Contatos que trabalharam na equipe do treinador em `ano`: a IA não os contrata na janela seguinte. */
+export function reservadosComissaoPessoalF7(c,clube,ano){
+ if(!clube)return [];
+ const vinculos=vinculosComissaoHistoria(c,ano);
+ return contatosComissaoPessoalF7(c?.tecnico).map(p=>p.id).filter(id=>vinculos.get(id)===clube);
+}

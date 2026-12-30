@@ -1,6 +1,7 @@
 import './JanelaSignature.css';
 import React from 'react';
 import {ClubDot} from '../comum/components.jsx';
+import {proximoCompromissoJogador} from './copasJogador.js';
 import {clubeDe,formatarValor,papelDe,PAPEIS_CONTRATO,chancePedidoJanelaH8,rivalJanelaH8} from './rapido.js';
 import {avaliarPromessaH5} from './historia2/conversaTecnicoH5.js';
 import {efeitoJanelaIdentificacaoH11} from './historia2/identificacaoH11.js';
@@ -26,7 +27,9 @@ export default function JanelaTransferenciasH8({signature=false, c, card, ocupad
       <small className="text-[12px] tracking-wide opacity-80">JANELA DE TRANSFERÊNCIAS · {j.data <= 1.5 ? 'JANEIRO' : 'JULHO'} {card.ano}</small>
       <h2 id="janela-h8-titulo" className="text-xl font-bold mt-1">Propostas no meio da temporada</h2>
       <p className="text-sm my-2">
-        Você está no {card.clube}. Ao sair agora, você deixa as copas do clube atual: a inscrição é única, então só disputa as copas do clube novo na próxima temporada.
+        Você está no {card.clube}. {abertas.some(o => o.modo === 'imediata')
+          ? 'Quem muda agora joga o resto da liga pelo clube novo, mas fica fora das copas até o fim do ano.'
+          : abertas.length ? `As propostas são para o fim do ano: até lá, você continua no ${card.clube}.` : ''}
       </p>
       {(() => {
         const pr = c && avaliarPromessaH5(c, card);
@@ -91,6 +94,38 @@ export default function JanelaTransferenciasH8({signature=false, c, card, ocupad
       <button type="button" className="rp-btn rp-sec w-full mt-2" disabled={ocupado} onClick={() => onDecidir({acao: 'recusar'})}>
         {abertas.length ? `Recusar e seguir no ${card.clube}` : 'Seguir a temporada'}
       </button>
+    </section>
+  );
+}
+
+/** Depois de assinar: diz o que mudou, o que fica para trás e o que vem a seguir. */
+export function ConfirmacaoJanelaH8({signature=false, c, card, ocupado, onSeguir}) {
+  const d = card.janelaH8.decisao, mudou = d.acao === 'transferencia', trecho = card.trechosH8?.[0];
+  const acordo = c.transferenciaAcordadaH8, k = mudou ? c.contrato : acordo, papel = papelDe(k?.papel);
+  const antes = mudou ? (card.livroH6?.partidas || []).filter(p => p.trechoH8 === 0 && p.ficha?.jogou) : [];
+  const soma = campo => antes.reduce((n, p) => n + (p.ficha[campo] || 0), 0);
+  const posicao = mudou && card.calendarioLigasExternas?.ligas?.[card.ligaPropria?.liga]?.classificacao?.find(x => x.nome === card.clube)?.posicao;
+  const rodadas = card.ligaPropria?.rodadas?.length, prox = proximoCompromissoJogador(card);
+  return (
+    <section className={`max-w-xl mx-auto rp-painel p-4 ${signature?"jh-sig":""}`} aria-labelledby="janela-h8-titulo">
+      <small className="text-[12px] tracking-wide opacity-80">{mudou ? 'TRANSFERÊNCIA CONFIRMADA' : 'ACORDO ASSINADO'} · {card.ano}</small>
+      <h2 id="janela-h8-titulo" className="text-xl font-bold mt-1">{mudou ? `Você agora é do ${card.clube}` : `Seu próximo clube: ${d.clube}`}</h2>
+      <div className="flex items-center justify-center gap-4 my-4" aria-hidden="true">
+        <ClubDot club={clubeDe(mudou ? trecho?.clube : card.clube)} size={56}/><span className="text-2xl">→</span><ClubDot club={clubeDe(d.clube)} size={72}/>
+      </div>
+      <p className="text-sm my-2">{mudou
+        ? `Você deixa o ${trecho?.clube} com ${antes.length} jogos, ${soma('gols')} gols e ${soma('assistencias')} assistências no ano. Esses números continuam na sua história.`
+        : `Nada muda agora: você joga pelo ${card.clube} até o fim da temporada e se apresenta ao ${d.clube} em ${card.ano + 1}.`}</p>
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] my-3">
+        {mudou && <><dt className="opacity-75">Liga</dt><dd>{card.ligaNome}{posicao ? ` · ${posicao}º lugar` : ''}</dd></>}
+        {mudou && rodadas > 0 && <><dt className="opacity-75">Pela frente</dt><dd>{rodadas} {rodadas === 1 ? 'rodada' : 'rodadas'} da liga</dd></>}
+        {mudou && <><dt className="opacity-75">Copas</dt><dd>Só na próxima temporada</dd></>}
+        {mudou && <><dt className="opacity-75">Camisa</dt><dd>{card.numero}</dd></>}
+        {papel && <><dt className="opacity-75">Papel prometido</dt><dd>{papel.label} (≈{Math.round(papel.share * 100)}% dos jogos)</dd></>}
+        {k?.salario > 0 && <><dt className="opacity-75">Salário anual</dt><dd>{formatarValor(k.salario)}</dd></>}
+        {mudou && prox?.tipo === 'liga' && prox.adversario && <><dt className="opacity-75">Estreia</dt><dd>{prox.casa ? `${card.clube} × ${prox.adversario}` : `${prox.adversario} × ${card.clube}`}</dd></>}
+      </dl>
+      <button type="button" className="rp-btn rp-prim display w-full mt-2" disabled={ocupado} onClick={onSeguir}>{mudou ? `Jogar pelo ${card.clube}` : `Seguir no ${card.clube}`} →</button>
     </section>
   );
 }

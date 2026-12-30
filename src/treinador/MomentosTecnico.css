@@ -77,11 +77,12 @@
 .mt-cups .mt-path{border:1px solid #2c2c33;border-radius:10px;padding:2px 8px}
 .mt-path summary{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px;cursor:pointer;list-style:none;padding:4px 0}
 .mt-path summary::-webkit-details-marker{display:none}
-.mt-path summary strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-path summary strong{white-space:normal;overflow-wrap:anywhere}
 .mt-path summary span{color:#a1a1aa;font-size:11px}
-.mt-path summary::after{content:'▾';color:#71717a;font-size:10px;grid-column:3;justify-self:end;margin-left:6px}
+.mt-path summary::after{content:'▾';color:#71717a;font-size:10px;justify-self:end}
 .mt-path[open] summary::after{content:'▴'}
-.mt-path summary{grid-template-columns:28px minmax(0,1fr) auto auto}
+.mt-path summary{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) auto}
+.mt-path summary span{text-align:right}
 .mt-path .mt-games{margin:4px 0 8px}
 .mt-path .mt-games>div{grid-template-columns:minmax(0,6.5rem) 20px auto 20px minmax(0,1fr)}
 .mt-derby{margin:12px 0}

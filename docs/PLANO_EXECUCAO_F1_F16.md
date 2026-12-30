@@ -225,6 +225,8 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 #273: shortlist por carência, dados conhecidos, orçamento conjunto, margem salarial e vagas, exibida no planejamento. É estimativa, não oferta nem reserva de verba. Mercado anterior já possui compra, venda, empréstimo, renovação e filtros; aprofundar contrapropostas, concorrência, reservas globais, cláusulas e IA. F0.1 deve ser auditada conjuntamente. **F8.7 (candidato integrado):** propostas pendentes agrupadas por atleta, com número de propostas, melhor oferta definitiva e pedido de saída. Só no História V2; ações inalteradas.
 
+**F8.5 (elencos da IA não se esvaziam):** em carreiras longas os clubes grandes encolhiam (Barcelona com 15 profissionais após cinco temporadas e caixa sobrando), porque a IA só contratava três por ano e aceitava ceder até sobrarem 11. Agora o limite anual acompanha as vagas reais (até 8), quem é desfalcado depois da sua vez volta a comprar, e um clube no tamanho mínimo (22) não cede para reforçar outro. É piso de quantidade, não de posição, e não vale para o treinador humano. Dez temporadas simuladas: 213 para 37 ocorrências de clube com menos de 22. Continua aberto: clubes com uma única posição curta. Substitui o experimento do PR #378, reprovado no próprio critério.
+
 **Aceite:** nenhuma contratação sem financiamento, saldo/folha coerentes, reservas liberadas na expiração, transação idempotente, identidade preservada, nenhuma venda proibida só por posição, liberdade nas duas janelas, IA sem dinheiro fictício, filtros úteis, carreira longa sustentável.
 
 ## F9 — Diretoria, economia e gestão institucional
@@ -286,7 +288,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#261 (incluído no pacote #263): remoção de bloqueios artificiais por nível e do limite geral de cinco candidaturas no História V2; uma candidatura por clube/ano e vaga real, mantendo ofertas espontâneas separadas. #274: histórico deduplicado de interesses/recusas. Faltam licenças, entrevistas, contratos ampliados, comissão pessoal e calibração. Candidaturas atuais no fluxo entre temporadas; ampliar janelas depende do desenho do mercado.
+#261 (incluído no pacote #263): remoção de bloqueios artificiais por nível e do limite geral de cinco candidaturas no História V2; uma candidatura por clube/ano e vaga real, mantendo ofertas espontâneas separadas. #274: histórico deduplicado de interesses/recusas. Credenciais, entrevistas, negociação, currículo e relatório de candidaturas já entraram, assim como a comissão de confiança que acompanha o técnico entre clubes (F11.5); falta calibração. Candidaturas atuais no fluxo entre temporadas; ampliar janelas depende do desenho do mercado.
 
 **Aceite:** candidatar-se a qualquer vaga real sem veto de nível; clube pode rejeitar; interesse não vira contrato automaticamente; mérito melhora qualidade das oportunidades; desemprego e transição preservam mundo e histórico; Express e legado não mudam.
 

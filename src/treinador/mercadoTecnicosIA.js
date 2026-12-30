@@ -80,7 +80,7 @@ export function riscoContinuidadeIA(instituicao,campanhas=[]){
  const media=recentes.length?recentes.reduce((s,x)=>s+clamp(x.delta,-10,10)+(x.campeao?3:0),0)/recentes.length:0;
  return clamp(instituicao.riscoSaida-media*.018,.04,.55);
 }
-export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='mercado',clubeUsuario=null,demitido=false,titulosPorClube={},transicoes=null}){
+export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='mercado',clubeUsuario=null,demitido=false,titulosPorClube={},transicoes=null,confianca=[]}){
  if(mercado?.ultimoAno!=null&&mercado.ultimoAno>=ano)return mercado;
  const cs=lista(clubes),mapa=new Map(cs.map(c=>[c.nome,c]));
  let m=mercado?structuredClone(mercado):criarMercadoTecnicosIA({clubes:cs,ano,seed,clubeUsuario});
@@ -126,7 +126,9 @@ export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='me
  // Ingressantes começam na edição seguinte, sem idade ou campanha técnica
  // creditada antes da primeira contratação. Identidade do atleta preservada.
  if(Array.isArray(transicoes)){
-  const equipe=(m.candidatosComissaoHistoria||[]).filter(p=>p.anoEntrada>=ano-3).map(p=>({...p,idade:p.idade+1}));
+  // Profissionais da lista de confiança do usuário seguem na ativa até os 70 anos.
+  const fieis=new Set(confianca),fiel=p=>fieis.has(String(p.id))&&!(p.idade>=70);
+  const equipe=(m.candidatosComissaoHistoria||[]).filter(p=>p.anoEntrada>=ano-3||fiel(p)).map(p=>({...p,idade:p.idade+1}));
   const usados=new Set([...Object.values(m.tecnicos).map(p=>String(p.atletaId??'')),...equipe.map(p=>String(p.atletaId))]);
   for(const p of transicoes){
    if(p?.atletaId==null||p.anoEntrada!==ano+1||usados.has(String(p.atletaId)))continue;
@@ -137,7 +139,8 @@ export function avancarMercadoTecnicosIA({mercado,clubes,ranking={},ano,seed='me
     evento(m,ano+1,'transicao-atleta',p.ultimoClube,p.id);
    }else equipe.push(p);
   }
-  m.candidatosComissaoHistoria=equipe.slice(-64);
+  const mantidos=equipe.filter(fiel);
+  m.candidatosComissaoHistoria=[...equipe.filter(p=>!fiel(p)).slice(mantidos.length-64),...mantidos];
  }
  // Parte das vagas fica aberta durante a janela do usuário; as demais são preenchidas pela IA.
  const vagas=cs.filter(c=>m.postos[c.nome]?.tecnicoId===null);

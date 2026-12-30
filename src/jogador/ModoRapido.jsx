@@ -407,6 +407,30 @@ const IcoAssist = ({ s = 13 }) => (<svg width={s} height={s} viewBox="0 0 24 24"
 
 /* Tabela ano a ano no estilo Copero: idade em quadradinho, OVR em pílula laranja,
    as próximas idades apagadas abaixo e a linha do país no fim */
+function TemporadaAtlas({temporadas}){
+  const [indice,selecionar]=useState(temporadas.length-1);
+  const s=temporadas[indice];
+  if(!s)return null;
+  const escudo=s.clube&&escudoDe(s.clube);
+  const nota=Number.isFinite(s.nota)?s.nota.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2}):'—';
+  return <section className="traj-replay" aria-label="Temporada em destaque">
+    <div className="traj-controles">
+      <button type="button" aria-label="Temporada anterior" disabled={!indice} onClick={()=>selecionar(indice-1)}>‹</button>
+      <div aria-live="polite" aria-atomic="true">
+        <strong>{s.ano}</strong>
+        <span>{escudo&&<img src={escudo} alt=""/>}{s.clube||'—'}</span>
+      </div>
+      <button type="button" aria-label="Temporada seguinte" disabled={indice===temporadas.length-1} onClick={()=>selecionar(indice+1)}>›</button>
+    </div>
+    {temporadas.length>1&&<input type="range" aria-label="Escolher temporada" min="0" max={temporadas.length-1}
+      value={indice} aria-valuetext={String(s.ano)} onChange={e=>selecionar(e.target.valueAsNumber)}/>}
+    <dl key={indice}>
+      {[['Jogos',s.jogos],['Gols',s.gols],['Assistências',s.assist],['Nota',nota],['OVR',s.ovrDepois??s.ovr]].map(([nome,n])=>
+        <div key={nome}><dt>{nome}</dt><dd>{n??'—'}</dd></div>)}
+    </dl>
+  </section>;
+}
+
 function CurvaTrajetoria({ temporadas }) {
   const valores = temporadas.map(s => s.ovrDepois ?? s.ovr).filter(Number.isFinite);
   if (valores.length < 2) return null;
@@ -442,6 +466,7 @@ function TabelaCarreira({ c, proxima = true, compacta = true, signature = false 
           <div><h2>Sua trajetória</h2><small>{ts.length} {ts.length === 1 ? "temporada" : "temporadas"}</small></div>
           <CurvaTrajetoria temporadas={ts}/>
         </> : <><h2>Sua trajetória</h2><span>{ts.length} {ts.length === 1 ? "temporada" : "temporadas"}</span></>}</div>
+        {signature&&ts.length>0&&<TemporadaAtlas key={ts.length} temporadas={ts}/>}
         <div className={`${grid} text-[10px] font-semibold uppercase tracking-wide text-[#71717A] pb-1.5`}>
           <span>{signature ? "Ano" : "Idade"}</span><span>Clube</span><span className="text-center">OVR</span>
           <span className="flex justify-end" title="Jogos"><IcoJogos /></span><span className="flex justify-end" title="Gols"><IcoGol /></span><span className="flex justify-end" title="Assistências"><IcoAssist /></span>

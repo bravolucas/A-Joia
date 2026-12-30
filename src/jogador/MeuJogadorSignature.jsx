@@ -19,6 +19,30 @@ function Dados({dados}){return <dl className="mjs-dados">{dados.map(([k,v])=><di
 function Medidor({nome,valor:v,extra}){
  return <div className="mjs-medidor"><div><span>{nome}</span><strong>{valor(v)}<small>/100</small></strong></div><div className="mjs-barra" role="progressbar" aria-label={nome} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.max(0,Math.min(100,v??0))}><span style={{width:`${Math.max(0,Math.min(100,v??0))}%`}}/></div>{extra&&<small>{extra}</small>}</div>
 }
+function AtributosAtlas({atributos,posicao}){
+ const [id,selecionar]=useState(null);
+ const ativo=atributos.find(a=>a.id===id)??atributos.reduce((a,b)=>b.peso>a.peso?b:a);
+ const percentual=(ativo.porPonto*100).toLocaleString('pt-BR',{maximumFractionDigits:1});
+ return <section className="mjs-atributos" aria-label="Atributos atuais">
+  <div className="mjs-sec-cab"><h3>Atributos</h3><span>0–99</span></div>
+  <div className="mjs-at-grade">{atributos.map(a=>{
+   const nivel=Math.min(99,Math.max(0,a.valor));
+   return <div className="mjs-at" key={a.id} data-relevancia={a.relevancia}>
+    <button type="button" className="mjs-at-linha" aria-pressed={ativo.id===a.id}
+      onClick={()=>selecionar(a.id)}><span>{a.nome}</span><strong>{valor(a.valor)}</strong></button>
+    <div className="mjs-barra" role="progressbar" aria-label={a.nome} aria-valuemin={0} aria-valuemax={99} aria-valuenow={nivel}>
+     <span style={{width:nivel/99*100+'%'}}/>
+    </div>
+    <small>{a.relevancia}</small>
+   </div>;
+  })}</div>
+  <div className="mjs-impacto" aria-live="polite" aria-atomic="true">
+   <strong>{percentual}%</strong>
+   <div><b>{ativo.nome}</b><p>Peso no cálculo do OVR · {posicao}</p></div>
+  </div>
+ </section>;
+}
+
 export default function MeuJogadorSignature({c,onOvr,evolucao,carreira,configuracoes}){
  const raiz=useRef(null),[secao,S]=useState("perfil");
  useEffect(()=>{const el=raiz.current?.closest(".jr-gaveta-corpo");if(!el)return;const atualizar=()=>{if(!el.clientHeight||!el.getClientRects().length)return;if(el.scrollTop<=2){S("perfil");return;}const limite=el.getBoundingClientRect().top+110;let atual="perfil";for(const id of ["evolucao","carreira","configuracoes"]){const alvo=raiz.current?.querySelector("#mjs-"+id);if(alvo&&alvo.getBoundingClientRect().top<=limite)atual=id;}if(el.scrollTop>0&&el.scrollTop+el.clientHeight>=el.scrollHeight-3)atual="configuracoes";S(atual);};el.addEventListener("scroll",atualizar,{passive:true});const frame=requestAnimationFrame(atualizar);return()=>{cancelAnimationFrame(frame);el.removeEventListener("scroll",atualizar);};},[]);
@@ -35,7 +59,7 @@ export default function MeuJogadorSignature({c,onOvr,evolucao,carreira,configura
    <div className="mjs-estudio">
     <div className="mjs-placa"><span>◆ &nbsp; A JOIA</span><strong>{c.posicao}</strong><small>{posicao.label}</small></div>
     <div className="mjs-camisa-numero" aria-hidden="true">{numero}</div>
-    <PersonagemCinematico className="mjs-personagem" pose="neutro" clube={clube} aparencia={c.aparencia} numero={numero} idade={c.idade} semente={c.nome} permitirLegado={false}/>
+    <PersonagemCinematico className="mjs-personagem" pose="neutro" enquadramento="busto" clube={clube} aparencia={c.aparencia} numero={numero} idade={c.idade} semente={c.nome} permitirLegado={false}/>
     <button type="button" className="mjs-ovr" onClick={onOvr} aria-label="Detalhar OVR"><span>OVERALL</span><strong>{d.ovr}</strong><small>Detalhar OVR ↗</small></button>
     <div className="mjs-estudio-rodape"><span>{c.ano}</span><span>◆</span><span>#{numero}</span></div>
    </div>
@@ -46,13 +70,7 @@ export default function MeuJogadorSignature({c,onOvr,evolucao,carreira,configura
      <div className="mjs-clube"><ClubDot club={clube} size={30}/><span><LinkEntidade tipo="clube" nome={clube.nome}/>{c.emprestimo?' (empréstimo)':''}</span><small><TextoComLinks>{ligaDe(clube.liga).nome}</TextoComLinks></small></div>
      <Dados dados={ [['Posição',posicao.label],['Pé dominante',peDe(c.pe).nome],['Camisa',numero],['Situação',st.label]] }/>
     </div>
-    <section className="mjs-atributos" aria-label="Atributos atuais">
-     <div className="mjs-sec-cab"><h3>Atributos</h3><span>0–99</span></div>
-     <div className="mjs-at-grade">{d.atributos.map(a=><div className="mjs-at" key={a.id} data-relevancia={a.relevancia}>
-       <div className="mjs-at-linha"><span>{a.nome}</span><strong>{valor(a.valor)}</strong></div>
-       <div className="mjs-barra" role="progressbar" aria-label={a.nome} aria-valuemin={0} aria-valuemax={99} aria-valuenow={Math.min(99,Math.max(0,a.valor))}><span style={{width:`${Math.min(100,Math.max(0,a.valor/99*100))}%`}}/></div><small>{a.relevancia}</small>
-     </div>)}</div>
-    </section>
+    <AtributosAtlas atributos={d.atributos} posicao={c.posicao}/>
    </div>
   </section>
   <div className="mjs-resumo" aria-label="Números da carreira">

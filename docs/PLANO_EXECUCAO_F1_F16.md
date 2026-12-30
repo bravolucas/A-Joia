@@ -288,7 +288,7 @@ PR #271: conversão de chances por atributos com piloto desligado por padrão. #
 
 ### Situação e critérios de aceite
 
-#261 (incluído no pacote #263): remoção de bloqueios artificiais por nível e do limite geral de cinco candidaturas no História V2; uma candidatura por clube/ano e vaga real, mantendo ofertas espontâneas separadas. #274: histórico deduplicado de interesses/recusas. Faltam licenças, entrevistas, contratos ampliados, comissão pessoal e calibração. Candidaturas atuais no fluxo entre temporadas; ampliar janelas depende do desenho do mercado.
+#261 (incluído no pacote #263): remoção de bloqueios artificiais por nível e do limite geral de cinco candidaturas no História V2; uma candidatura por clube/ano e vaga real, mantendo ofertas espontâneas separadas. #274: histórico deduplicado de interesses/recusas. Credenciais, entrevistas, negociação, currículo e relatório de candidaturas já entraram; faltam comissão pessoal que acompanha o técnico e calibração. Candidaturas atuais no fluxo entre temporadas; ampliar janelas depende do desenho do mercado.
 
 **Aceite:** candidatar-se a qualquer vaga real sem veto de nível; clube pode rejeitar; interesse não vira contrato automaticamente; mérito melhora qualidade das oportunidades; desemprego e transição preservam mundo e histórico; Express e legado não mudam.
 

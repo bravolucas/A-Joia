@@ -1,0 +1,230 @@
+{
+  "mercado": {
+    "compra": {
+      "total": 1500,
+      "novas": 503,
+      "porLiga": {
+        "portugal": 80,
+        "venezuela": 52,
+        "chile": 72,
+        "uruguai": 64,
+        "espanha2": 123,
+        "equador": 73,
+        "inglaterra2": 169,
+        "holanda": 66,
+        "serieB": 7,
+        "colombia": 73,
+        "bolivia": 51,
+        "inglaterra": 27,
+        "franca": 57,
+        "franca2": 75,
+        "mls": 17,
+        "turquia": 64,
+        "paraguai": 54,
+        "argentina": 11,
+        "alemanha2": 85,
+        "peru": 64,
+        "italia2": 65,
+        "italia": 43,
+        "alemanha": 53,
+        "brasileirao": 2,
+        "espanha": 41,
+        "portugal2": 12
+      }
+    },
+    "emprestimo": {
+      "total": 1500,
+      "novas": 472,
+      "porLiga": {
+        "portugal": 66,
+        "venezuela": 65,
+        "franca2": 78,
+        "inglaterra2": 188,
+        "bolivia": 52,
+        "turquia": 61,
+        "peru": 59,
+        "alemanha2": 66,
+        "chile": 70,
+        "espanha2": 113,
+        "alemanha": 28,
+        "italia2": 79,
+        "mls": 39,
+        "inglaterra": 21,
+        "brasileirao": 23,
+        "argentina": 47,
+        "serieB": 86,
+        "franca": 25,
+        "colombia": 75,
+        "italia": 30,
+        "holanda": 43,
+        "paraguai": 33,
+        "equador": 62,
+        "uruguai": 56,
+        "espanha": 20,
+        "portugal2": 15
+      }
+    }
+  },
+  "titulos": {
+    "Libertadores": {
+      "brasileirao": 497,
+      "argentina": 162,
+      "bolivia": 16,
+      "colombia": 16,
+      "equador": 5,
+      "chile": 7,
+      "uruguai": 6,
+      "serieB": 1,
+      "peru": 4,
+      "venezuela": 3,
+      "paraguai": 3
+    },
+    "Copa Sul-Americana": {
+      "argentina": 166,
+      "brasileirao": 430,
+      "peru": 13,
+      "paraguai": 15,
+      "venezuela": 10,
+      "chile": 16,
+      "bolivia": 20,
+      "colombia": 25,
+      "equador": 16,
+      "uruguai": 9
+    },
+    "Champions League": {
+      "inglaterra": 235,
+      "portugal": 24,
+      "italia": 43,
+      "espanha": 198,
+      "turquia": 5,
+      "franca": 115,
+      "alemanha": 98,
+      "holanda": 2
+    }
+  },
+  "vagas": {
+    "brasileirao": 5825,
+    "argentina": 4453,
+    "colombia": 1704,
+    "uruguai": 1502,
+    "chile": 1596,
+    "equador": 1571,
+    "paraguai": 1528,
+    "peru": 1570,
+    "bolivia": 1789,
+    "venezuela": 1457,
+    "serieB": 45
+  },
+  "mudancas": {
+    "uruguai": 25,
+    "equador": 27,
+    "italia": 5,
+    "paraguai": 16,
+    "venezuela": 33,
+    "mls": 9,
+    "alemanha2": 30,
+    "turquia": 27,
+    "portugal": 22,
+    "italia2": 22,
+    "espanha2": 37,
+    "inglaterra2": 38,
+    "chile": 14,
+    "peru": 18,
+    "serieB": 28,
+    "argentina": 8,
+    "portugal2": 28,
+    "franca": 11,
+    "alemanha": 18,
+    "bolivia": 20,
+    "franca2": 21,
+    "inglaterra": 6,
+    "colombia": 15,
+    "holanda": 12,
+    "brasileirao": 5,
+    "espanha": 10,
+    "alemanha3": 1,
+    "franca3": 1
+  },
+  "base": {
+    "BRA": {
+      "jogosEstreia": 96,
+      "ganhoTresAnos": 48
+    },
+    "ARG": {
+      "jogosEstreia": 48,
+      "ganhoTresAnos": 49
+    },
+    "COL": {
+      "jogosEstreia": 53,
+      "ganhoTresAnos": 44
+    },
+    "URU": {
+      "jogosEstreia": 46,
+      "ganhoTresAnos": 56
+    },
+    "CHI": {
+      "jogosEstreia": 26,
+      "ganhoTresAnos": 49
+    },
+    "EQU": {
+      "jogosEstreia": 36,
+      "ganhoTresAnos": 50
+    },
+    "PER": {
+      "jogosEstreia": 40,
+      "ganhoTresAnos": 49
+    },
+    "PAR": {
+      "jogosEstreia": 23,
+      "ganhoTresAnos": 42
+    },
+    "BOL": {
+      "jogosEstreia": 40,
+      "ganhoTresAnos": 40
+    },
+    "VEN": {
+      "jogosEstreia": 38,
+      "ganhoTresAnos": 52
+    },
+    "ENG": {
+      "jogosEstreia": 49,
+      "ganhoTresAnos": 48
+    },
+    "ESP": {
+      "jogosEstreia": 40,
+      "ganhoTresAnos": 35
+    },
+    "ITA": {
+      "jogosEstreia": 32,
+      "ganhoTresAnos": 46
+    },
+    "ALE": {
+      "jogosEstreia": 36,
+      "ganhoTresAnos": 49
+    },
+    "FRA": {
+      "jogosEstreia": 34,
+      "ganhoTresAnos": 48
+    },
+    "POR": {
+      "jogosEstreia": 47,
+      "ganhoTresAnos": 42
+    },
+    "HOL": {
+      "jogosEstreia": 29,
+      "ganhoTresAnos": 49
+    },
+    "TUR": {
+      "jogosEstreia": 42,
+      "ganhoTresAnos": 51
+    },
+    "EUA": {
+      "jogosEstreia": 34,
+      "ganhoTresAnos": 35
+    },
+    "ARS": {
+      "jogosEstreia": 41,
+      "ganhoTresAnos": 34
+    }
+  }
+}

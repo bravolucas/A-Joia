@@ -1,5 +1,6 @@
 # A JOIA • Colômbia, Uruguai e Chile em 2027
 
+> Esta página descreve o piloto. Consulte a [expansão para as dez federações](CONMEBOL-2027.md) para os números e regras vigentes.
 Continuação da [base 2027](BASE-2027.md). O [cadastro](../src/dados/ligasSul2027.js) centraliza país, nacionalidade, copa, multiplicador econômico e classificados iniciais. Em cada lista de vagas, os dois primeiros entram diretamente na Libertadores, os dois seguintes disputam a preliminar e os últimos quatro formam os dois duelos nacionais da Sul-Americana.
 
 | País | Clubes | Rodadas | Partidas de liga | Copa no Express |

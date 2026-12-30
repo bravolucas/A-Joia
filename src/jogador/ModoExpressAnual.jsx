@@ -1,6 +1,7 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Gema} from '../comum/components.jsx';
-import {NACIONALIDADES, POSICOES, POSICOES_COM_LEGADO, ANO_INICIO, CONFEDERACAO_POR_NACAO} from '../dados/data.js';
+import {POSICOES, POSICOES_COM_LEGADO, ANO_INICIO} from '../dados/data.js';
+import {NACIONALIDADES,CONFEDERACAO_POR_NACAO} from './express/nacoesExpress.js';
 import {CLUBES_EXPRESS,LIGAS_EXPRESS} from './express/catalogoExpress.js';
 import {SAVE_EXPRESS_ANUAL} from '../simulacao/chavesCarreira.js';
 import {lerPersistente,gravarPersistente,liberarEspacoLocal,faltaEspaco,AVISO_ESPACO} from '../simulacao/armazenamentoMundo.js';

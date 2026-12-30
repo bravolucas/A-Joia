@@ -23,14 +23,16 @@ export function aplicarMagiaExpress(c,ganhos){
  const mais=v=>limitar(v+g,10,99);
  return {...c,forca:mais(c.forca),...(Number.isFinite(c.ataque)?{ataque:mais(c.ataque)}:{}),...(Number.isFinite(c.defesa)?{defesa:mais(c.defesa)}:{})};
 }
-/** Dezesseis clubes sul-americanos que ficaram fora da Libertadores, pela classificação do ano. */
+/** Clubes sul-americanos que ficaram fora da Libertadores, pela classificação do ano. */
 export function vagasSulAmericanaExpress({ranking,divisoes={},ligaDe,libertadores=[]}){
  const fora=new Set(libertadores),fila=id=>(ranking[id]||[]).filter(n=>!fora.has(n)&&(divisoes[n]||ligaDe(n))===id);
  const bra=fila('brasileirao'),arg=fila('argentina'),out=IDS_SUL_2027.flatMap(id=>fila(id).slice(0,2));
  for(let i=0;i<Math.max(bra.length,arg.length);i++)out.push(...[bra[i],arg[i]].filter(Boolean));
  // Em anos com poucas sobras na elite, os melhores da Série B completam a chave.
  out.push(...(ranking.serieB||[]).filter(n=>!fora.has(n)));
- return out.length>=16?out.slice(0,16):[];
+ const limite=IDS_SUL_2027.every(id=>ranking[id]?.length)?32:16;
+ const unicos=[...new Set(out)];
+ return unicos.length>=limite?unicos.slice(0,limite):[];
 }
 const SUPERCOPAS={brasileirao:['Copa do Brasil','Supercopa do Brasil'],argentina:['Copa Argentina','Supercopa Argentina'],inglaterra:['FA Cup','Community Shield'],espanha:['Copa del Rey','Supercopa de España'],italia:['Coppa Italia','Supercoppa Italiana'],alemanha:['DFB-Pokal','Supercopa da Alemanha'],franca:['Coupe de France','Trophée des Champions'],portugal:['Taça de Portugal','Supertaça'],holanda:['KNVB Cup','Johan Cruijff Schaal'],turquia:['Copa da Turquia','Supercopa da Turquia'],arabia:['Copa do Rei Saudita','Supercopa Saudita']};
 const campeaoDe=(campeoes,nome)=>campeoes.find(t=>t.nome===nome)?.clube;

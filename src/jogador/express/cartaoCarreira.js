@@ -3,7 +3,7 @@ import {bandeiraDe,escudoDe,logoCompeticao} from '../../comum/arte.js';
 import {chaveCompeticao} from '../../comum/arteCompeticoes.js';
 import {svgDaTaca} from '../../comum/tacas.js';
 import {FOTOS_PREMIOS} from '../../comum/fotosPremios.jsx';
-import {NACIONALIDADES} from '../../dados/data.js';
+import {NACIONALIDADES} from './nacoesExpress.js';
 import {CLUBES_EXPRESS as CLUBES} from './catalogoExpress.js';
 const L=1080,A=1350;
 const PESO={selecao:9,mundial:8,continental:7,premio:6,liga:5,copa:3,supercopa:2,estadual:1};

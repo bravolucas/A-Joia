@@ -3,7 +3,7 @@ import {insigniasExpress} from './insignias.js';
 import {FaixaInsignias} from './Insignias.jsx';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {bandeiraDe} from '../../comum/arte.js';
-import {CONFEDERACAO_POR_NACAO,NACIONALIDADES} from '../../dados/data.js';
+import {CONFEDERACAO_POR_NACAO,NACIONALIDADES} from './nacoesExpress.js';
 import {CLUBES_EXPRESS as CLUBES,LIGAS_EXPRESS as LIGAS} from './catalogoExpress.js';
 import {formatarEuro} from '../../simulacao/economia.js';
 import {TacaCompeticao} from '../../comum/trofeus.jsx';

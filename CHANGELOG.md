@@ -2,6 +2,13 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 30/12/2026 — Express: mais títulos coletivos, menos prêmios individuais
+
+- **Temporada mágica:** todo ano, alguns times sorteados em cada liga jogam perto do nível dos favoritos. Vale só naquele ano, para o seu clube ou para um rival, no jogador e no treinador.
+- **Taças novas:** Copa Sul-Americana, supercopas nacionais, Recopa Sul-Americana, Supercopa da UEFA e Copa Intercontinental FIFA.
+- **Prêmios individuais:** saem Craque da Galera, Seleção do Campeonato, Rei das Assistências e The Best. Ficam Bola de Ouro, Chuteira de Ouro, Luva de Ouro, Craque do Campeonato, Artilheiro e Joia do Ano, sem limite por temporada.
+- Carreiras em andamento mantêm o histórico; as regras novas valem das próximas temporadas em diante.
+
 ## 10/12/2026 — Ficha de jogador no padrão Football Manager + integração do Treinador História
 
 - **Ficha de jogador nova** (seu jogador, atletas reais do jogo e jogadores criados ao longo da carreira), aberta pela História do futebol → Jogadores:

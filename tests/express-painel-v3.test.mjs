@@ -92,10 +92,10 @@ test('legado: ídolo, bagre e turista saem do que o atleta fez em cada clube',()
  const vistos=new Set();for(let k=0;k<24;k++){const {s}=carreira(k);for(const c of legadoTorcidas(s.temporadas,{posicao:s.perfil.posicao})){assert.ok(STATUS_TORCIDA.includes(c.status),c.status);assert.ok(c.termometro>=0&&c.termometro<=100);vistos.add(c.status);}}
  assert.ok(vistos.size>=10,[...vistos].join());
 });
-test('prêmios individuais do campeonato aparecem na carreira e não se repetem no mesmo ano',()=>{
+test('prêmios individuais aparecem na carreira, são poucos e não se repetem no mesmo ano',()=>{
  const conta={};for(let k=0;k<24;k++)for(const t of carreira(k,l=>[...l].sort((a,b)=>b.forca-a.forca)[0]).s.temporadas){assert.equal(new Set(t.premios.map(p=>p.nome)).size,t.premios.length);for(const p of t.premios)conta[p.nome]=(conta[p.nome]||0)+1;}
- console.log('PRÊMIOS',conta);for(const n of ['Seleção do Campeonato','Craque da Galera','Artilheiro do Campeonato'])assert.ok(conta[n]>0,n);
- assert.ok(conta['Seleção do Campeonato']/24<9);
+ console.log('PRÊMIOS',conta);assert.ok(conta['Craque do Campeonato']>0);assert.ok(Object.values(conta).reduce((a,b)=>a+b,0)/24<3);
+ const lista=['Bola de Ouro','Chuteira de Ouro','Luva de Ouro','Craque do Campeonato','Artilheiro do Campeonato','Joia do Ano'];for(const n in conta)assert.ok(lista.includes(n),n);
 });
 test('reencontro usa o placar real da liga, uma vez por saída, e a recepção segue o legado',()=>{
  let n=0;const recepcoes=new Set();

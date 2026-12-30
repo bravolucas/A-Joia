@@ -10,7 +10,8 @@ import {iniciarUniversoTecnicoExpress,clubesUniversoTecnicoExpress,aplicarMoment
 import {fasesClubesExpress,aplicarFasesClubesExpress} from './fasesClubes.js';
 import {criarPerfilExpress,simularAtletaExpress,papelExpress} from './atleta.js';
 import {clubesIniciaisExpress,ofertasTransferenciaExpress,interesseRenovacaoExpress,ofertasEmprestimoExpress,mercadoOrigemExpress} from './mercado.js';
-import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress,estadualExpress} from './competicoes.js';
+import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress,estadualExpress,finalUnicaExpress} from './competicoes.js';
+import {temporadaMagicaExpress,aplicarMagiaExpress,vagasSulAmericanaExpress,supercopasExpress,intercontinentalExpress} from './surpresas.js';
 import {fecharHistoricoExpress,rankingPremioExpress,gerarRivaisPremiosExpress,premiosTemporadaExpress} from './legado.js';
 import {selecaoComplementarExpress} from './selecoesJogadorExpress.js';
 
@@ -92,9 +93,17 @@ export function criarCarreiraExpress(dados,cat){
    vagas.Libertadores=[...new Set([...classificados,...vagas.Libertadores.filter(n=>!bra.has(n)),...estrangeiros])].slice(0,32);
   }
  }
- return {...estado,vagas,ofertas:clubesIniciaisExpress({perfil,clubes,ligas:cat.ligas})};
+ return {...estado,vagas:comSurpresas(estado)?comSulAmericana(vagas,rankingInicial(clubes,cat.ligas),clubes,estado.divisoes):vagas,ofertas:clubesIniciaisExpress({perfil,clubes,ligas:cat.ligas})};
+}
+// Surpresas e taças novas: jogador no fluxo atual e treinador. O formato legado segue igual.
+const comSurpresas=estado=>estado.experiencia===3||!!estado.tecnicoExpress;
+function comSulAmericana(vagas,ranking,clubes,divisoes){
+ const mapa=new Map(clubes.map(c=>[c.nome,c.liga])),sul=vagasSulAmericanaExpress({ranking,divisoes,ligaDe:n=>mapa.get(n),libertadores:vagas.Libertadores});
+ return sul.length?{...vagas,'Copa Sul-Americana':sul}:vagas;
 }
 function simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed}){
+ const surpresas=comSurpresas(estado);
+ if(surpresas){const magia=temporadaMagicaExpress({clubes,ligas:cat.ligas,semente:seed});clubes=clubes.map(c=>aplicarMagiaExpress(c,magia));efetiva=aplicarMagiaExpress(efetiva,magia);}
  const torneios={},ranking={},titulos=[],campanhas=[],stats=[],campeoes=[],estatisticas={};
  for(const id of Object.keys(cat.ligas)){
  const equipes=clubes.filter(c=>c.liga===id);
@@ -138,13 +147,26 @@ function simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed}){
  for(const [nome,nomes] of Object.entries(estado.vagas||{})){
  const participante=nomes.includes(clube.nome);
  const equipes=nomes.map(n=>mapa.get(n)).filter(Boolean).map(c=>c.nome===clube.nome?efetiva:c);
- const r=nome==='Libertadores'&&equipes.length===32?gruposExpress({equipes,semente:seed+'|'+nome,usuario:clube.nome,turnos:2,pernasMata:2,nome}):nome!=='Libertadores'&&equipes.length===36?faseLigaUefaExpress({equipes,semente:seed+'|'+nome,usuario:clube.nome,nome}):null;
+ const sul=nome==='Libertadores'&&equipes.length===32||nome==='Copa Sul-Americana'&&equipes.length===16;
+ const r=sul?gruposExpress({equipes,semente:seed+'|'+nome,usuario:clube.nome,turnos:2,pernasMata:2,nome}):equipes.length===36?faseLigaUefaExpress({equipes,semente:seed+'|'+nome,usuario:clube.nome,nome}):null;
  if(!r)continue;
  campeoes.push({tipo:'continental',nome,clube:r.campeao});
  if(!participante)continue;
  campanhas.push({nome,tipo:'continental',resultado:fase(r.faseUsuario),campeao:r.campeao,vice:r.vice});
  stats.push({nome,...r.usuario});
  if(r.campeao===clube.nome)titulos.push({tipo:'continental',nome});
+ }
+ for(const final of surpresas?[...(estado.supercopas||[]),...intercontinentalExpress(campeoes)]:[]){
+  const equipes=final.clubes.map(n=>n===clube.nome?efetiva:mapa.get(n));
+  if(!equipes.every(Boolean))continue;
+  const r=finalUnicaExpress({equipes,semente:seed+'|'+final.nome,usuario:clube.nome,nome:final.nome});
+  campeoes.push({tipo:final.tipo,nome:final.nome,clube:r.campeao});
+  for(const [nome,dados] of Object.entries(r.estatisticas))(estatisticas[nome]??=[]).push(dados);
+  if(!final.clubes.includes(clube.nome))continue;
+  const venceu=r.campeao===clube.nome;
+  campanhas.push({nome:final.nome,tipo:final.tipo,resultado:venceu?'Campeão':'Vice-campeão',campeao:r.campeao,vice:r.vice});
+  stats.push({nome:final.nome,...r.usuario});
+  if(venceu)titulos.push({tipo:final.tipo,nome:final.nome});
  }
  const divisoes={...estado.divisoes};
  let acesso=null;
@@ -158,7 +180,9 @@ function simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed}){
  if(descem.includes(clube.nome))acesso='Rebaixamento';
  if(p&&p.usuario.jogos){stats.push({nome:'Playoffs Série B',...p.usuario});campanhas.push({nome:'Playoffs Série B',tipo:'liga',resultado:sobem.includes(clube.nome)?'Acesso':'Eliminado'});}
  }
- return {torneios,ranking,titulos,campanhas,stats,campeoes,estatisticas,divisoes,acesso,linha,nomeLiga};
+ const vagas=vagasExpress(ranking,clubes,campeoes,divisoes);
+ const virada=surpresas?{vagas:comSulAmericana(vagas,ranking,clubes,divisoes),supercopas:supercopasExpress({ranking,campeoes})}:{vagas};
+ return {torneios,ranking,titulos,campanhas,stats,campeoes,estatisticas,divisoes,acesso,linha,nomeLiga,virada};
 }
 function simularAno(estado,cat,treino,situacao=null){
  const {perfil,ano}=estado,seed=perfil.codigo+'|'+ano,baseClubes=clubesAtuais(estado,cat);
@@ -169,7 +193,7 @@ function simularAno(estado,cat,treino,situacao=null){
  // O atleta complementa o elenco; não recebe bônus coletivo gratuito por jogar.
  const impacto=estado.fluxoDireto?(perfil.ovr-clube.forca)*papel.share*.09:(perfil.ovr-clube.forca+5)*papel.share*.16;
  const efetiva={...clube,forca:limitar(clube.forca+impacto+(situacao?.titulo2||0),10,99)};
- const {torneios,ranking,titulos,campanhas,stats,campeoes,estatisticas,divisoes,acesso,linha,nomeLiga}=simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed});
+ const {torneios,ranking,titulos,campanhas,stats,campeoes,estatisticas,divisoes,acesso,linha,nomeLiga,virada}=simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed});
  const selecao=cat.selecoes?.find(n=>n.nac===perfil.nac);
  const mundial=ano%4===2?classificarMundial(cat.selecoes||[],seed+'|eliminatorias'):[];
  const selecaoRes=mundial.length===48?temporadaSelecaoExpress({ano,perfil,selecao,equipes:mundial,ultima:estado.temporadas.at(-1),semente:seed+'|mundial'}):null;
@@ -186,7 +210,7 @@ function simularAno(estado,cat,treino,situacao=null){
  const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed,campeoes,posicoesCatalogo:cat.posicoes,estatisticas,fluxoDireto:!!estado.fluxoDireto});
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed});
  card.premios=premio.premios;card.bolaOuro=premio;
- if(estado.experiencia===3)card.premios=[...card.premios,...premiosTemporadaExpress({perfil,card,rivais,semente:seed,anteriores:estado.temporadas,liga:torneios[clube.liga].classificacao,forcaClube:clube.forca})];
+ if(estado.experiencia===3)card.premios=[...card.premios,...premiosTemporadaExpress({perfil,card,rivais,semente:seed,anteriores:estado.temporadas,liga:torneios[clube.liga].classificacao})];
  if(estado.experiencia===3){
   const reencontro=reencontroExpress({temporadas:estado.temporadas,card,partidas:torneios[clube.liga].partidas,dono:estado.emprestimo?.dono,legado:legadoDaCarreira(estado,cat),semente:seed});
   if(reencontro)card.reencontro=reencontro;
@@ -194,7 +218,7 @@ function simularAno(estado,cat,treino,situacao=null){
  }
  const fechado=fecharHistoricoExpress({estado,card,perfilNovo:atleta.perfil});
  const limpo={...fechado};if(limpo.experiencia===3){delete limpo.janela;delete limpo.dilema;delete limpo.dono;delete limpo.holofote;delete limpo.chamado;if(!limpo.emprestimo)delete limpo.emprestimo;}
- return {...limpo,...(fases?{fasesClubes:fases}:{}),etapa:'resumo',divisoes,vagas:vagasExpress(ranking,clubes,campeoes,divisoes),ofertas:[]};
+ return {...limpo,...(fases?{fasesClubes:fases}:{}),etapa:'resumo',divisoes,...virada,ofertas:[]};
 }
 // A profissão técnica do Express usa o mesmo universo anual, sem simular o ex-atleta.
 export const PLANOS_TREINADOR_EXPRESS=[
@@ -256,13 +280,13 @@ function avancarTreinadorExpress(estado,acao,cat){
  if(acao.tipo==='aguardar-tecnico'&&['clube','resumo'].includes(t.fase)&&!t.clube&&!t.selecao&&t.idade<85){
   const seed=estado.perfil.codigo+'|'+estado.ano,base=clubesAtuais(estado,cat),universo=iniciarUniversoTecnicoExpress({clubes:base,seed:estado.perfil.codigo,anterior:t.universoCompacto}),nominais=clubesUniversoTecnicoExpress(base,universo),fases=fasesClubesExpress({clubes:base,anterior:estado.fasesClubes,semente:seed}),clubes=aplicarMomentoTecnicoExpress(nominais,fases),jogaveis=clubes.filter(c=>!cat.ligas[c.liga]?.naoJogavel&&clubes.filter(x=>x.liga===c.liga).length>=2);
   const ancora=jogaveis[0];if(!ancora)return estado;
-  const {ranking,campeoes,divisoes}=simularClubesAnoExpress({estado,cat,clubes,clube:ancora,efetiva:ancora,seed});
+  const {ranking,campeoes,divisoes,virada}=simularClubesAnoExpress({estado,cat,clubes,clube:ancora,efetiva:ancora,seed});
   const mercadoTecnicosIA=avancarMercadoTecnicosIA({mercado:t.mercadoTecnicosIA,clubes:jogaveis,ranking,ano:estado.ano,seed:estado.perfil.codigo});
   const universoCompacto=atualizarUniversoTecnicoExpress({universo,clubes:nominais,ranking,campeoes,divisoes,ano:estado.ano,seed:estado.perfil.codigo});
   const {mundo:mundoSelecoes}=simularSelecoesTecnicoExpress({catalogo:cat.selecoes||[],anterior:t.mundoSelecoes,ano:estado.ano,seed:estado.perfil.codigo,classificar:classificarMundial});
   const edicoes=premiacaoTecnicoExpress({ano:estado.ano,clubes,ranking,campeoes,mercado:mercadoTecnicosIA,nomeUsuario:estado.perfil.nome});
   const tecnicoExpress={...t,mudanca:null,premiacoesTecnicas:[...(t.premiacoesTecnicas||[]),{ano:estado.ano,ligas:edicoes}],universoCompacto,mundoSelecoes,fase:'clube',idade:t.idade+1,anosDesempregado:(t.anosDesempregado||0)+1,periodosSemClube:[...(t.periodosSemClube||[]),estado.ano],mercadoTecnicosIA,ofertas:[]};
-  const novo={...estado,ano:estado.ano+1,divisoes,fasesClubes:fases,vagas:vagasExpress(ranking,clubes,campeoes,divisoes),tecnicoExpress};
+  const novo={...estado,ano:estado.ano+1,divisoes,fasesClubes:fases,...virada,tecnicoExpress};
   return {...novo,tecnicoExpress:{...tecnicoExpress,ofertasSelecao:janelaSelecoes(novo,cat),ofertas:tecnicoExpress.idade>=85?[]:opcoesTreinadorExpress(novo,cat)}};
  }
  if(acao.tipo==='clube-tecnico'&&['clube','resumo'].includes(t.fase)){
@@ -283,7 +307,7 @@ function avancarTreinadorExpress(estado,acao,cat){
  const universo=iniciarUniversoTecnicoExpress({clubes:baseClubes,seed:estado.perfil.codigo,anterior:t.universoCompacto}),nominais=clubesUniversoTecnicoExpress(baseClubes,universo),clubes=aplicarMomentoTecnicoExpress(nominais,fases),clube=clubes.find(c=>c.nome===t.clube);
  if(t.selecao){
   const ancora=clubes.find(c=>!cat.ligas[c.liga]?.naoJogavel&&clubes.filter(x=>x.liga===c.liga).length>=2);if(!ancora)return estado;
-  const {ranking,campeoes,divisoes}=simularClubesAnoExpress({estado,cat,clubes,clube:ancora,efetiva:ancora,seed});
+  const {ranking,campeoes,divisoes,virada}=simularClubesAnoExpress({estado,cat,clubes,clube:ancora,efetiva:ancora,seed});
   const estilo=acao.plano==='preparacao'?'ofensivo':acao.plano==='continuidade'?'defensivo':'equilibrado';
   const {mundo:mundoSelecoes,card:n}=simularSelecoesTecnicoExpress({catalogo:cat.selecoes||[],anterior:t.mundoSelecoes,ano:estado.ano,seed:estado.perfil.codigo,classificar:classificarMundial,usuario:t.selecao,estilo});if(!n)return estado;
   const titulos=n.titulo?[{nome:n.competicao,tipo:'selecao'}]:[],campanhas=[{nome:n.competicao,tipo:'selecao',resultado:fase(n.resultado),campeao:n.campeao,vice:n.vice}];
@@ -293,13 +317,13 @@ function avancarTreinadorExpress(estado,acao,cat){
   const mercadoTecnicosIA=avancarMercadoTecnicosIA({mercado:t.mercadoTecnicosIA,clubes:clubes.filter(c=>!cat.ligas[c.liga]?.naoJogavel),ranking,ano:estado.ano,seed:estado.perfil.codigo});
   const edicoes=premiacaoTecnicoExpress({ano:estado.ano,clubes,ranking,campeoes,mercado:mercadoTecnicosIA,nomeUsuario:estado.perfil.nome});
   const tecnicoExpress={...t,mudanca:null,premiacoesTecnicas:[...(t.premiacoesTecnicas||[]),{ano:estado.ano,ligas:edicoes}],mundoSelecoes,universoCompacto,mercadoTecnicosIA,idade:t.idade+1,reputacao,fase:'resumo',temporadas:[...t.temporadas,card],ofertas:[]};
-  const novo={...estado,ano:estado.ano+1,divisoes,fasesClubes:fases,vagas:vagasExpress(ranking,clubes,campeoes,divisoes),tecnicoExpress};
+  const novo={...estado,ano:estado.ano+1,divisoes,fasesClubes:fases,...virada,tecnicoExpress};
   return {...novo,tecnicoExpress:{...tecnicoExpress,ofertasSelecao:janelaSelecoes(novo,cat),ofertas:tecnicoExpress.idade>=85?[]:opcoesTreinadorExpress(novo,cat)}};
  }
  if(!clube)throw Error('Clube do treinador não encontrado.');
  // A estratégia muda o ritmo, não aumenta permanentemente a força do elenco.
  const efetiva={...clube,...(acao.impacto?{forca:limitar(clube.forca+acao.impacto,10,99)}:{}),estilo:acao.plano==='preparacao'?'ofensivo':acao.plano==='continuidade'?'defensivo':'equilibrado'};
- const {ranking,titulos,campanhas,campeoes,divisoes,acesso,linha,nomeLiga}=simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed});
+ const {ranking,titulos,campanhas,campeoes,divisoes,acesso,linha,nomeLiga,virada}=simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed});
  const card={ano:estado.ano,idade:t.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,pontos:linha.pontos,jogos:linha.jogos,vitorias:linha.vitorias,empates:linha.empates,derrotas:linha.derrotas,golsPro:linha.golsPro,golsContra:linha.golsContra,forcaClube:efetiva.forca,forcaNominal:nominais.find(c=>c.nome===clube.nome)?.forca,faseClube:fases[clube.nome],estilo:efetiva.estilo,motorTecnicoVersao:2,titulos,campanhas,campeoes,acesso,plano:acao.plano,reputacaoAntes:t.reputacao};
  const esperado=clubes.filter(c=>c.liga===clube.liga).sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).findIndex(c=>c.nome===clube.nome)+1;
  card.posicaoEsperada=esperado;card.cumpriuObjetivo=linha.posicao<=esperado;
@@ -314,7 +338,7 @@ function avancarTreinadorExpress(estado,acao,cat){
  const edicoes=premiacaoTecnicoExpress({ano:estado.ano,clubes,ranking,campeoes,mercado:mercadoTecnicosIA,nomeUsuario:estado.perfil.nome});
  const premio=premioPessoalTecnicoExpress(edicoes,clube.liga);card.premiacaoTecnica=premio;card.premios=premio?.posicao===1?[{nome:'Treinador do ano · '+nomeLiga,tipo:'premio'}]:[];
  const tecnicoExpress={...t,mudanca:null,premiacoesTecnicas:[...(t.premiacoesTecnicas||[]),{ano:estado.ano,ligas:edicoes}],universoCompacto,mundoSelecoes,mercadoTecnicosIA,idade:t.idade+1,reputacao,diretoria:avaliacao.diretoria,torcida:avaliacao.torcida,demitido:avaliacao.demitido,desempregado:avaliacao.demitido,clube:avaliacao.demitido?null:t.clube,fase:'resumo',temporadas:[...t.temporadas,{...card,reputacaoDepois:reputacao}],ofertas:[]};
- const novo={...estado,ano:estado.ano+1,divisoes,fasesClubes:fases,vagas:vagasExpress(ranking,clubes,campeoes,divisoes),tecnicoExpress};
+ const novo={...estado,ano:estado.ano+1,divisoes,fasesClubes:fases,...virada,tecnicoExpress};
  return {...novo,tecnicoExpress:{...tecnicoExpress,ofertasSelecao:janelaSelecoes(novo,cat),ofertas:tecnicoExpress.idade>=85?[]:opcoesTreinadorExpress(novo,cat,tecnicoExpress.clube)}};
 }
 function legadoDaCarreira(estado,cat,clubeAtual=null){

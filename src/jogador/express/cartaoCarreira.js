@@ -5,7 +5,7 @@ import {svgDaTaca} from '../../comum/tacas.js';
 import {FOTOS_PREMIOS} from '../../comum/fotosPremios.jsx';
 import {CLUBES,NACIONALIDADES} from '../../dados/data.js';
 const L=1080,A=1350;
-const PESO={selecao:9,mundial:8,continental:7,premio:6,liga:5,copa:3,estadual:1};
+const PESO={selecao:9,mundial:8,continental:7,premio:6,liga:5,copa:3,supercopa:2,estadual:1};
 const pais=id=>NACIONALIDADES.find(n=>n.id===id)?.label||id;
 const ordenar=l=>[...l].sort((a,b)=>(b.nome==='Bola de Ouro')-(a.nome==='Bola de Ouro')||(PESO[b.tipo]||0)-(PESO[a.tipo]||0)||b.quantidade-a.quantidade);
 const soma=l=>l.reduce((n,t)=>n+t.quantidade,0);

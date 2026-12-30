@@ -6,6 +6,7 @@ import {aposentar,criarJogador} from '../src/jogador/rapido.js';
 import {avancarCarreiraExpress} from '../src/jogador/express/carreira.js';
 import {POSICOES} from '../src/dados/data.js';
 import {CLUBES_EXPRESS,LIGAS_EXPRESS} from '../src/jogador/express/catalogoExpress.js';
+// O mesmo catálogo da tela: sem as terceiras divisões, o sorteio de ofertas seria outro.
 const cat={clubes:CLUBES_EXPRESS,ligas:LIGAS_EXPRESS,posicoes:POSICOES};
 import {SAVE_HISTORIA, SAVE_EXPRESS, SAVE_EXPRESS_ANUAL, SAVE_TREINADOR} from '../src/simulacao/chavesCarreira.js';
 import {iniciarCarreiraTecnicoDireta} from '../src/treinador/tecnico.js';

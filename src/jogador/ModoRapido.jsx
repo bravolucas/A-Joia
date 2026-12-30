@@ -295,16 +295,14 @@ function AvatarJogador({ clube, size = 72, numero = null }) {
 /* camisa de costas nas cores do clube, com o sobrenome e o número (cartão do topo) */
 function CamisaMini({ cor="#9BDEFF", clube, nome="", numero=9, size=44 }) {return <span style={{width:size,height:size,display:'inline-block',flexShrink:0}}><CamisaPremium nome={clube} cor={cor} numero={numero} sobrenome={nome.trim().split(/\s+/).at(-1).toUpperCase()}/></span>;}
 
-function CartaoCarreira({ c, onSair, onEstante, onFicha, onOvr, contadorPulsa, recorde, etapa }) {
+function CartaoCarreira({ atlas=false, c, onSair, onEstante, onFicha, onOvr, contadorPulsa, recorde, etapa }) {
   const ovr = ovrDe(c);
   const [mostrado, delta] = useOvrAnimado(ovr);
   useEffect(() => { if (delta?.d > 0) vibrar(25); }, [delta?.k]);
   const clube = clubeDe(c.emprestimo?.destino || c.clubeNome);
   const cor = corOvr(ovr);
   const semClube = c.temporadas.length === 0 && !c.flags?.baseEscolhida;
-  return (
-    <header className="sticky top-0 z-30 bg-[#071321]/95 backdrop-blur border-b border-white/5">
-      <div className="max-w-xl mx-auto px-3 py-2.5 flex items-stretch gap-2">
+  const overall=(
         <button type="button" onClick={onOvr} key={delta?.k || 0} className={`cp cp-ovr relative w-[70px] shrink-0 rounded-2xl flex flex-col items-center justify-center ${delta ? "rp-ovr-brilho" : ""}`}
           style={{ "--brilho": delta ? (delta.d > 0 ? "rgba(27,194,138,.55)" : "rgba(227,107,91,.55)") : "transparent" }}
           aria-label={`Overall ${ovr}. Ver o que compõe seu OVR`}>
@@ -318,6 +316,45 @@ function CartaoCarreira({ c, onSair, onEstante, onFicha, onOvr, contadorPulsa, r
           {recorde ? <Fogos key={recorde} /> : null}
           <span aria-hidden="true" className="absolute bottom-1 right-1.5 text-[10px] text-white/70">ⓘ</span>
         </button>
+  );
+  if(atlas)return (
+    <header className="atlas-hud sticky top-0 z-30">
+      <div className="atlas-faixa">
+        <button type="button" className="atlas-menu" aria-label="Voltar ao menu" title="Voltar ao menu" onClick={onSair}>
+          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M3 15 12 5H28L37 15 20 36Z M3 15H37 M12 5 14 15 20 36 26 15 28 5 M14 15 20 5 26 15"/>
+          </svg>
+          <span>A JOIA<small>← Menu</small></span>
+        </button>
+        {overall}
+        <div className="atlas-identidade">
+          {!semClube&&<CamisaMini key={clube.nome} cor={clube.cor} clube={clube.nome} nome={c.nome} numero={numeroDe(c)} size={46}/>}
+          <div>
+            <button type="button" onClick={onFicha} aria-label="Abrir ficha do jogador" title={c.nome}>{c.nome}</button>
+            <span><Bandeira nac={c.nac} size={16}/> {c.nac} · {c.posicao} · {c.idade} anos</span>
+          </div>
+        </div>
+        <div className="atlas-equipe">
+          {!semClube&&<ClubDot club={clube} size={26}/>}
+          <div>
+            {semClube?'Sem clube':<BotaoHistoria c={c} nome={clube.nome} className="truncate">{clube.nome}</BotaoHistoria>}
+            <small>{formatarValor(valorAtual(c))}</small>
+          </div>
+        </div>
+        <button type="button" onClick={onEstante} key={contadorPulsa||0} className={'atlas-tacas'+(contadorPulsa?' rp-contador':'')} aria-label={`Estante de troféus: ${c.lista.length}`} data-contador-tacas>
+          <TacaCompeticao tipo="liga" size={20}/>{c.lista.length}
+        </button>
+      </div>
+      <div className="atlas-temporada">
+        <FasesTemporada etapa={etapa}/>
+        {!semClube&&<Idolatria c={c} compacto/>}
+      </div>
+    </header>
+  );
+  return (
+    <header className="sticky top-0 z-30 bg-[#071321]/95 backdrop-blur border-b border-white/5">
+      <div className="max-w-xl mx-auto px-3 py-2.5 flex items-stretch gap-2">
+        {overall}
         <div className="flex-1 min-w-0 rounded-2xl pl-1.5 pr-3 py-2 flex items-center gap-1.5" style={{ background: `linear-gradient(120deg, ${clube.cor || "#9BDEFF"}40, rgba(16,35,55,.9) 70%)`, border: "1px solid rgba(255,255,255,.07)" }}>
           {!semClube && <CamisaMini key={clube.nome} cor={clube.cor} clube={clube.nome} nome={c.nome} numero={numeroDe(c)} size={46} />}
           <div className="flex-1 min-w-0 flex flex-col justify-between gap-1 self-stretch">
@@ -370,6 +407,30 @@ const IcoAssist = ({ s = 13 }) => (<svg width={s} height={s} viewBox="0 0 24 24"
 
 /* Tabela ano a ano no estilo Copero: idade em quadradinho, OVR em pílula laranja,
    as próximas idades apagadas abaixo e a linha do país no fim */
+function TemporadaAtlas({temporadas}){
+  const [indice,selecionar]=useState(temporadas.length-1);
+  const s=temporadas[indice];
+  if(!s)return null;
+  const escudo=s.clube&&escudoDe(s.clube);
+  const nota=Number.isFinite(s.nota)?s.nota.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2}):'—';
+  return <section className="traj-replay" aria-label="Temporada em destaque">
+    <div className="traj-controles">
+      <button type="button" aria-label="Temporada anterior" disabled={!indice} onClick={()=>selecionar(indice-1)}>‹</button>
+      <div aria-live="polite" aria-atomic="true">
+        <strong>{s.ano}</strong>
+        <span>{escudo&&<img src={escudo} alt=""/>}{s.clube||'—'}</span>
+      </div>
+      <button type="button" aria-label="Temporada seguinte" disabled={indice===temporadas.length-1} onClick={()=>selecionar(indice+1)}>›</button>
+    </div>
+    {temporadas.length>1&&<input type="range" aria-label="Escolher temporada" min="0" max={temporadas.length-1}
+      value={indice} aria-valuetext={String(s.ano)} onChange={e=>selecionar(e.target.valueAsNumber)}/>}
+    <dl key={indice}>
+      {[['Jogos',s.jogos],['Gols',s.gols],['Assistências',s.assist],['Nota',nota],['OVR',s.ovrDepois??s.ovr]].map(([nome,n])=>
+        <div key={nome}><dt>{nome}</dt><dd>{n??'—'}</dd></div>)}
+    </dl>
+  </section>;
+}
+
 function CurvaTrajetoria({ temporadas }) {
   const valores = temporadas.map(s => s.ovrDepois ?? s.ovr).filter(Number.isFinite);
   if (valores.length < 2) return null;
@@ -405,6 +466,7 @@ function TabelaCarreira({ c, proxima = true, compacta = true, signature = false 
           <div><h2>Sua trajetória</h2><small>{ts.length} {ts.length === 1 ? "temporada" : "temporadas"}</small></div>
           <CurvaTrajetoria temporadas={ts}/>
         </> : <><h2>Sua trajetória</h2><span>{ts.length} {ts.length === 1 ? "temporada" : "temporadas"}</span></>}</div>
+        {signature&&ts.length>0&&<TemporadaAtlas key={ts.length} temporadas={ts}/>}
         <div className={`${grid} text-[10px] font-semibold uppercase tracking-wide text-[#71717A] pb-1.5`}>
           <span>{signature ? "Ano" : "Idade"}</span><span>Clube</span><span className="text-center">OVR</span>
           <span className="flex justify-end" title="Jogos"><IcoJogos /></span><span className="flex justify-end" title="Gols"><IcoGol /></span><span className="flex justify-end" title="Assistências"><IcoAssist /></span>
@@ -3161,7 +3223,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   return (
     <ProvedorLinks c={c}><JanelasSignature.Provider value={!!fichaSignature}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : etapa==="fim" && fichaSignature ? "rp rp-jogador lf-signature" : etapa==="momento" && fichaSignature ? "rp rp-jogador arena-signature" : "rp rp-jogador"}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
-      {painel ? <CartaoCarreira c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
+      {painel ? <CartaoCarreira atlas={centralSignature} c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
         : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
         {!centralSignature&&painelCentralH2}
@@ -3172,7 +3234,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {primeiroClube&&<div className="pc-tela"><PrimeiroClube evento={evento} jogador={c} onEscolher={escolherEvento}/></div>}
         {etapa === "evento" && !primeiroClube && (
           <section className={centralSignature?"rp-jornada csg-central":"rp-jornada"} aria-label="Sua carreira e decisões">
-            {centralSignature&&<CentralSignature c={c} clube={c.emprestimo?.destino||c.clubeNome||"Sem clube"} posicao={posicaoDe(c.posicao).label} numero={numeroDe(c)} pendente={!!(evento&&!resultado)||!!(desafioPendente(c)&&!estado.desafioResultado&&!evento)} acao={estado.forcada?"Encerrar o ciclo":resultado||estado.desafioResultado?"Ver resultado":evento?evento.titulo:desafioPendente(c)?"Desafio da temporada":estado.auto?"Temporada em andamento":"Escolher treino"} onFicha={()=>setGaveta("ficha")} onEstante={()=>setEstanteAberta(true)} onInbox={()=>setGaveta("inbox")} onClube={()=>setGaveta("clube")} pendencias={evento&&!resultado?1:0}/>}
+            {centralSignature&&<CentralSignature treino={preparacaoSignature} encerrando={estado.forcada} c={c} clube={c.emprestimo?.destino||c.clubeNome||"Sem clube"} posicao={posicaoDe(c.posicao).label} numero={numeroDe(c)} pendente={!!(evento&&!resultado)||!!(desafioPendente(c)&&!estado.desafioResultado&&!evento)} acao={estado.forcada?"Encerrar o ciclo":resultado||estado.desafioResultado?"Ver resultado":evento?evento.titulo:desafioPendente(c)?"Desafio da temporada":estado.auto?"Temporada em andamento":"Escolher treino"} onFicha={()=>setGaveta("ficha")} onEstante={()=>setEstanteAberta(true)} onInbox={()=>setGaveta("inbox")} onClube={()=>setGaveta("clube")} pendencias={evento&&!resultado?1:0}/>}
             <div className="dx-coluna-trajetoria" id={centralSignature?"csg-trajetoria":undefined} tabIndex={centralSignature?-1:undefined}><PainelCarreiraDiamond c={c} clube={c.clubeNome?clubeDe(c.emprestimo?.destino||c.clubeNome):null} nacionalidade={nacDe(c.nac).label} numero={numeroDe(c)} ovr={ovrDe(c)} posicao={posicaoDe(c.posicao).label}/><TabelaCarreira c={c} signature={centralSignature} /></div>
             <div className="rp-proxima max-w-xl mx-auto px-3 pt-2.5 flex flex-col gap-2.5">
               {!preparacaoSignature&&<header className="rp-proximo-passo" id={centralSignature?"csg-proximo-passo":undefined} tabIndex={centralSignature?-1:undefined}><span className="rp-etiqueta">Temporada {c.ano}</span><h1>{estado.forcada ? "Hora de encerrar o ciclo" : estado.desafioResultado ? "Resultado do desafio" : resultado ? "Decisão tomada" : evento ? "Sua próxima decisão" : desafioPendente(c) ? "Desafio da temporada" : estado.auto ? "Temporada em andamento" : "Prepare sua temporada"}</h1><p>{estado.forcada ? "Confira o aviso e veja o legado da sua carreira." : estado.desafioResultado ? "Veja o que mudou e siga para preparar a temporada." : resultado ? "Confira o resultado da sua escolha antes de seguir." : evento ? "Compare as opções abaixo e escolha o próximo passo." : desafioPendente(c) ? "Uma escolha, um resultado. Tudo acontece aqui." : estado.auto ? "Acompanhe a simulação ou avance quando quiser." : "Escolha um treino abaixo para começar. O histórico fica disponível para consulta."}</p></header>}

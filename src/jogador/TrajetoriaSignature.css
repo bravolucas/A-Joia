@@ -36,3 +36,22 @@
 #csg-trajetoria .rp-historico .grid:not(.rp-historico-linha)>span:first-child{font-size:11px;white-space:nowrap}
 #csg-trajetoria .rp-historico .cp-card>.grid{color:#adc4d9}
 #csg-trajetoria .rp-historico .grid:not(.rp-historico-linha) .italic{font-size:12px}
+
+/* Atlas • consulta de temporadas concluídas, independente do filtro da tabela. */
+#csg-trajetoria .traj-replay{
+ background:linear-gradient(0deg,#051633 1%,#051633a8 82%),url('../../arte/diamond/r11-estadio-noite-768.webp') center/cover;
+ margin:-12px -12px 10px;padding:14px;color:#f8f5e9;
+}
+.traj-controles,.traj-controles>div,.traj-controles span{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.traj-controles>div{flex-direction:column;gap:3px;min-width:0;text-align:center}
+.traj-controles strong{font:italic 44px/1.15 Anton;color:#ffdf96}
+.traj-controles span{font:700 16px Inter;overflow-wrap:anywhere}
+.traj-controles img{height:31px;width:31px;object-fit:contain}
+.traj-controles button{height:44px;width:44px;flex:none;background:#1751a555;border:1px solid #afcdf350;color:#fff;border-radius:50%;font:28px/1 Inter}
+.traj-controles button:disabled{opacity:.35}
+.traj-controles button:enabled:hover,.traj-controles button:focus-visible{color:#04152a;background:#ffdf96}
+.traj-replay input{display:block;width:100%;height:35px;cursor:pointer;accent-color:#ffdf96}
+.traj-replay dl{display:grid;grid-template-columns:repeat(5,1fr);margin:8px 0 0;text-align:center}
+.traj-replay dt{font:600 clamp(9px,2.8cqw,12px) Inter;color:#c2dafa}
+.traj-replay dd{font:26px Anton;margin:2px 0}
+@media(prefers-reduced-motion:no-preference){.traj-replay dl{animation:atlas-entrada .2s ease-out}}

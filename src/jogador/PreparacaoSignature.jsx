@@ -1,7 +1,8 @@
 import React,{useState} from 'react';
 import {grupoTreino,GRUPOS_TREINO} from './catalogoTreinos.js';
-import {textoCarta,ganhosDaCarta,efeitosDaCarta,RARIDADES,ovrDe} from './rapido.js';
+import {textoCarta,ganhosDaCarta,efeitosDaCarta,RARIDADES,ovrDe,clubeDe,numeroDe} from './rapido.js';
 import {nomeAtributo,impactoCartaOvr} from './detalheOvr.js';
+import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
 import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import CenaFotografica from '../comum/CenaFotografica.jsx';
 import {cenaTreino} from '../comum/direcaoCenas.js';
@@ -11,6 +12,15 @@ import {tocar} from '../comum/som.js';
 const cores={tecnica:'#79b4ef',leitura:'#81d0c5',fisico:'#e6af80',recuperacao:'#a9d6b3',mental:'#c6b1ea',vitrine:'#e4c68d'};
 const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
 const sinal=n=>(n>0?'+':'')+fmt(n);
+
+const poses={tecnica:'drible',leitura:'determinacao',fisico:'treino',recuperacao:'recuperacao',mental:'neutro',vitrine:'capitania'};
+
+function ganhoPrincipal(c,impacto){
+ const [melhor]=Object.entries(impacto.aplicados).filter(([,n])=>n!==0).sort((a,b)=>b[1]-a[1]);
+ if(!melhor)return 'Sem ganho direto';
+ const [atributo,valor]=melhor;
+ return nomeAtributo(atributo,c.posicao)+' '+sinal(valor);
+}
 
 /* Apenas a prévia local é nova. Confirmação usa o mesmo callback da preparação existente. */
 export default function PreparacaoSignature({c,cartas,escolhida,visiveis,trocou,onConfirmar,onTrocar,dica,podeJogar}){
@@ -26,10 +36,13 @@ export default function PreparacaoSignature({c,cartas,escolhida,visiveis,trocou,
  return <section className="tp tp-signature" aria-label="Treinos da pré-temporada">
   <header className="tps-hero rp-proximo-passo" id="csg-proximo-passo" tabIndex={-1}>
    <CenarioDiamond id="r03-centro-treinamento" classe="tps-cenario dx-cenario-inline"/>
+   {atual&&<PersonagemCinematico className="tps-atleta" pose={poses[grupo]||'treino'} semente={c.nome}
+     aparencia={c.aparencia} idade={c.idade} numero={numeroDe(c)} permitirLegado={false}
+     clube={c.clubeNome?clubeDe(c.emprestimo?.destino||c.clubeNome):null}/>}
    <div className="tps-hero-copy">
     <span className="tps-contexto">Desenvolvimento do atleta · {c.ano}</span>
     <h1>Prepare sua temporada</h1>
-    <p>Escolha o foco do seu trabalho antes de entrar em campo.</p>
+    <p>Compare os ganhos antes de confirmar o treino.</p>
    </div>
   </header>
   <div className="tps-area">
@@ -40,15 +53,18 @@ export default function PreparacaoSignature({c,cartas,escolhida,visiveis,trocou,
     {cartas.map((original,i)=>{
      const plano=textoCarta(original,c.posicao),g=grupoTreino(original),rar=RARIDADES[original.raridade]||RARIDADES.comum,rotulo=original.planoReal?'PLANO DE TREINO':rar.nome;
      const selecionado=original.id===atual?.id;
-     return <button type="button" key={plano.id} aria-label={`${plano.nome}, ${rotulo.toLowerCase()}`} aria-pressed={selecionado} onClick={()=>{if(!selecionado){setFoco(plano.id);tocar('carta',.28);}}} disabled={i>=visiveis||!!escolhida&&escolhida!==plano.id} className={`tp-carta tps-plano ${i<visiveis?'tp-revelada':''}`} style={{'--tp-cor':cores[g]||rar.cor}}>
+     const resumo=ganhoPrincipal(c,selecionado?impacto:impactoCartaOvr(c,original));
+     return <button type="button" key={plano.id} aria-label={`${plano.nome}, ${rotulo.toLowerCase()}`} aria-describedby={`tps-ganho-${i}`} aria-pressed={selecionado} onClick={()=>{if(!selecionado){setFoco(plano.id);tocar('carta',.28);}}} disabled={i>=visiveis||!!escolhida&&escolhida!==plano.id} className={`tp-carta tps-plano ${i<visiveis?'tp-revelada':''}`} style={{'--tp-cor':cores[g]||rar.cor}}>
       <div className="tp-imagem"><CenaFotografica cena={cenaTreino({...original,grupo:g},c.posicao)}/></div>
-      <div className="tps-plano-copy"><span>{GRUPOS_TREINO[g]}</span><h3>{plano.nome}</h3></div>
+      <div className="tps-plano-copy"><span>{GRUPOS_TREINO[g]}</span><h3>{plano.nome}</h3>
+       <small id={`tps-ganho-${i}`} className="tps-ganho">{resumo}</small>
+      </div>
       <span className="tps-seletor" aria-hidden="true">{selecionado?'✓':'›'}</span>
      </button>
     })}
    </div>
    {atual&&<article className="tps-preview" aria-label="Prévia do plano selecionado" aria-live="polite" style={{'--tp-cor':cores[grupo]||'#e4c68d'}}>
-    <div className="tps-preview-top">
+    <div className="tps-preview-top" key={atual.id}>
      <div>
       <span className="tps-grupo">{GRUPOS_TREINO[grupo]} · {escolhida?'Plano escolhido':'Prévia do plano'}</span>
       <h3>{k.nome}</h3>

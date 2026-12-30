@@ -70,10 +70,12 @@ export function atualizarUniversoTecnicoExpress({universo,clubes,ranking,campeoe
  const edicao={ano,campeoes:campeoes.map(t=>({...t})),ranking:Object.fromEntries(Object.entries(ranking||{}).map(([k,v])=>[k,[...v]])),movimentos};
  return {...u,ultimoAno:ano,clubes:dados,edicoes:[...u.edicoes,edicao]};
 }
-export function avaliarDiretoriaExpress({clube,linha,esperado,acesso,titulos,dirAnterior=60,torcidaAnterior=60}){
+export function avaliarDiretoriaExpress({clube,linha,esperado,acesso,titulos,dirAnterior=60,torcidaAnterior=60,estreia=false}){
  const total=Math.max(2,linha.jogos/2+1),delta=clamp((esperado-linha.posicao)/(total-1),-1,1),queda=acesso==='Rebaixamento',tacas=titulos.length;
- const diretoria=Math.round(clamp(dirAnterior*.75+60*.25+delta*34+(tacas?Math.min(tacas,3)*7:0)-(queda?25:0),0,100));
- const torcida=Math.round(clamp(torcidaAnterior*.75+60*.25+delta*25+Math.min(tacas,3)*7-(queda?18:0),0,100));
+ // Cair com um elenco que já era candidato ao rebaixamento pesa menos do que derrubar um time forte.
+ const pesoQueda=esperado>total-5?.45:1;
+ const diretoria=Math.round(clamp(dirAnterior*.75+60*.25+delta*34+(tacas?Math.min(tacas,3)*7:0)-(queda?25*pesoQueda:0),0,100));
+ const torcida=Math.round(clamp(torcidaAnterior*.75+60*.25+delta*25+Math.min(tacas,3)*7-(queda?18*pesoQueda:0),0,100));
  const paciencia=perfilInstitucionalClube(clube.nome).paciencia;
- return {diretoria,torcida,demitido:total>=8&&diretoria<Math.round(32/paciencia)};
+ return {diretoria,torcida,demitido:total>=8&&diretoria<Math.round((estreia?20:32)/paciencia)};
 }

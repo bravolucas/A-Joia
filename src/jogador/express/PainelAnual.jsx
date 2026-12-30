@@ -12,12 +12,15 @@ import {legadoTorcidas} from './torcida.js';
 import {Gema} from '../../comum/Gema.jsx';
 import Compartilhar from './Compartilhar.jsx';
 import {cartaoDoAtleta} from './cartaoCarreira.js';
+import {paletaDe,tintaSobre} from './temaClube.js';
 import './PainelAnual.css';
 
 const IDADES=Array.from({length:24},(_,i)=>16+i);
 const clubeDe=nome=>CLUBES.find(c=>c.nome===nome);
 // Clubes de cor quase preta ganham um cinza legível; o escudo continua identificando.
-export const corDe=nome=>{const cor=clubeDe(nome)?.cor||'#64748b',m=/^#([0-9a-f]{6})$/i.exec(cor);if(!m)return cor;const n=parseInt(m[1],16),luz=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return luz<42?'#4b5160':cor;};
+export const corDe=nome=>{const cor=clubeDe(nome)?.cor||'#64748b',m=/^#([0-9a-f]{6})$/i.exec(cor);if(!m)return cor;const n=parseInt(m[1],16),luz=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return luz<42?'#54575d':cor;};
+// Linha do tempo e identidade usam o par do clube: preto com branco, vermelho com preto…
+export const coresDe=nome=>({'--pa-cor':corDe(nome),'--pa-tinta':tintaSobre(corDe(nome)),'--pa-sombra':tintaSobre(corDe(nome))==='#ffffff'?'#000b':'transparent','--pa-cor2':clubeDe(nome)?paletaDe({clube:nome}).segunda:'transparent'});
 const nivel=ovr=>ovr>=90?'joia':ovr>=80?'ouro':ovr>=70?'prata':'bronze';
 export const conquistas=c=>[...(c?.titulos||[]),...(c?.premios||[])];
 const euroCurto=mil=>{const v=mil*1000;return v>=1e6?'€'+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:v<1e7?1:0})+' mi':'€'+Math.round(v/1e3)+' mil';};
@@ -91,7 +94,7 @@ function Cabecalho({estado,clube,ligaId}){
 /** Uma temporada de jogador na linha do tempo. */
 export function LinhaAno({a,campos,aberta,nova,onAbrir}){
  const itens=conquistas(a).filter(t=>t.tipo!=='selecao');
- return <tr className={'pa-ano'+(nova?' pa-nova':'')} style={{'--pa-cor':corDe(a.clube)}} data-aberta={aberta}>
+ return <tr className={'pa-ano'+(nova?' pa-nova':'')} style={coresDe(a.clube)} data-aberta={aberta}>
   <td><span className="pa-idade">{a.idade}</span></td>
   <td><button type="button" className="pa-abrir" aria-label={'Ver temporada '+a.ano+' no '+a.clube} onClick={()=>onAbrir(a.ano)}>{a.emprestimo&&<span className="pa-seta" title={'Emprestado pelo '+a.emprestimo}>↳</span>}<Escudo nome={a.clube} size={19}/><span className="pa-ano-clube">{a.clube}</span>{a.acesso&&<span className={'pa-acesso pa-'+(a.acesso==='Acesso'?'subiu':'caiu')} title={a.acesso}>{a.acesso==='Acesso'?'▲':'▼'}</span>}{itens.slice(0,4).map((t,k)=><span key={k} className="pa-ano-taca" title={t.nome}><TacaCompeticao nome={t.nome} tipo={t.tipo} size={17}/></span>)}{itens.length>4&&<span className="pa-ano-mais" title={itens.slice(4).map(t=>t.nome).join(', ')}>+{itens.length-4}</span>}</button></td>
   <td><Ovr valor={a.ovrDepois}/></td>{campos.map(([k])=><td key={k}>{a.statsClube?.[k]??'—'}</td>)}

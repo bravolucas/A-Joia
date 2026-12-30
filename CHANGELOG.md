@@ -2,6 +2,12 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 30/12/2026 — Express: a tela veste o clube atual
+
+- Fundo, moldura, linha do tempo, quadros e destaques assumem as duas cores do clube em que você está, como jogador ou técnico; na seleção, as cores do país.
+- Taças, notas, acesso, queda e os outros clubes da carreira mantêm as próprias cores. O contraste dos textos é calculado para cada clube.
+- Sem clube e no resumo final, volta o azul do A JOIA.
+
 ## 30/12/2026 — Express: rebaixamento de verdade, seleções e carreira de técnico
 
 - **Rebaixamento em todas as divisões:** a segunda divisão agora rebaixa no Brasil (Séries B, C e D), Inglaterra, Espanha, Itália, Alemanha, França e Portugal. As terceiras divisões europeias existem só no Express; dá para cair, continuar no clube e subir de novo.

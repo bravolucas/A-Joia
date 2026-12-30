@@ -61,3 +61,13 @@ test('técnico de seleção vê a Copa do Mundo no convite, na festa e no histó
  await expect(page.locator('.pa-ano small')).toContainText('Copa do Mundo');
  await page.getByRole('button',{name:'Ver temporada 2030 no Brasil'}).click();await expect(page.locator('.pa-detalhe li').first()).toContainText(/Copa do Mundo\d+ jogos/);
 });
+test('a tela troca de cor ao escolher outro clube',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ let s=await veterano(page,s=>agir(s,{tipo:'continuar'}).janela==='mercado');
+ const raiz=page.locator('.ex-painel-anual'),cores=()=>raiz.evaluate(e=>e.getAttribute('style'));
+ await expect(raiz).toHaveAttribute('data-clube','true');const antes=await cores();
+ const novo=agir(s,{tipo:'continuar'}).ofertas.find(o=>!o.emprestimo&&o.clube!==s.clube).clube;
+ await page.locator('.pa-carta').filter({hasText:novo}).first().click();await dispensarCelebracaoExpress(page);
+ expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).clube).toBe(novo);expect(await cores()).not.toBe(antes);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+});

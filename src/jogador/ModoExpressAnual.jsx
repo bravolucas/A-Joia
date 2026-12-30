@@ -13,6 +13,7 @@ import {aguardarArquivos} from '../simulacao/arquivoPermanente.js';
 import {uniformeSelecao} from '../dados/uniformesSelecoes.js';
 import PainelAnual,{MarcaPainel} from './express/PainelAnual.jsx';
 import PainelTecnico from './express/PainelTecnico.jsx';
+import {temaDoClube,timeAtual} from './express/temaClube.js';
 import SeletorAparencia from '../comum/SeletorAparencia.jsx';
 import './Carreiras.css';
 import './express/ExpressTemporada.css';
@@ -74,11 +75,11 @@ export default function ModoExpressAnual({onSair,nova}){
  const convite=useMemo(()=>propostaTecnicoExpress(estado,CAT),[estado]),estreia=useRef(false);
  // Fim da carreira de jogador: vai direto para o banco, já no clube do convite quando houver um.
  const virarTecnico=clube=>{estreia.current=!!clube;return jogar([{tipo:estado.perfil.idade>=40?'continuar':'aposentar'},{tipo:'iniciar-tecnico'},...(clube?[{tipo:'clube-tecnico',clube},{tipo:'simular-tecnico'}]:[])]);};
- const p=estado?.perfil;
+ const p=estado?.perfil,time=timeAtual(estado),tema=useMemo(()=>temaDoClube(time),[time?.clube,time?.nac]);
  // Jogador e treinador usam o mesmo painel único.
  if(!estado)return <div className="ex-painel-anual"><header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>Modo Express</span></header><main className="pa-pagina"><Criacao criar={({papel,...d})=>enviar(()=>papel==='treinador'?criarTreinadorExpress(d,CAT):criarCarreiraExpress({...d,fluxoDireto:true,experiencia:3},CAT))} ocupado={ocupado}/>{erro&&<p role="alert" className="pa-erro">{erro}</p>}</main></div>;
  const recomecar=()=>{setAba('carreira');setEstado(null);};
- return <div className="ex-painel-anual"><header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>Modo Express</span></header><main className="pa-pagina">
+ return <div className="ex-painel-anual" style={tema} data-clube={!!time}><header className="expresso-barra"><button onClick={onSair} disabled={ocupado}><Gema size={24}/> Voltar ao menu</button><span>Modo Express</span></header><main className="pa-pagina">
  {comCartas&&<nav className="pa-abas" aria-label="Navegação da carreira">{[['carreira','Carreira'],['cartas','Cartas']].map(([id,nome])=><button key={id} type="button" aria-pressed={aba===id} onClick={()=>setAba(id)}>{nome}</button>)}</nav>}
  <div hidden={aba!=='carreira'}>{estado.etapa==='tecnico'?<PainelTecnico key={p.codigo+'-tecnico'} estado={estado} estreia={estreia} onAcao={jogar} onNova={recomecar} ocupado={ocupado} erro={erro}/>:<PainelAnual key={p.codigo} estado={estado} janela={janela} onAcao={jogar} convite={convite} onTecnico={virarTecnico} onNova={recomecar} ocupado={ocupado} erro={erro}/>}</div>
  {comCartas&&aba==='cartas'&&<div className="ex-anual pa-colecao">{estado.tecnicoExpress&&<ColecaoTreinadorExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/>}{p.soloTecnico?null:estado.temporadas.length?<ColecaoExpress estado={estado} onPersonalizar={personalizar} ocupado={ocupado}/>:<p>As cartas aparecem depois da primeira temporada.</p>}</div>}

@@ -82,6 +82,7 @@ export default function PainelTecnico({estado,estreia,onAcao,onNova,ocupado,erro
   setResposta(null);
   // Torneio de seleção aparece mesmo sem taça: a competição e até onde o time foi.
   const torneio=!itens.length&&jogosDaSelecao(nova).at(-1);
+  if(torneio||itens.length||caiu||subiu||nova.demitido){await esperar(reduzido()?0:350);if(!vivo.current)return;}
   if(torneio){const fora=/^Não/.test(torneio.resultado);setQuadro({...base,fase:'festa',ano:nova.ano,festa:{itens:[{nome:torneio.nome,tipo:'selecao'}],clube:nova.clube,titulo:(fora?'Fora da vaga':/^Classificada/.test(torneio.resultado)?'Vaga garantida':torneio.resultado).toUpperCase()}});await new Promise(r=>{fimFesta.current=r;});if(!vivo.current)return;}
   else if(itens.length||caiu||subiu||nova.demitido){setQuadro({...base,fase:'festa',ano:nova.ano,festa:{itens,rebaixado:caiu||nova.demitido,acesso:subiu,clube:nova.clube,...(nova.demitido&&!itens.length?{titulo:'DEMITIDO'}:{})}});await new Promise(r=>{fimFesta.current=r;});if(!vivo.current)return;}
   setQuadro(null);

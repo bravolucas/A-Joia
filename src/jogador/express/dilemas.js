@@ -107,7 +107,45 @@ const DILEMAS=[
   {id:'lider',nome:'Comandar do vestiário',resultados:[{texto:'Time mais forte',extra:'Menos minutos',tom:'misto',titulo:5,share:-.18}]}]},
  {id:'rival-liga',titulo:'O rival ligou',texto:'A notícia vazou antes de você atender.',opcoes:[
   {id:'misterio',nome:'Deixar no ar',resultados:[{texto:'Propostas melhores no próximo ano',extra:'Torcida desconfiada',tom:'misto',holofote:6,torcida:-12}]},
-  {id:'desmentir',nome:'Beijar o escudo',fica:true,resultados:[{texto:'Torcida aos seus pés',tom:'bom',torcida:16}]}]}
+  {id:'desmentir',nome:'Beijar o escudo',fica:true,resultados:[{texto:'Torcida aos seus pés',tom:'bom',torcida:16}]}]},
+ {id:'altitude',titulo:'Treino na altitude',texto:'Um mês a 3.600 metros. O ar falta até para amarrar a chuteira.',quando:c=>c.idade<=32,opcoes:[
+  {id:'subir',nome:'Subir a montanha',resultados:[{p:.6,texto:'Fôlego novo: +4 OVR',tom:'bom',ovr:4},{p:.4,texto:'Voltou esgotado: −3 OVR',tom:'ruim',ovr:-3}]},
+  {id:'nivel-do-mar',nome:'Ficar no nível do mar',resultados:[nada]}]},
+ {id:'perna-ruim',titulo:'A perna ruim',texto:'O auxiliar esconde a sua chuteira boa. "Este ano, só com a outra."',quando:c=>c.idade<=27&&c.posicao!=='GOL',opcoes:[
+  {id:'aprender',nome:'Treinar só com ela',resultados:[{texto:'+3 OVR para sempre',extra:'−3 OVR nesta temporada',tom:'misto',ovr:3,fase:-3}]},
+  {id:'boa',nome:'Confiar na boa',resultados:[nada]}]},
+ {id:'faltas',titulo:'Mil cobranças',texto:'Uma barreira de boneco, um balde de bolas e a luz do CT acesa.',quando:c=>c.posicao!=='GOL',opcoes:[
+  {id:'mil',nome:'Bater as mil',resultados:[{p:.65,texto:'Pé calibrado: +3 OVR',tom:'bom',ovr:3},{p:.35,texto:'Virilha: −2 OVR',tom:'ruim',ovr:-2}]},
+  {id:'cem',nome:'Cem está bom',resultados:[{p:.5,texto:'+1 OVR',tom:'bom',ovr:1},{p:.5,texto:'Nada mudou',tom:'neutro'}]}]},
+ {id:'reflexo',titulo:'Bola de tênis',texto:'O preparador de goleiros trocou a bola. A máquina cospe a 160 por hora.',quando:c=>c.posicao==='GOL',opcoes:[
+  {id:'encarar',nome:'Ficar na frente',resultados:[{p:.6,texto:'Reflexo de gato: +4 OVR',tom:'bom',ovr:4},{p:.4,texto:'Dedo quebrado: −2 OVR',tom:'ruim',ovr:-2}]},
+  {id:'normal',nome:'Pedir a bola normal',resultados:[{texto:'−1 OVR',tom:'ruim',ovr:-1}]}]},
+ {id:'penaltis-goleiro',titulo:'Caderno dos batedores',texto:'Quarenta cobradores, quarenta manias. O caderno pesa um quilo.',quando:c=>c.posicao==='GOL',opcoes:[
+  {id:'decorar',nome:'Decorar tudo',resultados:[{p:.7,texto:'+2 OVR',tom:'bom',ovr:2},{p:.3,texto:'Pensou demais: −2 na temporada',tom:'ruim',fase:-2}]},
+  {id:'faro',nome:'Ir no faro',resultados:[{p:.4,texto:'Muralha: +3 OVR',tom:'bom',ovr:3},{p:.6,texto:'Sempre no canto errado: −2 OVR',tom:'ruim',ovr:-2}]}]},
+ {id:'balanca',titulo:'A balança do CT',texto:'As férias foram ótimas. A balança discorda em quatro quilos.',opcoes:[
+  {id:'radical',nome:'Cortar tudo já',resultados:[{p:.5,texto:'Voando: +3 OVR',tom:'bom',ovr:3},{p:.5,texto:'Sem força: −2 OVR',tom:'ruim',ovr:-2}]},
+  {id:'aos-poucos',nome:'Perder aos poucos',resultados:[{texto:'+1 OVR',extra:'Menos minutos',tom:'misto',ovr:1,share:-.12}]},
+  {id:'ignorar',nome:'A balança mente',resultados:[{texto:'−2 OVR',tom:'ruim',ovr:-2}]}]},
+ {id:'musculos',titulo:'Cinco quilos de músculo',texto:'O preparador jura que você vai parar de cair no choque.',quando:c=>c.idade<=26,opcoes:[
+  {id:'crescer',nome:'Entrar no plano',resultados:[{p:.6,texto:'Ninguém te derruba: +3 OVR',tom:'bom',ovr:3},{p:.4,texto:'Perdeu velocidade: −3 OVR',tom:'ruim',ovr:-3}]},
+  {id:'leve',nome:'Continuar leve',resultados:[nada]}]},
+ {id:'duelo',titulo:'O melhor da liga',texto:'Domingo ele está do outro lado. O técnico pergunta quem quer marcar.',opcoes:[
+  {id:'eu',nome:'"Deixa comigo"',resultados:[{p:.5,texto:'Engoliu o craque: +4 OVR',tom:'bom',ovr:4,torcida:8},{p:.5,texto:'Virou vídeo dele: −3 OVR',tom:'ruim',ovr:-3,torcida:-4}]},
+  {id:'dobra',nome:'Marcar em dupla',resultados:[{texto:'Time mais forte',tom:'bom',titulo:2}]}]},
+ {id:'metodo',titulo:'O método secreto',texto:'Um preparador sem diploma, um galpão sem placa e muita promessa.',opcoes:[
+  {id:'entrar',nome:'Entrar no galpão',resultados:[{p:.45,texto:'Funcionou: +5 OVR',tom:'bom',ovr:5},{p:.55,texto:'Era furada: −4 OVR',tom:'ruim',ovr:-4}]},
+  {id:'ct',nome:'Ficar no CT',resultados:[nada]}]},
+ {id:'teto',titulo:'"Já chegou no limite"',texto:'Os comentaristas concordam: daqui para a frente, só ladeira.',quando:c=>c.idade>=24&&c.idade<=31&&c.ovr>=c.forca,opcoes:[
+  {id:'provar',nome:'Provar que não',resultados:[{p:.5,texto:'Calou a mesa: +4 OVR',tom:'bom',ovr:4,teto:2},{p:.5,texto:'A cabeça pesou: −3 OVR',tom:'ruim',ovr:-3}]},
+  {id:'desligar',nome:'Desligar a TV',resultados:[{texto:'+1 OVR',tom:'bom',ovr:1}]}]},
+ {id:'cabeca',titulo:'Cabeça cheia',texto:'O corpo está bom. É o resto que não entra em campo.',quando:c=>c.nota<6.6,opcoes:[
+  {id:'ajuda',nome:'Procurar a psicóloga',resultados:[{texto:'+2 OVR',extra:'Menos minutos',tom:'misto',ovr:2,share:-.12}]},
+  {id:'sozinho',nome:'Resolver sozinho',resultados:[{p:.35,texto:'Passou: +2 OVR',tom:'bom',ovr:2},{p:.65,texto:'Piorou: −3 OVR',tom:'ruim',ovr:-3}]}]},
+ {id:'relogio',titulo:'Contra o relógio',texto:'O GPS do colete mostra: você corre menos que no ano passado.',quando:c=>c.idade>=30,opcoes:[
+  {id:'pista',nome:'Treinar com velocista',resultados:[{p:.5,texto:'Pernas de garoto: +3 OVR',tom:'bom',ovr:3},{p:.5,texto:'Coxa estourada: −3 OVR',tom:'ruim',ovr:-3}]},
+  {id:'atalhos',nome:'Pensar antes de correr',resultados:[{texto:'+1 OVR',extra:'Menos minutos',tom:'misto',ovr:1,share:-.1}]},
+  {id:'colete',nome:'Esconder o colete',resultados:[{texto:'−2 OVR',tom:'ruim',ovr:-2}]}]}
 ];
 export const DILEMAS_EXPRESS=DILEMAS;
 /** Quando cabe, qual dilema e para qual clube. Puro: o mesmo estado dá a mesma resposta. */

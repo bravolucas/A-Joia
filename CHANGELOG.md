@@ -2,6 +2,12 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 31/12/2026 — Express: mais desafios de OVR e nota que roda
+
+- **12 desafios novos** que fazem o OVR subir ou cair, com a chance à mostra: altitude, perna ruim, mil cobranças, balança, método secreto, duelo com o craque da liga, dois só para goleiros e outros. O total vai a 45.
+- **A nota roda casa por casa**, para cima quando sobe e para baixo quando cai. Na alta há brilho azul, onda e faíscas; na queda ela treme, racha e solta estilhaços. Quanto maior a mudança, mais forte o efeito; ao subir de cor, a gema se inclina e reflete.
+- Vale também para a reputação do treinador. O resultado sorteado de um desafio salta se for bom e treme se for ruim. Quem pede menos movimento no sistema vê só o número novo.
+
 ## 31/12/2026 — Express: o que o treinador veste
 
 - Na criação do treinador, a camisa "TEC" dá lugar a três roupas: terno, jaqueta ou agasalho, com fotos tingidas pelas cores da seleção.

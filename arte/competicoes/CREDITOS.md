@@ -53,3 +53,13 @@ O arquivo Amazonense foi descartado por identificar um título de turno. Sergipa
 prêmios usam fotografias reais de troféus hospedadas no Wikimedia Commons, carregadas de lá e
 recortadas na exibição: autores, licenças e páginas em `premios-fontes.json`. As fotos ilustram
 os prêmios do jogo; não significam que o prêmio do jogo seja o troféu fotografado.
+
+## Expansão sul-americana 2027 — Express
+
+Dez novas imagens específicas de taças reais, provenientes do Wikimedia Commons,
+foram incluídas como arquivos WebP locais. São representações documentadas de modelos
+de troféus, incluindo desenhos e imagens recortadas; não são todas fotografias oficiais,
+nem certificação da taça da temporada de 2027. Autoria, licença individual, página
+de origem, descrição, alterações e SHA-256: [conmebol-2027-fontes.json](conmebol-2027-fontes.json).
+As licenças CC BY-SA permanecem aplicáveis às imagens adaptadas. Seis competições ainda
+aguardam uma imagem específica com fonte e modelo confirmados; não usamos a taça de outra liga.

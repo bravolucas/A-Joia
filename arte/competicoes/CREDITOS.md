@@ -61,5 +61,4 @@ foram incluídas como arquivos WebP locais. São representações documentadas d
 de troféus, incluindo desenhos e imagens recortadas; não são todas fotografias oficiais,
 nem certificação da taça da temporada de 2027. Autoria, licença individual, página
 de origem, descrição, alterações e SHA-256: [conmebol-2027-fontes.json](conmebol-2027-fontes.json).
-As licenças CC BY-SA permanecem aplicáveis às imagens adaptadas. Seis competições ainda
-aguardam uma imagem específica com fonte e modelo confirmados; não usamos a taça de outra liga.
+As licenças CC BY-SA permanecem aplicáveis às imagens adaptadas. Quatro renderizações adicionais foram preparadas para avaliação: Copa de Primera, Copa de la Liga Peruana, Liga FUTVE e Copa Venezuela; a imagem peruana parte de referência fornecida pelo autor do jogo. São renderizações de modelos documentados, não fotografias oficiais. A edição de 2027, os direitos de imagem e as marcas precisam de confirmação antes da publicação. Duas imagens candidatas (División Profesional e Copa Bolivia) foram arquivadas em `arte/originais/tacas/2027-candidatos/` por falta de confirmação visual do modelo; ficam fora do resolvedor. Não usamos a taça de outra competição.

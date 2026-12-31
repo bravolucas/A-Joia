@@ -14,7 +14,7 @@ test('as 16 competições sul-americanas novas têm estado de cobertura explíci
  assert.equal(new Set(registradas).size,16);
  assert.deepEqual([...registradas].sort(),[...nomes].sort());
 });
-test('cada taça integrada resolve para seu arquivo WebP local e distinto, com licença e integridade',()=>{
+test('cada taça integrada resolve para seu arquivo WebP local e distinto, com procedência e integridade',()=>{
  assert.equal(new Set(manifest.arquivos.map(x=>x.arquivo)).size,manifest.arquivos.length);
  for(const a of manifest.arquivos){
   assert.equal(resolverImagemCompeticao(a.nome,imagens),a.arquivo,a.nome);
@@ -23,9 +23,23 @@ test('cada taça integrada resolve para seu arquivo WebP local e distinto, com l
   assert.equal(bytes.toString('ascii',0,4),'RIFF');
   assert.equal(bytes.toString('ascii',8,12),'WEBP');
   assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256);
-  assert.ok(a.autor&&a.licenca&&a.fonte.startsWith('https://commons.wikimedia.org/wiki/File:'));
+  assert.ok(a.autor&&a.licenca&&a.fonte.startsWith('https://'));
+  if(a.tipo==='renderizacao'){
+   assert.match(a.autor,/renderização/);
+   assert.match(a.licenca,/não verificados/);
+  }else assert.ok(a.fonte.startsWith('https://commons.wikimedia.org/wiki/File:'));
+  assert.ok(bytes.includes(Buffer.from('VP8X')) || bytes.includes(Buffer.from('VP8L')),a.nome+' não contém WebP com suporte a alpha');
  }
 });
 test('pendências não usam a imagem de outra competição',()=>{
  for(const nome of manifest.pendentes)assert.equal(resolverImagemCompeticao(nome,imagens),null,nome);
+});
+test('candidatos sem confirmação ficam fora do resolvedor e possuem integridade',()=>{
+ assert.deepEqual(manifest.candidatos.map(c=>c.nome).sort(),[...manifest.pendentes].sort());
+ for(const c of manifest.candidatos){
+  assert.equal(c.status,'aguarda-referencia');
+  assert.equal(c.arquivo,slugCompeticao(c.nome)+'.webp');
+  const bytes=readFileSync(new URL('../'+c.pasta+c.arquivo,import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),c.sha256);
+ }
 });

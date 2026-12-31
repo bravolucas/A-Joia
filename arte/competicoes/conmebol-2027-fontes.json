@@ -1,5 +1,5 @@
 {
-  "nota": "Imagens de terceiros com atribuição declarada no Commons; não são endosso nem certificação oficial da edição 2027. Redução, recorte transparente e conversão WebP sem alterar a geometria. As adaptações mantêm a licença original.",
+  "nota": "Imagens de terceiros do Commons com atribuição e renderizações próprias para avaliação visual no PR. As adaptações Commons mantêm licenças originais. Renderizações não são fotos oficiais nem certificado da edição 2027; confirmar modelo e direitos antes de publicar.",
   "arquivos": [
     {
       "nome": "Liga Colombiana",
@@ -100,14 +100,78 @@
       "urlLicenca": "https://creativecommons.org/publicdomain/zero/1.0/",
       "descricao": "Representação publicada em novembro de 2026; confirmar modelo da edição",
       "sha256": "15ee10ceec44b32d22cfdde47312f10e68127df2ebf68140ac0fd6bed6a576ad"
+    },
+    {
+      "nome": "Copa de Primera",
+      "arquivo": "copa-de-primera.webp",
+      "fonte": "https://x.com/CopaDePrimera/status/1203828388600922117",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Renderização com esfera dourada e pedestal; referência histórica divulgada pela APF; reconfirmar edição 2027.",
+      "sha256": "c01d137dee16b936e5dd2f586a62c1ad1a44f4857e629d42b8fbd61c7dffda11"
+    },
+    {
+      "nome": "Copa de la Liga Peruana",
+      "arquivo": "copa-de-la-liga-peruana.webp",
+      "fonte": "https://ovacion.pe/noticias/copa-caliente-liga/trofeo-copa-liga-ya-esta-trujillo",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Renderização de imagem fornecida pelo usuário (IMG_1999.jpeg), geometria dourada em V, haste texturizada e base circular; referência de novembro de 2026.",
+      "sha256": "0a4af73a94f91b87cd6cd14fad71de96718a755b958e991ea1b886a8d4f60b9a",
+      "referenciaOficial": "https://lfpp.pe/copa-caliente-de-la-liga/",
+      "aviso": "Regulamento 2026, art. 2.2: troféu e sua imagem pertencem à FPF; confirmar autorização de uso antes da publicação."
+    },
+    {
+      "nome": "Liga FUTVE",
+      "arquivo": "liga-futve.webp",
+      "fonte": "https://cronica.uno/caracas-fc-y-deportivo-tachira-dirimen-la-estrella-en-el-estadio-olimpico-de-la-ucv/",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Renderização da taça com alças ornamentadas, tampa e base preta; modelo documentado em 2021, revalidar edição 2027.",
+      "sha256": "aeb1fbdb776732b6b911b542eea806780f8bf7f9921800490f499802616d12ee"
+    },
+    {
+      "nome": "Copa Venezuela",
+      "arquivo": "copa-venezuela.webp",
+      "fonte": "https://www.balonazos.com/final-de-la-copa-venezuela-entre-metropolitanos-y-la-guaira-sera-este-sabado/",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Renderização de taça com cuba prateada, orla dourada e base de madeira; modelo documentado em 2024, revalidar edição 2027.",
+      "sha256": "d19507b2fcec44af45a0cdb5f48f6a9b479b4a79b356c28050db5f53ade95cb8"
     }
   ],
   "pendentes": [
-    "Copa de Primera",
-    "Copa de la Liga Peruana",
     "División Profesional",
-    "Copa Bolivia",
-    "Liga FUTVE",
-    "Copa Venezuela"
+    "Copa Bolivia"
+  ],
+  "candidatos": [
+    {
+      "nome": "División Profesional",
+      "arquivo": "division-profesional.webp",
+      "fonte": "https://eldeber.com.bo/deportes/always-ready-reina-todos-todos-goles-records-cifras-torneo-2026_1766096907",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Candidato visual anterior mantido fora do resolvedor: a documentação encontrada não confirma modelo dourado para a edição 2026.",
+      "sha256": "9259e491b6e50671206d84fbd0e3aec1046c8a79217f879c47a1bac661612d4a",
+      "pasta": "arte/originais/tacas/2027-candidatos/",
+      "status": "aguarda-referencia"
+    },
+    {
+      "nome": "Copa Bolivia",
+      "arquivo": "copa-bolivia.webp",
+      "fonte": "https://fbf.com.bo/copa-pacena-2026/",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Candidato visual anterior mantido fora do resolvedor: a FBF confirma a competição Copa Paceña, mas não foi possível confirmar todos os detalhes do troféu dessa edição.",
+      "sha256": "acae38c0b00e7b026d3cd6897264db7e2edb83c86bf1cf8c2601a77d97728779",
+      "pasta": "arte/originais/tacas/2027-candidatos/",
+      "status": "aguarda-referencia"
+    }
   ]
 }

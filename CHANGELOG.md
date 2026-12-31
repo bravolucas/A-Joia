@@ -2,6 +2,13 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 31/12/2026 — Express: eventos raros
+
+- **A virada** (25 a 30 anos, OVR abaixo de 70): três personals (+8 ou −5) e dois casos de doping (+10 ou um ano suspenso).
+- **Ano lendário** (35 a 38 anos, OVR até 75): quatro histórias, com +10 ou −5.
+- **Despedida de honra** (última temporada, OVR abaixo de 70): +15 ou uma lesão que encerra antes da hora.
+- Cada grupo aparece no máximo uma vez por carreira e vale só naquela temporada. A nota mostra o bônus do ano, com a legenda do que aconteceu, e depois volta.
+
 ## 31/12/2026 — Express: novos valores em 20 desafios
 
 - Vinte desafios do jogador têm chances, valores ou idades novos. Os maiores saltos: método secreto (+7 ou −7) e última dança (+10 ou −10 só na temporada). Em vários, a opção segura também passou a mexer na nota.

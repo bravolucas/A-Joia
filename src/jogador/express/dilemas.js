@@ -147,11 +147,61 @@ const DILEMAS=[
   {id:'atalhos',nome:'Pensar antes de correr',resultados:[{texto:'+1 OVR',extra:'Menos minutos',tom:'misto',ovr:1,share:-.1}]},
   {id:'colete',nome:'Esconder o colete',resultados:[{texto:'−2 OVR',tom:'ruim',ovr:-2}]}]}
 ];
-export const DILEMAS_EXPRESS=DILEMAS;
+// Eventos raros: no máximo um de cada grupo por carreira, no lugar do desafio do ano. Tudo vale só na temporada.
+// suspenso: ano sem jogar · encerra: para nos primeiros jogos · legenda: frase mostrada quando o ano acontece
+const RAROS=[
+ {id:'personal',raro:'virada',titulo:'Personal temporário',texto:'Ele cobra caro, chega às cinco e só fica um ano.',opcoes:[
+  {id:'contratar',nome:'Contratar',resultados:[{p:.6,texto:'+8 OVR na temporada',tom:'bom',fase:8,legenda:'Contratou um personal temporário e voou'},{p:.4,texto:'−5 OVR na temporada',tom:'ruim',fase:-5,legenda:'O personal temporário errou a mão'}]},
+  {id:'grupo',nome:'Treinar com o grupo',resultados:[{texto:'+2 OVR na temporada',tom:'bom',fase:2}]}]},
+ {id:'personal-estrelas',raro:'virada',titulo:'O personal das estrelas',texto:'Treinou três craques. Aceitou você por engano.',opcoes:[
+  {id:'pacote',nome:'Fechar o pacote',resultados:[{p:.55,texto:'+8 OVR na temporada',tom:'bom',fase:8,torcida:6,legenda:'O personal das estrelas fez mais uma'},{p:.45,texto:'−5 OVR na temporada',tom:'ruim',fase:-5,legenda:'O treino era para outro corpo'}]},
+  {id:'engano',nome:'Desfazer o engano',resultados:[{texto:'+2 OVR na temporada',tom:'bom',fase:2}]}]},
+ {id:'personal-garagem',raro:'virada',titulo:'Personal de garagem',texto:'Pneu, corda e um cachorro que corre atrás de você.',opcoes:[
+  {id:'cachorro',nome:'Encarar o cachorro',resultados:[{p:.65,texto:'+8 OVR na temporada',tom:'bom',fase:8,share:-.08,extra:'Menos minutos',legenda:'O personal de garagem deu certo'},{p:.35,texto:'−5 OVR na temporada',tom:'ruim',fase:-5,legenda:'O cachorro venceu'}]},
+  {id:'academia',nome:'Voltar para a academia',resultados:[{texto:'+2 OVR na temporada',tom:'bom',fase:2}]}]},
+ {id:'doping-vitamina',raro:'virada',titulo:'A vitamina do primo',texto:'O rótulo está em outro alfabeto. O primo garante.',opcoes:[
+  {id:'tomar',nome:'Tomar',resultados:[{p:.5,texto:'+10 OVR na temporada',tom:'bom',fase:10,legenda:'A vitamina do primo funcionou, e ninguém perguntou'},{p:.5,texto:'Suspenso por 1 ano',tom:'ruim',suspenso:true,torcida:-12,legenda:'Caiu no antidoping: um ano fora'}]},
+  {id:'lixo',nome:'Jogar no lixo',resultados:[nada]}]},
+ {id:'doping-frasco',raro:'virada',titulo:'O frasco sem nome',texto:'Apareceu no seu armário. Ninguém viu quem deixou.',opcoes:[
+  {id:'usar',nome:'Usar',resultados:[{p:.5,texto:'+10 OVR na temporada',tom:'bom',fase:10,legenda:'O frasco sem nome fez efeito'},{p:.5,texto:'Suspenso por 1 ano',tom:'ruim',suspenso:true,torcida:-12,legenda:'O frasco tinha nome no exame: um ano fora'}]},
+  {id:'medico',nome:'Entregar ao médico',resultados:[{texto:'Torcida aplaudiu',tom:'bom',torcida:6}]}]},
+ {id:'lendario-corpo',raro:'lendario',titulo:'O corpo esqueceu a idade',texto:'Você acordou sem dor. Isso não acontecia há dez anos.',opcoes:[
+  {id:'aproveitar',nome:'Aproveitar',resultados:[{p:.5,texto:'+10 OVR na temporada',tom:'bom',fase:10,legenda:'Ano lendário: o corpo esqueceu a idade'},{p:.5,texto:'−5 OVR na temporada',tom:'ruim',fase:-5,legenda:'O corpo lembrou da idade'}]},
+  {id:'desconfiar',nome:'Desconfiar',resultados:[{texto:'+2 OVR na temporada',tom:'bom',fase:2}]}]},
+ {id:'lendario-camera',raro:'lendario',titulo:'Tudo em câmera lenta',texto:'Os garotos correm. Você já sabe onde a bola vai cair.',opcoes:[
+  {id:'bola',nome:'Pedir a bola',resultados:[{p:.55,texto:'+10 OVR na temporada',tom:'bom',fase:10,legenda:'Ano lendário: jogou um segundo à frente'},{p:.45,texto:'−5 OVR na temporada',tom:'ruim',fase:-5,legenda:'Quem ficou em câmera lenta foi você'}]},
+  {id:'simples',nome:'Jogar simples',resultados:[{texto:'+2 OVR na temporada',tom:'bom',fase:2}]}]},
+ {id:'lendario-carta',raro:'lendario',titulo:'A carta do filho',texto:'"Queria ver você jogar igual aos vídeos."',opcoes:[
+  {id:'jogar',nome:'Jogar por ele',resultados:[{p:.5,texto:'+10 OVR na temporada',tom:'bom',fase:10,torcida:10,legenda:'Ano lendário: igualzinho aos vídeos'},{p:.5,texto:'−5 OVR na temporada',tom:'ruim',fase:-5,legenda:'Os vídeos eram de outro tempo'}]},
+  {id:'guardar',nome:'Guardar a carta',resultados:[{texto:'Torcida emocionada',tom:'bom',torcida:6}]}]},
+ {id:'lendario-time',raro:'lendario',titulo:'O time é seu',texto:'O técnico rasgou o esquema e desenhou outro à sua volta.',opcoes:[
+  {id:'assumir',nome:'Assumir',resultados:[{p:.5,texto:'+10 OVR na temporada',tom:'bom',fase:10,titulo:4,extra:'Time mais forte',legenda:'Ano lendário: o time jogou por você'},{p:.5,texto:'−5 OVR na temporada',tom:'ruim',fase:-5,legenda:'O esquema pesou nas pernas'}]},
+  {id:'dividir',nome:'Dividir a conta',resultados:[{texto:'Time mais forte',tom:'bom',titulo:3}]}]},
+ {id:'honra',raro:'despedida',titulo:'Despedida de honra',texto:'Última temporada. O estádio já sabe, e as pernas também.',opcoes:[
+  {id:'tudo',nome:'Dar tudo',resultados:[{p:.6,texto:'+15 OVR na temporada',tom:'bom',fase:15,torcida:16,legenda:'Despedida de honra: um último ano gigante'},{p:.4,texto:'Lesão: fim antes da hora',tom:'ruim',lesao:true,encerra:true,legenda:'A lesão encerrou a carreira antes da hora'}]},
+  {id:'poucos',nome:'Sair aos poucos',resultados:[{texto:'Torcida aplaudiu de pé',tom:'bom',torcida:8}]}]}
+];
+const GRUPOS_RAROS=[
+ {id:'virada',chance:.2,quando:c=>c.idade>=25&&c.idade<=30&&c.ovr<70},
+ {id:'lendario',chance:.15,quando:c=>c.idade>=35&&c.idade<=38&&c.ovr<=75},
+ {id:'despedida',chance:.5,quando:c=>c.idade===39&&c.ovr<70}
+];
+function eventoRaro({perfil,ano,temporadas}){
+ for(const g of GRUPOS_RAROS){
+  const lista=RAROS.filter(d=>d.raro===g.id);
+  if(!g.quando(perfil)||temporadas.some(t=>lista.some(d=>d.id===t.dilema?.id)))continue;
+  const rng=rngExpress(`${perfil.codigo}|${ano}|raro|${g.id}`);
+  if(rng()<g.chance)return lista[Math.floor(rng()*lista.length)];
+ }
+ return null;
+}
+export const DILEMAS_EXPRESS=[...DILEMAS,...RAROS];
 /** Quando cabe, qual dilema e para qual clube. Puro: o mesmo estado dá a mesma resposta. */
 export function dilemaExpress({estado,atual,nacional}){
  const {perfil,ano,temporadas}=estado,u=temporadas.at(-1);
- if(!u||!atual||perfil.idade<19||perfil.idade>37||u.dilema)return null;
+ if(!u||!atual)return null;
+ const raro=eventoRaro(estado);if(raro)return raro;
+ if(perfil.idade<19||perfil.idade>37||u.dilema)return null;
  const rng=rngExpress(`${perfil.codigo}|${ano}|dilema-v1`);
  if(rng()>=.66)return null;
  const c={idade:perfil.idade,ovr:perfil.ovr,posicao:perfil.posicao,ano,forca:atual.forca,nota:u.nota??6.6,pos:u.posLiga??1,rebaixado:u.acesso==='Rebaixamento',fora:!nacional.includes(atual.liga)};

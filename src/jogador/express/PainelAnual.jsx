@@ -86,12 +86,13 @@ function Tambor({de,para}){
 const RACHADURAS=['M50 0 44 20 55 34 42 52 50 68','M44 20 26 28 18 44','M55 34 74 42 84 60','M42 52 28 66 32 84'];
 const NOTA_VIVA=2100,TAMBOR=1000;
 /** Nota grande: a cada temporada (pulso) o número roda até o novo valor. Sobe com brilho azul, onda e faíscas; cai em vermelho, treme e racha; fica amarela se não mudou. */
-export function NotaViva({valor,pulso,rotulo='OVR',nivel}){
+export function NotaViva({valor,pulso,rotulo='OVR',nivel,base}){
  const antes=useRef({valor,pulso,nivel}),[mudou,setMudou]=useState(null),[rodando,setRodando]=useState(false);
  useLayoutEffect(()=>{
   const a=antes.current;antes.current={valor,pulso,nivel};
   if(a.pulso===pulso)return;
-  const d=valor-a.valor;setMudou({d,de:a.valor,k:pulso,ativo:true,virou:a.nivel!==nivel});setRodando(d!==0&&!reduzido());
+  // Com base, a nota volta de um bônus do ano: o aviso conta só o que mudou de verdade.
+  const d=valor-(base??a.valor);setMudou({d,de:a.valor,k:pulso,ativo:true,virou:base==null&&a.nivel!==nivel});setRodando(valor!==a.valor&&!reduzido());
   const r=setTimeout(()=>setRodando(false),TAMBOR),t=setTimeout(()=>setMudou({d,k:pulso,ativo:false}),NOTA_VIVA);return()=>{clearTimeout(r);clearTimeout(t);setRodando(false);};
  },[valor,pulso]);
  const ativo=mudou?.ativo,rumo=mudou?(mudou.d>0?'subiu':mudou.d<0?'caiu':'manteve'):null,tamanho=Math.abs(mudou?.d||0),forca=tamanho>=6?3:tamanho>=3?2:1;
@@ -106,9 +107,9 @@ export function NotaViva({valor,pulso,rotulo='OVR',nivel}){
 }
 function Ovr({valor,grande=false}){return <span className={'pa-ovr'+(grande?' pa-ovr-grande':'')} data-nivel={nivel(valor)}>{grande&&<small>OVR</small>}<strong><Contador valor={valor}/></strong></span>;}
 
-function Cabecalho({estado,clube,ligaId}){
+function Cabecalho({estado,clube,ligaId,ovrAno,base}){
  const p=estado.perfil,bandeira=bandeiraDe(p.nac),dono=estado.emprestimo?.dono;
- return <div className="pa-topo"><NotaViva valor={p.ovr} pulso={estado.temporadas.length} nivel={nivel(p.ovr)}/>
+ return <div className="pa-topo"><NotaViva valor={ovrAno??p.ovr} pulso={ovrAno?'ano'+estado.temporadas.length:estado.temporadas.length} nivel={nivel(ovrAno??p.ovr)} base={base}/>
   <div className="pa-identidade" style={{'--pa-cor':corDe(clube)}}>
    <div className="pa-identidade-linha"><span className="pa-selo">{bandeira&&<img src={bandeira} alt=""/>}{p.nac}</span><span className="pa-selo pa-selo-posicao">#{p.numero??10} {p.posicao}</span><span className="pa-dado"><small>Idade</small><b>{p.idade}</b></span></div>
    <div className="pa-identidade-linha"><span className="pa-clube-nome">{clube?<Escudo nome={clube} size={26}/>:null}<strong>{clube||'Sem clube'}</strong>{dono&&dono!==clube&&<small>emprestado pelo {dono}</small>}</span><span className="pa-dado"><small>Valor</small><b>{euroCurto(valorExpress({...p,liga:ligaId}))}</b></span></div>
@@ -142,7 +143,7 @@ export function Detalhe({ano,onFechar}){
  const ref=useRef(null);useEffect(()=>{ref.current?.focus();},[ano.ano]);
  return <section className="pa-detalhe" aria-label={'Temporada '+ano.ano} style={{'--pa-cor':corDe(ano.clube)}} tabIndex={-1} ref={ref} onKeyDown={e=>e.key==='Escape'&&onFechar()}>
   <header><Escudo nome={ano.clube} size={34}/><div><h2>{ano.ano} · {ano.clube}</h2><p>{ano.posLiga}º em {ano.ligaNome} · {ano.papel} · nota {ano.nota?.toFixed(2).replace('.',',')}</p></div><button type="button" className="pa-fechar" onClick={onFechar} aria-label="Fechar temporada">×</button></header>
-  {ano.dilema&&<p className="pa-detalhe-dilema" data-tom={ano.dilema.tom}><b>{ano.dilema.titulo}:</b> {ano.dilema.nome}. {ano.dilema.texto}.</p>}
+  {ano.dilema&&<p className="pa-detalhe-dilema" data-tom={ano.dilema.tom}><b>{ano.dilema.titulo}:</b> {ano.dilema.legenda||ano.dilema.nome}. {ano.dilema.texto}.</p>}
   {ano.situacao?.id==='briga-por-vaga'&&<p className="pa-detalhe-dilema" data-tom={ano.situacao.opcao==='ganhou'?'bom':'ruim'}><b>Brigar por vaga:</b> {ano.situacao.nome}.</p>}
   {ano.volta&&<p className="pa-detalhe-dilema" data-tom="bom"><b>Volta do ídolo:</b> a torcida chamou e ele voltou.</p>}
   {ano.reencontro&&<p className="pa-detalhe-dilema" data-tom={ano.reencontro.recepcao==='vaias'?'ruim':'bom'}><b>Reencontro, {ano.reencontro.clube} {ano.reencontro.golsContra} x {ano.reencontro.golsPro} {ano.clube}:</b> {ano.reencontro.texto}</p>}
@@ -165,7 +166,7 @@ function CartaClube({nome,rotulo,ligaId,ligaNome,papel,tipo,menor,chamado,salari
  return <button type="button" className={'pa-carta pa-carta-clube ex-oferta'+(menor?' pa-carta-menor':'')+(chamado?' pa-carta-chamado':'')} style={{'--pa-cor':corDe(nome)}} {...resto}>
   <small className="pa-carta-rotulo">{rotulo}</small><strong>{nome}</strong><Escudo nome={nome} size={menor?40:72}/><span className="pa-carta-liga">{ligaNome||LIGAS[ligaId]?.nome}</span>{papel&&<span className="pa-papel" data-papel={papel}>{papel}</span>}{salario>0&&<span className="pa-salario" data-topo={!!topo}>{euroMercado(salario)} <small>/mês</small></span>}{tipo&&<small className="pa-carta-tipo">{tipo}</small>}</button>;
 }
-const FOTOS={racha:'vestiario',craque:'salaApresentacao',cobranca:'salaApresentacao',base:'treino',entrevista:'mental',preparador:'equipamentos',medalhao:'vestiario',esquema:'mental',organizada:'protesto',corda:'protesto',nutricao:'casa','treino-extra':'equipamentos',retiro:'porDoSol',improviso:'treino',concorrente:'salaApresentacao',aprendiz:'vestiario',crise:'protesto',vaias:'protesto',saudade:'aviao',faculdade:'casa',tatuagem:'festa',video:'mental',churrasco:'festa',joelho:'fisio',faixa:'vestiario',mundial:'torcida',comemoracao:'torcida',reality:'casa',empresario:'contrato',audio:'coletiva',cartaz:'torcida',penalti:'refletores',salario:'contrato',idioma:'mental',madrugada:'casa',amuleto:'equipamentos',documentario:'vestiario',promessa:'coletiva',escolinha:'porDoSol',mentor:'treino',carrinho:'lesao',despedida:'tunel','rival-liga':'salaApresentacao',altitude:'porDoSol','perna-ruim':'treino',faltas:'refletores',reflexo:'treino','penaltis-goleiro':'mental',balanca:'fisio',musculos:'equipamentos',duelo:'tunel',metodo:'equipamentos',teto:'coletiva',cabeca:'mental',relogio:'treino'};
+const FOTOS={racha:'vestiario',craque:'salaApresentacao',cobranca:'salaApresentacao',base:'treino',entrevista:'mental',preparador:'equipamentos',medalhao:'vestiario',esquema:'mental',organizada:'protesto',corda:'protesto',nutricao:'casa','treino-extra':'equipamentos',retiro:'porDoSol',improviso:'treino',concorrente:'salaApresentacao',aprendiz:'vestiario',crise:'protesto',vaias:'protesto',saudade:'aviao',faculdade:'casa',tatuagem:'festa',video:'mental',churrasco:'festa',joelho:'fisio',faixa:'vestiario',mundial:'torcida',comemoracao:'torcida',reality:'casa',empresario:'contrato',audio:'coletiva',cartaz:'torcida',penalti:'refletores',salario:'contrato',idioma:'mental',madrugada:'casa',amuleto:'equipamentos',documentario:'vestiario',promessa:'coletiva',escolinha:'porDoSol',mentor:'treino',carrinho:'lesao',despedida:'tunel','rival-liga':'salaApresentacao',altitude:'porDoSol','perna-ruim':'treino',faltas:'refletores',reflexo:'treino','penaltis-goleiro':'mental',balanca:'fisio',musculos:'equipamentos',duelo:'tunel',metodo:'equipamentos',teto:'coletiva',cabeca:'mental',relogio:'treino',personal:'equipamentos','personal-estrelas':'treino','personal-garagem':'refletores','doping-vitamina':'casa','doping-frasco':'vestiario','lendario-corpo':'porDoSol','lendario-camera':'refletores','lendario-carta':'casa','lendario-time':'mental',honra:'tunel'};
 export const fotoDilema=id=>ARTE[FOTOS[id]];
 export function OpcaoDilema({opcao,sorteado,girando,...resto}){
  return <button type="button" className="pa-opcao" data-girando={girando} {...resto}>
@@ -182,11 +183,12 @@ export function Cena({cena,onFim}){
   {r?<><span className="pa-cena-placar"><Escudo nome={r.clube} size={84}/><b>{r.golsContra}<i>x</i>{r.golsPro}</b><Escudo nome={cena.clube} size={84}/></span><strong>{r.recepcao==='vaias'?'VAIAS':r.recepcao==='aplausos'?'APLAUSOS':'RESPEITO'}</strong><span>{r.texto}</span></>
    :<><Escudo nome={cena.clube} size={120}/><strong>ELE VOLTOU</strong><span>O {cena.clube} chamou e o estádio encheu para receber.</span></>}</button>;
 }
+const RAROS={virada:'Evento raro · A virada',lendario:'Evento raro · Ano lendário',despedida:'Última temporada'};
 /** Acontecimento do ano: a resposta em cima e os clubes embaixo, na mesma tela. */
 export function QuadroDilema({dilema,resposta,onResposta,travado,quadro,clubes}){
  const o=dilema.opcoes.find(x=>x.id===resposta);
- return <><div className="pa-evento" style={{'--pa-foto':fotoDilema(dilema.id)?`url(${fotoDilema(dilema.id)})`:'none'}}><h2>{dilema.titulo}</h2><p>{dilema.texto}</p><div className="pa-opcoes" role="group" aria-label="Sua resposta" data-quantas={dilema.opcoes.length}>{dilema.opcoes.map(x=><OpcaoDilema key={x.id} opcao={x} disabled={travado} aria-pressed={resposta===x.id} data-apagada={!!quadro&&resposta!==x.id} girando={resposta===x.id&&!!quadro?.girando} sorteado={resposta===x.id?quadro?.sorteado:null} onClick={()=>onResposta(x.id)}/>)}</div></div>
-  <p className="pa-passo" data-pronto={!!o}>{!o?'Primeiro, sua resposta. Depois, o clube.':o.clubes?.length===1?'Essa resposta só vale em um clube.':'Agora escolha onde jogar o ano.'}</p>{clubes}</>;
+ return <><div className="pa-evento" data-raro={dilema.raro} style={{'--pa-foto':fotoDilema(dilema.id)?`url(${fotoDilema(dilema.id)})`:'none'}}>{dilema.raro&&<small className="pa-raro">{RAROS[dilema.raro]}</small>}<h2>{dilema.titulo}</h2><p>{dilema.texto}</p><div className="pa-opcoes" role="group" aria-label="Sua resposta" data-quantas={dilema.opcoes.length}>{dilema.opcoes.map(x=><OpcaoDilema key={x.id} opcao={x} disabled={travado} aria-pressed={resposta===x.id} data-apagada={!!quadro&&resposta!==x.id} girando={resposta===x.id&&!!quadro?.girando} sorteado={resposta===x.id?quadro?.sorteado:null} onClick={()=>onResposta(x.id)}/>)}</div></div>
+  <p className="pa-passo" data-pronto={!!o} data-legenda={quadro?.legenda?quadro.tom:undefined}>{quadro?.legenda?quadro.legenda:!o?'Primeiro, sua resposta. Depois, o clube.':o.clubes?.length===1?'Essa resposta só vale em um clube.':'Agora escolha onde jogar o ano.'}</p>{clubes}</>;
 }
 /** Festa: a taça salta no centro do painel e some sozinha; clicar pula. */
 export function Festa({itens,rebaixado,acesso,clube,titulo:rotulo,onFim}){
@@ -225,7 +227,7 @@ export default function PainelAnual({estado,janela,onAcao,onNova,onTecnico,convi
  const [quadro,setQuadro]=useState(null),[aberta,setAberta]=useState(null),[resumo,setResumo]=useState(estado.etapa==='fim'),[resposta,setResposta]=useState(null);
  const vivo=useRef(true),fimFesta=useRef(null);useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;};},[]);
  // Enquanto a jogada é mostrada, a decisão antiga fica na tela; os números já são os novos quando a linha entra.
- const antes=quadro?.antes,mostra=antes&&['escolha','transferencia','sorteio'].includes(quadro.fase)?antes.estado:estado,decisao=quadro?antes.decisao:janela||estado;
+ const antes=quadro?.antes,mostra=antes&&['escolha','transferencia','sorteio','ano'].includes(quadro.fase)?antes.estado:estado,decisao=quadro?antes.decisao:janela||estado;
  const dados=useMemo(()=>painelCarreiraExpress(mostra.temporadas),[mostra.temporadas]);
  const goleiro=mostra.perfil.posicao==='GOL',ultima=mostra.temporadas.at(-1);
  const encerrada=estado.etapa==='fim'||(estado.etapa==='resumo'&&estado.perfil.idade>=40);
@@ -246,7 +248,10 @@ export default function PainelAnual({estado,janela,onAcao,onNova,onTecnico,convi
   const troca=dadosTransferencia(estado,prox);
   if(troca){setQuadro({...base,fase:'transferencia',troca});await new Promise(r=>{fimFesta.current=r;});if(!vivo.current)return;}
   if(chance){setQuadro({...base,fase:'sorteio',girando:true});await esperar(rapido?100:950);if(!vivo.current)return;setQuadro({...base,fase:'sorteio',sorteado:nova.dilema?.resultado,girando:false});await esperar(rapido?350:800);if(!vivo.current)return;}
-  setQuadro({...base,fase:'linha',ano:nova.ano});await esperar(rapido?80:750);if(!vivo.current)return;
+  // Bônus grande de um ano só: a nota mostra a temporada antes de voltar ao normal.
+  const {ovrAno,legenda,tom,resultado}=nova.dilema||{},volta=ovrAno?{base:nova.ovrAntes}:{};
+  if(ovrAno||legenda){setQuadro({...base,fase:'ano',sorteado:resultado,ovrAno,legenda,tom});await esperar(rapido?500:1700);if(!vivo.current)return;}
+  setQuadro({...base,...volta,fase:'linha',ano:nova.ano});await esperar(rapido?80:750);if(!vivo.current)return;
   const itens=conquistas(nova).map(t=>({...t,vez:prox.temporadas.flatMap(conquistas).filter(x=>x.nome===t.nome&&x.tipo===t.tipo).length}));
   const caiu=nova.acesso==='Rebaixamento',subiu=nova.acesso==='Acesso';
   // A nota termina de rodar antes de a cena ou a festa cobrir a tela.
@@ -283,7 +288,7 @@ export default function PainelAnual({estado,janela,onAcao,onNova,onTecnico,convi
  const grade=<div className="pa-cartas" data-quantas={React.Children.count(cartas)}>{cartas}</div>;
  return <div className="pa-moldura" aria-busy={travado}><MarcaPainel modo="Modo Express" direita={encerrada&&!quadro?'Fim':'Temporada '+(quadro?quadro.antes.estado.ano:estado.ano)}/>
   <Legado itens={legado}/>
-  <div className="pa-lado"><Cabecalho estado={mostra} clube={clube} ligaId={ligaId}/>
+  <div className="pa-lado"><Cabecalho estado={mostra} clube={clube} ligaId={ligaId} ovrAno={quadro?.ovrAno} base={quadro?.base}/>
    <Numeros dados={mostra.totais} goleiro={goleiro}/><Vitrine itens={vitrine} size={40}/><FaixaInsignias itens={insignias}/>
    {ano?<Detalhe ano={ano} onFechar={()=>setAberta(null)}/>:encerrada&&!quadro?<section className="pa-fim" aria-label="Fim da carreira"><h2>Fim de jogo</h2><p>{estado.temporadas.length} temporadas, {new Set(estado.temporadas.map(t=>t.clube)).size} clubes, {estado.temporadas.reduce((n,t)=>n+(t.titulos||[]).length,0)} títulos.</p><div><button type="button" className="pa-botao pa-botao-claro" disabled={ocupado} onClick={async()=>{if(estado.etapa!=='fim')await onAcao({tipo:'continuar'});setResumo(true);}}>Ver resumo da carreira</button><button type="button" className="pa-botao" disabled={ocupado} onClick={onNova}>Jogar de novo</button></div></section>
    :<section className="pa-decisao" aria-label="Decisão da temporada" key={'d'+(quadro?antes.estado.ano:estado.ano)}>{tipo==='dilema'?<QuadroDilema dilema={decisao.dilema} resposta={resposta} onResposta={setResposta} travado={travado} quadro={quadro} clubes={grade}/>:<><h2>{titulo}</h2><p>{texto}</p>{grade}</>}{aposentar&&convite&&tipo==='dilema'&&<button type="button" className="pa-aposentar" disabled={ocupado} onClick={virar}>Virar técnico do {convite.clube}</button>}{aposentar&&<button type="button" className="pa-aposentar" disabled={ocupado} onClick={async()=>{if(window.confirm('Encerrar a carreira de jogador e ir para o banco?'))await onTecnico();}}>Pendurar as chuteiras</button>}</section>}

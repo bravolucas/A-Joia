@@ -103,7 +103,8 @@ export function simularAtletaExpress({perfil,clube,competicoes,posicoes,semente,
  const faseAnual=fluxoDireto?rngExpress(`${semente}|forma-anual-v3`)():.5;
  const fatorParticipacao=fluxoDireto?.80+faseAnual*.36:1;
  const fatorProducao=fluxoDireto?.78+faseAnual*.44:1;
- const share=limitar(limitar((situacao?.papel??papel.share)+(situacao?.share||0)+confianca*.055+forma*.012,0,1)*disponibilidade*(.85+rng()*.3)*fatorParticipacao,experiencia===3?.07:0,1);
+ const normal=limitar(limitar((situacao?.papel??papel.share)+(situacao?.share||0)+confianca*.055+forma*.012,0,1)*disponibilidade*(.85+rng()*.3)*fatorParticipacao,experiencia===3?.07:0,1);
+ const share=situacao?.suspenso?0:situacao?.encerra?Math.min(normal,.1):normal;
  const qualidade=limitar((.35+(perfil.ovr-45)/48)*(1+confianca*.05+forma*.012)*fatorProducao,.25,1.45);
  const ataque=treino==='ataque'?1.08:1;
  const porCompeticao=competicoes.map(c=>{

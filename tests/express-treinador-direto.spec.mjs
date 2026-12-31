@@ -13,19 +13,25 @@ for(const width of [320,390,1440])test('começar direto como treinador '+width,a
  await page.goto(url);await page.getByRole('button',{name:/Modo Express/}).first().click();
  await page.getByRole('group',{name:'Começar como'}).getByRole('button',{name:'Treinador'}).click();
  await expect(page.getByLabel('Número da camisa')).toHaveCount(0);
+ const roupas=page.getByRole('group',{name:'Vestimenta do treinador'}).getByRole('button');
+ await expect(roupas).toHaveText(['Terno','Jaqueta','Agasalho']);await expect(roupas.nth(0)).toHaveAttribute('aria-pressed','true');
+ await roupas.nth(1).click();await expect(roupas.nth(1)).toHaveAttribute('aria-pressed','true');await expect(roupas.nth(0)).toHaveAttribute('aria-pressed','false');
  await page.getByLabel('Nome do treinador').fill('Professor');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  await page.getByRole('button',{name:'Ver propostas de clubes'}).click();
  await expect(page.getByRole('heading',{name:'Primeiro time no banco'})).toBeVisible();
  if(await page.locator('.pa-opcao').count())await page.locator('.pa-opcao').first().click();await page.locator('.pa-carta:not([disabled])').first().click();await dispensarCelebracaoExpress(page);
  const s=await lerSave(page,SAVE_EXPRESS_ANUAL);
- expect(s.perfil.soloTecnico).toBe(true);expect(s.tecnicoExpress.temporadas).toHaveLength(1);
+ expect(s.perfil.soloTecnico).toBe(true);expect(s.perfil.vestimenta).toBe('jaqueta');expect(s.tecnicoExpress.temporadas).toHaveLength(1);
  await expect(page.getByRole('button',{name:'Cartas',exact:true})).toHaveCount(0);
  await page.getByRole('button',{name:/Voltar ao menu/}).click();
  await page.getByRole('button',{name:'Hall da Fama'}).click();
  await expect(page.getByRole('complementary',{name:'Carreiras arquivadas'})).toContainText('REP');
  await expect(page.locator('.cx-hall .cx-carta')).toHaveCount(0);await expect(page.locator('.cx-hall')).not.toContainText(/cartas/i);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);expect(erros).toEqual([]);
+});
+test('vestimenta desconhecida ou ausente vira terno',()=>{
+ for(const vestimenta of [undefined,'pijama'])expect(criarTreinadorExpress({codigo:'v',nome:'V',nac:'BRA',vestimenta},cat).perfil.vestimenta).toBe('terno');
 });
 for(const width of [390,1440])test('dilema do banco mostra chance e grava o resultado '+width,async({page})=>{
  let s,d;for(let k=0;k<60&&!(d&&d.opcoes[0].resultados.length>1);k++){s=criarTreinadorExpress({codigo:'dil-'+k,nome:'Professor',nac:'BRA'},cat);s=agir(agir(s,{tipo:'clube-tecnico',clube:s.tecnicoExpress.ofertas[0].clube}),{tipo:'simular-tecnico',plano:'equilibrio'});d=dilemaTecnicoExpress(s);}

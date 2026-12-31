@@ -2,6 +2,11 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 31/12/2026 — Express: o que o treinador veste
+
+- Na criação do treinador, a camisa "TEC" dá lugar a três roupas: terno, jaqueta ou agasalho, com fotos tingidas pelas cores da seleção.
+- O terno é sempre azul-marinho e a cor da seleção vai na gravata. A escolha fica salva na carreira.
+
 ## 31/12/2026 — Express: camisa realista e campo novo na criação
 
 - A camisa da criação usa o tecido fotográfico do jogo, tingido com as cores da seleção; nome e número ficam sob as dobras.

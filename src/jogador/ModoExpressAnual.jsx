@@ -11,6 +11,7 @@ import {cartasVisiveis} from './express/cartasVisiveis.js';
 import {registrarAcervoExpress} from './express/acervo.js';
 import {aguardarArquivos} from '../simulacao/arquivoPermanente.js';
 import CamisaCriacao from './express/CamisaCriacao.jsx';
+import VestimentaTecnico from './express/VestimentaTecnico.jsx';
 import CampoPosicoes from './express/CampoPosicoes.jsx';
 import PainelAnual,{MarcaPainel} from './express/PainelAnual.jsx';
 import PainelTecnico from './express/PainelTecnico.jsx';
@@ -29,9 +30,10 @@ function Criacao({criar,ocupado}){
  const [nome,setNome]=useState(''),[posicao,setPosicao]=useState('ATA');
  const [aparencia,setAparencia]=useState({tom:'original',cabelo:'original'});
  const [numero,setNumero]=useState('10'),[nac,setNac]=useState('BRA'),[papel,setPapel]=useState('jogador'),tecnico=papel==='treinador';
+ const [vestimenta,setVestimenta]=useState('terno');
  return <section className="pa-criacao"><MarcaPainel modo="Modo Express"/><h1>{tecnico?'Crie seu treinador':'Crie seu atleta'}</h1><p>{tecnico?'Dos 35 aos 85 anos no banco, uma decisão por temporada.':'Dos 16 aos 39 anos, uma decisão por temporada.'}</p>
- <div className="pa-estilo pa-papel-inicial" role="group" aria-label="Começar como">{[['jogador','Jogador'],['treinador','Treinador']].map(([id,n])=><button key={id} type="button" aria-pressed={papel===id} onClick={()=>setPapel(id)}>{n}</button>)}</div><form onSubmit={e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));if(nome.trim().length>=2)criar({...d,papel,nome:nome.trim(),aparencia:{...aparencia,tom:'original'},codigo:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()});}}>
- <div className="pa-criacao-dados"><CamisaCriacao nac={nac} nome={nome.trim()} numero={numero} tecnico={tecnico}/>
+ <div className="pa-estilo pa-papel-inicial" role="group" aria-label="Começar como">{[['jogador','Jogador'],['treinador','Treinador']].map(([id,n])=><button key={id} type="button" aria-pressed={papel===id} onClick={()=>setPapel(id)}>{n}</button>)}</div><form onSubmit={e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));if(nome.trim().length>=2)criar({...d,papel,...(tecnico?{vestimenta}:{}),nome:nome.trim(),aparencia:{...aparencia,tom:'original'},codigo:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()});}}>
+ <div className="pa-criacao-dados">{tecnico?<VestimentaTecnico nac={nac} valor={vestimenta} onChange={setVestimenta}/>:<CamisaCriacao nac={nac} nome={nome.trim()} numero={numero}/>}
  <label>{tecnico?'Nome do treinador':'Nome do atleta'}<input name="nome" value={nome} onChange={e=>setNome(e.target.value)} minLength={2} maxLength={24} required autoComplete="nickname"/></label>
  <div className="pa-criacao-dupla" data-solo={tecnico}><label>Nacionalidade<select name="nac" value={nac} onChange={e=>setNac(e.target.value)}>{NACIONALIDADES.map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label>
  {!tecnico&&<label>Número da camisa<input name="numero" type="number" min="1" max="99" value={numero} onChange={e=>setNumero(e.target.value)} required/></label>}</div>

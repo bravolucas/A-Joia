@@ -7,6 +7,7 @@ Tudo que mudou desde a primeira versão publicada, organizado por bloco de traba
 - **A virada** (25 a 30 anos, OVR abaixo de 70): três personals (+8 ou −5) e dois casos de doping (+10 ou um ano suspenso).
 - **Ano lendário** (35 a 38 anos, OVR até 75): quatro histórias, com +10 ou −5.
 - **Despedida de honra** (última temporada, OVR abaixo de 70): +15 ou uma lesão que encerra antes da hora.
+- No evento raro, uma luz corre a borda e o sorteio é uma carta que gira entre o bom e o ruim. Nos demais desafios, a opção responde ao toque.
 - Cada grupo aparece no máximo uma vez por carreira e vale só naquela temporada. A nota mostra o bônus do ano, com a legenda do que aconteceu, e depois volta.
 
 ## 31/12/2026 — Express: novos valores em 20 desafios

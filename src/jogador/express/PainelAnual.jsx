@@ -168,10 +168,18 @@ function CartaClube({nome,rotulo,ligaId,ligaNome,papel,tipo,menor,chamado,salari
 }
 const FOTOS={racha:'vestiario',craque:'salaApresentacao',cobranca:'salaApresentacao',base:'treino',entrevista:'mental',preparador:'equipamentos',medalhao:'vestiario',esquema:'mental',organizada:'protesto',corda:'protesto',nutricao:'casa','treino-extra':'equipamentos',retiro:'porDoSol',improviso:'treino',concorrente:'salaApresentacao',aprendiz:'vestiario',crise:'protesto',vaias:'protesto',saudade:'aviao',faculdade:'casa',tatuagem:'festa',video:'mental',churrasco:'festa',joelho:'fisio',faixa:'vestiario',mundial:'torcida',comemoracao:'torcida',reality:'casa',empresario:'contrato',audio:'coletiva',cartaz:'torcida',penalti:'refletores',salario:'contrato',idioma:'mental',madrugada:'casa',amuleto:'equipamentos',documentario:'vestiario',promessa:'coletiva',escolinha:'porDoSol',mentor:'treino',carrinho:'lesao',despedida:'tunel','rival-liga':'salaApresentacao',altitude:'porDoSol','perna-ruim':'treino',faltas:'refletores',reflexo:'treino','penaltis-goleiro':'mental',balanca:'fisio',musculos:'equipamentos',duelo:'tunel',metodo:'equipamentos',teto:'coletiva',cabeca:'mental',relogio:'treino',personal:'equipamentos','personal-estrelas':'treino','personal-garagem':'refletores','doping-vitamina':'casa','doping-frasco':'vestiario','lendario-corpo':'porDoSol','lendario-camera':'refletores','lendario-carta':'casa','lendario-time':'mental',honra:'tunel'};
 export const fotoDilema=id=>ARTE[FOTOS[id]];
-export function OpcaoDilema({opcao,sorteado,girando,...resto}){
- return <button type="button" className="pa-opcao" data-girando={girando} {...resto}>
+// "+8 OVR na temporada" vira número grande com o resto embaixo.
+const lerResultado=r=>{const [,forte,resto]=r.texto.match(/^([+−]\d+ OVR|Suspenso|Lesão):? (.+)$/)||[null,r.texto,''];return {forte,resto:[resto,r.extra].filter(Boolean).join(' · ')};};
+/** Sorteio dos eventos raros: a carta gira entre o bom (frente) e o ruim (verso) e para no que saiu. */
+function CartaSorteio({resultados,destino,parou}){
+ return <span className="pa-sorteio" aria-hidden="true" data-parou={parou}><span className="pa-sorteio-carta" style={{'--pa-voltas':destino===0?'1080deg':'900deg'}}>{resultados.map((r,i)=>{const {forte,resto}=lerResultado(r);return <span key={i} className="pa-sorteio-face" data-tom={r.tom} data-verso={i===1}><b>{forte}</b>{resto&&<small>{resto}</small>}</span>;})}</span>
+  {parou&&resultados[destino].tom==='bom'&&Array.from({length:16},(_,i)=>{const lado=i%2?1:-1;return <i key={i} className="pa-confete" style={{'--lado':lado>0?'100%':'0%','--x':lado*(18+i*23%70)+'px','--y':-(46+i*31%64)+'px','--cor':['#f7d774','#3df0a4','#fff','#7dd3fc'][(i>>1)%4],'--giro':(i%3?1:-1)*(220+i*40)+'deg'}}/>;})}</span>;
+}
+export function OpcaoDilema({opcao,sorteado,girando,destino,...resto}){
+ const carta=destino!=null&&opcao.resultados.length===2;
+ return <button type="button" className="pa-opcao" data-girando={girando&&!carta} {...resto}>
   <strong>{opcao.nome}</strong>
-  <span className="pa-resultados">{opcao.resultados.map((r,i)=><span key={i} className="pa-resultado" data-tom={r.tom} data-sorteado={sorteado===i} data-perdeu={sorteado!=null&&sorteado!==i}><span>{r.texto}{r.extra&&<small>{r.extra}</small>}</span>{r.p!=null&&<b>{Math.round(r.p*100)}%</b>}</span>)}</span></button>;
+  <span className="pa-resultados" data-carta={carta||undefined}>{carta&&<CartaSorteio resultados={opcao.resultados} destino={destino} parou={sorteado!=null}/>}{opcao.resultados.map((r,i)=><span key={i} className="pa-resultado" data-tom={r.tom} data-sorteado={sorteado===i} data-perdeu={sorteado!=null&&sorteado!==i}><span>{r.texto}{r.extra&&<small>{r.extra}</small>}</span>{r.p!=null&&<b>{Math.round(r.p*100)}%</b>}</span>)}</span></button>;
 }
 /** Cenas curtas do ano: volta do ídolo e reencontro com o ex-clube. Somem sozinhas; clicar pula. */
 export function Cena({cena,onFim}){
@@ -187,7 +195,7 @@ const RAROS={virada:'Evento raro · A virada',lendario:'Evento raro · Ano lend�
 /** Acontecimento do ano: a resposta em cima e os clubes embaixo, na mesma tela. */
 export function QuadroDilema({dilema,resposta,onResposta,travado,quadro,clubes}){
  const o=dilema.opcoes.find(x=>x.id===resposta);
- return <><div className="pa-evento" data-raro={dilema.raro} style={{'--pa-foto':fotoDilema(dilema.id)?`url(${fotoDilema(dilema.id)})`:'none'}}>{dilema.raro&&<small className="pa-raro">{RAROS[dilema.raro]}</small>}<h2>{dilema.titulo}</h2><p>{dilema.texto}</p><div className="pa-opcoes" role="group" aria-label="Sua resposta" data-quantas={dilema.opcoes.length}>{dilema.opcoes.map(x=><OpcaoDilema key={x.id} opcao={x} disabled={travado} aria-pressed={resposta===x.id} data-apagada={!!quadro&&resposta!==x.id} girando={resposta===x.id&&!!quadro?.girando} sorteado={resposta===x.id?quadro?.sorteado:null} onClick={()=>onResposta(x.id)}/>)}</div></div>
+ return <><div className="pa-evento" data-raro={dilema.raro} data-luz={!!quadro?.girando||undefined} data-desfecho={dilema.raro&&quadro?.sorteado!=null?o?.resultados[quadro.sorteado]?.tom:undefined} style={{'--pa-foto':fotoDilema(dilema.id)?`url(${fotoDilema(dilema.id)})`:'none'}}>{dilema.raro&&<small className="pa-raro">{RAROS[dilema.raro]}</small>}<h2>{dilema.titulo}</h2><p>{dilema.texto}</p><div className="pa-opcoes" role="group" aria-label="Sua resposta" data-quantas={dilema.opcoes.length}>{dilema.opcoes.map(x=><OpcaoDilema key={x.id} opcao={x} disabled={travado} aria-pressed={resposta===x.id} data-apagada={!!quadro&&resposta!==x.id} girando={resposta===x.id&&!!quadro?.girando} sorteado={resposta===x.id?quadro?.sorteado:null} destino={dilema.raro&&resposta===x.id?quadro?.destino:null} onClick={()=>onResposta(x.id)}/>)}</div></div>
   <p className="pa-passo" data-pronto={!!o} data-legenda={quadro?.legenda?quadro.tom:undefined}>{quadro?.legenda?quadro.legenda:!o?'Primeiro, sua resposta. Depois, o clube.':o.clubes?.length===1?'Essa resposta só vale em um clube.':'Agora escolha onde jogar o ano.'}</p>{clubes}</>;
 }
 /** Festa: a taça salta no centro do painel e some sozinha; clicar pula. */
@@ -247,10 +255,12 @@ export default function PainelAnual({estado,janela,onAcao,onNova,onTecnico,convi
   if(!prox||!nova||prox.temporadas.length===estado.temporadas.length){setQuadro(null);return;}
   const troca=dadosTransferencia(estado,prox);
   if(troca){setQuadro({...base,fase:'transferencia',troca});await new Promise(r=>{fimFesta.current=r;});if(!vivo.current)return;}
-  if(chance){setQuadro({...base,fase:'sorteio',girando:true});await esperar(rapido?100:950);if(!vivo.current)return;setQuadro({...base,fase:'sorteio',sorteado:nova.dilema?.resultado,girando:false});await esperar(rapido?350:800);if(!vivo.current)return;}
+  // No evento raro a carta gira um pouco mais, e a pausa do resultado fica por conta da legenda do ano.
+  const raro=!!base.antes.decisao.dilema?.raro,destino=chance&&raro?nova.dilema?.resultado:undefined;
+  if(chance){setQuadro({...base,fase:'sorteio',girando:true,destino});await esperar(rapido?100:raro?1450:950);if(!vivo.current)return;setQuadro({...base,fase:'sorteio',sorteado:nova.dilema?.resultado,girando:false,destino});await esperar(rapido?350:raro?300:800);if(!vivo.current)return;}
   // Bônus grande de um ano só: a nota mostra a temporada antes de voltar ao normal.
   const {ovrAno,legenda,tom,resultado}=nova.dilema||{},volta=ovrAno?{base:nova.ovrAntes}:{};
-  if(ovrAno||legenda){setQuadro({...base,fase:'ano',sorteado:resultado,ovrAno,legenda,tom});await esperar(rapido?500:1700);if(!vivo.current)return;}
+  if(ovrAno||legenda){setQuadro({...base,fase:'ano',destino,sorteado:resultado,ovrAno,legenda,tom});await esperar(rapido?500:1700);if(!vivo.current)return;}
   setQuadro({...base,...volta,fase:'linha',ano:nova.ano});await esperar(rapido?80:750);if(!vivo.current)return;
   const itens=conquistas(nova).map(t=>({...t,vez:prox.temporadas.flatMap(conquistas).filter(x=>x.nome===t.nome&&x.tipo===t.tipo).length}));
   const caiu=nova.acesso==='Rebaixamento',subiu=nova.acesso==='Acesso';

@@ -148,3 +148,32 @@ test('fim de carreira vira imagem 1080x1350 para baixar',async({page})=>{
  const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'Baixar imagem'}).click()]);expect(d.suggestedFilename()).toBe('a-joia-atleta-contextual.png');
  await page.getByRole('button',{name:'Fechar'}).click();await expect(page.locator('.pa-cartao')).toHaveCount(0);expect(erros).toEqual([]);
 });
+// Evento raro: procura uma carreira com o grupo pedido e o tom sorteado, e devolve o ano antes da resposta.
+function ateRaro(raro,tom){
+ for(let k=0;k<200;k++){
+  let s=criarCarreiraExpress({codigo:'raro-tela-'+k,nome:'Atleta Contextual',nac:'BRA',posicao:'ATA',fluxoDireto:true,experiencia:3},cat);
+  s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[0].clube});
+  while(s.perfil.idade<40){
+   const j=agir(s,{tipo:'continuar'}),n=agir(s,j.janela==='dilema'?{tipo:'dilema',opcao:j.dilema.opcoes[0].id}:j.janela==='emprestimo'?{tipo:'emprestimo',clube:j.ofertas[0].clube}:{tipo:'clube-e-simular',clube:(j.ofertas.find(o=>!o.emprestimo)||{clube:s.clube}).clube});
+   if(j.dilema?.raro===raro&&n.temporadas.at(-1).dilema.tom===tom)return {s,j};
+   s=n;
+  }
+ }
+ throw Error('Sem evento raro '+raro+' '+tom);
+}
+for(const [raro,tom,width,reduzido] of [['virada','bom',390],['virada','ruim',1280],['despedida','ruim',390],['virada','bom',1280,true]])test('evento raro '+raro+' '+tom+' gira a carta e para no resultado salvo '+width+'px'+(reduzido?' sem movimento':''),async({page})=>{
+ const {s,j}=ateRaro(raro,tom),erros=[];page.on('pageerror',e=>erros.push(e.message));
+ if(reduzido)await page.emulateMedia({reducedMotion:'reduce'});
+ await abrir(page,s,width);
+ const evento=page.locator('.pa-evento[data-raro]'),carta=evento.locator('.pa-sorteio');
+ await expect(evento).toContainText(j.dilema.titulo);await expect(carta).toHaveCount(0);
+ await evento.locator('.pa-opcao').first().click();await page.locator('.pa-carta:not([disabled])').last().click();
+ await expect(carta).toHaveCount(1);await expect(evento).toHaveAttribute('data-desfecho',tom);
+ // A face virada para a frente é a do resultado, e o texto cabe nela.
+ const face=await carta.evaluate(c=>{const voltas=parseInt(getComputedStyle(c.firstElementChild).getPropertyValue('--pa-voltas'))/180%2,f=c.querySelectorAll('.pa-sorteio-face')[voltas];return {tom:f.dataset.tom,cabe:f.scrollWidth<=f.clientWidth+1&&f.scrollHeight<=f.clientHeight+1};});
+ expect(face).toEqual({tom,cabe:true});expect(await semRolagem(page)).toBe(true);
+ await expect.poll(async()=>(await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.length,{timeout:15000}).toBe(s.temporadas.length+1);
+ expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.at(-1).dilema.tom).toBe(tom);
+ if(raro==='despedida')await expect(page.getByRole('region',{name:'Decisão da temporada'})).toContainText('Você parou aos 40',{timeout:15000});
+ expect(erros).toEqual([]);
+});

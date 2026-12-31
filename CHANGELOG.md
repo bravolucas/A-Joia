@@ -2,6 +2,11 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 31/12/2026 — Express: camisa realista na criação
+
+- A camisa da criação usa o tecido fotográfico do jogo, tingido com as cores da seleção; nome e número ficam sob as dobras.
+- No computador ela inclina e reflete a luz conforme o mouse. Um brilho passa ao trocar de país. Quem pede menos movimento no sistema vê a camisa parada.
+
 ## 30/12/2026 — Express: a tela veste o clube atual
 
 - Fundo, moldura, linha do tempo, quadros e destaques assumem as duas cores do clube em que você está, como jogador ou técnico; na seleção, as cores do país.

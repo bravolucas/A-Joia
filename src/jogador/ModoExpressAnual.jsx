@@ -10,7 +10,7 @@ import {personalizarCarta} from './express/cartas.js';
 import {cartasVisiveis} from './express/cartasVisiveis.js';
 import {registrarAcervoExpress} from './express/acervo.js';
 import {aguardarArquivos} from '../simulacao/arquivoPermanente.js';
-import {uniformeSelecao} from '../dados/uniformesSelecoes.js';
+import CamisaCriacao from './express/CamisaCriacao.jsx';
 import PainelAnual,{MarcaPainel} from './express/PainelAnual.jsx';
 import PainelTecnico from './express/PainelTecnico.jsx';
 import {temaDoClube,timeAtual} from './express/temaClube.js';
@@ -19,20 +19,6 @@ import './Carreiras.css';
 import './express/ExpressTemporada.css';
 
 const CAT={clubes:CLUBES_EXPRESS,ligas:LIGAS_EXPRESS,posicoes:POSICOES_COM_LEGADO,anoInicio:ANO_INICIO,selecoes:NACIONALIDADES.map(n=>({nome:n.label,nac:n.id,forca:n.forcaSelecao,confederacao:CONFEDERACAO_POR_NACAO[n.id]||'UEFA'}))};
-const luz=c=>{const n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255);};
-/** Camisa com as cores e o padrão da seleção escolhida. */
-function Camisa({nac,nome,numero,tecnico}){
- const u=uniformeSelecao(nac),corpo='M82 12 34 34 8 88l36 18 8-16v112q68 16 136 0V90l8 16 36-18-26-54-48-22q-38 26-76 0Z';
- const lisa=u.padrao==='lisa',tinta=lisa&&Math.abs(luz(u.base)-luz(u.secundaria))>=70?u.secundaria:luz(u.base)>150?'#101a26':'#ffffff',borda=lisa?'none':luz(tinta)>150?'#101a26':'#ffffff';
- return <svg className="pa-camisa" data-nac={nac} viewBox="0 0 240 216" aria-hidden="true"><defs><clipPath id="pa-corpo"><path d={corpo}/></clipPath><linearGradient id="pa-tecido" x1="0" x2="1"><stop stopColor="#000" stopOpacity=".26"/><stop offset=".3" stopColor="#fff" stopOpacity=".1"/><stop offset=".62" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#000" stopOpacity=".28"/></linearGradient></defs>
-  <g clipPath="url(#pa-corpo)"><path d={corpo} fill={u.base}/>
-   {u.padrao==='listras'&&[60,92,124,156].map(x=><rect key={x} x={x+4} y="0" width="16" height="216" fill={u.secundaria}/>)}
-   {u.padrao==='xadrez'&&Array.from({length:60},(_,i)=>{const c=i%8,l=Math.floor(i/8);return (c+l)%2?<rect key={i} x={c*30} y={l*28} width="30" height="28" fill={u.secundaria}/>:null;})}
-   {u.padrao==='diagonal'&&<path d="M52 20 76 6 200 176v40Z" fill={u.secundaria}/>}
-   <path d="m8 88 36 18 6-12L14 76Zm224 0-36 18-6-12 36-18Z" fill={u.secundaria}/><path d={corpo} fill="url(#pa-tecido)"/></g>
-  <path d="M82 12q38 26 76 0l-9-4q-29 17-58 0Z" fill={u.secundaria}/>
-  <g fill={tinta} stroke={borda} strokeWidth="5" paintOrder="stroke" strokeLinejoin="round"><text x="120" y="72" fontSize={nome.length>11?14:19}>{(nome||'SEU NOME').toUpperCase().slice(0,16)}</text><text x="120" y="148" fontSize={tecnico?44:68}>{tecnico?'TEC':numero||'10'}</text></g></svg>;
-}
 /** Atualiza o acervo; se a área pequena do navegador encheu, abre espaço e tenta mais uma vez. */
 async function guardarNoAcervo(estado){
  try{const r=registrarAcervoExpress(estado);await aguardarArquivos();return r;}
@@ -44,7 +30,7 @@ function Criacao({criar,ocupado}){
  const [numero,setNumero]=useState('10'),[nac,setNac]=useState('BRA'),[papel,setPapel]=useState('jogador'),tecnico=papel==='treinador';
  return <section className="pa-criacao"><MarcaPainel modo="Modo Express"/><h1>{tecnico?'Crie seu treinador':'Crie seu atleta'}</h1><p>{tecnico?'Dos 35 aos 85 anos no banco, uma decisão por temporada.':'Dos 16 aos 39 anos, uma decisão por temporada.'}</p>
  <div className="pa-estilo pa-papel-inicial" role="group" aria-label="Começar como">{[['jogador','Jogador'],['treinador','Treinador']].map(([id,n])=><button key={id} type="button" aria-pressed={papel===id} onClick={()=>setPapel(id)}>{n}</button>)}</div><form onSubmit={e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));if(nome.trim().length>=2)criar({...d,papel,nome:nome.trim(),aparencia:{...aparencia,tom:'original'},codigo:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()});}}>
- <div className="pa-criacao-dados"><Camisa nac={nac} nome={nome.trim()} numero={numero} tecnico={tecnico}/>
+ <div className="pa-criacao-dados"><CamisaCriacao nac={nac} nome={nome.trim()} numero={numero} tecnico={tecnico}/>
  <label>{tecnico?'Nome do treinador':'Nome do atleta'}<input name="nome" value={nome} onChange={e=>setNome(e.target.value)} minLength={2} maxLength={24} required autoComplete="nickname"/></label>
  <div className="pa-criacao-dupla" data-solo={tecnico}><label>Nacionalidade<select name="nac" value={nac} onChange={e=>setNac(e.target.value)}>{NACIONALIDADES.map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label>
  {!tecnico&&<label>Número da camisa<input name="numero" type="number" min="1" max="99" value={numero} onChange={e=>setNumero(e.target.value)} required/></label>}</div>

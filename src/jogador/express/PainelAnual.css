@@ -98,15 +98,26 @@
 .pa-criacao{background:var(--pa-painel);border:1px solid var(--pa-fio);border-radius:16px;padding:20px;max-width:940px;margin:0 auto}
 .pa-criacao h1{margin:0;font-family:var(--pa-titulo);font-weight:600;text-transform:uppercase;font-size:25px;letter-spacing:.02em;color:#fff}.pa-criacao>p{margin:4px 0 16px;color:var(--pa-texto);font-size:13px}
 .pa-criacao form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px;align-items:start}.pa-criacao-dados{display:grid;gap:12px;min-width:0}
-.pa-camisa{display:block;width:min(100%,250px);margin:0 auto}.pa-camisa text{font-family:Unbounded,Inter,sans-serif;font-weight:800;text-anchor:middle}
+.pa-camisa-palco{position:relative;display:grid;justify-items:center;perspective:900px;isolation:isolate}
+.pa-camisa-palco::before{content:"";position:absolute;inset:-4% 0;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--camisa-cor) 38%,transparent),transparent)}
+.pa-camisa-palco::after{content:"";position:absolute;bottom:-7px;width:170px;height:14px;z-index:-1;background:radial-gradient(closest-side,#000c,transparent)}
+.pa-camisa-corpo{position:relative;width:min(100%,300px);aspect-ratio:1;transform:rotateX(var(--giro-x,0deg)) rotateY(var(--giro-y,0deg));will-change:transform}
+.pa-camisa{display:block;width:100%;height:100%}.pa-camisa-nome{font-family:Oswald,Inter,sans-serif;font-weight:600;letter-spacing:.03em}.pa-camisa-numero{font-family:Anton,Oswald,sans-serif;transform-box:fill-box;transform-origin:center}
+.pa-camisa-luz,.pa-camisa-varredura{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--camisa-forma) center/100% 100% no-repeat;mask:var(--camisa-forma) center/100% 100% no-repeat}
+.pa-camisa-luz{opacity:var(--luz,0);background:radial-gradient(circle at var(--luz-x,50%) var(--luz-y,50%),#ffffff4d,transparent 45%)}
+.pa-camisa-varredura{opacity:0;background:linear-gradient(105deg,transparent 40%,#ffffff80 50%,transparent 60%) 130% 0/250% 100% no-repeat}
+@media(prefers-reduced-motion:no-preference){.pa-camisa-corpo{transition:transform .45s cubic-bezier(.22,1,.36,1)}.pa-camisa-luz{transition:opacity .3s}.pa-camisa-varredura{animation:pa-camisa-varrer .8s ease-out}.pa-camisa-numero{animation:pa-camisa-numero .32s cubic-bezier(.22,1,.36,1)}}
+@media(prefers-reduced-motion:reduce){.pa-camisa-corpo{transform:none}}
+@keyframes pa-camisa-varrer{0%{opacity:1;background-position:130% 0}100%{opacity:1;background-position:-30% 0}}
+@keyframes pa-camisa-numero{from{opacity:.2;transform:translateY(8%) scale(.94)}}
 .pa-criacao label{display:grid;gap:5px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--pa-texto);min-width:0}.pa-criacao input:not([type=hidden]),.pa-criacao select{width:100%;box-sizing:border-box;min-height:46px;border-radius:11px;border:1px solid #27415d;background:var(--pa-item);color:#f4f5f7;font:700 15px Inter,sans-serif;padding:0 13px}.pa-criacao input:focus-visible,.pa-criacao select:focus-visible{outline:2px solid #12a876;outline-offset:1px}
 .pa-criacao-dupla{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px}
 .pa-criacao fieldset{border:0;margin:0;padding:0;min-width:0}.pa-criacao .ex-mini-campo{width:100%;max-width:none;box-sizing:border-box}.pa-criacao legend{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--pa-texto);margin-bottom:6px}
-.pa-criacao .ex-mini-campo{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr);gap:7px;min-height:430px;padding:14px;border-radius:14px;border:1px solid #1f6b50;background:repeating-linear-gradient(180deg,#0d4a36 0 46px,#0b4130 46px 92px)}
+.pa-criacao .ex-mini-campo{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr);gap:7px;min-height:502px;padding:14px;border-radius:14px;border:1px solid #1f6b50;background:repeating-linear-gradient(180deg,#0d4a36 0 46px,#0b4130 46px 92px)}
 .pa-criacao .ex-mini-campo button:is([data-posicao=ME],[data-posicao=MD]){position:relative;top:22px}
 .pa-criacao .ex-mini-campo button{place-self:center;min-width:58px;min-height:44px;border-radius:999px;border:1px solid #ffffff1f;background:#062419d9;color:#c9f5e2;font-weight:800;font-size:13px;cursor:pointer}.pa-criacao .ex-mini-campo button[aria-pressed=true]{background:#fff;color:var(--pa-chao);box-shadow:0 0 22px #ffffff55}.pa-criacao .ex-mini-campo button:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .pa-criacao .pa-botao{grid-column:1/-1;justify-self:end;min-width:220px}
-@media(max-width:759px){.pa-criacao{padding:14px}.pa-criacao form{grid-template-columns:minmax(0,1fr)}.pa-camisa{width:150px}.pa-criacao .ex-mini-campo{min-height:380px}.pa-criacao .pa-botao{justify-self:stretch}}
+@media(max-width:759px){.pa-criacao{padding:14px}.pa-criacao form{grid-template-columns:minmax(0,1fr)}.pa-camisa-corpo{width:210px}.pa-criacao .ex-mini-campo{min-height:380px}.pa-criacao .pa-botao{justify-self:stretch}}
 
 /* treinador */
 .pa-estilo{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:10px;border-radius:12px;background:var(--pa-poco)}.pa-estilo button{min-height:40px;border:0;border-radius:9px;background:transparent;color:#aab0bc;font:700 12.5px Inter,sans-serif;cursor:pointer}.pa-estilo button[aria-pressed=true]{background:#12a876;color:#03150e}.pa-estilo button:focus-visible{outline:2px solid #7dd3fc;outline-offset:1px}

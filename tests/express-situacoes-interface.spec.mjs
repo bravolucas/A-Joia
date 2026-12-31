@@ -133,6 +133,8 @@ test('criação: camisa da seleção, sem segundo atacante e meias laterais abai
  await page.setViewportSize({width:1440,height:900});await page.goto(url);await page.getByRole('button',{name:/Modo Express/}).first().click();
  await expect(page.locator('.ex-mini-campo button')).toHaveCount(12);await expect(page.locator("[data-posicao=SA]")).toHaveCount(0);
  const y=async p=>(await page.locator(`[data-posicao=${p}]`).boundingBox()).y;expect(await y('ME')).toBeGreaterThan(await y('MEI')+8);expect(await y('MD')).toBe(await y('ME'));expect(await y('ME')).toBeLessThan(await y('MC'));
+ await page.locator('[data-posicao=GOL]').click();await expect(page.locator('[data-posicao=GOL]')).toHaveAttribute('aria-pressed','true');await expect(page.locator('input[name=posicao]')).toHaveValue('GOL');await expect(page.locator('.ex-posicao-escolhida')).toHaveText('Goleiro Auge aos 32 anos');
+ const centro=async()=>{const m=await page.locator('.ex-campo-marcador').evaluate(l=>['x1','y1','x2','y2'].map(a=>+l.getAttribute(a))),b=await page.locator('[data-posicao=GOL]').evaluate(e=>[e.offsetLeft+23,e.offsetTop+23]);return Math.max(...m.map((v,i)=>Math.abs(v-b[i%2])));};await expect.poll(centro).toBeLessThan(2);
  const cor=()=>page.locator('.pa-camisa g path').first().getAttribute('fill'),bra=await cor();await page.locator('select[name=nac]').selectOption('FRA');expect(await cor()).not.toBe(bra);
 });
 

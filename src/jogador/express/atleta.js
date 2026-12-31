@@ -7,6 +7,7 @@ function inteiro(rng,min,max){return min+Math.floor(rng()*(max-min+1));}
 
 function contar(n,p,rng){let total=0;for(let i=0;i<n;i++)if(rng()<p)total++;return total;}
 
+export const idadeAuge=posicao=>posicao==='GOL'?32:['ZAG','VOL'].includes(posicao)?30:28;
 export function criarPerfilExpress({codigo,nome,posicao,nac,aparencia,numero,fluxoDireto=false}){
  if(!codigo||!nome||!posicao||!nac)throw new Error('Perfil incompleto.');
  const rng=rngExpress(`${codigo}|perfil-express`),r=rng();
@@ -28,7 +29,7 @@ export function papelExpress(ovr,forca,idade){
 
 export function evoluirExpress({perfil,jogos,nota,treino='equilibrio',lesao=false,semente,equilibrioVersao=1,fluxoDireto=false,experiencia=0}){
  const rng=rngExpress(`${semente}|evolucao`),idade=perfil.idade,ovr=perfil.ovr;
- const pico=perfil.posicao==='GOL'?32:['ZAG','VOL'].includes(perfil.posicao)?30:28;
+ const pico=idadeAuge(perfil.posicao);
  const bonus=treino==='evolucao'?1:treino==='preservar'?.3:0;
  const rendimento=limitar((nota-6.5)*.65,-.8,1.4);
  const minutos=limitar(jogos/45,0,1);

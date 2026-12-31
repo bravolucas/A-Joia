@@ -1,6 +1,6 @@
 // Painel único da carreira Express: identidade, vitrine e decisão de um lado; a linha do
 // tempo dos 16 aos 39 anos do outro. Nada abre por cima e nada muda de tela até o fim.
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ARTE,bandeiraDe,escudoDe} from '../../comum/arte.js';
 import {TacaCompeticao} from '../../comum/trofeus.jsx';
 import {NACIONALIDADES} from '../../dados/data.js';
@@ -73,17 +73,36 @@ export const camposDe=goleiro=>goleiro?[['jogos','Jogos','J'],['defesas','Defesa
 function Numeros({dados,goleiro,curto=false}){
  return <dl className="pa-numeros">{camposDe(goleiro).map(([k,nome,sigla])=><div key={k}><dt>{curto?<abbr title={nome}>{sigla}</abbr>:nome}</dt><dd><Contador valor={dados?.[k]??0}/></dd></div>)}</dl>;
 }
-/** Nota grande: a cada temporada (pulso) brilha em azul se subiu, em vermelho se caiu e fica amarela se não mudou. */
+// Algarismos por onde cada casa passa, de um número ao outro, sem repetir o vizinho.
+const casas=(de,para)=>{
+ const n=Math.max(String(de).length,String(para).length),passo=para>de?1:-1,colunas=Array.from({length:n},()=>[]);
+ for(let v=de;;v+=passo){[...String(v).padStart(n,' ')].forEach((c,i)=>{if(colunas[i].at(-1)!==c)colunas[i].push(c);});if(v===para)return colunas;}
+};
+/** Tambor: a nota roda casa por casa, para cima quando sobe e para baixo quando cai. */
+function Tambor({de,para}){
+ const subiu=para>de,colunas=casas(de,para);
+ return <span className="pa-tambor" aria-hidden="true">{colunas.map((c,i)=><span key={i} className="pa-tambor-casa"><span className="pa-tambor-fita" data-parada={c.length===1} style={{'--de':(subiu?0:1-c.length)+'em','--ate':(subiu?1-c.length:0)+'em','--casa':colunas.length-1-i}}>{(subiu?c:[...c].reverse()).map((x,k)=><span key={k}>{x}</span>)}</span></span>)}</span>;
+}
+const RACHADURAS=['M50 0 44 20 55 34 42 52 50 68','M44 20 26 28 18 44','M55 34 74 42 84 60','M42 52 28 66 32 84'];
+const NOTA_VIVA=2100,TAMBOR=1000;
+/** Nota grande: a cada temporada (pulso) o número roda até o novo valor. Sobe com brilho azul, onda e faíscas; cai em vermelho, treme e racha; fica amarela se não mudou. */
 export function NotaViva({valor,pulso,rotulo='OVR',nivel}){
- const antes=useRef({valor,pulso}),[mudou,setMudou]=useState(null);
- useEffect(()=>{
-  const a=antes.current;antes.current={valor,pulso};
+ const antes=useRef({valor,pulso,nivel}),[mudou,setMudou]=useState(null),[rodando,setRodando]=useState(false);
+ useLayoutEffect(()=>{
+  const a=antes.current;antes.current={valor,pulso,nivel};
   if(a.pulso===pulso)return;
-  const d=valor-a.valor;setMudou({d,k:pulso,ativo:true});
-  const t=setTimeout(()=>setMudou({d,k:pulso,ativo:false}),2100);return()=>clearTimeout(t);
+  const d=valor-a.valor;setMudou({d,de:a.valor,k:pulso,ativo:true,virou:a.nivel!==nivel});setRodando(d!==0&&!reduzido());
+  const r=setTimeout(()=>setRodando(false),TAMBOR),t=setTimeout(()=>setMudou({d,k:pulso,ativo:false}),NOTA_VIVA);return()=>{clearTimeout(r);clearTimeout(t);setRodando(false);};
  },[valor,pulso]);
- const rumo=mudou?(mudou.d>0?'subiu':mudou.d<0?'caiu':'manteve'):null;
- return <span className="pa-gema" data-rumo={mudou?.ativo?rumo:undefined}>{mudou?.ativo&&<i className="pa-gema-luz" key={'l'+mudou.k}/>}<span className="pa-ovr pa-ovr-grande" data-nivel={nivel}>{mudou?.ativo&&<i className="pa-gema-cor" key={'c'+mudou.k}/>}<small>{rotulo}</small><strong><Contador valor={valor}/></strong></span>{mudou&&<b key={'d'+mudou.k} className="pa-delta" data-rumo={rumo} aria-label={mudou.d?(mudou.d>0?'Subiu ':'Caiu ')+Math.abs(mudou.d):'Sem mudança'}>{mudou.d>0?'▲ '+mudou.d:mudou.d<0?'▼ '+-mudou.d:'='}</b>}</span>;
+ const ativo=mudou?.ativo,rumo=mudou?(mudou.d>0?'subiu':mudou.d<0?'caiu':'manteve'):null,tamanho=Math.abs(mudou?.d||0),forca=tamanho>=6?3:tamanho>=3?2:1;
+ return <span className="pa-gema" data-rumo={ativo?rumo:undefined} data-forca={ativo&&tamanho?forca:undefined} data-virou={ativo&&mudou.virou||undefined}>
+  {ativo&&<i className="pa-gema-luz" key={'l'+mudou.k}/>}
+  <span className="pa-ovr pa-ovr-grande" data-nivel={nivel}>{ativo&&<i className="pa-gema-cor" key={'c'+mudou.k}/>}
+   {ativo&&rumo==='caiu'&&<svg className="pa-gema-racha" key={'r'+mudou.k} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{RACHADURAS.slice(0,forca+1).map((d,i)=><path key={i} d={d} pathLength="1" style={{'--i':i}}/>)}</svg>}
+   {ativo&&mudou.virou&&rumo==='subiu'&&<i className="pa-gema-reflexo" key={'v'+mudou.k}/>}
+   <small>{rotulo}</small><strong>{rodando&&ativo?<Tambor key={mudou.k} de={mudou.de} para={valor}/>:valor}</strong></span>
+  {ativo&&tamanho>0&&<span className="pa-gema-efeitos" key={'e'+mudou.k} aria-hidden="true">{rumo==='subiu'&&<i className="pa-gema-onda"/>}{Array.from({length:4+forca*3},(_,i)=><i key={i} className="pa-gema-faisca" style={{'--x':(8+i*37%84)+'%','--desvio':(i%2?1:-1)*(4+i*5%13)+'px','--curso':(34+i*17%30+forca*8)+'px','--espera':(i*53%260)+'ms'}}/>)}</span>}
+  {mudou&&<b key={'d'+mudou.k} className="pa-delta" data-rumo={rumo} aria-label={mudou.d?(mudou.d>0?'Subiu ':'Caiu ')+tamanho:'Sem mudança'}>{mudou.d>0?'▲ '+mudou.d:mudou.d<0?'▼ '+-mudou.d:'='}</b>}</span>;
 }
 function Ovr({valor,grande=false}){return <span className={'pa-ovr'+(grande?' pa-ovr-grande':'')} data-nivel={nivel(valor)}>{grande&&<small>OVR</small>}<strong><Contador valor={valor}/></strong></span>;}
 
@@ -146,7 +165,7 @@ function CartaClube({nome,rotulo,ligaId,ligaNome,papel,tipo,menor,chamado,salari
  return <button type="button" className={'pa-carta pa-carta-clube ex-oferta'+(menor?' pa-carta-menor':'')+(chamado?' pa-carta-chamado':'')} style={{'--pa-cor':corDe(nome)}} {...resto}>
   <small className="pa-carta-rotulo">{rotulo}</small><strong>{nome}</strong><Escudo nome={nome} size={menor?40:72}/><span className="pa-carta-liga">{ligaNome||LIGAS[ligaId]?.nome}</span>{papel&&<span className="pa-papel" data-papel={papel}>{papel}</span>}{salario>0&&<span className="pa-salario" data-topo={!!topo}>{euroMercado(salario)} <small>/mês</small></span>}{tipo&&<small className="pa-carta-tipo">{tipo}</small>}</button>;
 }
-const FOTOS={racha:'vestiario',craque:'salaApresentacao',cobranca:'salaApresentacao',base:'treino',entrevista:'mental',preparador:'equipamentos',medalhao:'vestiario',esquema:'mental',organizada:'protesto',corda:'protesto',nutricao:'casa','treino-extra':'equipamentos',retiro:'porDoSol',improviso:'treino',concorrente:'salaApresentacao',aprendiz:'vestiario',crise:'protesto',vaias:'protesto',saudade:'aviao',faculdade:'casa',tatuagem:'festa',video:'mental',churrasco:'festa',joelho:'fisio',faixa:'vestiario',mundial:'torcida',comemoracao:'torcida',reality:'casa',empresario:'contrato',audio:'coletiva',cartaz:'torcida',penalti:'refletores',salario:'contrato',idioma:'mental',madrugada:'casa',amuleto:'equipamentos',documentario:'vestiario',promessa:'coletiva',escolinha:'porDoSol',mentor:'treino',carrinho:'lesao',despedida:'tunel','rival-liga':'salaApresentacao'};
+const FOTOS={racha:'vestiario',craque:'salaApresentacao',cobranca:'salaApresentacao',base:'treino',entrevista:'mental',preparador:'equipamentos',medalhao:'vestiario',esquema:'mental',organizada:'protesto',corda:'protesto',nutricao:'casa','treino-extra':'equipamentos',retiro:'porDoSol',improviso:'treino',concorrente:'salaApresentacao',aprendiz:'vestiario',crise:'protesto',vaias:'protesto',saudade:'aviao',faculdade:'casa',tatuagem:'festa',video:'mental',churrasco:'festa',joelho:'fisio',faixa:'vestiario',mundial:'torcida',comemoracao:'torcida',reality:'casa',empresario:'contrato',audio:'coletiva',cartaz:'torcida',penalti:'refletores',salario:'contrato',idioma:'mental',madrugada:'casa',amuleto:'equipamentos',documentario:'vestiario',promessa:'coletiva',escolinha:'porDoSol',mentor:'treino',carrinho:'lesao',despedida:'tunel','rival-liga':'salaApresentacao',altitude:'porDoSol','perna-ruim':'treino',faltas:'refletores',reflexo:'treino','penaltis-goleiro':'mental',balanca:'fisio',musculos:'equipamentos',duelo:'tunel',metodo:'equipamentos',teto:'coletiva',cabeca:'mental',relogio:'treino'};
 export const fotoDilema=id=>ARTE[FOTOS[id]];
 export function OpcaoDilema({opcao,sorteado,girando,...resto}){
  return <button type="button" className="pa-opcao" data-girando={girando} {...resto}>
@@ -228,9 +247,11 @@ export default function PainelAnual({estado,janela,onAcao,onNova,onTecnico,convi
   if(troca){setQuadro({...base,fase:'transferencia',troca});await new Promise(r=>{fimFesta.current=r;});if(!vivo.current)return;}
   if(chance){setQuadro({...base,fase:'sorteio',girando:true});await esperar(rapido?100:950);if(!vivo.current)return;setQuadro({...base,fase:'sorteio',sorteado:nova.dilema?.resultado,girando:false});await esperar(rapido?350:800);if(!vivo.current)return;}
   setQuadro({...base,fase:'linha',ano:nova.ano});await esperar(rapido?80:750);if(!vivo.current)return;
-  for(const cena of [nova.volta&&{clube:nova.clube},nova.reencontro&&{clube:nova.clube,reencontro:nova.reencontro}].filter(Boolean)){setQuadro({...base,fase:'cena',ano:nova.ano,cena});await new Promise(r=>{fimFesta.current=r;});if(!vivo.current)return;}
   const itens=conquistas(nova).map(t=>({...t,vez:prox.temporadas.flatMap(conquistas).filter(x=>x.nome===t.nome&&x.tipo===t.tipo).length}));
   const caiu=nova.acesso==='Rebaixamento',subiu=nova.acesso==='Acesso';
+  // A nota termina de rodar antes de a cena ou a festa cobrir a tela.
+  if(nova.volta||nova.reencontro||itens.length||caiu||subiu){await esperar(rapido?0:350);if(!vivo.current)return;}
+  for(const cena of [nova.volta&&{clube:nova.clube},nova.reencontro&&{clube:nova.clube,reencontro:nova.reencontro}].filter(Boolean)){setQuadro({...base,fase:'cena',ano:nova.ano,cena});await new Promise(r=>{fimFesta.current=r;});if(!vivo.current)return;}
   setResposta(null);
   if(itens.length||caiu||subiu){setQuadro({...base,fase:'festa',ano:nova.ano,festa:{itens,rebaixado:caiu,acesso:subiu,clube:nova.clube}});await new Promise(r=>{fimFesta.current=r;});if(!vivo.current)return;}
   setQuadro(null);

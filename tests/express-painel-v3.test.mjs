@@ -57,6 +57,13 @@ test('cada dilema tem ganho e custo coerentes e probabilidades que somam 1',()=>
   assert.ok(!(o.sair&&o.fica),d.id);
  }}
 });
+test('o OVR prometido no texto do desafio é o que entra na nota',()=>{
+ let conferidos=0;
+ for(const d of DILEMAS_EXPRESS)for(const o of d.opcoes)for(const r of o.resultados)for(const [,sinal,n,resto] of `${r.texto}|${r.extra||''}`.matchAll(/([+−])(\d+) OVR([^|]*)/g)){
+  const valor=(sinal==='+'?1:-1)*n;assert.equal(/temporada/.test(resto)?r.fase:r.ovr,valor,d.id+'/'+o.id);conferidos++;
+ }
+ assert.ok(conferidos>50);
+});
 test('sem a nova experiência o motor antigo não muda de janela',()=>{
  let s=criarCarreiraExpress({codigo:'legado',nome:'Atleta',nac:'BRA',posicao:'ATA',fluxoDireto:true},cat);
  s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[2].clube});

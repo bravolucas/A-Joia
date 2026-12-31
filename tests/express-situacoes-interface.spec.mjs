@@ -112,7 +112,8 @@ test('a nota brilha em azul ao subir, vermelho ao cair e fica amarela sem brilho
     vistos.add(rumo);await abrir(page,s,1440);await page.locator('.pa-carta').first().click();
     const gema=page.locator('.pa-gema');await expect(gema).toHaveAttribute('data-rumo',rumo,{timeout:4000});
     const luz=page.locator('.pa-gema-luz');rumo==='manteve'?await expect(luz).toBeHidden():await expect(luz).toBeVisible();
-    await dispensarCelebracaoExpress(page);await expect(gema).not.toHaveAttribute('data-rumo',/.*/,{timeout:5000});
+    rumo==='manteve'?await expect(page.locator('.pa-gema-faisca')).toHaveCount(0):await expect(page.locator('.pa-gema-faisca').first()).toBeAttached();await expect(page.locator('.pa-gema-racha')).toHaveCount(rumo==='caiu'?1:0);
+    await dispensarCelebracaoExpress(page);await expect(gema).not.toHaveAttribute('data-rumo',/.*/,{timeout:5000});await expect(page.locator('.pa-topo .pa-ovr-grande strong')).toHaveText(String(n.perfil.ovr));
    }
    s=n;
   }

@@ -64,6 +64,21 @@ test('o OVR prometido no texto do desafio é o que entra na nota',()=>{
  }
  assert.ok(conferidos>50);
 });
+test('o bônus de uma temporada no topo ou no piso da nota não vira perda nem ganho permanente',()=>{
+ const vistos=new Set();
+ for(let k=0;k<400&&vistos.size<2;k++){
+  let s=criarCarreiraExpress({codigo:'fase-'+k,nome:'A',nac:'BRA',posicao:'ATA',fluxoDireto:true,experiencia:3},cat);s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[0].clube});
+  // Só o ano da decisão importa: um veterano na borda da escala.
+  for(const [nota,bom] of [[97,true],[40,false]]){
+   const v={...s,perfil:{...s.perfil,idade:35,ovr:nota,potencial:nota}},j=agir(v,{tipo:'continuar'});
+   if(j.dilema?.id!=='despedida')continue;
+   const n=agir(v,{tipo:'dilema',opcao:'tudo'}),card=n.temporadas.at(-1);
+   if((card.dilema.tom==='bom')!==bom)continue;
+   vistos.add(bom);assert.ok(Math.abs(card.ovrDepois-nota)<=6,nota+' virou '+card.ovrDepois);assert.ok(n.perfil.potencial<=nota+1);
+  }
+ }
+ assert.equal(vistos.size,2);
+});
 test('sem a nova experiência o motor antigo não muda de janela',()=>{
  let s=criarCarreiraExpress({codigo:'legado',nome:'Atleta',nac:'BRA',posicao:'ATA',fluxoDireto:true},cat);
  s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[2].clube});

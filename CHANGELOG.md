@@ -2,6 +2,11 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 31/12/2026 — Express: novos valores em 20 desafios
+
+- Vinte desafios do jogador têm chances, valores ou idades novos. Os maiores saltos: método secreto (+7 ou −7) e última dança (+10 ou −10 só na temporada). Em vários, a opção segura também passou a mexer na nota.
+- O bônus de uma temporada que passa do teto (97) ou do piso (40) não vira mais perda ou ganho permanente.
+
 ## 31/12/2026 — Express: mais desafios de OVR e nota que roda
 
 - **12 desafios novos** que fazem o OVR subir ou cair, com a chance à mostra: altitude, perna ruim, mil cobranças, balança, método secreto, duelo com o craque da liga, dois só para goleiros e outros. O total vai a 45.

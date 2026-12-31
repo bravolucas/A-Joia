@@ -430,12 +430,13 @@ export function avancarCarreiraExpress(estado,acao,cat){
   const base={...janela,etapa:'decisao',clube:destino,ofertas:[],dilema:undefined,emprestimo:undefined,...(chamado?{chamado:destino}:{}),
    ...(destino!==estado.clube?{perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},transferencias:[...estado.transferencias,{ano:estado.ano,clube:destino,origem:estado.clube,valor:valorDaSaida(estado,janela,destino,cat)}]}:{})};
   // O efeito permanente entra antes da temporada; o de fase sai quando ela termina.
-  const permanente=limitar(base.perfil.ovr+(x.ovr||0),40,97),fase=x.fase||0;
-  const pronto={...base,perfil:{...base.perfil,ovr:limitar(permanente+fase,40,97),potencial:limitar(Math.max(base.perfil.potencial+(x.teto||0),permanente),40,97)}};
+  // A nota vai de 40 a 97: só sai no fim o que de fato entrou.
+  const permanente=limitar(base.perfil.ovr+(x.ovr||0),40,97),fase=limitar(permanente+(x.fase||0),40,97)-permanente;
+  const pronto={...base,perfil:{...base.perfil,ovr:permanente+fase,potencial:limitar(Math.max(base.perfil.potencial+(x.teto||0),permanente),40,97)}};
   const depois=simularAno(pronto,cat,'equilibrio',{id:'dilema:'+dilema.id,titulo:dilema.titulo,opcao:opcao.id,nome:opcao.nome,share:x.share||0,risco:x.risco||0,moral:0,...(x.papel||chamado?{papel:Math.max(x.papel||0,chamado?papelDoChamado(perfil,chamado).share:0)}:{}),...(x.lesao?{lesao:true}:{}),titulo2:x.titulo||0});
   const card=depois.temporadas.at(-1),ovr=limitar(depois.perfil.ovr-fase,40,97);
   const novo={...card,ovrAntes:perfil.ovr,ovrDepois:ovr,dilema:{id:dilema.id,titulo:dilema.titulo,opcao:opcao.id,nome:opcao.nome,resultado:r.indice,texto:x.texto,tom:x.tom,...(x.torcida?{torcida:x.torcida}:{})}};
-  return {...depois,dilema:undefined,...(x.holofote?{holofote:x.holofote}:{}),perfil:{...depois.perfil,ovr,pico:Math.max(perfil.pico||0,permanente,ovr)},temporadas:[...depois.temporadas.slice(0,-1),novo]};
+  return {...depois,dilema:undefined,...(x.holofote?{holofote:x.holofote}:{}),perfil:{...depois.perfil,ovr,potencial:fase>0?Math.min(depois.perfil.potencial,pronto.perfil.potencial+1):depois.perfil.potencial,pico:Math.max(perfil.pico||0,permanente,ovr)},temporadas:[...depois.temporadas.slice(0,-1),novo]};
  }
  if(acao.tipo==='emprestimo'&&etapa==='resumo'&&estado.experiencia===3){
   const janela=avancarCarreiraExpress(estado,{tipo:'continuar'},cat);

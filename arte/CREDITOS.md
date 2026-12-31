@@ -94,6 +94,10 @@ O impacto da bola e da rede é sintetizado por Web Audio em `som.js`, sem amostr
 
 `criacao/inicio.webp`: arte original gerada com OpenAI, vestiário de início de carreira. Sem uso de capturas ou marcas de PES. Camisa/nome são SVG dinâmico; caixa de presente e bandeira animadas em CSS. Cartas combinam essas imagens com cenários já creditados de treino, imprensa e preparação mental.
 
+## Roupas do treinador
+
+`criacao/treinador-terno.webp`, `criacao/treinador-jaqueta.webp` e `criacao/treinador-agasalho.webp`: imagens originais geradas com o Canva, sem pessoa, marca ou escudo. Fundo recortado e tons ajustados para receber as cores da seleção em SVG.
+
 ## Primeiro contrato da base
 
 `criacao/primeiro-contrato.webp`: arte original gerada com OpenAI Image Generation. Jovem fictício assinando contrato no CT, com família ao fundo; sem marcas ou clubes reais na fotografia. Escudos e camisa aplicados dinamicamente pelo jogo. Assinatura decorativa, carimbo e movimentos em SVG/CSS.

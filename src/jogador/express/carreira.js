@@ -257,10 +257,11 @@ function iniciarTreinadorExpress(estado,cat){
  const titulos=estado.temporadas.reduce((n,a)=>n+(a.titulos?.length||0),0);
  return assumirPrancheta(estado,cat,{reputacao:limitar(Math.round(25+(estado.perfil.pico||estado.perfil.ovr||50)*.36+titulos*.7),30,80),origem:'express-jogador'});
 }
+const VESTIMENTAS=['terno','jaqueta','agasalho'];
 /** Começa direto no banco, sem carreira de jogador: jovem e pouco conhecido. */
 export function criarTreinadorExpress(dados,cat){
  const base=criarCarreiraExpress({...dados,posicao:'MC',fluxoDireto:true},cat);
- return assumirPrancheta({...base,ofertas:[],perfil:{...base.perfil,idade:35,soloTecnico:true}},cat,{reputacao:38,origem:'express-direto'});
+ return assumirPrancheta({...base,ofertas:[],perfil:{...base.perfil,idade:35,soloTecnico:true,vestimenta:VESTIMENTAS.includes(dados.vestimenta)?dados.vestimenta:'terno'}},cat,{reputacao:38,origem:'express-direto'});
 }
 // O mercado de técnicos cobre as ligas jogáveis e o clube do usuário, mesmo depois de cair.
 const clubesDoMercado=(clubes,cat,meu)=>clubes.filter(c=>!cat.ligas[c.liga]?.naoJogavel||c.nome===meu).map(c=>c.nome===meu&&c.liga==='serieD'?{...c,liga:'serieC'}:c);

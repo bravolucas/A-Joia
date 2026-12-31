@@ -46,3 +46,14 @@ for(const width of [390,1440])test('dilema do banco mostra chance e grava o resu
  page.once('dialog',x=>x.accept());await page.getByRole('button',{name:'Encerrar carreira de treinador'}).click();
  await expect(page.getByRole('region',{name:'Resumo como treinador'})).toBeVisible();await expect(page.getByRole('button',{name:'Como jogador'})).toHaveCount(0);
 });
+// O resumo final precisa seguir as temporadas que existem no fim, não as que existiam quando a tela abriu.
+for(const parado of [false,true])test('treinador direto encerra na mesma visita e vê o resumo do banco'+(parado?' sem ter treinado':''),async({page})=>{
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));page.on('dialog',d=>d.accept());
+ await page.setViewportSize({width:390,height:900});await page.goto(url);
+ await instalarSave(page,criarTreinadorExpress({codigo:'fim-direto',nome:'Professor',nac:'BRA'},cat),SAVE_EXPRESS_ANUAL);await page.reload();await page.getByRole('button',{name:/Modo Express.*Professor/}).click();
+ if(!parado){await page.locator('.pa-carta:not([disabled])').first().click();await dispensarCelebracaoExpress(page);}
+ await page.getByRole('button',{name:'Encerrar carreira de treinador'}).click();
+ await expect(page.getByRole('region',{name:'Resumo como treinador'})).toContainText('Professor');
+ await expect(page.getByRole('region',{name:'Resumo da carreira',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Jogar de novo'})).toBeVisible();expect(erros).toEqual([]);
+});

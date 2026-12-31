@@ -2,6 +2,10 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 31/12/2026 — Express: erro ao encerrar a carreira de treinador
+
+- Quem começava direto como treinador e encerrava a carreira sem recarregar a página via uma tela de erro. Agora aparece o resumo do banco, que também abre primeiro para quem jogou antes de treinar.
+
 ## 31/12/2026 — Express: eventos raros
 
 - **A virada** (25 a 30 anos, OVR abaixo de 70): três personals (+8 ou −5) e dois casos de doping (+10 ou um ano suspenso).

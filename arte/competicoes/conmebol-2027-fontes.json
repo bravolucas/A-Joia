@@ -142,36 +142,29 @@
       "tipo": "renderizacao",
       "descricao": "Renderização de taça com cuba prateada, orla dourada e base de madeira; modelo documentado em 2024, revalidar edição 2027.",
       "sha256": "d19507b2fcec44af45a0cdb5f48f6a9b479b4a79b356c28050db5f53ade95cb8"
-    }
-  ],
-  "pendentes": [
-    "División Profesional",
-    "Copa Bolivia"
-  ],
-  "candidatos": [
+    },
     {
       "nome": "División Profesional",
       "arquivo": "division-profesional.webp",
-      "fonte": "https://eldeber.com.bo/deportes/always-ready-reina-todos-todos-goles-records-cifras-torneo-2026_1766096907",
+      "fonte": "https://futbol.unitel.bo/division-profesional/asi-es-el-trofeo-que-levantara-el-campeon-del-futbol-boliviano-NF25465109",
       "autor": "A JOIA / renderização assistida por IA",
       "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
       "tipo": "renderizacao",
-      "descricao": "Candidato visual anterior mantido fora do resolvedor: a documentação encontrada não confirma modelo dourado para a edição 2026.",
-      "sha256": "9259e491b6e50671206d84fbd0e3aec1046c8a79217f879c47a1bac661612d4a",
-      "pasta": "arte/originais/tacas/2027-candidatos/",
-      "status": "aguarda-referencia"
+      "descricao": "Renderização do modelo apresentado pela FBF em 11/12/2026: esfera dourada com faixas cruzadas, corpo alado e medalhão, pedestal preto com aros dourados e faixa verde (foto da entrega de 13/12).",
+      "sha256": "42ef49b57cc6f8c13045435a3fddbdd06bd0f399bdd41264eaae00c0f15fb36b",
+      "referenciaAdicional": "https://lapatria.bo/deportes/futbol/always-ready-consagra-bicampeon-futbol-boliviano/"
     },
     {
       "nome": "Copa Bolivia",
       "arquivo": "copa-bolivia.webp",
-      "fonte": "https://fbf.com.bo/copa-pacena-2026/",
+      "fonte": "https://www.lostiempos.com/deportes/futbol/20261126/always-ready-se-consagro-campeon-copa-pacena-partido-revancha",
       "autor": "A JOIA / renderização assistida por IA",
       "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
       "tipo": "renderizacao",
-      "descricao": "Candidato visual anterior mantido fora do resolvedor: a FBF confirma a competição Copa Paceña, mas não foi possível confirmar todos os detalhes do troféu dessa edição.",
-      "sha256": "acae38c0b00e7b026d3cd6897264db7e2edb83c86bf1cf8c2601a77d97728779",
-      "pasta": "arte/originais/tacas/2027-candidatos/",
-      "status": "aguarda-referencia"
+      "descricao": "Renderização do modelo documentado na final em novembro de 2026: cúpula prateada lisa, estrutura curva, parte central e placa vermelhas, base prateada com aro vermelho.",
+      "sha256": "698cc976c22b3c2dff04644acb208f69655f7809a0d1bbc3878dd1f84888af47",
+      "referenciaAdicional": "https://brujuladigital.net/deportes/2026/10/10/la-copa-bolivia-proclamara-a-su-ganador-el-25-de-noviembre-67568"
     }
-  ]
+  ],
+  "pendentes": []
 }

@@ -31,15 +31,20 @@ test('cada taça integrada resolve para seu arquivo WebP local e distinto, com p
   assert.ok(bytes.includes(Buffer.from('VP8X')) || bytes.includes(Buffer.from('VP8L')),a.nome+' não contém WebP com suporte a alpha');
  }
 });
-test('pendências não usam a imagem de outra competição',()=>{
- for(const nome of manifest.pendentes)assert.equal(resolverImagemCompeticao(nome,imagens),null,nome);
+test('nenhuma das 16 competições depende de fallback ou reutiliza outro troféu',()=>{
+ assert.deepEqual(manifest.pendentes,[]);
+ assert.equal(manifest.arquivos.length,16);
+ const arquivos=nomes.map(nome=>resolverImagemCompeticao(nome,imagens));
+ assert.ok(arquivos.every(Boolean));
+ assert.equal(new Set(arquivos).size,16);
+ assert.equal(new Set(manifest.arquivos.map(a=>a.sha256)).size,16);
 });
-test('candidatos sem confirmação ficam fora do resolvedor e possuem integridade',()=>{
- assert.deepEqual(manifest.candidatos.map(c=>c.nome).sort(),[...manifest.pendentes].sort());
- for(const c of manifest.candidatos){
-  assert.equal(c.status,'aguarda-referencia');
-  assert.equal(c.arquivo,slugCompeticao(c.nome)+'.webp');
-  const bytes=readFileSync(new URL('../'+c.pasta+c.arquivo,import.meta.url));
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),c.sha256);
+test('seis novas renderizações têm procedência explícita e WebP leve',()=>{
+ const renders=manifest.arquivos.filter(a=>a.tipo==='renderizacao');
+ assert.equal(renders.length,6);
+ for(const a of renders){
+  assert.ok(a.descricao&&a.fonte.startsWith('https://'));
+  const bytes=readFileSync(new URL(a.arquivo,dir));
+  assert.ok(bytes.length>0&&bytes.length<150*1024,a.nome);
  }
 });

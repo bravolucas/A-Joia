@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Gema} from '../comum/components.jsx';
-import {NACIONALIDADES, POSICOES, POSICOES_COM_LEGADO, ANO_INICIO, CONFEDERACAO_POR_NACAO} from '../dados/data.js';
+import {NACIONALIDADES, POSICOES_COM_LEGADO, ANO_INICIO, CONFEDERACAO_POR_NACAO} from '../dados/data.js';
 import {CLUBES_EXPRESS,LIGAS_EXPRESS} from './express/catalogoExpress.js';
 import {SAVE_EXPRESS_ANUAL} from '../simulacao/chavesCarreira.js';
 import {lerPersistente,gravarPersistente,liberarEspacoLocal,faltaEspaco,AVISO_ESPACO} from '../simulacao/armazenamentoMundo.js';
@@ -11,6 +11,7 @@ import {cartasVisiveis} from './express/cartasVisiveis.js';
 import {registrarAcervoExpress} from './express/acervo.js';
 import {aguardarArquivos} from '../simulacao/arquivoPermanente.js';
 import CamisaCriacao from './express/CamisaCriacao.jsx';
+import CampoPosicoes from './express/CampoPosicoes.jsx';
 import PainelAnual,{MarcaPainel} from './express/PainelAnual.jsx';
 import PainelTecnico from './express/PainelTecnico.jsx';
 import {temaDoClube,timeAtual} from './express/temaClube.js';
@@ -35,8 +36,7 @@ function Criacao({criar,ocupado}){
  <div className="pa-criacao-dupla" data-solo={tecnico}><label>Nacionalidade<select name="nac" value={nac} onChange={e=>setNac(e.target.value)}>{NACIONALIDADES.map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label>
  {!tecnico&&<label>Número da camisa<input name="numero" type="number" min="1" max="99" value={numero} onChange={e=>setNumero(e.target.value)} required/></label>}</div>
  <SeletorAparencia valor={aparencia} onChange={setAparencia} somenteTomOriginal/></div>
- {tecnico?<div className="pa-criacao-tecnico"><h2>Do zero, no banco</h2><ul><li>Reputação baixa: as primeiras vagas são em times pequenos.</li><li>Escolha o time; cada toque joga uma temporada.</li><li>A diretoria demite. Títulos e campanhas acima do esperado abrem portas.</li></ul></div>:<fieldset className="ex-posicoes"><legend>Posição</legend><input type="hidden" name="posicao" value={posicao}/>
- <div className="ex-mini-campo">{[['PE','ATA','PD'],['ME','MEI','MD'],[null,'MC',null],[null,'VOL',null],['LE','ZAG','LD'],[null,'GOL',null]].flatMap((linha,l)=>linha.map((id,c)=>id&&<button type="button" key={id} data-posicao={id} style={{gridRow:l+1,gridColumn:c+1}} aria-label={POSICOES.find(p=>p.id===id).label} aria-pressed={posicao===id} onClick={()=>setPosicao(id)}>{id}</button>))}</div></fieldset>}
+ {tecnico?<div className="pa-criacao-tecnico"><h2>Do zero, no banco</h2><ul><li>Reputação baixa: as primeiras vagas são em times pequenos.</li><li>Escolha o time; cada toque joga uma temporada.</li><li>A diretoria demite. Títulos e campanhas acima do esperado abrem portas.</li></ul></div>:<CampoPosicoes valor={posicao} onChange={setPosicao}/>}
  <button className="pa-botao pa-botao-claro" disabled={ocupado||nome.trim().length<2}>{tecnico?'Ver propostas de clubes':'Ver ofertas da base'}</button></form></section>;
 }
 export default function ModoExpressAnual({onSair,nova}){

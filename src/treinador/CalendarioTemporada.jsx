@@ -31,13 +31,13 @@ export function dadosCalendarioTecnico(t,nomeLiga){
  return {ano:t.ano,clube:t.clube,...(t.partidaManualHistoria?{manualEmCurso:t.partidaManualHistoria.sessao.estado.ate}:{}),simulacaoLiga:t.simulacaoLiga||'jogo-a-jogo',forca:forcaClubeTecnico(t),nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
   recentes:(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano),totalJogos:p?.calendario?.filter(x=>!x.folga).length,mundo:p?.mundo};
 }
-export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,signature=false,modoJogador=false,carreira=null}){
+export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,signature=false,modoJogador=false,carreira=null,extra=null,avisos=null}){
  const {ano,clube,nomeLiga,proximo:prox,agenda=[],tabela=[],recentes=[],totalJogos,mundo,manualEmCurso}=dados;
  const manualPendente=Number.isInteger(manualEmCurso);
  const t={ano,clube};
  const [verTodas,setVerTodas]=useState(false);
  const [completa,setCompleta]=useState(false);
- const palco=signature&&modoJogador,[foco,setFoco]=useState(null);
+ const palco=signature,[foco,setFoco]=useState(null);
  const minha=tabela.find(x=>x.meuClube);
  const lista=useMemo(()=>{
   const itens=agenda.map(x=>({...x,chave:`l${x.indice}`}));
@@ -115,21 +115,22 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
    {tabela.filter((x,i)=>signature&&completa||i<6||x.meuClube).map(x=><tr key={x.nome} className={x.meuClube?'cal-eu':''} data-zona={zonas?.de(x.posicao)||undefined}><td>{x.posicao}</td><td><span className={signature?"sig-time":undefined}>{signature&&<Escudo nome={x.nome} size={23}/>}<LinkEntidade tipo="clube" nome={x.nome}/></span></td><td>{x.jogos}</td><td>{x.saldoGols??(x.golsPro??0)-(x.golsContra??0)}</td><td><b>{x.pontos}</b></td></tr>)}
   </tbody></table>
   {signature&&tabela.some((x,i)=>i>=6&&!x.meuClube)&&<button type="button" className="sig-expandir" aria-expanded={completa} onClick={()=>setCompleta(v=>!v)}>{completa?'Mostrar resumo':'Ver classificação completa'}</button>}</>;
- const posicoes=!palco&&tabela.length>0&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{signature?"Classificação · ":""}{nomeLiga}</h3>{montarTabela()}</section>;
+ const posicoes=!(palco&&modoJogador)&&tabela.length>0&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{signature?"Classificação · ":""}{nomeLiga}</h3>{montarTabela()}</section>;
 
  const pelomundo=(noticias.length>0||lideres.length>0)&&<section className="cal-bloco" aria-label="Pelo mundo"><h3>Pelo mundo</h3>
    {noticias.length>0&&<ul className="cal-noticias">{noticias.map((n,i)=><li key={i}><small>{LIGAS[n.liga]?.nome||n.liga}</small>{n.texto}</li>)}</ul>}
    {lideres.length>0&&<ul className="cal-lideres">{lideres.map(x=><li key={x.liga}><small>{LIGAS[x.liga]?.nome||x.liga}{x.progresso>=1?' · encerrada':''}</small><span><LinkEntidade tipo="clube" nome={x.lider.nome}/> <b>{x.lider.pontos} pts</b></span></li>)}</ul>}
   </section>;
- // Na carreira do jogador, o próximo jogo ocupa o palco, as competições vêm em seguida e o resto fica em duas colunas.
+ // Na História, o próximo jogo ocupa o palco e o resto fica em duas colunas; o jogador tem também o painel de competições.
  if(palco)return <section className="cal-temporada" aria-label="Calendário da temporada">
   <div className="cal-palco">{topo}{proximoFoco||proximo||finalizar}
    <FaixaJogos recentes={recentes} lista={lista} clube={clube} ano={ano} foco={alvo?.chave} onFoco={setFoco}/></div>
-  <PainelCompeticoes c={carreira} dados={dados} situacaoLiga={minha?.jogos?`${minha.posicao}º · ${minha.pontos} pts`:'Ainda não começou'} classificacao={tabela.length>0&&montarTabela}/>
+  {modoJogador&&<PainelCompeticoes c={carreira} dados={dados} situacaoLiga={minha?.jogos?`${minha.posicao}º · ${minha.pontos} pts`:'Ainda não começou'} classificacao={tabela.length>0&&montarTabela}/>}
+  {avisos}
   {filtros.length>1&&<div className="cal-filtro" role="group" aria-label="Filtrar calendário por competição">{[null,...filtros].map(f=><button type="button" key={f||'todas'} aria-pressed={f===ativo} onClick={()=>{setFiltro(f);setVerTodas(false);}}>{f||'Todos os jogos'}</button>)}</div>}
-  <div className="cal-colunas"><div>{datas}{ritmo}</div><div>{ultimos}{pelomundo}</div></div>
+  <div className="cal-colunas"><div>{extra}{datas}{ritmo}</div><div>{posicoes}{ultimos}{pelomundo}</div></div>
  </section>;
  return <section className="cal-temporada" aria-label="Calendário da temporada">
-  {topo}{ritmo}{proximo}{finalizar}{datas}{ultimos}{posicoes}{pelomundo}
+  {extra}{topo}{ritmo}{proximo}{finalizar}{datas}{ultimos}{posicoes}{pelomundo}
  </section>;
 }

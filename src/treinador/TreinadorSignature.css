@@ -1,0 +1,255 @@
+/* Central do treinador na História: menu fixo, próxima ação logo no topo e a mesma
+   paleta da carreira de jogador. O Treinador rápido e o Express não usam .ct-sig. */
+html body .rp.ct-root:has(.ct-sig){background:#050d1a}
+html body .rp.ct-root:has(.ct-sig)>header{background:#050d1aeb;border-bottom:1px solid #ffffff14}
+html body .rp.ct-root .ct.ct-manager.ct-sig{
+ --gelo:#9bdeff;--tinta:#082036;--fundo:#050d1a;--painel:#0b1828;--interno:#12233a;--linha:#ffffff1c;--texto:#f3f7fb;--suave:#a9bbce;--ctm-recuo:20px;
+ --dx-superficie:var(--painel);--dx-elevada:var(--interno);--dx-borda:var(--linha);--dx-acento:var(--gelo);--dx-secundario:var(--suave);--dx-texto:var(--texto);--dx-shadow:none;
+ color:var(--texto);
+
+ :is(button,summary,input,select):focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
+ .ct-manager-main{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-content:start}
+ .ct-manager-main>*{margin-block:0}
+ .ctm-eyebrow{display:none}
+
+ /* Menu */
+ .ctm-sidebar{border:0;border-radius:16px;padding:14px;background:var(--painel)}
+ .ctm-brand,.ctm-sidebar-foot{display:none}
+ .ctm-sidebar-club{border:0;padding:4px 6px 14px;margin:0 0 10px;border-bottom:1px solid var(--linha)}
+ .ctm-sidebar-club strong{font:700 18px/1.2 Oswald,sans-serif}
+ .ctm-sidebar-club span{font-size:13px;color:var(--suave)}
+ .ctm-sidebar nav button{border:0;border-radius:10px;color:#d3dfea;font-size:14px!important;font-weight:600;transition:background .18s,color .18s}
+ .ctm-sidebar nav button:hover{background:#ffffff14}
+ .ctm-sidebar nav button[aria-current=page]{background:var(--gelo);color:var(--tinta)}
+ .ctm-sidebar nav i{display:none}
+ .ctm-sidebar-store{margin:12px 0 0;padding:14px;border:0;border-radius:12px;background:var(--interno);color:var(--texto)}
+ .ctm-sidebar-store *{color:inherit}
+ .ctm-sidebar-store strong{font-size:14px}
+ .ctm-sidebar-store>span{color:var(--suave);font-size:13px}
+
+ /* Cabeçalho e faixa do clube */
+ .ctm-page-heading{min-height:48px}
+ .ctm-page-heading h1{margin:0;font:700 32px/1.15 Oswald,sans-serif}
+ .ctm-decision-button{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--gelo);color:var(--tinta);font:700 14px Inter,sans-serif!important;transition:background .18s}
+ .ctm-decision-button:hover:not(:disabled){background:#c8eeff;color:var(--tinta)}
+ .ctm-hero,.ctm-hero-content{min-height:172px}
+ .ctm-hero{border:0;border-radius:16px;background:var(--painel)}
+ .ctm-hero:after{background:linear-gradient(90deg,#050d1af2,#050d1ab0 52%,#050d1a33)}
+ .ctm-hero-content{padding:20px 24px}
+ .ctm-season-tag,.ctm-season-tag i{font-size:14px;letter-spacing:0;color:var(--gelo)}
+ .ctm-hero-club{margin:12px 0 14px}
+ .ctm-hero-club h2{font:700 clamp(26px,3vw,40px)/1.1 Oswald,sans-serif}
+ .ctm-hero-club p{font-size:14px;color:#d3dfea}
+ .ctm-hero-bottom>span{font-size:13px;color:var(--suave)}
+ .ctm-hero-bottom strong{font-size:14px;color:var(--texto)}
+ .ctm-form span{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:#3b4a5c;color:#fff;font-size:13px;font-weight:700}
+ .ctm-form .ctm-form-V{background:#1c6b45}.ctm-form .ctm-form-D{background:#8c2f36}
+
+ /* Painéis */
+ :is(.ctm-panel,.ct-profile,.ct-actions,.ct-timeline){margin:0;border:1px solid var(--linha);border-radius:16px;background:var(--painel);box-shadow:none}
+ .ctm-panel .ctm-panel{background:var(--interno)}
+ .ctm-panel+.ctm-panel{margin-top:0}
+ .ctm-panel-heading{padding:20px}
+ :is(.ctm-panel-heading,.ctm-panel,.ct-actions,.ctm-section-title) :is(h2,h3):not(.cal-temporada *){font-family:Oswald,sans-serif;font-weight:700;line-height:1.2;color:var(--texto)}
+ .ctm-panel-heading :is(h2,h3){font-size:24px;margin:0}
+ .ctm-panel-heading p,.ctm-section-title p,.ctm-note{font-size:14px;line-height:1.5;color:var(--suave)}
+ .ctm-text-button{min-height:44px;color:var(--gelo);font-size:14px!important;font-weight:600}
+ :is(input:not([type=checkbox],[type=radio],[type=range]),select){min-height:46px;padding:0 14px;border:1px solid #ffffff2e;border-radius:10px;background:var(--interno);color:var(--texto);font-size:15px}
+ .ctm-table th{background:var(--interno);font-size:13px;color:var(--suave)}
+ .ctm-table,.ctm-table td{font-size:14px;border-color:var(--linha)}
+ .ctm-metrics{border-color:var(--linha);border-radius:12px;background:var(--interno)}
+ .ctm-metrics article{background:var(--interno);box-shadow:0 0 0 1px var(--linha)}
+ .ctm-metrics span{font-size:13px;color:var(--suave)}
+ .ctm-metrics strong{font:700 28px/1.2 Oswald,sans-serif}
+ .ctm-club-information article{border:0;border-radius:12px;background:var(--interno)}
+ .ctm-club-information span,.ctm-club-information small{font-size:13px;color:var(--suave)}
+
+ /* Visão geral: ação, pendências, ficha e temporadas */
+ .ct-board{display:grid;grid-template:"acao acao" "passos passos" "ficha trajeto" "mundo mundo"/320px minmax(0,1fr);gap:20px;align-items:start}
+ .ct-actions{grid-area:acao;padding:22px}
+ .cts-passos{grid-area:passos}
+ .ct-profile{grid-area:ficha;padding:20px}
+ .ct-timeline{grid-area:trajeto;padding:0 0 4px;overflow:hidden}
+ .cts-mundo{grid-area:mundo}
+ :is(.cts-passos,.cts-mundo){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+ :is(.cts-passos,.cts-mundo)>:only-child{grid-column:1/-1}
+ .cts-passos:empty{display:none}
+ .ctm-view-geral .ct-actions{overflow:visible}
+
+ .ctm-decisao-principal{margin:0 20px 16px;padding:0;border:0;background:none}
+ .ctm-decisao-principal strong{font-size:17px}
+ .ctm-decisao-principal p,.ctm-decisao-historia li p{margin:4px 0 0;font-size:14px;color:var(--suave)}
+ .cts-passos .ctm-club-information{display:grid;grid-template-columns:1fr;gap:8px;padding:0 0 4px;margin:0 20px 18px}
+ .cts-passos .ctm-club-information article{padding:0}
+ .cts-passos .ctm-club-information button{justify-content:space-between;width:100%;padding:0 14px;color:var(--texto)}
+ .cts-passos :is(.ctm-panel>h3,.ctm-panel-heading h3){font:700 24px/1.2 Oswald,sans-serif}
+ .cts-passos>.ctm-panel>h3{margin:20px 20px 14px}
+
+ .ct-actions>h2,.ct-actions>h2+p{text-align:left}
+ .ct-actions h2:not(.cal-temporada *){font-size:30px;margin:6px 0}
+ .ct-actions p:not(.cal-temporada *){font-size:14px;line-height:1.5}
+ .ct-primary:not(.cal-temporada *){min-height:54px;border-radius:12px;background:var(--gelo);color:var(--tinta);font:700 16px Inter,sans-serif!important;transition:background .18s}
+ .ct-primary:not(.cal-temporada *):hover:not(:disabled){background:#c8eeff}
+ .jr-fases{justify-content:flex-start;padding:0 0 14px;color:var(--suave)}
+ .jr-fases :is(span,b,i){font-size:13px}
+ .jr-fases .jr-atual{color:var(--gelo)}
+ .jr-fases .jr-atual b{background:var(--gelo);border-color:var(--gelo);color:var(--tinta)}
+ .ct-prep-optional{min-height:48px;border:1px solid #ffffff38;border-radius:12px;background:none;color:var(--texto);font:600 15px Inter,sans-serif!important}
+ .ct-prep-optional:hover:not(:disabled){background:#ffffff14}
+ .ct-season-preview:not(.cal-temporada *){padding:16px;border:0;border-radius:12px;background:var(--interno)}
+ .ct-season-preview strong{font-size:18px}
+ .ct-season-preview span{font-size:14px;color:var(--suave)}
+ .ct-actions h3:not(.cal-temporada *){font-size:22px;margin:16px 0 8px}
+ .ct-prep-optional+p{margin-top:12px}
+ .ct-v6-anual{margin-top:14px;padding:0;border:0;background:none}
+ .ct-v6-anual h3{font-size:22px;margin:10px 0 4px}
+ .ct-decisions:not(.cal-temporada *){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+ .ct-decisions:not(.cal-temporada *) button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:100%;padding:18px;border:1px solid var(--linha);border-radius:12px;background:var(--interno);text-align:left;transition:border-color .18s,transform .18s}
+ .ct-decisions:not(.cal-temporada *) button:hover:not(:disabled){border-color:var(--gelo);transform:translateY(-2px)}
+ .ct-decisions strong{font-size:16px;color:var(--texto)}
+ .ct-decisions :is(span,small){font-size:14px;line-height:1.45;color:var(--suave)}
+ .ct-decisions b{margin-top:auto;font-size:14px;color:var(--gelo)}
+ .ct-annual-advanced{border-color:var(--linha)}
+ .ct-annual-advanced summary{min-height:44px;display:flex;align-items:center;font-size:14px}
+
+ /* Propostas de clubes */
+ .ct-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+ .ct-offer{padding:18px 14px;border:1px solid var(--linha);border-radius:14px;background:var(--interno);transition:border-color .18s,transform .18s}
+ .ct-offer:hover{border-color:var(--gelo);transform:translateY(-3px)}
+ :is(.ct-offer-label,.ct-offer-league,.ct-offer-country span,.ct-offer-detail){font-size:13px;color:var(--suave)}
+ .ct-offer-name{font:700 22px/1.2 Oswald,sans-serif}
+ .ct-offer-action-label{margin-top:10px;padding:10px 14px;width:100%;border-radius:10px;background:var(--gelo);color:var(--tinta);font-size:14px;font-weight:700;text-align:center}
+
+ /* Balanço da temporada */
+ .ct-annual-result{padding:20px;border:0;border-radius:14px;background:var(--interno)}
+ .ct-annual-result>.ct-eyebrow{font-size:14px;letter-spacing:0;color:var(--gelo);text-transform:lowercase;display:inline-block}
+ .ct-annual-result>.ct-eyebrow:first-letter{text-transform:uppercase}
+ .ct-annual-club h3{font-size:28px;margin:0}
+ .ct-v6-liga strong{font-size:15px}
+ .ct-annual-cups>div{display:flex}
+ .ct-annual-cups strong{margin-left:auto;max-width:60%;text-align:right}
+ .ct-v6-liga b{font:700 20px Oswald,sans-serif}
+ .ct-annual-stats>div{background:#050d1a66;border:0;border-radius:10px}
+ .ct-annual-stats strong{font:700 28px/1.2 Oswald,sans-serif}
+ .ct-annual-stats span,.ct-v6-confianca span{font-size:14px;color:var(--suave)}
+ .ct-annual-board-feedback{border:0;border-radius:10px;background:#050d1a66}
+ .ct-annual-board-feedback>*,.ct-annual-cups *{font-size:14px}
+ .ct-annual-cups>div{border-color:var(--linha);min-height:44px}
+ :is(.ct-positive,.ct-warning){font-size:14px}
+
+ /* Ficha */
+ .ct-identity{grid-template-columns:64px minmax(0,1fr);gap:14px}
+ .ct-rating{width:64px;border:0;border-radius:12px;background:var(--gelo);color:var(--tinta)}
+ .ct-rating :is(span,strong){color:inherit}
+ .ct-rating>span{font-size:12px;font-weight:700}
+ .ct-rating>strong{font:700 32px/1 Oswald,sans-serif}
+ .ct-person{background:none}
+ .ct-person h2{font:700 24px/1.15 Oswald,sans-serif}
+ .ct-badges{gap:8px}
+ .ct-badges span{border:0;background:none;padding:0;font-size:13px;color:var(--suave)}
+ .ct-role{text-transform:lowercase}
+ .ct-current-club{font-size:14px}
+ :is(.ct-contract,.ct-stats){border-color:var(--linha)}
+ :is(.ct-contract span,.ct-stats span){font-size:13px;letter-spacing:0;color:var(--suave);text-transform:lowercase}
+ :is(.ct-contract span,.ct-stats span):first-letter{text-transform:uppercase}
+ :is(.ct-contract strong,.ct-stats strong){font:700 22px/1.2 Oswald,sans-serif;letter-spacing:0}
+ .ct-stats i{display:none}
+ .ct-trophy-shelf.vc-shelf{padding:0 14px;border:0;border-radius:12px;background:var(--interno);min-height:54px}
+ .vc-shelf-header strong{font-size:13px}
+ .ct-wallet-button{min-height:54px;border:0;border-radius:12px;background:var(--interno);color:var(--texto);font-size:14px!important;transition:background .18s}
+ .ct-wallet-button:hover{background:#1a3150}
+ .ct-wallet-button{gap:10px;text-align:left;justify-content:space-between}
+ .ct-wallet-button *{color:inherit;text-align:left}
+ .ct-wallet-button>span{font-size:13px}
+ .ct-wallet-button strong{display:block;font:700 20px/1.2 Oswald,sans-serif}
+ :is(.ct-profile,.ct-board) details:not(.ct-annual-advanced,.cal-temporada *)>summary{min-height:44px;display:flex;align-items:center;font-size:14px}
+ .ct-wallet-button small{font-size:13px;letter-spacing:0;color:var(--suave)}
+
+ /* Temporadas */
+ .ct-timeline .ctm-panel-heading{padding-bottom:12px}
+ .ct-timeline-row{grid-template-columns:44px minmax(0,1fr) 46px 46px 46px 52px}
+ .ct-timeline-heading{margin:0 20px;border-color:var(--linha)}
+ .ct-timeline .ct-timeline-heading.ct-timeline-row>span{font-size:12px;color:var(--suave)}
+ .ct-timeline-body{padding:6px 20px 14px;min-height:0}
+ :is(.ct-season-button,.ct-season:nth-child(even)>.ct-season-button,.ct-current-row){min-height:52px;border:0;border-radius:10px;background:var(--interno)}
+ .ct-season-button:hover,.ct-season-button[aria-expanded=true]{background:#1a3150}
+ :is(.ct-age,.ct-season:nth-child(even) .ct-age){background:none;font:700 18px Oswald,sans-serif;color:var(--gelo)}
+ :is(.ct-season-club strong,.ct-number,.ct-position){font-size:14px}
+ .ct-timeline-total{margin:0 20px;border-color:var(--linha);font-size:14px}
+ .ct-timeline-total *{font-size:14px}
+
+ .mv-noticias li{padding:10px 0;border:0;border-bottom:1px solid var(--linha);border-radius:0;background:none}
+ .mv-noticias li>p{font-size:14px}
+ .ct-footer{border-color:var(--linha)}
+ .ct-footer button{min-height:44px;border:1px solid #ffffff2e;border-radius:10px;font-size:14px!important}
+}
+
+/* Calendário do treinador: o palco do próximo jogo dentro do painel de ação. */
+html body .rp.ct-root .ct.ct-manager.ct-sig{
+ .ct-actions:has(.sig-agenda){padding:0;border:0;background:none}
+ .ct-actions:has(.sig-agenda)>.jr-fases{display:none}
+ .cal-palco{padding:22px 24px 24px;border-radius:16px}
+ .cal-filtro{margin:16px 0 4px}
+ .cal-colunas{padding:16px 0 0}
+ .sig-agenda .cal-proximo{grid-template-columns:minmax(0,1fr) 320px;gap:10px 32px}
+ .cal-duelo strong{font-size:clamp(20px,2.4vw,34px)}
+ .cal-topo .cal-situacao:nth-of-type(1){margin-left:auto}
+ .cal-palco+.cts-passos{margin-top:20px}
+ .cal-duelo>b{font-size:44px}
+ .sig-agenda .ct-primary{min-height:56px;font:700 16px Inter,sans-serif!important}
+ .cal-dossie summary{font-size:14px;padding:6px 0}
+ .ct-medico-historia picture{display:none}
+ .cal-dossie{margin:0;padding:0 14px;border-color:#ffffff2e;border-radius:10px;background:#050d1a99}
+ .ct-medico-historia{padding:20px;border:1px solid var(--linha);border-radius:16px;background:var(--painel)}
+ .ct-medico-historia>header{min-height:84px;border:0;border-radius:12px}
+ .ct-medico-historia h3{font:700 21px/1.25 Oswald,sans-serif}
+ .ct-medico-historia header small{display:none}
+ .ct-medico-historia :is(p,small,summary,label){font-size:14px;line-height:1.5}
+ .ct-medico-historia label{display:grid;gap:8px}
+}
+@media(max-width:1180px){
+ html body .rp.ct-root .ct.ct-manager.ct-sig{
+  .sig-agenda .cal-proximo{grid-template-columns:minmax(0,1fr)}
+  .sig-agenda .cal-proximo>*{grid-column:1;grid-row:auto}
+  .cal-colunas{grid-template-columns:minmax(0,1fr)}
+  .ct-board{grid-template:"acao" "passos" "ficha" "trajeto" "mundo"/minmax(0,1fr)}
+ }
+}
+@media(max-width:900px){
+ html body .rp.ct-root .ct.ct-manager.ct-sig{
+  .ctm-sidebar{padding:6px;background:#0b1828f5}
+  .ctm-sidebar-club{display:none}
+  :is(.cts-passos,.cts-mundo){grid-template-columns:minmax(0,1fr)}
+ }
+}
+@media(max-width:650px){
+ html body .rp.ct-root .ct.ct-manager.ct-sig{
+  --ctm-recuo:16px;
+  .ct-manager-main,.ct-board{gap:14px}
+  .ctm-sidebar{border-radius:14px 14px 0 0;border-top:1px solid var(--linha);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .ctm-sidebar nav button{font-size:11px!important;min-height:52px}
+  .ctm-page-heading{flex-wrap:nowrap;min-height:44px}
+  .ctm-page-heading h1{font-size:26px}
+  .ctm-view-geral>.ctm-hero{order:0}
+  .ctm-hero,.ctm-hero-content{min-height:112px}
+  .ctm-hero-content{padding:14px 16px}
+  .ctm-hero-bottom{display:none}
+  .ctm-hero-club{margin:10px 0 0}
+  .ctm-hero-club>:first-child{flex:none;width:46px!important;height:46px!important}
+  .ctm-hero-club h2{font-size:21px}
+  .jr-fases{justify-content:space-between;gap:4px}
+  .jr-fases :is(span,b,i){font-size:12px}
+  .ctm-hero-club{max-width:78%}
+  .ctm-hero-club h2{font-size:24px}
+  .ct-actions{padding:16px}
+  .cal-palco{padding:16px}
+  .cal-topo{flex-wrap:wrap}
+  .cal-topo .dx-liga-marca{flex:1 1 100%}
+  .cal-topo .cal-situacao{flex:1;align-items:flex-start}
+  .cal-topo .cal-situacao strong{font-size:30px}
+  .ct-timeline-row{grid-template-columns:34px minmax(0,1fr) 34px 32px 30px 40px}
+  .ct-timeline .ct-timeline-heading.ct-timeline-row>span{font-size:11px}
+  .ct-timeline-heading{margin-inline:14px}.ct-timeline-body{padding-inline:14px}
+  .ctm-decisao-principal{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ }
+}

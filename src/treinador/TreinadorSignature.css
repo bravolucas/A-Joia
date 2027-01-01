@@ -66,11 +66,19 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
 
  /* Visão geral: ação, pendências, ficha e temporadas */
  .ct-board{display:grid;grid-template:"acao acao" "passos passos" "ficha trajeto" "mundo mundo"/320px minmax(0,1fr);gap:20px;align-items:start}
- .ct-actions{grid-area:acao;padding:22px}
- .cts-passos{grid-area:passos}
- .ct-profile{grid-area:ficha;padding:20px}
- .ct-timeline{grid-area:trajeto;padding:0 0 4px;overflow:hidden}
- .cts-mundo{grid-area:mundo}
+ /* Áreas da grade só valem dentro do quadro: a aba Carreira usa a mesma lista de temporadas. */
+ &.ct-sig .ct-manager-main>*{grid-area:auto}
+ .ct-board>.ct-actions{grid-area:acao}
+ .ct-board>.cts-passos{grid-area:passos}
+ .ct-board>.ct-profile{grid-area:ficha}
+ .ct-board>.ct-timeline{grid-area:trajeto}
+ .ct-board>.cts-mundo{grid-area:mundo}
+ .ct-actions{padding:22px}
+ .ct-profile{padding:20px}
+ .ct-timeline{padding:0 0 4px;overflow:hidden}
+ .ct-manager-main>.ct-timeline{min-height:0;height:auto}
+ .ct-manager-main>.ct-timeline .ct-timeline-body{min-height:0;height:auto}
+ .ctm-panel>details:not([class]){margin-inline:20px}
  :is(.cts-passos,.cts-mundo){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
  :is(.cts-passos,.cts-mundo)>:only-child{grid-column:1/-1}
  .cts-passos:empty{display:none}
@@ -155,7 +163,7 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
  :is(.ct-contract strong,.ct-stats strong){font:700 22px/1.2 Oswald,sans-serif;letter-spacing:0}
  .ct-stats i{display:none}
  .ct-trophy-shelf.vc-shelf{padding:0 14px;border:0;border-radius:12px;background:var(--interno);min-height:54px}
- .vc-shelf-header strong{font-size:13px}
+ .vc-shelf-header :is(strong,span){font-size:13px}
  .ct-wallet-button{min-height:54px;border:0;border-radius:12px;background:var(--interno);color:var(--texto);font-size:14px!important;transition:background .18s}
  .ct-wallet-button:hover{background:#1a3150}
  .ct-wallet-button{gap:10px;text-align:left;justify-content:space-between}

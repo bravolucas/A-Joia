@@ -42,7 +42,16 @@ for(const width of [320,390,768,1024,1366])test(`central do treinador: próximo 
  const miudo=await page.evaluate(()=>[...document.querySelectorAll('.ct-sig .ct-board *')].filter(x=>[...x.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&x.getBoundingClientRect().width&&parseFloat(getComputedStyle(x).fontSize)<11).map(x=>x.textContent.trim().slice(0,30)));
  expect(miudo).toEqual([]);
  const nav=page.getByRole('navigation',{name:'Áreas do treinador'});
- for(const nome of ['Elenco','Clube','Visão geral']){await nav.getByRole('button',{name:nome,exact:true}).click();await expect(nav.getByRole('button',{name:nome,exact:true})).toHaveAttribute('aria-current','page');expect(await semEstouro(page)).toBe(true);}
+ // Ao voltar à Visão geral o navegador restaura a rolagem que ela tinha (F10.3): parte do topo.
+ await page.evaluate(()=>scrollTo(0,0));
+ for(const nome of ['Elenco','Transferências','Calendário','Competições','Estatísticas','Carreira','Clube','Treinadores','Visão geral']){
+  await nav.getByRole('button',{name:nome,exact:true}).click();await expect(nav.getByRole('button',{name:nome,exact:true})).toHaveAttribute('aria-current','page');
+  const titulo=page.locator('.ctm-page-heading h1');await expect(titulo).toBeInViewport();
+  // Uma grade vazando entre áreas espreme o título e cria colunas fantasmas.
+  const larguras=await page.evaluate(()=>{const m=document.querySelector('.ct-manager-main');return [document.querySelector('.ctm-page-heading').getBoundingClientRect().width,m.clientWidth-parseFloat(getComputedStyle(m).paddingLeft)-parseFloat(getComputedStyle(m).paddingRight)];});
+  expect(larguras[0],nome).toBeGreaterThan(larguras[1]-2);
+  expect(await semEstouro(page),nome).toBe(true);
+ }
  expect(await lerSave(page)).toEqual(antes);expect(erros).toEqual([]);
 });
 test('pré-temporada: escolher e simular vem logo após o clube e a loja continua acessível',async({page})=>{

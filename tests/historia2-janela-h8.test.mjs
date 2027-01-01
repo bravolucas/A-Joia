@@ -53,7 +53,7 @@ function carreira(codigo,politica,maxTemp=3){
 
 test('H8 troca imediata: muda no meio do ano, estatísticas conciliadas por clube e papel prometido no contrato',{timeout:600000},()=>{
  let pedido=null;
- const r=carreira('H8-T1',(a,k)=>{
+ const r=carreira('H8-T8',(a,k)=>{
   const o=k.janelaH8.ofertas.find(x=>x.modo==='imediata');
   if(!o)return {acao:'recusar'};
   assert.ok(PAPEIS_CONTRATO.some(p=>p.id===o.papel),'proposta traz papel prometido');
@@ -78,7 +78,7 @@ test('H8 troca imediata: muda no meio do ano, estatísticas conciliadas por club
 
 test('H8 acordo para o fim da temporada é cumprido no fechamento',{timeout:600000},()=>{
  let alvo=null;
- const r=carreira('H8-T1',(a,k)=>{
+ const r=carreira('H8-T8',(a,k)=>{
   const o=k.janelaH8.ofertas.find(x=>x.modo!=='imediata');
   if(!o||alvo)return {acao:'recusar'};
   alvo={clube:o.clube,ano:k.ano,papel:o.papel};return {acao:'aceitar',clube:o.clube};
@@ -104,7 +104,7 @@ test('H8 perfis de empresário mexem na chance; cobrir é mais difícil; limites
 
 function naJanela(){
  let estado=null;
- try{simularCarreiraAutomatica({nome:'Mesa H8',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',ritmo:'normal',codigo:'H8-T1',pe:'destro',numero:9,simulacaoLiga:'jogo-a-jogo'},undefined,undefined,{
+ try{simularCarreiraAutomatica({nome:'Mesa H8',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',ritmo:'normal',codigo:'H8-T8',pe:'destro',numero:9,simulacaoLiga:'jogo-a-jogo'},undefined,undefined,{
   motorAtivo:FLAGS,prepararCard,janelaH8:(a,k)=>{throw Object.assign(Error('janela'),{estado:{c:a,card:k}});}});}
  catch(e){if(!e.estado)throw e;estado=e.estado;}
  assert.ok(estado,'chegou a uma janela');return estado;

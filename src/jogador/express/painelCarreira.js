@@ -1,4 +1,6 @@
 // Visão derivada do save: não altera o motor, nem os totais persistidos.
+/** A nota com que o ano foi jogado: num bônus (ou tombo) de uma temporada só, é ela que conta a história do ano. */
+export const ovrDoAno=t=>t?.dilema?.ovrAno??t?.ovrDepois;
 const chaves=['jogos','gols','assist','defesas','cleanSheets'];
 const zero=()=>Object.fromEntries(chaves.map(k=>[k,0]));
 const valor=(obj,k)=>Number.isFinite(obj?.[k])?Math.max(0,obj[k]):0;

@@ -1,3 +1,4 @@
+import {ovrDoAno} from './painelCarreira.js';
 import {RETRATOS_CARTA} from '../../comum/posesCinematicas.js';
 // Identidade visual: apenas metadados. OVR e conquistas não são alterados pelas cartas.
 export const RANGS_CARTA = [
@@ -103,9 +104,10 @@ export function cartasDaCarreira(estado){
  }
  // Hall pessoal: memoriza o pico real, não cria título ou OVR artificial.
  if((estado.etapa==='fim'||estado.tecnicoExpress)&&anos.length){
- const melhor=anos.reduce((a,b)=>Math.max(b.ovrAntes,b.ovrDepois)>Math.max(a.ovrAntes,a.ovrDepois)?b:a);
- const pico=Math.max(melhor.ovrAntes,melhor.ovrDepois);
- criar('hall',melhor.ano,pico,melhor.clube,melhor.idade+(melhor.ovrDepois>=melhor.ovrAntes?1:0),'hall','Pico da carreira');
+ const nota=a=>Math.max(a.ovrAntes,a.ovrDepois,ovrDoAno(a));
+ const melhor=anos.reduce((a,b)=>nota(b)>nota(a)?b:a);
+ const pico=nota(melhor),noAno=pico>Math.max(melhor.ovrAntes,melhor.ovrDepois);
+ criar('hall',melhor.ano,pico,melhor.clube,melhor.idade+(!noAno&&melhor.ovrDepois>=melhor.ovrAntes?1:0),'hall','Pico da carreira');
  }
  return cartas;
 }

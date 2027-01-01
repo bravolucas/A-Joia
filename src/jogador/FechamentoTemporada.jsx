@@ -28,6 +28,10 @@ export default function FechamentoTemporada({signature=false,c,card,onContinuar,
  const avancar=async()=>{if(trava.current)return;trava.current=true;try{await onCelebracao?.(celebracaoIndice+1);}finally{trava.current=false;}};
  const continuar=async()=>{if(trava.current)return;trava.current=true;try{await onContinuar();}finally{trava.current=false;}};
  useEffect(()=>{const el=ref.current,anterior=document.activeElement;el.showModal();const liberar=bloquearRolagem(document.body);return()=>{el.close();liberar();anterior?.focus({preventScroll:true});};},[]);
+ // "Ver resumo" e "Continuar carreira" ocupam o mesmo lugar: um toque duplo pularia o resumo.
+ const [visto,V]=useState(evento),chegou=!!visto&&!evento,botao=useRef(null);
+ useEffect(()=>{if(!chegou)return;const t=setTimeout(()=>V(null),400);return()=>clearTimeout(t);},[chegou]);
+ const esperou=useRef(false);useEffect(()=>{if(chegou)esperou.current=true;else if(esperou.current){esperou.current=false;botao.current?.focus({preventScroll:true});}},[chegou]);
  const antes=card.ovrAntes??card.ovr??card.ovrDepois,depois=card.ovrDepois??card.ovr,delta=depois-antes;
  const nacional=selecionado&&['copaMundo','continentalSelecao'].includes(selecionado.tipo),nomeEquipe=nacional?NACIONALIDADES.find(n=>n.id===c.nac)?.label||c.nac:card.clube,emblema=nacional?bandeiraDe(c.nac):escudoDe(card.clube);
  const premio=selecionado&&['bolaOuro','botaOuro'].includes(selecionado.tipo);
@@ -44,7 +48,7 @@ export default function FechamentoTemporada({signature=false,c,card,onContinuar,
   card.fidelidade&&{icone:'🏠',texto:`${card.fidelidade}º ano seguido no clube`},
  ].filter(Boolean);
  const numeros=<div className="ft-numeros">{[['Jogos',card.jogos],['Gols',card.gols],['Assistências',card.assist]].map(([rotulo,valor])=><div key={rotulo}><strong>{valor??0}</strong><span>{rotulo}</span></div>)}</div>;
- return createPortal(<dialog ref={ref} className={`ft-modal ${signature?'ft-signature':''} ${evento?'ft-apresentacao':''} ${ganhou&&(!evento||evento.tipo!=='bolaOuro'||evento.posicao===1)?'ft-campeao':''}`} aria-label={evento?`Resultado da temporada ${card.ano} · ${evento.tipo==='bolaOuro'?'Bola de Ouro':evento.tipo==='titulo'?'Título conquistado':evento.titulo}`:`Fim da temporada ${card.ano}`} onCancel={e=>{e.preventDefault();evento?avancar():continuar();}}>
+ return createPortal(<dialog ref={ref} className={`ft-modal ${signature?'ft-signature':''} ${evento?'ft-apresentacao':''} ${ganhou&&(!evento||evento.tipo!=='bolaOuro'||evento.posicao===1)?'ft-campeao':''}`} aria-label={evento?`Resultado da temporada ${card.ano} · ${evento.tipo==='bolaOuro'?'Bola de Ouro':evento.tipo==='titulo'?'Título conquistado':evento.titulo}`:`Fim da temporada ${card.ano}`} onCancel={e=>{e.preventDefault();evento?avancar():!chegou&&continuar();}}>
   {evento?<><header className="ft-cabecalho"><span>TEMPORADA {card.ano}</span><strong>{celebracaoIndice+1} de {eventos.length}</strong></header><ResultadoTemporada key={evento.id} evento={evento} card={card} c={c}/><footer><button onClick={avancar}>{celebracaoIndice+1<eventos.length?'Próximo resultado':'Ver resumo da temporada'} <span>→</span></button></footer></>:<>
   <header className="ft-cabecalho"><span>TEMPORADA {card.ano}</span><strong>{ganhou?'Uma conquista para a sua história':'Temporada concluída'}</strong></header>
   <div className="ft-corpo" role={signature?"region":undefined} aria-label={signature?"Resumo da temporada":undefined}>{!signature&&<ImpactoJogador avaliacao={card.avaliacaoForca}/>}
@@ -73,7 +77,7 @@ export default function FechamentoTemporada({signature=false,c,card,onContinuar,
     {extras.length>0&&<details className="ft-campanha"><summary>Mais acontecimentos ({extras.length})</summary>{extras.map((t,i)=><p key={i}><TextoComLinks pessoas={pessoasRecordes}>{t}</TextoComLinks></p>)}</details>}
    </section>
   </div>
-  <footer><button onClick={continuar}>Continuar carreira <span>→</span></button><small>Temporada registrada. Vamos ao próximo capítulo.</small></footer>
+  <footer><button ref={botao} disabled={chegou} onClick={continuar}>Continuar carreira <span>→</span></button><small>Temporada registrada. Vamos ao próximo capítulo.</small></footer>
  </>}
  </dialog>,document.body);
 }

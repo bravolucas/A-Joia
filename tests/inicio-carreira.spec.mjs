@@ -4,7 +4,7 @@ import {normalizarSave} from '../src/completo/save.js';
 import {CLUBES} from '../src/dados/data.js';
 import {gerarMundoJogadores,simularTemporada} from '../src/comum/lib.js';
 const base='http://127.0.0.1:4173/A-Joia/';
-for(const [width,anoInicio] of [[390,2026],[1366,2025]])test(`calendário completo preserva início em ${anoInicio} e avança uma vez em ${width}px`,async({page})=>{
+for(const [width,anoInicio] of [[390,2026],[1366,2025],[390,2027]])test(`calendário completo preserva início em ${anoInicio} e avança uma vez em ${width}px`,async({page})=>{
  test.setTimeout(120000);await page.setViewportSize({width,height:850});await page.emulateMedia({reducedMotion:'reduce'});
  const clube=CLUBES.find(c=>c.nome==='Santos'),rival=CLUBES.find(c=>c.nome==='Flamengo'),linha=clube=>({clube,pts:0,j:0,v:0,e:0,d:0,gp:0,gc:0,sg:0});
  const s=normalizarSave({versao:1,nome:'Calendário Mundial',posicao:'MD',nacionalidade:'BRA',personalidade:'ascensao',pernaDominante:'destro',temporadas:[],mundo:gerarMundoJogadores(),aba:'carreira',modoSimulacao:'jogoAJogo',carreira:{posicao:'MD',clube,attrs:{velocidade:65,finalizacao:65,passe:65,drible:65,defesa:65,fisico:65,fintas:3,pernaRuim:3},anoInicio,idade:16,picoOvr:65,contrato:{salario:1000,multa:5000,anos:3,restantes:2}}});

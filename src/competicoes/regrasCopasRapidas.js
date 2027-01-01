@@ -1,3 +1,5 @@
+import {LIGAS_SUL_2027,vagasSulAbertura2027} from '../dados/ligasSul2027.js';
+import {CLUBES_SULAMERICANOS_EXTRAS,paisClubeSul} from './clubesInternacionais.js';
 import {campeoesSulComprovadosHistoria} from './provaTituloSulHistoria.js';
 import {classificacaoInternacionalSul} from './clubesInternacionais.js';
 import {simularCampanhaCopa} from '../treinador/copasEscolha.js';
@@ -46,6 +48,11 @@ export function calcularVagasRapidas({ano,classificacoesMundo={},torneios=[],lig
 export function snapshotInicioReal2027(){
  const ligas=divisoesIniciaisPorAno(2027,CLUBES);
  const vagas=vagasBrasileirasIniciais2027(calcularVagasRapidas({ano:2026,ligasMundo:ligas}),CLUBES);
+ const paises=new Set(Object.values(LIGAS_SUL_2027).map(l=>l.pais));
+ for(const c of [...CLUBES,...CLUBES_SULAMERICANOS_EXTRAS]){
+  if(paises.has(paisClubeSul(c.nome)||c.pais))delete vagas[c.nome];
+ }
+ Object.assign(vagas,vagasSulAbertura2027());
  return {ano:2027,ligas,vagasInternacionaisAno:2027,vagasInternacionaisClubes:vagas};
 }
 export function classificacoesHistoricas(a,ligasMundo={}){

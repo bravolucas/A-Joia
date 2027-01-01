@@ -2,7 +2,9 @@ import {test,expect} from '@playwright/test';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 import {criarJogador,jogarTemporada,abrirJanelaH8,decidirJanelaH8,aplicarMomento,resolverCopaAuto,ovrDe} from '../src/jogador/rapido.js';
 import {avancarCalendarioJogador,proximoCompromissoJogador,concluirEventoJogador} from '../src/jogador/copasJogador.js';
-import {CLUBES} from '../src/dados/data.js';
+import {ANO_INICIO} from '../src/dados/data.js';
+import {DIVISOES_BRASIL_2027} from '../src/dados/temporadaInicial2027.js';
+import {regulamentoSerieC} from '../src/simulacao/serieC.js';
 import {iniciarLivroH6} from '../src/jogador/historia2/participacao.js';
 import {iniciarCicloH} from '../src/jogador/historia2/cicloTemporada.js';
 import {prepararEscalacaoH} from '../src/jogador/historia2/escalacaoLiga.js';
@@ -13,11 +15,11 @@ const url=process.env.AJOIA_TEST_URL||'http://127.0.0.1:4173/A-Joia/';
 const FLAGS={versao:1,ativo:true,registros:[],motorLiga:1,motorEvolucao:1,motorSaude:1,motorEstatisticas:1,motorProducao:1,motorProducaoAtiva:1,motorNotas:1,motorPosicional:1,motorCopasAutomaticas:1,motorPlayoffs:1,motorProrrogacao:1,motorMercado:1};
 const prepararCard=(a,k)=>iniciarSaudeH7(a,iniciarEvolucaoH4(a,prepararEscalacaoH(a,iniciarCicloH(a,iniciarLivroH6(a,k,{optIn:true})),ovrDe(a))));
 
-/** Temporada real na Série C, pausada antes da rodada pedida (20 em diante: quadrangular). */
-const fixtures={};
+/** Temporada real na Série C, pausada antes da rodada pedida (depois da primeira fase: quadrangular). */
+const PRIMEIRA_FASE=regulamentoSerieC(ANO_INICIO).rodadas,fixtures={};
 function salvarNaRodada(rodada){
  if(fixtures[rodada])return fixtures[rodada];
- const clube=CLUBES.find(x=>x.liga==='serieC').nome;
+ const clube=DIVISOES_BRASIL_2027.serieC[0];
  let c=criarJogador({nome:'Atleta C',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',codigo:'SC-NAV',simulacaoLiga:'jogo-a-jogo',ritmo:'normal'}),card;
  c.museuId='serie-c-nav';c.clubeNome=clube;c.primeiroClube=clube;c.flags.baseEscolhida=true;c.historia2={...FLAGS};
  ({c,card}=jogarTemporada(c,{copasInterativas:true,prepararCard}));
@@ -35,19 +37,19 @@ function salvarNaRodada(rodada){
 
 for(const width of [360,1366])test(`Série C: da primeira fase ao quadrangular em ${width}px`,async({page},info)=>{
  test.setTimeout(180000);
- const estado=structuredClone(salvarNaRodada(19));
+ const estado=structuredClone(salvarNaRodada(PRIMEIRA_FASE));
  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.goto(url);await instalarSave(page,estado);await page.reload();
  await page.getByRole('button',{name:/Continuar · Atleta C/}).click();
  const partida=page.getByRole('dialog');
- await expect(partida).toContainText('Rodada 19 de 19');
- await page.screenshot({path:info.outputPath(`serie-c-rodada19-${width}.png`),animations:'disabled'});
+ await expect(partida).toContainText(`Rodada ${PRIMEIRA_FASE} de ${PRIMEIRA_FASE}`);
+ await page.screenshot({path:info.outputPath(`serie-c-ultima-rodada-${width}.png`),animations:'disabled'});
  await partida.getByRole('button',{name:/Manter o plano/}).click();
  await expect(partida).toContainText('APÓS A RODADA');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  const salvo=await lerSave(page);
- expect(salvo.card.ligaPropria.rodadas).toHaveLength(25);
+ expect(salvo.card.ligaPropria.rodadas).toHaveLength(PRIMEIRA_FASE+6);
  // Recarregar mantém os mesmos adversários e a próxima partida é do quadrangular.
  await page.reload();await page.getByRole('button',{name:/Continuar · Atleta C/}).click();
  expect((await lerSave(page)).card.ligaPropria.rodadas).toEqual(salvo.card.ligaPropria.rodadas);
@@ -56,7 +58,7 @@ for(const width of [360,1366])test(`Série C: da primeira fase ao quadrangular e
 
 for(const width of [360,1366])test(`Série C: partida e classificação do quadrangular em ${width}px`,async({page},info)=>{
  test.setTimeout(180000);
- const estado=structuredClone(salvarNaRodada(21));
+ const estado=structuredClone(salvarNaRodada(PRIMEIRA_FASE+2));
  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.goto(url);await instalarSave(page,estado);await page.reload();

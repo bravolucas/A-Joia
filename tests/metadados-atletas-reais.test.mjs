@@ -139,7 +139,8 @@ test('62 jogadores reais preservam idade e seleção em duas seeds independentes
     for (const mundo of [a,b]) {
       const encontrado = atleta(mundo, nome, clube);
       assert.ok(encontrado, `jogador não encontrado no elenco de origem: ${nome}`);
-      assert.equal(encontrado.idade, idade, `idade incorreta: ${nome}`);
+      // A tabela traz a idade na abertura de 2026; o nascimento é fixo e cada ano soma um.
+      assert.equal(encontrado.idade, idade + ANO_INICIO - 2026, `idade incorreta: ${nome}`);
       assert.equal(encontrado.nac, nac, `seleção incorreta: ${nome}`);
     }
   }

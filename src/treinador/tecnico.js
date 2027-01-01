@@ -445,18 +445,20 @@ export function vinculosComoJogador(c) {
   }).sort((a,b) => b.afinidade - a.afinidade);
 }
 export function opcoesInicioTecnico(c) {
+  // As divisões são as da carreira (acessos e quedas já ocorridos), não as do cadastro.
+  const clubes = CLUBES_CONVITES_TECNICO.map(x => ({...x, liga: c.ligas?.[x.nome] || x.liga}));
   const vinculos = vinculosComoJogador(c);
   const reputacao = limitar(Math.round(25 + (c.legado?.pontos || 0) / 22), 25, 85);
   const teto = calcularOvrTecnico({ reputacao }) + 18;
   const elegiveis = vinculos.filter(v => v.torcida >= 90 && v.temporadas >= 4 && v.titulos >= 2 &&
-    !['serieD', 'fora-piramide'].includes(CLUBES_CONVITES_TECNICO.find(c => c.nome === v.clube)?.liga)).slice(0, 2);
+    !['serieD', 'fora-piramide'].includes(clubes.find(x => x.nome === v.clube)?.liga)).slice(0, 2);
   const opcoes = elegiveis.map(v => {
-    const dados = CLUBES_CONVITES_TECNICO.find(x => x.nome === v.clube);
+    const dados = clubes.find(x => x.nome === v.clube);
     // Clube grande dá ao ídolo novato só um contrato de um ano: a meta precisa vir.
     return { ...v, pais:dados?.pais, liga:dados?.liga, elenco:dados?.elenco, salario:dados?.salario, contratoCurto: (dados?.elenco ?? 0) >= CONTRATO_CURTO_ELENCO, motivo: v.idolatria ? 'Ídolo do clube' : 'Ex-jogador com vínculo forte' };
   });
   const pais = c.paisInicioTecnico || CLUBES_CONVITES_TECNICO.find(x => x.nome === c.clubeNome)?.pais || 'Brasil';
-  const candidatos = CLUBES_CONVITES_TECNICO.filter(x => !['serieD', 'fora-piramide'].includes(x.liga) &&
+  const candidatos = clubes.filter(x => !['serieD', 'fora-piramide'].includes(x.liga) &&
     x.elenco <= teto && x.exigencia <= reputacao + 8 && !opcoes.some(o => o.clube === x.nome));
   const rng = geradorTecnico(`${c.nome}|${c.ano}|inicio-tecnico`);
   const ordem = candidatos.map(x => ({...x, ordem: rng() + (x.pais === pais ? 1 : 0)})).sort((a,b) => b.ordem-a.ordem);
@@ -483,7 +485,7 @@ export function iniciarNoClubeIdolo(c, clube) {
   const idoloMaximo=vinculosComoJogador(c).some(v=>v.clube===clube&&v.torcida>=90&&v.temporadas>=4&&v.titulos>=2);
   const nivelCompativel=dadosClube&&dadosClube.elenco<=calcularOvrTecnico(c.tecnico)+18&&dadosClube.exigencia<=c.tecnico.reputacao+8;
   if(!idoloMaximo&&!nivelCompativel) throw new Error('Clube incompatível com seu nível e sua história.');
-  return { ...c, tecnico: { ...c.tecnico, clube, pais: dadosClube?.pais || c.tecnico.pais, liga: dadosClube?.liga || c.tecnico.liga, elenco: dadosClube?.elenco || c.tecnico.elenco, salario: dadosClube?.salario || c.tecnico.salario, versaoSalario: VERSAO_SALARIO_TECNICO, torcida: limitar(55 + Math.round(opcao.afinidade * 0.35), 0, 100),
+  return { ...c, tecnico: { ...c.tecnico, clube, pais: dadosClube?.pais || c.tecnico.pais, liga: c.tecnico.ligasMundo?.[clube] || dadosClube?.liga || c.tecnico.liga, elenco: dadosClube?.elenco || c.tecnico.elenco, salario: dadosClube?.salario || c.tecnico.salario, versaoSalario: VERSAO_SALARIO_TECNICO, torcida: limitar(55 + Math.round(opcao.afinidade * 0.35), 0, 100),
     diretoria: limitar(60 + Math.round(opcao.afinidade * 0.15), 0, 100), clubeInicialEscolhido: true, retornoIdolo: !!opcao.idolatria,
     contratoCurto: opcao.contratoCurto ? { clube, ano: c.tecnico.ano } : null } };
 }
@@ -805,6 +807,7 @@ function montarCarreiraTecnico(c, {direta = false} = {}) {
   const memoriaJogador = direta ? {} : memoriaJogadorTecnico(c);
   return { ...c, tecnico: {
     modalidade:'historia',origem:direta?'treinador-independente':'historia-jogador',
+    ...(Object.keys(c.ligas||{}).length?{ligasMundo:{...c.ligas}}:{}),
     sementeDiretoria:String(c.codigo||`${c.nome||'treinador'}|${c.ano}|${c.idade}`),
     simulacaoLiga:c.simulacaoLiga==='principais'?'principais':'jogo-a-jogo', idadeInicio: c.idade, idade:c.idade, anoInicio:c.ano, ano: c.ano, vagasInicio:c.vagasInternacionaisClubes||null,vagasInicioAno:c.vagasInternacionaisAno||null, clube: clubeInicial, vinculosJogador, opcoesInicio, clubeInicialEscolhido: false, memoriaJogador,
     ...(direta ? {} : {herancaJogador:{rotulos:legadoNarrativo(c),reputacaoInicial:reputacao,explicacao:'Seu legado de jogador orienta a reputação inicial. Afinidade pode abrir portas, mas o nível esportivo continua limitando os convites.'}}),

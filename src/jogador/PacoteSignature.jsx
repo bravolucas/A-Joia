@@ -44,16 +44,13 @@ export default function PacoteSignature({tipo,opcoes,escolhido,restantes,bloquea
   {visivel&&<>
    <div className="cc-pack-baralho cc-baralho" role="group" aria-label={origem?'Origens disponíveis':'Personalidades disponíveis'}>
     {opcoes.map((i,n)=><button key={i.id} type="button" className="cc-carta cc-pack-carta cc-origem-carta" style={{'--ordem':n}} aria-pressed={escolhido===i.id} disabled={!pronto||bloqueado} onClick={()=>onEscolher(i.id)}>
-      <div className="cc-pack-moldura">
-       <div className="cc-pack-cab"><span className="cc-pack-marca">◆ A JOIA</span><span>{label}</span></div>
-       <div className="cc-pack-foto cc-origem-foto"><FotoCarta tipo={tipo} id={i.id}/><span className="cc-pack-foto-quina" aria-hidden="true"/></div>
-       <div className="cc-pack-nome"><h2>{i.nome||i.label}</h2></div>
-       <div className="cc-pack-miolo">
-        <p className="cc-origem-desc">{i.desc}</p>
-        {origem&&i.perk&&<div className="cc-origem-perk"><span>VANTAGEM INICIAL</span><b>{i.perk}</b></div>}
-        {!origem&&<div className="cc-pack-atributos"><div><span>AUGE ATÉ</span><strong>{i.picoFim}<small> anos</small></strong></div><div><span>DECLÍNIO A PARTIR DE</span><strong>{i.declinioApartir}<small> anos</small></strong></div></div>}
-        <span className="cc-origem-escolher">{escolhido===i.id?'✓ Escolhido':'Escolher carta'} <i aria-hidden="true">→</i></span>
-       </div>
+      <div className="cc-pack-foto cc-origem-foto"><FotoCarta tipo={tipo} id={i.id}/></div>
+      <div className="cc-pack-miolo">
+       <h2>{i.nome||i.label}</h2>
+       <p className="cc-origem-desc">{i.desc}</p>
+       {origem&&i.perk&&<div className="cc-origem-perk"><span>Vantagem inicial</span><b>{i.perk}</b></div>}
+       {!origem&&<div className="cc-pack-atributos"><div><span>Auge até</span><strong>{i.picoFim}<small> anos</small></strong></div><div><span>Declínio a partir de</span><strong>{i.declinioApartir}<small> anos</small></strong></div></div>}
+       <span className="cc-origem-escolher">{escolhido===i.id?'✓ Escolhido':'Escolher carta'} <i aria-hidden="true">→</i></span>
       </div>
     </button>)}
    </div>

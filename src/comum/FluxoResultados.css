@@ -6,8 +6,6 @@
 /* Entrevista: consequência e continuar substituem as respostas no mesmo quadro. */
 .fluxo-coletiva-resultado{min-height:calc(100dvh - var(--altura-cabecalho,100px));max-height:calc(100dvh - var(--altura-cabecalho,100px));overflow:hidden}.fluxo-coletiva-resultado>.rp-painel{min-height:0;overflow:auto;flex:1}.fluxo-coletiva-resultado>.rp-btn{flex:none;position:sticky;bottom:0}.fluxo-coletiva-resultado .h-36{height:70px;margin-bottom:-38px}
 .rp-evento-resultado{display:flex;flex-direction:column;max-height:calc(100dvh - 130px)}.rp-evento-resultado>button[aria-label=Continuar]{flex:none;position:sticky;bottom:0;background:#16261d;padding-top:12px!important;border-top:1px solid #ffffff14}
-/* Ações da criação ficam acessíveis mesmo com formulário mais longo. */
-.cc{padding-bottom:100px}.cc footer{position:fixed;z-index:45;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,1120px);margin:0;padding:12px 24px max(12px,env(safe-area-inset-bottom));background:#101e17f5;backdrop-filter:blur(12px);border-top:1px solid #d9c17f33}.cc footer .cc-voltar{min-height:44px}
 /* Primeiro contrato: botão e contrato permanecem dentro da janela disponível. */
 .pc-tela .pc.pc-assinando .pc-cinema{height:calc(100dvh - 100px);min-height:0;max-height:calc(100dvh - 100px)}.pc-assinando .pc-documento{margin-top:20px}.pc-assinando .pc-pular{z-index:5;bottom:max(14px,env(safe-area-inset-bottom))}
 .anuncio-transferencia{overflow:hidden!important}.anuncio-transferencia .anuncio-conteudo{height:100dvh;min-height:0;padding:20px 20px max(14px,env(safe-area-inset-bottom));gap:10px}.anuncio-transferencia .anuncio-camisa-palco{flex:1;min-height:0;overflow:hidden}.anuncio-transferencia .anuncio-camisa{max-height:100%;width:auto;max-width:210px}.anuncio-transferencia .anuncio-cabecalho,.anuncio-transferencia .anuncio-identidade,.anuncio-transferencia .anuncio-termos{flex:none}.anuncio-transferencia .anuncio-termos{position:relative;z-index:3}.anuncio-transferencia .anuncio-dados{margin:8px 0}.anuncio-transferencia .anuncio-confirmar{min-height:48px;font-family:Inter,system-ui,sans-serif}.apresentacao-grande{overflow:hidden!important}.apresentacao-grande>.min-h-full{height:100dvh;min-height:0}.apresentacao-grande>.min-h-full>.h-\[460px\]{height:clamp(200px,48dvh,460px);flex:1;min-height:0}.apresentacao-grande>.min-h-full>div:last-child{flex:none;padding-top:12px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
@@ -19,4 +17,4 @@
 
 
 
-.cc:has(footer){padding-bottom:110px}.janela-conteudo.justify-center{justify-content:safe center}
+.janela-conteudo.justify-center{justify-content:safe center}

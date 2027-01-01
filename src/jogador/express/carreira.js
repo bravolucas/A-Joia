@@ -210,7 +210,8 @@ function simularAno(estado,cat,treino,situacao=null){
  const mundial=ano%4===2?classificarMundial(cat.selecoes||[],seed+'|eliminatorias'):[];
  const selecaoRes=mundial.length===48?temporadaSelecaoExpress({ano,perfil,selecao,equipes:mundial,ultima:estado.temporadas.at(-1),semente:seed+'|mundial'}):null;
  const complementar=estado.fluxoDireto?selecaoComplementarExpress({ano,perfil,selecao,catalogo:cat.selecoes,ultima:estado.temporadas.at(-1),semente:seed+'|internacional',mundial:selecaoRes}):null;
- const internacionais=[selecaoRes,complementar].filter(Boolean);
+ // Suspenso não joga por ninguém: nem clube, nem seleção, nem taça.
+ const fora=!!situacao?.suspenso,internacionais=[selecaoRes,complementar].filter(Boolean).map(r=>fora?{...r,convocado:false,titulo:false,usuario:null}:r);
  for(const r of internacionais)if(r.convocado&&r.usuario){
   campanhas.push({nome:r.nome,tipo:'selecao',resultado:fase(r.resultado),...(r.campeao?{campeao:r.campeao}:{})});
   stats.push({nome:r.nome,...r.usuario});
@@ -218,14 +219,14 @@ function simularAno(estado,cat,treino,situacao=null){
  const atleta=simularAtletaExpress({perfil,clube,competicoes:stats,posicoes:cat.posicoes,semente:seed,treino,situacao,equilibrioVersao:estado.equilibrioVersao??1,fluxoDireto:estado.fluxoDireto,experiencia:estado.experiencia});
  // Título de seleção exige pelo menos um jogo do atleta; convocação sozinha não basta.
  for(const r of internacionais)if(r.titulo&&atleta.card.porCompeticao.find(x=>x.nome===r.nome)?.jogos>0)titulos.push({nome:r.nome,tipo:'selecao',clube:selecao.nome});
- const card={...atleta.card,...(fases?{forcaClube:clube.forca,faseClube:fases[clube.nome]}:{}),ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos,campanhas,acesso,selecao:selecaoRes,...(estado.fluxoDireto?{selecoes:internacionais}:{}),treino,situacao:situacao?{id:situacao.id,titulo:situacao.titulo,opcao:situacao.opcao,nome:situacao.nome}:{id:situacaoExpress(estado)?.id||null,opcao:null},campeoes:campeoes.map(t=>({...t}))};
+ const card={...atleta.card,...(fases?{forcaClube:clube.forca,faseClube:fases[clube.nome]}:{}),ano,idade:perfil.idade,clube:clube.nome,ligaId:clube.liga,ligaNome:nomeLiga,posLiga:linha.posicao,titulos:fora?[]:titulos,campanhas,acesso,selecao:fora&&selecaoRes?internacionais[0]:selecaoRes,...(estado.fluxoDireto?{selecoes:internacionais}:{}),treino,situacao:situacao?{id:situacao.id,titulo:situacao.titulo,opcao:situacao.opcao,nome:situacao.nome}:{id:situacaoExpress(estado)?.id||null,opcao:null},campeoes:campeoes.map(t=>({...t}))};
  const rivais=gerarRivaisPremiosExpress({clubes,ligas:cat.ligas,semente:seed,campeoes,posicoesCatalogo:cat.posicoes,estatisticas,fluxoDireto:!!estado.fluxoDireto});
  const premio=rankingPremioExpress({perfil,card,rivais,nivelLiga:cat.ligas[clube.liga].mult,semente:seed,bonus:estado.experiencia===3?BONUS_BOLA_DE_OURO:0});
  card.premios=premio.premios;card.bolaOuro=premio;
  if(estado.experiencia===3)card.premios=[...card.premios,...premiosTemporadaExpress({perfil,card,rivais,semente:seed,anteriores:estado.temporadas,liga:torneios[clube.liga].classificacao})];
  if(estado.experiencia===3){
   const reencontro=reencontroExpress({temporadas:estado.temporadas,card,partidas:torneios[clube.liga].partidas,dono:estado.emprestimo?.dono,legado:legadoDaCarreira(estado,cat),semente:seed});
-  if(reencontro)card.reencontro=reencontro;
+  if(reencontro&&!fora)card.reencontro=reencontro;
   if(estado.chamado===clube.nome)card.volta=true;
  }
  const fechado=fecharHistoricoExpress({estado,card,perfilNovo:atleta.perfil});
@@ -430,12 +431,13 @@ export function avancarCarreiraExpress(estado,acao,cat){
   const base={...janela,etapa:'decisao',clube:destino,ofertas:[],dilema:undefined,emprestimo:undefined,...(chamado?{chamado:destino}:{}),
    ...(destino!==estado.clube?{perfil:{...perfil,exClubes:[...new Set([...(perfil.exClubes||[]),estado.clube])]},transferencias:[...estado.transferencias,{ano:estado.ano,clube:destino,origem:estado.clube,valor:valorDaSaida(estado,janela,destino,cat)}]}:{})};
   // O efeito permanente entra antes da temporada; o de fase sai quando ela termina.
-  const permanente=limitar(base.perfil.ovr+(x.ovr||0),40,97),fase=x.fase||0;
-  const pronto={...base,perfil:{...base.perfil,ovr:limitar(permanente+fase,40,97),potencial:limitar(Math.max(base.perfil.potencial+(x.teto||0),permanente),40,97)}};
-  const depois=simularAno(pronto,cat,'equilibrio',{id:'dilema:'+dilema.id,titulo:dilema.titulo,opcao:opcao.id,nome:opcao.nome,share:x.share||0,risco:x.risco||0,moral:0,...(x.papel||chamado?{papel:Math.max(x.papel||0,chamado?papelDoChamado(perfil,chamado).share:0)}:{}),...(x.lesao?{lesao:true}:{}),titulo2:x.titulo||0});
+  // A nota vai de 40 a 97: só sai no fim o que de fato entrou.
+  const permanente=limitar(base.perfil.ovr+(x.ovr||0),40,97),fase=limitar(permanente+(x.fase||0),40,97)-permanente;
+  const pronto={...base,perfil:{...base.perfil,ovr:permanente+fase,potencial:limitar(Math.max(base.perfil.potencial+(x.teto||0),permanente),40,97)}};
+  const depois=simularAno(pronto,cat,'equilibrio',{id:'dilema:'+dilema.id,titulo:dilema.titulo,opcao:opcao.id,nome:opcao.nome,share:x.share||0,risco:x.risco||0,moral:0,...(x.papel||chamado?{papel:Math.max(x.papel||0,chamado?papelDoChamado(perfil,chamado).share:0)}:{}),...(x.lesao?{lesao:true}:{}),...(x.suspenso?{suspenso:true}:{}),...(x.encerra?{encerra:true}:{}),titulo2:x.titulo||0});
   const card=depois.temporadas.at(-1),ovr=limitar(depois.perfil.ovr-fase,40,97);
-  const novo={...card,ovrAntes:perfil.ovr,ovrDepois:ovr,dilema:{id:dilema.id,titulo:dilema.titulo,opcao:opcao.id,nome:opcao.nome,resultado:r.indice,texto:x.texto,tom:x.tom,...(x.torcida?{torcida:x.torcida}:{})}};
-  return {...depois,dilema:undefined,...(x.holofote?{holofote:x.holofote}:{}),perfil:{...depois.perfil,ovr,pico:Math.max(perfil.pico||0,permanente,ovr)},temporadas:[...depois.temporadas.slice(0,-1),novo]};
+  const novo={...card,ovrAntes:perfil.ovr,ovrDepois:ovr,dilema:{id:dilema.id,titulo:dilema.titulo,opcao:opcao.id,nome:opcao.nome,resultado:r.indice,texto:x.texto,tom:x.tom,...(x.torcida?{torcida:x.torcida}:{}),...(x.legenda?{legenda:x.legenda}:{}),...(Math.abs(x.fase||0)>=5?{ovrAno:permanente+fase}:{})}};
+  return {...depois,dilema:undefined,...(x.holofote?{holofote:x.holofote}:{}),perfil:{...depois.perfil,ovr,potencial:fase>0?Math.min(depois.perfil.potencial,pronto.perfil.potencial+1):depois.perfil.potencial,pico:Math.max(perfil.pico||0,permanente,ovr)},temporadas:[...depois.temporadas.slice(0,-1),novo]};
  }
  if(acao.tipo==='emprestimo'&&etapa==='resumo'&&estado.experiencia===3){
   const janela=avancarCarreiraExpress(estado,{tipo:'continuar'},cat);
@@ -502,7 +504,7 @@ export function avancarCarreiraExpress(estado,acao,cat){
    if(volta)ofertas.forEach(o=>{o.casa=casa.includes(o.ligaId);});
   }
   const fora=ofertas.filter(o=>dilema.destino!=='casa'||o.casa).map(o=>o.clube),todos=[estado.clube,...ofertas.map(o=>o.clube)];
-  if(fora.length||!dilema.opcoes.some(o=>o.sair))return {...estado,etapa:'mercado',janela:'dilema',ofertas,permanencia,ultimasOfertas:[...(estado.ultimasOfertas||[]),...ofertas.map(o=>o.clube)].slice(-9),dilema:{id:dilema.id,titulo:dilema.titulo,texto:dilema.texto,opcoes:dilema.opcoes.map(o=>({id:o.id,nome:o.nome,clubes:o.sair?fora:o.fica?[estado.clube]:todos,resultados:o.resultados.map(({p,texto,extra,tom})=>({p,texto,extra,tom}))}))}};
+  if(fora.length||!dilema.opcoes.some(o=>o.sair))return {...estado,etapa:'mercado',janela:'dilema',ofertas,permanencia,ultimasOfertas:[...(estado.ultimasOfertas||[]),...ofertas.map(o=>o.clube)].slice(-9),dilema:{id:dilema.id,titulo:dilema.titulo,texto:dilema.texto,...(dilema.raro?{raro:dilema.raro}:{}),opcoes:dilema.opcoes.map(o=>({id:o.id,nome:o.nome,clubes:o.sair?fora:o.fica?[estado.clube]:todos,resultados:o.resultados.map(({p,texto,extra,tom})=>({p,texto,extra,tom}))}))}};
  }
  return {...estado,etapa:'mercado',...(estado.experiencia===3?{janela:permanencia===null?'fim':'mercado'}:{}),ofertas,permanencia,ultimasOfertas:estado.fluxoDireto?[...(estado.ultimasOfertas||[]),...ofertas.map(o=>o.clube)].slice(-9):ofertas.map(o=>o.clube)};
  }

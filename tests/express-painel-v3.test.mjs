@@ -11,7 +11,7 @@ export function carreira(k,escolher,posicao=['ATA','MEI','ZAG','GOL'][k%4]){
  const tipos=[];
  s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[escolher?0:2].clube});
  while(s.perfil.idade<40){
-  const j=agir(s,{tipo:'continuar'});tipos.push(j.janela);
+  const j=agir(s,{tipo:'continuar'});tipos.push(j.dilema?.raro?'raro':j.janela);
   let a;
   if(j.janela==='dilema'){
    const o=j.dilema.opcoes[(k+s.ano)%j.dilema.opcoes.length],tela=[s.clube,...j.ofertas.map(x=>x.clube)];
@@ -63,6 +63,44 @@ test('o OVR prometido no texto do desafio é o que entra na nota',()=>{
   const valor=(sinal==='+'?1:-1)*n;assert.equal(/temporada/.test(resto)?r.fase:r.ovr,valor,d.id+'/'+o.id);conferidos++;
  }
  assert.ok(conferidos>50);
+});
+test('o bônus de uma temporada no topo ou no piso da nota não vira perda nem ganho permanente',()=>{
+ const vistos=new Set();
+ for(let k=0;k<400&&vistos.size<2;k++){
+  let s=criarCarreiraExpress({codigo:'fase-'+k,nome:'A',nac:'BRA',posicao:'ATA',fluxoDireto:true,experiencia:3},cat);s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[0].clube});
+  // Só o ano da decisão importa: um veterano na borda da escala.
+  for(const [nota,bom] of [[97,true],[40,false]]){
+   const v={...s,perfil:{...s.perfil,idade:35,ovr:nota,potencial:nota}},j=agir(v,{tipo:'continuar'});
+   if(j.dilema?.id!=='despedida')continue;
+   const n=agir(v,{tipo:'dilema',opcao:'tudo'}),card=n.temporadas.at(-1);
+   if((card.dilema.tom==='bom')!==bom)continue;
+   vistos.add(bom);assert.ok(Math.abs(card.ovrDepois-nota)<=6,nota+' virou '+card.ovrDepois);assert.ok(n.perfil.potencial<=nota+1);
+  }
+ }
+ assert.equal(vistos.size,2);
+});
+test('eventos raros: um de cada grupo por carreira, na idade e na nota certas, e só por um ano',()=>{
+ const faixas={virada:s=>s.idade>=25&&s.idade<=30&&s.ovr<70,lendario:s=>s.idade>=35&&s.idade<=38&&s.ovr<=75,despedida:s=>s.idade===39&&s.ovr<70};
+ const raros=DILEMAS_EXPRESS.filter(d=>d.raro),visto={suspenso:0,encerra:0,bonus:0};
+ assert.deepEqual(raros.map(d=>d.raro).sort(),[...Array(1).fill('despedida'),...Array(4).fill('lendario'),...Array(5).fill('virada')]);
+ for(const d of raros)for(const o of d.opcoes)for(const x of o.resultados){assert.equal(x.ovr,undefined,'nada permanente');if(x.tom==='bom'&&x.p)assert.ok(x.p>=.5,d.id);}
+ for(let k=0;k<60;k++){
+  let s=criarCarreiraExpress({codigo:'raro-'+k,nome:'A',nac:'BRA',posicao:['ATA','GOL','ZAG'][k%3],fluxoDireto:true,experiencia:3},cat);s=agir(s,{tipo:'clube-e-simular',clube:s.ofertas[0].clube});
+  const grupos=[];
+  while(s.perfil.idade<40){
+   const j=agir(s,{tipo:'continuar'}),raro=j.dilema?.raro;
+   if(raro){grupos.push(raro);assert.ok(faixas[raro](s.perfil));}
+   const n=agir(s,j.janela==='dilema'?{tipo:'dilema',opcao:j.dilema.opcoes[0].id}:j.janela==='emprestimo'?{tipo:'emprestimo',clube:j.ofertas[0].clube}:{tipo:'clube-e-simular',clube:(j.ofertas.find(o=>!o.emprestimo)||s).clube});
+   if(raro){const c=n.temporadas.at(-1),x=DILEMAS_EXPRESS.find(d=>d.id===j.dilema.id).opcoes[0].resultados[c.dilema.resultado];
+    assert.ok(Math.abs(c.ovrDepois-c.ovrAntes)<=6,'a nota volta no fim do ano');
+    if(x.suspenso){visto.suspenso++;assert.equal(c.jogos,0);assert.deepEqual(c.titulos,[]);assert.deepEqual(c.premios,[]);assert.ok(!c.selecoes.some(r=>r.convocado));}
+    if(x.encerra){visto.encerra++;assert.ok(c.lesao&&c.jogos<=15,'parou cedo: '+c.jogos);assert.equal(agir(n,{tipo:'continuar'}).etapa,'fim');}
+    if(x.fase){visto.bonus++;assert.equal(c.dilema.ovrAno,Math.max(40,Math.min(97,c.ovrAntes+x.fase)));}}
+   s=n;
+  }
+  assert.equal(new Set(grupos).size,grupos.length);
+ }
+ for(const [k,n] of Object.entries(visto))assert.ok(n>0,'apareceu '+k);
 });
 test('sem a nova experiência o motor antigo não muda de janela',()=>{
  let s=criarCarreiraExpress({codigo:'legado',nome:'Atleta',nac:'BRA',posicao:'ATA',fluxoDireto:true},cat);

@@ -59,11 +59,13 @@ function MosaicoTecnico({estado,acoes}){
 }
 /** @param onAcao recebe uma lista de ações aplicadas de uma vez e devolve o novo estado */
 export default function PainelTecnico({estado,estreia,onAcao,onNova,ocupado,erro}){
- const [quadro,setQuadro]=useState(null),[aberta,setAberta]=useState(null),[fase,setFase]=useState(estado.tecnicoExpress.temporadas.length?'tecnico':'jogador'),[revendo,setRevendo]=useState(false);
+ const [quadro,setQuadro]=useState(null),[aberta,setAberta]=useState(null),[aba,setFase]=useState(null),[revendo,setRevendo]=useState(false);
  const [resposta,setResposta]=useState(null);
  const vivo=useRef(true),fimFesta=useRef(null);useEffect(()=>{vivo.current=true;if(estreia?.current){estreia.current=false;const nova=estado.tecnicoExpress.temporadas.at(-1);if(nova)mostrar(estado,nova,{antes:estado,id:null});}return()=>{vivo.current=false;};},[]);
  const mostra=quadro&&['escolha','sorteio'].includes(quadro.fase)?quadro.antes:estado,decisao=quadro?quadro.antes:estado,t=mostra.tecnicoExpress,d=decisao.tecnicoExpress;
  const dadosJogador=useMemo(()=>painelCarreiraExpress(estado.temporadas),[estado.temporadas]);
+ // Resumo final: abre no banco; só cai no de jogador se ele jogou e nunca treinou.
+ const fase=aba||(t.temporadas.length||!estado.temporadas.length?'tecnico':'jogador');
  const total=somar(t.temporadas),guardadas=quadro&&!['escolha','sorteio'].includes(quadro.fase)?t.temporadas.slice(0,-1):t.temporadas;
  const dilema=useMemo(()=>dilemaTecnicoExpress(decisao),[decisao]);
  async function escolher(id,acoes,{chance=false}={}){

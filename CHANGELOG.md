@@ -2,6 +2,23 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 31/12/2026 — Express: erro ao encerrar a carreira de treinador
+
+- Quem começava direto como treinador e encerrava a carreira sem recarregar a página via uma tela de erro. Agora aparece o resumo do banco, que também abre primeiro para quem jogou antes de treinar.
+
+## 31/12/2026 — Express: eventos raros
+
+- **A virada** (25 a 30 anos, OVR abaixo de 70): três personals (+8 ou −5) e dois casos de doping (+10 ou um ano suspenso).
+- **Ano lendário** (35 a 38 anos, OVR até 75): quatro histórias, com +10 ou −5.
+- **Despedida de honra** (última temporada, OVR abaixo de 70): +15 ou uma lesão que encerra antes da hora.
+- No evento raro, uma luz corre a borda e o sorteio é uma carta que gira entre o bom e o ruim. Nos demais desafios, a opção responde ao toque.
+- Cada grupo aparece no máximo uma vez por carreira e vale só naquela temporada. A nota mostra o bônus do ano, com a legenda do que aconteceu, e depois volta.
+
+## 31/12/2026 — Express: novos valores em 20 desafios
+
+- Vinte desafios do jogador têm chances, valores ou idades novos. Os maiores saltos: método secreto (+7 ou −7) e última dança (+10 ou −10 só na temporada). Em vários, a opção segura também passou a mexer na nota.
+- O bônus de uma temporada que passa do teto (97) ou do piso (40) não vira mais perda ou ganho permanente.
+
 ## 31/12/2026 — Express: mais desafios de OVR e nota que roda
 
 - **12 desafios novos** que fazem o OVR subir ou cair, com a chance à mostra: altitude, perna ruim, mil cobranças, balança, método secreto, duelo com o craque da liga, dois só para goleiros e outros. O total vai a 45.

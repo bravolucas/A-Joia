@@ -1,7 +1,8 @@
 import React,{useLayoutEffect,useRef,useState} from 'react';
 import './CentralSignature.css';
 import './CabecalhoAtlas.css';
-import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
+import PersonagemCentral from '../comum/PersonagemCentral.jsx';
+import {poseContextualCentral} from '../comum/posesCentral.js';
 import {ClubDot} from '../comum/components.jsx';
 import {clubeDe,ovrDe,peDe} from './rapido.js';
 import TextoComLinks from '../historia/TextoComLinks.jsx';
@@ -77,7 +78,7 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
   </nav></div>
   <div className="atlas-palco">
    <span className="atlas-numero" aria-hidden="true">{numero}</span>
-   <PersonagemCinematico className="atlas-atleta" pose={pose} enquadramento={perfil?'inteiro':'busto'} semente={c.nome} clube={equipe} aparencia={c.aparencia} numero={numero} idade={c.idade} permitirLegado={false}/>
+   <PersonagemCentral className="atlas-atleta" poseCentral={poseContextualCentral({perfil,encerrando,treino,pendente,pendencias})} pose={pose} enquadramento={perfil?'inteiro':'busto'} semente={c.nome} clube={equipe} aparencia={c.aparencia} numero={numero} idade={c.idade} permitirLegado={false}/>
    <div className="atlas-texto" key={titulo} aria-live="polite">
     <div className="atlas-marca">◆ &nbsp; {perfil?'Meu jogador':pendente?'Decisão pendente':'Próxima ação'} · {c.ano}</div>
     <h2 data-longo={titulo?.length>21}>{treino&&!perfil?<>Pré-<br/><em>temporada</em></>:titulo}</h2>
@@ -103,3 +104,4 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
   </div>
  </section>;
 }
+

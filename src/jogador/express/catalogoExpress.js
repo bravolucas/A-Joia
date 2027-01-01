@@ -1,3 +1,5 @@
+import {LIGAS_SUL_2027,IDS_SUL_2027} from '../../dados/ligasSul2027.js';
+import {extrasSulDoAno,paisClubeSul} from '../../competicoes/clubesInternacionais.js';
 // Catálogo do Express: o do jogo mais as terceiras divisões europeias, que existem
 // só para haver queda (e volta) na segunda. Forças e cores são aproximações de design.
 import {CLUBES,LIGAS} from '../../dados/data.js';
@@ -12,4 +14,20 @@ const times={
 };
 export const LIGAS_EXPRESS={...LIGAS,...Object.fromEntries(Object.entries(ligas).map(([id,[nome,mult,promocao]])=>[id,{nome,mult,promocao,naoJogavel:true,reserva:true}]))};
 const existentes=new Set(CLUBES.map(c=>c.nome));
-export const CLUBES_EXPRESS=[...CLUBES,...Object.entries(times).flatMap(([liga,t])=>t.split(',').map(x=>{const [nome,forca,cor]=x.split(':');return {nome,forca:+forca,cor,liga,reserva:true};}).filter(c=>!existentes.has(c.nome)))];
+const base=[...CLUBES,...Object.entries(times).flatMap(([liga,t])=>t.split(',').map(x=>{const [nome,forca,cor]=x.split(':');return {nome,forca:+forca,cor,liga,reserva:true};}).filter(c=>!existentes.has(c.nome)))];
+
+const porPais=new Map();
+for(const id of IDS_SUL_2027){
+ const {nome,pais,mult}=LIGAS_SUL_2027[id];
+ porPais.set(pais,id);
+ LIGAS_EXPRESS[id]={nome,mult,continental:'Libertadores'};
+}
+// As oito equipes já presentes mantêm a posição original no catálogo.
+export const CLUBES_EXPRESS=base.map(c=>{
+ const liga=porPais.get(paisClubeSul(c.nome));
+ return liga?{...c,liga,ligaAnterior:c.liga}:c;
+});
+for(const {nome,forca,cor,pais} of extrasSulDoAno(2027)){
+ const liga=porPais.get(pais);
+ if(liga&&!existentes.has(nome))CLUBES_EXPRESS.push({nome,forca,cor,liga,novoSul:true});
+}

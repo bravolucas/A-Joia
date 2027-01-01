@@ -1,0 +1,170 @@
+{
+  "nota": "Imagens de terceiros do Commons com atribuição e renderizações próprias para avaliação visual no PR. As adaptações Commons mantêm licenças originais. Renderizações não são fotos oficiais nem certificado da edição 2027; confirmar modelo e direitos antes de publicar.",
+  "arquivos": [
+    {
+      "nome": "Liga Colombiana",
+      "arquivo": "liga-colombiana.webp",
+      "fonte": "https://commons.wikimedia.org/wiki/File:PrimeraA2020-.png",
+      "autor": "LCont5",
+      "licenca": "CC0-1.0",
+      "urlLicenca": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "descricao": "Ilustração da taça usada desde 2020",
+      "sha256": "adba34420958c959a6812267500eaba026ab4ddbfbcab4934dc0c7a11260b7d8"
+    },
+    {
+      "nome": "Copa Colombia",
+      "arquivo": "copa-colombia.webp",
+      "fonte": "https://commons.wikimedia.org/wiki/File:CopaColombia2020-.png",
+      "autor": "LCont5",
+      "licenca": "CC0-1.0",
+      "urlLicenca": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "descricao": "Ilustração da taça usada desde 2020",
+      "sha256": "49e75b862bdf4a3b684bac8bcc2e5a6956a59b4aa0c30f5645b5a0a7348d9ded"
+    },
+    {
+      "nome": "Primera División Uruguaya",
+      "arquivo": "primera-division-uruguaya.webp",
+      "fonte": "https://commons.wikimedia.org/wiki/File:Silueta_trofeo_Campeonato_Uruguayo.png",
+      "autor": "Autor desconhecido",
+      "licenca": "PD-Uruguay / PD-anon-expired",
+      "urlLicenca": "https://commons.wikimedia.org/wiki/Template:PD-Uruguay",
+      "descricao": "Representação histórica; taça original de 1937, domínio público segundo Commons",
+      "sha256": "81325d295bf2f61f4ae6cdad4dc9cb73ddd14a7ab10e0a6e4a70302fa90c49a2"
+    },
+    {
+      "nome": "Copa Uruguay",
+      "arquivo": "copa-uruguay.webp",
+      "fonte": "https://commons.wikimedia.org/wiki/File:Silueta_trofeo_Copa_AUF_Uruguay.png",
+      "autor": "Juanchocarbonero",
+      "licenca": "CC0-1.0",
+      "urlLicenca": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "descricao": "Desenho da Copa AUF Uruguay, 2024",
+      "sha256": "42965014a7ed1ef6876eff2d4fc56ee972cd228283940ed7d07791e5db780cee"
+    },
+    {
+      "nome": "Liga de Primera",
+      "arquivo": "liga-de-primera.webp",
+      "fonte": "https://commons.wikimedia.org/wiki/File:Trofeo_Primera_Divisi%C3%B3n_Chile.png",
+      "autor": "NicoGamer 870",
+      "licenca": "CC-BY-SA-4.0",
+      "urlLicenca": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "descricao": "Imagem da taça de 2020; revalidar modelo para 2027. Modificada: nome e símbolo do patrocinador retirados das fitas.",
+      "sha256": "bacb859de6f7261c82d9b9d654ef52cad45762f538d376bdcf4ca4e2d9abd813"
+    },
+    {
+      "nome": "Copa Chile",
+      "arquivo": "copa-chile.webp",
+      "fonte": "https://commons.wikimedia.org/wiki/File:Copa_Chile_%28transparente%29.png",
+      "autor": "TegazUl",
+      "licenca": "CC-BY-SA-3.0",
+      "urlLicenca": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "descricao": "Foto recortada da taça, 2012; revalidar modelo para 2027",
+      "sha256": "5cf3bed77f4b1a99f02581cb1b29f970e5563a69c5115b7ab11bc5fe72eb90d6"
+    },
+    {
+      "nome": "LigaPro",
+      "arquivo": "ligapro.webp",
+      "fonte": "https://commons.wikimedia.org/wiki/File:Football_of_Ecuador_-_LigaPro_Trophy.svg",
+      "autor": "Sageo",
+      "licenca": "CC-BY-SA-4.0",
+      "urlLicenca": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "descricao": "Ilustração da taça de 2020; rasterização de 500 px",
+      "sha256": "68a35b0af5c68787024bd10eac0f43fcb1f2b2ed8a8d89a3c852f33eca50ada8"
+    },
+    {
+      "nome": "Copa Ecuador",
+      "arquivo": "copa-ecuador.webp",
+      "fonte": "https://commons.wikimedia.org/wiki/File:CopaEcuador.png",
+      "autor": "RickGP",
+      "licenca": "CC-BY-4.0",
+      "urlLicenca": "https://creativecommons.org/licenses/by/4.0/",
+      "descricao": "Ilustração da taça entregue desde 2022",
+      "sha256": "0acb9ba35ab7d786aa1442896409bf42fada22d8bee68994a4ab06770a6586e7"
+    },
+    {
+      "nome": "Liga 1",
+      "arquivo": "liga-1.webp",
+      "fonte": "https://commons.wikimedia.org/wiki/File:TrofeoLiga1-Peru.svg",
+      "autor": "Lamder",
+      "licenca": "CC-BY-4.0",
+      "urlLicenca": "https://creativecommons.org/licenses/by/4.0/",
+      "descricao": "Ilustração da taça de 2024; rasterização de 500 px",
+      "sha256": "08ec91ebd188454c5153b4233719ca72fc6e00e5c1c3bee6b8e0f8cac70d35b4"
+    },
+    {
+      "nome": "Copa Paraguay",
+      "arquivo": "copa-paraguay.webp",
+      "fonte": "https://commons.wikimedia.org/wiki/File:CopaParaguayAPF.png",
+      "autor": "LCont5",
+      "licenca": "CC0-1.0",
+      "urlLicenca": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "descricao": "Representação publicada em novembro de 2026; confirmar modelo da edição",
+      "sha256": "15ee10ceec44b32d22cfdde47312f10e68127df2ebf68140ac0fd6bed6a576ad"
+    },
+    {
+      "nome": "Copa de Primera",
+      "arquivo": "copa-de-primera.webp",
+      "fonte": "https://x.com/CopaDePrimera/status/1203828388600922117",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Renderização com esfera dourada e pedestal; referência histórica divulgada pela APF; reconfirmar edição 2027.",
+      "sha256": "c01d137dee16b936e5dd2f586a62c1ad1a44f4857e629d42b8fbd61c7dffda11"
+    },
+    {
+      "nome": "Copa de la Liga Peruana",
+      "arquivo": "copa-de-la-liga-peruana.webp",
+      "fonte": "https://ovacion.pe/noticias/copa-caliente-liga/trofeo-copa-liga-ya-esta-trujillo",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Renderização de imagem fornecida pelo usuário (IMG_1999.jpeg), geometria dourada em V, haste texturizada e base circular; referência de novembro de 2026. Inscrição da base, com o nome da patrocinadora, retirada.",
+      "sha256": "6ee7e36d5078562a6aa9ed3f40b09f841c6c5b95218c61a08b8e43d4a3ce75dc",
+      "referenciaOficial": "https://lfpp.pe/copa-caliente-de-la-liga/",
+      "aviso": "Regulamento 2026, art. 2.2: troféu e sua imagem pertencem à FPF; confirmar autorização de uso antes da publicação."
+    },
+    {
+      "nome": "Liga FUTVE",
+      "arquivo": "liga-futve.webp",
+      "fonte": "https://cronica.uno/caracas-fc-y-deportivo-tachira-dirimen-la-estrella-en-el-estadio-olimpico-de-la-ucv/",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Renderização da taça com alças ornamentadas, tampa e base preta; modelo documentado em 2021, revalidar edição 2027.",
+      "sha256": "aeb1fbdb776732b6b911b542eea806780f8bf7f9921800490f499802616d12ee"
+    },
+    {
+      "nome": "Copa Venezuela",
+      "arquivo": "copa-venezuela.webp",
+      "fonte": "https://www.balonazos.com/final-de-la-copa-venezuela-entre-metropolitanos-y-la-guaira-sera-este-sabado/",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Renderização de taça com cuba prateada, orla dourada e base de madeira; modelo documentado em 2024, revalidar edição 2027.",
+      "sha256": "d19507b2fcec44af45a0cdb5f48f6a9b479b4a79b356c28050db5f53ade95cb8"
+    },
+    {
+      "nome": "División Profesional",
+      "arquivo": "division-profesional.webp",
+      "fonte": "https://futbol.unitel.bo/division-profesional/asi-es-el-trofeo-que-levantara-el-campeon-del-futbol-boliviano-NF25465109",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Renderização do modelo apresentado pela FBF em 11/12/2026: esfera dourada com faixas cruzadas, corpo alado e medalhão, pedestal preto com aros dourados e faixa verde (foto da entrega de 13/12).",
+      "sha256": "42ef49b57cc6f8c13045435a3fddbdd06bd0f399bdd41264eaae00c0f15fb36b",
+      "referenciaAdicional": "https://lapatria.bo/deportes/futbol/always-ready-consagra-bicampeon-futbol-boliviano/"
+    },
+    {
+      "nome": "Copa Bolivia",
+      "arquivo": "copa-bolivia.webp",
+      "fonte": "https://www.lostiempos.com/deportes/futbol/20261126/always-ready-se-consagro-campeon-copa-pacena-partido-revancha",
+      "autor": "A JOIA / renderização assistida por IA",
+      "licenca": "Direitos dos troféus e marcas de terceiros não verificados; avaliação em PR, não licença de foto",
+      "tipo": "renderizacao",
+      "descricao": "Renderização do modelo documentado na final em novembro de 2026: cúpula prateada lisa, estrutura curva, parte central e placa vermelhas, base prateada com aro vermelho. Nome da patrocinadora retirado da placa vermelha.",
+      "sha256": "c61856ba7d12e75d7b6e4403324606ab50bb7b64723dc1162309d6c857712481",
+      "referenciaAdicional": "https://brujuladigital.net/deportes/2026/10/10/la-copa-bolivia-proclamara-a-su-ganador-el-25-de-noviembre-67568"
+    }
+  ],
+  "pendentes": []
+}

@@ -12,7 +12,7 @@ import {adversarioCopaPorFase} from '../src/treinador/copasEscolha.js';
 import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
 
 test('adversários extras reais são únicos e não entram em carreira nem copas nacionais',()=>{
- const todos=[...CLUBES_SULAMERICANOS_EXTRAS,...CLUBES_EUROPEUS_EXTRAS];assert.equal(CLUBES_SULAMERICANOS_EXTRAS.length,58);assert.equal(CLUBES_EUROPEUS_EXTRAS.length,162);assert.equal(new Set(todos.map(c=>c.nome)).size,todos.length);
+ const todos=[...CLUBES_SULAMERICANOS_EXTRAS,...CLUBES_EUROPEUS_EXTRAS];assert.equal(CLUBES_SULAMERICANOS_EXTRAS.length,121);assert.equal(CLUBES_EUROPEUS_EXTRAS.length,162);assert.equal(new Set(todos.map(c=>c.nome)).size,todos.length);
  for(const c of todos){assert.equal(c.extra,true);assert.equal(c.naoJogavel,true);assert.ok(c.forca>=45&&c.forca<=80);assert.ok(!CLUBES.some(x=>x.nome===c.nome));assert.ok(!clubesParaCopas().some(x=>x.nome===c.nome));}
  assert.equal(new Set(CLUBES_SULAMERICANOS_EXTRAS.map(c=>c.pais)).size,8);
 });

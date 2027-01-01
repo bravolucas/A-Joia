@@ -53,5 +53,8 @@ export function avaliarForcaEquipe({ base = 60, elenco = [], usuario, participac
 export function avaliarClubeNoMundo(c = {}, clube = {}, opcoes = {}) {
   const perfil = (c.universo || c.tecnico?.universo)?.clubes?.[clube.nome] || {};
   const elenco = opcoes.elenco || (c.mundo?.jogadores || []).filter(j => j.clubeNome === clube.nome && !j.aposentado);
-  return avaliarForcaEquipe({ completo:!!c.mundo?.elencosCompletos, base: clube.forca ?? clube.elenco ?? 60, elenco, fase: perfil.fase, mercado: perfil.mercado, estrutura: perfil.estrutura, ...opcoes });
+  // A campanha de 2026 pesa apenas na abertura e desaparece em três temporadas.
+  const saldo=c.mundo?.ajusteInicial2027?.[clube.nome]??0;
+  const peso=Math.max(0,1-(c.mundo?.temporada||0)/3);
+  return avaliarForcaEquipe({ completo:!!c.mundo?.elencosCompletos, base: clube.forca ?? clube.elenco ?? 60, elenco, fase: perfil.fase, mercado: perfil.mercado, estrutura: perfil.estrutura, ...opcoes, bonus:(opcoes.bonus??0)+saldo*peso });
 }

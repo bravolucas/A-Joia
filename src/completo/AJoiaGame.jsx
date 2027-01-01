@@ -37,6 +37,10 @@ import { ARTE } from "../comum/arte.js";
 import { TacaCompeticao } from "../comum/trofeus.jsx";
 import { competicaoDoTitulo } from "../comum/tacas.js";
 import { montarSave, resumoDoSave, salvarLocal, carregarLocal, apagarLocal, listarSaves, listarSavesSeletivos, carregarLocalSeletivo, salvarLocalSeletivo, apagarLocalSeletivo, aguardarSavesSeletivos, existeAlgumSave, baixarSave, lerArquivoSave, formatarData, normalizarSave, definirLabelSlot, SLOTS } from "./save.js";
+import {divisoesIniciaisPorAno} from '../dados/temporadaInicial2027.js';
+import {FORCAS_2027} from '../dados/forcas2027.js';
+import {prepararMundo2027,estadoClubes2027} from '../simulacao/abertura2027.js';
+import {snapshotInicioReal2027} from '../competicoes/regrasCopasRapidas.js';
 import { ANO_INICIO, anoInicioCarreira, anoTemporadaCarreira, APELIDOS_TORCIDA, ATTR_SLOTS, CAMINHOS_POS_CARREIRA, CATEGORIAS_HISTORICO, CLUBES, COMPETICOES_SELECAO, COMPS_PAIS, CONFEDERACAO_POR_NACAO, COSMETICOS, CRITERIOS_MEMORAVEL, DECISOES_JOGO, EIXOS_APROVACAO, EMPRESARIOS, EMOJI_NACIONALIDADE, ESPECIALIDADES_LISTA, ESTADUAIS, FAN_MSGS_NEG, FAN_MSGS_POS, FASES_COPA_MUNDO, FASES_COPINHA, FASES_POR_COMPETICAO, FUNCOES_ELENCO, JOGOS_FASE_CONTINENTAL, LANCES_POR_POSICAO, LENDAS, LIGAS, LOJA_ITENS, MARCOS_ESPECIAIS, METAS_COMPETICAO, NACIONALIDADES, NIVEIS, NIVEIS_INSIGNIA, NUM_ATTRS, OFERTAS_PATROCINIO, ORIGENS, PALMARES_HISTORICO, PAPEIS_TATICOS, PEDIDOS_DIRETORIA, PEDIDOS_TECNICO, PERSONALIDADES, PESO_OSTENTACAO, POSICOES, POSICOES_COM_LEGADO, POSTURAS_JOGO, POS_GRUPO, PREPARACOES_SEMANA, REGRAS_CARTAO, RESPOSTAS_FA, RESPOSTAS_HATER, RIVAIS_PREMIO, ROTINAS_FISICAS, TIPOS_MARCO, TIPOS_NOTICIA, TIPOS_RELACAO, TONS_COLETIVA, TRAITS_DISPONIVEIS, multEfeitoInsignia, nomeDosTitulos, palmaresInicialDe, somaEfeitoInsignia } from "../dados/data.js";
 import { nomeMundo, agregarPorCompeticao, ajustarMeta, ajustesDoContexto, aplicarCartao, aplicarEfeitoCosmetico, aplicarEfeitosVestiario, aplicarLesao, aplicarPreparacaoSemana, artilhariaLiga, attrsIniciais, atualizarTraits, avaliarApelido, avaliarConvocacao, avaliarMetaIndividual, avaliarMetasCompeticao, avaliarPermanenciaTecnico, avaliarPremios, bonusEspecialidades, bonusParceria, bonusTraitsMataMata, calcOVR, calcularSucessoDecisivo, calcularSucessoFalta, canticoDoApelido, categorizarEvento, chanceFaseCopaMundo, chanceFaseGenerica, checarMarcosEspeciais, clamp, clampR, clubeAtual, competicaoSelecaoDoAno, concorrentesSelecao, continentalDaSelecao, definirImportanciaPartida, descreverMetaPromessa, detectarJogosMemoraveis, distribuirRodadasNaJanela, dividirPorCompeticao, efeitosOstentacao, ehClassicoReal, emojiClube, empresarioPorId, encaixeNoEstilo, escalacaoProvavel, escolherRivalDoMundo, especialidadesIniciais, estadoInicialClubes, estiloTecnico, evoluirAtributos, evoluirElenco, faixaValor, fatorDesempenhoTemporada, fatorTitulosTemporada, forcaEfetivaClube, formatarDinheiro, gerarChegadaClube, gerarColetivaPosJogo, gerarContextoLance, gerarElenco, gerarEventoAmbiente, gerarMetaIndividual, gerarMetasCompeticao, gerarMundoJogadores, gerarNoticias, gerarPlacar, gerarPromessaTecnico, gerarRecordeClube, gerarRelacoesVestiario, gerarRoteiroPartida, gerarTecnico, gerarTecnicoSelecao, girarLigas, imagemPost, janelasPorLiga, labelFaseCopaMundo, labelFaseGenerica, ligasOrdenadas, logHist, marcasDeGolAtingidas, melhoresEPioresConfrontos, nacDe, nivelDaInsignia, nivelFragilidade, noticia, ovrHexGradiente, palmaresDoClube, patrocinadoresDisponiveis, pick, poisson, pontosCampanhaCopa, poolRivalPorOvr, potencialDaOrigem, precoAjustado, promessaPorId, PIRAMIDE_LIGAS, rand, rankingBolaDeOuro, pesoTitulosBolaDeOuro, rankingPorPosicao, registrarConfrontos, registrarMarco, resolverLance, resumoConfronto, riscoLesao, rodarEventoClube, salarioClube, scoreInteresseClube, seguidoresBase, simularSelecao, simularTemporada, simularTemporadaMundo, situacaoAtual, sortearAdversario, sortearCartoes, sortearClima, sortearConcorrente, sortearFormacao, sortearPorInteresse, sortearRival, statsNoClube, statsSelecao, statusNoTime, statusSelecao, temporadaLabel, tierDoTeste, tierInfo, tierTorcida, tipoResultadoFalta, todosEmpresarios, valorDeMercado, valorMundo, veredito } from "../comum/lib.js";
 import { AttrBarDelta, AttrRadar, BallIcon, ApresentacaoNovoClube, Button, CalendarioTemporadaPopup, Card, CartaoCarreira,
@@ -296,7 +300,9 @@ export default function AJoiaGame({onSair,aberturaSeletiva=false} = {}) {
         return p;
       });
       const tier = tierDoTeste(total);
-      const pool = CLUBES.filter((c) => (c.liga === "brasileirao" || c.liga === "serieB") && c.forca >= tier.min && c.forca <= tier.max);
+      const ligas=divisoesIniciaisPorAno(ANO_INICIO,CLUBES);
+      const ofertas=ANO_INICIO===2027?CLUBES.map(c=>({...c,liga:ligas[c.nome]??c.liga,forca:FORCAS_2027[c.nome]??c.forca})):CLUBES;
+      const pool = ofertas.filter((c) => (c.liga === "brasileirao" || c.liga === "serieB") && c.forca >= tier.min && c.forca <= tier.max);
       const escolhidos = []; const p2 = [...pool];
       while (escolhidos.length < 3 && p2.length) escolhidos.push(p2.splice(rand(0, p2.length - 1), 1)[0]);
       setPropostasIniciais(escolhidos);
@@ -306,7 +312,8 @@ export default function AJoiaGame({onSair,aberturaSeletiva=false} = {}) {
   }
 
   function gerarTabelaLiga(clube, posLigaJogador) {
-  const clubesDaLiga = CLUBES.filter((c) => c.liga === clube.liga);
+  const catalogo=carreira?.estadoClubes?CLUBES.map(c=>clubeAtual(carreira.estadoClubes,c.nome)??c):CLUBES;
+  const clubesDaLiga = catalogo.filter((c) => c.liga === clube.liga);
   const n = Math.max(clubesDaLiga.length, posLigaJogador);
   const outros = clubesDaLiga.filter((c) => c.nome !== clube.nome).map((cl) => ({ clube: cl, pontos: Math.round(clamp(cl.forca * 0.9 + rand(-15, 15), 20, 100)) })).sort((a, b) => b.pontos - a.pontos);
   const posFinal = clampR(posLigaJogador, 1, n);
@@ -335,15 +342,22 @@ function gerarBloqueadosNumero() { const s = new Set(); while (s.size < 18) s.ad
     }, 900);
   }
   function iniciarCarreira(clubeEscolhido, numero) {
+    const abertura=ANO_INICIO===2027?snapshotInicioReal2027():null;
+    const estadoClubes=abertura?estadoClubes2027(estadoInicialClubes(),abertura.ligas):null;
+    const inicial=estadoClubes?.[clubeEscolhido.nome];
+    if(inicial)clubeEscolhido={...clubeEscolhido,liga:inicial.liga,forca:inicial.forca};
     const attrsIni = attrsIniciais(potencialFinal);
     draftSlots.forEach((s) => { if (s.valor) attrsIni[s.attr] = clampR(attrsIni[s.attr] + s.valor, 40, 99); });
     const persona = PERSONALIDADES.find((p) => p.id === personalidade) || PERSONALIDADES[3];
     const c = {
       aparencia:normalizarAparencia(aparencia), museuId: criarIdMuseu(), ajustesCadastro: {[AJUSTE_FORTALEZA]:true},
       attrs: attrsIni, attrsAnteriores: { ...attrsIni }, potencial: potencialFinal, posicao, personalidade, nacionalidade, clubeCoracao, pernaDominante, origem: origem?.id,
+      ...(abertura?{estadoClubes,vagasInternacionaisAno:abertura.vagasInternacionaisAno,
+        vagasInternacionaisClubes:abertura.vagasInternacionaisClubes,
+        vagasLigasSimuladas:['brasileirao','serieB','serieC','serieD']}:{}),
       anoInicio: ANO_INICIO, idade: 16, clube: clubeEscolhido, forma: 0, anoNoClube: 0,
       gols: 0, assist: 0, melhorEmCampo: 0, titulos: 0, bolasDeOuro: 0, premiosIndividuais: 0, copasDoMundo: 0,
-      picoOvr: calcOVR(attrsIni, posicao), anosDesdeCopa: 3, fama: (personalidade === "midiatico" ? 25 : 12) + (copinhaResultado?.bonus || 0),
+      picoOvr: calcOVR(attrsIni, posicao), anosDesdeCopa: (ANO_INICIO-2023)%4, fama: (personalidade === "midiatico" ? 25 : 12) + (copinhaResultado?.bonus || 0),
       torcidaPorClube: { [clubeEscolhido.nome]: 40 }, cofre: 0, extrato: [], patrocinio: null, posses: [], staff: {}, investimentosClube: {}, pontosCopa: 0,
       camisaPorClube: { [clubeEscolhido.nome]: [numero] }, titulosPorClube: {}, titulosSelecao: [], clubesInteresse: [], contrato: null,
       seguidores: Math.round(seguidoresBase(calcOVR(attrsIni, posicao))),
@@ -373,7 +387,7 @@ function gerarBloqueadosNumero() { const s = new Set(); while (s.size < 18) s.ad
       c.inbox = [{ ...noticia("destaque", `Copa São Paulo: ${copinhaResultado.label}`, `${copinhaResultado.texto} Foi a primeira vitrine da sua carreira, com a camisa do ${clubeEscolhido.nome}.`, 2), idade: 16, temporada: "Base" }];
     }
     // cria o mundo de jogadores que vai viver em paralelo à sua carreira
-    const novoMundo = gerarMundoJogadores();
+    const novoMundo = abertura?prepararMundo2027(gerarMundoJogadores(),abertura.ligas):gerarMundoJogadores();
     setMundo(novoMundo);
     const rivalReal = escolherRivalDoMundo(novoMundo, calcOVR(attrsIni, posicao));
     if (rivalReal) { c.rivalPosicao = rivalReal.nome; c.rivalId = rivalReal.id; }

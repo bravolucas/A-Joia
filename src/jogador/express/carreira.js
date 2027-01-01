@@ -1,6 +1,8 @@
+import {PILOTO_SUL,IDS_SUL_2027,LIGAS_SUL_2027} from '../../dados/ligasSul2027.js';
 // Orquestrador anual independente do modo História.
 // O catálogo é injetado para permitir testes e não carregar elencos completos.
 import {precoTransferencia,saiLivre} from './economiaExpress.js';
+import {FORCAS_2027} from '../../dados/forcas2027.js';
 import {divisoesIniciaisPorAno,VAGAS_BRASIL_2027} from '../../dados/temporadaInicial2027.js';
 import {premiacaoTecnicoExpress,premioPessoalTecnicoExpress,mudancaTecnicoExpress} from './premiosTecnico.js';
 import {rngExpress,simularLigaExpress} from './motorAnual.js';
@@ -11,7 +13,7 @@ import {iniciarUniversoTecnicoExpress,clubesUniversoTecnicoExpress,aplicarMoment
 import {fasesClubesExpress,aplicarFasesClubesExpress} from './fasesClubes.js';
 import {criarPerfilExpress,simularAtletaExpress,papelExpress} from './atleta.js';
 import {clubesIniciaisExpress,ofertasTransferenciaExpress,interesseRenovacaoExpress,anosNoClubeExpress,ofertasEmprestimoExpress,mercadoOrigemExpress} from './mercado.js';
-import {gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress,estadualExpress,finalUnicaExpress} from './competicoes.js';
+import {confronto,gruposExpress,faseLigaUefaExpress,playoffSerieBExpress,temporadaSelecaoExpress,copaNacionalExpress,estadualExpress,finalUnicaExpress} from './competicoes.js';
 import {temporadaMagicaExpress,aplicarMagiaExpress,vagasSulAmericanaExpress,supercopasExpress,intercontinentalExpress} from './surpresas.js';
 import {fecharHistoricoExpress,rankingPremioExpress,gerarRivaisPremiosExpress,premiosTemporadaExpress} from './legado.js';
 import {selecaoComplementarExpress} from './selecoesJogadorExpress.js';
@@ -34,18 +36,28 @@ const PARES_BASE=[['serieB','serieC',4],['serieC','serieD',4],['inglaterra2','in
 const BONUS_BOLA_DE_OURO=5;
 const paisDaLiga=id=>id.replace(/[23]$/,'');
 const UEFA=['inglaterra','espanha','italia','alemanha','franca','portugal','holanda','turquia'];
-const COPAS={brasileirao:'Copa do Brasil',argentina:'Copa Argentina',inglaterra:'FA Cup',espanha:'Copa del Rey',italia:'Coppa Italia',alemanha:'DFB-Pokal',franca:'Coupe de France',portugal:'Taça de Portugal',holanda:'KNVB Cup',turquia:'Copa da Turquia',arabia:'Copa do Rei Saudita'};
+const COPAS={...Object.fromEntries(IDS_SUL_2027.map(id=>[id,LIGAS_SUL_2027[id].copa])),brasileirao:'Copa do Brasil',argentina:'Copa Argentina',inglaterra:'FA Cup',espanha:'Copa del Rey',italia:'Coppa Italia',alemanha:'DFB-Pokal',franca:'Coupe de France',portugal:'Taça de Portugal',holanda:'KNVB Cup',turquia:'Copa da Turquia',arabia:'Copa do Rei Saudita'};
 const fase=n=>({64:'32 avos',32:'16 avos',16:'Oitavas de final',8:'Quartas de final',4:'Semifinal',2:'Final'})[n]||n;
 const limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
-function clubesAtuais(estado,cat){
- const vistos=new Set();
- return cat.clubes.filter(c=>c.nome&&Number.isFinite(c.forca)&&cat.ligas[c.liga]&&!vistos.has(c.nome)&&vistos.add(c.nome)).map(c=>({...c,liga:estado.divisoes?.[c.nome]||c.liga}));
+// A versão acompanha a carreira, nunca o ano corrente de um save legado.
+export function clubesAtuais(estado,cat){
+ const vistos=new Set(),out=[];
+ for(const c of cat.clubes){
+  if(!c.nome||!Number.isFinite(c.forca)||vistos.has(c.nome))continue;
+  const legado=!estado.ligasSul2027||(!estado.conmebol2027&&!PILOTO_SUL.includes(c.liga));
+  if(legado&&c.novoSul)continue;
+  const liga=estado.divisoes?.[c.nome]||(legado&&c.ligaAnterior)||c.liga;
+  if(!cat.ligas[liga])continue;
+  vistos.add(c.nome);
+  out.push({...c,liga,forca:estado.baseClubes===2027?(FORCAS_2027[c.nome]??c.forca):c.forca});
+ }
+ return out;
 }
 function rankingInicial(clubes,ligas){
  const out={};for(const id of Object.keys(ligas))out[id]=clubes.filter(c=>c.liga===id).sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).map(c=>c.nome);
  return out;
 }
-export function vagasExpress(ranking,clubes,campeoes=[],divisoes={}){
+export function vagasExpress(ranking,clubes,campeoes=[],divisoes={},semente="abertura"){
  const mapa=new Map(clubes.map(c=>[c.nome,c])),vistos=new Set(),out={};
  const permanece=(n,id)=>mapa.has(n)&&(divisoes[n]||mapa.get(n).liga)===id;
  const grupos=UEFA.map(id=>(ranking[id]||[]).filter(n=>permanece(n,id)));
@@ -57,12 +69,44 @@ export function vagasExpress(ranking,clubes,campeoes=[],divisoes={}){
  const reserva=[...titulares,...copas];
  out[nome]=[...new Set([...reserva,...fila])].filter(n=>!vistos.has(n)).slice(0,36);out[nome].forEach(n=>vistos.add(n));
  }
- // O catálogo sul-americano é reduzido: dividir as vagas extras entre Brasil e Argentina.
+ // Reservas de título antes da distribuição pelas ligas.
  // Priorizar campeões de copas nacionais efetivamente registrados, inclusive da segunda divisão.
- const sulAmericano=t=>mapa.has(t.clube)&&['brasileirao','serieB','serieC','serieD','argentina','sulamericano'].includes(mapa.get(t.clube).liga);
+ const sulAmericano=t=>mapa.has(t.clube)&&['brasileirao','serieB','serieC','serieD','argentina','sulamericano',...IDS_SUL_2027].includes(mapa.get(t.clube).liga);
  const titularesSul=campeoes.filter(t=>t.tipo==='continental'&&['Libertadores','Sudamericana','Sul-Americana','Copa Sul-Americana'].includes(t.nome)&&sulAmericano(t)).map(t=>t.clube);
  const reservaSul=[...titularesSul,...campeoes.filter(t=>t.tipo==='copa'&&['Copa do Brasil','Copa Argentina'].includes(t.nome)&&sulAmericano(t)).map(t=>t.clube)];
  const bra=(ranking.brasileirao||[]).filter(n=>permanece(n,'brasileirao')),arg=(ranking.argentina||[]).filter(n=>permanece(n,'argentina')),outros=(ranking.sulamericano||[]).filter(n=>permanece(n,'sulamericano'));
+
+ const filas=IDS_SUL_2027.filter(id=>ranking[id]?.length).map(id=>(ranking[id]||[]).filter(n=>permanece(n,id)));
+ if(filas.length===IDS_SUL_2027.length&&filas.every(f=>f.length>=4)){
+  // Uma equipe por país disputa as vagas restantes. O próximo colocado
+  // sempre vem da tabela, mesmo que outro clube tenha maior força.
+  const diretos=new Set([...reservaSul,...filas.flatMap(f=>f.slice(0,2)),...bra.slice(0,6),...arg.slice(0,5)]);
+  const rng=rngExpress(semente+'|pre-libertadores');
+  const vagas=Math.max(0,32-diretos.size);
+  let vivos=[bra,arg,...filas].map(f=>f.find(n=>!diretos.has(n))).filter(Boolean);
+  while(vagas>0&&vivos.length>vagas){
+   const sorteio=vivos.map(n=>({n,s:rng()})).sort((a,b)=>a.s-b.s).map(x=>x.n);
+   const jogos=Math.min(Math.floor(vivos.length/2),vivos.length-vagas);
+   vivos=sorteio.slice(2*jogos);
+   for(let i=0;i<2*jogos;i+=2){
+    const r=confronto(mapa.get(sorteio[i]),mapa.get(sorteio[i+1]),rng,{pernas:2});
+    vivos.push(r.vencedor.nome);
+   }
+  }
+  out.Libertadores=[...diretos,...vivos].slice(0,32);
+  return out;
+ }
+ if(filas.length===PILOTO_SUL.length&&filas.every(f=>f.length>=4)){
+  const grupos=[bra,arg,...filas,outros];
+  const ordem=[...reservaSul];
+  for(let i=0;i<Math.max(...grupos.map(g=>g.length));i++){
+   for(const [j,fila] of grupos.entries()){
+    if(i<[8,7,4,4,4,5][j]&&fila[i])ordem.push(fila[i]);
+   }
+  }
+  out.Libertadores=[...new Set([...ordem,...grupos.flat()])].slice(0,32);
+  return out;
+ }
  const sul=[...reservaSul,...bra.slice(0,9),...arg.slice(0,9),...outros,...bra.slice(9).flatMap((n,i)=>[n,arg[i+9]].filter(Boolean)),...arg.slice(9)];
  out.Libertadores=[...new Set(sul.filter(n=>mapa.has(n)))].slice(0,32);
  // Vagas são uma aproximação experimental do catálogo. Não representam os coeficientes oficiais.
@@ -85,8 +129,34 @@ function classificarMundial(selecoes,semente){
  for(const s of ordenadas){if(vagas.length>=48)break;if(!vagas.some(n=>n.nome===s.nome))vagas.push(s);}
  return vagas.slice(0,48);
 }
+// Abertura compacta. Os oito brasileiros já entram na chave. As 16 equipes
+// da pré das outras oito ligas disputam duas vagas em três rodadas.
+function aberturaConmebol(vagas,clubes,codigo){
+ const mapa=new Map(clubes.map(c=>[c.nome,c]));
+ const listas=Object.values(LIGAS_SUL_2027).map(l=>l.vagas);
+ const arg=clubes.filter(c=>c.liga==='argentina').sort((a,b)=>b.forca-a.forca).map(c=>c.nome);
+ const br=VAGAS_BRASIL_2027;
+ const brasileiros=[...br.libertadores.principal,...br.libertadores.pre];
+ if(arg.length<12||![...listas.flat(),...brasileiros,...br.sulamericana.principal].every(n=>mapa.has(n)))return;
+ const rng=rngExpress(codigo+'|2027|pre');
+ let fila=[...listas.map(f=>f[2]),...listas.map(f=>f[3])];
+ let repescagem=[];
+ while(fila.length>2){
+  const rodada=fila.slice(0,fila.length/2).map((n,i)=>confronto(mapa.get(n),mapa.get(fila.at(-1-i)),rng,{pernas:2}));
+  if(fila.length===8)repescagem=rodada.map(r=>r.perdedor.nome);
+  fila=rodada.map(r=>r.vencedor.nome);
+ }
+ vagas.Libertadores=[...brasileiros,...arg.slice(0,6),...listas.flatMap(f=>f.slice(0,2)),...fila];
+ if(!vagas['Copa Sul-Americana'])return;
+ const vencedores=listas.flatMap(f=>[4,6].map(i=>confronto(mapa.get(f[i]),mapa.get(f[i+1]),
+  rngExpress(codigo+'|2027|sula|'+f[i]),{pernas:2}).vencedor.nome));
+ vagas['Copa Sul-Americana']=[...br.sulamericana.principal,...arg.slice(6,12),...vencedores,...repescagem];
+}
 export function criarCarreiraExpress(dados,cat){
- const perfil=criarPerfilExpress(dados),estado={versao:1,etapa:'clube',...(dados.fluxoDireto?{fluxoDireto:true}:{}),...(dados.experiencia===3?{experiencia:3}:{}),ano:cat.anoInicio??2026,perfil,clube:null,temporadas:[],divisoes:divisoesIniciaisPorAno(cat.anoInicio??2026,cat.clubes),transferencias:[],totais:{},recordes:{}};
+ const perfil=criarPerfilExpress(dados),estado={versao:1,etapa:'clube',...(dados.fluxoDireto?{fluxoDireto:true}:{}),...(dados.experiencia===3?{experiencia:3}:{}),...(cat.anoInicio===2027?{baseClubes:2027}:{}),ano:cat.anoInicio??2026,perfil,clube:null,temporadas:[],divisoes:divisoesIniciaisPorAno(cat.anoInicio??2026,cat.clubes),transferencias:[],totais:{},recordes:{}};
+ const presente=id=>cat.ligas[id]&&cat.clubes.some(c=>c.liga===id);
+ if(estado.ano===2027&&PILOTO_SUL.every(presente))estado.ligasSul2027=true;
+ if(estado.ligasSul2027&&IDS_SUL_2027.every(presente))estado.conmebol2027=true;
  const clubes=clubesAtuais(estado,cat);
  const vagas=vagasExpress(rankingInicial(clubes,cat.ligas),clubes);
  // Express não possui preliminar: mantém os oito classificados brasileiros no torneio simplificado.
@@ -95,11 +165,33 @@ export function criarCarreiraExpress(dados,cat){
   const bra=new Set(clubes.filter(c=>['brasileirao','serieB','serieC','serieD'].includes(c.liga)).map(c=>c.nome));
   const classificados=oficiais.filter(n=>bra.has(n));
   if(classificados.length===oficiais.length){
-   const estrangeiros=clubes.filter(c=>['argentina','sulamericano'].includes(c.liga)).sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).map(c=>c.nome);
+   const estrangeiros=clubes.filter(c=>['argentina','sulamericano',...IDS_SUL_2027].includes(c.liga)).sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome)).map(c=>c.nome);
    vagas.Libertadores=[...new Set([...classificados,...vagas.Libertadores.filter(n=>!bra.has(n)),...estrangeiros])].slice(0,32);
   }
  }
- return {...estado,vagas:comSurpresas(estado)?comSulAmericana(vagas,rankingInicial(clubes,cat.ligas),clubes,estado.divisoes):vagas,ofertas:clubesIniciaisExpress({perfil,clubes,ligas:cat.ligas})};
+ const iniciais=comSurpresas(estado)?comSulAmericana(vagas,rankingInicial(clubes,cat.ligas),clubes,estado.divisoes):vagas;
+ if(estado.conmebol2027){
+  aberturaConmebol(iniciais,clubes,perfil.codigo);
+ }else if(estado.ligasSul2027){
+  const locais=new Set(clubes.filter(c=>IDS_SUL_2027.includes(c.liga)).map(c=>c.nome));
+  const listas=PILOTO_SUL.map(id=>LIGAS_SUL_2027[id].vagas);
+  if(listas.flat().every(n=>locais.has(n))){
+   const deFora=iniciais.Libertadores.filter(n=>!locais.has(n));
+   iniciais.Libertadores=[...deFora.slice(0,20),...listas.flatMap(f=>f.slice(0,4))];
+   // A chave de 16 recebe os dois vencedores dos confrontos nacionais de cada país.
+   if(iniciais['Copa Sul-Americana']){
+    const inscritos=new Set(iniciais.Libertadores);
+    const outros=iniciais['Copa Sul-Americana'].filter(n=>!locais.has(n)&&!inscritos.has(n));
+    const porNome=new Map(clubes.map(c=>[c.nome,c]));
+    const classificados=listas.flatMap(f=>[4,6].map(i=>{
+     const rng=rngExpress(perfil.codigo+'|2027|sula|'+f[i]);
+     return confronto(porNome.get(f[i]),porNome.get(f[i+1]),rng,{pernas:2}).vencedor.nome;
+    }));
+    iniciais['Copa Sul-Americana']=[...outros.slice(0,10),...classificados];
+   }
+  }
+ }
+ return {...estado,vagas:iniciais,ofertas:clubesIniciaisExpress({perfil,clubes,ligas:cat.ligas})};
 }
 // Surpresas e taças novas: jogador no fluxo atual e treinador. O formato legado segue igual.
 const comSurpresas=estado=>estado.experiencia===3||!!estado.tecnicoExpress;
@@ -159,7 +251,7 @@ function simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed}){
  for(const [nome,nomes] of Object.entries(estado.vagas||{})){
  const participante=nomes.includes(clube.nome);
  const equipes=nomes.map(n=>mapa.get(n)).filter(Boolean).map(c=>c.nome===clube.nome?efetiva:c);
- const sul=nome==='Libertadores'&&equipes.length===32||nome==='Copa Sul-Americana'&&equipes.length===16;
+ const sul=nome==='Libertadores'&&equipes.length===32||nome==='Copa Sul-Americana'&&[16,32].includes(equipes.length);
  const r=sul?gruposExpress({equipes,semente:seed+'|'+nome,usuario:clube.nome,turnos:2,pernasMata:2,nome}):equipes.length===36?faseLigaUefaExpress({equipes,semente:seed+'|'+nome,usuario:clube.nome,nome}):null;
  if(!r)continue;
  campeoes.push({tipo:'continental',nome,clube:r.campeao});
@@ -192,7 +284,7 @@ function simularClubesAnoExpress({estado,cat,clubes,clube,efetiva,seed}){
  if(descem.includes(clube.nome))acesso='Rebaixamento';
  if(p&&p.usuario.jogos){stats.push({nome:'Playoffs Série B',...p.usuario});campanhas.push({nome:'Playoffs Série B',tipo:'liga',resultado:sobem.includes(clube.nome)?'Acesso':'Eliminado'});}
  }
- const vagas=vagasExpress(ranking,clubes,campeoes,divisoes);
+ const vagas=vagasExpress(ranking,clubes,campeoes,divisoes,seed);
  const virada=surpresas?{vagas:comSulAmericana(vagas,ranking,clubes,divisoes),supercopas:supercopasExpress({ranking,campeoes})}:{vagas};
  return {torneios,ranking,titulos,campanhas,stats,campeoes,estatisticas,divisoes,acesso,linha,nomeLiga,virada};
 }
@@ -248,7 +340,7 @@ function opcoesTreinadorExpress(estado,cat,atual=null){
  const projetos=selecionarProjetosTecnico({tecnico:{...t,reputacao:rep,clube:atual},clubes:candidatas,referencia,antigos,recentes:t?.ofertasRecentes||[],vagas:t?.mercadoTecnicosIA?vagasMercadoTecnicosIA(t.mercadoTecnicosIA):null,rng});
  // Estreante desconhecido: completa a primeira janela com as vagas dos times mais modestos.
  if(t?.origem==='express-direto'&&!t.temporadas.length&&projetos.length<3){
-  const vagas=t.mercadoTecnicosIA?vagasMercadoTecnicosIA(t.mercadoTecnicosIA):null,casa=mercadoOrigemExpress(estado.perfil.nac);
+  const vagas=t.mercadoTecnicosIA?vagasMercadoTecnicosIA(t.mercadoTecnicosIA):null,casa=mercadoOrigemExpress(estado.perfil.nac,clubes);
   for(const c of [...candidatas].filter(c=>(!vagas||vagas.has(c.nome))&&!['serieD','fora-piramide'].includes(c.liga)&&!projetos.some(p=>p.nome===c.nome)).sort((a,b)=>a.forca-b.forca||a.nome.localeCompare(b.nome)).slice(0,30).map(c=>({c,n:rng()-(casa.includes(c.liga)?.45:0)})).sort((a,b)=>a.n-b.n).slice(0,3-projetos.length).map(x=>x.c))projetos.push({...c,nivelProjeto:Math.round(c.forca),motivo:'Aposta em um nome novo'});
  }
  return projetos.map(c=>({clube:c.nome,ligaId:c.liga,ligaNome:cat.ligas[c.liga].nome,forca:c.forca,motivo:c.motivo,nivelProjeto:c.nivelProjeto,motivoVaga:t?.mercadoTecnicosIA?.postos[c.nome]?.motivoVaga}));
@@ -386,7 +478,8 @@ function chamadoDaTorcida({estado,cat,clubes}){
 // Quem volta como ídolo joga: no mínimo, a rotação.
 const papelDoChamado=(perfil,clube)=>{const p=papelExpress(perfil.ovr,clube.forca,perfil.idade);return p.share<.6?{nome:'Rotação',share:.6}:p;};
 function dilemaDaJanela(estado,cat){
- return dilemaExpress({estado,atual:clubesAtuais(estado,cat).find(c=>c.nome===estado.clube),nacional:mercadoOrigemExpress(estado.perfil.nac)});
+ const clubes=clubesAtuais(estado,cat);
+ return dilemaExpress({estado,atual:clubes.find(c=>c.nome===estado.clube),nacional:mercadoOrigemExpress(estado.perfil.nac,clubes)});
 }
 /** Convite para o banco com o atleta ainda em atividade: fica mais provável perto do fim. */
 export function propostaTecnicoExpress(estado,cat){
@@ -411,6 +504,7 @@ export function avancarCarreiraExpress(estado,acao,cat){
  if(acao.tipo==='iniciar-tecnico')return iniciarTreinadorExpress(estado,cat);
  if(estado.etapa==='tecnico')return avancarTreinadorExpress(estado,acao,cat);
  const {etapa,perfil}=estado;
+ if((acao.tipo==='clube'||acao.tipo==='clube-e-simular')&&!acao.clube)return estado;
  if(acao.tipo==='clube-e-simular'&&['clube','mercado','resumo'].includes(etapa)){
   const base=estado.fluxoDireto?estado:{...estado,fluxoDireto:true};
   const escolhido=avancarCarreiraExpress(base,{tipo:'clube',clube:acao.clube},cat);
@@ -499,7 +593,7 @@ export function avancarCarreiraExpress(estado,acao,cat){
  const dilema=estado.experiencia===3&&permanencia!==null?dilemaDaJanela(estado,cat):null;
  if(dilema){
   if(dilema.destino==='casa'){
-   const casa=mercadoOrigemExpress(perfil.nac),volta=ofertasTransferenciaExpress({...mercado,clubes:clubes.filter(c=>casa.includes(c.liga)),limite:1})[0];
+   const casa=mercadoOrigemExpress(perfil.nac,clubes),volta=ofertasTransferenciaExpress({...mercado,clubes:clubes.filter(c=>casa.includes(c.liga)),limite:1})[0];
    if(volta&&!ofertas.some(o=>casa.includes(o.ligaId)))ofertas.splice(Math.max(0,ofertas.length-1),1,volta);
    if(volta)ofertas.forEach(o=>{o.casa=casa.includes(o.ligaId);});
   }

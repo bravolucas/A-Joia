@@ -43,7 +43,9 @@ import {completarHistoricoCopasMundo} from '../simulacao/copasExternasMundo.js';
 import {iniciarCopaCompartilhada} from './copaSelecaoCompartilhada.js';
 import {primeiraLiga} from '../competicoes/vagasInternacionais.js';
 import {ampliarParticipantesInternacionais} from '../competicoes/clubesInternacionais.js';
-import {vagaJogador,nomeVaga,calcularVagasRapidas,clubesParaCopas,regiaoDaLiga,idContinental} from '../competicoes/regrasCopasRapidas.js';
+import {prepararMundo2027} from '../simulacao/abertura2027.js';
+import {FORCAS_2027} from '../dados/forcas2027.js';
+import {snapshotInicioReal2027,vagaJogador,nomeVaga,calcularVagasRapidas,clubesParaCopas,regiaoDaLiga,idContinental} from '../competicoes/regrasCopasRapidas.js';
 import {participantesEstadual,CLUBES_REGIONAIS_EXTRAS} from '../competicoes/estaduaisRapidos.js';
 import {simularCampanhaCopa,adversarioCopaPorFase} from '../treinador/copasEscolha.js';
 import {jogosDoGrupo,tabelaGrupoCopa,empateGrupo} from './gruposCopa.js';
@@ -281,8 +283,19 @@ export const precisaEscolherTraco = (c) => IDADES_TRACO.includes(c.idade) && !(c
 /* ---------- criação ---------- */
 export function criarJogador(dados) {
   const codigo = normalizarCodigo(dados.codigo) || gerarCodigo();
-  sincronizarLigas(null); // carreira nova: todo mundo na liga de origem
+  const abertura=ANO_INICIAL===2027?snapshotInicioReal2027():null;
+  sincronizarLigas(null);
+  if(abertura){
+    LIGAS_CARREIRA={...abertura.ligas};
+    FORCAS_CARREIRA=FORCAS_2027;
+  }
   const c = comSemente(codigo, "criar", () => criarJogadorBase({...dados,posicao:posicaoNova(dados.posicao)}));
+  c.anoInicio=ANO_INICIAL;
+  if(abertura){
+    Object.assign(c,abertura);
+    c.mundo=prepararMundo2027(c.mundo,c.ligas);
+    sincronizarLigas(c);
+  }
   c.aparencia=normalizarAparencia(dados.aparencia);
   c.ajustesCadastro = {[AJUSTE_FORTALEZA]:true};
   c.codigo = codigo;
@@ -604,7 +617,7 @@ function opcoesPretemporadaBase(c) {
  const elegiveis=CARTAS_PRETEMPORADA.filter(x=>x.planoReal&&(!x.posicoes||x.posicoes.includes(c.posicao))&&(!x.minIdade||c.idade>=x.minIdade)&&temEfeito(x));
  const grupos=['tecnica','leitura','fisico','recuperacao','mental'].filter(g=>elegiveis.some(x=>grupoTreino(x)===g));
  const rodada=c.pretemporadaTroca?.ano===c.ano?c.pretemporadaTroca.rodada||0:0;
- const primeira=Math.max(0,(c.ano||ANO_INICIAL)-ANO_INICIAL)*3+rodada*3;
+ const primeira=Math.max(0,(c.ano||ANO_INICIAL)-(c.anoInicio??2026))*3+rodada*3;
  const out=[],usada=c.pretemporada?.ano===c.ano?cartaDe(c.pretemporada.id):null;
  // Giro por grupo e por ano: três objetivos distintos, sem o sorteio de raridade.
  // A ordem por código é estável e a rotação cobre o catálogo ao longo da carreira.

@@ -1,13 +1,20 @@
+import {IDS_SUL_2027,LIGAS_SUL_2027} from '../../dados/ligasSul2027.js';
 // Mercado anual independente: catálogo compartilhado, decisões e propostas leves.
 import {rngExpress} from './motorAnual.js';
 import {papelExpress} from './atleta.js';
-const home={"BRA":["brasileirao","serieB"],"ARG":["argentina"],"ENG":["inglaterra","inglaterra2"],"ESP":["espanha","espanha2"],"ITA":["italia","italia2"],"ALE":["alemanha","alemanha2"],"FRA":["franca","franca2"],"POR":["portugal","portugal2"],"HOL":["holanda"],"TUR":["turquia"],"EUA":["mls"],"CAN":["mls"],"MEX":["mls"],"COL":["brasileirao","serieB","espanha2"],"URU":["argentina","brasileirao"],"PAR":["argentina","serieB"],"CHI":["argentina","espanha2"],"ECU":["argentina","serieB"],"EQU":["argentina","serieB"],"PER":["argentina","serieB"],"BOL":["argentina","serieB"],"JAP":["alemanha2","portugal2"],"COR":["alemanha2","portugal2"],"MAR":["franca","franca2"],"SNE":["franca","franca2"],"ALG":["franca","franca2"],"CMR":["franca","franca2"],"CSC":["franca","franca2"],"NIG":["franca2","portugal2"],"BEL":["holanda","franca2"],"SUI":["alemanha2","franca2"],"AUT":["alemanha2"],"DIN":["alemanha2","holanda"],"CRO":["italia2","alemanha2"],"ARS":["arabia"],"QAT":["arabia"],"EAU":["arabia"]};
+const home={"BRA":["brasileirao","serieB"],"ARG":["argentina"],"ENG":["inglaterra","inglaterra2"],"ESP":["espanha","espanha2"],"ITA":["italia","italia2"],"ALE":["alemanha","alemanha2"],"FRA":["franca","franca2"],"POR":["portugal","portugal2"],"HOL":["holanda"],"TUR":["turquia"],"EUA":["mls"],"CAN":["mls"],"MEX":["mls"],"COL":["colombia","brasileirao","serieB","espanha2"],"URU":["uruguai","argentina","brasileirao"],"PAR":["paraguai","argentina","serieB"],"CHI":["chile","argentina","espanha2"],"ECU":["argentina","serieB"],"VEN":["venezuela","argentina"],"EQU":["equador","argentina","serieB"],"PER":["peru","argentina","serieB"],"BOL":["bolivia","argentina","serieB"],"JAP":["alemanha2","portugal2"],"COR":["alemanha2","portugal2"],"MAR":["franca","franca2"],"SNE":["franca","franca2"],"ALG":["franca","franca2"],"CMR":["franca","franca2"],"CSC":["franca","franca2"],"NIG":["franca2","portugal2"],"BEL":["holanda","franca2"],"SUI":["alemanha2","franca2"],"AUT":["alemanha2"],"DIN":["alemanha2","holanda"],"CRO":["italia2","alemanha2"],"ARS":["arabia"],"QAT":["arabia"],"EAU":["arabia"]};
 const elite=new Set(["inglaterra","espanha","italia","alemanha","franca"]);
 const europa=new Set(["inglaterra","espanha","italia","alemanha","franca","portugal","holanda","turquia","inglaterra2","espanha2","italia2","alemanha2","franca2","portugal2"]);
-const alternativas=new Set(["brasileirao","serieB","argentina","mls","arabia"]);
+const alternativas=new Set([...IDS_SUL_2027,"brasileirao","serieB","argentina","mls","arabia"]);
 function limitar(x,a,b){return Math.max(a,Math.min(b,x));}
 
-export function mercadoOrigemExpress(nac){return home[nac]||['portugal2','franca2','inglaterra2'];}
+const nacionalSul=Object.fromEntries(IDS_SUL_2027.map(id=>[LIGAS_SUL_2027[id].nac,id]));
+export function mercadoOrigemExpress(nac,clubes){
+ const local=nacionalSul[nac];
+ // Mercados vizinhos só substituem a liga nacional quando ela não existe no save.
+ if(local&&(!clubes||clubes.some(c=>c.liga===local)))return [local];
+ return home[nac]||['portugal2','franca2','inglaterra2'];
+}
 
 function catalogo(clubes,ligas){
  const vistos=new Set();
@@ -28,8 +35,10 @@ function oferta(c,perfil,ligas,tipo){
 }
 
 export function clubesIniciaisExpress({perfil,clubes,ligas}){
- const todos=catalogo(clubes,ligas),mercados=mercadoOrigemExpress(perfil.nac),rng=rngExpress(`${perfil.codigo}|base|express`);
- let pool=todos.filter(c=>mercados.includes(c.liga));
+ const todos=catalogo(clubes,ligas),mercados=mercadoOrigemExpress(perfil.nac,clubes),rng=rngExpress(`${perfil.codigo}|base|express`);
+ const local=Object.keys(LIGAS_SUL_2027).find(id=>LIGAS_SUL_2027[id].nac===perfil.nac);
+ const nacionais=local?todos.filter(c=>c.liga===local):[];
+ let pool=nacionais.length>=3?nacionais:todos.filter(c=>mercados.includes(c.liga));
  if(pool.length<3)pool=[...pool,...todos.filter(c=>!mercados.includes(c.liga)&&['portugal2','franca2','inglaterra2'].includes(c.liga))];
  if(pool.length<3)pool=todos;
  if(pool.length<3)throw new Error('Express precisa de três clubes iniciais distintos.');
@@ -82,12 +91,17 @@ export function interesseRenovacaoExpress({perfil,atual,ultima,ano,anosNoClube=I
 
 /** Empréstimos: clubes jogáveis em que o atleta teria espaço de verdade. */
 export function ofertasEmprestimoExpress({perfil,atual,clubes,ligas,ano,recentes=[],fora=[],limite=3}){
- const rng=rngExpress(`${perfil.codigo}|${ano}|emprestimo-v1`),out=[],casa=mercadoOrigemExpress(perfil.nac);
+ const rng=rngExpress(`${perfil.codigo}|${ano}|emprestimo-v1`),out=[],casa=mercadoOrigemExpress(perfil.nac,clubes);
+ const expandido=clubes.some(c=>IDS_SUL_2027.includes(c.liga));
  const base=catalogo(clubes,ligas).filter(c=>c.nome!==atual.nome&&!fora.includes(c.nome)&&c.liga!=='arabia');
  let pool=base.filter(c=>c.forca>=perfil.ovr-7&&c.forca<=perfil.ovr+3);
  if(pool.length<limite)pool=[...base].sort((a,b)=>Math.abs(a.forca-perfil.ovr)-Math.abs(b.forca-perfil.ovr)||a.nome.localeCompare(b.nome)).slice(0,8);
  while(out.length<limite){
-  const c=sortear(pool.filter(c=>!out.some(o=>o.clube===c.nome)),c=>(c.liga===atual.liga?1.6:1)*(casa.includes(c.liga)?1.8:1)*(recentes.includes(c.nome)?.15:1),rng);
+  const c=sortear(pool.filter(c=>!out.some(o=>o.clube===c.nome)),c=>{
+   const local=casa.includes(c.liga);
+   const distante=expandido&&europa.has(atual.liga)&&alternativas.has(c.liga)&&!local;
+   return (c.liga===atual.liga?1.6:1)*(local?1.8:1)*(distante?.12:1)*(recentes.includes(c.nome)?.15:1);
+  },rng);
   if(!c)break;out.push({...oferta(c,perfil,ligas,'Empréstimo'),emprestimo:true});
  }
  return out;
@@ -152,14 +166,15 @@ export function ofertasDiretasExpress({perfil,atual,clubes,ligas,ano,ultima={},p
  const seguros=todos.filter(permitido);
  const normais=seguros.filter(c=>c.forca>=limiteInferior&&c.forca<=limiteSuperior);
  const escolhidos=[],ligasUsadas=new Set(),recentesSet=new Set(recentes);
+ const origem=mercadoOrigemExpress(perfil.nac,clubes);
  const alvo=ovr+(jovem?3:0)+merito*.7;
  const peso=(c,alvoProjeto)=>{
   const nivel=nivelProjeto(c,ligas);
   let w=Math.exp(-Math.abs(nivel-alvoProjeto)*.13);
   if(c.liga===atual.liga)w*=1.12;
   if(!europa.has(atual.liga)&&europa.has(c.liga)&&idade<=29)w*=1.5;
-  if(europa.has(atual.liga)&&alternativas.has(c.liga)&&pedido!==c.liga)w*=veterano?1.4:.12;
-  if(mercadoOrigemExpress(perfil.nac).includes(c.liga))w*=veterano?1.8:1.12;
+  if(europa.has(atual.liga)&&alternativas.has(c.liga)&&nacionalSul[perfil.nac]!==c.liga&&pedido!==c.liga)w*=veterano?1.4:.12;
+  if(origem.includes(c.liga))w*=veterano?1.8:1.12;
   if(ligasUsadas.has(c.liga))w*=.24;
   if(recentesSet.has(c.nome))w*=.12;
   if(perfil.exClubes?.includes(c.nome))w*=veterano?.95:.65;

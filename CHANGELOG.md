@@ -2,6 +2,12 @@
 
 Tudo que mudou desde a primeira versão publicada, organizado por bloco de trabalho.
 
+## 01/01/2027 — Início em 2027 e futebol sul-americano completo
+
+- **Carreiras novas começam em 2027**, com ligas, forças e vagas continentais de 2027. Carreiras antigas seguem como estavam.
+- **Oito ligas sul-americanas novas no Express**: Colômbia, Uruguai, Chile, Equador, Paraguai, Peru, Bolívia e Venezuela, com copas nacionais e vagas na Libertadores e na Sul-Americana.
+- **16 taças próprias** dessas ligas e copas, sem marcas de patrocinadores.
+
 ## 31/12/2026 — Express: erro ao encerrar a carreira de treinador
 
 - Quem começava direto como treinador e encerrava a carreira sem recarregar a página via uma tela de erro. Agora aparece o resumo do banco, que também abre primeiro para quem jogou antes de treinar.

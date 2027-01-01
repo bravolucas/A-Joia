@@ -6,7 +6,8 @@ const oficiais=[['decisao','Ação necessária'],['resultado','Decisão registra
 function categoria(m){return oficiais.find(([id])=>id===m.id)?.[1]||'Empresário';}
 function sigla(nome){return nome.trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();}
 function Icone({tipo}){
- return <span className="cis-icone" aria-hidden="true">{tipo==='oficial'?'◆':tipo==='pendente'?'!':tipo==='mensagem'?'···':'✦'}</span>;
+ const d=tipo==='pendente'?'M12 5v9M12 18.5v.5':tipo==='mensagem'?'M4 5h16v11H10l-5 4v-4H4z':'M3 6h18v12H3zM3 7l9 7 9-7';
+ return <span className="cis-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg></span>;
 }
 export function CaixaEntradaPainel({mensagens=[],totalMensagens=mensagens.length,conversas=[],ano,onDecisao,onFicha}){
  const [aba,A]=useState(()=>mensagens.some(m=>m.id==='decisao')||!conversas.length?'oficial':'mensagem');
@@ -32,11 +33,10 @@ export function CaixaEntradaPainel({mensagens=[],totalMensagens=mensagens.length
    <div className="cis-leitura" aria-label="Leitura da correspondência">
     {!atual?<div className="cis-vazio"><Icone tipo={aba==='oficial'?'oficial':'mensagem'}/><h3>{aba==='oficial'?'Sem comunicados no momento':'Nenhuma mensagem por enquanto'}</h3><p>{aba==='oficial'?'Os registros da carreira aparecem aqui conforme os acontecimentos.':'As conversas recebidas durante sua trajetória aparecem aqui.'}</p></div>:aba==='oficial'?
      <article className="cis-documento">
-      <div className="cis-doc-cab"><div className="cis-selo" aria-hidden="true">◆</div><span>A JOIA <small>Correspondência da carreira</small></span>{ano!=null&&<b>{ano}</b>}</div>
       <div className="cis-doc-body"><span className="cis-classificacao" data-pendente={atual.id==='decisao'}>{categoria(atual)}</span><h3>{atual.titulo}</h3>{atual.descricao&&<p>{atual.descricao}</p>}
        {atual.id==='decisao'&&onDecisao&&<button className="cis-cta" onClick={onDecisao}>Ir para decisão <span aria-hidden="true">→</span></button>}
        {atual.id==='contrato'&&onFicha&&<button className="cis-cta" onClick={onFicha}>Consultar ficha <span aria-hidden="true">→</span></button>}
-      </div><div className="cis-doc-rodape"><span>◆</span> {atual.id==='decisao'?'Aguardando resposta na carreira':'Registro da carreira'}</div>
+      </div><div className="cis-doc-rodape">{atual.id==='decisao'?'Aguardando resposta na carreira':'Registro da carreira'}{ano!=null?` · ${ano}`:''}</div>
      </article>:
      <article className="cis-chat"><header><div className="cis-avatar">{sigla(atual.de)}</div><div><h3>{atual.de}</h3><small>{atual.treinador?'Treinador':atual.ficticio?'Personagem fictício':'Conversa da carreira'}</small></div></header><div className="cis-chat-body">{atual.ano!=null&&<span className="cis-chat-data">Temporada {atual.ano}</span>}<p>{atual.texto}</p></div></article>}
    </div>
@@ -47,6 +47,6 @@ export default function CaixaEntradaSignature({onFechar,...props}){
  const ref=useRef(null);
  useEffect(()=>{const el=ref.current,anterior=document.activeElement;el.showModal();return()=>{el.close();anterior?.focus({preventScroll:true});};},[]);
  return createPortal(<dialog ref={ref} className="cis-dialog" aria-label="Caixa de entrada" onCancel={e=>{e.preventDefault();onFechar();}} onClick={e=>{if(e.target===e.currentTarget)onFechar();}}>
-  <section className="cis-janela"><header className="cis-cab"><div><span>◆ &nbsp; A JOIA / MODO HISTÓRIA</span><h2>Caixa de entrada</h2></div><button type="button" onClick={onFechar} aria-label="Fechar caixa de entrada">×</button></header><CaixaEntradaPainel {...props}/></section>
+  <section className="cis-janela"><header className="cis-cab"><h2>Caixa de entrada</h2><button type="button" onClick={onFechar} aria-label="Fechar caixa de entrada">×</button></header><CaixaEntradaPainel {...props}/></section>
  </dialog>,document.body);
 }

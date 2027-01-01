@@ -46,5 +46,5 @@ test('aba Mensagens da História 2.0 usa o mesmo visual',async({page})=>{
  await abrir(page,c,{},'?historia2=preview');
  const h2=page.getByLabel('Central do jogador História 2.0');await h2.getByRole('button',{name:/Mensagens/}).click();
  await expect(h2.locator('.cis-app')).toBeVisible();await expect(h2.locator('.cis-documento')).toContainText('Contato enviado ao clube.');
- await expect(h2.locator('.cis-documento')).toHaveCSS('background-color','rgb(242, 236, 223)');
+ await expect(h2.locator('.cis-documento')).toHaveCSS('color','rgb(243, 247, 251)');
 });

@@ -1,6 +1,7 @@
 import {normalizarAparencia,TONS_PELE} from './aparenciaCinematica.js';
 import {grauGrisalho} from './cabeloCinematico.js';
 import {pixelProtegidoCentral} from './marcasCentral.js';
+import {linhaCabeloCentral,limiteCabeloCentral,acessorioCentral,protegeAcessorioCentral} from './mascarasCentral.js';
 
 // Limite inferior conservador do núcleo de cabelo medido nos 120 retratos.
 // Ordem: cruzados, cintura, sorriso, pensativo, punho, decepção, munhequeira,
@@ -20,7 +21,7 @@ const PROFUNDIDADE=Object.freeze({
 });
 const PIGMENTO={preto:[33,32,33],castanho:[105,70,47],loiro:[155,125,78],ruivo:[155,72,35]};
 const QUENTE=new Set(['modelo-05','modelo-08']);
-const SEM_PELE=new Set(['central-capitao','central-contrato']);
+
 const clamp=(v,min=0,max=255)=>Math.max(min,Math.min(max,v));
 const suave=(a,b,v)=>clamp((v-a)/(b-a),0,1);
 
@@ -28,7 +29,7 @@ export function calibrarPersonalizacaoCentral(modelo,pose,cal){
  const idx=ORDEM.indexOf(pose?.replace(/^central-/,'')),depth=PROFUNDIDADE[modelo]?.[idx];
  if(!depth||!cal?.cabelo)return null;
  const [x0,y0,x1]=cal.cabelo;
- return {cabelo:[Math.max(0,x0-15),y0,Math.min(719,x1+15),Math.min(767,y0+depth)],pele:!SEM_PELE.has(pose),corCabelo:!QUENTE.has(modelo),modelo};
+ return {cabelo:[Math.max(0,x0-15),y0,Math.min(719,x1+15),Math.min(767,y0+depth)],pele:true,corCabelo:modelo!=='modelo-08',modelo,linha:modelo==='modelo-05'?linhaCabeloCentral(modelo,idx,cal):null,acessorio:acessorioCentral(modelo,pose)};
 }
 export function permitePersonalizacaoCentral(visual,idade,regiao){
  const v=normalizarAparencia(visual);
@@ -38,26 +39,28 @@ export function permitePersonalizacaoCentral(visual,idade,regiao){
 export function pesoCabeloCentral(r,g,b,a,x,y,regiao){
  if(!regiao?.cabelo||a<220)return 0;
  const [x0,y0,x1,y1]=regiao.cabelo;
- if(x<x0||x>x1||y<y0||y>=y1)return 0;
+ const limite=regiao.linha?limiteCabeloCentral(regiao.linha,x):y1;
+ if(x<x0-8||x>x1+8||y<y0||y>=limite)return 0;
  const lum=.2126*r+.7152*g+.0722*b,quente=QUENTE.has(regiao.modelo);
  if(lum<12||b>r+7)return 0;
  if(quente?(lum>205||r-g>80||g-b>65||r-b>130):(lum>110||r-g>36||g-b>30||(r-g>19&&lum>76)))return 0;
  const lateral=Math.min(suave(x0,x0+12,x),suave(x1,x1-12,x));
- const fundo=suave(y1,y1-(quente?40:24),y);
- const intensidade=regiao.modelo==='modelo-09'?.38:regiao.modelo==='modelo-07'?.7:quente ? .72 : 1;
+ const fundo=suave(limite,limite-(regiao.linha?12:24),y);
+ const intensidade=regiao.modelo==='modelo-09'?.38:regiao.modelo==='modelo-07'?.7:quente ? .96 : 1;
  return lateral*fundo*intensidade;
 }
 export function pesoPeleCentral(r,g,b,a,x,y,regiao,cal){
  if(!regiao?.pele||a<205||pixelProtegidoCentral(cal,x,y))return 0;
+ if(protegeAcessorioCentral(regiao.acessorio,x,y))return 0;
  // Nunca escurecer o cabelo da testa ou o núcleo superior, inclusive nas
  // identidades loiras/ruivas. Borda suave evita uma linha de cor no rosto.
- const fim=regiao.cabelo[3];
- if(y<fim)return 0;
+ const fim=regiao.linha?Math.max(regiao.cabelo[1]+20,limiteCabeloCentral(regiao.linha,x)):regiao.cabelo[3];
+ if(y<(regiao.linha?fim-12:fim))return 0;
  // Peso contínuo, incluindo sombras da pele e lábios sem transformar
  // pixels azulados/neutros. Evita manchas de limiares binários nos tons escuros.
  const calor=Math.min(suave(1,14,r-b),suave(-1,8,r-g),Math.max(suave(-4,5,g-b),suave(12,30,r-g)*suave(4,18,r-b)));
  const luminosidade=suave(15,40,r);
- return calor*luminosidade*suave(fim,fim+12,y);
+ return calor*luminosidade*(regiao.linha?suave(fim-12,fim+2,y):suave(fim,fim+12,y));
 }
 // Camada calculada sobre os pixels originais antes da troca de uniforme.
 // Mantém o alfa exato e não escreve em tecido, bola, olhos, acessórios neutros.
@@ -70,19 +73,20 @@ export function camadaPersonalizacaoCentral(p,w,h,visual,idade,regiao,cal){
   const [r,g,b,a]=p.subarray(i,i+4);if(a<205)continue;
   const pos=i/4,x=(pos%w)*720/w,y=Math.floor(pos/w)*768/h;
   const cabelo=(cor||grau)?pesoCabeloCentral(r,g,b,a,x,y,regiao):0;
+  const peso=fator!==1?pesoPeleCentral(r,g,b,a,x,y,regiao,cal):0;
+  const intensidade=fator<1?fator:1+(fator-1)*(1-r/255);
   if(cabelo){
    const lum=.2126*r+.7152*g+.0722*b;
    const luz=clamp(lum/(QUENTE.has(regiao.modelo)?115:65),.22,1.6);
    const grisalho=grau/5*.56,prata=Math.min(225,lum*.72+95);
    for(let k=0;k<3;k++){
     const origem=p[i+k],pigmento=cor?Math.min(255,cor[k]*luz):origem,misto=pigmento*(1-grisalho)+prata*grisalho;
-    out[i+k]=Math.round(clamp(origem+(misto-origem)*cabelo));
+    const base=origem*(1+(intensidade-1)*peso*(1-cabelo));
+    out[i+k]=Math.round(clamp(base+(misto-base)*cabelo));
    }
    out[i+3]=a;continue;
   }
-  const peso=fator!==1?pesoPeleCentral(r,g,b,a,x,y,regiao,cal):0;
   if(!peso)continue;
-  const intensidade=fator<1?fator:1+(fator-1)*(1-r/255);
   for(let k=0;k<3;k++)out[i+k]=Math.round(clamp(p[i+k]*(1+(intensidade-1)*peso)));
   out[i+3]=a;
  }

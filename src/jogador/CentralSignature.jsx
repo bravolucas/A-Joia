@@ -1,7 +1,7 @@
 import React,{useLayoutEffect,useRef,useState} from 'react';
 import './CentralSignature.css';
 import './CabecalhoAtlas.css';
-import PersonagemCentral from '../comum/PersonagemCentral.jsx';
+import PersonagemCentral,{poseCentralDisponivel} from '../comum/PersonagemCentral.jsx';
 import {eventoRealCentral,poseContextualCentral} from '../comum/posesCentral.js';
 import {ClubDot} from '../comum/components.jsx';
 import {clubeDe,ovrDe,peDe} from './rapido.js';
@@ -60,15 +60,18 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
   return()=>{observer.disconnect();window.removeEventListener('scroll',agendar);window.removeEventListener('resize',agendar);if(frame)cancelAnimationFrame(frame);central.style.removeProperty('--csg-hud-height');central.style.removeProperty('--csg-nav-height');};
  },[]);
  const [perfil,setPerfil]=useState(false);
+ const [costas,setCostas]=useState(false);
  const equipe=c.clubeNome?clubeDe(clube):null;
+ const podeVerCamisa=!!equipe&&poseCentralDisponivel(c.aparencia,c.idade,'central-sobre-o-ombro');
+ const mostraCostas=perfil&&costas&&podeVerCamisa;
  const voltar=()=>{
-  setPerfil(false);
+  setPerfil(false);setCostas(false);
   irPara('csg-inicio');
  };
  const titulo=perfil?c.nome:treino?'Pré-temporada':acao;
  const pose=perfil?'drible':encerrando?'despedida':'determinacao';
  const eventoPose=eventoRealCentral({eventoId,eventoAberto,moral:c.moral,capitaoClube:c.jornada?.capitao?.clube,clubeAtual:c.emprestimo?.destino||c.clubeNome});
- return <section id="csg-inicio" tabIndex={-1} className="csg-hero" aria-label="Central da carreira" data-perfil={perfil}>
+ return <section id="csg-inicio" tabIndex={-1} className="csg-hero" aria-label="Central da carreira" data-perfil={perfil} data-costas={mostraCostas}>
   <div className="csg-nav-slot" ref={slotRef}><nav onKeyDown={navegarAtalhos} ref={navRef} aria-label="Atalhos da carreira" className="csg-nav">
    <button type="button" className="csg-nav-atual" onClick={voltar}><i className="csg-icon csg-grid" aria-hidden="true"/>Central</button>
    <button type="button" onClick={onInbox}><i className="csg-icon csg-inbox" aria-hidden="true"/><span>Caixa de entrada</span>{pendencias>0&&<span className="csg-inbox-pendente" aria-label="Decisão pendente">{pendencias}</span>}</button>
@@ -79,7 +82,7 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
   </nav></div>
   <div className="atlas-palco">
    <span className="atlas-numero" aria-hidden="true">{numero}</span>
-   <PersonagemCentral className="atlas-atleta" poseCentral={poseContextualCentral({perfil,encerrando,treino,pendente,pendencias,evento:eventoPose})} pose={pose} enquadramento={perfil?'inteiro':'busto'} semente={c.nome} clube={equipe} aparencia={c.aparencia} numero={numero} idade={c.idade} permitirLegado={false}/>
+   <PersonagemCentral className="atlas-atleta" poseCentral={mostraCostas?'central-sobre-o-ombro':poseContextualCentral({perfil,encerrando,treino,pendente,pendencias,evento:eventoPose})} pose={pose} enquadramento={perfil?'inteiro':'busto'} semente={c.nome} clube={equipe} aparencia={c.aparencia} numero={numero} idade={c.idade} permitirLegado={false}/>
    <div className="atlas-texto" key={titulo} aria-live="polite">
     <div className="atlas-marca">◆ &nbsp; {perfil?'Meu jogador':pendente?'Decisão pendente':'Próxima ação'} · {c.ano}</div>
     <h2 data-longo={titulo?.length>21}>{treino&&!perfil?<>Pré-<br/><em>temporada</em></>:titulo}</h2>
@@ -101,7 +104,10 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
    <div>{equipe&&<ClubDot club={equipe} size={28}/>}<span className="atlas-clube-link"><TextoComLinks c={c}>{clube}</TextoComLinks></span>
     {/* No celular o clube sai do topo: o atalho para a história dele fica aqui. */}
     {equipe&&<BotaoHistoria c={c} nome={equipe.nome} className="atlas-clube-historia">{clube}</BotaoHistoria>}</div>
-   <button type="button" aria-pressed={perfil} onClick={()=>setPerfil(p=>!p)}>{perfil?'← Voltar à ação':'Ver atleta →'}</button>
+   <div className="atlas-rodape-acoes">
+    {perfil&&podeVerCamisa&&<button type="button" aria-pressed={mostraCostas} onClick={()=>setCostas(v=>!v)}>{mostraCostas?'Ver frente':'Ver camisa'}</button>}
+    <button type="button" aria-pressed={perfil} onClick={()=>{setPerfil(p=>!p);setCostas(false)}}>{perfil?'← Voltar à ação':'Ver atleta →'}</button>
+   </div>
   </div>
  </section>;
 }

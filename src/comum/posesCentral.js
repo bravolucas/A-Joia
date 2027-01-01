@@ -2,6 +2,7 @@ import {CALIBRACAO_CENTRAL} from './calibracaoCentral.js';
 import {marcasCentral} from './marcasCentral.js';
 import {normalizarAparencia} from './aparenciaCinematica.js';
 import {grauGrisalho} from './cabeloCinematico.js';
+import {calibrarPersonalizacaoCentral,permitePersonalizacaoCentral} from './personalizacaoCentral.js';
 
 export const POSES_CENTRAL=Object.freeze([
  'bracos-cruzados','maos-na-cintura','sorriso','pensativo','punho-no-peito','decepcao',
@@ -38,12 +39,14 @@ export function poseContextualCentral({perfil=false,encerrando=false,treino=fals
 }
 export function selecionarPoseCentral(arquivos,{aparencia,idade,pose}={}){
  const visual=normalizarAparencia(aparencia);
- if(!POSES_CENTRAL.includes(pose)||visual.tom!=='original'||visual.cabelo||grauGrisalho(idade)>0)return null;
+ if(!POSES_CENTRAL.includes(pose))return null;
  const cal=CALIBRACAO_CENTRAL[visual.modelo]?.[pose];
  if(!cal?.permitida)return null;
+ const regiao=calibrarPersonalizacaoCentral(visual.modelo,pose,cal);
+ if(!permitePersonalizacaoCentral(visual,idade,regiao))return null;
  const imagem=arquivos?.[visual.modelo]?.[pose];
  if(typeof imagem!=='string'||!imagem)return null;
- return {modelo:visual.modelo,pose,imagem,calibracao:{...cal,...marcasCentral(visual.modelo,pose),modelo:visual.modelo}};
+ return {modelo:visual.modelo,pose,imagem,visual,grau:grauGrisalho(idade),regiao,calibracao:{...cal,...marcasCentral(visual.modelo,pose),modelo:visual.modelo}};
 }
 export function catalogarPosesCentral(glob){
  const resultado={};

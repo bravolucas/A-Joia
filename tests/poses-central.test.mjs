@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {POSES_CENTRAL,poseContextualCentral,catalogarPosesCentral,selecionarPoseCentral,eventoRealCentral} from '../src/comum/posesCentral.js';
 import {CALIBRACAO_CENTRAL} from '../src/comum/calibracaoCentral.js';
 import {marcasCentral,pixelProtegidoCentral} from "../src/comum/marcasCentral.js";
+import {calibrarPersonalizacaoCentral,camadaPersonalizacaoCentral,pesoPeleCentral,pesoCabeloCentral} from '../src/comum/personalizacaoCentral.js';
 import {POSES_OBRIGATORIAS} from '../src/comum/identidadesCinematicas.js';
 const root=new URL('../arte/jornada/personagens/central-identidades/',import.meta.url);
 const assets={};
@@ -41,15 +42,21 @@ test('central escolhe somente eventos reais, preserva perfil e encerramento',()=
  assert.equal(poseContextualCentral({evento:'capitania'}),'central-capitao');
  assert.equal(poseContextualCentral({evento:'qualquer texto'}),'central-bracos-cruzados');
 });
-test('fallback para original da mesma identidade, personalização, envelhecimento ou arquivo ausente',()=>{
+test('preserva identidade com personalização e fallback para acessórios não homologados ou arquivo ausente',()=>{
  const catalogo=catalogarPosesCentral(assets);
  const pose='central-bracos-cruzados';
  for(const m of Object.keys(CALIBRACAO_CENTRAL)){
   const a={modelo:m};
   assert.equal(selecionarPoseCentral(catalogo,{aparencia:a,idade:24,pose}).modelo,m);
-  assert.equal(selecionarPoseCentral(catalogo,{aparencia:{...a,tom:'escuro'},idade:24,pose}),null);
-  assert.equal(selecionarPoseCentral(catalogo,{aparencia:{...a,cabelo:'loiro'},idade:24,pose}),null);
-  assert.equal(selecionarPoseCentral(catalogo,{aparencia:a,idade:60,pose}),null);
+  assert.equal(selecionarPoseCentral(catalogo,{aparencia:{...a,tom:'escuro'},idade:24,pose}).modelo,m);
+  const cabelo=selecionarPoseCentral(catalogo,{aparencia:{...a,cabelo:'loiro'},idade:24,pose});
+  if(['modelo-05','modelo-08'].includes(m))assert.equal(cabelo,null);else assert.equal(cabelo.modelo,m);
+  assert.equal(selecionarPoseCentral(catalogo,{aparencia:a,idade:60,pose}).modelo,m);
+  for(const p of ['central-contrato','central-capitao']){
+   assert.equal(selecionarPoseCentral(catalogo,{aparencia:{...a,tom:'escuro'},idade:24,pose:p}),null);
+   const colorido=selecionarPoseCentral(catalogo,{aparencia:{...a,cabelo:'loiro'},idade:60,pose:p});
+   if(['modelo-05','modelo-08'].includes(m))assert.equal(colorido,null);else assert.equal(colorido.modelo,m);
+  }
  }
  assert.equal(selecionarPoseCentral(catalogo,{aparencia:{modelo:'a'},pose}),null);
  assert.equal(selecionarPoseCentral({}, {aparencia:{modelo:'modelo-01'},pose}),null);
@@ -98,4 +105,41 @@ test('escudos somente em tecido, número somente nas costas, e dez bolas protegi
   }
  }
  assert.equal(escudos,89);assert.equal(numeros,10);assert.equal(bolas,10);
+});
+
+test('120 núcleos de cabelo e 100 poses de pele: marcas e região dentro do recorte',()=>{
+ let cabelo=0,pele=0,corCabelo=0;
+ for(const [m,poses] of Object.entries(CALIBRACAO_CENTRAL))for(const [pose,cal] of Object.entries(poses)){
+  const r=calibrarPersonalizacaoCentral(m,pose,cal);
+  assert(r);const [x,y,x1,y1]=r.cabelo;
+  assert(x>=0&&y>=0&&x1<720&&y1<768&&x1>x&&y1>y);
+  cabelo++;if(r.pele)pele++;if(r.corCabelo)corCabelo++;
+ }
+ assert.equal(cabelo,120);assert.equal(pele,100);assert.equal(corCabelo,96);
+});
+test('máscara cromática contínua: protege alfa, bola, roupa, acessórios e não muda a geometria',()=>{
+ const m='modelo-01',pose='central-bola',cal={...CALIBRACAO_CENTRAL[m][pose],...marcasCentral(m,pose)};
+ const r=calibrarPersonalizacaoCentral(m,pose,cal),[x0,y0,x1,y1]=r.cabelo;
+ assert(pesoCabeloCentral(52,40,33,255,(x0+x1)/2,y0+12,r)>0);
+ assert.equal(pesoCabeloCentral(52,40,33,255,(x0+x1)/2,y1+1,r),0);
+ assert.equal(pesoPeleCentral(160,110,85,255,cal.protegerBola[0],cal.protegerBola[1],r,cal),0);
+ assert.equal(pesoPeleCentral(15,60,150,255,400,410,r,cal),0);
+ assert.equal(pesoPeleCentral(245,245,245,255,400,410,r,cal),0);
+ assert.equal(pesoPeleCentral(180,145,110,0,400,410,r,cal),0);
+ assert(pesoPeleCentral(100,73,54,255,300,350,r,cal)>0);
+ const p=new Uint8ClampedArray(720*768*4);
+ const i=(350*720+300)*4;p.set([100,73,54,255],i);
+ const o=camadaPersonalizacaoCentral(p,720,768,{modelo:m,tom:'escuro'},24,r,cal);
+ assert(o[i]<100);assert.equal(o[i+3],255);assert.equal(o[3],0);assert.equal(p[i],100);
+ const identidade=camadaPersonalizacaoCentral(p,720,768,{modelo:m,tom:'original'},24,r,cal);
+ assert(identidade.every(x=>x===0));
+});
+test('camisa de costas elegível preserva o modelo e número calibrado',()=>{
+ const catalogo=catalogarPosesCentral(assets);
+ for(const m of Object.keys(CALIBRACAO_CENTRAL)){
+  const pose='central-sobre-o-ombro';
+  const r=selecionarPoseCentral(catalogo,{aparencia:{modelo:m,tom:'bronze'},idade:51,pose});
+  assert.equal(r.modelo,m);assert.equal(r.pose,pose);assert(r.calibracao.numero);
+ }
+ assert.equal(selecionarPoseCentral(catalogo,{aparencia:{modelo:'a'},pose:'central-sobre-o-ombro'}),null);
 });

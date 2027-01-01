@@ -131,3 +131,15 @@ html body .rp-jogador .rp-jornada.csg-central .rp-historico{width:100%;max-width
 .atlas-clube-historia{display:none;min-height:44px;text-align:left;overflow-wrap:anywhere}
 /* Mesmo corte em que o cabeçalho esconde o clube. */
 @media(max-width:767px){.atlas-clube-link:has(~.atlas-clube-historia){display:none}.atlas-clube-historia{display:block}}
+
+/* Alternância explícita frente/costas, sem mudar o perfil ou a Central normal. */
+.atlas-rodape .atlas-rodape-acoes{justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;flex:none}
+.atlas-rodape-acoes>button{min-height:44px;color:var(--ouro);white-space:nowrap}
+.atlas-rodape-acoes>button:hover{text-decoration:underline}
+.atlas-rodape-acoes>button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+.atlas-atleta[data-pose=central-sobre-o-ombro]{mask-image:linear-gradient(black 88%,transparent)}
+@media(max-width:767px){
+ .atlas-rodape{flex-wrap:wrap}
+ .atlas-rodape .atlas-rodape-acoes{flex:1 1 auto}
+ #csg-inicio[data-costas=true] .atlas-palco{padding-top:clamp(230px,72cqw,300px)}
+}

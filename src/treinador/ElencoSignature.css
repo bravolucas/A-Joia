@@ -135,6 +135,8 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
   .ele-mais{justify-self:center;min-height:46px;padding:0 24px}
  }
  .ele-regras summary,.sch-grupos summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+ :is(.ele-regras,.sch-grupos) summary::after{content:"+";margin-left:10px;font-size:20px;color:var(--gelo)}
+ :is(.ele-regras,.sch-grupos)[open] summary::after{content:"−"}
  .ele-regras .ctm-note{margin:0;padding:6px 0;border:0}
 
  @media(max-width:900px){

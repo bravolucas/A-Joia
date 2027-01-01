@@ -161,7 +161,7 @@ function ateRaro(raro,tom){
  }
  throw Error('Sem evento raro '+raro+' '+tom);
 }
-for(const [raro,tom,width,reduzido] of [['virada','bom',390],['virada','ruim',1280],['despedida','ruim',390],['virada','bom',1280,true]])test('evento raro '+raro+' '+tom+' gira a carta e para no resultado salvo '+width+'px'+(reduzido?' sem movimento':''),async({page})=>{
+for(const [raro,tom,width,reduzido] of [['virada','bom',390],['virada','ruim',1280],['despedida','ruim',390],['despedida','bom',390],['virada','bom',1280,true]])test('evento raro '+raro+' '+tom+' gira a carta e para no resultado salvo '+width+'px'+(reduzido?' sem movimento':''),async({page})=>{
  const {s,j}=ateRaro(raro,tom),erros=[];page.on('pageerror',e=>erros.push(e.message));
  if(reduzido)await page.emulateMedia({reducedMotion:'reduce'});
  await abrir(page,s,width);
@@ -175,5 +175,16 @@ for(const [raro,tom,width,reduzido] of [['virada','bom',390],['virada','ruim',12
  await expect.poll(async()=>(await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.length,{timeout:15000}).toBe(s.temporadas.length+1);
  expect((await lerSave(page,SAVE_EXPRESS_ANUAL)).temporadas.at(-1).dilema.tom).toBe(tom);
  if(raro==='despedida')await expect(page.getByRole('region',{name:'Decisão da temporada'})).toContainText('Você parou aos 40',{timeout:15000});
+ // O bônus de um ano fica à vista: na linha da temporada e, na última, também no auge e no Hall.
+ const final=await lerSave(page,SAVE_EXPRESS_ANUAL),{ovrAno}=final.temporadas.at(-1).dilema;
+ if(ovrAno){
+  await expect(page.locator('.pa-ano').filter({has:page.locator('.pa-idade',{hasText:String(s.perfil.idade)})}).locator('.pa-ovr strong').first()).toHaveText(String(ovrAno),{timeout:15000});
+  if(raro==='despedida'){
+   await page.screenshot({path:test.info().outputPath('despedida-bonus.png')});
+   const auge=Math.max(final.perfil.pico,...final.temporadas.map(t=>t.dilema?.ovrAno??t.ovrDepois));
+   const {registrarAcervoExpress}=await import('../src/jogador/express/acervo.js'),caixa={getItem:()=>null,setItem(){}};
+   const r=registrarAcervoExpress(final,caixa);expect(r.pico).toBe(auge);
+  }else await expect(page.locator('.pa-topo .pa-ovr-grande strong')).toHaveText(String(final.perfil.ovr),{timeout:15000});
+ }
  expect(erros).toEqual([]);
 });

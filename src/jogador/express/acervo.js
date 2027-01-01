@@ -1,5 +1,6 @@
 import {lerCarreira,compactarRegistro} from '../../simulacao/arquivoSave.js';
 import {arquivos} from '../../simulacao/arquivoPermanente.js';
+import {ovrDoAno} from './painelCarreira.js';
 import {cartasDaCarreira,cartasTreinadorExpress} from './cartas.js';
 // Acervo independente do slot ativo: apenas metadados e resumos, sem imagens ou universo.
 export const CHAVE_ACERVO_EXPRESS='ajoia_express_acervo_v1';
@@ -21,7 +22,7 @@ export function registrarAcervoExpress(estado,storage=arquivos()){
  if(anterior&&(anterior.temporadas>anos.length||(anterior.encerrada&&!encerrada&&anterior.temporadas===anos.length)))return anterior;
  const registro={id,nome:p.nome,nac:p.nac,posicao:solo?'Treinador':p.posicao,...(solo?{soloTecnico:true}:{}),encerrada,
   inicio:anos[0].ano,fim:anos.at(-1).ano,temporadas:anos.length,
-  pico:solo?Math.max(0,...anos.map(a=>a.reputacaoDepois||0)):Math.max(p.ovr,p.pico||0,...anos.flatMap(a=>[a.ovrAntes,a.ovrDepois]).filter(Number.isFinite)),
+  pico:solo?Math.max(0,...anos.map(a=>a.reputacaoDepois||0)):Math.max(p.ovr,p.pico||0,...anos.flatMap(a=>[a.ovrAntes,a.ovrDepois,ovrDoAno(a)]).filter(Number.isFinite)),
   clubes:[...new Set(anos.map(a=>a.clube).filter(Boolean))],
   totais:Object.fromEntries(['jogos','gols','assist','defesas','cleanSheets'].map(k=>[k,anos.reduce((s,a)=>s+(a[k]||0),0)])),
   titulos:anos.reduce((s,a)=>s+(a.titulos?.length||0),0),premios:anos.reduce((s,a)=>s+(a.premios?.length||0),0),

@@ -206,7 +206,7 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
  .cal-duelo>b{font-size:44px}
  .sig-agenda .ct-primary{min-height:56px;font:700 16px Inter,sans-serif!important}
  .cal-dossie summary{font-size:14px;padding:6px 0}
- .ct-medico-historia picture{display:none}
+ .ct-medico-historia picture img{width:100%;height:110px;object-fit:cover;border-radius:10px}
  .cal-dossie{margin:0;padding:0 14px;border-color:#ffffff2e;border-radius:10px;background:#050d1a99}
  .ct-medico-historia{padding:20px;border:1px solid var(--linha);border-radius:16px;background:var(--painel)}
  .ct-medico-historia>header{min-height:84px;border:0;border-radius:12px}

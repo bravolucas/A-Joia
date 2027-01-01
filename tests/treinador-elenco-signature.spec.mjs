@@ -42,6 +42,7 @@ for(const width of [320,390,768,1366])test(`elenco: campo, lista, ficha e vesti�
  await secao(page,'Vestiário').click();const vest=page.getByRole('region',{name:'Expectativas do elenco'}),linhas=vest.locator('.sch-lista>article');
  await expect(linhas).toHaveCount(12);await vest.getByRole('button',{name:/^Mostrar os \d+ atletas$/}).click();expect(await linhas.count()).toBeGreaterThan(12);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.evaluate(()=>scrollTo(0,0));
  for(const b of await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button').all())await expect(b).toBeInViewport({ratio:0.99});
  expect(await lerSave(page)).toEqual(antes);expect(erros).toEqual([]);
 });

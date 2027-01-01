@@ -2,7 +2,7 @@ import React,{useLayoutEffect,useRef,useState} from 'react';
 import './CentralSignature.css';
 import './CabecalhoAtlas.css';
 import PersonagemCentral from '../comum/PersonagemCentral.jsx';
-import {poseContextualCentral} from '../comum/posesCentral.js';
+import {eventoRealCentral,poseContextualCentral} from '../comum/posesCentral.js';
 import {ClubDot} from '../comum/components.jsx';
 import {clubeDe,ovrDe,peDe} from './rapido.js';
 import TextoComLinks from '../historia/TextoComLinks.jsx';
@@ -28,7 +28,7 @@ function navegarAtalhos(event){
  botoes[destino].focus({preventScroll:true});
 }
 
-export default function CentralSignature({treino,encerrando,c,clube,posicao,numero,acao,pendente,onFicha,onEstante,onInbox,onClube,pendencias=0}){
+export default function CentralSignature({treino,encerrando,c,clube,posicao,numero,acao,pendente,onFicha,onEstante,onInbox,onClube,pendencias=0,eventoId,eventoAberto=false}){
  const slotRef=useRef(null);
  const navRef=useRef(null);
  useLayoutEffect(()=>{
@@ -67,6 +67,7 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
  };
  const titulo=perfil?c.nome:treino?'Pré-temporada':acao;
  const pose=perfil?'drible':encerrando?'despedida':'determinacao';
+ const eventoPose=eventoRealCentral({eventoId,eventoAberto,moral:c.moral,capitaoClube:c.jornada?.capitao?.clube,clubeAtual:c.emprestimo?.destino||c.clubeNome});
  return <section id="csg-inicio" tabIndex={-1} className="csg-hero" aria-label="Central da carreira" data-perfil={perfil}>
   <div className="csg-nav-slot" ref={slotRef}><nav onKeyDown={navegarAtalhos} ref={navRef} aria-label="Atalhos da carreira" className="csg-nav">
    <button type="button" className="csg-nav-atual" onClick={voltar}><i className="csg-icon csg-grid" aria-hidden="true"/>Central</button>
@@ -78,7 +79,7 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
   </nav></div>
   <div className="atlas-palco">
    <span className="atlas-numero" aria-hidden="true">{numero}</span>
-   <PersonagemCentral className="atlas-atleta" poseCentral={poseContextualCentral({perfil,encerrando,treino,pendente,pendencias})} pose={pose} enquadramento={perfil?'inteiro':'busto'} semente={c.nome} clube={equipe} aparencia={c.aparencia} numero={numero} idade={c.idade} permitirLegado={false}/>
+   <PersonagemCentral className="atlas-atleta" poseCentral={poseContextualCentral({perfil,encerrando,treino,pendente,pendencias,evento:eventoPose})} pose={pose} enquadramento={perfil?'inteiro':'busto'} semente={c.nome} clube={equipe} aparencia={c.aparencia} numero={numero} idade={c.idade} permitirLegado={false}/>
    <div className="atlas-texto" key={titulo} aria-live="polite">
     <div className="atlas-marca">◆ &nbsp; {perfil?'Meu jogador':pendente?'Decisão pendente':'Próxima ação'} · {c.ano}</div>
     <h2 data-longo={titulo?.length>21}>{treino&&!perfil?<>Pré-<br/><em>temporada</em></>:titulo}</h2>

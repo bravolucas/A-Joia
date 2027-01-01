@@ -1,4 +1,5 @@
 import {CALIBRACAO_CENTRAL} from './calibracaoCentral.js';
+import {marcasCentral} from './marcasCentral.js';
 import {normalizarAparencia} from './aparenciaCinematica.js';
 import {grauGrisalho} from './cabeloCinematico.js';
 
@@ -7,16 +8,30 @@ export const POSES_CENTRAL=Object.freeze([
  'munhequeira','bola','capitao','sobre-o-ombro','treinamento','contrato'
 ].map(p=>'central-'+p));
 
-// Eventos futuros devem chegar tipados, nunca ser inferidos do texto exibido.
+// Eventos chegam tipados, nunca inferidos do texto exibido.
 const POR_EVENTO=Object.freeze({
  contrato:'central-contrato',preJogo:'central-munhequeira',capitania:'central-capitao',
  destaque:'central-bola',conquista:'central-punho-no-peito',derrota:'central-decepcao',
- moralAlta:'central-sorriso',apresentacao:'central-sobre-o-ombro',
+ moralAlta:'central-sorriso',moralBaixa:'central-decepcao',apresentacao:'central-sobre-o-ombro',
  recuperacao:'central-treinamento',partida:'central-maos-na-cintura'
 });
+// IDs de EVENTOS em rapido.js. Não considera a oferta de capitania como aceita.
+const CONTRATOS=new Set(['propostas','renovacao','fimContrato','clausula','livre','emprestimo','forcarSaida','traicao','voltarCasa','fortuna','impasse','janela-h8']);
+export function eventoRealCentral({eventoId,eventoAberto=false,moral,capitaoClube,clubeAtual}={}){
+ if(eventoAberto){
+  if(CONTRATOS.has(eventoId))return 'contrato';
+  if(eventoId==='lesaoPre')return 'recuperacao';
+  if(eventoId==='classico')return 'preJogo';
+  if(eventoId==='golDePlaca')return 'destaque';
+ }
+ if(Number.isFinite(moral)&&moral<38)return 'moralBaixa';
+ if(clubeAtual&&capitaoClube===clubeAtual)return 'capitania';
+ if(Number.isFinite(moral)&&moral>=78)return 'moralAlta';
+ return undefined;
+}
 export function poseContextualCentral({perfil=false,encerrando=false,treino=false,pendente=false,pendencias=0,evento}={}){
  if(perfil||encerrando)return null;
- if(evento==='contrato')return POR_EVENTO.contrato;
+ if(['contrato','recuperacao','preJogo','destaque'].includes(evento))return POR_EVENTO[evento];
  if(pendente||pendencias>0)return 'central-pensativo';
  if(treino)return 'central-treinamento';
  return Object.hasOwn(POR_EVENTO,evento)?POR_EVENTO[evento]:'central-bracos-cruzados';
@@ -28,7 +43,7 @@ export function selecionarPoseCentral(arquivos,{aparencia,idade,pose}={}){
  if(!cal?.permitida)return null;
  const imagem=arquivos?.[visual.modelo]?.[pose];
  if(typeof imagem!=='string'||!imagem)return null;
- return {modelo:visual.modelo,pose,imagem,calibracao:{...cal,modelo:visual.modelo}};
+ return {modelo:visual.modelo,pose,imagem,calibracao:{...cal,...marcasCentral(visual.modelo,pose),modelo:visual.modelo}};
 }
 export function catalogarPosesCentral(glob){
  const resultado={};

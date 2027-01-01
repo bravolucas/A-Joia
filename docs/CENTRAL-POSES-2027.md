@@ -1,9 +1,9 @@
 # Central — poses suplementares (01/01/2027)
 - 120 WebP novos, 12 por identidade 01–10, em `arte/jornada/personagens/central-identidades/`, isolados do catálogo obrigatório e do validador legado.
-- Calibração preliminar de tecido e topo da cabeça medida sobre os arquivos reais. Sem coordenadas de escudos, sem homologação de máscaras de pele/cabelo ou envelhecimento para as novas poses.
+- Calibração preliminar de tecido e topo da cabeça medida sobre os arquivos reais. Sem homologação de máscaras de pele/cabelo ou envelhecimento para as novas poses.
 - `PersonagemCentral` usa a adaptação de tecido existente, sem alterar o componente original. Retorna imediatamente ao personagem original da MESMA identidade se a arte estiver ausente, a cor ainda estiver sendo preparada, houver personalização de pele/cabelo, envelhecimento ativo ou falha de carregamento.
-- Para preservar a bola com painéis azuis, a pose de bola do modelo 01 fica registrada, mas bloqueada até a máscara específica.
-- `CentralSignature` fornece somente os estados já existentes: treino, decisões pendentes, Central normal; perfil e encerramento mantêm o caminho antigo. Outros eventos tipados estão preparados no seletor, não conectados a inferências de texto.
-- Não aplica escudo/número nos recortes novos: ainda depende de marcações individuais. Uniformes mudam de cor conforme a lógica existente.
-- Testes locais executados no snapshot: `node --test tests/poses-central.test.mjs tests/identidades-cinematicas.test.mjs` (5 passaram). Não representa build completo, teste de browser ou homologação visual de personalização.
-- PR em revisão; não mesclar/publicar antes da inspeção desktop/mobile, da revisão de escudos e personalizações e da CI.
+- `marcasCentral.js`: 89 posições de escudos aferidas em tecido azul contínuo e conferidas visualmente; dez marcas para número nas costas (pose de costas ainda aguarda vínculo contextual); dez círculos de proteção das bolas, inclusive modelo 01 agora liberado. Evita brasão sobre roupa civil, costas, toalhas e áreas sem tecido livre. O número segue a cor do uniforme, só nas costas.
+- `CentralSignature` recebe IDs dos eventos existentes de ModoRapido: propostas, renovação, empréstimo e demais negociações abertas, lesão de pré-temporada, clássico e golaço. Capitania só se o clube atual é o clube da capitania registrada; moral alta >=78, baixa <38; as decisões pendentes e o treino mantêm prioridade sobre moral/capitania. A pose neutra é o fallback contextual. Perfil e encerramento mantêm o caminho antigo.
+- Não interpretar títulos/textos nem inferir vitórias ou mudanças de clube. Gatilhos de apresentação, conquista e demais estados específicos aguardam integração contextual verificável.
+- Testes locais executados no snapshot: `node --test tests/poses-central.test.mjs tests/identidades-cinematicas.test.mjs` (7 passaram). Não representa build completo, teste de browser ou homologação visual de personalização.
+- PR em revisão; não mesclar/publicar antes da inspeção desktop/mobile, da revisão visual dos uniformes/escudos e personalizações e da CI.

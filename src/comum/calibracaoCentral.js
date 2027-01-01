@@ -15,7 +15,7 @@ export const CALIBRACAO_CENTRAL = Object.freeze({
     763
    ],
    "escudo": null,
-   "permitida": false
+   "permitida": true
   },
   "central-bracos-cruzados": {
    "cabelo": [

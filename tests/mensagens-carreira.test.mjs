@@ -12,3 +12,9 @@ test('conversas preservam remetente, texto e ano; nenhuma é inventada',()=>{
  const antes=JSON.stringify(c);assert.deepEqual(projetarConversas(c),[{id:'["jornada",2030,0]',de:'Família',texto:'Olá',ano:2030,ficticio:false}]);assert.equal(JSON.stringify(c),antes);
  assert.deepEqual(projetarConversas(null,{treinador:'Rui',fala:'Treino amanhã'})[0],{id:'conversa-tecnico',de:'Rui',texto:'Treino amanhã',ano:null,treinador:true});
 });
+test('desafio da temporada sem resposta aparece como decisão em aberto',()=>{
+ const c={ano:2030,desafioAno:2029,flags:{baseEscolhida:true}},estado={etapa:'evento',c};
+ assert.equal(projetarComunicados(estado).mensagens[0].descricao,'Desafio da temporada');
+ assert.equal(projetarComunicados({...estado,c:{...c,desafioAno:2030}}).totalMensagens,0);
+ assert.equal(projetarComunicados({...estado,desafioResultado:{}}).totalMensagens,0);
+});

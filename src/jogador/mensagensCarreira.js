@@ -1,4 +1,5 @@
 // Projeção de leitura: não gera mensagens, não altera a carreira e não marca decisões como concluídas.
+import {desafioPendente} from './rapido.js';
 const txt=x=>typeof x==='string'&&x.trim()?x:null;
 const lista=x=>Array.isArray(x)?x:[];
 
@@ -10,6 +11,7 @@ export function projetarComunicados(estado){
  };
  if(estado.etapa==='evento'&&estado.forcada)add('aposentadoria','Encerramento da carreira',txt(estado.forcada));
  if(estado.etapa==='evento'&&estado.evento&&!estado.resultado)add('decisao','Decisão em aberto',txt(estado.evento.titulo));
+ if(estado.etapa==='evento'&&!estado.evento&&!estado.forcada&&!estado.desafioResultado&&desafioPendente(c))add('decisao','Decisão em aberto','Desafio da temporada');
  if(estado.etapa==='evento'&&estado.resultado)add('resultado','Decisão registrada','Confira o resultado na área de decisões.');
  for(const s of lista(c.sondagensEmpresario)){
   if(s?.ano!==ano||!txt(s.clube)||!txt(s.status))continue;

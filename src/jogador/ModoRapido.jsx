@@ -42,7 +42,7 @@ import BaseH3 from './BaseH3.jsx';
 import './Carreiras.css';
 import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
-import {prepararElencoTecnico,candidatarTecnico} from '../treinador/tecnico.js';
+import {prepararElencoTecnico,candidatarTecnico,definirFormacaoTecnico} from '../treinador/tecnico.js';
 import {negociarElencoTecnico} from '../treinador/mercadoTecnico.js';
 import {RevelacaoTela} from '../comum/efeitos/Movimento.jsx';
 import {BotaoMuseuPessoal,MuseuFimCarreira} from '../museu/MuseuPessoal.jsx';
@@ -3312,7 +3312,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         </section>}
         {previewH2&&chaveSave===SAVE_HISTORIA&&etapa==='fim'&&!apresentacao&&c?.aposentado&&<LegadoH15 l={consultarLegadoH15(c)} r={c.historia2?.motorEstatisticas===1?reconhecimentoH15(c):null}/>}
         {etapa === "fim" && !treinadorDireto && <FimDeCarreira signature={!!fichaSignature} c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={sairParaMenu} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
-        {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onPreliminarF12={acao=>setEstado(st=>{const novo=agirPreliminarF12(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onConvivenciaHistoria={acao=>setEstado(st=>{const novo=agirConvivenciaHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onScoutingHistoria={acao=>setEstado(st=>{const novo=agirScoutingHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
+        {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onFormacao={f=>setEstado(st=>({...st,c:definirFormacaoTecnico(st.c,f)}))} onPreliminarF12={acao=>setEstado(st=>{const novo=agirPreliminarF12(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onConvivenciaHistoria={acao=>setEstado(st=>{const novo=agirConvivenciaHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onScoutingHistoria={acao=>setEstado(st=>{const novo=agirScoutingHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}
           onEscolhaRapida={(chave,op) => setEstado(st => ({...st,c:escolherPretemporadaRapidaTecnico(st.c,chave,op,undefined,{interativo:true,copasInterativas:true,calendario:true})}))}
           onParada={(chave, op) => setEstado(st => ({ ...st, c: responderParadaTecnico(st.c, chave, op) }))}

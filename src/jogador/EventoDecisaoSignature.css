@@ -14,8 +14,7 @@ html body .rp-jogador .eds-signature .eds-header>span{
 }
 html body .rp-jogador .eds-signature .eds-header--sem-foto{min-height:145px;align-items:center}
 html body .rp-jogador .eds-signature .eds-header--sem-foto>span{display:flex}
-.eds-contexto{display:inline-flex;align-items:center;gap:8px;color:var(--eds-gold);font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin-bottom:9px}
-.eds-contexto:before{content:"";width:8px;height:8px;background:var(--eds-gold);transform:rotate(45deg);border-radius:1px;box-shadow:0 0 14px #9bdeff70}
+.eds-contexto{color:var(--eds-gold);font-size:14px;font-weight:600;margin-bottom:6px}
 html body .rp-jogador .eds-signature .eds-header h2{
   font:800 clamp(32px,4vw,46px)/1.08 Oswald,'Barlow Condensed',Impact,sans-serif;
   letter-spacing:-.015em;color:var(--eds-ivory);margin:0;text-shadow:0 2px 16px #000a;overflow-wrap:anywhere
@@ -26,51 +25,51 @@ html body .rp-jogador .eds-signature .eds-header p{
 }
 html body .rp-jogador .eds-signature>.p-4,html body .rp-jogador .eds-signature>.p-3{padding:12px 20px 22px!important;gap:10px}
 html body .rp-jogador .eds-signature .rp-opcao{
-  position:relative;min-width:0;border-radius:18px;border:1px solid #c8e4ff15;
-  background:linear-gradient(150deg,#213b50,#152a3e 80%);box-shadow:0 6px 18px #0002;
+  position:relative;min-width:0;border-radius:16px;border:1px solid transparent;
+  background:#12233a;box-shadow:none;
   color:var(--eds-ivory);transition:background .22s,border-color .22s,box-shadow .22s,transform .22s
 }
 html body .rp-jogador .eds-signature button.rp-opcao:hover,html body .rp-jogador .eds-signature button.rp-opcao:focus-visible,html body .rp-jogador .eds-signature div.rp-opcao:focus-within{
-  border-color:#9bdeffb5;background:linear-gradient(150deg,#35566b,#1c354b 80%);
+  border-color:#9bdeffb5;background:#1a3150;
   box-shadow:0 10px 24px #0004,0 0 0 2px #9bdeff23;outline:0
 }
 html body .rp-jogador .eds-signature button.rp-opcao:active{transform:scale(.985)}
 html body .rp-jogador .eds-signature button.rp-opcao[data-risco]{
   --eds-risk:#a7b7c6;padding:16px!important;text-align:left;display:flex;flex-direction:column;gap:7px;overflow:hidden;
-  background:radial-gradient(ellipse at 5% 0%,color-mix(in srgb,var(--eds-risk) 17%,transparent),transparent 80%),linear-gradient(125deg,transparent 62%,#ffffff05 62%,#ffffff05 70%,transparent 70%),linear-gradient(145deg,#1c3549,#15283b)
+  background:#12233a
 }
 html body .rp-jogador .eds-signature button.rp-opcao[data-risco=seguro]{--eds-risk:#a5dfbd}
 html body .rp-jogador .eds-signature button.rp-opcao[data-risco=equilibrado]{--eds-risk:#9bdeff}
 html body .rp-jogador .eds-signature button.rp-opcao[data-risco=arriscado]{--eds-risk:#f2a79a}
 html body .rp-jogador .eds-signature button.rp-opcao[data-risco]:is(:hover,:focus-visible){
-  background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--eds-risk) 26%,transparent),transparent 85%),linear-gradient(125deg,transparent 62%,#ffffff08 62%,#ffffff08 70%,transparent 70%),linear-gradient(145deg,#2d485c,#172e43)
+  background:#1a3150
 }
 .eds-opcao-titulo{gap:9px;align-items:center;width:100%;flex-wrap:wrap}
 html body .rp-jogador .eds-signature .eds-opcao-titulo>span.font-bold{
   font:750 23px/1.14 Oswald,'Barlow Condensed',Impact,sans-serif;color:var(--eds-ivory);
   overflow-wrap:anywhere;min-width:0
 }
-html body .rp-jogador .eds-signature .rp-chip{border-radius:30px;font-size:11px;font-weight:700;padding:5px 9px;border:0;white-space:normal}
+html body .rp-jogador .eds-signature .rp-chip{border-radius:8px;font-size:13px;font-weight:600;padding:5px 9px;border:0;white-space:normal}
 html body .rp-jogador .eds-signature .eds-risco{
   display:inline-flex;align-items:center;gap:6px;color:var(--eds-risk)!important;
   background:color-mix(in srgb,var(--eds-risk) 13%,transparent)!important;
   text-transform:none;letter-spacing:0
 }
 .eds-signature .eds-risco:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
-html body .rp-jogador .eds-signature .eds-dica{padding:0;color:#cbd8e1;font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin:0}
-.eds-escolher{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#9bdeff;font-size:12px;font-weight:750;margin-top:auto;padding-top:7px;width:100%}
+html body .rp-jogador .eds-signature .eds-dica{padding:0;color:#cbd8e1;font-size:14px;line-height:1.5;overflow-wrap:anywhere;margin:0}
+.eds-escolher{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#9bdeff;font-size:14px;font-weight:700;margin-top:auto;padding-top:7px;width:100%}
 .eds-escolher b{
   display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#9bdeff17;
   color:var(--eds-gold);font:500 22px/1 system-ui;transition:background .2s,color .2s,transform .2s
 }
 html body .rp-jogador .eds-signature button.rp-opcao:is(:hover,:focus-visible) .eds-escolher b{background:var(--eds-gold);color:#14283a;transform:translateX(2px)}
-html body .rp-jogador .eds-signature .rp-opcao.sel{border-color:#9bdeff;background:linear-gradient(135deg,#46534e,#20394b)}
+html body .rp-jogador .eds-signature .rp-opcao.sel{border-color:#9bdeff;background:#1f3d5c}
 html body .rp-jogador .eds-signature [role=group][aria-label="Duração do empréstimo"]{padding:8px 20px}
 html body .rp-jogador .eds-signature button:not(.rp-opcao):focus-visible{outline:2px solid #9bdeff;outline-offset:-2px}
 html body .rp-jogador .eds-signature.rp-evento-resultado{max-height:none}
 html body .rp-jogador .eds-signature>button[aria-label=Continuar]{position:relative;min-height:100px;padding:12px 20px 22px!important;border:0;background:transparent}
 html body .rp-jogador .eds-signature>button[aria-label=Continuar] p{color:var(--eds-ivory);font-size:16px;line-height:1.45}
-.eds-continuar{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 18px;margin-top:14px;border:0;border-radius:30px;background:var(--eds-gold);color:#162738;font-weight:800;font-size:14px}
+.eds-continuar{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 18px;margin-top:14px;border:0;border-radius:12px;background:var(--eds-gold);color:#162738;font-weight:800;font-size:14px}
 .eds-continuar b{font-weight:400;font-size:24px}
 @media(min-width:900px){
  html body .rp-jogador .eds-signature .eds-options--deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:stretch}
@@ -81,12 +80,12 @@ html body .rp-jogador .eds-signature>button[aria-label=Continuar] p{color:var(--
 @media(max-width:899px){
  html body .rp-jogador .eds-signature .eds-header{min-height:215px;padding:18px 18px 16px!important}
  html body .rp-jogador .eds-signature .eds-header h2{font-size:clamp(28px,7vw,36px)}
- html body .rp-jogador .eds-signature .eds-header p{font-size:13px}
+ html body .rp-jogador .eds-signature .eds-header p{font-size:14px}
  html body .rp-jogador .eds-signature>.p-4,html body .rp-jogador .eds-signature>.p-3{padding:8px 12px 14px!important;gap:9px}
  html body .rp-jogador .eds-signature button.rp-opcao[data-risco]{padding:13px!important;gap:6px}
  html body .rp-jogador .eds-signature .eds-opcao-titulo>span.font-bold{font-size:21px}
- html body .rp-jogador .eds-signature .rp-chip{font-size:10px;padding:4px 7px}
- html body .rp-jogador .eds-signature .eds-dica{font-size:12px}
+ html body .rp-jogador .eds-signature .rp-chip{font-size:13px;padding:4px 8px}
+ html body .rp-jogador .eds-signature .eds-dica{font-size:14px}
  .eds-escolher{padding-top:3px}
  .eds-escolher b{width:31px;height:31px;font-size:19px}
  html body .rp-jogador .eds-signature .rp-opcao .truncate{white-space:normal;overflow-wrap:anywhere}

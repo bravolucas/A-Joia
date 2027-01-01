@@ -1500,11 +1500,23 @@ function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedir
               );
             }
             // proposta: tocar assina direto; negociar é opcional
+            if (o.negociar && signature && o.oferta) {
+              const cl = clubeDe(o.oferta.clube);
+              return (
+                <article key={o.id} className="rp-opcao ms-oferta" data-oferta-signature>
+                  <header><ClubDot club={cl} size={52} /><div><h3>{cl.nome}</h3>{o.dica && <p>{o.dica}</p>}</div></header>
+                  <ProjetoOferta c={jogador} nome={o.oferta.clube} projeto={o.oferta.projeto||projetoOferta(jogador,o.oferta.clube)}/>
+                  <div className="ms-acoes">
+                    <button type="button" className="ms-assinar" onClick={() => onEscolher(o.id, true)} aria-label={`Assinar contrato com o ${cl.nome}`}>Assinar contrato</button>
+                    <button type="button" className="ms-negociar" onClick={() => onEscolher(o.id, false)} aria-label={`Negociar com o ${cl.nome}`}>Negociar</button>
+                  </div>
+                </article>
+              );
+            }
             if (o.negociar) {
               return (
-                <div key={o.id} className="rp-opcao flex items-stretch overflow-hidden" data-oferta-signature={signature&&o.oferta?true:undefined}>
+                <div key={o.id} className="rp-opcao flex items-stretch overflow-hidden">
                   <button onClick={() => onEscolher(o.id, true)} className="flex-1 min-w-0 text-left px-3.5 py-2.5">
-                    {signature&&o.oferta&&<span className="ms-assinar">Assinar contrato →</span>}
                     <div className="flex items-center gap-2">
                       {o.oferta && <ClubDot club={clubeDe(o.oferta.clube)} size={22} />}
                       <span className="font-bold text-[16px] text-[#F2F5F3] truncate">{o.oferta ? o.oferta.clube : o.label}</span>
@@ -1673,7 +1685,7 @@ function TelaEvento({ c, evento, resultado, efeitos, temMais, aviso, manchete, o
 function TelaNegociacao({ signature=false, c, n, onAjustar, onAssinar, onSair, onTrocaLuvas }) {
   const cl = clubeDe(n.clube);
   const t = n.termos, o = n.original;
-  const corPac = n.paciencia >= 60 ? "#BCEAFF" : n.paciencia >= 30 ? "#EBC557" : "#E36B5B";
+  const corPac = n.paciencia >= 60 ? "#BCEAFF" : n.paciencia >= 30 ? (signature ? "#F5B97A" : "#EBC557") : "#E36B5B";
   const humor = n.colapsou ? "Saiu da mesa" : n.paciencia >= 60 ? "Tranquila" : n.paciencia >= 30 ? "Impaciente" : "No limite";
   const fmt = { salario: (v) => `${formatarValor(v)}/ano`, anos: (v) => `${v} ano${v > 1 ? "s" : ""}`, multa: (v) => formatarValor(v), bonusGol: (v) => `${formatarValor(v)}/gol`, papel: (v) => papelDe(v)?.label || "A definir" };
   const luvas = n.luvas ? Math.round(t.salario * 0.5) : 0;
@@ -3208,6 +3220,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const agendaSignature=chaveSave===SAVE_HISTORIA&&!!card?.ligaPropria&&!primeiroClube&&['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa);
   const preparacaoSignature=centralSignature&&!estado.forcada&&!evento&&!estado.desafioResultado&&!desafioPendente(c)&&!estado.auto;
   const irDecisaoInbox=()=>{setGaveta(null);requestAnimationFrame(()=>{const alvo=document.getElementById("csg-proximo-passo");alvo?.focus({preventScroll:true});alvo?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});};
+  const negocioSignature=chaveSave===SAVE_HISTORIA&&c&&!c.tecnico&&['negociacao','janelaH8'].includes(etapa);
   const painelCentralH2=centralH2&&<CentralHistoria2 modelo={centralH2} integrada={centralSignature} diagnostico={['preview','pilot','engine'].includes(parametroHistoria2())} onDecisao={centralSignature?irDecisaoInbox:undefined} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onRotina={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento')return st;const c2=escolherRotinaH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onPatrocinio={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento'||st.c?.historia2?.motorLiga!==1)return st;const c2=assinarPatrocinioH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onFocoTreino={salvando?undefined:(atributo=>setEstado(st=>{if(st.c?.historia2?.motorEvolucao!==1||!st.card)return st;const k=escolherFocoTreinoH7(st.card,st.c.posicao,atributo);return k===st.card?st:{...st,card:k,auto:false};}))} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>;
   const fichaSignature=chaveSave===SAVE_HISTORIA&&c&&!c.tecnico;
   const fichaAcoes=gaveta==="ficha"&&c&&<>
@@ -3225,7 +3238,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   return (
     <ProvedorLinks c={c}><JanelasSignature.Provider value={!!fichaSignature}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : etapa==="fim" && fichaSignature ? "rp rp-jogador lf-signature" : etapa==="momento" && fichaSignature ? "rp rp-jogador arena-signature" : "rp rp-jogador"}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
-      {painel||agendaSignature ? <CartaoCarreira atlas={centralSignature||agendaSignature} c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
+      {painel||agendaSignature||negocioSignature ? <CartaoCarreira atlas={centralSignature||agendaSignature||negocioSignature} c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
         : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
         {!centralSignature&&painelCentralH2}

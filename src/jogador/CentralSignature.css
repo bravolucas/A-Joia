@@ -91,7 +91,6 @@ html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo h1{font:700 clam
 html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo p{margin-top:6px;font-size:15px;line-height:1.45;color:var(--suave)}
 html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo .rp-etiqueta{display:none}
 html body .rp-jogador .rp-jornada.csg-central :is(.dt,.car-painel,.jr-painel,.tp.tp-signature,.rp-evento.eds-signature,.rp-historico .cp-card){background:var(--painel);border:1px solid var(--linha);border-radius:20px;box-shadow:none}
-html body .rp-jogador .rp-jornada.csg-central .tp-signature :is(.tps-preview){background:#12233a;border:0;border-radius:16px}
 /* desafio */
 .csg-central .dt{padding:22px}
 .csg-central .dt-header{display:none}
@@ -119,14 +118,6 @@ html body .csg-central .dt-opcoes>button:hover{background:#1a3150;border-color:v
 .csg-central .dt-indicador.dt-bola-revelacao{background:none}
 .csg-central :is(.jr-projeto,.jr-projeto small){font-size:13px;line-height:1.5;color:var(--suave)}
 .csg-central .jr-projeto b{font-size:14px;color:var(--gelo)}
-/* treino */
-html body .rp-jogador .rp-jornada.csg-central .tp-signature .tps-hero{min-height:200px}
-html body .rp-jogador .rp-jornada.csg-central .tp.tp-signature .tps-hero-copy>.tps-contexto{display:none}
-html body .rp-jogador .csg-central .tp-signature :is(.tps-jogar,.tp-trocar){border-radius:12px;font-size:14px}
-html body .rp-jogador .csg-central .tp-signature .tps-jogar{min-height:52px;padding:0 22px;font-size:16px}
-.tp-signature :is(.tps-plano-copy>span,.tps-grupo,.tps-ganho,.tps-dados h4,.tps-atributo>span,.tps-confirma>small,.tps-ovr>span,.tps-ovr>small,.tp-efeitos li){font-size:13px}
-.tp-signature .tp-efeitos li>span{display:none}
-html body .rp-jogador .tp-signature>footer>small{font-size:12px}
 /* lugar no futebol e perfil */
 .csg-central .car-painel{margin:0;padding:18px 20px;color:var(--suave)}
 .csg-central .car-fase{flex-wrap:wrap}

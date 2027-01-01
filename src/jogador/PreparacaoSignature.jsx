@@ -93,11 +93,11 @@ export default function PreparacaoSignature({c,cartas,escolhida,visiveis,trocou,
      </section>
      <section className="tps-temporada" aria-label="Efeitos na temporada">
       <h4>Impacto na temporada</h4>
-      {efeitos.length?<ul className="tp-efeitos">{efeitos.map(e=><li key={e}><span aria-hidden="true">◆</span>{e}</li>)}</ul>:<p className="tps-vazio">Sem efeitos temporários adicionais.</p>}
+      {efeitos.length?<ul className="tp-efeitos">{efeitos.map(e=><li key={e}>{e}</li>)}</ul>:<p className="tps-vazio">Sem efeitos temporários adicionais.</p>}
      </section>
     </div>
     <div className="tps-confirma">
-     <small>{escolhida?'O plano já está escolhido.':'Você pode comparar os planos antes de confirmar.'}</small>
+     {escolhida&&<small>O plano já está escolhido.</small>}
      <button type="button" className="tps-jogar" disabled={!disponivel} onClick={()=>{if(disponivel)onConfirmar(atual.id);}}>{podeJogar?'Confirmar treino e jogar':'Confirmar treino'} <span aria-hidden="true">→</span></button>
     </div>
    </article>}

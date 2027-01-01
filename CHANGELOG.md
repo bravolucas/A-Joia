@@ -15,6 +15,10 @@ Tudo que mudou desde a primeira versão publicada, organizado por bloco de traba
 
 - O bônus de uma temporada (+15 da despedida, +10, +8) já valia em campo, mas a tela voltava à nota antiga. Agora a linha do ano, o auge, o resumo, a imagem da carreira e o Hall mostram a nota daquele ano.
 
+## 01/01/2027 — Modo Rápido: resumo da temporada
+
+- Um toque duplo em "Ver resumo da temporada" acertava também "Continuar carreira" e pulava o resumo. O segundo botão agora espera um instante antes de aceitar o toque.
+
 ## 31/12/2026 — Express: erro ao encerrar a carreira de treinador
 
 - Quem começava direto como treinador e encerrava a carreira sem recarregar a página via uma tela de erro. Agora aparece o resumo do banco, que também abre primeiro para quem jogou antes de treinar.

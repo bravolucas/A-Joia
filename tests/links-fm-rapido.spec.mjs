@@ -4,6 +4,7 @@
 import {test,expect} from '@playwright/test';
 import {instalarSave,aguardarSave} from './helpers/save-browser.mjs';
 import {criarJogador,jogarTemporada,fecharTemporada,opcoesPretemporada,escolherPretemporada} from '../src/jogador/rapido.js';
+import {celebracoesTemporada} from '../src/jogador/celebracoesTemporada.js';
 import {CLUBES} from '../src/dados/data.js';
 import {CLUBES_AMBIGUOS} from '../src/historia/textoComLinks.js';
 test.setTimeout(150000);
@@ -83,6 +84,26 @@ test('Modo Rápido: fechamento da temporada sem nomes em texto puro',async({page
  const nomes=nomesProcurados(f.c);
  await abrir(page,{etapa:'fechamento',...f});
  const dialog=page.getByRole('dialog').first();await expect(dialog).toBeVisible();
- for(let i=0;i<8;i++){const prox=page.getByRole('button',{name:/Próximo resultado|Ver resumo da temporada/});if(!await prox.count())break;await prox.first().click();}
+ // Cada toque espera a tela seguinte: tocar de novo antes disso acertaria o botão que entra no mesmo lugar.
+ const passo=page.locator('dialog.ft-modal .ft-cabecalho');
+ for(let i=0;i<8;i++){const prox=page.getByRole('button',{name:/Próximo resultado|Ver resumo da temporada/});if(!await prox.count())break;const antes=await passo.textContent();await prox.first().click();await expect(passo).not.toHaveText(antes);}
+ await expect(page.getByRole('button',{name:/Continuar carreira/})).toBeVisible();
  expect(await semLink(page,'dialog[open]',nomes)).toEqual([]);
+});
+
+test('Modo Rápido: toque duplo em Ver resumo não pula o resumo da temporada',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ const {c}=carreira(2);const t=jogarTemporada(c);t.card.pendente=null;t.card.filaMomentos=[];const f=fecharTemporada(t.c,t.card);
+ const eventos=celebracoesTemporada(f.card);expect(eventos.length).toBeGreaterThan(0);
+ await abrir(page,{etapa:'fechamento',...f,celebracaoIndice:eventos.length-1});
+ await expect(page.getByRole('button',{name:/Ver resumo da temporada/})).toBeVisible();
+ // O segundo toque chega assim que o resumo entra na tela.
+ await page.evaluate(()=>new Promise(pronto=>{
+  const dialogo=document.querySelector('dialog.ft-modal'),botao=()=>dialogo.querySelector(':scope>footer>button');
+  const o=new MutationObserver(()=>{if(/Continuar carreira/.test(botao()?.textContent)){o.disconnect();botao().click();pronto();}});
+  o.observe(dialogo,{childList:true,subtree:true,characterData:true});botao().click();
+ }));
+ const continuar=page.getByRole('button',{name:/Continuar carreira/});
+ await page.waitForTimeout(700);await expect(continuar).toBeVisible();await expect(continuar).toBeFocused();
+ await continuar.click();await expect(page.locator('dialog.ft-modal')).toHaveCount(0);
 });

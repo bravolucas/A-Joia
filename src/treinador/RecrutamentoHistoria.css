@@ -1,4 +1,242 @@
-.rh{display:grid;gap:16px;min-width:0}.rh .ctm-panel{min-width:0}.rh-cabecalho .ctm-panel-heading{flex-wrap:wrap}.rh-janela{padding:6px 10px;border-radius:6px;border:1px solid #526683;color:#b6c6df;font-size:.8rem}.rh-aberta{color:#b9d9ff;border-color:#467bc3}.rh-metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin:12px 0}.rh-metricas article{padding:12px;border:1px solid #304763;border-radius:9px;min-width:0;background:#132238;display:grid;gap:6px}.rh-metricas small{color:#9fb2cd}.rh-metricas strong{color:#e3eeff;font-size:1.08rem;overflow-wrap:anywhere}.rh-abas{display:flex;flex-wrap:wrap;gap:8px}.rh-abas button,.rh-dispensa button{padding:9px 12px;border:1px solid #46638a;border-radius:7px;background:#14253b;color:#e5efff;cursor:pointer}.rh-abas button[aria-pressed=true]{background:#244c87;border-color:#6b9eea}.rh-dispensa label{display:grid;gap:6px;max-width:400px}.rh-dispensa select{width:100%;min-width:0;background:#132238;color:#eef5ff;border:1px solid #526683;padding:9px;border-radius:6px}.rh-cotacao{margin-top:12px}.rh button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:480px){.rh-abas button{flex:1 1 44%;font-size:.8rem}.rh-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}.rh-metricas article{padding:9px}}
-.rh-abas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.rh-abas button{display:grid;gap:5px;text-align:left;align-content:start;min-height:68px;min-width:0}.rh-abas button strong{font-size:.84rem;overflow-wrap:anywhere}.rh-abas button small{font-size:.72rem;color:#b8c9e1;line-height:1.35}.rh-abas button:focus-visible{outline:2px solid #9ec7ff;outline-offset:2px}@media(max-width:900px){.rh-abas{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.rh-abas{grid-template-columns:repeat(2,minmax(0,1fr))}.rh-abas button{padding:8px;min-height:60px}}
+/* Mercado do treinador na História: central, abas, pesquisa e ficha do atleta. */
+.rh{display:grid;gap:16px;min-width:0}.rh>*{min-width:0}
+html body .rp.ct-root .ct.ct-manager.ct-sig{
+ .mkt-central{padding:22px;display:grid;gap:18px}
+ .mkt-central>header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+ .mkt-central h2,.mkt-topo h2{margin:0;font:700 28px/1.2 Oswald,sans-serif;color:var(--texto)}
+ .mkt-central header p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--suave)}
+ .mkt-janela{flex:none;max-width:50%;padding:8px 14px;border-radius:10px;background:var(--interno);color:var(--suave);font-size:14px;font-weight:600}
+ .mkt-janela.mkt-aberta{background:var(--gelo);color:var(--tinta)}
+ .mkt-financas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border-top:1px solid var(--linha);padding-top:16px}
+ .mkt-financas div+div{padding-left:20px;border-left:1px solid var(--linha)}
+ .mkt-financas dt{font-size:14px;color:var(--suave)}
+ .mkt-financas dd{margin:4px 0 0;font:700 26px/1.2 Oswald,sans-serif;color:var(--texto);font-variant-numeric:tabular-nums}
+ .mkt-central .ctm-note{margin:0}
+ .mkt-abas button{padding:0 10px;font-size:14px}
+ .mkt-abas b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:4px;padding:0 6px;border-radius:11px;background:var(--interno);color:var(--gelo);font-size:13px}
+ .mkt-abas [aria-pressed=true] b{background:var(--tinta)}
+ .mkt-resumo{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 12px 12px 20px;border-radius:14px;background:var(--interno)}
+ .mkt-resumo p{margin:0;font-size:15px;line-height:1.5;color:var(--texto)}
+ .mkt-resumo[data-critico] p{color:#ffb4a8}
+ .mkt-alertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+ .rh-alerta-vencimentos{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;margin:0;padding:20px;border:1px solid var(--linha);border-radius:16px;background:var(--painel);color:var(--texto)}
+ .rh-alerta-vencimentos strong{font:700 20px/1.3 Oswald,sans-serif}
+ .rh-alerta-vencimentos p{margin:8px 0;font-size:15px;line-height:1.5}
+ .rh-alerta-vencimentos small{font-size:14px;line-height:1.5;color:var(--suave)}
 
-.rh-alerta-vencimentos{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 16px;padding:14px;border:1px solid #8f783e;border-radius:9px;background:#25251e;color:#f3e8cb}.rh-alerta-vencimentos[data-critico=true]{border-color:#b57864}.rh-alerta-vencimentos>div{min-width:0}.rh-alerta-vencimentos p{margin:6px 0;font-size:.85rem;line-height:1.5}.rh-alerta-vencimentos small{color:#c8c0b0;line-height:1.4}.rh-alerta-vencimentos button{flex:0 0 auto;min-height:44px;padding:8px 12px;border:1px solid #8f783e;border-radius:7px;background:#343024;color:#fff2d4;cursor:pointer}.rh-alerta-vencimentos button:focus-visible{outline:2px solid #fff2d4;outline-offset:2px}@media(max-width:600px){.rh-alerta-vencimentos{flex-direction:column;align-items:stretch;margin:10px;padding:12px}}
+ /* Botões e campos do mercado */
+ :is(.mkt,.peh,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"],.mkt-resumo,.rh-alerta-vencimentos) button:not(.ajoia-entity-link,.ctm-text-button){min-height:44px;padding:0 16px;border:1px solid var(--linha);border-radius:10px;background:none;color:var(--texto);font:600 14px Inter,sans-serif;cursor:pointer}
+ :is(.mkt,.peh,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"],.mkt-resumo,.rh-alerta-vencimentos) button:not(.ajoia-entity-link):hover:not(:disabled){border-color:var(--gelo)}
+ :is(.mkt,.peh,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"]) button:disabled{opacity:.5;cursor:not-allowed}
+ :is(.mkt,.peh,.ctr,[aria-label="Mercado de empréstimos da base"]) .ajoia-entity-link{min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;white-space:normal}
+ :is(.mkt,.peh,.ctr) .ajoia-entity-link:hover{color:var(--gelo);text-decoration:underline}
+ :is(.mkt,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"]) :is(select,input:not([type=checkbox])){width:100%;min-width:0;max-width:none;min-height:46px;padding:0 12px;border:1px solid var(--linha);border-radius:10px;background:var(--interno);color:var(--texto);font:500 15px Inter,sans-serif}
+ :is(.mkt,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"]) label{display:grid;gap:6px;min-width:0;font-size:14px;color:var(--suave)}
+ :is(.mkt,.ctr) :is(.sch-check,.ctr-check){display:flex;flex-direction:row;align-items:center;gap:10px;min-height:46px;color:var(--texto);accent-color:var(--gelo)}
+ :is(.mkt,.rh) :is(button,select,input,summary,.mkt-tabela-scroll):focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+ /* Pesquisa */
+ .mkt{padding:22px;display:grid;gap:16px}
+ .mkt>*{min-width:0;margin:0}
+ .mkt-topo{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+ .mkt-topo dl{display:flex;gap:28px;margin:0}
+ .mkt-topo dl div{display:flex;align-items:baseline;gap:8px}
+ .mkt-topo dt{font-size:14px;color:var(--suave)}
+ .mkt-topo dd{margin:0;font:700 20px/1 Oswald,sans-serif;color:var(--gelo)}
+ .mkt-visoes,.mkt-prioridades>div{display:flex;flex-wrap:wrap;gap:8px}
+ .mkt-visoes button[aria-pressed=true],.mkt-prioridades button[aria-pressed=true]{border-color:var(--gelo);color:var(--gelo)}
+ .mkt-filtros{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+ .mkt-prioridades{display:flex;align-items:center;gap:14px}
+ .mkt-prioridades>b{flex:none;font-size:14px;font-weight:500;color:var(--suave)}
+ .mkt-prioridades button:not(.x){min-height:36px;padding:0 12px;font-weight:500;color:var(--suave)}
+ .mkt-prioridades strong{color:var(--texto)}
+ .mkt :is(.sch-avancados,.sch-servicos){padding:0;border:0;border-top:1px solid var(--linha);border-radius:0;background:none}
+ .mkt :is(.sch-avancados,.sch-servicos)>summary{min-height:48px;margin:0;align-content:center;font-size:15px;font-weight:600;color:var(--texto);cursor:pointer}
+ .mkt :is(.sch-avancados,.sch-servicos)[open]{padding-bottom:16px}
+ .mkt .sch-avancados .sch-filtros{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;align-items:end;margin-bottom:12px}
+ .mkt :is(p,li){font-size:15px;line-height:1.5}
+ .mkt small{font-size:14px;line-height:1.5;color:var(--suave)}
+ .mkt .ctm-note{margin:0;padding:0;border:0;color:var(--suave)}
+ .mkt-aviso:not(.x){padding:14px 16px;border-radius:10px;background:var(--interno);color:var(--gelo);font-weight:600}
+ .mkt .sch-resultados-titulo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .mkt .sch-resultados-titulo h3{margin:0;font:700 22px/1.2 Oswald,sans-serif}
+ .mkt .sch-resultados-titulo p{margin:2px 0 0;font-size:14px;color:var(--suave)}
+ .mkt-quadro{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+ .mkt-quadro>div{min-width:0}
+ .mkt-tabela-scroll{max-height:720px;overflow:auto;border:1px solid var(--linha);border-radius:12px;scrollbar-color:#3b4f66 transparent}
+ .mkt-tabela{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;text-align:left}
+ .mkt-tabela :is(th,td){padding:10px 8px;border-bottom:1px solid var(--linha);white-space:nowrap;font-variant-numeric:tabular-nums}
+ .mkt-tabela thead th{position:sticky;top:0;z-index:2;background:var(--interno)}
+ .mkt-tabela thead button:not(.x){min-height:32px;padding:0;border:0;color:var(--suave);font-size:13px}
+ .mkt-tabela thead [aria-sort$=ending] button:not(.x){color:var(--gelo)}
+ .mkt-tabela [data-col=nome]{width:100%;min-width:160px;padding-left:14px;white-space:normal}
+ .mkt-tabela [data-col=nome] strong{display:block;font-size:15px;font-weight:600;line-height:1.3}
+ .mkt-tabela [data-col=nome] small{display:block;font-size:13px}
+ .mkt-olho{color:var(--gelo)}
+ .mkt-tabela td i{display:none}
+ .mkt-tabela td[data-col=ovr]:not([data-vazio]){font:700 17px/1 Oswald,sans-serif;color:var(--gelo)}
+ .mkt-tabela td:is([data-col=salario],[data-col=contrato],[data-vazio]){color:var(--suave)}
+ .mkt-tabela tbody tr{cursor:pointer}
+ .mkt-tabela tbody tr:last-child td{border:0}
+ .mkt-tabela tbody tr:hover td{background:#ffffff08}
+ .mkt-tabela tbody tr[data-atual] td{background:var(--interno)}
+ .mkt-tabela tbody tr[data-atual] td:first-child{box-shadow:inset 3px 0 var(--gelo)}
+ .mkt-tabela td[data-col=abrir] button:not(.x){width:36px;min-height:36px;padding:0;border:0;color:var(--suave);font-size:22px}
+ .mkt-tabela tr[data-atual] td[data-col=abrir] button:not(.x){color:var(--gelo)}
+ .mkt-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .mkt-vazio{padding:24px;text-align:center;color:var(--suave)}
+ .mkt .mkt-mais{display:block;min-height:46px;margin:8px auto 0;color:var(--gelo);font-size:15px}
+
+ /* Ficha do atleta e negociação */
+ .mkt-ficha{position:sticky;top:80px;display:grid;gap:16px;max-height:calc(100dvh - 96px);overflow:auto;padding:20px;border-radius:14px;background:var(--interno);outline:0;scrollbar-color:#3b4f66 transparent}
+ .mkt-ficha>*{min-width:0}
+ :is(.mkt-fechar,.mkt-fundo){display:none}
+ .mkt-ficha header h3{margin:0 0 6px;font:700 26px/1.2 Oswald,sans-serif;overflow-wrap:anywhere}
+ .mkt-ficha header p{margin:2px 0 0;font-size:15px;color:var(--suave)}
+ .mkt-faixas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .mkt-faixas div{padding:12px;border-radius:10px;background:var(--painel)}
+ .mkt-faixas small{display:block;font-size:13px}
+ .mkt-faixas strong{display:block;margin-top:4px;font:700 28px/1.2 Oswald,sans-serif;color:var(--gelo)}
+ .mkt-faixas strong[data-vazio]{font:600 15px/34px Inter,sans-serif;color:var(--suave)}
+ .mkt-dados{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;margin:0}
+ .mkt-dados dt{font-size:13px;color:var(--suave)}
+ .mkt-dados dd{margin:2px 0 0;font-size:15px;font-weight:600}
+ .mkt-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .mkt-acoes button:not(:nth-last-child(-n+2)){grid-column:1/-1}
+ .mkt-acoes button:not(.x){padding:0 10px}
+ .mkt-acoes button[aria-pressed=true]{border-color:var(--gelo);color:var(--gelo)}
+ .mkt :is(.mkt-principal,.sch-negociacao button:not(.mkt-secundario)):not(:disabled,.x,.y){border-color:var(--gelo);background:var(--gelo);color:var(--tinta)}
+ .mkt-nota:not(.x){margin:0;font-size:13px;color:var(--suave)}
+ .mkt .sch-negociacao{display:grid;gap:12px;max-width:none;padding:0;border:0;background:none}
+ .mkt .dx-negociacao-cenario:not(.x){margin:0}
+ .mkt .dx-negociacao-cenario:not(.x) img{height:96px}
+ .mkt .sch-negociacao h3{margin:0;font:700 20px/1.3 Oswald,sans-serif}
+ .mkt .sch-negociacao p{margin:0}
+ .mkt .sch-negociacao label{max-width:none}
+ .mkt .sch-negociacao button{width:100%;height:auto;padding-block:10px;white-space:normal}
+ .mkt-ficha .sch-filtros{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .mkt-ficha .sch-condicoes-proposta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .mkt-ficha .sch-condicoes-proposta>div{padding:12px;border:0;border-radius:10px;background:var(--painel)}
+ .mkt-ficha .sch-condicoes-proposta :is(strong){font:700 20px/1.2 Oswald,sans-serif}
+ .mkt-ficha .sch-condicoes-proposta small{font-size:13px}
+ .mkt :is(.sch-servicos-corpo,.sch-cards){display:grid;gap:14px}
+ .mkt .sch-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .mkt .sch-cards>article{display:grid;align-content:start;gap:8px;padding:16px;border:0;border-radius:12px;background:var(--interno);font-size:15px}
+ .mkt .sch-cards>article>b{font:700 20px/1.2 Oswald,sans-serif}
+ .mkt .sch-cards>article>strong{color:var(--gelo)}
+ .mkt .sch-comparar h3{margin:0 0 10px;font:700 20px/1.2 Oswald,sans-serif}
+ .mkt .sch-servicos .sch-negociacao{padding:16px;border-radius:12px;background:var(--interno)}
+ .mkt .sch-servicos .sch-negociacao button{width:auto}
+
+ /* Base, planejamento, rescisões e negócios do mundo */
+ :is(.peh,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"],[aria-label="Pedidos de saída"]){padding:22px;display:grid;gap:16px;align-content:start}
+ :is(.peh,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"],[aria-label="Pedidos de saída"])>*{margin:0;min-width:0}
+ :is(.peh,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"])>.ctm-panel-heading{padding:0;min-height:0;border:0;background:none}
+ :is(.peh,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"],[aria-label="Pedidos de saída"]) :is(.ctm-panel-heading h2,.ctm-panel-heading h3,&>h3){margin:0;font:700 24px/1.2 Oswald,sans-serif}
+ :is(.peh,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"],[aria-label="Pedidos de saída"]) :is(p,li,summary){font-size:15px;line-height:1.5}
+ [aria-label="Mercado de empréstimos da base"] .sch-filtros{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:12px}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"]) .ctm-table-scroll{margin:0;border:1px solid var(--linha);border-radius:12px;max-height:720px;overflow:auto}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"]) .ctm-table{width:100%;font-size:15px}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"]) .ctm-table thead th{position:sticky;top:0;z-index:1;padding:12px;background:var(--interno);color:var(--suave);font-size:13px;text-transform:none;letter-spacing:0;text-align:left}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"]) .ctm-table td{padding:10px 12px;border-bottom:1px solid var(--linha);font-size:15px;text-align:left;background:none}
+ [aria-label="Mercado de empréstimos da base"] .sch-negociacao{display:grid;gap:12px;padding:18px;border:0;border-radius:12px;background:var(--interno)}
+ .rh-dispensa label{max-width:420px}
+ .rh>.ge-integrada{margin:0;padding:22px;border:1px solid var(--linha);border-radius:16px;background:var(--painel)}
+
+ .peh-metricas{gap:12px}
+ .peh-metricas article{padding:16px;border:0;border-radius:12px;background:var(--interno)}
+ .peh-metricas :is(small,span),.peh-nota,.peh-linha small{font-size:14px;opacity:1;color:var(--suave)}
+ .peh-metricas strong{font:700 30px/1.1 Oswald,sans-serif;color:var(--texto)}
+ .peh-alerta{padding:16px 18px;border:0;border-radius:12px;background:var(--interno)}
+ .peh-alerta>strong{font-size:16px}
+ .peh-alerta p,.peh-detalhe p{font-size:15px}
+ .peh-titulo h3{font:700 20px/1.2 Oswald,sans-serif}
+ .peh-lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+ .peh-linha{border:0;border-radius:12px;background:var(--interno)}
+ .peh-linha>button:not(.ajoia-entity-link,.ctm-text-button){width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:12px;font-weight:500}
+ .peh-linha>button{grid-template-columns:44px minmax(0,1fr) 72px 56px 14px}
+ .peh-linha>button>b{font:700 20px/1 Oswald,sans-serif;color:var(--gelo)}
+ .peh-urgente>button>b{color:#ffb4a8}
+ .peh-linha strong{font-size:15px}
+ .peh-futuro b{font:700 18px/1.1 Oswald,sans-serif}
+ .peh-detalhe{padding:4px 16px 14px}
+
+ .ctr .ctm-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ctr .ctm-metrics strong,.ctr .ctr-dinheiro{font:700 26px/1.2 Oswald,sans-serif;color:var(--texto)}
+ .ctr-maiores{padding:18px;border:0;border-radius:12px;background:var(--interno)}
+ .ctr-maiores h3{font:700 20px/1.2 Oswald,sans-serif;color:var(--texto);letter-spacing:0}
+ .ctr-maiores li{font-size:15px;padding:4px 0}
+ .ctr-maiores li b{color:var(--gelo)}
+ .ctr-maiores li strong{color:var(--texto)}
+ .ctr :is(.ctr-maiores li small,.ctr-tabela small){font-size:13px;color:var(--suave)}
+ .ctr-filtros{display:grid;grid-template-columns:2fr repeat(3,1fr) auto;gap:12px;align-items:end}
+ .ctr-rota i{color:var(--gelo)}
+ .ctr .ctr-tabela caption{padding:12px;font-size:14px;color:var(--suave);text-align:left}
+ .ctr-vazio{padding:0;color:var(--suave)}
+
+ @media(max-width:1180px){.mkt-quadro{grid-template-columns:minmax(0,1fr) 300px} .mkt-tabela [data-col=salario]{display:none}}
+ @media(max-width:900px){
+  .mkt-quadro{grid-template-columns:minmax(0,1fr)}
+  .mkt-tabela-scroll{max-height:none}
+  .mkt-tabela [data-col=salario]{display:table-cell}
+  /* A ficha só aparece depois de tocar num atleta e sobe sobre a lista. */
+  .mkt-ficha:not([data-aberta]){display:none}
+  .mkt-ficha[data-aberta]{position:fixed;inset:auto 0 0;z-index:70;max-height:86dvh;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+  .mkt-fundo{display:block;position:fixed;inset:0;z-index:69;background:#02060cb8}
+  .mkt-ficha .mkt-fechar:not(.x,.y){display:block;position:absolute;top:12px;right:12px;width:44px;padding:0;font-size:22px}
+  .mkt-ficha header{padding-right:48px}
+  .mkt-filtros{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mkt-filtros label:first-child{grid-column:1/-1}
+  .mkt-financas{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0}
+  .mkt-financas div:nth-child(3){padding-left:0;border:0}
+  .mkt-abas.ele-secoes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .mkt-abas.ele-secoes button{grid-column:span 2;line-height:1.25}
+  .mkt-abas.ele-secoes button:nth-child(n+4){grid-column:span 3}
+  .peh-lista,.mkt .sch-cards{grid-template-columns:minmax(0,1fr)}
+  .ctr-filtros,[aria-label="Mercado de empréstimos da base"] .sch-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+ @media(max-width:650px){
+  .mkt-central,.mkt,.peh,.rh-dispensa,.ctr,[aria-label="Mercado de empréstimos da base"],[aria-label="Pedidos de saída"]{padding:16px}
+  .rh>.ge-integrada{padding:16px}
+  .peh-linha>button{grid-template-columns:38px minmax(0,1fr) 66px 48px 10px}
+  .mkt-central{gap:14px}
+  .mkt-central>header{flex-direction:column;gap:12px}
+  .mkt-janela{max-width:100%}
+  .mkt-central h2,.mkt-topo h2{font-size:24px}
+  .mkt-financas dd{font-size:22px}
+  .mkt-abas.ele-secoes button{padding:4px 2px;font-size:13px}
+  .mkt-resumo{flex-direction:column;align-items:stretch;padding:16px}
+  .mkt-topo dl{width:100%;justify-content:space-between;gap:10px}
+  .mkt-topo dl div{flex-direction:column;gap:4px}
+  .mkt-visoes button:not(.x){flex:1 1 auto;padding:0 12px}
+  .mkt-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mkt-filtros label:last-child{grid-column:1/-1}
+  .mkt-prioridades{display:grid;gap:8px}
+  .mkt-prioridades>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
+  .mkt-prioridades button:not(.x){flex:none;min-height:40px}
+  /* Cada atleta vira um cartão: nada fica escondido à direita. */
+  .mkt-tabela-scroll{overflow:visible;border:0;border-radius:0}
+  .mkt-tabela,.mkt-tabela tbody{display:block}
+  .mkt-tabela thead{display:none}
+  .mkt-tabela tbody{display:grid;gap:8px}
+  .mkt-tabela tbody tr{display:grid;grid-template-columns:repeat(4,auto) 1fr 32px;align-items:center;gap:6px 14px;padding:12px 6px 12px 14px;border-radius:12px;background:var(--interno)}
+  .mkt-tabela tbody tr:is(:hover,[data-atual]) td:not(.x){background:none;box-shadow:none}
+  .mkt-tabela tbody td:not(.x){padding:0;border:0;font-size:14px;color:var(--suave)}
+  .mkt-tabela tbody td[data-col=nome]:not(.x){grid-column:1/5;color:var(--texto);min-width:0}
+  .mkt-tabela tbody td[data-col=ovr]:not(.x){grid-column:5;grid-row:1;justify-self:end}
+  .mkt-tabela tbody td[data-col=ovr][data-vazio]:not(.x){visibility:hidden}
+  .mkt-tabela tbody td[data-col=ovr]:not([data-vazio]){color:var(--gelo);font-size:18px}
+  .mkt-tabela tbody td[data-col=abrir]:not(.x){grid-column:6;grid-row:1/3}
+  .mkt-tabela tbody td[data-col=valor]:not(.x){color:var(--texto)}
+  .mkt-tabela tbody td:is([data-col=potencial],[data-col=salario]){display:none}
+  .mkt-tabela td i{display:inline;font-style:normal}
+  .peh-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .peh-linha :is(strong,small){font-size:14px}
+  .ctr .ctm-table-scroll{border:0;max-height:none}
+  .ctr .ctr-tabela tbody{padding:0}
+  .ctr .ctr-tabela tr{border:0;border-radius:12px;background:var(--interno)}
+  .ctr .ctr-tabela td{padding:0;border:0}
+  .ctr .ctr-tabela td[data-rotulo]::before{font-size:13px;color:var(--suave);text-transform:none;letter-spacing:0}
+ }
+ @media(max-width:360px){.mkt-tabela tbody tr{gap:6px 10px}}
+}

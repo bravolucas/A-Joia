@@ -27,11 +27,12 @@ for(const width of [390,1366])test('pesquisa mundial do Manager em '+width+'px',
  await rh.getByRole('button',{name:/^Planejamento\b/}).click();
  await rh.getByRole('button',{name:/^Pesquisar jogadores\b/}).click();
  await expect(busca).toHaveValue(p.nome);
- await linha.getByText('Ações',{exact:true}).click();
- await expect(linha.getByRole('button',{name:'Consultar contratação',exact:true})).toBeVisible();
- await linha.getByRole('button',{name:'Consultar contratação',exact:true}).click();
+ await linha.getByRole('button',{name:/^Analisar /}).click();
+ const ficha=sch.getByRole('region',{name:'Atleta em análise'});await expect(ficha).toContainText(p.nome);
+ await ficha.getByRole('button',{name:'Consultar contratação',exact:true}).click();
  await expect(sch.getByRole('region',{name:'Negociação de contratação'})).toBeVisible();
  await sch.getByRole('button',{name:'Fechar negociação',exact:true}).click();
+ if(width<=900)await ficha.getByRole('button',{name:'Fechar ficha'}).click();
  await expect(busca).toHaveValue(p.nome);
  await sch.getByRole('button',{name:'Limpar pesquisa',exact:true}).click();await expect(busca).toHaveValue('');
  await expect(tabela.locator('tbody tr')).toHaveCount(30);

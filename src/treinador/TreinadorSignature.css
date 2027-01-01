@@ -237,7 +237,8 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
   .ctm-sidebar{border-radius:14px 14px 0 0;border-top:1px solid var(--linha);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .ctm-sidebar nav button{font-size:11px!important;min-height:52px}
   .ctm-page-heading{flex-wrap:nowrap;min-height:44px}
-  .ctm-page-heading h1{font-size:26px}
+  .ctm-page-heading h1{font-size:26px;overflow-wrap:normal}
+  .ctm-page-heading:has(h1) .ctm-decision-button{padding:0 14px}
   .ctm-view-geral>.ctm-hero{order:0}
   .ctm-hero,.ctm-hero-content{min-height:112px}
   .ctm-hero-content{padding:14px 16px}

@@ -43,8 +43,7 @@ for(const width of [390,1366]){
   await nav.getByRole('button',{name:'Transferências',exact:true}).click();
   await page.getByText('Olheiros, missões e empréstimos do clube',{exact:true}).click();
   await foto(page,'r08-scouting',width,info,page.locator('.dx-scouting-cenario img'));
-  const detalhes=page.getByText('Detalhes',{exact:true}).first();
-  if(await detalhes.count())await detalhes.click();else await page.locator('table details summary').first().click();
+  await page.getByRole('button',{name:/^Analisar /}).first().click();
   await page.getByRole('button',{name:'Consultar contratação',exact:true}).first().click();
   await foto(page,'r06-negociacao-contratual',width,info,page.locator('.dx-negociacao-cenario img'));
   await nav.getByRole('button',{name:'Elenco',exact:true}).click();await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Jogadores',exact:true}).click();

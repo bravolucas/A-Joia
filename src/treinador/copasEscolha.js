@@ -144,7 +144,7 @@ export function criarCampanhaCopa({nome,tipo='continental',usuario,forcaUsuario,
  if(entrada==='pre'&&['grupos','liga'].includes(formato)){c.entradaPendente=true;c.faseAposPre=c.fase;c.fase='mata';c.tamanho=2;c.preContinental=true;}
  return preparar(c);
 }
-const tabelaCopa=(c,times,jogos)=>{const t=tabela(times,jogos,c.usuario);return c.regulamentoCopa48?desempatarGrupoCopa48(t,jogos,c.rankingSelecoes):t;};
+export const tabelaCopa=(c,times,jogos)=>{const t=tabela(times,jogos,c.usuario);return c.regulamentoCopa48?desempatarGrupoCopa48(t,jogos,c.rankingSelecoes):t;};
 function avancarLiga(c,jogoUsuario,partidaIA){
  const rodada=c.calendario[c.rodada],rng=geradorTecnico(`${c.seed}|liga|${c.rodada}`),jogos=rodada.map(j=>{if(jogoUsuario&&[j.casa,j.fora].includes(c.usuario))return jogoUsuario;const a=equipeCampanha(c,j.casa),b=equipeCampanha(c,j.fora),simular=(x,y)=>partida(x,y,rng,null,false,null,campoNeutro(c)?0:1);return partidaIA?partidaIA(a,b,simular):simular(a,b);});
  if((c.agendaIA||c.gruposSincronizadosHistoria)&&c.gruposSorteados){

@@ -19,10 +19,11 @@ html body .sov-dialog .jr-gaveta-painel>header button{min-height:44px;padding:0 
 html body .sov-dialog .jr-gaveta-painel>header button:hover{background:#ffffff2e}
 html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
 .rp [data-selecao="signature"]>.jr-consultar{
-  border-radius:24px;min-height:44px;color:var(--sov-ouro);background:#143250;
-  border:1px solid #f0d39559;padding:8px 16px;font:700 13px Inter,sans-serif;
+  border-radius:10px;min-height:44px;color:#f3f7fb;background:#ffffff1f;
+  border:0;padding:8px 16px;font:600 14px Inter,sans-serif;transition:background .18s;
 }
-.rp [data-selecao="signature"]>.jr-consultar:is(:hover,:focus-visible){background:var(--sov-ouro);color:#08192c}
+.rp [data-selecao="signature"]>.jr-consultar:hover{background:#ffffff38}
+[data-selecao="signature"] :is(button,summary):focus-visible{outline:2px solid #9bdeff;outline-offset:2px}
 .sov-dialog section.rp-painel{min-width:0;overflow-wrap:anywhere;border:1px solid var(--linha);border-radius:16px;padding:16px;background:#0b1828;box-shadow:none}
 .sov-dialog section>.tracking-wider{color:#f3f7fb;font:700 19px/1.3 Oswald,sans-serif;letter-spacing:0}
 .sov-dialog section[aria-label="Próximo ponto de OVR"]{
@@ -54,38 +55,34 @@ html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px 
 }
 /* Seleção */
 .rp .cp-torneio[data-selecao="signature"]>section:first-child{
-  background:var(--sov-estadio)!important;border:var(--sov-linha);box-shadow:inset 0 1px #fff2;
+  background:linear-gradient(0deg,#050d1af2 6%,#050d1a80),url('../../arte/diamond/r11-estadio-noite-1280.webp') center 46%/cover!important;border:1px solid #ffffff1c;border-radius:20px;box-shadow:none;
 }
 [data-selecao="signature"]>section:first-child>.absolute{display:none}
-[data-selecao="signature"]>section:first-child .font-black{
-  color:var(--sov-papel);font:italic 600 clamp(24px,3.2vw,42px)/1.15 Oswald,sans-serif;text-transform:uppercase;
-}
-[data-selecao="signature"]>section:first-child .uppercase{color:var(--sov-ouro)}
-[data-selecao="signature"]>section:first-child .rounded-full{background:#05172dda!important;color:var(--sov-papel)!important;border:var(--sov-linha)}
-[data-selecao="signature"] [aria-label="Fases da Copa"] span{color:#c3d6e8}
-[data-selecao="signature"] [aria-label="Fases da Copa"] .text-\[\#EBC557\]{color:var(--sov-ouro)}
-.rp [data-selecao="signature"]>.cp-card{
-  background:linear-gradient(135deg,#13304e,#081a30);border:var(--sov-linha);border-radius:18px;
-}
-[data-selecao="signature"] .sov-jogo>.uppercase{color:var(--sov-ouro)}
-[data-selecao="signature"] .sov-jogo>.flex.justify-center{align-items:baseline}
-[data-selecao="signature"] .sov-jogo .truncate{white-space:normal;text-align:center;overflow-wrap:anywhere}
-[data-selecao="signature"] .sov-jogo .display{font:italic 600 20px Oswald,sans-serif;color:var(--sov-ouro)}
-[data-selecao="signature"] .sov-opcoes>button.text-left{
-  background:linear-gradient(125deg,#234569,#102943);border:var(--sov-linha);box-shadow:inset 0 1px #ffffff1c,0 3px 0 #031122;
-  transition:background-color .2s,border-color .2s,box-shadow .2s;
-}
-[data-selecao="signature"] .sov-opcoes>button.text-left:enabled:is(:hover,:focus-visible){
-  background:linear-gradient(125deg,#365b80,#183556);border-color:var(--sov-ouro)!important;box-shadow:inset 4px 0 var(--sov-ouro),0 5px 15px #01081755;
-}
-[data-selecao="signature"] .sov-opcoes .block.font-bold{font:600 17px/1.25 Oswald,sans-serif}
-[data-selecao="signature"] .sov-opcoes .block+.block{color:#c4d6e5;margin-top:3px}
-[data-selecao="signature"] .copa-chances>span{background:#06182b77;border:none;padding:4px 2px}
+[data-selecao="signature"]>section:first-child .font-black{color:#f3f7fb;font:700 clamp(26px,3.4vw,44px)/1.12 Oswald,sans-serif;text-transform:uppercase}
+[data-selecao="signature"]>section:first-child .min-w-0>.uppercase,[data-selecao="signature"] .sov-jogo>.uppercase{color:#9bdeff;font:600 14px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none}
+[data-selecao="signature"]>section:first-child .rounded-full{padding:6px 11px;border-radius:8px;background:#ffffff1f!important;color:#f3f7fb!important;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+[data-selecao="signature"] [aria-label="Fases da Copa"] span{font-size:13px;color:#a9bbce}
+[data-selecao="signature"] [aria-label="Fases da Copa"] .text-\[\#EBC557\]{color:#9bdeff}
+[data-selecao="signature"] [aria-label="Fases da Copa"] [style*="EBC557"],[data-selecao="signature"] [aria-label="Fases da Copa"] [style*="235, 197, 87"]{background:#9bdeff!important}
+.rp [data-selecao="signature"]>.cp-card{padding-inline:16px;background:#0b1828;border:1px solid #ffffff1c!important;border-radius:16px;box-shadow:none}
+[data-selecao="signature"] .sov-jogo .truncate{white-space:normal;text-align:center;overflow-wrap:anywhere;font:700 20px/1.2 Oswald,sans-serif}
+[data-selecao="signature"] .sov-jogo :is(.text-\[11px\],.text-\[12px\]:not(.uppercase)){font-size:13px;color:#a9bbce}
+[data-selecao="signature"] .sov-jogo .display:not(button){font:500 30px Oswald,sans-serif;color:#9bdeff}
+[data-selecao="signature"] .sov-opcoes>button.text-left{background:#12233a!important;border:1px solid transparent!important;border-radius:14px;box-shadow:none;transition:background .18s,border-color .18s}
+[data-selecao="signature"] .sov-opcoes>button.text-left:enabled:is(:hover,:focus-visible){background:#1a3150!important;border-color:#9bdeff!important}
+[data-selecao="signature"] .sov-opcoes>button.rp-ouro{min-height:52px;border:0;border-radius:12px;background:#9bdeff;color:#082036;box-shadow:none;font:700 16px Inter,sans-serif;text-transform:none}
+[data-selecao="signature"] .sov-opcoes .block.font-bold{font:600 18px/1.25 Oswald,sans-serif}
+[data-selecao="signature"] .sov-opcoes .block+.block{margin-top:3px;font-size:14px;line-height:1.4;color:#a9bbce}
+[data-selecao="signature"] .sov-opcoes .rounded-full{padding:5px 9px;border-radius:8px;font-size:12px;letter-spacing:0;text-transform:none}
+[data-selecao="signature"] .copa-chances>span{background:#0b1828;border:none;border-radius:8px;padding:5px 2px;font-size:13px}
 [data-selecao="signature"] .copa-chances strong{font:600 17px Oswald,sans-serif}
-[data-selecao="signature"] .copa-grupo summary{color:var(--sov-ouro)}
-.sov-resultado.cp-resultado-copa{background:linear-gradient(#071831b0,#041427 78%),var(--sov-estadio)!important}
-.sov-resultado .janela-contexto,.sov-resultado .cp-copa-intro>.font-extrabold{color:var(--sov-papel);font-family:Oswald,sans-serif;font-style:italic}
-.sov-resultado .cp-pill.cp-branca,[data-festa="signature"]>.rp-btn.rp-ouro{
+[data-selecao="signature"] .copa-grupo :is(summary,table,small){font-size:14px}
+[data-selecao="signature"] .copa-grupo summary{min-height:48px;align-content:center;font-weight:600;color:#f3f7fb}
+[data-selecao="signature"] .copa-grupo tr[data-jogador=true]{background:#9bdeff1f;color:#9bdeff}
+.sov-resultado.cp-resultado-copa{background:linear-gradient(#050d1a99,#050d1a 78%),url('../../arte/diamond/r11-estadio-noite-1280.webp') center/cover!important}
+.sov-resultado .janela-contexto,.sov-resultado .cp-copa-intro>.font-extrabold{color:#f3f7fb;font-family:Oswald,sans-serif;font-style:normal}
+.sov-resultado .cp-pill.cp-branca{min-height:52px;border:0;border-radius:12px;background:#9bdeff;box-shadow:none;color:#082036;font:700 16px Inter,sans-serif;text-transform:none}
+[data-festa="signature"]>.rp-btn.rp-ouro{
   background:linear-gradient(#ffedc5,#dbb372);border-radius:28px;color:#091b30;font:italic 600 17px Oswald,sans-serif;text-transform:uppercase;
 }
 @media(min-width:1000px){
@@ -95,7 +92,7 @@ html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px 
   [data-selecao="signature"] .sov-jogo>.uppercase{align-self:end;text-align:center}
   [data-selecao="signature"] .sov-jogo>p{align-self:start;text-align:center;text-wrap:balance}
   [data-selecao="signature"] .sov-jogo>.flex.justify-center{gap:30px;align-items:center}
-  [data-selecao="signature"] .sov-jogo .truncate{font:italic 600 24px Oswald,sans-serif;max-width:155px}
+  [data-selecao="signature"] .sov-jogo .truncate{font-size:26px;max-width:155px}
   [data-selecao="signature"] .sov-opcoes{grid-area:1/2/4/3;margin:0}
 }
 @media(max-width:420px){

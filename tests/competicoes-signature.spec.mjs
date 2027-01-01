@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {criarJogador,jogarTemporada} from '../src/jogador/rapido.js';
+import {avancarCalendarioJogador} from '../src/jogador/copasJogador.js';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Calendário da História '+width,async({page})=>{
  await page.setViewportSize({width,height});
@@ -45,4 +46,31 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Calendário 
  await expect(cal.locator('.cal-mais')).toHaveText('Mostrar menos');
  expect(await cal.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  expect((await lerSave(page)).card.ligaPropria.indice).toBe(antes.card.ligaPropria.indice);
+});
+
+for(const [width,height] of [[1366,768],[390,844],[320,640]])test('Painel de competições mostra tabela, chave e jogos '+width,async({page})=>{
+ await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:'reduce'});
+ const c=criarJogador({nome:'Atleta Teste',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,ritmo:'normal',simulacaoLiga:'jogo-a-jogo',codigo:'SIG-CAL'});
+ c.clubeNome='Flamengo';c.idade=22;c.ano=2027;c.desafioAno=c.ano;c.flags.baseEscolhida=true;
+ const t=jogarTemporada(c,{copasInterativas:true}),card=avancarCalendarioJogador(t.card,{modo:'ate',data:10.5});
+ await page.addInitScript(()=>localStorage.setItem('a-joia:pular-sorteios','1'));
+ await page.goto('http://127.0.0.1:4173/A-Joia/');
+ await instalarSave(page,{v:1,etapa:'calendario',c:t.c||c,card,auto:false});
+ await page.reload();await page.getByRole('button',{name:/Continuar · Atleta Teste/}).click();
+ const fechar=page.getByRole('button',{name:'Fechar janela'}).first();
+ await expect(fechar).toBeVisible();await fechar.click();
+ const antes=JSON.stringify((await lerSave(page)).card);
+ const painel=page.getByRole('region',{name:'Competições da temporada'});
+ await expect(painel.locator('.cal-tabela')).toBeVisible();
+ await painel.getByRole('button',{name:/Libertadores/}).click();
+ const chave=painel.getByRole('group',{name:'Mata-mata · Libertadores'});
+ await expect(chave.locator('li[data-eu]:visible').last()).toContainText('Flamengo');
+ if(width<700){await painel.getByRole('button',{name:'Oitavas'}).click();await expect(chave.locator('li:visible')).toHaveCount(8);}
+ else await expect(chave.locator('li:visible')).toHaveCount(15);
+ await painel.getByRole('button',{name:'Grupos',exact:true}).click();
+ await expect(painel.getByRole('table')).toHaveCount(8);
+ await painel.getByRole('button',{name:'Jogos do time'}).click();
+ await expect(painel.locator('.pc-jogos')).toContainText('Agregado');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(JSON.stringify((await lerSave(page)).card)).toBe(antes);
 });

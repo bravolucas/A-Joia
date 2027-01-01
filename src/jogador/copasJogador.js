@@ -499,7 +499,7 @@ export function dadosCalendarioJogador(card){
  const equipes=new Map((card.calendarioLigasExternas?.equipes||[]).map(x=>[x.nome,x]));
  const comAdv=r=>r&&['liga','playoff'].includes(r.tipo)?{...r,adversario:{nome:r.adversario,casa:r.casa,forca:equipes.get(r.adversario)?.elenco??equipes.get(r.adversario)?.forca??card.playoffSerieBPendente?.forcas?.[r.adversario]}}:r;
  return {ano:card.ano,clube:card.clube,simulacaoLiga:card.ligaPropria?.simulacaoLiga||'jogo-a-jogo',forca:equipes.get(card.clube)?.elenco??equipes.get(card.clube)?.forca??card.forcaClube,nomeLiga:card.ligaNome,ligaId:card.ligaPropria?.liga,proximo:comAdv(proximoCompromissoJogador(card)),agenda:agendaLigaJogador(card).map(comAdv),
-  tabela:tabelaLigaJogador(card),recentes:card.calendarioRecentes||[],...resumoFaseLiga(card),mundo:card.calendarioLigasExternas};
+  tabela:tabelaLigaJogador(card),copas:card.calendarioCopas?.campeonatos||[],recentes:card.calendarioRecentes||[],...resumoFaseLiga(card),mundo:card.calendarioLigasExternas};
 }
 
 /**

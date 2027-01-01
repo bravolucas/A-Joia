@@ -9,6 +9,7 @@ import {rotuloDia,rotuloData} from '../competicoes/calendarioCopas.js';
 import {INTERVENCOES_TECNICO,proximoCompromissoTecnico,agendaCalendarioTecnico,tabelaCalendarioTecnico,forcaClubeTecnico} from './tecnico.js';
 import {LIGAS} from '../dados/data.js';
 import './CalendarioTemporada.css';
+import PainelCompeticoes from '../jogador/PainelCompeticoes.jsx';
 import {DueloCalendario,FaixaJogos,jogoDaAgenda} from '../jogador/CalendarioSignature.jsx';
 
 /* Calendário da temporada (Modo Rápido · treinador): liga e copas nas mesmas datas.
@@ -103,21 +104,22 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
 
  const ultimos=recentes.length>0&&<section className="cal-bloco" aria-label="Últimos resultados"><h3>Últimos resultados</h3><ol className="cal-recentes">{recentes.slice(0,5).map((j,i)=><Placar key={j.partidaId??`${j.ano}|${j.data}|${j.competicao}|${j.casa}|${j.fora}|${i}`} j={j} clube={t.clube} nomeLiga={nomeLiga}/>)}</ol></section>;
 
- const posicoes=tabela.length>0&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{signature?"Classificação · ":""}{nomeLiga}</h3><table className="cal-tabela"><thead><tr><th>#</th><th>Clube</th><th>J</th><th>SG</th><th>Pts</th></tr></thead><tbody>
+ const classificacao=tabela.length>0&&<><table className="cal-tabela"><thead><tr><th>#</th><th>Clube</th><th>J</th><th>SG</th><th>Pts</th></tr></thead><tbody>
    {tabela.filter((x,i)=>signature&&completa||i<6||x.meuClube).map(x=><tr key={x.nome} className={x.meuClube?'cal-eu':''}><td>{x.posicao}</td><td><span className={signature?"sig-time":undefined}>{signature&&<Escudo nome={x.nome} size={23}/>}<LinkEntidade tipo="clube" nome={x.nome}/></span></td><td>{x.jogos}</td><td>{x.saldoGols??(x.golsPro??0)-(x.golsContra??0)}</td><td><b>{x.pontos}</b></td></tr>)}
   </tbody></table>
-  {signature&&tabela.some((x,i)=>i>=6&&!x.meuClube)&&<button type="button" className="sig-expandir" aria-expanded={completa} onClick={()=>setCompleta(v=>!v)}>{completa?'Mostrar resumo':'Ver classificação completa'}</button>}
-  </section>;
+  {signature&&tabela.some((x,i)=>i>=6&&!x.meuClube)&&<button type="button" className="sig-expandir" aria-expanded={completa} onClick={()=>setCompleta(v=>!v)}>{completa?'Mostrar resumo':'Ver classificação completa'}</button>}</>;
+ const posicoes=classificacao&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{signature?"Classificação · ":""}{nomeLiga}</h3>{classificacao}</section>;
 
  const pelomundo=(noticias.length>0||lideres.length>0)&&<section className="cal-bloco" aria-label="Pelo mundo"><h3>Pelo mundo</h3>
    {noticias.length>0&&<ul className="cal-noticias">{noticias.map((n,i)=><li key={i}><small>{LIGAS[n.liga]?.nome||n.liga}</small>{n.texto}</li>)}</ul>}
    {lideres.length>0&&<ul className="cal-lideres">{lideres.map(x=><li key={x.liga}><small>{LIGAS[x.liga]?.nome||x.liga}{x.progresso>=1?' · encerrada':''}</small><span><LinkEntidade tipo="clube" nome={x.lider.nome}/> <b>{x.lider.pontos} pts</b></span></li>)}</ul>}
   </section>;
- // Na carreira do jogador, o próximo jogo ocupa o palco e os blocos ficam em duas colunas.
+ // Na carreira do jogador, o próximo jogo ocupa o palco, as competições vêm em seguida e o resto fica em duas colunas.
  if(palco)return <section className="cal-temporada" aria-label="Calendário da temporada">
   <div className="cal-palco">{topo}{proximoFoco||proximo||finalizar}
    <FaixaJogos recentes={recentes} lista={lista} clube={clube} ano={ano} foco={alvo?.chave} onFoco={setFoco}/></div>
-  <div className="cal-colunas"><div>{datas}{ritmo}</div><div>{posicoes}{ultimos}{pelomundo}</div></div>
+  <PainelCompeticoes copas={dados.copas} nomeLiga={nomeLiga} situacaoLiga={minha?.jogos?`${minha.posicao}º · ${minha.pontos} pts`:'Ainda não começou'} liga={classificacao}/>
+  <div className="cal-colunas"><div>{datas}{ritmo}</div><div>{ultimos}{pelomundo}</div></div>
  </section>;
  return <section className="cal-temporada" aria-label="Calendário da temporada">
   {topo}{ritmo}{proximo}{finalizar}{datas}{ultimos}{posicoes}{pelomundo}

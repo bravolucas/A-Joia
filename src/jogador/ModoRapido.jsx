@@ -12,6 +12,7 @@ import {estiloCenarioDiamond} from '../comum/diamond/estiloCenarioDiamond.js';
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
 import './MercadoSignature.css';
 import './CompeticoesSignature.css';
+import './DiaDeJogoAtlas.css';
 import CentralSignature from './CentralSignature.jsx';
 import './EventoDecisaoSignature.css';
 import comissaoDecisaoSignature from '../../arte/diamond/r36-comissao-tecnica-1280.webp';
@@ -3204,6 +3205,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   };
   const torneio = c && c.idade >= 18 ? (anoDeCopa(c.ano) ? "Copa do Mundo" : anoDeContinentalSelecao(c.ano) ? nomeCopaContinental(c.nac) : null) : null;
   const centralSignature=chaveSave===SAVE_HISTORIA&&etapa==="evento"&&!primeiroClube;
+  const agendaSignature=chaveSave===SAVE_HISTORIA&&!!card?.ligaPropria&&!primeiroClube&&['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa);
   const preparacaoSignature=centralSignature&&!estado.forcada&&!evento&&!estado.desafioResultado&&!desafioPendente(c)&&!estado.auto;
   const irDecisaoInbox=()=>{setGaveta(null);requestAnimationFrame(()=>{const alvo=document.getElementById("csg-proximo-passo");alvo?.focus({preventScroll:true});alvo?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});};
   const painelCentralH2=centralH2&&<CentralHistoria2 modelo={centralH2} integrada={centralSignature} diagnostico={['preview','pilot','engine'].includes(parametroHistoria2())} onDecisao={centralSignature?irDecisaoInbox:undefined} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onRotina={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento')return st;const c2=escolherRotinaH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onPatrocinio={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento'||st.c?.historia2?.motorLiga!==1)return st;const c2=assinarPatrocinioH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onFocoTreino={salvando?undefined:(atributo=>setEstado(st=>{if(st.c?.historia2?.motorEvolucao!==1||!st.card)return st;const k=escolherFocoTreinoH7(st.card,st.c.posicao,atributo);return k===st.card?st:{...st,card:k,auto:false};}))} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>;
@@ -3223,7 +3225,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   return (
     <ProvedorLinks c={c}><JanelasSignature.Provider value={!!fichaSignature}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : etapa==="fim" && fichaSignature ? "rp rp-jogador lf-signature" : etapa==="momento" && fichaSignature ? "rp rp-jogador arena-signature" : "rp rp-jogador"}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
-      {painel ? <CartaoCarreira atlas={centralSignature} c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
+      {painel||agendaSignature ? <CartaoCarreira atlas={centralSignature||agendaSignature} c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
         : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
         {!centralSignature&&painelCentralH2}

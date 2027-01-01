@@ -27,6 +27,12 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Calendário 
  if(process.env.CAL_FOTO&&width!==320)await page.screenshot({path:'/mnt/data/Competicoes-'+process.env.CAL_FOTO+'-'+width+'.png'});
  await expect(page.locator(".sig-agenda .cal-proximo")).toBeVisible();
  const antes=await lerSave(page);
+ // A faixa troca o confronto em destaque sem avançar a temporada.
+ const datas=cal.locator('.cal-faixa button');
+ await datas.nth(1).click();await expect(datas.nth(1)).toHaveAttribute('aria-pressed','true');
+ await expect(cal.getByLabel('Jogo selecionado')).toContainText('Simular até este dia');
+ await cal.getByRole('button',{name:'Voltar ao próximo jogo'}).click();
+ await expect(cal.getByLabel('Próximo compromisso')).toBeVisible();
  const expandir=cal.locator(".sig-expandir");
  await expandir.click();await expect(expandir).toHaveAttribute("aria-expanded","true");
  expect(await cal.locator(".cal-tabela tbody tr").count()).toBeGreaterThan(7);

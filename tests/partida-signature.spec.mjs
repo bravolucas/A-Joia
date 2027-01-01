@@ -24,9 +24,9 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Partida da H
  await planos.first().focus();
  await page.keyboard.press('ArrowRight');
  await expect(planos.nth(1)).toBeFocused();
- await expect(planos.nth(1)).toHaveCSS('color','rgb(4, 20, 55)');
- await expect(planos.first()).not.toHaveCSS('color','rgb(4, 20, 55)');
- await expect(planos.first()).toHaveCSS("background-image",/rgba\(25, 115, 221/);
+ await expect(planos.nth(1)).toHaveCSS('color','rgb(8, 32, 54)');
+ await expect(planos.first()).not.toHaveCSS('color','rgb(8, 32, 54)');
+ await expect(planos.first()).toHaveCSS("background-color","rgb(18, 35, 58)");
  expect((await lerSave(page)).card.ligaPropria.indice).toBe(0);
  await foto('Estrategia');
  await page.keyboard.press('ArrowLeft');

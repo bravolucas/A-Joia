@@ -66,6 +66,11 @@ html body .rp-jogador .sig-agenda .cal-faixa{display:grid;grid-auto-flow:column;
 /* Colunas */
 .cal-colunas{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:20px;align-items:start;padding:8px max(24px,calc((100% - 1212px)/2)) 40px}
 .cal-colunas>div{display:grid;gap:20px;min-width:0}
+.cal-filtro{display:flex;gap:6px;margin:0 max(24px,calc((100% - 1212px)/2)) 12px;overflow-x:auto;scrollbar-width:none}
+html body .rp-jogador .sig-agenda .cal-filtro button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#ffffff17;color:var(--texto);font:600 14px Inter,sans-serif;transition:background .18s}
+html body .rp-jogador .sig-agenda .cal-filtro button:hover{background:#ffffff2e}
+html body .rp-jogador .sig-agenda .cal-filtro button[aria-pressed=true]{background:var(--gelo);color:#082036}
+.cal-filtro button:focus-visible{outline:2px solid var(--gelo);outline-offset:-2px}
 html body .rp-jogador .sig-agenda :is(.cal-lista,.cal-bloco,.cal-ritmo){min-width:0;padding:20px;border:1px solid var(--linha);border-radius:16px;background:var(--painel)}
 html body .rp-jogador .sig-agenda :is(.cal-lista summary,.cal-bloco>h3,.cal-ritmo h3){margin:0 0 10px;font:700 21px/1.25 Oswald,sans-serif!important;color:var(--texto)}
 html body .rp-jogador .sig-agenda .cal-mes h3{margin:18px 0 4px;font:600 13px/1.3 Inter,sans-serif;letter-spacing:0;color:var(--gelo)}
@@ -110,6 +115,7 @@ html body .rp-jogador .sig-agenda :is(.cal-noticias,.cal-lideres) small{font-siz
 }
 @media(max-width:600px){
  .cal-palco{gap:16px;padding:16px 12px 18px;background-image:linear-gradient(0deg,var(--fundo) 3%,#050d1a8c 46%,#050d1ab8),url('../../arte/diamond/r11-estadio-noite-768.webp')}
+ .cal-filtro{margin-inline:12px}
  .cal-colunas{gap:12px;padding:8px 12px 28px}.cal-colunas>div{gap:12px}
  .sig-agenda .cal-topo .dx-liga-marca{gap:10px}
  .sig-agenda .cal-topo .dx-liga-marca>img{width:38px;height:44px}

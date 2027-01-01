@@ -31,7 +31,7 @@ export function dadosCalendarioTecnico(t,nomeLiga){
  return {ano:t.ano,clube:t.clube,...(t.partidaManualHistoria?{manualEmCurso:t.partidaManualHistoria.sessao.estado.ate}:{}),simulacaoLiga:t.simulacaoLiga||'jogo-a-jogo',forca:forcaClubeTecnico(t),nomeLiga,ligaId:t.liga,proximo:proximoCompromissoTecnico(t),agenda:agendaCalendarioTecnico(t),tabela:tabelaCalendarioTecnico(t),
   recentes:(t.calendarioRecentes||[]).filter(x=>x.ano===t.ano),totalJogos:p?.calendario?.filter(x=>!x.folga).length,mundo:p?.mundo};
 }
-export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,signature=false,modoJogador=false}){
+export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,onAbrirLiga,signature=false,modoJogador=false,carreira=null}){
  const {ano,clube,nomeLiga,proximo:prox,agenda=[],tabela=[],recentes=[],totalJogos,mundo,manualEmCurso}=dados;
  const manualPendente=Number.isInteger(manualEmCurso);
  const t={ano,clube};
@@ -45,7 +45,13 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
   if(prox&&prox.tipo==='copa')itens.push({tipo:'copa',data:prox.data,campanha:prox.campanha,decisao:prox.decisao,chave:'copa'});
   return itens.sort((a,b)=>a.data-b.data||(a.tipo==='copa'?-1:1));
  },[agenda,prox]);
- const visiveis=verTodas?lista:lista.slice(0,8);
+ // Filtro por competição: só o que já tem data marcada ou resultado recente.
+ const [filtro,setFiltro]=useState(null);
+ const compDaData=x=>x.tipo==='copa'?x.campanha.nome:nomeLiga,compDoJogo=j=>j.competicao==='liga'?nomeLiga:j.competicao;
+ const filtros=palco?[...new Set([...lista.map(compDaData),...recentes.map(compDoJogo)])]:[];
+ const ativo=filtros.includes(filtro)?filtro:null;
+ const datasFiltradas=ativo?lista.filter(x=>compDaData(x)===ativo):lista,recentesFiltrados=ativo?recentes.filter(j=>compDoJogo(j)===ativo):recentes;
+ const visiveis=verTodas?datasFiltradas:datasFiltradas.slice(0,8);
  const meses=[];for(const x of visiveis){const m=rotuloData(x.data,t.ano);if(meses.at(-1)?.mes!==m)meses.push({mes:m,itens:[]});meses.at(-1).itens.push(x);}
  const noticias=mundo?.noticias||[];
  const lideres=Object.entries(mundo?.ligas||{}).filter(([,e])=>e.classificacao?.[0]?.jogos>0).map(([liga,e])=>({liga,lider:e.classificacao[0],progresso:e.progresso})).slice(0,8);
@@ -98,17 +104,18 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
       :x.adversario?.folga?<em>Folga · rodada {x.rodada}</em>:<>{x.tipo==='playoff'?`Playoff · ${x.fase}`:x.fase?`${nomeLiga} · ${x.fase}`:`${nomeLiga} ${x.rodada}ª`} · {(x.adversario?.casa??x.casa)?'vs':'em'} <LinkEntidade tipo="clube" nome={x.adversario?.nome??x.adversario}/></>}</span>
      {primeiro?<span className="cal-hoje">Próximo</span>:<button type="button" disabled={ocupado||manualPendente} onClick={()=>acao({modo:'ate',data:x.data})} aria-label={`Simular até ${rotuloDia(x.data,t.ano)}`}>Ir para este dia</button>}
     </li>;})}</ol></div>)}
-   {lista.length>8&&<button type="button" className="cal-mais" onClick={()=>setVerTodas(v=>!v)}>{verTodas?'Mostrar menos':`Ver calendário completo (${lista.length} datas)`}</button>}
+   {ativo&&!datasFiltradas.length&&<p className="cal-folga">Nenhuma data marcada para {ativo}.</p>}
+   {datasFiltradas.length>8&&<button type="button" className="cal-mais" onClick={()=>setVerTodas(v=>!v)}>{verTodas?'Mostrar menos':`Ver calendário completo (${datasFiltradas.length} datas)`}</button>}
    <p className="cal-nota">As partidas de copa entram no calendário assim que o sorteio e a fase anterior definem a data.</p>
   </details>;
 
- const ultimos=recentes.length>0&&<section className="cal-bloco" aria-label="Últimos resultados"><h3>Últimos resultados</h3><ol className="cal-recentes">{recentes.slice(0,5).map((j,i)=><Placar key={j.partidaId??`${j.ano}|${j.data}|${j.competicao}|${j.casa}|${j.fora}|${i}`} j={j} clube={t.clube} nomeLiga={nomeLiga}/>)}</ol></section>;
+ const ultimos=recentesFiltrados.length>0&&<section className="cal-bloco" aria-label="Últimos resultados"><h3>Últimos resultados</h3><ol className="cal-recentes">{recentesFiltrados.slice(0,5).map((j,i)=><Placar key={j.partidaId??`${j.ano}|${j.data}|${j.competicao}|${j.casa}|${j.fora}|${i}`} j={j} clube={t.clube} nomeLiga={nomeLiga}/>)}</ol></section>;
 
- const classificacao=tabela.length>0&&<><table className="cal-tabela"><thead><tr><th>#</th><th>Clube</th><th>J</th><th>SG</th><th>Pts</th></tr></thead><tbody>
-   {tabela.filter((x,i)=>signature&&completa||i<6||x.meuClube).map(x=><tr key={x.nome} className={x.meuClube?'cal-eu':''}><td>{x.posicao}</td><td><span className={signature?"sig-time":undefined}>{signature&&<Escudo nome={x.nome} size={23}/>}<LinkEntidade tipo="clube" nome={x.nome}/></span></td><td>{x.jogos}</td><td>{x.saldoGols??(x.golsPro??0)-(x.golsContra??0)}</td><td><b>{x.pontos}</b></td></tr>)}
+ const montarTabela=zonas=><><table className="cal-tabela"><thead><tr><th>#</th><th>Clube</th><th>J</th><th>SG</th><th>Pts</th></tr></thead><tbody>
+   {tabela.filter((x,i)=>signature&&completa||i<6||x.meuClube).map(x=><tr key={x.nome} className={x.meuClube?'cal-eu':''} data-zona={zonas?.de(x.posicao)||undefined}><td>{x.posicao}</td><td><span className={signature?"sig-time":undefined}>{signature&&<Escudo nome={x.nome} size={23}/>}<LinkEntidade tipo="clube" nome={x.nome}/></span></td><td>{x.jogos}</td><td>{x.saldoGols??(x.golsPro??0)-(x.golsContra??0)}</td><td><b>{x.pontos}</b></td></tr>)}
   </tbody></table>
   {signature&&tabela.some((x,i)=>i>=6&&!x.meuClube)&&<button type="button" className="sig-expandir" aria-expanded={completa} onClick={()=>setCompleta(v=>!v)}>{completa?'Mostrar resumo':'Ver classificação completa'}</button>}</>;
- const posicoes=classificacao&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{signature?"Classificação · ":""}{nomeLiga}</h3>{classificacao}</section>;
+ const posicoes=!palco&&tabela.length>0&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{signature?"Classificação · ":""}{nomeLiga}</h3>{montarTabela()}</section>;
 
  const pelomundo=(noticias.length>0||lideres.length>0)&&<section className="cal-bloco" aria-label="Pelo mundo"><h3>Pelo mundo</h3>
    {noticias.length>0&&<ul className="cal-noticias">{noticias.map((n,i)=><li key={i}><small>{LIGAS[n.liga]?.nome||n.liga}</small>{n.texto}</li>)}</ul>}
@@ -118,7 +125,8 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
  if(palco)return <section className="cal-temporada" aria-label="Calendário da temporada">
   <div className="cal-palco">{topo}{proximoFoco||proximo||finalizar}
    <FaixaJogos recentes={recentes} lista={lista} clube={clube} ano={ano} foco={alvo?.chave} onFoco={setFoco}/></div>
-  <PainelCompeticoes copas={dados.copas} nomeLiga={nomeLiga} situacaoLiga={minha?.jogos?`${minha.posicao}º · ${minha.pontos} pts`:'Ainda não começou'} liga={classificacao}/>
+  <PainelCompeticoes c={carreira} dados={dados} situacaoLiga={minha?.jogos?`${minha.posicao}º · ${minha.pontos} pts`:'Ainda não começou'} classificacao={tabela.length>0&&montarTabela}/>
+  {filtros.length>1&&<div className="cal-filtro" role="group" aria-label="Filtrar calendário por competição">{[null,...filtros].map(f=><button type="button" key={f||'todas'} aria-pressed={f===ativo} onClick={()=>{setFiltro(f);setVerTodas(false);}}>{f||'Todos os jogos'}</button>)}</div>}
   <div className="cal-colunas"><div>{datas}{ritmo}</div><div>{ultimos}{pelomundo}</div></div>
  </section>;
  return <section className="cal-temporada" aria-label="Calendário da temporada">

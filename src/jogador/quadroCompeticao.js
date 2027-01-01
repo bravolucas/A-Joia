@@ -1,4 +1,9 @@
 import {decisaoCopa,tabelaCopa} from '../treinador/copasEscolha.js';
+import {vagasInternacionais,dadosVaga} from '../competicoes/vagasInternacionais.js';
+import {regulamentoSerieC} from '../simulacao/serieC.js';
+import {jogosDaEdicao} from '../simulacao/mundoVivo.js';
+import {galeriaCompeticao} from '../historia/competicoesHistoricas.js';
+import {vagasDaLiga,ehSegundaDivisao} from './rapido.js';
 
 /* Leitura de uma campanha já salva para a tela de competições.
    Nada aqui sorteia, simula ou altera a campanha. */
@@ -75,8 +80,51 @@ function jogosDoClube(c){
 }
 export function quadroCompeticao(c){
  const tabs=tabelas(c),mata=chave(c),zonas=regraZonas(c);
- return {nome:c.nome,tipo:c.tipo,usuario:c.usuario,entidade:SELECOES.includes(c.tipo)?'selecao':'clube',situacao:situacao(c,tabs),
+ return {nome:c.nome,tipo:c.tipo,ano:c.ano,usuario:c.usuario,entidade:SELECOES.includes(c.tipo)?'selecao':'clube',situacao:situacao(c,tabs),
   campeao:c.campeao||null,tabelas:tabs,zonas,...mata,jogos:jogosDoClube(c)};
 }
 /** Competições do clube na temporada; as que correm sem ele ficam de fora. */
 export const competicoesDoClube=copas=>(copas||[]).filter(c=>c?.nome&&!c.externaSulHistoria);
+/** Zonas da liga pelas mesmas regras que o motor aplica no fim da temporada. Sem regra conhecida, sem zona. */
+export function zonasLiga({ligaId,tabela,ano,fase}){
+ const total=tabela.length,nada={de:()=>'',legenda:[]};
+ if(!tabela.some(x=>x.jogos>0))return nada;
+ if(ligaId==='serieC'){
+  if(/^quadrangular/.test(fase||''))return {de:p=>p<=2?'a':'',legenda:[['a','Acesso à Série B']]};
+  const grupos=regulamentoSerieC(ano).formato==='dois-grupos',passam=grupos?4:8,caem=grupos?3:2;
+  return {de:p=>p<=passam?'a':p>total-caem?'c':'',legenda:[['a','Quadrangular do acesso'],['c','Rebaixamento']]};
+ }
+ if(ligaId==='serieB')return {de:p=>p<=2?'a':p<=6?'b':p>total-4?'c':'',legenda:[['a','Acesso direto'],['b','Playoff de acesso'],['c','Rebaixamento']]};
+ const vagas=vagasDaLiga(ligaId);
+ if(ehSegundaDivisao(ligaId))return vagas?{de:p=>p<=vagas?'a':'',legenda:[['a','Acesso']]}:nada;
+ const internacionais=vagasInternacionais({liga:ligaId,tabela,ano}),ordem=[],chaves=new Map();
+ for(const x of tabela){const v=internacionais[x.nome];if(!v)continue;const nome=dadosVaga(v);if(!ordem.includes(nome))ordem.push(nome);chaves.set(x.posicao,nome);}
+ const cor=nome=>['a','d','b','e','f'][ordem.indexOf(nome)]||'';
+ return {de:p=>chaves.has(p)?cor(chaves.get(p)):vagas&&p>total-vagas?'c':'',
+  legenda:[...ordem.map(n=>[cor(n),n]),...(vagas?[['c','Rebaixamento']]:[])],
+  nota:ordem.length?'Vagas pela posição atual. Os campeões das copas ainda podem mudar essa distribuição.':''};
+}
+/** A liga do clube no mesmo formato das copas. */
+export function quadroLiga({nome,ligaId,clube,ano,tabela,mundo,faseLiga}){
+ const jogos=jogosDaEdicao(mundo?.ligas?.[ligaId],{incluirSumulas:false}).filter(j=>j.casa===clube||j.fora===clube).sort((a,b)=>b.rodada-a.rodada).map(j=>{
+  const pro=j.casa===clube?j.golsCasa:j.golsFora,contra=j.casa===clube?j.golsFora:j.golsCasa;
+  return {fase:`${j.fase&&j.fase!=='primeira-fase'?'Quadrangular · ':''}${j.rodada}ª rodada`,partidas:[j],resultado:pro>contra?'V':pro<contra?'D':'E'};
+ });
+ return {nome,tipo:'liga',ano,usuario:clube,entidade:'clube',zonas:zonasLiga({ligaId,tabela,ano,fase:faseLiga}),colunas:[],anteriores:[],tabelas:[],jogos};
+}
+/** Soma das partidas do clube; ida e volta contam como dois jogos, o agregado não conta. */
+export function numerosDoClube({jogos,usuario}){
+ const n={jogos:0,vitorias:0,empates:0,derrotas:0,golsPro:0,golsContra:0};
+ for(const p of jogos.flatMap(g=>g.partidas)){
+  const pro=p.casa===usuario?p.golsCasa:p.golsFora,contra=p.casa===usuario?p.golsFora:p.golsCasa;
+  n.jogos++;n[pro>contra?'vitorias':pro<contra?'derrotas':'empates']++;n.golsPro+=pro;n.golsContra+=contra;
+ }
+ return n;
+}
+/** Campeões por edição: os desta carreira e os do acervo real do jogo. */
+export function campeoesDaCompeticao(c,nome){
+ const g=galeriaCompeticao(c,nome),edicoes=[...g.edicoes.map(e=>({ano:e.ano,campeoes:[e.clube],carreira:true})),
+  ...g.historicas.filter(h=>!g.edicoes.some(e=>e.ano===h.ano)).map(h=>({ano:h.ano,edicao:h.edicao,campeoes:(h.campeoes||[]).map(x=>x.clube)}))]
+  .filter(e=>e.campeoes.length).sort((a,b)=>b.ano-a.ano);
+ return {entidade:g.selecao?'selecao':'clube',edicoes,maiores:g.ranking.filter(x=>x.total>0).slice(0,6).map(x=>({clube:x.clube,total:x.total}))};
+}

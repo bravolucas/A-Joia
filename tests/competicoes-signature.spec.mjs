@@ -71,6 +71,17 @@ for(const [width,height] of [[1366,768],[390,844],[320,640]])test('Painel de com
  await expect(painel.getByRole('table')).toHaveCount(8);
  await painel.getByRole('button',{name:'Jogos do time'}).click();
  await expect(painel.locator('.pc-jogos')).toContainText('Agregado');
+ await painel.getByRole('button',{name:'Números'}).click();
+ await expect(painel.getByRole('heading',{name:'Flamengo'})).toBeVisible();
+ await painel.getByRole('button',{name:'Campeões',exact:true}).click();
+ await expect(painel.locator('.pc-campeoes li').first()).toContainText('2026');
+ await painel.getByRole('button',{name:/^Brasileirão/}).first().click();
+ await expect(painel.locator('.pc-legenda')).toContainText('Rebaixamento');
+ await painel.getByRole('button',{name:'Jogos do time'}).click();
+ await expect(painel.locator('.pc-jogos li').first()).toContainText('ª rodada');
+ const filtro=page.getByRole('group',{name:'Filtrar calendário por competição'});
+ await filtro.getByRole('button',{name:'Libertadores'}).click();
+ await expect(page.getByRole('region',{name:'Últimos resultados'})).not.toContainText('Brasileirão');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(JSON.stringify((await lerSave(page)).card)).toBe(antes);
 });

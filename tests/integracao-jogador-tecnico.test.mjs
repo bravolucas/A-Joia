@@ -7,7 +7,7 @@ import {
   retrospectoRivalidade, ovrDe
 } from '../src/jogador/rapido.js';
 import {
-  iniciarCarreiraTecnico, iniciarNoClubeIdolo, cartaAtualTecnico,
+  calendarioAdversariosTecnico, iniciarCarreiraTecnico, iniciarNoClubeIdolo, cartaAtualTecnico,
   tomarDecisaoTecnico, simularEtapaTecnico, reuniaoEmergenciaTecnico,
   proximaTemporadaTecnico, QUANTIDADE_DECISOES_TECNICO,
   ETAPAS_TEMPORADA_TECNICO, historicoProfissionalTecnico
@@ -67,7 +67,13 @@ test(`carreiras de jogador até aposentadoria e transição para técnico — ${
       assert.ok(carta);
       c = tomarDecisaoTecnico(c, carta.opcoes[0].id, () => 0.9);
     }
-    for (const rodada of ETAPAS_TEMPORADA_TECNICO) {
+    // As quatro etapas acompanham o tamanho da liga (38 na A e na B, 26 na Série C desde 2028).
+    const calendario = calendarioAdversariosTecnico(c.tecnico), total = calendario.length;
+    if (['brasileirao', 'serieB'].includes(c.tecnico.liga)) assert.equal(total, 38);
+    if (c.tecnico.liga === 'serieC') assert.equal(total, 26);
+    const etapas = total === 38 ? ETAPAS_TEMPORADA_TECNICO : ETAPAS_TEMPORADA_TECNICO.map(x => Math.ceil(total * x / 38));
+    for (const etapa of etapas) {
+      const rodada = calendario.slice(0, etapa).filter(x => !x.folga).length;
       c = simularEtapaTecnico(c, () => 0.4);
       assert.equal(c.tecnico.andamento?.jogos ?? c.tecnico.temporadas.at(-1)?.jogos ?? 38, rodada);
       if (c.tecnico.reuniaoPendente) c = reuniaoEmergenciaTecnico(c, 'responsabilidade', () => 0.9);

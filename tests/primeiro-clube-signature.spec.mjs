@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {clubeDe,sincronizarLigas} from '../src/jogador/rapido.js';
+import {clubeDe,criarJogador} from '../src/jogador/rapido.js';
 import {lerSave} from './helpers/save-browser.mjs';
 for(const width of [320,390,1440])test(`Signature primeiro clube: propostas e contrato em ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
@@ -21,8 +21,8 @@ for(const width of [320,390,1440])test(`Signature primeiro clube: propostas e co
    await card.click();
    const proposta=page.getByRole('dialog',{name:'Proposta do '+nome});
    await expect(proposta).toBeVisible();
-   // Carreira nova ainda sem mundo: força-base do clube (outros testes do mesmo worker podem ter sincronizado um mundo).
-   sincronizarLigas();await expect(proposta.locator('.pc-forca strong')).toHaveText(String(clubeDe(nome).forca));
+   // O save lido traz só o resumo do mundo: a mesma ficha e o mesmo código recriam as forças desta carreira, sempre sem casas decimais na tela.
+   criarJogador({...antes.c,pe:'destro'});await expect(proposta.locator('.pc-forca strong')).toHaveText(String(Math.round(clubeDe(nome).forca)));
    await expect(proposta.getByRole('button',{name:'Assinar com o '+nome})).toBeEnabled();
    if(i===1)await page.keyboard.press('Escape');else await proposta.getByRole('button',{name:'Voltar à mesa'}).click();
    await expect(proposta).toHaveCount(0);await expect(card).toBeFocused();

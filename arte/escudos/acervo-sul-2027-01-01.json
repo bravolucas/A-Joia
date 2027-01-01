@@ -1,0 +1,641 @@
+{
+ "data": "2027-01-01",
+ "total": 63,
+ "descricao": "Escudos dos clubes sul-americanos acrescentados na abertura de 2027, convertidos para WebP 256 × 256. Identificação de clubes de futebol.",
+ "fontes": [
+  "https://en.wikipedia.org/",
+  "https://de.wikipedia.org/"
+ ],
+ "escudos": [
+  {
+   "clube": "Águilas Doradas",
+   "pais": "Colômbia",
+   "arquivo": "aguilas-doradas.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d2/%C3%81guilas_Doradas.svg/500px-%C3%81guilas_Doradas.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/%C3%81guilas_Doradas",
+   "original": "Águilas Doradas.svg",
+   "sha256": "8fd5acb8da2eeae15eb794117b1b6b741d93bd27d769ae49c6d909a64c2c7e7d",
+   "bytes": 16460
+  },
+  {
+   "clube": "Alianza FC",
+   "pais": "Colômbia",
+   "arquivo": "alianza-fc.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/31/Alianza_Valledupar_F.C.svg/500px-Alianza_Valledupar_F.C.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Alianza_Valledupar_F.C.",
+   "original": "Alianza Valledupar F.C.svg",
+   "sha256": "1f08f79a9ec47bb37137a5add5fefb3dd1bef6807056c75c17307e9ecca2ae17",
+   "bytes": 20918
+  },
+  {
+   "clube": "Cúcuta Deportivo",
+   "pais": "Colômbia",
+   "arquivo": "cucuta-deportivo.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8b/C%C3%BAcuta_Deportivo.svg/500px-C%C3%BAcuta_Deportivo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/C%C3%BAcuta_Deportivo",
+   "original": "Cúcuta Deportivo.svg",
+   "sha256": "0742701637dc4e10e31f017f5ee83064b084297eb479f82b1475c1d0ebbc4cb1",
+   "bytes": 9862
+  },
+  {
+   "clube": "Deportes Quindío",
+   "pais": "Colômbia",
+   "arquivo": "deportes-quindio.webp",
+   "fonte": "https://upload.wikimedia.org/wikipedia/commons/0/08/ESCUDO_DEP_QUINDIO_2023.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "referencia": "https://en.wikipedia.org/wiki/Deportes_Quind%C3%ADo",
+   "original": "ESCUDO DEP QUINDIO 2023.png",
+   "sha256": "fa512aa7eaf655c2f9b25719ea6feff0d6bf7e8d7e5775111e92273f51ff26bb",
+   "bytes": 15856
+  },
+  {
+   "clube": "Deportivo Pasto",
+   "pais": "Colômbia",
+   "arquivo": "deportivo-pasto.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Escudo_Deportivo_Pasto_2026.png/500px-Escudo_Deportivo_Pasto_2026.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Deportivo_Pasto",
+   "original": "Escudo Deportivo Pasto 2026.png",
+   "sha256": "4bbe7dd011a9a1c0ccb4f51329f33899b6a082315cf9464987ae8fc13ede7143",
+   "bytes": 17244
+  },
+  {
+   "clube": "Fortaleza CEIF",
+   "pais": "Colômbia",
+   "arquivo": "fortaleza-ceif.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/3a/Fortaleza_F%C3%BAtbol_Club_%28Centro_de_Entrenamiento_Integrado_para_el_F%C3%BAtbol%29_logo.svg/500px-Fortaleza_F%C3%BAtbol_Club_%28Centro_de_Entrenamiento_Integrado_para_el_F%C3%BAtbol%29_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Fortaleza_F.C.",
+   "original": "Fortaleza Fútbol Club (Centro de Entrenamiento Integrado para el Fútbol) logo.svg",
+   "sha256": "7cb9c7b98174660907c8448477afd443e8aa2a890b282aeb18ef389f37dcee33",
+   "bytes": 20206
+  },
+  {
+   "clube": "Internacional de Bogotá",
+   "pais": "Colômbia",
+   "arquivo": "internacional-de-bogota.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/ff/Club_Internacional_de_Bogot%C3%A1_logo.svg/500px-Club_Internacional_de_Bogot%C3%A1_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Internacional_de_Bogot%C3%A1",
+   "original": "Club Internacional de Bogotá logo.svg",
+   "sha256": "aa5b722f578da764b90f680c558902ac425c1281354285aa5249eb1190533495",
+   "bytes": 11888
+  },
+  {
+   "clube": "Llaneros FC",
+   "pais": "Colômbia",
+   "arquivo": "llaneros-fc.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/e6/Llaneros_F.C.svg/500px-Llaneros_F.C.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Llaneros_F.C.",
+   "original": "Llaneros F.C.svg",
+   "sha256": "6c9f3bdddb4d9275daea08dc942c37b3c42d5eca28edf5efe4f128effdda371d",
+   "bytes": 10968
+  },
+  {
+   "clube": "Real Cartagena",
+   "pais": "Colômbia",
+   "arquivo": "real-cartagena.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/de/thumb/5/5c/Real_Cartagena.svg/500px-Real_Cartagena.svg.png?utm_source=de.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://de.wikipedia.org/wiki/Real_Cartagena",
+   "original": "Real Cartagena.svg",
+   "sha256": "f5fc1eb1a61147475131607514b19ea70fb45cc2bdf39bb0a583250c74a24792",
+   "bytes": 9944
+  },
+  {
+   "clube": "Albion",
+   "pais": "Uruguai",
+   "arquivo": "albion.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/eb/Albion_fc_crest.svg/500px-Albion_fc_crest.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Albion_F.C.",
+   "original": "Albion fc crest.svg",
+   "sha256": "0f179e99adbf9737e00714bb6a4297619c95ddb0dfb14476b2701d683fa38404",
+   "bytes": 18536
+  },
+  {
+   "clube": "Boston River",
+   "pais": "Uruguai",
+   "arquivo": "boston-river.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Escudo_Boston_River_2019.png/500px-Escudo_Boston_River_2019.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Boston_River",
+   "original": "Escudo Boston River 2019.png",
+   "sha256": "9e065b269cf4c29cf51181bef9c71164102f902c0b257bf125c2bee7c8d91163",
+   "bytes": 9826
+  },
+  {
+   "clube": "Central Español",
+   "pais": "Uruguai",
+   "arquivo": "central-espanol.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Escudo_Central_Espa%C3%B1ol_2020.png/500px-Escudo_Central_Espa%C3%B1ol_2020.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Central_Espa%C3%B1ol",
+   "original": "Escudo Central Español 2020.png",
+   "sha256": "882fa2675aa35ef34c19ea2ca8457fbc3edf27966dade4cd30a136896b5e3f9c",
+   "bytes": 13428
+  },
+  {
+   "clube": "Cerro",
+   "pais": "Uruguai",
+   "arquivo": "cerro.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/cd/C.A._Cerro.svg/500px-C.A._Cerro.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/C.A._Cerro",
+   "original": "C.A. Cerro.svg",
+   "sha256": "7216c6b6584669756a149b644f61f66134df6bc061a3afd046ac85b2533538e2",
+   "bytes": 12550
+  },
+  {
+   "clube": "Colón de Montevidéu",
+   "pais": "Uruguai",
+   "arquivo": "colon-de-montevideu.webp",
+   "fonte": "https://upload.wikimedia.org/wikipedia/commons/7/72/Col%C3%B3n_F%C3%BAtbol_Club_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "referencia": "https://en.wikipedia.org/wiki/Col%C3%B3n_F.C.",
+   "original": "Colón Fútbol Club logo.png",
+   "sha256": "e4223203085401844356176517f2b546f0cb9d7cba06ea1c0a3ffa029b62d80a",
+   "bytes": 19714
+  },
+  {
+   "clube": "Deportivo Maldonado",
+   "pais": "Uruguai",
+   "arquivo": "deportivo-maldonado.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7d/Deportivo_Maldonado.svg/500px-Deportivo_Maldonado.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Deportivo_Maldonado",
+   "original": "Deportivo Maldonado.svg",
+   "sha256": "6ea2946fee1595153e1f35fb94fde93a24c12080d339eddf900d856fce99ea7b",
+   "bytes": 12346
+  },
+  {
+   "clube": "Juventud de Las Piedras",
+   "pais": "Uruguai",
+   "arquivo": "juventud-de-las-piedras.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d9/Juventud_de_Las_Piedras.svg/500px-Juventud_de_Las_Piedras.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Juventud_de_Las_Piedras",
+   "original": "Juventud de Las Piedras.svg",
+   "sha256": "261e54b705d3533eaf2e93bb9d9b922203a336165cb9f6a25dcc8f7dec9a6ca3",
+   "bytes": 7494
+  },
+  {
+   "clube": "Plaza Colonia",
+   "pais": "Uruguai",
+   "arquivo": "plaza-colonia.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Nuevo_escudo_Club_Plaza_Colonia_de_Deportes.png/500px-Nuevo_escudo_Club_Plaza_Colonia_de_Deportes.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Club_Plaza_Colonia_de_Deportes",
+   "original": "Nuevo escudo Club Plaza Colonia de Deportes.png",
+   "sha256": "50d38e9f05e871e182c68af94f0d76debb01d5fa164bd022f401b9a470ddea90",
+   "bytes": 15002
+  },
+  {
+   "clube": "Rentistas",
+   "pais": "Uruguai",
+   "arquivo": "rentistas.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/ca/C.A._Rentistas.svg/500px-C.A._Rentistas.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/C.A._Rentistas",
+   "original": "C.A. Rentistas.svg",
+   "sha256": "b10163248ff660a8be3a7eab9eb333a461643f9abfbff6c7df69293ddbd9935f",
+   "bytes": 21230
+  },
+  {
+   "clube": "Montevideo City Torque",
+   "pais": "Uruguai",
+   "arquivo": "montevideo-city-torque.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/6f/Montevideo_City_Torque_logo.svg/500px-Montevideo_City_Torque_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Montevideo_City_Torque",
+   "original": "Montevideo City Torque logo.svg",
+   "sha256": "6c94a7953f7de187e5a95d605aa2c1937292b834dca945d605c93d5644871467",
+   "bytes": 24088
+  },
+  {
+   "clube": "Deportes Concepción",
+   "pais": "Chile",
+   "arquivo": "deportes-concepcion.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/34/Deportes_Concepci%C3%B3n_%28Chile%29.svg/500px-Deportes_Concepci%C3%B3n_%28Chile%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Deportes_Concepci%C3%B3n_%28Chile%29",
+   "original": "Deportes Concepción (Chile).svg",
+   "sha256": "00a2595296119c2837b734035e32860e098e3cf3f3b9eaa783c7c72df72229c7",
+   "bytes": 17192
+  },
+  {
+   "clube": "Deportes La Serena",
+   "pais": "Chile",
+   "arquivo": "deportes-la-serena.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/de/Deportes_La_Serena.svg/500px-Deportes_La_Serena.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Deportes_La_Serena",
+   "original": "Deportes La Serena.svg",
+   "sha256": "341043f66666600622353729f0b3f6751063b1f330788808e8b1c13f7d68ff27",
+   "bytes": 23772
+  },
+  {
+   "clube": "Deportes Limache",
+   "pais": "Chile",
+   "arquivo": "deportes-limache.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/56/Deportes_Limache.svg/500px-Deportes_Limache.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Deportes_Limache",
+   "original": "Deportes Limache.svg",
+   "sha256": "738bcfc4b1f7023b330440ab2829ac8377504e6d678904bc5d11f662efd965f7",
+   "bytes": 19516
+  },
+  {
+   "clube": "Ñublense",
+   "pais": "Chile",
+   "arquivo": "nublense.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/4a/%C3%91ublense_logo.svg/500px-%C3%91ublense_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/%C3%91ublense",
+   "original": "Ñublense logo.svg",
+   "sha256": "0ee5b7d5bc39115f9024b257e393537c2382f836fa9a198d62d7849d9f9cdcdf",
+   "bytes": 13200
+  },
+  {
+   "clube": "O'Higgins",
+   "pais": "Chile",
+   "arquivo": "o-higgins.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/17/O%27Higgins_F.C.svg/500px-O%27Higgins_F.C.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/O%27Higgins_F.C.",
+   "original": "O'Higgins F.C.svg",
+   "sha256": "6a7f586ee5a3c4bfb6a86758170274c8ea78cfe31aec7efb6bf413ede1d957b1",
+   "bytes": 9266
+  },
+  {
+   "clube": "San Luis de Quillota",
+   "pais": "Chile",
+   "arquivo": "san-luis-de-quillota.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/LOGO_SAN_LUIS_DE_QUILLOTA_OFICIAL.png/500px-LOGO_SAN_LUIS_DE_QUILLOTA_OFICIAL.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/San_Luis_de_Quillota",
+   "original": "LOGO SAN LUIS DE QUILLOTA OFICIAL.png",
+   "sha256": "73f80e3fc6f3899d9a723ef9d3088c91e55b74b79bd1946542c8d1224efa4d7f",
+   "bytes": 13116
+  },
+  {
+   "clube": "Macará",
+   "pais": "Equador",
+   "arquivo": "macara.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f8/Club_Deportivo_Macar%C3%A1.svg/500px-Club_Deportivo_Macar%C3%A1.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Club_Deportivo_Macar%C3%A1",
+   "original": "Club Deportivo Macará.svg",
+   "sha256": "3986416a1951640fea40239072f85ed0b0ec3a76e22e34512ad9cfb27f80d463",
+   "bytes": 14512
+  },
+  {
+   "clube": "Libertad de Loja",
+   "pais": "Equador",
+   "arquivo": "libertad-de-loja.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7d/Libertad_FC_Ecuador.svg/500px-Libertad_FC_Ecuador.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Libertad_F.C._%28Ecuador%29",
+   "original": "Libertad FC Ecuador.svg",
+   "sha256": "e15138f210d44330bea10295cee2cf6e04f26b5cfbc9e21dba7a90659addb89b",
+   "bytes": 13792
+  },
+  {
+   "clube": "Guayaquil City",
+   "pais": "Equador",
+   "arquivo": "guayaquil-city.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/dc/Guayaquil_City_F.C.svg/500px-Guayaquil_City_F.C.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Guayaquil_City_F.C.",
+   "original": "Guayaquil City F.C.svg",
+   "sha256": "d61b99606439ff8cb25dd9fcb7e272feb52bf03a8570391f38fe7d19eba94f80",
+   "bytes": 38088
+  },
+  {
+   "clube": "Leones FC",
+   "pais": "Equador",
+   "arquivo": "leones-fc.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/90/Leones_FC_Ecuador.svg/500px-Leones_FC_Ecuador.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Leones_F.C._%28Ecuador%29",
+   "original": "Leones FC Ecuador.svg",
+   "sha256": "f1cee10f7171711d2ae76fe9eedb99c8769f274891a8e627adbbdcb959ceda0e",
+   "bytes": 20198
+  },
+  {
+   "clube": "Orense",
+   "pais": "Equador",
+   "arquivo": "orense.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/b9/Orense_S.C.svg/500px-Orense_S.C.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Orense_S.C.",
+   "original": "Orense S.C.svg",
+   "sha256": "c8ee0811efce6d2e14190f41fd08de32b3ae7e21cd45fc6cb7ebed4594ca4067",
+   "bytes": 17148
+  },
+  {
+   "clube": "Técnico Universitario",
+   "pais": "Equador",
+   "arquivo": "tecnico-universitario.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Rodillo_Rojo_TU.svg/500px-Rodillo_Rojo_TU.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/C.D._T%C3%A9cnico_Universitario",
+   "original": "Rodillo Rojo TU.svg",
+   "sha256": "d61cdcb54e6930c834d81af6c7682adc92286bb398fb1038a55564f512f7195c",
+   "bytes": 29794
+  },
+  {
+   "clube": "Atlético Rojiblanco",
+   "pais": "Equador",
+   "arquivo": "atletico-rojiblanco.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2d/Atl%C3%A9tico_Rojiblanco.svg/500px-Atl%C3%A9tico_Rojiblanco.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Atl%C3%A9tico_F.C._%28Ecuador%29",
+   "original": "Atlético Rojiblanco.svg",
+   "sha256": "546976d864d62945e352b36f52b559b24e174be922f706fa556bda86a608bf50",
+   "bytes": 18246
+  },
+  {
+   "clube": "9 de Octubre",
+   "pais": "Equador",
+   "arquivo": "9-de-octubre.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/9_de_Octubre_FC_escudo.png/500px-9_de_Octubre_FC_escudo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/9_de_Octubre_F.C.",
+   "original": "9 de Octubre FC escudo.png",
+   "sha256": "2fd9f3bca99f34390802b8c616904e9544e8a3b23797665334cf4a8ede2bd5da",
+   "bytes": 7744
+  },
+  {
+   "clube": "Recoleta FC",
+   "pais": "Paraguai",
+   "arquivo": "recoleta-fc.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/92/Recoleta_FC.svg/500px-Recoleta_FC.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Recoleta_FC",
+   "original": "Recoleta FC.svg",
+   "sha256": "3ed9b9ed7fdf33ff4a0dc8e4ede571bd79b35cd1535d6ba98229c129c126e214",
+   "bytes": 15474
+  },
+  {
+   "clube": "Sportivo Trinidense",
+   "pais": "Paraguai",
+   "arquivo": "sportivo-trinidense.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Club_Sportivo_Trinidense.svg/500px-Club_Sportivo_Trinidense.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Sportivo_Trinidense",
+   "original": "Club Sportivo Trinidense.svg",
+   "sha256": "5902e0ecc281616ff6b409c1b4cd82a9b75d485fc446775de7b5e6330b0c2496",
+   "bytes": 16380
+  },
+  {
+   "clube": "Deportivo Santaní",
+   "pais": "Paraguai",
+   "arquivo": "deportivo-santani.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/Deportivo_Santan%C3%AD.svg/500px-Deportivo_Santan%C3%AD.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Deportivo_Santan%C3%AD",
+   "original": "Deportivo Santaní.svg",
+   "sha256": "b6c1617282e5208860d08a1436e6374ce40794051b4aada7d22189dd2d70472e",
+   "bytes": 12182
+  },
+  {
+   "clube": "General Caballero JLM",
+   "pais": "Paraguai",
+   "arquivo": "general-caballero-jlm.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/14/Club_General_Caballero_%28Juan_Le%C3%B3n_Mallorqu%C3%ADn%29.svg/500px-Club_General_Caballero_%28Juan_Le%C3%B3n_Mallorqu%C3%ADn%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Club_General_Caballero_%28Juan_Le%C3%B3n_Mallorqu%C3%ADn%29",
+   "original": "Club General Caballero (Juan León Mallorquín).svg",
+   "sha256": "1fda772c2964daae1a614352ddc4eb5e6f1f43f43811dc4c87fa4d66d943160e",
+   "bytes": 15644
+  },
+  {
+   "clube": "Sportivo 2 de Mayo",
+   "pais": "Paraguai",
+   "arquivo": "sportivo-2-de-mayo.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Escudo_Oficial_del_Club_2_de_Mayo_de_Paraguay.svg/500px-Escudo_Oficial_del_Club_2_de_Mayo_de_Paraguay.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Club_2_de_Mayo",
+   "original": "Escudo Oficial del Club 2 de Mayo de Paraguay.svg",
+   "sha256": "8b2932079e6e62a5770792b759d6307afb97581c16898edf8576a3f1d71d9af4",
+   "bytes": 22772
+  },
+  {
+   "clube": "Alianza Atlético",
+   "pais": "Peru",
+   "arquivo": "alianza-atletico.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a1/Alianza_Atl%C3%A9tico.svg/500px-Alianza_Atl%C3%A9tico.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Alianza_Atl%C3%A9tico",
+   "original": "Alianza Atlético.svg",
+   "sha256": "0333ab1f320ca4c7f21a605da9bcecc2dbde081ad0732d2a3e59195a2c70f4f7",
+   "bytes": 16068
+  },
+  {
+   "clube": "Atlético Grau",
+   "pais": "Peru",
+   "arquivo": "atletico-grau.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Escudo_club_atletico_grau.png/500px-Escudo_club_atletico_grau.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Atl%C3%A9tico_Grau",
+   "original": "Escudo club atletico grau.png",
+   "sha256": "d40b6106b397a0dbee54a3a658c7af46f7fb68977ffffe168c6f09cc4b41ad83",
+   "bytes": 11166
+  },
+  {
+   "clube": "Carlos A. Mannucci",
+   "pais": "Peru",
+   "arquivo": "carlos-a-mannucci.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/fb/Carlos_A._Mannucci.svg/500px-Carlos_A._Mannucci.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Carlos_A._Mannucci",
+   "original": "Carlos A. Mannucci.svg",
+   "sha256": "0851461d92404d1a6f138805f4afe2e16c4db91eb59d67d1f63328063c1ace39",
+   "bytes": 17024
+  },
+  {
+   "clube": "CD Moquegua",
+   "pais": "Peru",
+   "arquivo": "cd-moquegua.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/4b/Club_Deportivo_Moquegua.svg/500px-Club_Deportivo_Moquegua.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Club_Deportivo_Moquegua",
+   "original": "Club Deportivo Moquegua.svg",
+   "sha256": "8e52252dec0f68fbe2c5bbb69204504ec39f663b5ad3b22f574fc2ec10c88e52",
+   "bytes": 18394
+  },
+  {
+   "clube": "Comerciantes Unidos",
+   "pais": "Peru",
+   "arquivo": "comerciantes-unidos.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/29/Comerciantes_Unidos.svg/500px-Comerciantes_Unidos.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Comerciantes_Unidos",
+   "original": "Comerciantes Unidos.svg",
+   "sha256": "2ca4c5d576710fcea6ce309743bbdc52b68f1de9c0fff4e86d24e6b93c5aa7e8",
+   "bytes": 25168
+  },
+  {
+   "clube": "Juan Pablo II College",
+   "pais": "Peru",
+   "arquivo": "juan-pablo-ii-college.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/3f/ADC_Juan_Pablo_II_College.svg/500px-ADC_Juan_Pablo_II_College.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/ADC_Juan_Pablo_II_College",
+   "original": "ADC Juan Pablo II College.svg",
+   "sha256": "ef5c8089546ace0c5ad5668c36d00994a4292ee7f225bf3ba83692131cb09a48",
+   "bytes": 21826
+  },
+  {
+   "clube": "Los Chankas",
+   "pais": "Peru",
+   "arquivo": "los-chankas.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/36/Club_Deportivo_Los_Chankas.svg/500px-Club_Deportivo_Los_Chankas.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Club_Deportivo_Los_Chankas",
+   "original": "Club Deportivo Los Chankas.svg",
+   "sha256": "e12dde44f30a453c4c121a1fced045262642ec3bae2a8f73e0021527b4eeee60",
+   "bytes": 20438
+  },
+  {
+   "clube": "Universidad San Martín",
+   "pais": "Peru",
+   "arquivo": "universidad-san-martin.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Club_USMP.png/500px-Club_USMP.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Club_Deportivo_Universidad_de_San_Mart%C3%ADn_de_Porres",
+   "original": "Club USMP.png",
+   "sha256": "77c77d28159cea880c286f26487c9122ea8047e0d0186eb9a7369bace3530dbe",
+   "bytes": 13566
+  },
+  {
+   "clube": "ADT de Tarma",
+   "pais": "Peru",
+   "arquivo": "adt-de-tarma.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c0/Asociaci%C3%B3n_Deportiva_Tarma.svg/500px-Asociaci%C3%B3n_Deportiva_Tarma.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Asociaci%C3%B3n_Deportiva_Tarma",
+   "original": "Asociación Deportiva Tarma.svg",
+   "sha256": "36220d9c5acdf5a580bdc6edec36362c571dd2f5704342d867aa79b2337c3660",
+   "bytes": 9844
+  },
+  {
+   "clube": "Real Potosí",
+   "pais": "Bolívia",
+   "arquivo": "real-potosi.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/6e/Club_Real_Potos%C3%AD.svg/500px-Club_Real_Potos%C3%AD.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Club_Real_Potos%C3%AD",
+   "original": "Club Real Potosí.svg",
+   "sha256": "baaf838c931db3930f7caa5f40f52c7750c05306b596ba573a2a1de6f09d5d9c",
+   "bytes": 20396
+  },
+  {
+   "clube": "Guabirá",
+   "pais": "Bolívia",
+   "arquivo": "guabira.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/ba/Club_Deportivo_Guabir%C3%A1.svg/500px-Club_Deportivo_Guabir%C3%A1.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Club_Deportivo_Guabir%C3%A1",
+   "original": "Club Deportivo Guabirá.svg",
+   "sha256": "9dc647954b38a124f430945bd308aa806937a3e5a9acb43cf7056a45c55b3790",
+   "bytes": 12014
+  },
+  {
+   "clube": "ABB",
+   "pais": "Bolívia",
+   "arquivo": "abb.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/14/Academia_del_Balompi%C3%A9_Boliviano.svg/500px-Academia_del_Balompi%C3%A9_Boliviano.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Academia_del_Balompi%C3%A9_Boliviano",
+   "original": "Academia del Balompié Boliviano.svg",
+   "sha256": "09ec699107dcd4552920730f336c7f99dd99076a3651355326207e8e9d1d1ab1",
+   "bytes": 30476
+  },
+  {
+   "clube": "Independiente Petrolero",
+   "pais": "Bolívia",
+   "arquivo": "independiente-petrolero.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Escudo_Club_Independiente_Petrolero.png/500px-Escudo_Club_Independiente_Petrolero.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Club_Independiente_Petrolero",
+   "original": "Escudo Club Independiente Petrolero.png",
+   "sha256": "5ac32c22c0cc9ff2e71f75ee71e0af11723de7d2ced01d4a69dfee73c41efb65",
+   "bytes": 16202
+  },
+  {
+   "clube": "Real Tomayapo",
+   "pais": "Bolívia",
+   "arquivo": "real-tomayapo.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a4/C.D._Real_Tomayapo.svg/500px-C.D._Real_Tomayapo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/C.D._Real_Tomayapo",
+   "original": "C.D. Real Tomayapo.svg",
+   "sha256": "4a650963c40be94fb6e857319052f6a2dadffe47e8301052e9fd06fb052beb0d",
+   "bytes": 16202
+  },
+  {
+   "clube": "San Juan",
+   "pais": "Bolívia",
+   "arquivo": "san-juan.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c0/Integraci%C3%B3n_del_Norte_San_Juan_F.C.svg/500px-Integraci%C3%B3n_del_Norte_San_Juan_F.C.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Integraci%C3%B3n_del_Norte_San_Juan_F.C.",
+   "original": "Integración del Norte San Juan F.C.svg",
+   "sha256": "a5d3e182761707a680d3006064eb3fd688ba3527c0f04b384c67d81ad0f55f5a",
+   "bytes": 11234
+  },
+  {
+   "clube": "San Antonio Bulo Bulo",
+   "pais": "Bolívia",
+   "arquivo": "san-antonio-bulo-bulo.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/77/C.D._San_Antonio_Bulo_Bulo.svg/500px-C.D._San_Antonio_Bulo_Bulo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/C.D._San_Antonio_Bulo_Bulo",
+   "original": "C.D. San Antonio Bulo Bulo.svg",
+   "sha256": "f4fbed3d78fe6b4c29c9798cac7e49f01b3fa5c373439c828a858d5b4380115f",
+   "bytes": 16508
+  },
+  {
+   "clube": "Real Oruro",
+   "pais": "Bolívia",
+   "arquivo": "real-oruro.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/69/CDT_Real_Oruro.svg/500px-CDT_Real_Oruro.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/CDT_Real_Oruro",
+   "original": "CDT Real Oruro.svg",
+   "sha256": "5cc47f1f04db2444b3dff5d339e17c50a5bd8065455c3f3d3ade3512ceb141d8",
+   "bytes": 18182
+  },
+  {
+   "clube": "FC Universitario de Vinto",
+   "pais": "Bolívia",
+   "arquivo": "fc-universitario-de-vinto.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/09/F.C._Universitario_de_Vinto.svg/500px-F.C._Universitario_de_Vinto.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/F.C._Universitario_de_Vinto",
+   "original": "F.C. Universitario de Vinto.svg",
+   "sha256": "6a0c6e1b23d69cef1d89cee910e921550df2a8628170cb4b5f62f0433ed4f220",
+   "bytes": 20810
+  },
+  {
+   "clube": "Portuguesa de Acarigua",
+   "pais": "Venezuela",
+   "arquivo": "portuguesa-de-acarigua.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Portuguesa_F.C.png/500px-Portuguesa_F.C.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Portuguesa_F.C.",
+   "original": "Portuguesa F.C.png",
+   "sha256": "b6854e1571ec17f33c79e935c1a40c955e660ef4ee61a43659c65c7622ac66fb",
+   "bytes": 13208
+  },
+  {
+   "clube": "Estudiantes de Mérida",
+   "pais": "Venezuela",
+   "arquivo": "estudiantes-de-merida.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/10/Estudiantes_de_M%C3%A9rida.svg/500px-Estudiantes_de_M%C3%A9rida.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Estudiantes_de_M%C3%A9rida_F.C.",
+   "original": "Estudiantes de Mérida.svg",
+   "sha256": "a86e1e5fca87827a550c1841998fdc0e41f41635d165c6a071174ded0ce20be0",
+   "bytes": 23506
+  },
+  {
+   "clube": "Academia Puerto Cabello",
+   "pais": "Venezuela",
+   "arquivo": "academia-puerto-cabello.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/e8/Academia_Puerto_Cabello.svg/500px-Academia_Puerto_Cabello.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Academia_Puerto_Cabello",
+   "original": "Academia Puerto Cabello.svg",
+   "sha256": "7beb53f6209289cfd736d2968bab8fc332fe994289591f2c6d2d8402064fe2d0",
+   "bytes": 20748
+  },
+  {
+   "clube": "Barquisimeto",
+   "pais": "Venezuela",
+   "arquivo": "barquisimeto.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d7/Barquisimeto_S.C.svg/500px-Barquisimeto_S.C.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Barquisimeto_S.C.",
+   "original": "Barquisimeto S.C.svg",
+   "sha256": "b01a8d61b64d70adaa664481aeb15b64cc8ec45893fa912662e03fbae9eb052b",
+   "bytes": 15464
+  },
+  {
+   "clube": "Rayo Zuliano",
+   "pais": "Venezuela",
+   "arquivo": "rayo-zuliano.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/27/Deportivo_Rayo_Zuliano.svg/500px-Deportivo_Rayo_Zuliano.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Deportivo_Rayo_Zuliano",
+   "original": "Deportivo Rayo Zuliano.svg",
+   "sha256": "8e205b288932e5ef2ccf10590ab1103898d6a247c16958779bb22051346b743a",
+   "bytes": 16392
+  },
+  {
+   "clube": "Trujillanos",
+   "pais": "Venezuela",
+   "arquivo": "trujillanos.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/59/Trujillanos_F.C.svg/500px-Trujillanos_F.C.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Trujillanos_F.C.",
+   "original": "Trujillanos F.C.svg",
+   "sha256": "23082aa9fa2dee3469657f5bd083193ba30d2e7cecb7a87ad2110e7c436a6689",
+   "bytes": 19374
+  },
+  {
+   "clube": "Zamora de Barinas",
+   "pais": "Venezuela",
+   "arquivo": "zamora-de-barinas.webp",
+   "fonte": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2a/Zamora_F.C.svg/500px-Zamora_F.C.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "referencia": "https://en.wikipedia.org/wiki/Zamora_F.C.",
+   "original": "Zamora F.C.svg",
+   "sha256": "a0520b4a24d9e026830d7d1707bad682a51f066359657f09f30af23f823c62ba",
+   "bytes": 16198
+  }
+ ]
+}

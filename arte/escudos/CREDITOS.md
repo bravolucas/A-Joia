@@ -42,3 +42,7 @@ Os repositórios de origem informam licença MIT para seus arquivos de código; 
 ### Terceiras divisões europeias (Modo Express) — 30/12/2026
 
 Os 111 arquivos listados em [acervo-terceiras-divisoes-2026-12-30.json](acervo-terceiras-divisoes-2026-12-30.json) são os escudos indicados pelas páginas dos clubes na Wikipédia, convertidos para WebP (256 × 256 px) sem mudança no desenho. O manifesto guarda clube, arquivo original, referência e SHA-256. As condições de cada original permanecem nas respectivas páginas; as marcas pertencem aos clubes e são usadas só para identificação.
+
+### Clubes sul-americanos da abertura de 2027 — 01/01/2027
+
+Os 63 arquivos listados em [acervo-sul-2027-01-01.json](acervo-sul-2027-01-01.json) são os escudos indicados pelas páginas dos clubes na Wikipédia, convertidos para WebP (256 × 256 px) sem mudança no desenho. Só o fundo branco do arquivo do Independiente Petrolero virou transparente. O manifesto guarda clube, país, arquivo original, referência e SHA-256. As condições de cada original permanecem nas respectivas páginas; as marcas pertencem aos clubes.

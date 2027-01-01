@@ -26,3 +26,8 @@ test('todo clube que o Express pode oferecer tem escudo, inclusive quem sobe da 
  const novos=JSON.parse(fs.readFileSync(new URL('acervo-terceiras-divisoes-2026-12-30.json',pasta),'utf8'));assert.equal(novos.total,111);assert.equal(new Set(novos.escudos.map(r=>r.sha256)).size,111);
  for(const r of novos.escudos){assert.equal(r.arquivo,chaveEscudo(r.clube)+'.webp');assert.ok(r.fonte.startsWith('https://')&&r.referencia.startsWith('https://'));const data=fs.readFileSync(new URL(r.arquivo,pasta));assert.equal(data.length,r.bytes);assert.equal(createHash('sha256').update(data).digest('hex'),r.sha256,r.clube);}
 });
+
+test('63 clubes sul-americanos de 2027 têm escudos com fonte e integridade verificadas',()=>{
+ const novos=JSON.parse(fs.readFileSync(new URL('acervo-sul-2027-01-01.json',pasta),'utf8'));assert.equal(novos.total,63);assert.equal(new Set(novos.escudos.map(r=>r.sha256)).size,63);
+ for(const r of novos.escudos){assert.equal(r.arquivo,chaveEscudo(r.clube)+'.webp');assert.ok(r.pais&&r.fonte.startsWith('https://')&&r.referencia.startsWith('https://'));const data=fs.readFileSync(new URL(r.arquivo,pasta));assert.equal(data.length,r.bytes);assert.equal(createHash('sha256').update(data).digest('hex'),r.sha256,r.clube);}
+});

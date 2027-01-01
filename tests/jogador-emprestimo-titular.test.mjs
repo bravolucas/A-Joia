@@ -7,7 +7,7 @@ import {prepararEscalacaoH} from '../src/jogador/historia2/escalacaoLiga.js';
 import {iniciarEvolucaoH4} from '../src/jogador/historia2/evolucaoEfetiva.js';
 import {iniciarSaudeH7} from '../src/jogador/historia2/saudeLiga.js';
 function atleta(){
- const c=criarJogador({nome:'Emprestado',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',codigo:'EMP-TIT',simulacaoLiga:'jogo-a-jogo',ritmo:'normal'});
+ const c=criarJogador({nome:'Emprestado',nac:'BRA',posicao:'ATA',origem:'base',personalidade:'ascensao',codigo:'EMP-4',simulacaoLiga:'jogo-a-jogo',ritmo:'normal'});
  c.museuId='emp';c.clubeNome='Flamengo';c.primeiroClube='Flamengo';c.flags.baseEscolhida=true;c.contrato={...c.contrato,clube:'Flamengo',restantes:3,anos:3};
  return c;
 }
@@ -32,6 +32,7 @@ test('no motor novo, a vaga exigida aumenta a titularidade no empréstimo',{time
  // No empréstimo a temporada usa a participação (share); a garantia entra nela.
  const temporada=x=>jogarTemporada(x,{copasInterativas:false,prepararCard}).card;
  const com=temporada(iniciarEmprestimo(c,destino.nome,1,{exigirTitular:true})),sem=temporada(iniciarEmprestimo(c,destino.nome,1));
+ assert.ok(!com.lesao,'temporada sem lesão: a participação mede só a vaga');
  assert.ok(com.share>=0.8,`participação com a vaga exigida: ${com.share}`);
  assert.ok(com.share>=sem.share,`com ${com.share} contra ${sem.share} sem`);
  assert.ok(com.jogos>=sem.jogos);

@@ -10,7 +10,7 @@ A expansão completa o [piloto](LIGAS-SUL-2027.md). O Express passa de 22 para 2
 | [Bolívia](https://futbol.unitel.bo/division-profesional/dos-series-16-clubes-y-una-final-es-el-nuevo-formato-que-tendra-el-futbol-boliviano-en-2027-IB25715386) | 16 | 30 |
 | [Venezuela](https://en.wikipedia.org/wiki/2027_Liga_FUTVE) | 14 | 26 |
 
-Consulta de 30/12/2026. Revalidar as listas antes da publicação, em particular as [licenças de Sport Boys e Deportivo Binacional](https://www.futbolperuano.com/liga-1/noticias/se-podria-cambiar-el-numero-de-descendidos-en-la-liga-1-del-2027-618659). Os dois ficaram fora provisoriamente. As ligas usam turno e returno com copa nacional simplificada, sem segundas divisões, séries especiais, Apertura ou Clausura. Os nomes e formatos das copas domésticas são adaptações. Forças e multiplicadores de receita são estimativas de jogo. Não há pacote novo de escudos.
+Consulta de 30/12/2026. Revalidar as listas antes da publicação, em particular as [licenças de Sport Boys e Deportivo Binacional](https://www.futbolperuano.com/liga-1/noticias/se-podria-cambiar-el-numero-de-descendidos-en-la-liga-1-del-2027-618659). Os dois ficaram fora provisoriamente. As ligas usam turno e returno com copa nacional simplificada, sem segundas divisões, séries especiais, Apertura ou Clausura. Os nomes e formatos das copas domésticas são adaptações. Forças e multiplicadores de receita são estimativas de jogo. Os 63 escudos novos estão em [acervo-sul-2027-01-01.json](../arte/escudos/acervo-sul-2027-01-01.json).
 
 ## Regras e manutenção
 

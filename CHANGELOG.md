@@ -7,6 +7,9 @@ Tudo que mudou desde a primeira versão publicada, organizado por bloco de traba
 - **Carreiras novas começam em 2027**, com ligas, forças e vagas continentais de 2027. Carreiras antigas seguem como estavam.
 - **Oito ligas sul-americanas novas no Express**: Colômbia, Uruguai, Chile, Equador, Paraguai, Peru, Bolívia e Venezuela, com copas nacionais e vagas na Libertadores e na Sul-Americana.
 - **16 taças próprias** dessas ligas e copas, sem marcas de patrocinadores.
+- **63 escudos novos**, um para cada clube que entrou nessas ligas.
+- **Treinador nas divisões certas**: quem começa no banco, ou passa a treinar depois de jogar, segue nas divisões da carreira em vez de voltar às de 2026.
+- Força dos clubes sempre sem casas decimais nas propostas e no mercado.
 
 ## 31/12/2026 — Express: erro ao encerrar a carreira de treinador
 

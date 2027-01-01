@@ -12,14 +12,14 @@ test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setIte
 function carreira() {
   const jogador = aposentar({ ...criarJogador({ nome: 'Treinador de teste', nac: 'BRA', posicao: 'ATA', personalidade: 'equilibrado', origem: 'base', pe: 'destro', numero: 10, ritmo: 'equilibrado', codigo: 'COACH-REMODELACAO' }), idade: 40 });
   const c = iniciarCarreiraTecnico(jogador);
-  c.tecnico = { ...c.tecnico, propostasCoerentesVersao:4, clube: 'Confiança', pais: 'Brasil', liga: 'serieB', reputacao: 99, diretoria: 95, torcida: 85,
-    opcoesInicio: [{ clube: 'Confiança', afinidade: 85, idolatria: true }, { clube: 'Santos', afinidade: 70 }], clubeInicialEscolhido: false };
+  c.tecnico = { ...c.tecnico, propostasCoerentesVersao:4, clube: 'Guarani', pais: 'Brasil', liga: 'serieC', reputacao: 99, diretoria: 95, torcida: 85,
+    opcoesInicio: [{ clube: 'Guarani', afinidade: 85, idolatria: true }, { clube: 'Santos', afinidade: 70 }], clubeInicialEscolhido: false };
   return c;
 }
 function comResultado() {
   const c = carreira();
   c.tecnico = { ...c.tecnico, clubeInicialEscolhido: true, propostasCoerentesVersao:4, fase: 'resultado', ano: c.tecnico.ano + 1,
-    temporadas: [{ ano: c.tecnico.ano, clube: 'Confiança', liga: 'serieB', posicao: 8, pontos: 50, vitorias: 14, empates: 8, derrotas: 16, objetivo: 'Evitar rebaixamento', cumpriuObjetivo: true, titulosConquistados: [] }],
+    temporadas: [{ ano: c.tecnico.ano, clube: 'Guarani', liga: 'serieC', posicao: 8, pontos: 50, vitorias: 14, empates: 8, derrotas: 16, objetivo: 'Evitar rebaixamento', cumpriuObjetivo: true, titulosConquistados: [] }],
     propostas: [{ ...CLUBES_CONVITES_TECNICO.find(x => x.nome === 'Flamengo'), objetivo: 'Disputar o título',motivo:'Projeto compatível no seu país',coerencia:50 }] };
   c.idade++;
   return c;
@@ -73,7 +73,7 @@ for (const width of [390, 1366]) {
     const linha = await page.locator('.ct-timeline').boundingBox();
     expect(linha.y).toBeGreaterThan(ficha.y);
     if(width>900){const menu=await page.getByRole('navigation',{name:'Áreas do treinador'}).boundingBox();expect(menu.y+menu.height).toBeLessThan(ficha.y);}
-    await page.getByRole('button', { name: /Começar no Confiança/ }).click();
+    await page.getByRole('button', { name: /Começar no Guarani/ }).click();
     await page.locator('.ct-annual-advanced summary').click();
     await page.getByRole('button',{name:'Preparar equipe (opcional)',exact:true}).click();
     const decisao = page.getByRole('dialog', { name: 'Decisão de pré-temporada' });
@@ -83,11 +83,10 @@ for (const width of [390, 1366]) {
     await expect.poll(async () => (await salvo(page)).tecnico.temporadas.length).toBe(1);
     const resultado = await salvo(page);
     expect(resultado.tecnico.decisoes[0].carta).not.toBe('simulacao_expressa');
-    // A Confiança inicia a carreira na Série C de 2026, com 19 rodadas;
-    // não exigir 38 rodadas da Série B em um clube cadastrado na Série C.
+    // O Guarani abre 2027 na Série C, com turno único de 23 rodadas.
     expect(resultado.tecnico.temporadas[0].vitorias + resultado.tecnico.temporadas[0].empates + resultado.tecnico.temporadas[0].derrotas).toBe(regulamentoSerieC(resultado.tecnico.temporadas[0].ano).rodadas);
     await fecharEventos(page);
-    await page.getByRole('button', { name: /Temporada .*Confiança/ }).click();
+    await page.getByRole('button', { name: /Temporada .*Guarani/ }).click();
     await expect(page.getByText('Ver classificação', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `/tmp/ajoia-treinador-${width}.png`, fullPage: true });
@@ -102,7 +101,7 @@ test('treinador: começar temporada ignora a preparação opcional e não duplic
   await page.setViewportSize({ width: 390, height: 900 });
   const c = carreira();
   await abrir(page, c);
-  await page.getByRole('button', { name: /Começar no Confiança/ }).click();
+  await page.getByRole('button', { name: /Começar no Guarani/ }).click();
   await page.locator('.ct-annual-advanced summary').click();
   await expect(page.getByRole('button', { name: 'Preparar equipe (opcional)', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Acompanhar temporada partida a partida' }).click();
@@ -133,7 +132,7 @@ test('trocar de clube simula a próxima temporada uma única vez', async ({ page
 
 test('ficar no clube mantém o contrato e avança uma temporada por vez', async ({ page }) => {
   await abrir(page, comResultado());
-  await page.getByRole('button', { name: /Ficar no Confiança/ }).click();
+  await page.getByRole('button', { name: /Ficar no Guarani/ }).click();
 
   await expect(page.getByRole('region',{name:'Simulação anual do treinador'})).toBeVisible();
   expect((await salvo(page)).tecnico.temporadas.length).toBe(1);
@@ -142,7 +141,7 @@ test('ficar no clube mantém o contrato e avança uma temporada por vez', async 
   if (await decisao.count()) await decisao.locator('.ct-decisions button:not(:disabled)').first().click();
   await concluirMomentos(page);
   await expect.poll(async () => (await salvo(page)).tecnico.temporadas.length).toBe(2);
-  expect((await salvo(page)).tecnico.temporadas[1].clube).toBe('Confiança');
+  expect((await salvo(page)).tecnico.temporadas[1].clube).toBe('Guarani');
 });
 
 test('vitrine abre, prende o foco e fecha por Escape', async ({ page }) => {
@@ -290,7 +289,7 @@ for(const width of [390,1366])test('V6 treinador conclui uma temporada com uma d
  await page.setViewportSize({width,height:900});
  const c=carreira();
  await abrir(page,c);
- await page.getByRole('button',{name:/Começar no Confiança/}).click();
+ await page.getByRole('button',{name:/Começar no Guarani/}).click();
  const anual=page.getByRole('region',{name:'Simulação anual do treinador'});
  await expect(anual).toBeVisible();
  const avancadas=page.locator('.ct-annual-advanced');
@@ -324,7 +323,7 @@ test('Copero treinador: negociação opcional permanece disponível',async({page
  await opcional.click();await expect(negociar).toBeVisible();await negociar.click();
  const dialog=page.getByRole('dialog',{name:'Negociar contrato'});await expect(dialog).toBeVisible();
  await dialog.getByRole('button',{name:'Voltar às propostas'}).click();
- expect((await salvo(page)).tecnico.clube).toBe('Confiança');
+ expect((await salvo(page)).tecnico.clube).toBe('Guarani');
  await page.getByRole('button',{name:/Assinar com Flamengo/}).click();
  await expect.poll(async()=> (await salvo(page)).tecnico.clube).toBe('Flamengo');
  expect((await salvo(page)).tecnico.temporadas.length).toBe(1);
@@ -335,7 +334,7 @@ test('Copero treinador: resumo único e detalhes opcionais',async({page})=>{
  const c=comResultado();c.tecnico.temporadas[0].titulosConquistados=['Copa do Brasil'];
  await abrir(page,c);await fecharEventos(page);
  const resumo=page.getByRole('region',{name:'Resultados da última temporada'});
- await expect(resumo).toBeVisible();await expect(resumo).toContainText('Confiança');
+ await expect(resumo).toBeVisible();await expect(resumo).toContainText('Guarani');
  await expect(resumo.getByRole('button',{name:'Copa do Brasil',exact:true})).toBeVisible();
  await expect(page.locator('.ct-last-result')).toHaveCount(0);
  await expect(resumo.locator('details.ct-annual-advanced')).not.toHaveAttribute('open','');

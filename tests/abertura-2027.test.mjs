@@ -60,3 +60,19 @@ test('História em 2027 usa os 24 participantes reais da Série C e 23 rodadas',
  assert.equal(card.ligaPropria.rodadas.length,23);
  assert.equal(Object.values(c.ligas).filter(x=>x==='serieC').length,24);
 });
+
+test('quem vira treinador continua nas divisões da própria carreira',async()=>{
+ const {criarJogador,aposentar}=await import('../src/jogador/rapido.js');
+ const {iniciarCarreiraTecnico,iniciarCarreiraTecnicoDireta,iniciarNoClubeIdolo,calendarioLigaTecnico}=await import('../src/treinador/tecnico.js');
+ const jogador=criarJogador({nome:'Do campo ao banco',nac:'BRA',posicao:'ATA',personalidade:'equilibrado',origem:'base',codigo:'BANCO-2027'});
+ for(const c of [iniciarCarreiraTecnico(aposentar({...structuredClone(jogador),idade:40})),iniciarCarreiraTecnicoDireta(structuredClone(jogador),'equilibrado')]){
+  assert.deepEqual(c.tecnico.ligasMundo,c.ligas);assert.notEqual(c.tecnico.ligasMundo,c.ligas);
+  for(const o of c.tecnico.opcoesInicio)if(c.ligas[o.clube])assert.equal(o.liga,c.ligas[o.clube],o.clube);
+  // Botafogo caiu em 2026: abre 2027 na Série B mesmo constando na A do cadastro.
+  c.tecnico.reputacao=99;c.tecnico.opcoesInicio=[{clube:'Botafogo',afinidade:0}];
+  const t=iniciarNoClubeIdolo(c,'Botafogo').tecnico;assert.equal(t.liga,'serieB');
+  const nomes=new Set(calendarioLigaTecnico(t)[0].flatMap(j=>[j.casa,j.fora]));
+  assert.equal(nomes.size,20);assert.ok(nomes.has('Botafogo')&&nomes.has('Santa Cruz'));
+  assert.equal(calendarioLigaTecnico({...t,clube:'Guarani',liga:'serieC'}).length,23);
+ }
+});

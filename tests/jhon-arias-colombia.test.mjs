@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CLUBES,JOGADORES_REAIS_BASE,NACIONALIDADES} from '../src/dados/data.js';
+import {ANO_INICIO,CLUBES,JOGADORES_REAIS_BASE,NACIONALIDADES} from '../src/dados/data.js';
 import {metadadosAtletaReal} from '../src/dados/metadadosAtletasReais.js';
 import {gerarMundoJogadores,gerarElenco} from '../src/comum/lib.js';
 import {geradorTecnico} from '../src/treinador/momentosTecnico.js';
@@ -21,7 +21,7 @@ test('Palmeiras: Jhon Arias é colombiano independentemente da seed do mundo',()
   const registrados=mundo.jogadores.filter(x=>x.nome==='Jhon Arias'&&x.clubeOrigem==='Palmeiras');
   assert.equal(registrados.length,1);
   assert.equal(registrados[0].nac,'COL');
-  assert.equal(registrados[0].idade,28);
+  assert.equal(registrados[0].idade,28+ANO_INICIO-2026);
   const palmeiras=CLUBES.find(c=>c.nome==='Palmeiras');
   const elenco=gerarElenco(palmeiras,mundo);
   assert.equal(elenco.find(x=>x.nome==='Jhon Arias')?.nac,'COL');

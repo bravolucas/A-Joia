@@ -33,8 +33,8 @@ for(const width of [390,1366])test(`base jogável: avaliações, amistosos com d
  await expect(base.locator('.base-h3-clubes li')).toHaveCount(3);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  if(process.env.CAPTURA)await page.screenshot({path:`${process.env.CAPTURA}/base-${width}.png`,fullPage:true,animations:'disabled'});
- await expect(page.locator('.pc-envelope')).toHaveCount(3);
- const clube=await page.locator('.pc-envelope-nome').first().textContent();await page.locator('.pc-envelope').first().click();
+ await expect(page.locator('.pc-porta')).toHaveCount(3);
+ const clube=await page.locator('.pc-porta-nome').first().textContent();await page.locator('.pc-porta').first().click();
  await page.getByRole('dialog',{name:'Proposta do '+clube}).getByRole('button',{name:'Assinar com o '+clube}).click();
  await Promise.any([page.getByRole('button',{name:'Entrar no clube →'}).click({timeout:3000}),expect(page.locator('.pc')).toHaveCount(0,{timeout:8000})]);
  await expect(base).toHaveCount(0);
@@ -42,5 +42,5 @@ for(const width of [390,1366])test(`base jogável: avaliações, amistosos com d
 });
 test('início direto continua sem a etapa da base',async({page})=>{
  await page.setViewportSize({width:390,height:844});await criar(page,null);
- await expect(page.locator('.pc-envelope')).toHaveCount(3);await expect(page.getByRole('region',{name:'Avaliações da base'})).toHaveCount(0);
+ await expect(page.locator('.pc-porta')).toHaveCount(3);await expect(page.getByRole('region',{name:'Avaliações da base'})).toHaveCount(0);
 });

@@ -12,7 +12,7 @@ for(const width of [320,390,1440])test(`Vestiário Signature: primeiro armário 
  await page.getByRole('button',{name:'ATA — Centroavante'}).click();await page.getByRole('button',{name:'Avançar →'}).click();
  await page.getByRole('button',{name:'Abrir pacote de origem'}).click();await page.locator('.cc-carta').first().click();
  await page.getByRole('button',{name:'Abrir pacote de perfil'}).click();await page.locator('.cc-carta').first().click();
- const card=page.locator('.pc-envelope').first(),nome=await card.locator('.pc-envelope-nome').textContent();
+ const card=page.locator('.pc-porta').first(),nome=await card.locator('.pc-porta-nome').textContent();
  await card.click();await page.getByRole('button',{name:'Assinar com o '+nome}).click();
  await page.getByRole('button',{name:'Entrar no clube →'}).click();
  const escolha=page.getByRole('dialog',{name:/Sua camisa/});await expect(escolha).toBeVisible();

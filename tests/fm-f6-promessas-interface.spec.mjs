@@ -21,7 +21,7 @@ for(const width of [390,1366])test('F6.3: promessas de renovação, status e pos
  await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
  const abrir=()=>page.getByRole('button',{name:/Continuar.*Auditoria Promessas|Modo Treinador.*Auditoria Promessas/}).click();
  const nav=page.getByRole('navigation',{name:'Áreas do treinador'});
- await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();
+ await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Vestiário',exact:true}).click();
  const painel=page.getByRole('region',{name:'Expectativas do elenco'});
  await painel.getByRole('checkbox',{name:'Só compromissos'}).check();
  await painel.getByRole('button',{name:'Prometer renovação nesta temporada'}).click();
@@ -35,7 +35,7 @@ for(const width of [390,1366])test('F6.3: promessas de renovação, status e pos
  await expect.poll(async()=>{const s=await lerSave(page,SAVE_TREINADOR);return !!s?.c?.tecnico?.convivenciaHistoria?.acordos.find(x=>x.id===id)?.promessaPosicaoF6?.metaDias;},{timeout:30000}).toBe(true);
  await expect.poll(async()=>{const s=await lerSave(page,SAVE_TREINADOR);const a=s?.c?.tecnico?.convivenciaHistoria?.acordos.find(x=>x.id===id);return [a?.promessaRenovacaoF6?.contratoInicial,a?.promessaStatusF6?.papel];},{timeout:30000}).toEqual([1,'titular']);
  await page.screenshot({path:info.outputPath('f6-promessas-'+width+'.png'),fullPage:true});
- await page.reload();await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();
+ await page.reload();await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Vestiário',exact:true}).click();
  await expect(painel.getByText('Status prometido para '+(t.ano+1)+' · Titular',{exact:true})).toBeVisible();
  await expect(painel.getByRole('button',{name:'Prometer renovação nesta temporada'})).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

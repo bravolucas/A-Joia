@@ -23,6 +23,7 @@ for(const width of [390,1366])test('F10.3: voltar do navegador entre áreas em '
  await area('Carreira').click();await expect(titulo('Carreira')).toBeVisible();
  await page.goBack();await expect(titulo('Elenco')).toBeVisible();
  // Com o Arquivo Vivo aberto, voltar fecha a janela e continua no Elenco.
+ await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Vestiário',exact:true}).click();
  await page.getByRole('region',{name:'Expectativas do elenco'}).locator('.sch-lista article').first().getByRole('button').first().click();
  const arquivo=page.getByRole('dialog',{name:'História do futebol'});await expect(arquivo).toBeVisible();
  await page.goBack();await expect(arquivo).toHaveCount(0);await expect(titulo('Elenco')).toBeVisible();

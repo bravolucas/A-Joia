@@ -258,14 +258,14 @@ function TrajetoriaCentro({temporadas,idadeInicio,aberta,setAberta,encerrada,atu
         <footer className="ct-timeline-total"><Bandeira pais={t.pais || 'Brasil'} /><strong>{temporadas.length} temporadas · até {IDADE_MAXIMA_TECNICO} anos</strong><span>{historico.aproveitamento}% aproveitamento</span></footer>
       </section>);}
 
-export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegociarElenco, onSimularTemporada, onSimularAno, onAvancar, onAvancarESimular, onAceitarProposta, onEscolherClubeInicial, onEsperar, onSair, onLegado, onAposentar, onPedirDemissao, onReuniao, onJogar, onIntervir, onEscolhaRapida, onComprarMelhoria, onParada, onFinal, onConviteSelecao, onCopaEscolha, onCalendario, onCandidatarTecnico, onScoutingHistoria, onConvivenciaHistoria, onPreliminarF12, rotuloLegado = '← Ver legado como jogador' }) {
+export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegociarElenco, onSimularTemporada, onSimularAno, onAvancar, onAvancarESimular, onAceitarProposta, onEscolherClubeInicial, onEsperar, onSair, onLegado, onAposentar, onPedirDemissao, onReuniao, onJogar, onIntervir, onEscolhaRapida, onComprarMelhoria, onParada, onFinal, onConviteSelecao, onCopaEscolha, onCalendario, onCandidatarTecnico, onScoutingHistoria, onConvivenciaHistoria, onPreliminarF12, onFormacao, rotuloLegado = '← Ver legado como jogador' }) {
   const t = c.tecnico;
   const temporadas = t.temporadas || [];
   const ultima = temporadas.at(-1);
   const primeira = !temporadas.length && !t.clubeInicialEscolhido && !!t.opcoesInicio?.length;
   const semClube = t.demitido || t.desempregado;
   const encerrada = carreiraTecnicoEncerrada(t,c.idade);
-  const [abaCentro,setAbaCentro]=useState('geral'),[campanhaAberta,setCampanhaAberta]=useState(null);
+  const [abaCentro,setAbaCentro]=useState('geral'),[secaoElenco,setSecaoElenco]=useState('escalacao'),[campanhaAberta,setCampanhaAberta]=useState(null);
   const [aposentadoriaAberta,setAposentadoriaAberta]=useState(false);
   const [demissaoAberta,setDemissaoAberta]=useState(false);
   const historico = historicoProfissionalTecnico(t);
@@ -410,8 +410,8 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
   const clubeAtual = primeira || semClube ? 'Sem clube' : t.clube;
 
   const podeNegociarElenco=!!(onAbrirElenco&&!primeira&&!semClube&&!encerrada&&t.tipoEquipe!=='selecao'&&((t.gestao?.cadastroUnificado&&t.gestao.clube===t.clube)||(t.fase==='pretemporada'&&!t.copasEmJogo&&!t.andamento?.jogos&&!t.andamento?.rodadas&&!t.temporadaPausada)));
-  const abrirElenco=()=>{if(!podeNegociarElenco)return;onAbrirElenco();const jaNoElenco=abaCentro==='elenco';setAbaCentro('elenco');requestAnimationFrame(()=>{const alvo=(jaNoElenco&&document.querySelector('.ct-manager .ge-integrada'))||document.querySelector('.ct-manager .ctm-page-heading');alvo?.scrollIntoView({behavior:'instant',block:'start'});});};
-  const mudarAbaCentro=aba=>{setAbaCentro(aba);requestAnimationFrame(()=>document.querySelector('.ct-manager .ctm-page-heading')?.scrollIntoView({behavior:'instant',block:'start'}));};
+  const abrirElenco=()=>{if(!podeNegociarElenco)return;onAbrirElenco();const jaNoElenco=abaCentro==='elenco';setSecaoElenco('jogadores');setAbaCentro('elenco');requestAnimationFrame(()=>{const alvo=(jaNoElenco&&document.querySelector('.ct-manager .ge-integrada'))||document.querySelector('.ct-manager .ctm-page-heading');alvo?.scrollIntoView({behavior:'instant',block:'start'});});};
+  const mudarAbaCentro=(aba,secao)=>{if(aba!==abaCentro)setSecaoElenco(secao||'escalacao');setAbaCentro(aba);requestAnimationFrame(()=>document.querySelector('.ct-manager .ctm-page-heading')?.scrollIntoView({behavior:'instant',block:'start'}));};
   useVoltarArea(abaCentro,mudarAbaCentro);
   const irParaDecisao=()=>{
     const rota=rotaDecisaoHistoria(t,dadosLiga.proximo);
@@ -537,7 +537,7 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
       {historiaCompleta&&<BlocosCentral parte="mundo" {...blocos}/>}
     </div>}
     {abaCentro==='tecnicos'&&<CentralTecnicosIA c={c} encerrada={encerrada} ocupado={simulando} onCandidatar={nome=>executar(()=>onCandidatarTecnico?.(nome))} onProposta={nome=>iniciarProposta(nome,false,true)}/>}
-    {abaCentro!=='geral'&&abaCentro!=='tecnicos'&&<ConteudoCentro key={abaCentro} c={c} onScoutingHistoria={onScoutingHistoria} onConvivenciaHistoria={onConvivenciaHistoria} onPreliminarF12={onPreliminarF12} aba={abaCentro} historico={historico} titulos={titulos} onVoltar={irParaDecisao} onRetomar={()=>setCopasAbertas(true)} onElenco={abrirElenco} podeNegociar={podeNegociarElenco} onNegociarElenco={onNegociarElenco} onCampanha={setCampanhaAberta} onHistorico={()=>mudarAbaCentro('carreira')} onConquistas={()=>abrirConquistas(null)}/>}
+    {abaCentro!=='geral'&&abaCentro!=='tecnicos'&&<ConteudoCentro key={abaCentro} c={c} secaoElenco={secaoElenco} onSecaoElenco={setSecaoElenco} onFormacao={onFormacao} onScoutingHistoria={onScoutingHistoria} onConvivenciaHistoria={onConvivenciaHistoria} onPreliminarF12={onPreliminarF12} aba={abaCentro} historico={historico} titulos={titulos} onVoltar={irParaDecisao} onRetomar={()=>setCopasAbertas(true)} onElenco={abrirElenco} podeNegociar={podeNegociarElenco} onNegociarElenco={onNegociarElenco} onCampanha={setCampanhaAberta} onHistorico={()=>mudarAbaCentro('carreira')} onConquistas={()=>abrirConquistas(null)}/>}
     {abaCentro==='carreira'&&<TrajetoriaCentro temporadas={temporadas} idadeInicio={idadeInicio} aberta={aberta} setAberta={setAberta} encerrada={encerrada} atualRef={atualRef} idade={idade} simulando={simulando} primeira={primeira} faseResultado={faseResultado} t={t} historico={historico}/>}
       </div>
     </div>

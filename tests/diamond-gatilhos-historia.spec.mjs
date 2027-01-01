@@ -47,7 +47,7 @@ for(const width of [390,1366]){
   if(await detalhes.count())await detalhes.click();else await page.locator('table details summary').first().click();
   await page.getByRole('button',{name:'Consultar contratação',exact:true}).first().click();
   await foto(page,'r06-negociacao-contratual',width,info,page.locator('.dx-negociacao-cenario img'));
-  await nav.getByRole('button',{name:'Elenco',exact:true}).click();
+  await nav.getByRole('button',{name:'Elenco',exact:true}).click();await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Jogadores',exact:true}).click();
   await page.getByRole('button',{name:/^Renovar/}).first().click();
   await foto(page,'r30-renovacao-contrato',width,info);
   await m.conferir();

@@ -1,0 +1,167 @@
+/* Elenco do treinador na História: seções, campo, lista, ficha e vestiário. */
+html body .rp.ct-root .ct.ct-manager.ct-sig{
+ .ele-secoes{display:flex;gap:6px;padding:6px;border:1px solid var(--linha);border-radius:14px;background:var(--painel);overflow-x:auto;scrollbar-width:none}
+ .ele-secoes button{flex:1 0 auto;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:none;color:var(--suave);font:600 15px Inter,sans-serif;cursor:pointer}
+ .ele-secoes button:hover{background:var(--interno);color:var(--texto)}
+ .ele-secoes button[aria-pressed=true]{background:var(--gelo);color:var(--tinta)}
+ :is(.ele-secoes,.ele-formacoes,.ele-banco,.ele-campo) button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+ /* Escalação */
+ .ele-escalacao{padding:22px;display:grid;gap:18px}
+ .ele-escalacao>header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+ .ele-escalacao h2{margin:0;font:700 28px/1.2 Oswald,sans-serif;color:var(--texto)}
+ .ele-escalacao header p{margin:4px 0 0;font-size:15px;color:var(--suave)}
+ .ele-formacoes{display:flex;gap:6px}
+ .ele-formacoes button{min-height:44px;padding:0 16px;border:1px solid var(--linha);border-radius:10px;background:var(--interno);color:var(--texto);font:700 17px Oswald,sans-serif;cursor:pointer}
+ .ele-formacoes button[aria-pressed=true]{border-color:var(--gelo);color:var(--gelo)}
+ .ele-quadro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:20px;align-items:start}
+ .ele-campo{position:relative;height:620px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(#1f5137 0 10%,#235a3d 10% 20%)}
+ .ele-campo svg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);border:2px solid #ffffff59;color:#ffffff59}
+ .ele-campo ol{position:absolute;inset:0;margin:0;padding:0;list-style:none}
+ .ele-campo li{position:absolute;transform:translate(-50%,-50%);width:27%;display:grid;justify-items:center}
+ .ele-campo button{display:grid;justify-items:center;gap:3px;max-width:100%;padding:2px;border:0;border-radius:10px;background:none;color:#fff;cursor:pointer}
+ .ele-campo button b{display:grid;place-items:center;width:48px;height:48px;border:2px solid #ffffff;border-radius:50%;background:var(--tinta);font:700 20px/1 Oswald,sans-serif;transition:transform .15s}
+ .ele-campo button:hover:not(:disabled) b{transform:translateY(-2px)}
+ .ele-campo button span{max-width:100%;padding:3px 8px;border-radius:6px;background:#06121fe0;font:600 14px/1.2 Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ele-campo button small{font:600 12px/1.2 Inter,sans-serif;color:#eaf5ee;text-shadow:0 1px 3px #000}
+ .ele-campo .ele-goleiro b{background:#0a0a0a}
+ .ele-campo button[aria-pressed=true] :is(b,span){background:var(--gelo);color:var(--tinta)}
+ .ele-campo .ele-vaga b{border-style:dashed;background:#06121f99}
+ .ele-campo button:disabled{cursor:default}
+ .ele-lado{display:grid;gap:20px}
+ .ele-atleta{display:grid;gap:14px;padding:18px;border-radius:14px;background:var(--interno)}
+ .ele-atleta>div:first-child{display:flex;align-items:center;gap:14px}
+ .ele-atleta>div>b{font:700 40px/1 Oswald,sans-serif;color:var(--gelo)}
+ .ele-atleta h3{margin:0;font:700 22px/1.2 Oswald,sans-serif;overflow-wrap:anywhere}
+ .ele-atleta p{margin:3px 0 0;font-size:14px;color:var(--suave)}
+ .ele-atleta .ele-marca{margin:0;color:#ffd48a}
+ .ele-atleta dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+ .ele-atleta dt{font-size:13px;color:var(--suave)}
+ .ele-atleta dd{margin:2px 0 0;font:600 16px/1.3 Inter,sans-serif}
+ .ele-botao{min-height:46px;padding:0 18px;border:1px solid var(--linha);border-radius:10px;background:none;color:var(--texto);font:600 15px Inter,sans-serif;cursor:pointer}
+ .ele-botao:hover:not(:disabled){border-color:var(--gelo)}
+ .ele-botao.ele-principal:not(:disabled){border-color:var(--gelo);background:var(--gelo);color:var(--tinta)}
+ .ele-botao:disabled{opacity:.55;cursor:not-allowed}
+ .ele-lado>section>h3{margin:0 0 8px;font:700 20px/1.2 Oswald,sans-serif}
+ .ele-banco{margin:0;padding:0;list-style:none}
+ .ele-banco li+li{border-top:1px solid var(--linha)}
+ .ele-banco button{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--texto);font:500 15px Inter,sans-serif;text-align:left;cursor:pointer}
+ .ele-banco small{font-size:13px;color:var(--suave)}
+ .ele-banco b{font:700 18px/1 Oswald,sans-serif}
+ .ele-banco button:is(:hover,[aria-pressed=true]){background:var(--interno);color:var(--gelo)}
+ .ele-escalacao>footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;border-top:1px solid var(--linha)}
+ .ele-escalacao>footer strong{font-size:16px}
+ .ele-escalacao>footer p,.ele-rodape{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--suave)}
+ .ele-escalacao .ctm-lineup-alert{margin:0;font-size:14px;color:#ffd48a}
+
+ /* Jogadores */
+ .ge-integrada{margin:0 20px 20px;font-size:14px;color:var(--texto)}
+ .ge-financas{gap:12px}
+ .ge-financas article{border:0;border-radius:12px;background:var(--interno);padding:14px 16px}
+ .ge-financas span{font-size:13px;color:var(--suave);min-height:0}
+ .ge-financas strong{font:700 24px/1.2 Oswald,sans-serif;color:var(--texto)}
+ .ge-abas{gap:22px;border-color:var(--linha)}
+ .ge-abas button{font:600 15px Inter,sans-serif;color:var(--suave);min-height:44px}
+ .ge-abas button[aria-pressed=true]{color:var(--gelo);border-color:var(--gelo)}
+ :is(.ge-nota,.ge-vazio,.ge-legenda,.ge-legenda small){font-size:14px;color:var(--suave)}
+ .ge-nota{border:0;border-radius:10px;background:var(--interno)}
+ .ge-filtros label{font-size:13px;color:var(--suave)}
+ .ge-filtros :is(input,select){min-height:46px;border:1px solid var(--linha);border-radius:10px;background:var(--interno);color:var(--texto);font:500 15px Inter,sans-serif}
+ .ge-filtro-vencimentos button{border:1px solid var(--linha);border-radius:10px;background:none;color:var(--texto);font:600 14px Inter,sans-serif}
+ .ge-filtro-vencimentos button[aria-pressed=true]{border-color:var(--gelo);background:none;color:var(--gelo)}
+ .ge-tabela-scroll{max-height:72dvh;border-color:var(--linha);border-radius:12px}
+ .ge-tabela{font-size:15px}
+ .ge-tabela thead th{background:var(--interno);font-size:13px;color:var(--suave);text-transform:none;letter-spacing:0}
+ .ge-tabela tbody tr,.ge-tabela tbody tr:nth-child(even),.ge-tabela tbody tr>th:first-child{background:var(--painel)}
+ .ge-tabela tbody tr:hover,.ge-tabela tbody tr:hover>th:first-child{background:var(--interno)}
+ .ge-tabela th strong{font-size:15px}
+ .ge-setor{background:none;border:1px solid var(--linha);color:var(--texto);font-size:13px}
+ .ge-qualidade{font:700 20px/1 Oswald,sans-serif;color:var(--gelo)}
+ .ge-acoes button{min-height:38px;border:1px solid var(--linha);border-radius:8px;background:none;color:var(--texto);font:600 13px Inter,sans-serif}
+ .ge-acoes button:disabled{opacity:.45}
+ .ge-oferta{border:0;background:var(--interno)}
+ .ge-oferta .ge-acoes .ge-confirmar{border-color:var(--gelo);background:var(--gelo);color:var(--tinta)}
+ :is(.ge-oferta dt,.ge-oferta-tipo,.ge-oferta-topo small,.ge-tag,.ge-mercado){font-size:13px;text-transform:none;letter-spacing:0}
+ .ge-oferta-tipo,.ge-oferta-tipo.ge-emprestimo,.ge-tag{background:#9bdeff1f;color:var(--gelo)}
+ .ge-oferta-grupo>h4{font-size:16px}
+
+ /* Ficha do atleta */
+ .pfh{padding-bottom:20px}
+ .pfh>:not(.ctm-panel-heading){margin-inline:20px}
+ .pfh label{font-size:14px;color:var(--suave)}
+ .pfh select{min-height:46px;border-color:var(--linha);border-radius:10px;background:var(--interno);color:var(--texto);font:500 15px Inter,sans-serif}
+ .pfh-resumo{gap:8px 18px;padding:16px;border-radius:12px;background:var(--interno);font-size:15px}
+ .pfh-resumo strong{font:700 30px/1 Oswald,sans-serif;color:var(--gelo)}
+ .pfh-relatorio,.pfh p,.pfh small,.pfh li{font-size:14px;line-height:1.55;color:var(--suave);opacity:1}
+ .pfh-grupos{margin-top:16px}
+ .pfh-grupos article{border:0;border-radius:12px;background:var(--interno);padding:16px}
+ .pfh h4{margin:0 0 10px;font:700 20px/1.2 Oswald,sans-serif;color:var(--texto)}
+ .pfh-atributo{grid-template-columns:minmax(0,1.3fr) minmax(40px,1fr) 2.2ch;font-size:14px}
+ .pfh-atributo b{font:700 16px/1 Oswald,sans-serif}
+ .pfh-atributo meter{height:8px;border:0;border-radius:4px;background:#ffffff1a}
+ .pfh-atributo meter::-webkit-meter-bar{height:8px;border:0;border-radius:4px;background:#ffffff1a}
+ .pfh-atributo meter::-webkit-meter-optimum-value{border-radius:4px;background:var(--gelo)}
+ .pfh-atributo meter::-moz-meter-bar{border-radius:4px;background:var(--gelo)}
+ .pfh>section{margin-top:22px;padding-top:20px;border-top:1px solid var(--linha)}
+ .pfh>section>*+*{margin-top:12px}
+ .pfh>section :is(p,ul){margin-bottom:0}
+ .pfh .ctm-table-scroll{margin-inline:0}
+
+ /* Vestiário */
+ .sch[aria-label="Expectativas do elenco"]{
+  padding-bottom:20px;
+  &>:not(.ctm-panel-heading,.ctm-metrics){margin-inline:20px}
+  .ctm-metrics strong{font-size:20px;letter-spacing:0}
+  gap:10px;
+  button:not(.ajoia-entity-link){min-height:40px;padding:0 14px;border:1px solid var(--linha);border-radius:10px;background:none;color:var(--texto);font:600 14px Inter,sans-serif}
+  button.ajoia-entity-link{min-height:0;padding:0;border:0;background:none;font:600 17px/1.3 Inter,sans-serif;color:var(--texto);text-align:left}
+  button.ajoia-entity-link:hover{color:var(--gelo);text-decoration:underline}
+  details{margin-block:0}
+  :is(select,input:not([type=checkbox])){min-height:46px;border:1px solid var(--linha);border-radius:10px;background:var(--interno);color:var(--texto);font:500 15px Inter,sans-serif;padding:0 12px}
+  .sch-filtros{grid-template-columns:minmax(0,1fr) auto}
+  .sch-check{min-height:46px;font-size:15px;accent-color:var(--gelo)}
+  .sch-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .sch-lista>article{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:16px;border:0;border-radius:12px;background:var(--interno);align-content:start}
+  .sch-lista>article>div{display:flex;flex-wrap:wrap;gap:6px 8px;flex:1 1 100%;min-width:0}
+  .sch-lista>article>div>:is(strong,small,b,progress){flex:1 1 100%}
+  .sch-lista>article>details{flex:1 1 100%}
+  .sch-lista>article>label{flex:1 1 130px;display:grid;gap:5px;font-size:13px;color:var(--suave)}
+  .sch-lista strong{font-size:17px}
+  :is(small,p,li,summary){font-size:14px;line-height:1.5}
+  small{color:var(--suave)}
+  progress{width:100%;height:8px;accent-color:var(--gelo)}
+  .sch-negociacao{border:0;border-radius:12px;background:var(--interno)}
+  .sch-negociacao h3{margin:0;font:700 20px/1.2 Oswald,sans-serif}
+  .ele-mais{justify-self:center;min-height:46px;padding:0 24px}
+ }
+ .ele-regras summary,.sch-grupos summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+ .ele-regras .ctm-note{margin:0;padding:6px 0;border:0}
+
+ @media(max-width:900px){
+  .ele-quadro{grid-template-columns:minmax(0,1fr)}
+  .ele-campo{height:540px}
+  .sch[aria-label="Expectativas do elenco"] .sch-lista{grid-template-columns:minmax(0,1fr)}
+ }
+ @media(max-width:650px){
+  .ele-secoes{display:grid;grid-template-columns:repeat(4,auto);gap:2px;padding:4px}
+  .ele-secoes button{padding:0 4px;font-size:13px}
+  .ele-escalacao{padding:16px}
+  .ele-escalacao h2{font-size:23px}
+  .ele-formacoes{width:100%}
+  .ele-formacoes button{flex:1}
+  .ele-campo{height:500px;margin-inline:-6px}
+  .ele-campo button b{width:42px;height:42px;font-size:18px}
+  .ele-campo button span{padding:2px 5px;font-size:12px}
+  .ele-escalacao>footer{flex-direction:column;align-items:stretch}
+  .ge-integrada{margin:0 14px 16px}
+  .ge-financas{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ge-financas article{padding:12px 10px}
+  .ge-financas strong{font-size:18px}
+  .ge-tabela-scroll{max-height:none}
+  .ge-tabela tbody tr,.ge-tabela tbody tr:nth-child(even){border:0;border-radius:12px;background:var(--interno)}
+  .ge-tabela tbody tr>th:first-child,.ge-tabela tbody tr:nth-child(even)>th:first-child{background:none}
+  .ge-tabela td[data-rotulo]::before{font-size:12px;color:var(--suave);text-transform:none;letter-spacing:0}
+  .pfh>:not(.ctm-panel-heading){margin-inline:14px}
+  .sch[aria-label="Expectativas do elenco"]{&>:not(.ctm-panel-heading,.ctm-metrics){margin-inline:14px} .sch-filtros{grid-template-columns:minmax(0,1fr)}}
+ }
+}

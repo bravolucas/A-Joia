@@ -10,8 +10,8 @@ import {rotuloData} from '../competicoes/calendarioCopas.js';
 import {relatorioPersonalidadeF1} from '../simulacao/personalidadeF1.js';
 import {situacaoAposentadoriaF2} from './aposentadoriaAnunciadaF2.js';
 import './PerfilFormacaoHistoria.css';
-export default function PerfilFormacaoHistoria({c,atletas=[],onNegociar}){
- const [selecionado,S]=useState(''),[escala,E]=useState('20'),[funcao,F]=useState(''),[ocupado,O]=useState(false),[mensagem,M]=useState(''),t=c.tecnico;
+export default function PerfilFormacaoHistoria({c,atletas=[],onNegociar,inicial=''}){
+ const [selecionado,S]=useState(inicial),[escala,E]=useState('20'),[funcao,F]=useState(''),[ocupado,O]=useState(false),[mensagem,M]=useState(''),t=c.tecnico;
  if(t.modalidade!=='historia'||t.motorTecnicoVersao!==2||t.tipoEquipe==='selecao'||!t.clube)return null;
  const lista=atletas.filter(p=>p.clubeNome===t.clube&&!p.aposentado&&!p.voce);
  if(!lista.length)return null;

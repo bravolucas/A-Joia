@@ -104,7 +104,7 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
      <span className="csg-bloco-numeros">{[['Jogos',c.totais?.jogos],['Gols',c.totais?.gols],['Assist.',c.totais?.assist]].map(([nome,valor])=><span key={nome}><strong>{valor??0}</strong>{nome}</span>)}</span>
     </button>
     <button type="button" onClick={onClube} aria-label={`Situação no ${clube}: abrir clube`}>
-     <span className="csg-bloco-topo">{equipe&&<ClubDot club={equipe} size={26}/>}{clube}</span>
+     <span className="csg-bloco-topo">{equipe&&<ClubDot club={equipe} size={26}/>}{equipe?'Seu clube':clube}</span>
      <span className="csg-bloco-linha">Moral<b>{moral}</b></span><span className="csg-bloco-barra" aria-hidden="true"><i style={{width:`${moral}%`}}/></span>
      {contrato&&<span className="csg-bloco-linha">Contrato<b>{contrato} {contrato===1?'temporada':'temporadas'}</b></span>}
     </button>

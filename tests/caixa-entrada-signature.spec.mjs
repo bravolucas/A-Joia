@@ -48,3 +48,10 @@ test('aba Mensagens da História 2.0 usa o mesmo visual',async({page})=>{
  await expect(h2.locator('.cis-app')).toBeVisible();await expect(h2.locator('.cis-documento')).toContainText('Contato enviado ao clube.');
  await expect(h2.locator('.cis-documento')).toHaveCSS('color','rgb(243, 247, 251)');
 });
+test('desafio da temporada pendente leva da caixa até o desafio',async({page})=>{
+ const c=jogador();c.desafioAno=c.ano-1;await abrir(page,c);
+ await page.getByRole('button',{name:/Caixa de entrada/}).click();const dialog=page.getByRole('dialog',{name:'Caixa de entrada'});
+ await expect(dialog.locator('.cis-documento')).toContainText('Desafio da temporada');
+ await dialog.getByRole('button',{name:'Ir para decisão'}).click();await expect(dialog).toHaveCount(0);
+ await expect(page.locator('#csg-proximo-passo')).toBeFocused();
+});

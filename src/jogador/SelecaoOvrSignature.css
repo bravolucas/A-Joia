@@ -6,44 +6,50 @@
   --sov-estadio:linear-gradient(100deg,#041528f7,#071e388f 56%,#05172b48),url('../../arte/diamond/r11-estadio-noite-1280.webp') center 52%/cover;
 }
 html body dialog.jr-gaveta.sov-dialog{
-  width:min(1000px,calc(100% - 16px));margin:auto;max-height:94dvh;
-  border-radius:22px;border:var(--sov-linha);background:#08192c;color:var(--sov-papel);
+  --gelo:#9bdeff;--tinta:#082036;--linha:#ffffff1c;--suave:#a9bbce;
+  width:min(1040px,calc(100% - 16px));margin:auto;max-height:94dvh;
+  border-radius:20px;border:1px solid var(--linha);background:#050d1a;color:#f3f7fb;box-shadow:0 30px 90px #000c;
 }
-.sov-dialog::backdrop{background:#010b19c9;backdrop-filter:blur(7px)}
+.sov-dialog::backdrop{background:#020812cc;backdrop-filter:blur(8px)}
 .sov-dialog>.jr-gaveta-painel{max-height:93dvh}
-.sov-dialog .jr-gaveta-corpo{display:block;padding:12px}
-.sov-dialog .jr-gaveta-painel>header{background:#102942;padding:9px 20px;border-bottom:var(--sov-linha)}
-.sov-dialog header h2,.sov-dialog section>.tracking-wider{
-  color:var(--sov-papel);font:italic 600 22px/1.25 Oswald,sans-serif;letter-spacing:.01em;text-transform:uppercase;
-}
-.sov-dialog header button,.rp [data-selecao="signature"]>.jr-consultar{
+.sov-dialog .jr-gaveta-corpo{display:block;padding:8px 20px 20px}
+.sov-dialog .jr-gaveta-painel>header{background:#050d1a;padding:16px 20px 8px 24px;border:0}
+.sov-dialog .jr-gaveta-painel>header h2{color:#f3f7fb;font:700 clamp(26px,3vw,34px)/1.1 Oswald,sans-serif;text-transform:uppercase}
+html body .sov-dialog .jr-gaveta-painel>header button{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#ffffff17;color:#f3f7fb;font:600 15px Inter,sans-serif}
+html body .sov-dialog .jr-gaveta-painel>header button:hover{background:#ffffff2e}
+html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
+.rp [data-selecao="signature"]>.jr-consultar{
   border-radius:24px;min-height:44px;color:var(--sov-ouro);background:#143250;
   border:1px solid #f0d39559;padding:8px 16px;font:700 13px Inter,sans-serif;
 }
-.sov-dialog header button:is(:hover,:focus-visible),.rp [data-selecao="signature"]>.jr-consultar:is(:hover,:focus-visible){background:var(--sov-ouro);color:#08192c}
-.sov-dialog section.rp-painel{
-  min-width:0;overflow-wrap:anywhere;border:var(--sov-linha);border-radius:17px;
-  padding:16px;background:linear-gradient(125deg,#14314e,#0c2036 80%);
-}
-.sov-dialog section>.tracking-wider{font-size:17px;color:var(--sov-ouro)}
+.rp [data-selecao="signature"]>.jr-consultar:is(:hover,:focus-visible){background:var(--sov-ouro);color:#08192c}
+.sov-dialog section.rp-painel{min-width:0;overflow-wrap:anywhere;border:1px solid var(--linha);border-radius:16px;padding:16px;background:#0b1828;box-shadow:none}
+.sov-dialog section>.tracking-wider{color:#f3f7fb;font:700 19px/1.3 Oswald,sans-serif;letter-spacing:0}
 .sov-dialog section[aria-label="Próximo ponto de OVR"]{
-  background:linear-gradient(0deg,#0a1c31 3%,#071a3080 85%),linear-gradient(105deg,#102c4fd9,transparent),url('../../arte/diamond/r03-centro-treinamento-768.webp') center/cover;
+  background:linear-gradient(0deg,#0b1828 4%,#0b182899),url('../../arte/diamond/r03-centro-treinamento-768.webp') center/cover;
 }
-.sov-dialog section:first-child .tracking-wider{color:var(--sov-ouro);letter-spacing:.13em;font-size:11px}
-.sov-dialog section:first-child .leading-none{font:italic 700 68px/1.08 Oswald,sans-serif;color:var(--sov-papel)}
-.sov-dialog section:first-child .text-right{font-size:15px;color:#fff}
-.sov-dialog section:first-child b{color:var(--sov-ouro);font-size:21px}
-.sov-dialog [role=progressbar]{margin-block:14px 8px;background:#061329;box-shadow:0 1px #ffffff21}
-.sov-dialog [role=progressbar]>div{background:linear-gradient(90deg,#ba8742,#ffe2ac);box-shadow:0 0 12px #fcd99873}
-.sov-dialog section p,.sov-dialog section small{color:#c3d5e6}
-.sov-dialog section[aria-label="Peso de cada atributo"] ul{gap:14px;margin-top:18px}
+.sov-dialog section:first-child .tracking-wider{font:600 14px Inter,sans-serif;letter-spacing:0;color:var(--gelo)}
+.sov-dialog section:first-child .leading-none{font:700 68px/1.12 Oswald,sans-serif;color:#f3f7fb}
+.sov-dialog section:first-child .text-right{font-size:15px;color:#f3f7fb}
+.sov-dialog section:first-child b{font-size:21px}
+.sov-dialog [role=progressbar]{margin-block:12px 8px;background:#ffffff24}
+.sov-dialog [role=progressbar]>div{background:var(--gelo)}
+.sov-dialog :is(p,small,.text-\[11px\],.text-\[12px\]){color:var(--suave);font-size:13px}
+.sov-dialog p.text-\[15px\]{font-size:15px;color:#d3dfea}
+.sov-dialog [class*="EBC557"]:not(div){color:var(--gelo)}
+/* Cores vindas do cálculo de relevância: o dourado fica só com as conquistas. */
+.sov-dialog li span[style*="235, 197, 87"]{color:var(--gelo)!important}
+.sov-dialog li span[style*="107, 130, 150"]{color:var(--suave)!important}
+.sov-dialog li div[style*="235, 197, 87"]{background:var(--gelo)!important}
+.sov-dialog li div[style*="188, 234, 255"]{background:#6fa4c4!important}
+.sov-dialog section[aria-label="Peso de cada atributo"] ul{gap:14px;margin-top:14px}
 .sov-dialog section[aria-label="Peso de cada atributo"] li>div:first-child{flex-wrap:wrap;row-gap:2px}
 .sov-dialog section[aria-label="Peso de cada atributo"] .font-bold{font-size:15px}
-.sov-dialog section[aria-label="Peso de cada atributo"] .font-bold>.font-stat{color:var(--sov-papel);font:600 19px Oswald,sans-serif;margin-left:4px}
+.sov-dialog section[aria-label="Peso de cada atributo"] .font-bold>.font-stat{color:#f3f7fb;font:700 20px Oswald,sans-serif;margin-left:4px}
 .sov-dialog section[aria-label="Peso de cada atributo"] li>div:last-child{gap:10px;flex-wrap:wrap;row-gap:0}
 @media(min-width:800px){
   .sov-dialog [data-testid="painel-ovr"]{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.2fr);align-items:start}
-  .sov-dialog section.rp-painel{grid-column:1;padding:18px 22px}
+  .sov-dialog section.rp-painel{grid-column:1;padding:16px 20px}
   .sov-dialog section[aria-label="Peso de cada atributo"]{grid-column:2;grid-row:1/6;align-self:stretch}
 }
 /* Seleção */
@@ -93,8 +99,8 @@ html body dialog.jr-gaveta.sov-dialog{
   [data-selecao="signature"] .sov-opcoes{grid-area:1/2/4/3;margin:0}
 }
 @media(max-width:420px){
-  .sov-dialog section.rp-painel{padding:12px}
-  .sov-dialog .jr-gaveta-corpo{padding:7px}
+  .sov-dialog section.rp-painel{padding:14px}
+  .sov-dialog .jr-gaveta-corpo{padding:6px 10px 12px}
   [data-selecao="signature"] .sov-opcoes>button.text-left>div:first-child{display:grid;grid-template-columns:auto 1fr;gap:5px 9px}
   [data-selecao="signature"] .sov-opcoes>button.text-left .rounded-full{justify-self:start;grid-column:2}
 }

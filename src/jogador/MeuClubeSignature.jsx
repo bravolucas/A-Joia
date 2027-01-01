@@ -31,12 +31,12 @@ export default function MeuClubeSignature({c,onFechar}){
  const acervo=aba==='historia'&&nome?galeriaClube(c,nome):null;
  return createPortal(<dialog ref={ref} className="mcs-dialog" aria-label="Meu clube" onCancel={e=>{if(e.target===e.currentTarget){e.preventDefault();onFechar();}}} onClick={e=>{if(e.target===e.currentTarget)onFechar();}}>
   <div className="mcs-janela" data-area={aba}>
-   <header className="mcs-cab"><span><i/> A JOIA <b>/</b> MODO HISTÓRIA</span><h2>Meu clube</h2><button type="button" onClick={onFechar} aria-label="Fechar meu clube">×</button></header>
-   {clube?<><section className="mcs-hero" style={{'--mcs-clube':clube.cor||'#d3b67d'}}>
-    <div className="mcs-identidade"><div className="mcs-escudo"><ClubDot key={nome} club={clube} size={96}/></div><div><span className="mcs-liga">{ligaDe(clube.liga).nome} <i/> {c.ano}</span><h3>{nome}</h3><span className="mcs-vinculo">{c.emprestimo?'Clube atual · Empréstimo':'Clube atual'}</span></div></div>
-    <div className="mcs-forca"><span>FORÇA DO CLUBE</span><strong>{fmt(clube.forca)}</strong><small>Índice do jogo</small></div><small className="mcs-ilustracao">Imagem ilustrativa</small>
+   <header className="mcs-cab"><h2>Meu clube</h2><button type="button" onClick={onFechar} aria-label="Fechar meu clube">×</button></header>
+   {clube?<><section className="mcs-hero">
+    <div className="mcs-identidade"><div className="mcs-escudo"><ClubDot key={nome} club={clube} size={96}/></div><div><span className="mcs-liga">{ligaDe(clube.liga).nome} · {c.ano}</span><h3>{nome}</h3><span className="mcs-vinculo">{c.emprestimo?'Clube atual · Empréstimo':'Clube atual'}</span></div></div>
+    <div className="mcs-forca"><span>Força do clube</span><strong>{fmt(clube.forca)}</strong><small>Índice do jogo</small></div><small className="mcs-ilustracao">Imagem ilustrativa</small>
    </section>
-   <nav className="mcs-nav" aria-label="Áreas de Meu clube">{[['geral','Visão geral'],['elenco','Elenco'],['campo','Tática'],['historia','História']].map(([id,label])=><button key={id} type="button" aria-pressed={aba===id} data-aba={id} onClick={()=>mudarAba(id)}><i/>{label}</button>)}</nav>
+   <nav className="mcs-nav" aria-label="Áreas de Meu clube">{[['geral','Visão geral'],['elenco','Elenco'],['campo','Tática'],['historia','História']].map(([id,label])=><button key={id} type="button" aria-pressed={aba===id} data-aba={id} onClick={()=>mudarAba(id)}>{label}</button>)}</nav>
    <div className="mcs-corpo">
     {aba==='geral'&&<div className="mcs-grade">
      <section className="mcs-painel mcs-player"><header><h3>Seu lugar no clube</h3><span>{c.ano}</span></header><div className="mcs-atleta"><div className="mcs-numero">#{numeroDe(c)}</div><div><h4>{c.nome}</h4><span>{posicaoDe(c.posicao).label}</span></div><strong>{statusNoClube(c,nome).label}</strong></div><Medidor nome="Seu vínculo com a torcida" valor={torcida}/><Medidor nome="Confiança do treinador" valor={confianca}/></section>
@@ -52,7 +52,7 @@ export default function MeuClubeSignature({c,onFechar}){
       title={mapeada?'Ver posição no campo':undefined}
       onClick={()=>mudarAba('campo',p)}>
       <span className="atlas-mini" data-goleiro={pos==='GOL'}>{pos||'—'}</span>
-      <span className="atlas-nome">{p.nome}{p.voce&&<small>VOCÊ</small>}
+      <span className="atlas-nome">{p.nome}{p.voce&&<small>Você</small>}
        <span>{Number.isFinite(p.idade)?p.idade+' anos':'Idade desconhecida'}</span>
       </span>
       <strong>{fmt(p.ovr??p.qualidade)}<span>OVR</span></strong>

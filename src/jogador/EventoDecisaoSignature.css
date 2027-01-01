@@ -1,6 +1,6 @@
 /* A JOIA Signature — decisions, editorial football presentation, no mechanical changes. */
 html body .rp-jogador .rp-evento.eds-signature{
-  --eds-bg:#0b1c2c;--eds-gold:#f0d6a5;--eds-ivory:#f9f5ec;
+  --eds-bg:#0b1c2c;--eds-gold:#9bdeff;--eds-ivory:#f3f7fb;
   background:var(--eds-bg);border:0;border-radius:24px;box-shadow:0 18px 44px #0004;
   color:var(--eds-ivory);min-width:0;isolation:isolate
 }
@@ -15,7 +15,7 @@ html body .rp-jogador .eds-signature .eds-header>span{
 html body .rp-jogador .eds-signature .eds-header--sem-foto{min-height:145px;align-items:center}
 html body .rp-jogador .eds-signature .eds-header--sem-foto>span{display:flex}
 .eds-contexto{display:inline-flex;align-items:center;gap:8px;color:var(--eds-gold);font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin-bottom:9px}
-.eds-contexto:before{content:"";width:8px;height:8px;background:var(--eds-gold);transform:rotate(45deg);border-radius:1px;box-shadow:0 0 14px #f1ce9b70}
+.eds-contexto:before{content:"";width:8px;height:8px;background:var(--eds-gold);transform:rotate(45deg);border-radius:1px;box-shadow:0 0 14px #9bdeff70}
 html body .rp-jogador .eds-signature .eds-header h2{
   font:800 clamp(32px,4vw,46px)/1.08 Oswald,'Barlow Condensed',Impact,sans-serif;
   letter-spacing:-.015em;color:var(--eds-ivory);margin:0;text-shadow:0 2px 16px #000a;overflow-wrap:anywhere
@@ -31,8 +31,8 @@ html body .rp-jogador .eds-signature .rp-opcao{
   color:var(--eds-ivory);transition:background .22s,border-color .22s,box-shadow .22s,transform .22s
 }
 html body .rp-jogador .eds-signature button.rp-opcao:hover,html body .rp-jogador .eds-signature button.rp-opcao:focus-visible,html body .rp-jogador .eds-signature div.rp-opcao:focus-within{
-  border-color:#f0d6a5b5;background:linear-gradient(150deg,#35566b,#1c354b 80%);
-  box-shadow:0 10px 24px #0004,0 0 0 2px #e7c99923;outline:0
+  border-color:#9bdeffb5;background:linear-gradient(150deg,#35566b,#1c354b 80%);
+  box-shadow:0 10px 24px #0004,0 0 0 2px #9bdeff23;outline:0
 }
 html body .rp-jogador .eds-signature button.rp-opcao:active{transform:scale(.985)}
 html body .rp-jogador .eds-signature button.rp-opcao[data-risco]{
@@ -40,7 +40,7 @@ html body .rp-jogador .eds-signature button.rp-opcao[data-risco]{
   background:radial-gradient(ellipse at 5% 0%,color-mix(in srgb,var(--eds-risk) 17%,transparent),transparent 80%),linear-gradient(125deg,transparent 62%,#ffffff05 62%,#ffffff05 70%,transparent 70%),linear-gradient(145deg,#1c3549,#15283b)
 }
 html body .rp-jogador .eds-signature button.rp-opcao[data-risco=seguro]{--eds-risk:#a5dfbd}
-html body .rp-jogador .eds-signature button.rp-opcao[data-risco=equilibrado]{--eds-risk:#e4c895}
+html body .rp-jogador .eds-signature button.rp-opcao[data-risco=equilibrado]{--eds-risk:#9bdeff}
 html body .rp-jogador .eds-signature button.rp-opcao[data-risco=arriscado]{--eds-risk:#f2a79a}
 html body .rp-jogador .eds-signature button.rp-opcao[data-risco]:is(:hover,:focus-visible){
   background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--eds-risk) 26%,transparent),transparent 85%),linear-gradient(125deg,transparent 62%,#ffffff08 62%,#ffffff08 70%,transparent 70%),linear-gradient(145deg,#2d485c,#172e43)
@@ -58,15 +58,15 @@ html body .rp-jogador .eds-signature .eds-risco{
 }
 .eds-signature .eds-risco:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 html body .rp-jogador .eds-signature .eds-dica{padding:0;color:#cbd8e1;font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin:0}
-.eds-escolher{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#e7d3ae;font-size:12px;font-weight:750;margin-top:auto;padding-top:7px;width:100%}
+.eds-escolher{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#9bdeff;font-size:12px;font-weight:750;margin-top:auto;padding-top:7px;width:100%}
 .eds-escolher b{
-  display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ecdfc017;
+  display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#9bdeff17;
   color:var(--eds-gold);font:500 22px/1 system-ui;transition:background .2s,color .2s,transform .2s
 }
 html body .rp-jogador .eds-signature button.rp-opcao:is(:hover,:focus-visible) .eds-escolher b{background:var(--eds-gold);color:#14283a;transform:translateX(2px)}
-html body .rp-jogador .eds-signature .rp-opcao.sel{border-color:#f0d6a5;background:linear-gradient(135deg,#46534e,#20394b)}
+html body .rp-jogador .eds-signature .rp-opcao.sel{border-color:#9bdeff;background:linear-gradient(135deg,#46534e,#20394b)}
 html body .rp-jogador .eds-signature [role=group][aria-label="Duração do empréstimo"]{padding:8px 20px}
-html body .rp-jogador .eds-signature button:not(.rp-opcao):focus-visible{outline:2px solid #efd49a;outline-offset:-2px}
+html body .rp-jogador .eds-signature button:not(.rp-opcao):focus-visible{outline:2px solid #9bdeff;outline-offset:-2px}
 html body .rp-jogador .eds-signature.rp-evento-resultado{max-height:none}
 html body .rp-jogador .eds-signature>button[aria-label=Continuar]{position:relative;min-height:100px;padding:12px 20px 22px!important;border:0;background:transparent}
 html body .rp-jogador .eds-signature>button[aria-label=Continuar] p{color:var(--eds-ivory);font-size:16px;line-height:1.45}

@@ -100,7 +100,7 @@ for(const width of [390,1047,1366])test(`carreira normal não mostra termos de d
   expect((await central.innerText()).match(/pr[ée]via h|piloto|engine|diagnóstico|auditoria de|auditoria da|experimental|\bH\d{1,2}\b/i)?.[0]).toBeUndefined();
  }
  const caixa=l=>l.evaluate(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.right)];});
- const topo=await caixa(page.locator('.csg-hero')),painel=await caixa(central);
+ const topo=await caixa(page.locator('.csg-nav-slot')),painel=await caixa(central);
  expect(Math.abs(topo[0]-painel[0])).toBeLessThanOrEqual(2);expect(Math.abs(topo[1]-painel[1])).toBeLessThanOrEqual(2);
  if(process.env.CAPTURA){await central.getByRole('button',{name:'Visão geral'}).click();await page.screenshot({path:`${process.env.CAPTURA}/painel-${width}.png`,fullPage:true,animations:'disabled'});}
 });

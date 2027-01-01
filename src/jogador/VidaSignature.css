@@ -1,11 +1,3 @@
-html body .csg-central .lj-atalho{
- display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;
- padding:18px 22px;border-radius:18px;border:1px solid #e6cf9a42;
- background:linear-gradient(95deg,#091a2bf7,#142c42ba,#091829b8),url('../../arte/loja/vestiario-premium.webp') center 60%/cover;
- color:#fff0d5;font:600 22px/1.2 Oswald,sans-serif
-}
-.csg-central .lj-atalho small{display:block;font:500 12px/1.5 Inter,sans-serif;color:#c6d7e1;margin-top:5px}
-.csg-central .lj-atalho strong{color:#efd09a;white-space:nowrap}
 html body .lj.vida-sig{background:#091827;border:1px solid #a4c5e33b;border-radius:22px;--champ:#f2d39c}
 html body .vida-sig .lj-header{background-image:linear-gradient(95deg,#091627fa,#0b1e33c9 48%,#09172655),var(--lj-hero);padding:18px 24px}
 html body .vida-sig .lj-identidade h2{font:700 clamp(26px,3.2vw,40px)/1.12 Oswald,sans-serif;color:#fff1dd;margin:4px 0}

@@ -1,10 +1,10 @@
 /* Mercado do atleta, restrito à Central Signature. */
 html body .csg-central .jr-mercado-aba{
- --ms-ouro:#f1d49f;--ms-linha:#a6c5df38;
+ --ms-ouro:#9bdeff;--ms-linha:#a6c5df38;
  background:#0e2133;border:1px solid var(--ms-linha);border-radius:20px;
  scroll-margin-top:calc(var(--csg-hud-height,180px) + var(--csg-nav-height,62px) + 12px)
 }
-html body .csg-central .jr-mercado-aba>summary{background:transparent;color:#f6e9d0;align-items:center}
+html body .csg-central .jr-mercado-aba>summary{background:transparent;color:#c8eeff;align-items:center}
 .csg-central .jr-mercado-aba>summary b{font:600 19px/1.2 Oswald,sans-serif}
 .csg-central .jr-mercado-aba>summary small{color:#b1c6d6}
 .csg-central .jr-mercado-aba>summary i{color:var(--ms-ouro);transition:transform .2s}
@@ -17,32 +17,32 @@ html body .csg-central .me-painel{background:none;border:0;padding:0;margin:0;ga
 }
 .csg-central .me-cabecalho>div{flex:1 1 175px}
 .csg-central .me-painel .me-sobretitulo,.csg-central .me-dados strong{color:var(--ms-ouro)}
-html body .csg-central .me-cabecalho h3{font:700 clamp(27px,3vw,38px)/1.15 Oswald,sans-serif;color:#fff2db;margin:5px 0}
+html body .csg-central .me-cabecalho h3{font:700 clamp(27px,3vw,38px)/1.15 Oswald,sans-serif;color:#f3f7fb;margin:5px 0}
 html body .csg-central .me-cabecalho p{color:#d2e1ed;max-width:345px;font-size:12px}
-.csg-central .me-contador{color:#ffe5b9;background:#061323cf;border-color:#d8ba8266}
+.csg-central .me-contador{color:#c8eeff;background:#061323cf;border-color:#9bdeff66}
 .csg-central .me-painel :is(.me-filtros label,.me-resultados,.me-incerteza,.me-vazio,.me-clube-texto small,.me-dados small){color:#b8cddd}
 .csg-central .me-filtros :is(input,select){height:42px;background:#081a2b;border:1px solid #8aaac15e;border-radius:12px;color:#eff5fa}
 .csg-central .me-painel :is(button,input,select):focus-visible{outline:2px solid var(--ms-ouro);outline-offset:2px}
 .csg-central .me-painel .me-clube{background:linear-gradient(110deg,#1c394f,#132c41);border:1px solid var(--ms-linha);border-radius:14px;min-height:60px}
 .csg-central .me-painel .me-clube:is(:hover,.me-selecionado){background:linear-gradient(110deg,#394956,#18374c);border-color:var(--ms-ouro);box-shadow:inset 3px 0 var(--ms-ouro)}
-.csg-central .me-clube .me-forca,.csg-central .me-clube .me-seta{color:#f6d8a5;border-color:#f6d8a540}
+.csg-central .me-clube .me-forca,.csg-central .me-clube .me-seta{color:#9bdeff;border-color:#9bdeff40}
 .csg-central .me-painel :is(.me-detalhe,.me-retornos,.me-conversa){background:linear-gradient(135deg,#1b374e,#10283c);border-color:var(--ms-linha);border-radius:16px}
 .csg-central .me-painel .me-dados>div{background:#0b1f31;border-radius:10px}
-html body .csg-central .me-painel h4{font:600 23px/1.15 Oswald,sans-serif;color:#f9edda}
-.csg-central .me-painel .me-sondar{background:linear-gradient(115deg,#ffebc5,#ddbb7d);color:#0c2135;border-radius:24px;min-height:44px}
-.csg-central .me-paginacao button,.csg-central .me-retornar{background:#203d55;color:#f4e6d0;border-color:var(--ms-linha)}
+html body .csg-central .me-painel h4{font:600 23px/1.15 Oswald,sans-serif;color:#c8eeff}
+.csg-central .me-painel .me-sondar{background:linear-gradient(115deg,#c8eeff,#9bdeff);color:#0c2135;border-radius:24px;min-height:44px}
+.csg-central .me-paginacao button,.csg-central .me-retornar{background:#203d55;color:#c8eeff;border-color:var(--ms-linha)}
 html body .eds-signature [data-oferta-signature]{display:flex;flex-direction:column;border-radius:17px;background:linear-gradient(125deg,#25455a,#12283e);border:1px solid #adc9db44}
-.eds-signature .ms-assinar{display:block;color:#ffdfa7;font-weight:750;font-size:13px;margin-bottom:8px}
-html body .eds-signature [data-oferta-signature]>button:last-child{background:#0e2437;color:#f8dbab;border:0;border-top:1px solid #bcd6ed38;min-height:44px;text-transform:capitalize;font-size:14px}
-.eds-signature [data-oferta-signature]>button:is(:hover,:focus-visible){box-shadow:inset 4px 0 #efd095;filter:brightness(1.2)}
+.eds-signature .ms-assinar{display:block;color:#9bdeff;font-weight:750;font-size:13px;margin-bottom:8px}
+html body .eds-signature [data-oferta-signature]>button:last-child{background:#0e2437;color:#9bdeff;border:0;border-top:1px solid #bcd6ed38;min-height:44px;text-transform:capitalize;font-size:14px}
+.eds-signature [data-oferta-signature]>button:is(:hover,:focus-visible){box-shadow:inset 4px 0 #9bdeff;filter:brightness(1.2)}
 @media(max-width:480px){
  .csg-central .me-painel .me-cabecalho{padding:12px;gap:4px}
  .csg-central .me-contador{font-size:10px}
  .csg-central .me-painel .me-clube{gap:5px}
 }
 html body .rp-jogador [data-mesa-signature]>.rp-painel{background:linear-gradient(135deg,#1b364c,#0d2032);border:1px solid #9abfd43d;border-radius:19px}
-html body .rp-jogador [data-mesa-signature] h2{font:700 clamp(26px,4vw,38px)/1.16 Oswald,sans-serif;color:#fff2db}
+html body .rp-jogador [data-mesa-signature] h2{font:700 clamp(26px,4vw,38px)/1.16 Oswald,sans-serif;color:#f3f7fb}
 [data-mesa-signature] .font-stat{font:600 21px/1.25 Oswald,sans-serif}
-html body .rp-jogador [data-mesa-signature] .rp-sec{border-radius:22px;background:#26455c;border:1px solid #99bfd449;color:#f3e6cd;min-width:44px}
-html body .rp-jogador [data-mesa-signature] .rp-ouro{border-radius:26px;background:linear-gradient(120deg,#fff0cf,#e3c081);color:#0b2438}
-[data-mesa-signature] button:enabled:is(:hover,:focus-visible){outline:2px solid #efcf97;outline-offset:1px}
+html body .rp-jogador [data-mesa-signature] .rp-sec{border-radius:22px;background:#26455c;border:1px solid #99bfd449;color:#c8eeff;min-width:44px}
+html body .rp-jogador [data-mesa-signature] .rp-ouro{border-radius:26px;background:linear-gradient(120deg,#c8eeff,#9bdeff);color:#0b2438}
+[data-mesa-signature] button:enabled:is(:hover,:focus-visible){outline:2px solid #9bdeff;outline-offset:1px}

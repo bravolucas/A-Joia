@@ -16,7 +16,7 @@ for(const width of [1440,390,320])test('Patrimônio '+width,async({page})=>{
  await page.setViewportSize({width,height:width===320?640:900});
  await page.emulateMedia({reducedMotion:'reduce'});
  const c=jogador();c.patrimonio=10000;await abrir(page,c);
- await page.locator('.csg-central .lj-atalho').click();
+ await page.locator('.csg-bloco-loja').click();
  const loja=page.locator('.lj');
  await loja.getByRole('button',{name:'Estilo de vida',exact:true}).click();
  await page.evaluate(()=>document.fonts.ready);

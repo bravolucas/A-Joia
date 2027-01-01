@@ -19,7 +19,7 @@ function ContrapropostaPersonalizada({oferta,ocupado,aberta,onEnviar}){
  return <details><summary>Personalizar contraproposta</summary><label>Valor solicitado (€ mil)<input type="number" step="1" min={oferta.valor+1} value={valor} onChange={e=>V(e.target.value)} disabled={ocupado||!aberta}/></label><small>Uma contraproposta por oferta. O clube pode recusar e retirar a oferta; aceitar não conclui a venda.</small><button type="button" disabled={ocupado||!aberta||!valido} onClick={()=>onEnviar({valor:n})}>Enviar contraproposta personalizada</button></details>;
 }
 const texto=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
-export default function GestaoElenco({c,onNegociar,integrada=false}){
+export default function GestaoElenco({c,onNegociar,integrada=false,soElenco=false}){
  const [ocupado,O]=useState(false),[confirmar,C]=useState(null),[perfil,P]=useState(null),[aba,A]=useState('elenco');
  const [busca,B]=useState(''),[setor,S]=useState(''),[ordem,Q]=useState('setor'),[clube,K]=useState(''),[anos,Y]=useState(3),[papelRen,PR]=useState(null),[luvasRen,LR]=useState(0),[salarioRen,SR]=useState(null),[erro,E]=useState(''),[valorOferta,VO]=useState(''),[salarioOferta,SO]=useState(''),[luvasOferta,LO]=useState('0'),[vencimentos,V]=useState(false);
  const g=c.tecnico.gestao;
@@ -49,8 +49,8 @@ export default function GestaoElenco({c,onNegociar,integrada=false}){
  const STATUS={aceita:'Negócio fechado',recusada:'Recusada',retirada:'Retirada pelo clube',encerrada:'Encerrada'};
  return <section className={`ge ${integrada?'ge-integrada':''}`} aria-label="Elenco e contratos">
  {!integrada&&<div className="ge-cabecalho"><div className="ge-clube"><Escudo nome={g.clube} size={42}/><div><span className="ge-sobretitulo">CENTRAL DO ELENCO</span><h3><LinkEntidade tipo="clube" nome={g.clube}/></h3><p>{g.ano} · {g.elenco.length} jogadores</p></div></div><span className={`ge-janela ${aberta?'ge-aberta':''}`}>{aberta?'Janela aberta':'Janela fechada'}</span></div>}
- <div className="ge-financas"><article><span>Orçamento de transferências</span><strong>{dinheiro(g.saldo)}</strong></article><article><span>Folha mensal</span><strong>{dinheiro(resumo.folha)}</strong></article><article><span>Limite salarial mensal</span><strong>{dinheiro(g.tetoSalarial)}</strong></article></div>
- <nav className="ge-abas" aria-label="Gestão do elenco">{[['elenco',`Elenco · ${g.elenco.length}`],['ofertas',`Ofertas · ${ofertas.length}`],['mercado','Mercado de jogadores'],['clubes','Outros clubes']].map(([id,label])=><button key={id} onClick={()=>mudarAba(id)} aria-pressed={aba===id}>{label}</button>)}</nav>
+ {!soElenco&&<><div className="ge-financas"><article><span>Orçamento de transferências</span><strong>{dinheiro(g.saldo)}</strong></article><article><span>Folha mensal</span><strong>{dinheiro(resumo.folha)}</strong></article><article><span>Limite salarial mensal</span><strong>{dinheiro(g.tetoSalarial)}</strong></article></div>
+ <nav className="ge-abas" aria-label="Gestão do elenco">{[['elenco',`Elenco · ${g.elenco.length}`],['ofertas',`Ofertas · ${ofertas.length}`],['mercado','Mercado de jogadores'],['clubes','Outros clubes']].map(([id,label])=><button key={id} onClick={()=>mudarAba(id)} aria-pressed={aba===id}>{label}</button>)}</nav></>}
  {!aberta&&<p className="ge-nota">{renovacaoIntermediaria?'Janela intermediária: renovações e consulta de venda definitiva elegível; compras pelo scouting.':'Você pode consultar os elencos. Negociações disponíveis na próxima pré-temporada.'}</p>}
  {c.tecnico.avisoGestao&&!confirmar&&<p className={`ge-aviso ${c.tecnico.avisoGestao.erro?'ge-erro':''}`} role={c.tecnico.avisoGestao.erro?'alert':'status'}>{c.tecnico.avisoGestao.texto}</p>}
  {aba==='clubes'&&<div className="ge-outro-clube"><Escudo nome={clubeAtual} size={32}/><label>Clube<select value={clubeAtual} onChange={e=>{K(e.target.value);B('');}}>{clubes.map(n=><option key={n}>{n}</option>)}</select></label></div>}

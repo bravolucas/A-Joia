@@ -17,50 +17,72 @@ async function abrir(page,c){
  await nav.getByRole('button',{name:'Transferências',exact:true}).click();
 }
 
-const mercado=page=>page.getByRole('region',{name:'Scouting e pesquisa de jogadores'});
+const mercado=page=>page.getByRole('region',{name:'Contratar'}),modo=(page,name)=>page.getByRole('navigation',{name:'Como procurar'}).getByRole('button',{name}).click();
 const scouting=async page=>(await lerSave(page)).c.tecnico.scoutingHistoria;
+const semCorte=async(page,area)=>{
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),area).toBe(true);
+ const pequenos=await page.locator('.rh *').evaluateAll(l=>l.filter(e=>e.getClientRects().length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)<12).map(e=>e.textContent.slice(0,30)));
+ expect(pequenos,area).toEqual([]);
+};
 
-for(const width of [320,390,768,1366])test(`mercado: pesquisa, ficha e negociação em ${width}px`,async({page})=>{
+for(const width of [320,390,768,1366])test(`mercado: procurar, ficha e negociação em ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:844});const erros=[];page.on('pageerror',e=>erros.push(e.message));
- await abrir(page,carreira());const antes=await lerSave(page),m=mercado(page),ficha=m.getByRole('region',{name:'Atleta em análise'});
- const celular=width<=900;
+ await abrir(page,carreira());const antes=await lerSave(page),m=mercado(page),ficha=m.getByRole('region',{name:'Atleta em análise'}),celular=width<=900;
+ // Navegar por reforços, times e jogadores não muda o save.
+ await expect(m.locator('.mk-cartao').first()).toBeVisible();await semCorte(page,'reforços');
+ await modo(page,'Times');await m.getByRole('group',{name:'Ligas'}).getByRole('button',{name:/Premier League/}).click();
+ await m.getByRole('group',{name:/^Times · Premier League/}).getByRole('button').nth(2).click();const elencoTime=m.getByRole('region',{name:/^Elenco do /});await expect(elencoTime).toBeVisible();
+ await elencoTime.getByRole('button',{name:'Ataque',exact:true}).click();await elencoTime.getByRole('button',{name:/^Analisar /}).first().click();await expect(ficha).toBeVisible();
+ await ficha.getByRole('button',{name:'Fechar ficha'}).click();await expect(elencoTime).toBeVisible();if(celular)await elencoTime.getByRole('button',{name:'Fechar elenco'}).click();await semCorte(page,'times');
+ await modo(page,'Jogadores');
  // No computador a ficha já vem aberta; no celular ela espera o toque.
  if(celular)await expect(ficha).toBeHidden();else await expect(ficha).toBeVisible();
- const linha=m.locator('tr[data-atleta]').nth(3),nome=await linha.locator('strong').innerText(),id=await linha.getAttribute('data-atleta');
- await linha.locator('td').nth(1).click();await expect(ficha.getByRole('heading',{name:nome})).toBeVisible();
- if(celular){const q=await ficha.boundingBox();expect(Math.round(q.y+q.height)).toBe(844);expect(Math.round(q.width)).toBe(width);await expect(ficha).toBeFocused();}
+ const cartao=m.locator('.mk-cartao').nth(3),nome=await cartao.locator('strong').innerText(),id=await cartao.getAttribute('data-atleta');
+ await cartao.click();await expect(ficha.getByRole('heading',{name:nome})).toBeVisible();
+ if(celular){const q=await ficha.boundingBox();expect(Math.round(q.width)).toBe(width);await expect(ficha).toBeFocused();
+  // A folha para acima do menu de baixo, que continua tocável.
+  if(width<=650){const n=await page.getByRole('navigation',{name:'Áreas do treinador'}).boundingBox();expect(q.y+q.height).toBeLessThanOrEqual(n.y+12);}}
  expect(await lerSave(page)).toEqual(antes);
  // Relatório e observação gravam de verdade, uma vez só.
- await ficha.getByRole('button',{name:'Pedir relatório · 1 crédito'}).click();await expect(ficha.getByText('Não avaliado')).toHaveCount(1);
+ await ficha.getByRole('button',{name:'Pedir relatório · 1 crédito'}).click();await expect(ficha.getByRole('button',{name:'Aprofundar relatório · 2 créditos'})).toBeVisible();
  await ficha.getByRole('button',{name:'Observar',exact:true}).click();await expect(ficha.getByRole('button',{name:'Deixar de observar'})).toBeVisible();
  await expect.poll(async()=>(await scouting(page))?.observados).toEqual([id]);
  const s=await scouting(page);expect(s.gastos).toBe(1);expect(s.relatorios.map(r=>r.id)).toEqual([id]);
  const elenco=(await lerSave(page)).c.tecnico.gestao;
- // Consultar não envia proposta nem mexe no caixa.
- await ficha.getByRole('button',{name:'Consultar contratação'}).click();await expect(ficha.getByRole('region',{name:'Negociação de contratação'})).toBeVisible();
- await ficha.getByRole('button',{name:'Fechar negociação'}).click();expect((await lerSave(page)).c.tecnico.gestao).toEqual(elenco);
- if(celular){await page.keyboard.press('Escape');await expect(ficha).toBeHidden();}
- await m.getByRole('button',{name:'Lista de observação',exact:true}).click();await expect(m.locator('tr[data-atleta]')).toHaveCount(1);
+ // Abrir a negociação não envia proposta nem mexe no caixa.
+ await ficha.getByRole('button',{name:'Fazer proposta'}).click();const mesa=m.getByRole('region',{name:'Negociação de contratação'});await expect(mesa).toBeVisible();await semCorte(page,'negociação');
+ await mesa.getByRole('button',{name:'Fechar negociação'}).click();expect((await lerSave(page)).c.tecnico.gestao).toEqual(elenco);
+ if(celular){await ficha.press('Escape');await expect(ficha).toBeHidden();}
+ await modo(page,/^Observados/);await expect(m.locator('.mk-cartao')).toHaveCount(1);
  const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});
- for(const area of ['Pesquisar jogadores','Empréstimos da base','Planejamento','Elenco e ofertas','Transferências realizadas']){
-  await areas.getByRole('button',{name:new RegExp('^'+area)}).click();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),area).toBe(true);
-  const pequenos=await page.locator('.rh *').evaluateAll(l=>l.filter(e=>e.getClientRects().length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)<12).map(e=>e.textContent.slice(0,30)));
-  expect(pequenos,area).toEqual([]);
+ for(const [area,partes] of [['Vender e renovar',['Ofertas','Renovar','Meu elenco','Rescindir']],['Planejar',['Elenco','Olheiros','Empréstimos']],['Histórico',[]]]){
+  await areas.getByRole('button',{name:new RegExp('^'+area)}).click();await semCorte(page,area);
+  for(const parte of partes){await page.getByRole('navigation',{name:area,exact:true}).getByRole('button',{name:new RegExp('^'+parte)}).click();await semCorte(page,area+' · '+parte);}
  }
  for(const b of await areas.getByRole('button').all()){await b.scrollIntoViewIfNeeded();await expect(b).toBeInViewport({ratio:0.99});}
- expect(erros).toEqual([]);
+ expect((await lerSave(page)).c.tecnico.gestao).toEqual(elenco);expect(erros).toEqual([]);
 });
-test('avisos levam ao planejamento e proposta recusada mantém a negociação aberta',async({page})=>{
- await page.setViewportSize({width:1366,height:844});const c=carreira();await abrir(page,c);const m=mercado(page),ficha=m.getByRole('region',{name:'Atleta em análise'});
- const alvo=c.mundo.jogadores.filter(j=>!j.aposentado&&!j.voce&&j.clubeNome&&j.clubeNome!=='Flamengo'&&!j.emprestimo).map(j=>({j,q:consultarCompraScoutingHistoria(c,String(j.mundoId??j.id))})).slice(0,4000).find(({q})=>q?.status==='negociavel'&&q.piso>2&&!q.agenteLivre);
- expect(alvo).toBeTruthy();
- await m.getByRole('searchbox',{name:'Atleta ou clube'}).fill(alvo.j.nome);await m.locator(`tr[data-atleta="${alvo.j.mundoId??alvo.j.id}"]`).getByRole('button',{name:/^Analisar /}).click();
- await ficha.getByRole('button',{name:'Consultar contratação'}).click();await ficha.getByLabel('Proposta de transferência (€ mil)').fill('1');
- await ficha.getByRole('button',{name:'Enviar proposta e confirmar contratação'}).click();await expect(ficha.getByRole('status')).toBeVisible();
- await expect(ficha.getByRole('region',{name:'Negociação de contratação'})).toBeVisible();
- expect((await lerSave(page)).c.tecnico.gestao.elenco.some(x=>x.nome===alvo.j.nome&&String(x.mundoId)===String(alvo.j.mundoId))).toBe(false);
- await ficha.getByRole('button',{name:'Ajustar proposta à exigência do clube'}).click();await expect(ficha.getByLabel('Proposta de transferência (€ mil)')).not.toHaveValue('1');
- await page.getByRole('region',{name:'Avisos do planejamento'}).getByRole('button',{name:'Ver planejamento'}).click();
- await expect(page.getByRole('region',{name:'Projeção de contratos'})).toBeVisible();await expect(page.getByRole('region',{name:'Planejamento de elenco'})).toBeVisible();
+test('proposta recusada mostra a resposta e o ajuste; aceita, fecha a contratação',async({page})=>{
+ await page.setViewportSize({width:1366,height:844});const c=carreira();await abrir(page,c);const m=mercado(page),mesa=m.getByRole('region',{name:'Negociação de contratação'});
+ const alvo=c.mundo.jogadores.filter(j=>!j.aposentado&&!j.voce&&j.clubeNome&&j.clubeNome!=='Flamengo'&&!j.emprestimo).map(j=>({j,q:consultarCompraScoutingHistoria(c,String(j.mundoId??j.id))})).slice(0,4000).find(({q})=>q?.status==='negociavel'&&q.piso>2&&q.piso<=q.saldo&&(q.salarioExigido??q.salario)<=q.espacoSalarial&&!q.agenteLivre);
+ expect(alvo).toBeTruthy();const id=String(alvo.j.mundoId??alvo.j.id),noElenco=async()=>(await lerSave(page)).c.tecnico.gestao.elenco.some(x=>String(x.mundoId)===id);
+ const busca=m.getByRole('searchbox',{name:'Jogador, time ou liga'});await busca.fill(alvo.j.nome);await busca.press('Enter');await m.locator(`[data-atleta="${id}"]`).click();
+ await m.getByRole('button',{name:'Fazer proposta'}).click();const valor=mesa.getByLabel('Proposta de transferência (€ mil)');await valor.fill('1');
+ await mesa.getByRole('button',{name:'Enviar proposta'}).click();await expect(mesa.getByRole('status')).toBeVisible();expect(await noElenco()).toBe(false);
+ await mesa.getByRole('button',{name:'Ajustar proposta à exigência do clube'}).click();await expect(valor).toHaveValue(String(alvo.q.piso));
+ await mesa.getByRole('button',{name:'Enviar proposta'}).click();
+ const agente=mesa.getByRole('button',{name:'Ajustar salário à exigência do agente'});await expect(mesa.and(m.locator(':not(:has(.mk-resposta))')).or(m.locator('.mk-aviso')).or(agente).first()).toBeVisible();
+ await page.waitForTimeout(500);if(await agente.count()){await agente.click();await mesa.getByRole('button',{name:'Enviar proposta'}).click();}
+ await expect(mesa).toHaveCount(0);await expect(m.locator('.mk-aviso')).toBeVisible();await expect.poll(noElenco).toBe(true);
+});
+test('planejar leva aos contratos e renovar assina uma única vez',async({page})=>{
+ await page.setViewportSize({width:1366,height:844});await abrir(page,carreira());const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});
+ await areas.getByRole('button',{name:/^Planejar/}).click();await expect(page.getByRole('region',{name:'Planejamento de elenco'})).toBeVisible();
+ await page.getByRole('region',{name:'Projeção de contratos'}).getByRole('button',{name:'Ver contratos'}).click();await expect(areas.getByRole('button',{name:/^Vender/})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('navigation',{name:'Vender e renovar',exact:true}).getByRole('button',{name:/^Renovar/}).click();
+ const contratos=page.getByRole('region',{name:'Contratos a renovar'}),lista=contratos.getByRole('list',{name:'Contratos perto do fim'}).getByRole('button');const total=await lista.count();expect(total).toBeGreaterThan(0);
+ // Escolhe o primeiro contrato cujo aumento cabe no caixa e no limite de salários.
+ const renovar=contratos.getByRole('button',{name:'Renovar contrato'});let achou=false;for(let i=0;i<total&&!achou;i++){await lista.nth(i).click();achou=await renovar.isEnabled();}
+ expect(achou).toBe(true);await renovar.click();await expect(lista).toHaveCount(total-1);
+ await expect.poll(async()=>(await lerSave(page)).c.tecnico.gestao.movimentos.filter(m=>m.tipo==='renovacao').length).toBe(1);
 });

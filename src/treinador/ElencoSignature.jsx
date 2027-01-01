@@ -14,14 +14,14 @@ export function SecoesElenco({secao,onMudar}){
 const FAIXA={GOL:90,ZAG:74,LD:68,LE:68,VOL:57,MC:44,MEI:31,PD:21,PE:21,ATA:12};
 const LADO={GOL:[50],LD:[86],LE:[14],PD:[84],PE:[16],MEI:[50],MC:[50],VOL:[50],ATA:[50]};
 const DIVIDIDO={ZAG:{2:[35,65],3:[22,50,78]},VOL:{2:[35,65]},MC:{2:[20,80]},ATA:{2:[33,67]}};
-function lugar(vagas,i){
+export function lugarNoCampo(vagas,i){
  const pos=vagas[i],iguais=vagas.filter(v=>v===pos).length,ordem=vagas.slice(0,i).filter(v=>v===pos).length;
  // Um meia central e um meia ofensivo sozinhos (4-3-3) abrem para lados opostos.
  const abre=iguais===1&&vagas.filter(v=>v==='MC').length===1&&{MC:[28,46],MEI:[72,40]}[pos];
  if(abre)return abre;
  return [DIVIDIDO[pos]?.[iguais]?.[ordem]??LADO[pos]?.[ordem]??50,FAIXA[pos]??50];
 }
-const curto=nome=>{const p=String(nome||'').split(' ');return p.length>1&&nome.length>11?(p[0].length>3?p[0][0]+'. ':'')+p.at(-1):nome;};
+export const nomeCurto=nome=>{const p=String(nome||'').split(' ');return p.length>1&&nome.length>11?(p[0].length>3?p[0][0]+'. ':'')+p.at(-1):nome;};
 const media=l=>{const n=l.filter(j=>j.id!==null).map(j=>j.ovrEfetivoHistoria??j.ovr);return n.length?Math.round(n.reduce((a,b)=>a+b,0)/n.length):null;};
 const marca=j=>j.baseTemporariaHistoria?'Base · convocação temporária':j.improvisado?`Improvisado · OVR efetivo ${j.ovrEfetivoHistoria}`:j.secundaria?'Apto em outra posição':'';
 
@@ -39,8 +39,8 @@ export function EscalacaoElenco({c,elenco,onFicha,onFormacao,podeFormacao=false}
    <div className="ele-formacoes" role="group" aria-label="Formação">{FORMACOES_TECNICO.map(f=><button type="button" key={f.id} aria-pressed={formacao===f.id} onClick={()=>{F(f.id);E('');}}>{f.nome}</button>)}</div></header>
   <div className="ele-quadro">
    <div className="ele-campo"><svg viewBox="0 0 340 460" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M0 230H340 M70 0V74H270V0 M70 460V386H270V460 M122 0V28H218V0 M122 460V432H218V460 M130 74Q170 104 210 74 M130 386Q170 356 210 386"/><circle cx="170" cy="230" r="46"/></svg>
-    <ol aria-label="Titulares">{titulares.map((j,i)=>{const [x,y]=lugar(vagas,i);return <li key={i} style={{left:x+'%',top:y+'%'}} className={j.id===null?'ele-vaga':j.setor==='GOL'?'ele-goleiro':undefined}>
-     <button type="button" disabled={j.id===null} aria-pressed={j===onze} aria-label={j.id===null?`${j.setor}, vaga em aberto`:`${j.nome}, ${j.setor}, OVR ${j.ovr}${marca(j)?', '+marca(j):''}`} onClick={()=>S(j.id)}><b>{j.id===null?'?':j.ovr}</b><span>{j.id===null?'Em aberto':curto(j.nome)}</span><small>{j.setor}{marca(j)?' *':''}</small></button></li>;})}</ol>
+    <ol aria-label="Titulares">{titulares.map((j,i)=>{const [x,y]=lugarNoCampo(vagas,i);return <li key={i} style={{left:x+'%',top:y+'%'}} className={j.id===null?'ele-vaga':j.setor==='GOL'?'ele-goleiro':undefined}>
+     <button type="button" disabled={j.id===null} aria-pressed={j===onze} aria-label={j.id===null?`${j.setor}, vaga em aberto`:`${j.nome}, ${j.setor}, OVR ${j.ovr}${marca(j)?', '+marca(j):''}`} onClick={()=>S(j.id)}><b>{j.id===null?'?':j.ovr}</b><span>{j.id===null?'Em aberto':nomeCurto(j.nome)}</span><small>{j.setor}{marca(j)?' *':''}</small></button></li>;})}</ol>
    </div>
    <div className="ele-lado">
     {onze&&<section className="ele-atleta" aria-label="Atleta selecionado" aria-live="polite"><div><b>{onze.ovr}</b><div><h3><LinkEntidade tipo="jogador" id={onze.id} nome={onze.nome}/></h3><p>{onze.posicao}{Number.isFinite(ficha?.idade)?` · ${ficha.idade} anos`:''} · {titular?`titular como ${onze.setor}`:'reserva'}</p></div></div>

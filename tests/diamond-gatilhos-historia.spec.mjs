@@ -41,10 +41,12 @@ for(const width of [390,1366]){
   await foto(page,'r36-comissao-tecnica',width,info);
   await foto(page,'r23-categorias-base',width,info,page.locator('.dx-academia-cenario img'));
   await nav.getByRole('button',{name:'Transferências',exact:true}).click();
-  await page.getByText('Olheiros, missões e empréstimos do clube',{exact:true}).click();
+  const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});
+  await areas.getByRole('button',{name:/^Planejar/}).click();await page.getByRole('navigation',{name:'Planejar',exact:true}).getByRole('button',{name:'Olheiros'}).click();
   await foto(page,'r08-scouting',width,info,page.locator('.dx-scouting-cenario img'));
+  await areas.getByRole('button',{name:'Contratar',exact:true}).click();
   await page.getByRole('button',{name:/^Analisar /}).first().click();
-  await page.getByRole('button',{name:'Consultar contratação',exact:true}).first().click();
+  await page.getByRole('button',{name:'Fazer proposta',exact:true}).click();
   await foto(page,'r06-negociacao-contratual',width,info,page.locator('.dx-negociacao-cenario img'));
   await nav.getByRole('button',{name:'Elenco',exact:true}).click();await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Jogadores',exact:true}).click();
   await page.getByRole('button',{name:/^Renovar/}).first().click();

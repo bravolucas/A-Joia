@@ -26,7 +26,7 @@ for(const [origem,width] of [['direta',390],['legado',1366]])test('central Hist�
  const nav=page.getByRole('navigation',{name:'Áreas do treinador'});
  await nav.getByRole('button',{name:'Transferências',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Transferências',exact:true,level:1})).toBeVisible();
- await page.getByRole('button',{name:'Central de decisões',exact:true}).click();
+ await nav.getByRole('button',{name:'Visão geral',exact:true}).click();
  await expect(central).toBeVisible();
  await central.getByRole('button',{name:'Abrir decisão'}).click();
  const acompanhar=page.getByRole('button',{name:'Acompanhar temporada partida a partida'});

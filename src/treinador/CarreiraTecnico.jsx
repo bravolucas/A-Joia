@@ -411,7 +411,7 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
 
   const podeNegociarElenco=!!(onAbrirElenco&&!primeira&&!semClube&&!encerrada&&t.tipoEquipe!=='selecao'&&((t.gestao?.cadastroUnificado&&t.gestao.clube===t.clube)||(t.fase==='pretemporada'&&!t.copasEmJogo&&!t.andamento?.jogos&&!t.andamento?.rodadas&&!t.temporadaPausada)));
   const abrirElenco=()=>{if(!podeNegociarElenco)return;onAbrirElenco();const jaNoElenco=abaCentro==='elenco';setSecaoElenco('jogadores');setAbaCentro('elenco');requestAnimationFrame(()=>{const alvo=(jaNoElenco&&document.querySelector('.ct-manager .ge-integrada'))||document.querySelector('.ct-manager .ctm-page-heading');alvo?.scrollIntoView({behavior:'instant',block:'start'});});};
-  const mudarAbaCentro=(aba,secao)=>{if(aba!==abaCentro)setSecaoElenco(secao||'escalacao');setAbaCentro(aba);requestAnimationFrame(()=>document.querySelector('.ct-manager .ctm-page-heading')?.scrollIntoView({behavior:'instant',block:'start'}));};
+  const mudarAbaCentro=(aba,secao)=>{if(aba!==abaCentro)setSecaoElenco(secao||'escalacao');setAbaCentro(aba);requestAnimationFrame(()=>document.querySelector('.ct-manager :is(.ctm-page-heading,.mk-topo)')?.scrollIntoView({behavior:'instant',block:'start'}));};
   useVoltarArea(abaCentro,mudarAbaCentro);
   const irParaDecisao=()=>{
     const rota=rotaDecisaoHistoria(t,dadosLiga.proximo);

@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A JOIA · Laboratório de poses</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07162c;color:#eaf1ff;font:16px system-ui}main{max-width:1040px;margin:auto;padding:28px}h1{font-size:clamp(24px,5vw,42px);margin:0 0 10px;color:#f2ddb1}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}button,select{font:inherit;background:#142a4b;color:#fff;border:1px solid #6681aa;border-radius:8px;padding:10px}button:focus-visible,select:focus-visible{outline:2px solid #f2ddb1;outline-offset:2px}.stage{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#2c5aab,#08152a 72%);height:min(64vh,550px);border:1px solid #46668e;border-radius:20px}.stage img{position:absolute;width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:0;transition:opacity .17s linear}.stage img.active{opacity:1}.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.thumbs button{padding:5px;font-size:12px}.thumbs img{display:block;width:100%;height:120px;object-fit:contain}.thumbs [aria-pressed=true]{border-color:#f2ddb1;background:#243d63}small,p{color:#b5c5dd;line-height:1.5}@media(prefers-reduced-motion:reduce){.stage img{transition:none}}
+</style></head><body><main>
+<h1>Laboratório de poses · A JOIA</h1>
+<p>Teste dos três quadros de cada atleta. As artes novas ainda usam o uniforme genérico e não foram calibradas para a aparência de uma carreira.</p>
+<div class="controls"><label>Atleta <select id="modelo"></select></label><button id="play" type="button">Reproduzir sequência</button><button id="pause" type="button">Pausar</button></div>
+<div class="stage" id="stage" aria-label="Prévia do atleta"></div><div class="thumbs" id="thumbs"></div>
+<small id="status" role="status">Escolha um quadro ou reproduza a sequência.</small>
+</main><script>
+const root='../../arte/jornada/personagens/', labels=['Sorriso','Quadro candidato','Braços cruzados'];
+const modelo=document.querySelector('#modelo'),stage=document.querySelector('#stage'),thumbs=document.querySelector('#thumbs'),status=document.querySelector('#status');
+let timer=null,frame=0,imgs=[],buttons=[],geracao=0,pronto=false;
+for(let i=1;i<=10;i++){const id='modelo-'+String(i).padStart(2,'0');modelo.add(new Option('Atleta '+String(i).padStart(2,'0'),id));}
+function stop(){clearTimeout(timer);timer=null;}
+function show(i){frame=i;imgs.forEach((img,k)=>{img.classList.toggle('active',i===k);img.setAttribute('aria-hidden',String(i!==k));});buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));status.textContent=labels[i];}
+async function load(){stop();pronto=false;const token=++geracao;stage.replaceChildren();thumbs.replaceChildren();const id=modelo.value,paths=[root+'central-identidades/'+id+'/central-sorriso.webp',root+'living-identidades/'+id+'/central-transicao-bracos.webp',root+'central-identidades/'+id+'/central-bracos-cruzados.webp'];imgs=paths.map((src,i)=>{const el=new Image();el.alt=labels[i];el.src=src;stage.append(el);return el});buttons=paths.map((src,i)=>{const b=document.createElement('button');const img=new Image();img.alt='';img.src=src;b.append(img,labels[i]);b.onclick=()=>{stop();show(i)};thumbs.append(b);return b});show(0);try{await Promise.all(imgs.map(i=>i.decode()));if(token===geracao)pronto=true;}catch{if(token===geracao)status.textContent='Um quadro não pôde ser carregado.';}}
+modelo.onchange=load;document.querySelector('#pause').onclick=stop;
+document.querySelector('#play').onclick=()=>{stop();if(!pronto)return;show(0);let i=0;function step(){i++;if(i>=3){timer=null;return}show(i);timer=setTimeout(step,i===1?420:750)}timer=setTimeout(step,420);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});load();
+</script></body></html>

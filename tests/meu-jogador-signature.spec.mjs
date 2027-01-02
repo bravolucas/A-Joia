@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {criarJogador,ovrDe} from '../src/jogador/rapido.js';
+import {criarJogador,ovrDe,numeroDe} from '../src/jogador/rapido.js';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 const base='http://127.0.0.1:4173/A-Joia/';
 test.setTimeout(90000);
@@ -71,5 +71,30 @@ for(const [pos,width] of [['ATA',1440],['GOL',390]])test('Peso dos atributos na 
   await expect(painel.locator('.mjs-impacto b')).toHaveText(a.nome);
   await expect(painel.locator('.mjs-impacto strong')).toHaveText((100*a.porPonto).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%');
  }
+ expect((await lerSave(page)).c).toEqual(antes.c);
+});
+
+test('estúdio animado preserva identidade, permite 12 poses e pausa sem gravar save',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const c=jogador();c.aparencia={modelo:'modelo-01',tom:'original',cabelo:'castanho'};
+ await abrir(page,c);const d=page.getByRole('dialog',{name:'Lucas Bravo',exact:true});
+ const antes=await lerSave(page);
+ const seletor=d.getByLabel('Pose do atleta');
+ await expect(seletor.locator('option')).toHaveCount(13);
+ await seletor.selectOption('central-bracos-cruzados');
+ const atleta=d.locator('.mjs-personagem');
+ await expect(atleta).toHaveAttribute('data-pose','central-bracos-cruzados');
+ await expect(atleta).toHaveAttribute('data-modelo','modelo-01');
+ await expect(atleta).toHaveAttribute('data-living-player','calmo');
+ await expect(atleta).toHaveAttribute('data-uniforme-status','adaptado');
+ expect(await atleta.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+ await d.getByRole('button',{name:'Pausar movimento'}).click();
+ await expect(atleta).toHaveAttribute('data-living-pausado','true');
+ await seletor.selectOption('central-sobre-o-ombro');
+ await expect(atleta).toHaveAttribute('data-pose','central-sobre-o-ombro');
+ await expect(atleta.locator('[data-numero-uniforme]')).toHaveText(String(numeroDe(c)));
+ await d.getByRole('button',{name:'Retomar movimento'}).click();
+ await expect(atleta).toHaveAttribute('data-living-pausado','false');
  expect((await lerSave(page)).c).toEqual(antes.c);
 });

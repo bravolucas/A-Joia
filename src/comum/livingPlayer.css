@@ -1,0 +1,15 @@
+/* Anima a composição inteira (inclusive número e escudo), sem deformar a arte.
+   Cada novo quadro reaparece suavemente; a presença respeita a opção de movimento. */
+[data-living-player]{
+ transform-origin:50% 92%;
+ animation:living-entrada .32s ease-out both,living-presenca var(--living-tempo,4.8s) ease-in-out .32s infinite;
+ --living-x:0px;--living-y:-1.4px;--living-tempo:4.8s;
+}
+[data-living-player=positivo]{--living-y:-2px;--living-x:0.6px;--living-tempo:4.2s}
+[data-living-player=preparo]{--living-y:-1.5px;--living-x:1px;--living-tempo:3.8s}
+[data-living-player=reflexao]{--living-y:-.8px;--living-tempo:5.6s}
+[data-living-player][data-living-pausado=true]{animation:none}
+[data-living-player][data-living-visivel=false]{animation-play-state:paused}
+@keyframes living-entrada{from{opacity:.72}to{opacity:1}}
+@keyframes living-presenca{0%,100%{translate:0 0;scale:1}50%{translate:var(--living-x) var(--living-y);scale:1.004 1.009}}
+@media(prefers-reduced-motion:reduce){[data-living-player]{animation:none!important}}

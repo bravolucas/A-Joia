@@ -9,7 +9,7 @@ const ORDENS=[['prioridade|','O que seu time precisa'],['valor|desc','Maior valo
 const IDADES=[17,18,19,20,21,22,23,25,28,30,32,35],VALORES=[100,250,500,1000,2000,3000,5000,8000,12000,20000,30000,50000,80000],SALARIOS=[5,10,20,30,50,80,120,200,350,600],CONTRATOS=[0,1,2,3,4];
 const LUGARES=[['todos','Todos'],['livres','Livres'],['emprestimos','Para empréstimo'],['vencimentos','Fim de contrato']];
 const ate=n=>'até '+n;
-function Deslizante({rotulo,valores,valor,onMudar,texto}){
+export function Deslizante({rotulo,valores,valor,onMudar,texto}){
  const max=valores.length,achado=valor===''?max:valores.findIndex(v=>v>=Number(valor)),i=achado<0?max:achado,mostra=i===max?'qualquer':texto(valores[i]);
  return <label className="mk-deslizante"><span>{rotulo}<b>{mostra}</b></span><input type="range" min="0" max={max} step="1" value={i} aria-valuetext={mostra} style={{'--w':i/max*100+'%'}} onChange={e=>{const n=Number(e.target.value);onMudar(n===max?'':String(valores[n]));}}/></label>;
 }

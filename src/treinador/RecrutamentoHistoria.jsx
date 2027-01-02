@@ -9,13 +9,11 @@ import {estadoScoutingHistoria} from './scoutingHistoria.js';
 import PlanejamentoElencoHistoria from './PlanejamentoElencoHistoria.jsx';
 import MercadoHistoria from './MercadoHistoria.jsx';
 import VendasHistoria from './VendasHistoria.jsx';
-import OlheirosHistoria,{EmprestimosDoClube} from './OlheirosHistoria.jsx';
-import MercadoAcademiasHistoria from './MercadoAcademiasHistoria.jsx';
-import CentralTransferencias from './CentralTransferencias.jsx';
+import OlheirosHistoria from './OlheirosHistoria.jsx';
+import EmprestimosHistoria from './EmprestimosHistoria.jsx';
+import HistoricoMercado,{SoHistorico} from './HistoricoMercado.jsx';
 import {alertaVencimentosF8} from './alertaVencimentosF8.js';
 import {planejamentoSalarialF13} from './planejamentoSalarialF13.js';
-import './ScoutingHistoria.css';
-import './RecrutamentoHistoria.css';
 import './MercadoHistoria.css';
 
 function AvisoSalarial({financeiro,onContratos}){
@@ -27,10 +25,10 @@ export default function RecrutamentoHistoria({c,data,onAcao,onNegociar}){
  const t=c.tecnico,[aba,A]=useState('contratar'),[plan,P]=useState('elenco'),[reforco,RF]=useState(null),[renovar,RN]=useState(null),j=janelaRecrutamentoHistoria(t);
  const elenco=useMemo(()=>elencoPainelTecnico(c),[c]),plano=useMemo(()=>planejarElencoHistoria(t,elenco,{data}),[elenco,data,t]);
  const g=j?.gestaoPronta?t.gestao:null,resumo=g?resumoGestaoTecnico(g):null,cobertura=useMemo(()=>alertaVencimentosF8(g?.elenco),[g]),financeiro=planejamentoSalarialF13(g?.elenco,resumo);
- if(!j)return <CentralTransferencias c={c}/>;
+ if(!j)return <SoHistorico c={c}/>;
  const decidir=g?ofertasPendentesTecnico(g).length+pedidosSaidaHistoria(t).length:0,opcoes=g?opcoesCompraHistoria(c).length:0,avisos=(cobertura?.critico?1:0)+(financeiro?.bloqueado?1:0)+opcoes;
  const financas=g&&resumo?{saldo:g.saldo,margem:resumo.espacoSalarial}:null,pesquisa=!!estadoScoutingHistoria(c)&&!!onAcao;
- const irRenovar=id=>{RN({id});A('vender');};
+ const irRenovar=id=>{RN({id});A('vender');},irContratar=p=>{RF(p);A('contratar');};
  return <div className="rh">
   <header className="mk-topo"><div><h1>Transferências</h1><p data-aberta={j.aberta||undefined}>{j.rotulo}</p></div>
    <nav aria-label="Áreas de recrutamento">{[['contratar','Contratar'],['vender','Vender e renovar',decidir],['planejar','Planejar',avisos],['historico','Histórico']].map(([id,nome,n])=><button type="button" key={id} aria-pressed={aba===id} onClick={()=>{RN(null);A(id);}}>{nome}{n>0&&<b>{n}</b>}</button>)}</nav>
@@ -39,9 +37,9 @@ export default function RecrutamentoHistoria({c,data,onAcao,onNegociar}){
   <div hidden={aba!=='contratar'}>{j.janelaIntermediariaHabilitada&&<p className="mk-aviso">Janela intermediária: compras de livres e de jogadores elegíveis da mesma liga. Empréstimos só na pré-temporada.</p>}{pesquisa?<MercadoHistoria c={c} elenco={elenco} plano={plano} financas={financas} onAcao={onAcao} onNegociar={onNegociar} pedido={reforco}/>:<section className="ctm-panel mk-bloco"><p>A pesquisa fica disponível depois da preparação do clube.</p></section>}</div>
   {aba==='vender'&&(g?<VendasHistoria c={c} janela={j} onNegociar={onNegociar} renovar={renovar}/>:<section className="ctm-panel mk-bloco"><p>Elenco e contratos ficam disponíveis depois da preparação do clube.</p></section>)}
   {aba==='planejar'&&<div className="mk-planejar"><nav className="mk-segmentos" aria-label="Planejar">{[['elenco','Elenco'],['olheiros','Olheiros'],['base','Empréstimos',opcoes]].map(([id,nome,n])=><button type="button" key={id} aria-pressed={plan===id} onClick={()=>P(id)}>{nome}{n>0&&<b>{n}</b>}</button>)}</nav>
-   {plan==='elenco'&&<PlanejamentoElencoHistoria c={c} data={data} aviso={<AvisoSalarial financeiro={financeiro} onContratos={()=>irRenovar('')}/>} onRenovar={irRenovar} onProcurar={posicao=>{RF({posicao});A('contratar');}}/>}
-   {plan==='olheiros'&&<OlheirosHistoria c={c} onAcao={onAcao}/>}
-   {plan==='base'&&<><EmprestimosDoClube c={c} onNegociar={onNegociar}/><MercadoAcademiasHistoria c={c} onNegociar={onNegociar}/></>}</div>}
-  {aba==='historico'&&<CentralTransferencias c={c}/>}
+   {plan==='elenco'&&<PlanejamentoElencoHistoria c={c} data={data} aviso={<AvisoSalarial financeiro={financeiro} onContratos={()=>irRenovar('')}/>} onRenovar={irRenovar} onProcurar={posicao=>irContratar({posicao})}/>}
+   {plan==='olheiros'&&<OlheirosHistoria c={c} necessidade={plano?.necessidades.find(n=>n.prioridade!=='coberta')?.posicao} onAcao={onAcao} onAbrir={atleta=>irContratar({atleta})}/>}
+   {plan==='base'&&<EmprestimosHistoria c={c} margem={financas?.margem} onNegociar={onNegociar} onAbrir={atleta=>irContratar({atleta})} onVerTodos={posicao=>irContratar({filtro:{visao:'emprestimos',posicao}})}/>}</div>}
+  {aba==='historico'&&<HistoricoMercado c={c} onProcurar={()=>irContratar({})}/>}
  </div>;
 }

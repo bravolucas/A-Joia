@@ -41,18 +41,17 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  await nav.getByRole('button',{name:'Transferências',exact:true}).click();
  const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});
  const olheiros=async()=>{await areas.getByRole('button',{name:/^Planejar/}).click();await page.getByRole('navigation',{name:'Planejar',exact:true}).getByRole('button',{name:'Olheiros'}).click();};
- await olheiros();await expect(page.getByText(/^Missões de scouting ·/)).toBeVisible();
- const autorizar=page.getByRole('button',{name:'Autorizar missão de observação'});
+ await olheiros();await expect(page.getByRole('region',{name:'Nova missão'})).toBeVisible();
+ const autorizar=page.getByRole('button',{name:/^Enviar olheiros/});
  await expect(autorizar).toBeEnabled({timeout:30000});await autorizar.click();
- const cancelar=page.getByRole('button',{name:'Cancelar e liberar créditos'});
+ const cancelar=page.getByRole('button',{name:/^Cancelar e recuperar/});
  await expect(cancelar).toBeVisible();
  const fila=async()=>{const s=await lerSave(page,SAVE_TREINADOR);return s?.c?.tecnico?.scoutingHistoria?.filaF7?.length||0;};
  await expect.poll(fila,{timeout:30000}).toBe(1);
  await page.screenshot({path:info.outputPath('f7-missao-'+width+'.png'),fullPage:true});
  console.log('[F7] recarregar missão',width);
  await page.reload();await abrir();await nav.getByRole('button',{name:'Transferências',exact:true}).click();await olheiros();
- // Com missão ativa o painel já abre sozinho (F10); clicar no resumo o fecharia.
- const missoes=page.locator('details.sch-avancados',{has:page.getByText(/^Missões de scouting ·/)});if(!(await missoes.evaluate(e=>e.open)))await missoes.locator('summary').click();await expect(cancelar).toBeVisible({timeout:15000});await expect.poll(fila,{timeout:30000}).toBe(1);
+ await expect(cancelar).toBeVisible({timeout:15000});await expect.poll(fila,{timeout:30000}).toBe(1);
  await cancelar.click();await expect.poll(fila,{timeout:30000}).toBe(0);await expect(cancelar).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(erros).toEqual([]);
 });

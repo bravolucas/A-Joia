@@ -55,7 +55,7 @@ for(const width of [320,390,768,1366])test(`mercado: procurar, ficha e negociaç
  if(celular){await ficha.press('Escape');await expect(ficha).toBeHidden();}
  await modo(page,/^Observados/);await expect(m.locator('.mk-cartao')).toHaveCount(1);
  const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});
- for(const [area,partes] of [['Vender e renovar',['Ofertas','Renovar','Meu elenco','Rescindir']],['Planejar',['Elenco','Olheiros','Empréstimos']],['Histórico',[]]]){
+ for(const [area,partes] of [['Vender e renovar',['Ofertas','Renovar','Meu elenco']],['Planejar',['Elenco','Olheiros','Empréstimos']],['Histórico',[]]]){
   await areas.getByRole('button',{name:new RegExp('^'+area)}).click();await semCorte(page,area);
   for(const parte of partes){await page.getByRole('navigation',{name:area,exact:true}).getByRole('button',{name:new RegExp('^'+parte)}).click();await semCorte(page,area+' · '+parte);}
  }
@@ -91,4 +91,20 @@ test('planejar leva aos contratos e renovar assina uma única vez',async({page})
  const renovar=contratos.getByRole('button',{name:'Renovar contrato'});let achou=false;for(let i=0;i<total&&!achou;i++){await lista.nth(i).click();achou=await renovar.isEnabled();}
  expect(achou).toBe(true);await renovar.click();await expect(lista).toHaveCount(total-1);
  await expect.poll(async()=>(await lerSave(page)).c.tecnico.gestao.movimentos.filter(m=>m.tipo==='renovacao').length).toBe(1);
+});
+test('meu elenco: pôr à venda, ir para a renovação e rescindir',async({page})=>{
+ await page.setViewportSize({width:1366,height:844});await abrir(page,carreira());const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'}),partes=page.getByRole('navigation',{name:'Vender e renovar',exact:true}),elenco=page.getByRole('region',{name:'Meu elenco'});
+ const gestao=async()=>(await lerSave(page)).c.tecnico.gestao,cartas=elenco.locator('[data-atleta]');
+ await areas.getByRole('button',{name:/^Vender/}).click();await partes.getByRole('button',{name:'Meu elenco'}).click();
+ const antes=await gestao();await expect(cartas).toHaveCount(antes.elenco.length);
+ const id=await cartas.nth(1).getAttribute('data-atleta');await cartas.nth(1).click();await elenco.getByRole('button',{name:'Pôr à venda'}).click();
+ await expect(elenco.getByRole('button',{name:'Tirar da venda'})).toBeVisible();await expect.poll(async()=>(await gestao()).listaTransferencia?.map(String)).toEqual([id]);
+ // Renovar abre o contrato do mesmo jogador, sem assinar nada.
+ const vence=antes.elenco.find(j=>!j.emprestimo&&j.contrato===1);await elenco.locator(`[data-atleta="${vence.mundoId}"]`).click();await elenco.getByRole('button',{name:'Renovar',exact:true}).click();
+ await expect(page.getByRole('article',{name:'Renovação de '+vence.nome})).toBeVisible();
+ // Rescindir mostra o custo antes e só libera quem cabe no caixa, uma vez.
+ await partes.getByRole('button',{name:'Meu elenco'}).click();const barato=antes.elenco.filter(j=>!j.emprestimo).sort((a,b)=>a.salario*a.contrato-b.salario*b.contrato)[0];await elenco.locator(`[data-atleta="${barato.mundoId}"]`).click();
+ await elenco.getByRole('button',{name:'Rescindir',exact:true}).click();expect((await gestao()).elenco.length).toBe(antes.elenco.length);
+ await elenco.getByRole('button',{name:/^Pagar e liberar/}).click();await expect(cartas).toHaveCount(antes.elenco.length-1);
+ await expect.poll(async()=>(await gestao()).elenco.some(j=>j.mundoId===barato.mundoId)).toBe(false);expect((await gestao()).saldo).toBeLessThan(antes.saldo);
 });

@@ -9,7 +9,7 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
    .ctm-sidebar-club{padding:0 0 12px;justify-content:center}
    nav{display:grid;gap:6px} nav button{width:52px;min-height:50px;padding:0;justify-content:center}}
  }
- .rh{gap:20px}
+ .rh{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
  .rh :is(h1,h2,h3,h4,p,ul,dl,dd,fieldset){margin:0}
  .rh :is(ul){padding:0;list-style:none}
  .rh fieldset{min-width:0;padding:0;border:0}
@@ -30,13 +30,12 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
 
  /* Botões comuns */
  :is(.mk-contratar,.mk-vendas,.mk-planejar) button{font-family:Inter,sans-serif;cursor:pointer;&:disabled{opacity:.5;cursor:not-allowed}}
- :is(.mk-acoes,.mk-filtros,.mk-resultados,.mk-candidatos,.mk-bandeja,.mk-comparacao,.mk-negociacao,.mk-bloco,.mk-contraproposta,.mk-lugares,.mk-rescisao) button:not(.mk-cartao,.ajoia-entity-link,.mk-fechar,.mk-nome){min-height:46px;padding:0 16px;border:1px solid var(--linha);border-radius:10px;background:none;color:var(--texto);font-size:15px;font-weight:600;transition:border-color .15s,background .15s;&:hover:not(:disabled){border-color:var(--gelo)} &[aria-pressed=true]{border-color:var(--gelo);color:var(--gelo)}}
+ :is(.mk-acoes,.mk-filtros,.mk-resultados,.mk-candidatos,.mk-bandeja,.mk-comparacao,.mk-negociacao,.mk-bloco,.mk-contraproposta,.mk-lugares) button:not(.mk-cartao,.ajoia-entity-link,.mk-fechar,.mk-nome){min-height:46px;padding:0 16px;border:1px solid var(--linha);border-radius:10px;background:none;color:var(--texto);font-size:15px;font-weight:600;transition:border-color .15s,background .15s;&:hover:not(:disabled){border-color:var(--gelo)} &[aria-pressed=true]{border-color:var(--gelo);color:var(--gelo)}}
  .rh button.mk-principal:not(.x,.y,.z){border-color:var(--gelo);background:var(--gelo);color:var(--tinta);&:hover:not(:disabled){background:#c8eeff}}
  .rh button.mk-perigo:not(.x,.y,.z){border-color:#ff9d8f;color:#ffb4a8}
  .rh .ajoia-entity-link{min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;&:hover{text-decoration:underline}}
  .mk-aviso{padding:14px 16px;border-radius:10px;background:var(--interno);color:var(--gelo);font-size:15px;font-weight:600;line-height:1.5}
  .mk-erro{color:#ffb4a8}
- .mk-vendas .ge-aviso{font-size:14px}
  .mk-rodape{font-size:13px;line-height:1.5;color:var(--suave)}
  .mk-vazio{padding:28px;border-radius:14px;background:var(--painel);text-align:center;font-size:15px;color:var(--suave)}
  .mk-bandeira{display:inline-block;flex:none;width:22px;height:15px;object-fit:cover;border-radius:2px;&.mk-sem{background:#ffffff1a}}
@@ -158,12 +157,7 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
  .mk-opcoes{display:grid;gap:16px}
  .mk-salario{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:12px;align-items:center;padding:14px;border-radius:14px;background:var(--interno);text-align:center;small{display:block;font-size:13px;color:var(--suave)} strong{display:block;font:700 34px/1.25 Oswald,sans-serif} button{width:60px;height:60px;border:1px solid var(--linha);border-radius:12px;background:var(--painel);color:var(--texto);font-size:26px;&:hover{border-color:var(--gelo)}}}
  .mk-bloco:not(.x){display:grid;gap:14px;padding:22px;&>*{margin:0} :is(h2,h3){font:700 24px/1.2 Oswald,sans-serif} h3{font-size:20px} p{font-size:15px;line-height:1.5;color:var(--suave)} &>label{display:grid;gap:6px;max-width:440px;font-size:14px;color:var(--suave)}}
- .rh .mk-emprestimos,.mk-sugestao ul{display:grid;li{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0;font-size:15px;font-weight:600;&+li{border-top:1px solid var(--linha)}} li>b{width:38px;font:600 16px Oswald,sans-serif;color:var(--gelo)} span{flex:1;min-width:0} span+span{text-align:right} small{display:block;font-size:13px;font-weight:500;color:var(--suave)}}
- .mk-sugestao{display:grid;gap:10px;padding:18px!important;border-radius:14px;background:var(--interno);&>button{justify-self:start}}
- .mk-rescisao{display:grid;gap:14px;max-width:440px;padding:18px;border-radius:14px;background:var(--interno)}
- .mk-olheiros>header{display:flex;align-items:center;gap:20px;&>div{flex:1} .dx-scouting-cenario{flex:none;width:200px;margin:0;border-radius:12px;overflow:hidden;img{display:block;width:100%;height:110px;object-fit:cover}}}
- .rh .mk-creditos{flex:none;text-align:right;b{display:block;font:700 40px/1 Oswald,sans-serif;color:var(--gelo)}}
- .mk-missoes{margin:0!important;padding:0;border:0;border-top:1px solid var(--linha);background:none;summary{min-height:50px;align-content:center;font-size:16px;font-weight:600;cursor:pointer} &[open]{display:block} &>*+*{margin-top:12px!important} .sch-filtros{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px;align-items:end} label:not(.sch-check){display:grid;gap:5px;font-size:14px;color:var(--suave)} .sch-check{display:flex;align-items:center;gap:10px;min-height:46px;font-size:14px;accent-color:var(--gelo)} :is(select,input:not([type=checkbox])){width:100%;max-width:none} small{font-size:13px;color:var(--suave)} article{padding:14px;border-radius:12px;background:var(--interno)}}
+ .rh .mk-emprestimos{display:grid;li{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0;font-size:15px;font-weight:600;&+li{border-top:1px solid var(--linha)}} li>b{width:38px;font:600 16px Oswald,sans-serif;color:var(--gelo)} span{flex:1;min-width:0} span+span{text-align:right} small{display:block;font-size:13px;font-weight:500;color:var(--suave)}}
 
  @media(max-width:1240px){
   .mk-topo{flex-wrap:wrap;nav{order:3;flex:1 0 100%} dl{margin-left:auto}}
@@ -204,7 +198,7 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
   .mk-lugares{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;button{flex:none}}
   .mk-bandeja{bottom:calc(var(--nav-baixo) + 8px);padding-left:14px}
   .mk-carta .mk-corpo{padding:16px} .mk-carta .mk-destaques dd{font-size:24px} .mk-ovr{font-size:44px}
-  .mk-bloco:not(.x){padding:16px} .mk-olheiros>header{flex-wrap:wrap;.dx-scouting-cenario{width:100%}} .rh .mk-creditos{text-align:left}
+  .mk-bloco:not(.x){padding:16px}
  }
  @media(max-width:360px){
   .mk-topo nav{gap:12px} .mk-segmentos button{padding:0 8px}

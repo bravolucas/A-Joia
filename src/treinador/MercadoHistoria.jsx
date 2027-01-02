@@ -45,8 +45,8 @@ export default function MercadoHistoria({c,elenco,plano,financas,onAcao,onNegoci
  const reforcos=useMemo(()=>{if(modo!=='reforcos')return {cabem:true,lista:[],total:0};const nota=j=>j.relatorio?.faixa[0]??-1,ordena=l=>l.sort((a,b)=>nota(b)-nota(a));const dentro=pesquisarScoutingHistoria(c,{posicao:alvoPos,dentroOrcamento:true,ordem:'valor',direcao:'desc'}),total=todos.filter(j=>j.posicao===alvoPos).length;
   return dentro.length?{cabem:true,lista:ordena(dentro).slice(0,6),total}:{cabem:false,lista:pesquisarScoutingHistoria(c,{posicao:alvoPos,ordem:'valor',direcao:'asc'}).slice(0,6),total};},[c,modo,alvoPos,todos]);
  const observados=useMemo(()=>todos.filter(j=>j.observado),[todos]),obsoletos=s.observados.filter(id=>!porId.has(id)),comparados=useMemo(()=>compararScoutingHistoria(c,ids),[c,ids]);
- // O planejamento abre os reforços já na posição escolhida.
- useEffect(()=>{if(pedido){mudarModo('reforcos');P(pedido.posicao);}},[pedido]);
+ // As outras abas abrem aqui uma posição, a ficha de um jogador ou uma lista já filtrada.
+ useEffect(()=>{if(!pedido)return;if(pedido.filtro)irJogadores(pedido.filtro);else if(pedido.atleta){irJogadores({busca:porId.get(pedido.atleta)?.nome||''});SEL(pedido.atleta);}else{mudarModo('reforcos');if(pedido.posicao)P(pedido.posicao);}},[pedido]);
  const padrao=modo==='jogadores'?resultados[0]:modo==='observados'?observados[0]:null,atleta=(sel!==null&&porId.get(sel))||padrao||null,aberta=sel!==null&&!!atleta;
  useEffect(()=>{if(tela)raiz.current?.scrollIntoView({block:'start',behavior:'instant'});},[tela]);
  const mudarModo=m=>{MO(m);SEL(null);TA(false);T(null);M('');},abrir=id=>{SEL(id);T(null);M('');},acao=(tipo,id)=>onAcao({tipo,id,clube:s.clube,ano:s.ano});

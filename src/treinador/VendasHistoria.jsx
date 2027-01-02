@@ -1,11 +1,11 @@
-import React,{useEffect,useMemo,useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import {LIGAS} from '../dados/data.js';
 import {Escudo} from './uiTreinador.jsx';
-import GestaoElenco from './GestaoElenco.jsx';
+import ElencoVendaHistoria from './ElencoVendaHistoria.jsx';
 import {agruparOfertasPorAtletaF8} from './ofertasAgrupadasF8.js';
 import {pedidosSaidaHistoria} from './convivenciaHistoria.js';
-import {consultarDispensaHistoria,ofertasPendentesTecnico,propostaRenovacaoTecnico,resumoGestaoTecnico,PAPEIS_RENOVACAO_TECNICO,LUVAS_RENOVACAO_TECNICO} from './mercadoTecnico.js';
+import {ofertasPendentesTecnico,propostaRenovacaoTecnico,resumoGestaoTecnico,PAPEIS_RENOVACAO_TECNICO,LUVAS_RENOVACAO_TECNICO} from './mercadoTecnico.js';
 import {FaixaClube,dinheiro,prazoContrato} from './uiMercado.jsx';
 const STATUS={aceita:'Negócio fechado',recusada:'Recusada',retirada:'Retirada pelo clube',encerrada:'Encerrada'},PAPEL={titular:'Titular',rotacao:'Rotação',reserva:'Reserva'};
 const chave=j=>String(j.mundoId??j.id);
@@ -53,24 +53,15 @@ function Contratos({g,aberta,intermediaria,ocupado,agir,inicial}){
  if(!j)return <section className="ctm-panel mk-bloco"><h2>Contratos em dia</h2><p>Nenhum contrato chega ao fim nos próximos dois anos.</p></section>;
  return <div role="region" aria-label="Contratos a renovar"><Decisao rotulo="Contratos perto do fim" atual={chave(j)} onEscolher={S} itens={lista.map(x=>({id:chave(x),marca:x.posicao||x.setor,nome:x.nome,detalhe:x.contrato<=1?'Acaba este ano':'Acaba no próximo ano',numero:x.qualidade}))}><Renovacao key={chave(j)} j={j} g={g} resumo={resumo} pode={aberta||intermediaria} tipo={intermediaria?'renovacao-intermediaria':'renovacao'} ocupado={ocupado} agir={agir}/></Decisao></div>;
 }
-function Dispensas({c,onNegociar}){
- const [alvo,A]=useState(''),[ocupado,O]=useState(false),[mensagem,M]=useState(''),[inicial,CI]=useState(null),g=c.tecnico.gestao,q=useMemo(()=>alvo?consultarDispensaHistoria(c,alvo):null,[c,alvo]);
- const dispensar=async()=>{if(ocupado||q?.status!=='negociavel')return;O(true);M('');try{const r=await onNegociar('dispensa-historia',alvo,{cotacao:inicial});M(r?.texto||'Operação não confirmada.');if(r&&!r.erro)A('');}catch(e){M(e.message);}finally{O(false);}};
- return <section className="ctm-panel mk-bloco" aria-label="Dispensa de atletas"><h2>Rescindir contrato</h2><p>O clube paga todos os salários que faltam e o jogador sai de graça. Não dá para desfazer.</p>
-  <label>Atleta<select value={alvo} disabled={ocupado} onChange={e=>{A(e.target.value);CI(e.target.value?consultarDispensaHistoria(c,e.target.value):null);M('');}}><option value="">Selecione</option>{g.elenco.filter(j=>!j.emprestimo).map(j=><option key={chave(j)} value={j.mundoId??j.id}>{j.nome} · {j.posicao||j.setor}</option>)}</select></label>
-  {q&&<div className="mk-rescisao"><p>{q.motivo}</p>{Number.isFinite(q.custo)&&<dl className="mk-precos"><div><dt>Você paga agora</dt><dd>{dinheiro(q.custo)}</dd></div><div><dt>Alívio na folha por mês</dt><dd>{dinheiro(q.salario)}</dd></div></dl>}{q.status==='negociavel'&&<button type="button" className="mk-perigo" disabled={ocupado||!onNegociar} onClick={dispensar}>{ocupado?'Salvando…':'Confirmar rescisão e liberar atleta'}</button>}</div>}
-  {mensagem&&<p role="status" className="mk-aviso">{mensagem}</p>}</section>;
-}
 export default function VendasHistoria({c,janela,onNegociar,renovar}){
  const t=c.tecnico,g=t.gestao,pedidos=pedidosSaidaHistoria(t),ofertas=ofertasPendentesTecnico(g).length,vencem=g.elenco.filter(j=>!j.emprestimo&&j.contrato<=1).length;
- const [aba,A]=useState(renovar||!ofertas?'contratos':'ofertas'),[ocupado,O]=useState(false),[aviso,M]=useState(null),aberta=janela.aberta;
+ const [aba,A]=useState(renovar||!ofertas?'contratos':'ofertas'),[alvo,AL]=useState(renovar?.id),[ocupado,O]=useState(false),[aviso,M]=useState(null),aberta=janela.aberta;
  const agir=async(tipo,id,extra)=>{if(ocupado||!onNegociar)return;O(true);M(null);try{const r=await onNegociar(tipo,id,extra);if(r?.texto)M(r);}catch(e){M({erro:true,texto:e.message});}finally{O(false);}};
- return <div className="mk-vendas"><nav className="mk-segmentos" aria-label="Vender e renovar">{[['ofertas','Ofertas',ofertas],['contratos','Renovar',vencem],['elenco','Meu elenco'],['rescisao','Rescindir']].map(([id,nome,n])=><button type="button" key={id} aria-pressed={aba===id} onClick={()=>{A(id);M(null);}}>{nome}{n>0&&<b>{n}</b>}</button>)}</nav>
+ return <div className="mk-vendas"><nav className="mk-segmentos" aria-label="Vender e renovar">{[['ofertas','Ofertas',ofertas],['contratos','Renovar',vencem],['elenco','Meu elenco']].map(([id,nome,n])=><button type="button" key={id} aria-pressed={aba===id} onClick={()=>{A(id);AL(null);M(null);}}>{nome}{n>0&&<b>{n}</b>}</button>)}</nav>
   {!aberta&&<p className="mk-aviso">{janela.motivo}</p>}
   {aviso&&<p className={aviso.erro?'mk-aviso mk-erro':'mk-aviso'} role={aviso.erro?'alert':'status'}>{aviso.texto}</p>}
   {pedidos.length>0&&aba==='ofertas'&&<section className="ctm-panel mk-bloco" aria-label="Pedidos de saída"><h3>Pediram para sair</h3><p>Jogaram menos do que esperavam. Podem atrair mais ofertas na próxima janela; nenhuma venda é automática.</p><ul className="mk-emprestimos">{pedidos.map(p=><li key={p.id}><b>{p.posicao}</b><span>{p.nome}<small>{p.anoOrigem}</small></span><span>{Math.round(p.proporcao*100)}% dos minutos<small>Esperava {Math.round(p.meta*100)}%</small></span></li>)}</ul></section>}
   {aba==='ofertas'&&<Ofertas g={g} aberta={aberta} ocupado={ocupado} agir={agir}/>}
-  {aba==='contratos'&&<Contratos inicial={renovar?.id} g={g} aberta={aberta} intermediaria={!!janela.janelaIntermediariaHabilitada} ocupado={ocupado} agir={agir}/>}
-  {aba==='elenco'&&<GestaoElenco c={c} onNegociar={onNegociar} integrada soElenco/>}
-  {aba==='rescisao'&&<Dispensas c={c} onNegociar={onNegociar}/>}</div>;
+  {aba==='contratos'&&<Contratos inicial={alvo} g={g} aberta={aberta} intermediaria={!!janela.janelaIntermediariaHabilitada} ocupado={ocupado} agir={agir}/>}
+  {aba==='elenco'&&<ElencoVendaHistoria c={c} janela={janela} ocupado={ocupado} agir={agir} onRenovar={id=>{AL(id);A('contratos');M(null);}}/>}</div>;
 }

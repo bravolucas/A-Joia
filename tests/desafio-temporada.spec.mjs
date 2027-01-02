@@ -40,6 +40,7 @@ async function abrirAnimacao(page) {
   await page.clock.pauseAt(new Date(agora.getTime() + 5000)); // folga: sob carga, +100 ms já podia ter passado
   const c = criarJogador({ nome: 'Desafio Animado', nac: 'BRA', posicao: 'ATA', personalidade: 'equilibrado', origem: 'base', pe: 'destro', numero: 10, ritmo: 'normal', codigo: 'DESAFIO-ANIMADO' });
   c.flags.baseEscolhida = true; c.clubeNome = 'Santos'; c.ano = 2027;
+  c.aparencia={versao:1,modelo:'modelo-05',tom:'original'};
   await page.goto('http://127.0.0.1:4173/A-Joia/');
   await instalarSave(page,((c)=>({ v: 1, etapa: 'evento', c }))(c),"ajoia_rapido_v1");
   await page.reload(); await page.getByRole('button', { name: /Continuar · Desafio Animado/ }).click();
@@ -67,10 +68,15 @@ test('animação revela o resultado salvo e não reinicia após recarga', async 
 
 test('revelar imediatamente mantém o mesmo resultado e aguarda continuar', async ({ page }) => {
   const salvo = await abrirAnimacao(page);
+  const atleta=page.getByLabel('Central da carreira').locator('.atlas-atleta');
+  await expect(atleta).toHaveAttribute('data-pose','central-maos-na-cintura',{timeout:15000});
   await page.getByRole('button', { name: 'Pular animação', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('Resultado confirmado');
   await expect(page.getByRole('button', { name: 'Continuar para o treino' })).toBeVisible();
   await expect(page.getByTestId('desafio-ovr-atual')).toHaveText(String(salvo.desafioResultado.ovrDepois));
+  const d=salvo.desafioResultado.d;
+  await expect(atleta).toHaveAttribute('data-pose',d>0?'central-punho-no-peito':d<0?'central-decepcao':'central-maos-na-cintura',{timeout:15000});
+  await expect(atleta).toHaveAttribute('data-modelo','modelo-05');
   const depois = await lerSave(page,"ajoia_rapido_v1").then(salvo=>(salvo));
   expect(depois.c.desafios).toEqual(salvo.c.desafios);
   expect(depois.c.attrs).toEqual(salvo.c.attrs);

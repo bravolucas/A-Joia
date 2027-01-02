@@ -42,3 +42,30 @@ test('10 candidatos intermediários são WebP RGBA 720×768 distintos',()=>{
  }
  assert.equal(hashes.size,10);
 });
+
+import {CALIBRACAO_LIVING} from '../src/comum/calibracaoLiving.js';
+import {catalogarQuadrosLiving,selecionarQuadroLiving} from '../src/comum/quadrosLiving.js';
+import {transicaoLiving,QUADRO_BRACOS} from '../src/comum/livingPlayer.js';
+test('quadros são distintos das 120 poses públicas e limitados à transição adjacente',()=>{
+ assert(!POSES_CENTRAL.includes(QUADRO_BRACOS));
+ for(const a of [...POSES_CENTRAL,null])for(const b of [...POSES_CENTRAL,null]){
+  const valido=(a==='central-sorriso'&&b==='central-bracos-cruzados')||(b==='central-sorriso'&&a==='central-bracos-cruzados');
+  assert.equal(transicaoLiving(a,b),valido?QUADRO_BRACOS:null);
+ }
+});
+test('calibração individual: tecido, cabelo, escudo e personalizações de cada identidade',()=>{
+ const glob={};for(let i=1;i<=10;i++){const m='modelo-'+String(i).padStart(2,'0');glob['/living-identidades/'+m+'/central-transicao-bracos.webp']=m;}
+ const catalogo=catalogarQuadrosLiving(glob);assert.equal(Object.keys(catalogo).length,10);
+ for(const [m,c] of Object.entries(CALIBRACAO_LIVING)){
+  const [l,t,r,b]=c.tecido,[x,y,w,h]=c.escudo;
+  assert(l>=0&&r<720&&t>=0&&b<768&&l<r&&t<b);
+  assert(x-w/2>=l&&x+w/2<=r&&y-h/2>=t&&y+h/2<=b);
+  assert(c.regiao.linha.every(([x,y],i,a)=>x>=0&&x<720&&y>0&&y<200&&(i===0||x>a[i-1][0])));
+  for(const tom of ['original','claro','bronze','escuro'])for(const cabelo of ['original','preto','castanho','loiro','ruivo']){
+   const q=selecionarQuadroLiving(catalogo,{aparencia:{modelo:m,tom,cabelo},idade:60});
+   assert.equal(q.modelo,m);assert.equal(q.pose,QUADRO_BRACOS);assert.equal(q.calibracao,c);
+  }
+ }
+ assert.equal(selecionarQuadroLiving(catalogo,{aparencia:{modelo:'a'}}),null);
+ assert.equal(selecionarQuadroLiving({},{aparencia:{modelo:'modelo-01'}}),null);
+});

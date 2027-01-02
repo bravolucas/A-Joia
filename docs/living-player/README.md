@@ -1,4 +1,4 @@
-# Living Player 2.5D — lote 01
+# Living Player 2.5D — lotes 01 e 02
 
 ## Integração
 - A Central usa os 12 quadros calibrados de cada identidade segundo o evento real em `posesCentral.js`.
@@ -8,8 +8,8 @@
 
 ## Banco de arte
 - `arte/jornada/personagens/living-identidades/modelo-XX/central-transicao-bracos.webp`, 720 × 768 RGBA.
-- Os quadros novos são candidatos para a passagem sorriso → braços cruzados. O uniformizado segue usando as poses homologadas. Ainda não usar os candidatos como quadros de produção: calibrar individualmente as máscaras de tecido, cabelo e pele, coordenadas de escudo e avaliar a continuidade.
-- Alguns candidatos têm braços quase completamente cruzados: devem ser considerados quadros de aproximação do final, não garantidamente a metade do movimento.
+- Os dez quadros têm calibração individual de tecido, escudo, cabelo e pele em `src/comum/calibracaoLiving.js`. `quadrosLiving.js` resolve a identidade; `PersonagemCentral.jsx` prepara e mostra o quadro por 190 ms nas duas direções sorriso ↔ braços cruzados quando a aparência e o clube permanecem idênticos. Falhas no quadro opcional não impedem a pose final. A pausa e movimento reduzido suprimem essa etapa. Para retratos sem personalização ou clube, a troca permanece estática.
+- Alguns quadros têm braços quase completamente cruzados: são quadros de aproximação do final, não garantidamente a metade do movimento. A sequência é uma transição estilizada de três poses, não movimento articulado contínuo.
 - Laboratório: abra `docs/living-player/preview.html` na árvore local do projeto (ou com servidor estático) e selecione a identidade. Prévia deliberadamente sem personalizações.
 
 ## Homologação
@@ -17,4 +17,5 @@
 - `npm run validar:personagens`
 - `npm run build`
 - `tests/meu-jogador-signature.spec.mjs`: cenário de seleção, pausa, movimento reduzido, número, identidade e persistência. Executar no CI Playwright.
+- CI do lote 01: cinco workflows concluídos com sucesso. Lote 02: 16 testes específicos locais; nova homologação Playwright deve verificar a transição, incluindo movimento reduzido.
 - Sem merge/publicação até homologação. Não confundir presença sintética com rig 3D ou animação articulada.

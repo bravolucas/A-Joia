@@ -98,3 +98,26 @@ test('estúdio animado preserva identidade, permite 12 poses e pausa sem gravar 
  await expect(atleta).toHaveAttribute('data-living-pausado','false');
  expect((await lerSave(page)).c).toEqual(antes.c);
 });
+
+for(const reduzido of [false,true])test('quadro intermediário respeita preferência de movimento '+reduzido,async({page})=>{
+ await page.setViewportSize({width:1200,height:900});
+ await page.emulateMedia({reducedMotion:reduzido?'reduce':'no-preference'});
+ const c=jogador();c.aparencia={modelo:'modelo-04',tom:'bronze',cabelo:'castanho'};
+ await abrir(page,c);const d=page.getByRole('dialog',{name:'Lucas Bravo',exact:true});
+ const antes=await lerSave(page),seletor=d.getByLabel('Pose do atleta'),atleta=d.locator('.mjs-personagem');
+ await seletor.selectOption('central-sorriso');
+ await expect(atleta).toHaveAttribute('data-pose','central-sorriso');
+ await expect(atleta).toHaveAttribute('data-living-visivel','true');
+ await d.evaluate(el=>{
+  window.__quadrosLiving=[];
+  const registrar=()=>{const img=el.querySelector('.mjs-personagem[data-quadro-living]');if(img)window.__quadrosLiving.push([img.dataset.quadroLiving,img.dataset.modelo,img.dataset.uniformeStatus,!!img.querySelector('[data-escudo-uniforme]')]);};
+  const obs=new MutationObserver(registrar);obs.observe(el,{subtree:true,attributes:true,childList:true});window.__pararLiving=()=>obs.disconnect();
+ });
+ await seletor.selectOption('central-bracos-cruzados');
+ await expect(atleta).toHaveAttribute('data-pose','central-bracos-cruzados');
+ await expect(atleta).not.toHaveAttribute('data-quadro-living','central-transicao-bracos');
+ const quadros=await page.evaluate(()=>{window.__pararLiving();return window.__quadrosLiving});
+ if(reduzido)expect(quadros).toEqual([]);
+ else expect(quadros).toContainEqual(['central-transicao-bracos','modelo-04','adaptado',true]);
+ expect((await lerSave(page)).c).toEqual(antes.c);
+});

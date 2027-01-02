@@ -23,3 +23,11 @@ export const ESTUDIO_LIVING = Object.freeze([
  ['central-sobre-o-ombro','Costas'],['central-treinamento','Treino'],
  ['central-contrato','Documentos']
 ].map(Object.freeze));
+
+// O quadro intermediário é exclusivo de duas poses adjacentes; nunca revela
+// resultados, nem é reproduzido se a aparência/clube mudarem durante a transição.
+export const QUADRO_BRACOS='central-transicao-bracos';
+export function transicaoLiving(origem,destino){
+ return ((origem==='central-sorriso'&&destino==='central-bracos-cruzados')||
+ (origem==='central-bracos-cruzados'&&destino==='central-sorriso'))?QUADRO_BRACOS:null;
+}

@@ -21,3 +21,18 @@
 .ao-cena-modular .ao-personagem-isolado{right:0;height:96%;max-width:54%}
 @media(max-width:600px){.ao-cena-modular .ao-personagem-isolado{right:0;height:91%}.ao-identidade-clube{height:77%;bottom:5%}}
 @media(prefers-reduced-motion:reduce){.ao-cena-modular .ao-cenario-modular{animation:none!important}}
+
+/* Modo História: a mesma apresentação na linguagem visual do modo. */
+.ao-overlay.hist{
+ background:#050d1aef;
+ .ao{background:#0b1828;border-color:#ffffff1c;border-radius:20px;box-shadow:none}
+ .ao>header{font-size:14px;letter-spacing:0;color:#a9bbce;span{text-transform:lowercase;&::first-letter{text-transform:uppercase}}}
+ .ao>header button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#12233a;color:#f3f7fb;font-size:14px;font-weight:600}
+ .ao-ao-vivo{font-size:12px;letter-spacing:0;border-radius:8px}
+ .ao-legenda{border-color:#ffffff1c;small{font-size:14px;letter-spacing:0;text-transform:none;color:#9bdeff} h2{font:700 30px/1.15 Oswald,sans-serif;letter-spacing:0;color:#f3f7fb} h3{font:600 20px/1.25 Inter,sans-serif;letter-spacing:0;color:#f3f7fb;span{color:#9bdeff}} p{font-size:14px;color:#c1cfdd}}
+ .ao-termos>span{background:#12233a;border:0;border-radius:10px;font-size:13px;letter-spacing:0;text-transform:none;color:#a9bbce}
+ .ao-termos b{font-size:16px;color:#f3f7fb}
+ .ao-legenda p.ao-frase{font-style:normal;font-family:Inter,sans-serif;color:#c1cfdd}
+ .ao-continuar{background:#9bdeff;color:#082036;border:0;border-radius:12px;min-height:50px;font:700 16px Inter,sans-serif;box-shadow:none}
+ .ao-continuar:hover{background:#bceaff}
+}

@@ -2799,7 +2799,7 @@ function TelaCopa({ signature=false, c, card, onAvancar, jogadaSalva, onRegistra
 /* Apresentação oficial num clube grande: o jogador e o dirigente seguram a camisa com o nome
    e o número, na sala de imprensa (painel com o escudo repetido) ou no gramado do estádio. */
 const lumi = (hex) => { const h = (hex || "#333").replace("#", ""); const n = parseInt(h.length === 3 ? h.split("").map((x) => x + x).join("") : h, 16); return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
-export function ApresentacaoGrande(props){return <ApresentacaoOficial {...props}/>;}
+export function ApresentacaoGrande(props){return <ApresentacaoOficial historia={React.useContext(JanelasSignature)} {...props}/>;}
 
 /* Barra de "a temporada vai rolar sozinha" (anos sem decisão, como no Copero) */
 function AutoAvanco({ c, ms, onAgora, onPausar }) {

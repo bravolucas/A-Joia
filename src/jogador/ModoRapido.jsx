@@ -306,7 +306,7 @@ function CartaoCarreira({ atlas=false, c, onSair, onEstante, onFicha, onOvr, con
   const cor = corOvr(ovr);
   const semClube = c.temporadas.length === 0 && !c.flags?.baseEscolhida;
   const overall=(
-        <button type="button" onClick={onOvr} key={delta?.k || 0} className={`cp cp-ovr relative w-[70px] shrink-0 rounded-2xl flex flex-col items-center justify-center ${delta ? "rp-ovr-brilho" : ""}`}
+        <button type="button" onClick={onOvr} key={`ovr-${delta?.k||0}`} className={`cp cp-ovr relative w-[70px] shrink-0 rounded-2xl flex flex-col items-center justify-center ${delta ? "rp-ovr-brilho" : ""}`}
           style={{ "--brilho": delta ? (delta.d > 0 ? "rgba(27,194,138,.55)" : "rgba(227,107,91,.55)") : "transparent" }}
           aria-label={`Overall ${ovr}. Ver o que compõe seu OVR`}>
           <span className="text-[10px] font-semibold tracking-[0.15em] text-white/80">OVR</span>
@@ -344,7 +344,7 @@ function CartaoCarreira({ atlas=false, c, onSair, onEstante, onFicha, onOvr, con
             <small>{formatarValor(valorAtual(c))}</small>
           </div>
         </div>
-        <button type="button" onClick={onEstante} key={contadorPulsa||0} className={'atlas-tacas'+(contadorPulsa?' rp-contador':'')} aria-label={`Estante de troféus: ${c.lista.length}`} data-contador-tacas>
+        <button type="button" onClick={onEstante} key={`tacas-${contadorPulsa||0}`} className={'atlas-tacas'+(contadorPulsa?' rp-contador':'')} aria-label={`Estante de troféus: ${c.lista.length}`} data-contador-tacas>
           <TacaCompeticao tipo="liga" size={20}/>{c.lista.length}
         </button>
       </div>
@@ -374,7 +374,7 @@ function CartaoCarreira({ atlas=false, c, onSair, onEstante, onFicha, onOvr, con
           </div>
         </div>
         <div className="flex flex-col gap-1.5 shrink-0">
-          <button onClick={onEstante} key={contadorPulsa || 0} className={`flex-1 min-w-[46px] flex items-center justify-center gap-1 rounded-xl border border-[#D8B44A]/35 bg-[#D8B44A]/10 text-[#EBC557] ${contadorPulsa ? "rp-contador" : ""}`} aria-label={`Estante de troféus: ${c.lista.length}`} data-contador-tacas>
+          <button onClick={onEstante} key={`tacas-${contadorPulsa||0}`} className={`flex-1 min-w-[46px] flex items-center justify-center gap-1 rounded-xl border border-[#D8B44A]/35 bg-[#D8B44A]/10 text-[#EBC557] ${contadorPulsa ? "rp-contador" : ""}`} aria-label={`Estante de troféus: ${c.lista.length}`} data-contador-tacas>
             <TacaCompeticao tipo="liga" size={13} /><span className="font-stat text-[15px]">{c.lista.length}</span>
           </button>
           <button onClick={onFicha} className="flex-1 min-w-[46px] flex items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#C9D9E8]" aria-label="Abrir ficha do jogador">

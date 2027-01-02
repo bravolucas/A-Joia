@@ -43,7 +43,9 @@ function adaptar(escolhido,u,idade){
 // responsável por situações não calibradas, falhas e acessórios protegidos.
 export default function PersonagemCentral({poseCentral,...props}){
  const escolhido=selecionarPoseCentral(ASSETS,{aparencia:props.aparencia,idade:props.idade,pose:poseCentral});
- const u=escolhido?.calibracao.tecido&&props.clube?uniformeDe(props.clube.nome,props.clube.cor):null;
+ const uniforme=escolhido?.calibracao.tecido&&props.clube?uniformeDe(props.clube.nome,props.clube.cor):null;
+ // O agasalho de treino é liso: listras escuras sumiam no fundo e pareciam cortar o corpo.
+ const u=uniforme&&escolhido.pose==='central-treinamento'?{...uniforme,padrao:'liso'}:uniforme;
  const personalizar=!!escolhido&&(escolhido.visual.tom!=='original'||!!escolhido.visual.cabelo||escolhido.grau>0);
  const processar=!!escolhido&&(!!u||personalizar);
  const chave=processar?chaveRetrato(escolhido,u):null;

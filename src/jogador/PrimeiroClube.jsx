@@ -16,7 +16,7 @@ export default function PrimeiroClube({evento,jogador,onEscolher}){
  const clube=escolha?clubeDe(escolha.oferta.clube):null;
  const propostas=evento.opcoes.filter(op=>op.oferta);
  const nome=jogador?.nome||'Nova promessa';
- return <section className={`pc pc-signature ${escolha?'pc-assinando':''}`} aria-label="Seu primeiro clube" style={{'--pc-clube':clube?.cor||'#245ac2'}}>
+ return <section className={`pc-signature ${escolha?'pc-assinando':''}`} aria-label="Seu primeiro clube" style={{'--pc-clube':clube?.cor||'#245ac2'}}>
  {!escolha?<MesaPropostasSignature propostas={propostas} jogador={jogador} onAssinar={escolher}/>:<div className="pc-cinema" tabIndex="-1" ref={ref} aria-label={`Assinando com o ${clube.nome}`}>
    <div className="pc-cinema-foto" aria-hidden="true"><img src={coletiva} srcSet={`${coletivaP} 768w, ${coletiva} 1280w`} sizes="100vw" alt=""/></div>
    <div className="pc-cinema-palco" aria-hidden="true"><Escudo clube={clube} className="pc-marca"/><PersonagemCinematico pose="apresentacao" clube={clube} aparencia={jogador?.aparencia} idade={jogador?.idade} className="pc-atleta"/></div>

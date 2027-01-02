@@ -68,6 +68,6 @@ html[data-visual] body .lj.vida-sig{
  :is(button,input,select,summary):focus-visible{outline:2px solid #9bdeff;outline-offset:2px}
  .pv{background:#0b1828;border-color:#ffffff1c;color:#c1cfdd} .pv-abrir{min-height:56px;color:#f3f7fb;font-size:16px;font-weight:600;small{font-size:13px;color:#a9bbce}}
  .pv-grade>button{background:#12233a;border-color:transparent;color:#f3f7fb;&[aria-pressed=true]{border-color:#9bdeff} small{font-size:13px;color:#a9bbce}}
- .lj-feedback:empty{min-height:0;margin:4px 0 0}
+ .lj-feedback{min-height:24px;margin:0;line-height:24px} /* altura fixa: comprar não empurra a lista */
  @media(max-width:600px){.lj-toolbar{flex-wrap:nowrap;>*{flex:1;min-width:0} select,button{width:100%;padding:0 10px;font-size:13px}} .lj-content{padding-top:10px}}
 }

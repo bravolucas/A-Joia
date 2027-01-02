@@ -74,7 +74,8 @@
 }
 @media(max-height:650px) and (max-width:600px){.arena-signature{
  .arena-quadro .vf-cabecalho-momento .rp-chip,.arena-quadro .vf-contexto-lance,.dj-painel>header>p,.dj-escolhas small,.dj-rival{font-size:12px}
- .dj-escolhas strong{font-size:14px} .dj-painel>header>span,.arena-quadro .vf-cabecalho-momento .rp-chip,.arena-quadro .vf-cabecalho-momento h2{display:none}
+ .dj-escolhas strong{font-size:14px} .dj-painel>header>span,.arena-quadro .vf-cabecalho-momento .rp-chip{display:none}
+ .arena-quadro .vf-cabecalho-momento h2{margin:0;font-size:15px;line-height:1.3}
  .dj-escolhas button{padding:5px 9px} .dj-escolhas small{line-height:1.2}
 }}
 .arena-signature .dj-campo .vf-camisa{filter:drop-shadow(0 0 1px #ffffffb3)}

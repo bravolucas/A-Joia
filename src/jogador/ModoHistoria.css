@@ -75,7 +75,7 @@ html body .hist{
  .jr-ecos-compacto{max-height:110px}
  .jr-filtros button{min-height:44px;background:#12233a;border:0;border-radius:12px;font-size:13px;color:#c1cfdd}
  .jr-filtros button[aria-pressed=true]{background:#9bdeff;color:#082036}
- .jr-fases b{font-size:12px}
+ .jr-fases{color:#a9bbce;font-size:12px;@media(max-width:400px){gap:8px;padding-inline:4px;i{display:none}}b{font-size:12px} .jr-atual{color:#9bdeff;b{background:#9bdeff;border-color:#9bdeff;color:#082036}}}
 }
 /* Perfil na Central: contrato, desenvolvimento, relações e legado. */
 html body .hist .jr-painel{

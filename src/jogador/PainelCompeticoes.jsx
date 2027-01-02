@@ -87,7 +87,7 @@ export default function PainelCompeticoes({c:carreira,dados,situacaoLiga,classif
  return <section className="pc" aria-label="Competições da temporada"><h3>Competições</h3>
   <div className="pc-lista" role="group" aria-label="Escolher competição">{itens.map(x=><button type="button" key={x.nome} aria-pressed={x===atual} onClick={()=>escolher(x.nome)}>
    <TacaCompeticao nome={x.nome} tipo={x.tipo} size={38}/><span><strong>{x.nome}</strong><small>{x.situacao}</small></span></button>)}</div>
-  <div className="pc-painel"><header className="pc-titulo"><h4><LinkEntidade tipo="competicao" nome={atual.nome}/></h4><small>Temporada {dados.ano}</small></header>
+  <div className="pc-painel"><header className="pc-topo"><h4><LinkEntidade tipo="competicao" nome={atual.nome}/></h4><small>Temporada {dados.ano}</small></header>
    {atual.c?<QuadroCompeticao key={atual.nome} campanha={atual.c} lances={dados.lances?.copas?.[atual.nome]} c={carreira}/>
     :<QuadroCompeticao key={atual.nome} quadro={liga} classificacao={classificacao(liga.zonas)} lances={dados.lances?.liga} c={carreira}/>}</div>
  </section>;

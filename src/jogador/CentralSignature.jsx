@@ -28,7 +28,7 @@ function navegarAtalhos(event){
  botoes[destino].focus({preventScroll:true});
 }
 
-export default function CentralSignature({treino,encerrando,c,clube,posicao,numero,acao,pendente,onFicha,onEstante,onInbox,onClube,pendencias=0,eventoId,eventoAberto=false}){
+export default function CentralSignature({treino,encerrando,c,clube,posicao,numero,acao,pendente,onFicha,onEstante,onInbox,onClube,pendencias=0,eventoId,eventoAberto=false,desafioResultado,desafioRevelado=false,simulando=false}){
  const slotRef=useRef(null);
  const navRef=useRef(null);
  useLayoutEffect(()=>{
@@ -70,7 +70,7 @@ export default function CentralSignature({treino,encerrando,c,clube,posicao,nume
  };
  const titulo=perfil?c.nome:treino?'Pré-temporada':acao;
  const pose=perfil?'drible':encerrando?'despedida':'determinacao';
- const eventoPose=eventoRealCentral({eventoId,eventoAberto,moral:c.moral,capitaoClube:c.jornada?.capitao?.clube,clubeAtual:c.emprestimo?.destino||c.clubeNome});
+ const eventoPose=eventoRealCentral({eventoId,eventoAberto,desafioResultado,desafioRevelado,simulando,moral:c.moral,capitaoClube:c.jornada?.capitao?.clube,clubeAtual:c.emprestimo?.destino||c.clubeNome});
  return <section id="csg-inicio" tabIndex={-1} className="csg-hero" aria-label="Central da carreira" data-perfil={perfil} data-costas={mostraCostas}>
   <div className="csg-nav-slot" ref={slotRef}><nav onKeyDown={navegarAtalhos} ref={navRef} aria-label="Atalhos da carreira" className="csg-nav">
    <button type="button" className="csg-nav-atual" onClick={voltar}><i className="csg-icon csg-grid" aria-hidden="true"/>Central</button>

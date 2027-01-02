@@ -2601,8 +2601,8 @@ function PopupTemporada({signature,c,card,onFechar,celebracaoIndice,onCelebracao
 }
 
 /* Desafio de OVR de toda temporada: três apostas com chances diferentes */
-function DesafioOvr({ c, resultado, onEscolher, onContinuar }) {
-  return <DesafioTemporada c={c} resultado={resultado} onEscolher={id => { vibrar(15); tocar("clique"); onEscolher(id); }} onContinuar={onContinuar} />;
+function DesafioOvr({ c, resultado, onEscolher, onContinuar, onRevelado }) {
+  return <DesafioTemporada c={c} resultado={resultado} onRevelado={onRevelado} onEscolher={id => { vibrar(15); tocar("clique"); onEscolher(id); }} onContinuar={onContinuar} />;
 }
 
 /* ---------- Copa do Mundo: tela própria, fase a fase ---------- */
@@ -2841,6 +2841,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   const [recorde, setRecorde] = useState(0);
   const [selo, setSelo] = useState(null);
   const [popup, setPopup] = useState(null); // resultado de decisão ou desafio
+  const [desafioReveladoCentral,setDesafioReveladoCentral]=useState(null); // estado visual, nunca vai para o save
   const [erroSave,ERRO_SAVE]=useState(null),[salvando,SALVANDO]=useState(false);
   const estadoAtual=useRef(estado),filaDeEstados=useRef(Promise.resolve());
   const sairParaMenu = () => filaDeEstados.current.then(onSair);
@@ -3234,7 +3235,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {primeiroClube&&<div className="pc-tela"><PrimeiroClube evento={evento} jogador={c} onEscolher={escolherEvento}/></div>}
         {etapa === "evento" && !primeiroClube && (
           <section className={centralSignature?"rp-jornada csg-central":"rp-jornada"} aria-label="Sua carreira e decisões">
-            {centralSignature&&<CentralSignature eventoId={evento?.id} eventoAberto={!!(evento&&!resultado)} treino={preparacaoSignature} encerrando={estado.forcada} c={c} clube={c.emprestimo?.destino||c.clubeNome||"Sem clube"} posicao={posicaoDe(c.posicao).label} numero={numeroDe(c)} pendente={!!(evento&&!resultado)||!!(desafioPendente(c)&&!estado.desafioResultado&&!evento)} acao={estado.forcada?"Encerrar o ciclo":resultado||estado.desafioResultado?"Ver resultado":evento?evento.titulo:desafioPendente(c)?"Desafio da temporada":estado.auto?"Temporada em andamento":"Escolher treino"} onFicha={()=>setGaveta("ficha")} onEstante={()=>setEstanteAberta(true)} onInbox={()=>setGaveta("inbox")} onClube={()=>setGaveta("clube")} pendencias={evento&&!resultado?1:0}/>}
+            {centralSignature&&<CentralSignature eventoId={evento?.id} eventoAberto={!!(evento&&!resultado)} desafioResultado={estado.desafioResultado} desafioRevelado={!!estado.desafioResultado&&desafioReveladoCentral===estado.desafioResultado} simulando={!!estado.auto} treino={preparacaoSignature} encerrando={estado.forcada} c={c} clube={c.emprestimo?.destino||c.clubeNome||"Sem clube"} posicao={posicaoDe(c.posicao).label} numero={numeroDe(c)} pendente={!!(evento&&!resultado)||!!(desafioPendente(c)&&!estado.desafioResultado&&!evento)} acao={estado.forcada?"Encerrar o ciclo":resultado||estado.desafioResultado?"Ver resultado":evento?evento.titulo:desafioPendente(c)?"Desafio da temporada":estado.auto?"Temporada em andamento":"Escolher treino"} onFicha={()=>setGaveta("ficha")} onEstante={()=>setEstanteAberta(true)} onInbox={()=>setGaveta("inbox")} onClube={()=>setGaveta("clube")} pendencias={evento&&!resultado?1:0}/>}
             <div className="dx-coluna-trajetoria" id={centralSignature?"csg-trajetoria":undefined} tabIndex={centralSignature?-1:undefined}><PainelCarreiraDiamond c={c} clube={c.clubeNome?clubeDe(c.emprestimo?.destino||c.clubeNome):null} nacionalidade={nacDe(c.nac).label} numero={numeroDe(c)} ovr={ovrDe(c)} posicao={posicaoDe(c.posicao).label}/><TabelaCarreira c={c} signature={centralSignature} /></div>
             <div className="rp-proxima max-w-xl mx-auto px-3 pt-2.5 flex flex-col gap-2.5">
               {!preparacaoSignature&&<header className="rp-proximo-passo" id={centralSignature?"csg-proximo-passo":undefined} tabIndex={centralSignature?-1:undefined}><span className="rp-etiqueta">Temporada {c.ano}</span><h1>{estado.forcada ? "Hora de encerrar o ciclo" : estado.desafioResultado ? "Resultado do desafio" : resultado ? "Decisão tomada" : evento ? "Sua próxima decisão" : desafioPendente(c) ? "Desafio da temporada" : estado.auto ? "Temporada em andamento" : "Prepare sua temporada"}</h1><p>{estado.forcada ? "Confira o aviso e veja o legado da sua carreira." : estado.desafioResultado ? "Veja o que mudou e siga para preparar a temporada." : resultado ? "Confira o resultado da sua escolha antes de seguir." : evento ? "Compare as opções abaixo e escolha o próximo passo." : desafioPendente(c) ? "Uma escolha, um resultado. Tudo acontece aqui." : estado.auto ? "Acompanhe a simulação ou avance quando quiser." : "Escolha um treino abaixo para começar. O histórico fica disponível para consulta."}</p></header>}
@@ -3256,7 +3257,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
                   {resultado && estado.manchete && c.ultimaTransferencia && <RecorteJornal manchete={estado.manchete} transf={c.ultimaTransferencia} />}
                 </>
               ) : estado.desafioResultado || desafioPendente(c) ? (
-                <DesafioOvr key={c.ano} c={c} resultado={estado.desafioResultado} onEscolher={desafiar} onContinuar={() => setEstado(st => ({ ...st, desafioResultado: null }))} />
+                <DesafioOvr key={c.ano} c={c} resultado={estado.desafioResultado} onRevelado={centralSignature?setDesafioReveladoCentral:undefined} onEscolher={desafiar} onContinuar={() => setEstado(st => ({ ...st, desafioResultado: null }))} />
               ) : estado.auto ? (
                 <AutoAvanco c={c} ms={ESPERA_AUTO} onAgora={() => jogar(null)} onPausar={() => setEstado((s) => ({ ...s, auto: false }))} />
               ) : (

@@ -183,3 +183,17 @@ test('transição capilar ruiva permite os quatro pigmentos sem colorir a testa'
   assert(escuro>=iluminado);
  }
 });
+
+test('pose de evolução aguarda a revelação real e a simulação não encobre pendências',()=>{
+ const escolha=opts=>poseContextualCentral({evento:eventoRealCentral(opts)});
+ for(const d of [-3,0,4]){
+  assert.equal(escolha({desafioResultado:{d},moral:99}),'central-maos-na-cintura');
+  assert.equal(escolha({desafioResultado:{d},desafioRevelado:true}),d>0?'central-punho-no-peito':d<0?'central-decepcao':'central-maos-na-cintura');
+ }
+ assert.equal(escolha({simulando:true,moral:99}),'central-maos-na-cintura');
+ assert.equal(escolha({desafioResultado:{d:'4'},desafioRevelado:true}),'central-maos-na-cintura');
+ assert.equal(escolha({eventoId:'propostas',eventoAberto:true,desafioResultado:{d:4},desafioRevelado:true,simulando:true}),'central-contrato');
+ assert.equal(poseContextualCentral({pendente:true,evento:'aguardando'}),'central-pensativo');
+ assert.equal(poseContextualCentral({treino:true,evento:'evolucao'}),'central-treinamento');
+ assert.equal(escolha({}),'central-bracos-cruzados');
+});

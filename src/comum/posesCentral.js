@@ -14,17 +14,24 @@ const POR_EVENTO=Object.freeze({
  contrato:'central-contrato',preJogo:'central-munhequeira',capitania:'central-capitao',
  destaque:'central-bola',conquista:'central-punho-no-peito',derrota:'central-decepcao',
  moralAlta:'central-sorriso',moralBaixa:'central-decepcao',apresentacao:'central-sobre-o-ombro',
- recuperacao:'central-treinamento',partida:'central-maos-na-cintura'
+ recuperacao:'central-treinamento',partida:'central-maos-na-cintura',
+ aguardando:'central-maos-na-cintura',evolucao:'central-punho-no-peito',retrocesso:'central-decepcao'
 });
 // IDs de EVENTOS em rapido.js. Não considera a oferta de capitania como aceita.
 const CONTRATOS=new Set(['propostas','renovacao','fimContrato','clausula','livre','emprestimo','forcarSaida','traicao','voltarCasa','fortuna','impasse','janela-h8']);
-export function eventoRealCentral({eventoId,eventoAberto=false,moral,capitaoClube,clubeAtual}={}){
+export function eventoRealCentral({eventoId,eventoAberto=false,moral,capitaoClube,clubeAtual,desafioResultado,desafioRevelado=false,simulando=false}={}){
  if(eventoAberto){
   if(CONTRATOS.has(eventoId))return 'contrato';
   if(eventoId==='lesaoPre')return 'recuperacao';
   if(eventoId==='classico')return 'preJogo';
   if(eventoId==='golDePlaca')return 'destaque';
  }
+ // O visual não deve revelar o resultado antes da animação oficial.
+ if(!eventoAberto&&desafioResultado){
+  if(!desafioRevelado||!Number.isFinite(desafioResultado.d))return 'aguardando';
+  return desafioResultado.d>0?'evolucao':desafioResultado.d<0?'retrocesso':'aguardando';
+ }
+ if(!eventoAberto&&simulando)return 'aguardando';
  if(Number.isFinite(moral)&&moral<38)return 'moralBaixa';
  if(clubeAtual&&capitaoClube===clubeAtual)return 'capitania';
  if(Number.isFinite(moral)&&moral>=78)return 'moralAlta';

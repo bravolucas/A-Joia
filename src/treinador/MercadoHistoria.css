@@ -1,5 +1,5 @@
 /* Transferências do treinador na História: contratar, vender, planejar e negociar. */
-html body .rp.ct-root .ct.ct-manager.ct-sig{
+html body .rp:is(.ct-root,.rp-jogador) :is(.ct.ct-manager.ct-sig,.sig-agenda){
  --falta:#ffb45c;--bom:#8fe0b0;--nav-baixo:126px;
  /* A tela pede largura: no computador o menu lateral vira uma coluna de ícones. */
  @media(min-width:901px){

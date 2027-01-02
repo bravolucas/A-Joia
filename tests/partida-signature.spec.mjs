@@ -24,9 +24,10 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Partida da H
  await planos.first().focus();
  await page.keyboard.press('ArrowRight');
  await expect(planos.nth(1)).toBeFocused();
- await expect(planos.nth(1)).toHaveCSS('color','rgb(8, 32, 54)');
- await expect(planos.first()).not.toHaveCSS('color','rgb(8, 32, 54)');
- await expect(planos.first()).toHaveCSS("background-color","rgb(18, 35, 58)");
+ // A partida do jogador usa a mesma moldura e a cor da competição que a do treinador.
+ await expect(jogo).toHaveClass(/jogo-tema/);
+ await expect(jogo.locator('.cce-corpo')).toHaveCSS('border-top-color','rgb(185, 234, 31)');
+ expect(await planos.nth(1).evaluate(e=>getComputedStyle(e).backgroundColor)).not.toBe(await planos.first().evaluate(e=>getComputedStyle(e).backgroundColor));
  expect((await lerSave(page)).card.ligaPropria.indice).toBe(0);
  await foto('Estrategia');
  await page.keyboard.press('ArrowLeft');

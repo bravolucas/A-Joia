@@ -1,4 +1,4 @@
-/* Partida do treinador na História com a cor da competição (--cce-cor) em volta. */
+/* Partida da História, do treinador e do jogador, com a cor da competição (--cce-cor) em volta. */
 html body .ct-modal.cce-modal.jogo-tema.jogo-tema.jogo-tema{
  --texto:#f3f7fb;--suave:#a9bbce;--interno:#12233a;--fundo:#050d1a;
  width:min(96vw,1120px);border:0;border-radius:22px;background:var(--fundo);color:var(--texto);font-family:Inter,sans-serif;
@@ -6,6 +6,7 @@ html body .ct-modal.cce-modal.jogo-tema.jogo-tema.jogo-tema{
  .cce-corpo[data-tema]{padding:0 28px 26px;border:2px solid var(--cce-cor);border-radius:20px;
   background:linear-gradient(180deg,color-mix(in srgb,var(--cce-cor) 24%,#050d1ad9),#050d1ae0 420px,#050d1a 900px),url('../../arte/cenarios/estadio-premium.webp') center top/auto 900px no-repeat,var(--fundo);background-attachment:local}
  .cce-corpo>:is(.cce-foto,.cce-ambiente,.liga-luz-cena,.cce-agenda,.liga-faixa-rodada),.cce-contexto-generico{display:none}
+ .cce-corpo[data-tema]{--gelo:color-mix(in srgb,var(--cce-cor) 78%,#fff)}
  &:has(.cce-rodape) .cce-corpo[data-tema]{border-radius:20px 20px 0 0}
  .ajoia-entity-link{display:inline;min-height:0;padding:0;color:inherit;text-transform:inherit;text-decoration:underline #9bdeff80 1px;text-underline-offset:4px;&:hover{text-decoration-color:currentColor}}
 
@@ -26,9 +27,11 @@ html body .ct-modal.cce-modal.jogo-tema.jogo-tema.jogo-tema{
  .cce-situacao{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:4px 0 12px;font:700 22px/1.25 Oswald,sans-serif;color:#fff;span{margin:0;font:400 14px/1.5 Inter,sans-serif;color:var(--suave)}}
  .cce-opcoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
   &>button{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;min-height:0;padding:16px 18px;border:0;border-top:3px solid var(--cce-cor);border-radius:12px;background:#12233aee;box-shadow:none;color:var(--texto);text-align:left;transition:background .15s,transform .15s;
-   &:before,&:after,.cce-carta-topo,.cce-escolher{display:none!important}
-   strong{padding:0;font:700 21px/1.3 Oswald,sans-serif;color:#fff} span{display:block;padding:0;font:400 14px/1.5 Inter,sans-serif;color:#c1cfdd} .cce-risco{margin-top:auto;padding-top:6px;font:600 14px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none;color:color-mix(in srgb,var(--cce-cor) 75%,#fff)}
-   &:is(:hover,:focus-visible):enabled{background:color-mix(in srgb,var(--cce-cor) 24%,var(--interno));transform:translateY(-2px)} &:disabled{opacity:.55}}}
+   &:before,&:after,.cce-carta-topo em,.cce-escolher{display:none!important}
+   .cce-carta-topo{display:flex;justify-content:center;color:var(--gelo)} .cce-trajeto{width:130px;height:70px;filter:none}
+   .atlas-legenda{display:flex;flex-direction:column;gap:5px;flex:1}
+   :is(strong,.atlas-legenda b){padding:0;font:700 21px/1.3 Oswald,sans-serif;color:#fff} :is(span,.atlas-legenda div){display:block;padding:0;font:400 14px/1.5 Inter,sans-serif;color:#c1cfdd} :is(.cce-risco,.atlas-legenda small){margin-top:auto;padding-top:6px;font:600 14px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none;color:color-mix(in srgb,var(--cce-cor) 75%,#fff)}
+   &:enabled:is(:focus-visible,:active,.cce-opcoes:not(:has(:focus-visible)) button:hover){background:color-mix(in srgb,var(--cce-cor) 24%,var(--interno));border-color:var(--cce-cor);transform:translateY(-2px);:is(strong,b){color:#fff} :is(span,div,i){color:#e6eef6} :is(svg,small,.cce-risco){color:var(--gelo)}} &:disabled{opacity:.55}}}
  .liga-placar-topo,.cce-conteudo>.cce-resultado{margin-top:20px}
  .cce-lances{width:100%;max-width:none}
  .liga-mini-tabela{border:1px solid #ffffff1c;border-radius:14px;background:var(--interno);small,:is(.liga-mini-cabecalho,.liga-mini-campanha) span{font-size:13px;letter-spacing:0;text-transform:none} .liga-tabela-expandir{min-height:44px;border-radius:10px;font-size:14px}}
@@ -42,7 +45,17 @@ html body .ct-modal.cce-modal.jogo-tema.jogo-tema.jogo-tema{
   border-radius:18px;.cce-corpo[data-tema]{padding:0 14px 18px;border-radius:16px}
   .cce-corpo .cce-topo{gap:12px;margin:0 -14px;padding:12px 14px;&>img,&>.vf-cup-stage{width:46px!important;height:46px!important} h2{font-size:24px} p{font-size:14px}} .jogo-tema-selo{display:none}
   .cce-corpo .cce-confronto:not(.cce-confronto-penaltis){padding:18px 0;.joia-escudo{width:76px!important;height:76px!important} strong{font-size:21px} span{font-size:13px} &>b{font-size:32px}}
-  .cce-opcoes{grid-template-columns:minmax(0,1fr);gap:8px;&>button{padding:12px 14px}}
+  .cce-opcoes{grid-template-columns:minmax(0,1fr);gap:8px;&>button{position:relative;padding:12px 96px 12px 14px;.cce-carta-topo{position:absolute;inset:0 14px 0 auto;align-items:center} .cce-trajeto{width:68px;height:40px}} &.atlas-planos>button{flex-direction:row;align-items:center;gap:12px;padding-right:38px}}
+ }
+ /* Celular baixo: as três opções aparecem sem rolar. */
+ @media(max-width:700px) and (max-height:650px){
+  &>.ct-modal-header{padding:0 6px 0 16px}
+  .cce-corpo .cce-topo{padding:6px 14px;&>img,&>.vf-cup-stage{width:34px!important;height:34px!important} h2{font-size:19px;line-height:1.2} p{margin:0;font-size:13px;line-height:1.3}}
+  .cce-etapa{margin-top:6px}
+  .cce-corpo .cce-confronto:not(.cce-confronto-penaltis){padding:6px 0 4px;&>div{gap:0} .joia-escudo{width:36px!important;height:36px!important} strong{margin-top:2px;font-size:16px} span{font-size:12px;line-height:1.3} &>b{font-size:22px;small{margin:0;font-size:12px}}}
+  .cce-situacao{margin:0 0 6px;font-size:17px;gap:0 10px;span{font-size:12px;line-height:1.35}}
+  .cce-opcoes{gap:6px;&>button{gap:1px;padding:6px 12px 7px;.cce-carta-topo{display:none} .atlas-legenda{gap:1px}
+   :is(strong,.atlas-legenda b){font-size:16px;line-height:1.25} :is(span,.atlas-legenda div){font-size:12px;line-height:1.35} :is(.cce-risco,.atlas-legenda small){padding:0;font-size:12px;line-height:1.35}}}
  }
 }
 @media(prefers-reduced-motion:reduce){html body .jogo-tema .cce-opcoes>button{transition:none!important}}

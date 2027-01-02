@@ -68,8 +68,6 @@ html body .cce-modal:is(.sig-partida,.sig-copa) .cce-opcoes>button :is(.atlas-le
 .sig-copa .cce-opcoes .cce-carta-topo em{display:none}
 .sig-copa .cce-opcoes .cce-trajeto{width:130px;height:70px}
 .sig-copa .cce-opcoes .cce-escolher{display:none!important}
-html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo[data-tema] .cce-opcoes>button:enabled:is(:focus-visible,:active,.cce-opcoes:not(:has(:focus-visible)) button:hover){border-color:var(--gelo);background:var(--gelo);color:var(--tinta);transform:translateY(-3px)}
-html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo[data-tema] .cce-opcoes>button:enabled:is(:focus-visible,:active,.cce-opcoes:not(:has(:focus-visible)) button:hover) :is(span,div,small,b,strong,svg,i){color:var(--tinta)}
 @media(prefers-reduced-motion:no-preference){
  .atlas-planos button:is(:focus-visible,.atlas-planos:not(:has(:focus-visible)) button:hover) .atlas-rota{animation:atlas-passe 1s linear infinite}
  @keyframes atlas-passe{to{stroke-dashoffset:-16}}

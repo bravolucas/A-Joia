@@ -2,15 +2,17 @@ import {decisaoCopa} from './copasEscolha.js';
 import {projetarTreinoHistoria} from './treinamentoHistoria.js';
 import {elencoPainelTecnico} from './painelTecnico.js';
 import {jogoDaAgenda} from '../jogador/CalendarioSignature.jsx';
+import {competicoesDoClube,quadroLiga} from '../jogador/quadroCompeticao.js';
 export {mesDe,diaDoMes,diaAbsoluto,nomeDoMes,dataPorExtenso} from '../competicoes/calendarioCopas.js';
 import {diaAbsoluto} from '../competicoes/calendarioCopas.js';
 // Outra campanha simulada no mesmo calendário (de um clube que não é o do treinador) fica de fora.
-const clubesDoTreinador=(t,clube)=>new Set([clube,t.clube,t.temporadas?.at(-1)?.clube].filter(Boolean));
+const SELECOES=['copaMundo','continentalSelecao'];
+const meusTimes=(t,clube)=>new Set([clube,t.clube,t.temporadas?.at(-1)?.clube,...(t.meusTimes||[])].filter(Boolean));
 const resultadoDe=(j,clube)=>{const [pro,contra]=j.casa===clube?[j.golsCasa,j.golsFora]:[j.golsFora,j.golsCasa];return j.resultado||(pro>contra?'V':pro<contra?'D':'E');};
 /** Jogos da temporada para o calendário: os que já têm data e, à parte, os resultados sem data guardada. */
 export function jogosCalendarioHistoria(t,dados,registrados=[]){
- const {clube,nomeLiga,proximo:prox,agenda=[],recentes=[]}=dados,datas=t.temporadaPausada?.datas||[],meus=clubesDoTreinador(t,clube);
- const passado=(j,data,comp,i)=>({chave:`r${i}|${comp}|${j.casa}|${j.fora}|${data}`,passado:true,data,competicao:comp,casa:j.casa,fora:j.fora,rival:meus.has(j.casa)?j.fora:j.casa,emCasa:meus.has(j.casa),placar:`${j.golsCasa} × ${j.golsFora}`,resultado:resultadoDe(j,meus.has(j.casa)?j.casa:j.fora),fase:j.fase||(j.rodada?`Rodada ${j.rodada}`:''),jogo:j});
+ const {clube,nomeLiga,proximo:prox,agenda=[],recentes=[]}=dados,datas=t.temporadaPausada?.datas||[],meus=meusTimes(t,clube);
+ const passado=(j,data,comp,i)=>({chave:`r${i}|${comp}|${j.casa}|${j.fora}|${data}`,passado:true,data,competicao:comp,casa:j.casa,fora:j.fora,rival:meus.has(j.casa)?j.fora:j.casa,emCasa:meus.has(j.casa),tipoRival:SELECOES.includes(j.tipoCompeticao)?'selecao':'clube',placar:`${j.golsCasa} × ${j.golsFora}`,resultado:resultadoDe(j,meus.has(j.casa)?j.casa:j.fora),fase:j.fase||(j.rodada?`Rodada ${j.rodada}`:''),jogo:j});
  const datados=recentes.map((j,i)=>passado(j,j.data,j.competicao==='liga'?nomeLiga:j.competicao,i)),rodadas=new Set(recentes.filter(j=>j.competicao==='liga').map(j=>j.rodada));
  // Os jogos de copa mais antigos não guardam a data; só contam quantas vezes cada confronto já apareceu com data.
  const vistos=new Map();for(const x of datados){const k=`${x.competicao}|${x.casa}|${x.fora}|${x.placar}`;vistos.set(k,(vistos.get(k)||0)+1);}
@@ -38,4 +40,12 @@ export function treinosCalendarioHistoria(c,proximo){
  if(!Number.isFinite(proximo?.data)||!['liga','copa','playoff'].includes(proximo.tipo))return {total:0,dias:new Map()};
  const treino=projetarTreinoHistoria(c.tecnico,elencoPainelTecnico(c),{data:proximo.data}),fim=diaAbsoluto(proximo.data);
  return {total:treino?.dias||0,dias:new Map((treino?.sessoesF5||[]).map(s=>[fim-(treino.dia-s.dia),s.tipo]))};
+}
+/** A temporada do atleta no formato que o calendário lê; nada é gravado. */
+export function calendarioDoJogador(card,dados){
+ const copas=competicoesDoClube(dados.copas),datas=[];for(const r of card.ligaPropria?.rodadas||[])datas[r.rodada-1]=r.data;
+ const t={clube:card.clube,ano:card.ano,liga:card.ligaPropria?.liga,temporadaPausada:{datas,mundo:dados.mundo},copasEmJogo:card.calendarioCopas,meusTimes:[...(card.trechosH8||[]).map(x=>x.clube),...copas.map(x=>x.usuario)]};
+ const liga=quadroLiga(dados).jogos.flatMap(g=>g.partidas).map(j=>({...j,id:`liga-${j.rodada}`,competicao:dados.nomeLiga,ano:card.ano,fase:''}));
+ const copa=copas.flatMap(cp=>(cp.jogosUsuario||[]).flatMap(j=>j.partidas?.length?j.partidas.map(p=>({...p,fase:`${j.fase||''}${p.etapa?` · ${p.etapa}`:''}`})):[j]).map(j=>({...j,competicao:cp.nome,tipoCompeticao:cp.tipo,ano:card.ano,resultado:undefined})));
+ return {t,registrados:[...liga,...copa].filter(j=>Number.isFinite(j.golsCasa)&&Number.isFinite(j.golsFora))};
 }

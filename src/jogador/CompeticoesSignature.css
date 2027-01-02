@@ -9,6 +9,9 @@ html body .rp .sig-agenda{
 html body .sig-agenda .cal-temporada{display:block;text-align:left}
 .sig-agenda :is(button,summary):focus-visible{outline:2px solid var(--gelo);outline-offset:3px}
 
+.sig-agenda>.cx{max-width:1260px;margin:0 auto;padding:22px 24px 48px}
+@media(max-width:600px){.sig-agenda>.cx{padding:16px 12px 32px}}
+
 /* Palco */
 .cal-palco{
  display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding:26px max(24px,calc((100% - 1212px)/2)) 30px;

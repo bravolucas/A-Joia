@@ -26,24 +26,25 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Calendário 
  if(await fechar.count())await fechar.first().click();
  await page.evaluate(()=>document.fonts.ready);
  if(process.env.CAL_FOTO&&width!==320)await page.screenshot({path:'/mnt/data/Competicoes-'+process.env.CAL_FOTO+'-'+width+'.png'});
- await expect(page.locator(".sig-agenda .cal-proximo")).toBeVisible();
+ const painel=cal.getByRole('complementary',{name:'Jogo selecionado'});
+ await expect(painel).toContainText('Santos');
  const antes=await lerSave(page);
- // A faixa troca o confronto em destaque sem avançar a temporada.
- const datas=cal.locator('.cal-faixa button');
- await datas.nth(1).click();await expect(datas.nth(1)).toHaveAttribute('aria-pressed','true');
- await expect(cal.getByLabel('Jogo selecionado')).toContainText('Simular até este dia');
- await cal.getByRole('button',{name:'Voltar ao próximo jogo'}).click();
- await expect(cal.getByLabel('Próximo compromisso')).toBeVisible();
+ // Tocar em outro jogo mostra os detalhes sem avançar a temporada.
+ await cal.getByRole('button',{name:'Próximo mês'}).click();
+ await cal.locator('.cx-mes button:not([data-proximo])').first().click();
+ await expect(painel.getByRole('button',{name:'Simular até este dia'})).toBeVisible();
+ await painel.getByRole('button',{name:'Voltar ao próximo jogo'}).click();
+ await expect(painel.getByRole('button',{name:'Retomar partida'})).toBeVisible();
+ await cal.getByRole('button',{name:'Temporada inteira'}).click();
+ expect(await cal.locator('.cx-linha').count()).toBeGreaterThan(30);
+ await expect(cal.getByRole('region',{name:'Avançar a temporada'}).getByRole('button')).toHaveCount(4);
+ const areas=cal.getByRole('navigation',{name:'Áreas do calendário'});
+ await areas.getByRole('button',{name:'Competições'}).click();
  const expandir=cal.locator(".sig-expandir");
  await expandir.click();await expect(expandir).toHaveAttribute("aria-expanded","true");
  expect(await cal.locator(".cal-tabela tbody tr").count()).toBeGreaterThan(7);
- if(process.env.CAL_FOTO&&width!==320){
-  await cal.locator(".cal-tabela").evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-165));
-  await page.screenshot({path:"/mnt/data/Liga-"+width+".png"});
- }
  await expandir.click();
- await cal.locator('.cal-mais').click();
- await expect(cal.locator('.cal-mais')).toHaveText('Mostrar menos');
+ await areas.getByRole('button',{name:'Pelo mundo'}).click();
  expect(await cal.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  expect((await lerSave(page)).card.ligaPropria.indice).toBe(antes.card.ligaPropria.indice);
 });
@@ -60,6 +61,8 @@ for(const [width,height] of [[1366,768],[390,844],[320,640]])test('Painel de com
  const fechar=page.getByRole('button',{name:'Fechar janela'}).first();
  await expect(fechar).toBeVisible();await fechar.click();
  const antes=JSON.stringify((await lerSave(page)).card);
+ const areas=page.getByRole('navigation',{name:'Áreas do calendário'});
+ await areas.getByRole('button',{name:'Competições'}).click();
  const painel=page.getByRole('region',{name:'Competições da temporada'});
  await expect(painel.locator('.cal-tabela')).toBeVisible();
  await painel.getByRole('button',{name:/Libertadores/}).click();
@@ -79,9 +82,12 @@ for(const [width,height] of [[1366,768],[390,844],[320,640]])test('Painel de com
  await expect(painel.locator('.pc-legenda')).toContainText('Rebaixamento');
  await painel.getByRole('button',{name:'Jogos do time'}).click();
  await expect(painel.locator('.pc-jogos li').first()).toContainText('ª rodada');
- const filtro=page.getByRole('group',{name:'Filtrar calendário por competição'});
- await filtro.getByRole('button',{name:'Libertadores'}).click();
- await expect(page.getByRole('region',{name:'Últimos resultados'})).not.toContainText('Brasileirão');
+ await areas.getByRole('button',{name:'Resultados'}).click();
+ const resultados=page.getByRole('region',{name:'Partidas com resultado registrado'});
+ await expect(resultados.locator('.cx-voce').first()).toContainText(/Você/);
+ await resultados.getByRole('button',{name:'Libertadores',exact:true}).first().click();
+ await expect(resultados.locator('.cx-jogo small').first()).toContainText('Libertadores');
+ expect((await resultados.locator('.cx-jogo small').allTextContents()).every(t=>t.startsWith('Libertadores'))).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(JSON.stringify((await lerSave(page)).card)).toBe(antes);
 });

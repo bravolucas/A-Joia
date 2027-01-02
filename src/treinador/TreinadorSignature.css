@@ -281,6 +281,8 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
  .vc-shelf-header span{display:inline-block;color:var(--suave)}
  .ctm-empty{padding-block:26px;svg,i{color:var(--gelo)} p{font-size:14px}}
  .ctm-competition-grid button{border:1px solid transparent;border-radius:14px;background:var(--interno);&:hover{border-color:var(--gelo)} :is(span,small,p){font-size:13px;letter-spacing:0;text-transform:none;color:var(--suave)}}
+ .ctm-competition-grid button :is(em,b,i,div){font-size:13px}
+ .mt-forecast span{font-size:13px;color:var(--suave)}
  .ctm-competition-grid button strong{font:700 18px/1.25 Oswald,sans-serif;color:var(--texto)}
  .ctm-panel .ctm-panel{margin:0 20px 16px;border:0;border-radius:12px;background:var(--interno)}
  .ctm-view-carreira .ctm-club-information{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
@@ -289,3 +291,7 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
 }
 html body .rp.ct-root:has(.ct-sig)>header :is(span,div,p){letter-spacing:0;text-transform:none}
 @media(max-width:650px){html body .rp.ct-root .ct.ct-manager.ct-sig .mk-topo{.mk-proximo{display:none} .ctm-form{margin-left:auto}}}
+html body .rp.ct-root:has(.ct-sig)>header .display{font-size:14px}
+@media(min-width:651px) and (max-width:1023px){html body .rp.ct-root .ct.ct-manager.ct-sig{.mk-topo{scroll-margin-top:146px} .ctm-sidebar{top:72px}}}
+@media(max-width:400px){html body .ct-sig .ctm-league-summary{flex-wrap:wrap;>div{min-width:0;flex:1 1 160px}}}
+html body .ct-sig .ctm-panel-heading .hf-abrir{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#12233a;color:#f3f7fb;font:600 14px Inter,sans-serif}

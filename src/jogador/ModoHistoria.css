@@ -68,3 +68,31 @@ html body .hist .anuncio-transferencia{
 
 /* Peças que leem as cores do tema antigo recebem a paleta do modo. */
 html[data-visual] :is(.hist,.ct-sig,.ct-hist){--dx-fundo:#050d1a;--dx-superficie:#0b1828;--dx-elevada:#12233a;--dx-borda:#ffffff1c;--dx-texto:#f3f7fb;--dx-secundario:#a9bbce;--dx-acento:#9bdeff;--dx-positivo:#8fe3b0;--dx-negativo:#ffa99e}
+/* Ecos da temporada, filtros e fases: sem verde nem dourado. */
+html body .hist{
+ .jr-ecos :is(p,article){background:#0b1828;border-color:#ffffff1c;border-radius:14px;font-size:14px;line-height:1.5;color:#c1cfdd}
+ .jr-ecos strong{font:600 16px/1.35 Inter,sans-serif;color:#f3f7fb} .jr-ecos small{font-size:13px;letter-spacing:0;color:#a9bbce}
+ .jr-ecos-compacto{max-height:110px}
+ .jr-filtros button{min-height:44px;background:#12233a;border:0;border-radius:12px;font-size:13px;color:#c1cfdd}
+ .jr-filtros button[aria-pressed=true]{background:#9bdeff;color:#082036}
+ .jr-fases b{font-size:12px}
+}
+/* Perfil na Central: contrato, desenvolvimento, relações e legado. */
+html body .hist .jr-painel{
+ :is(.jr-contrato,.jr-fichas)>div,:is(.jr-sat,.jr-passo,.jr-torcidas li,.jr-vinculos p,.jr-interesses p,.jr-ups span){background:#12233a;border-color:transparent;border-radius:12px}
+ :is(.jr-contrato,.jr-fichas) dt{font:500 13px/1.35 Inter,sans-serif;letter-spacing:0;text-transform:none;color:#a9bbce}
+ :is(.jr-contrato,.jr-fichas) dd,.jr-passo strong,.jr-torcidas :is(b,li>span:not(.jr-escala)){font-size:15px;color:#f3f7fb}
+ .jr-fichas :is(dd,small){white-space:normal;overflow:visible}
+ :is(.jr-contrato,.jr-fichas)>div,.jr-sat,.jr-passo{padding:12px 14px}
+ .jr-passo button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#1a3150;color:#f3f7fb;font-size:14px}
+ .jr-passo{border-left:0} .jr-passo-alerta strong{color:#ffa99e} .jr-passo-oportunidade strong{color:#8fe3b0}
+ .jr-conselho{color:#c1cfdd} .jr-lembranca{border-left:0;padding-left:0}
+ .jr-escala i{background:#9bdeff}
+ .jr-perfil{grid-template-columns:104px minmax(0,1fr)} .jr-minicampo{width:104px;align-self:start}
+ .jr-pos{font-size:11px} .jr-pos-natural{background:#9bdeff;color:#082036} .jr-pos-possivel{background:#050d1ab3;color:#f3f7fb;border-color:#9bdeff88}
+ .jr-ups span{font-size:13px;padding:10px 12px} .jr-ups b{font-size:14px;color:#f3f7fb} .jr-ups small{font-size:13px;max-width:none}
+ .jr-sat-satisfeito,.jr-moral-alta{color:#8fe3b0!important} .jr-sat-incomodado,.jr-moral-media{color:#f3f7fb!important} .jr-sat-insatisfeito,.jr-moral-baixa{color:#ffa99e!important}
+ .jr-consultar{background:#12233a;border:0;border-radius:12px;color:#9bdeff;font-size:14px;padding:0 16px}
+}
+html body [data-jornada=signature] .jr-marcas{article strong{color:#f3f7fb} article>a{display:block;margin-top:6px;font-size:14px}}
+@media(max-width:600px){html body .hist .jr-painel .jr-perfil{grid-template-columns:1fr} html body .hist .jr-painel .jr-minicampo{justify-self:center;width:120px}}

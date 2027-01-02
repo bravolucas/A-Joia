@@ -30,7 +30,7 @@ import {formatarValor} from './rapido.js';
 import {idolatria} from './progressaoRapida.js';
 import {nivelMoral,papelPrometido,papelReal,proximosPassos,satisfacaoTempoDeJogo,torcidasDoJogador} from './perfilJogador.js';
 
-const COORD_POS={GOL:[50,92],ZAG:[50,76],LD:[86,68],LE:[14,68],VOL:[50,62],ALD:[88,50],ALE:[12,50],MC:[50,48],MD:[84,40],ME:[16,40],MEI:[50,34],PD:[82,22],PE:[18,22],SA:[50,22],CA:[50,10]};
+const COORD_POS={GOL:[50,92],ZAG:[50,76],LD:[86,68],LE:[14,68],VOL:[50,62],ALD:[88,50],ALE:[12,50],MC:[50,48],MD:[84,40],ME:[16,40],MEI:[50,34],PD:[82,22],PE:[18,22],SA:[50,22],CA:[50,10],ATA:[50,10]};
 /** Mini-campo como na ficha do FM: posição natural e funções possíveis. */
 function MiniCampo({atual,alternativas=[]}){
  return <div className="jr-minicampo" role="img" aria-label={`Posição ${atual}${alternativas.length?`; também pode atuar como ${alternativas.join(', ')}`:''}`}>

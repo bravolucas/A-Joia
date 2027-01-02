@@ -63,8 +63,9 @@ html body .rp-jogador>header.atlas-hud>div{
 }
 @media(max-width:379px){
  .atlas-faixa{gap:6px}
- .atlas-identidade>:first-child:not(:last-child){display:none}
- .atlas-temporada .jr-fases{gap:4px;font-size:12px}
+ .atlas-identidade>:first-child:not(:last-child),.atlas-temporada .jr-fases i{display:none!important}
+ .atlas-identidade>div>span{gap:0;svg,img{margin-right:4px}}
+ .atlas-temporada .jr-fases{gap:8px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.atlas-hud button{transition:none}}
 .atlas-hud .jr-fases .jr-atual b{background:#9bdeff;border-color:#9bdeff;color:#082036}

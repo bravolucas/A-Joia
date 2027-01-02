@@ -83,7 +83,7 @@ html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px 
 .sov-resultado .janela-contexto,.sov-resultado .cp-copa-intro>.font-extrabold{color:#f3f7fb;font-family:Oswald,sans-serif;font-style:normal}
 .sov-resultado .cp-pill.cp-branca{min-height:52px;border:0;border-radius:12px;background:#9bdeff;box-shadow:none;color:#082036;font:700 16px Inter,sans-serif;text-transform:none}
 [data-festa="signature"]>.rp-btn.rp-ouro{
-  background:#9bdeff;border-radius:28px;color:#091b30;font:600 17px Oswald,sans-serif;
+  background:#9bdeff;border-radius:16px;color:#091b30;font:600 17px Oswald,sans-serif;
 }
 @media(min-width:1000px){
   .rp [data-selecao="signature"]>section:first-child{grid-row:1;padding-right:300px}

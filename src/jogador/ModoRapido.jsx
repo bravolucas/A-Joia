@@ -744,7 +744,7 @@ function MelhoresCarreiras() {
       <ol className="rp-painel p-3 flex flex-col gap-2">
         {hall.map((h, i) => (
           <li key={h.id} className="flex items-center gap-3">
-            <span className="font-stat text-lg w-6 text-center" style={{ color: i === 0 ? "#EBC557" : "#9EB5C9" }}>{i + 1}</span>
+            <span className="font-stat text-lg w-6 text-center" style={{ color: i === 0 ? "var(--gelo,#EBC557)" : "#9EB5C9" }}>{i + 1}</span>
             <div className="min-w-0 flex-1">
               <div className="text-[16px] font-semibold text-[#F2F5F3] truncate">{h.nome} <span className="text-[13px] font-normal text-[#9EB5C9]">· {h.posicao}{h.diario ? " · do dia" : ""}</span></div>
               <div className="text-[13px] text-[#9EB5C9]"><Icone e={h.icone} /> {h.nivel} · {h.gols} gols · {h.titulos} títulos</div>
@@ -768,7 +768,7 @@ function CabecalhoMomento({ c, momento, onReacao }) {
       <ReacaoAntigoClube c={c} momento={{...momento,adversario:adv}} onReacao={onReacao}/>
       <div className="vf-matchbar vf-confronto" aria-label="Confronto da decisão"><span className="vf-match-club">{selecao?<Bandeira nac={c.nac} size={30}/>:<ClubDot club={clubeDe(c.emprestimo?.destino||c.clubeNome)} size={32}/>}<strong>{selecao?nacDe(c.nac).label:c.emprestimo?.destino||c.clubeNome}</strong></span><span className="vf-versus">VS<small>{contexto.contexto.fase}</small></span><span className="vf-match-club vf-adversario">{adv&&<>{selecao?<Bandeira nac={adv.id} size={30}/>:<ClubDot club={clubeDe(adv.nome)} size={32}/>}<strong>{adv.nome}</strong></>}</span></div>
       <p className="vf-contexto-lance">{momento.lance?`${momento.lance.disputa?`Pênaltis · ${momento.lance.gp}–${momento.lance.gc} no jogo`:`${momento.lance.minuto}′ · ${momento.lance.gp}–${momento.lance.gc}`} · `:''}{contexto.contexto.situacao}</p>
-      <span className="rp-chip" style={{ color: "#EBC557", background: "rgba(216,180,74,.14)" }}>
+      <span className="rp-chip" style={{ color: "var(--gelo,#EBC557)", background: "rgba(216,180,74,.14)" }}>
         {momento.total > 1 ? `Desafio ${momento.ordem} de ${momento.total}` : "Momento decisivo"} · {NOME_MINI[mini]}
       </span>
       <h2 className="display text-lg text-[#F2F5F3] mt-3">{momento.titulo}</h2>
@@ -1416,7 +1416,7 @@ function TelaTraco({ signature, c, opcoes, onEscolher }) {
   return (
     <div className={`rp-tracos max-w-xl mx-auto px-4 py-6 flex flex-col gap-4 rp-entra ${signature?"sig-tracos":""}`}>
       <div>
-        <span className="rp-chip" style={{ color: "#EBC557", background: "rgba(216,180,74,.14)" }}>Marco {marco} de 3 · {c.idade} anos</span>
+        <span className="rp-chip" style={{ color: "var(--gelo,#EBC557)", background: "rgba(216,180,74,.14)" }}>Marco {marco} de 3 · {c.idade} anos</span>
         <h2 className="display text-lg text-[#F2F5F3] mt-3">Que jogador você quer ser?</h2>
         <p className="text-[17px] text-[#9EB5C9] mt-1">Escolha um traço. Ele fica com você até o fim e muda como sua carreira é simulada.</p>
       </div>
@@ -1863,8 +1863,8 @@ function CartaFinal({ c }) {
   const totalTitulos = c.lista.filter((x) => !ehPremioIndividual(x.tipo)).length;
   return (
     <div className="rp-carta w-full rounded-[28px] p-[2px]" style={{ background: `linear-gradient(160deg, ${L.nivel.cor}, #071321 55%, ${L.nivel.cor})` }}>
-      <div className="rounded-[26px] p-5 relative overflow-hidden" style={{ background: "linear-gradient(170deg, #17201C, #071321)" }}>
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(180deg, rgba(7,19,33,.35) 0%, rgba(23,32,28,.85) 70%, #17201C 100%), url(${fotoDoNivel(L.nivel)}) center/cover` }} />
+      <div className="rounded-[26px] p-5 relative overflow-hidden" style={{ background: "var(--painel, linear-gradient(170deg, #17201C, #071321))" }}>
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(180deg, rgba(5,13,26,.6) 0%, rgba(8,18,32,.86) 70%, var(--painel, #17201C) 100%), url(${fotoDoNivel(L.nivel)}) center/cover` }} />
         <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full opacity-20 blur-2xl" style={{ background: L.nivel.cor }} />
         <div className="flex items-start justify-between relative">
           <div>
@@ -1931,7 +1931,7 @@ function PopupPosCarreira({ c, onFechar }) {
   const pc = c.posCarreira;
   return (
     <TelaCheia rotulo={`Depois da bola: ${pc.nome}`} cor={pc.cor} onFechar={onFechar} botao="Ver o legado" centro={false}>
-      <div className="-mx-4 -mt-6 h-36 relative shrink-0" style={{ background: `linear-gradient(180deg, rgba(11,11,12,.1), #0B0B0C), url(${FOTO_POS_CARREIRA[pc.id] || ARTE.porDoSol}) center/cover` }}>
+      <div className="-mx-4 -mt-6 h-36 relative shrink-0" style={{ background: `linear-gradient(180deg, transparent, var(--chao, #0B0B0C)), url(${FOTO_POS_CARREIRA[pc.id] || ARTE.porDoSol}) center/cover` }}>
         <div className="absolute left-4 bottom-1 flex items-center gap-3">
           <span className="w-12 h-12 rounded-2xl flex items-center justify-center text-[26px] border border-white/15" style={{ background: `${pc.cor}33` }}><Icone e={pc.icone} size={26} cor={pc.cor} /></span>
           <span>
@@ -1940,7 +1940,7 @@ function PopupPosCarreira({ c, onFechar }) {
           </span>
         </div>
       </div>
-      <div className="cp-pop text-[24px] font-black leading-tight text-center mt-2" style={{ color: pc.cor }}>{pc.manchete}</div>
+      <div className="cp-pop text-[24px] font-black leading-tight text-center mt-2" style={{ color: `var(--claro,${pc.cor})` }}>{pc.manchete}</div>
       {pc.numeros?.length > 0 && (
         <div className={`grid gap-2 ${pc.numeros.length > 2 ? "grid-cols-4" : "grid-cols-2"}`}>
           {pc.numeros.map(([k, v], i) => (
@@ -1952,7 +1952,7 @@ function PopupPosCarreira({ c, onFechar }) {
         </div>
       )}
       {pc.titulos?.length > 0 && (
-        <div className="rounded-[20px] p-3 border border-[#CA8A04]/50" style={{ background: "linear-gradient(160deg, rgba(234,179,8,.14), #161618 65%)" }}>
+        <div className="rounded-[20px] p-3 border border-[#CA8A04]/50" style={{ background: "var(--dentro, linear-gradient(160deg, rgba(234,179,8,.14), #161618 65%))" }}>
           <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FACC15] mb-2">{pc.titulos.length} {pc.titulos.length > 1 ? "conquistas" : "conquista"}</div>
           <TacasAgrupadas titulos={pc.titulos} size={34} />
         </div>
@@ -2153,7 +2153,7 @@ function GaleriaFim({ c, signature }) {
           const tits = titulosDe(k.nome);
           return (
             <div key={k.nome} className={`relative overflow-hidden rounded-[18px] p-2.5 flex flex-col items-center ${alta ? "lg:min-h-[400px] lg:justify-center" : ""} min-h-[200px] cp-surge`}
-              style={{ background: `linear-gradient(180deg, ${cor}CC, ${cor}55 55%, #141416)`, animationDelay: `${0.2 + i * 0.05}s` }}>
+              style={{ background: `linear-gradient(180deg, ${cor}CC, ${cor}55 55%, var(--dentro, #141416))`, animationDelay: `${0.2 + i * 0.05}s` }}>
               <div className="absolute inset-0 flex items-center justify-center opacity-[.09] pointer-events-none" aria-hidden="true" style={{ transform: "scale(3.2)" }}><ClubDot club={cl} size={60} /></div>
               <div className="absolute top-2 left-3 text-[10px] font-bold text-white/50">{k.de === k.ate ? k.de : `${k.de}–${k.ate}`}</div>
               <div className="relative mt-4"><ClubDot club={cl} size={52} /></div>
@@ -2349,7 +2349,7 @@ function TelaFim({ c, onNova, onSair, onPosCarreira, onComecarTecnico }) {
           {Object.entries(L.partes).map(([k, v]) => (
             <div key={k}>
               <div className="flex justify-between text-[15px]"><span className="text-[#C9D9E8]">{rotulos[k]}</span><span className="font-stat">{v}</span></div>
-              <Barra valor={(v / Math.max(1, L.pontos)) * 100} cor="#D8B44A" />
+              <Barra valor={(v / Math.max(1, L.pontos)) * 100} cor="var(--gelo,#D8B44A)" />
             </div>
           ))}
         </div>
@@ -2716,7 +2716,7 @@ function TelaCopa({ signature=false, c, card, onAvancar, jogadaSalva, onRegistra
           const feito = i < faseAtual, agora = i === faseAtual;
           return (
             <div key={f} className="flex flex-col items-center gap-1">
-              <div className="h-1.5 w-full rounded-full" style={{ background: feito ? "#9BDEFF" : agora ? "linear-gradient(90deg,#EBC557,#FDE68A)" : "rgba(255,255,255,.08)" }} />
+              <div className="h-1.5 w-full rounded-full" style={{ background: feito ? "#9BDEFF" : agora ? "var(--gelo,linear-gradient(90deg,#EBC557,#FDE68A))" : "rgba(255,255,255,.08)" }} />
               <span className={`text-[11px] font-bold ${agora ? "text-[#EBC557]" : feito ? "text-[#BCEAFF]" : "text-[#52525B]"}`}>{f}</span>
             </div>
           );

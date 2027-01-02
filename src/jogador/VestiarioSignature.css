@@ -13,7 +13,7 @@
 .vs-cena{position:absolute;inset:0;isolation:isolate;animation:vs-chegada .8s ease-out both}
 .vs-foto{width:100%;height:100%;object-fit:fill;display:block}
 .vs-sombra{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#07121ee8 0%,#07121eb8 24%,transparent 37%),linear-gradient(0deg,#050d18b3,transparent 17%)}
-.vs-placa{position:absolute;z-index:1;left:64.2%;top:10.8%;transform:translateX(-50%);background:linear-gradient(135deg,#23303b,#121c24);border:1px solid #6d6351;box-shadow:0 3px 6px #0009,inset 0 1px #ffffff1c;max-width:31%;padding:3px 10px;color:#9bdeff;font:600 clamp(9px,1.2vw,16px)/1.2 var(--vs-display);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs-placa{position:absolute;z-index:1;left:64.2%;top:10.8%;transform:translateX(-50%);background:#12233a;border:1px solid #6d6351;box-shadow:0 3px 6px #0009;max-width:31%;padding:3px 10px;color:#9bdeff;font:600 clamp(9px,1.2vw,16px)/1.2 var(--vs-display);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vs-placa b{border-left:1px solid #9bdeff;margin-left:8px;padding-left:8px}
 .vs-camisa{position:absolute;left:64.2%;top:18.4%;transform:translateX(-50%);width:28%;height:56%;z-index:2;filter:drop-shadow(8px 12px 12px #000b);pointer-events:none}
 .vs-camisa .vf-camisa{height:100%;width:100%;filter:brightness(.96) contrast(1.05) drop-shadow(0 2px 2px #0009)}
@@ -38,7 +38,7 @@
 .vs-alvo-camisa{top:65%;left:64.2%}
 .vs-alvo-bolsa{transform:translate(-100%,-50%)}
 .vs-objetos{display:none}
-.vs-consulta{min-height:62px;position:relative;display:flex;align-items:center;gap:24px;padding:12px 24px;background:linear-gradient(120deg,#14273d,#0b1624);border-top:1px solid #78684d}
+.vs-consulta{min-height:62px;position:relative;display:flex;align-items:center;gap:24px;padding:12px 24px;background:#0b1828;border-top:1px solid #78684d}
 .vs-consulta>div{flex:1;min-width:0}
 .vs-consulta h2{font:600 19px/1.2 var(--vs-display);color:#c8eeff;margin:0 0 3px}
 .vs-consulta p{margin:0;color:#c3cdd7;font:400 12px/1.4 Inter,sans-serif}
@@ -49,7 +49,7 @@
 .vs-fechar-info{position:absolute;right:14px;top:11px;width:28px;height:28px;border:1px solid #63768b;background:#102035;color:#c8eeff;font-size:19px;cursor:pointer}
 .vs-rodape{border-top:1px solid #504a3f;position:sticky;bottom:0;z-index:5;box-shadow:0 -8px 16px #0003}
 .vs-rodape>span{color:#c5cbd0;font:500 12px/1.3 Inter,sans-serif}
-.vs-avancar{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:46px;padding:10px 18px;min-width:230px;background:#9bdeff;color:#142238;border:1px solid #9bdeff;border-bottom:4px solid #9bdeff;box-shadow:inset 0 1px #c8eeff;font:700 17px/1.1 var(--vs-display);cursor:pointer}
+.vs-avancar{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:46px;padding:10px 18px;min-width:230px;background:#9bdeff;color:#142238;border:1px solid #9bdeff;border-bottom:4px solid #9bdeff;box-shadow:none;font:700 17px/1.1 var(--vs-display);cursor:pointer}
 .vs-avancar:hover,.vs-pular:hover{filter:brightness(1.12)}
 .vs-dialog button:focus-visible{outline:2px solid #c8eeff;outline-offset:3px}
 @keyframes vs-chegada{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}

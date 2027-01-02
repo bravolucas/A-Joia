@@ -81,31 +81,31 @@ html body dialog.ft-signature.ft-apresentacao .dx-cenario-celebracao img{height:
 
 /* Bola de Ouro: mesma cerimônia, com a moldura da tela nova. */
 dialog.ft-signature.ft-apresentacao>.cb-bola{background:transparent;border:0;padding:16px clamp(12px,3vw,24px)}
-.ft-signature .cb-bola .cb-eyebrow{font:600 14px Inter,sans-serif;letter-spacing:0;color:#c1cfdd}
-.ft-signature .cb-cinema{border-color:var(--linha);border-radius:16px;box-shadow:none}
-.ft-signature .cb-cinema.cb-cinema-modular{background:linear-gradient(0deg,#050d1add,transparent 60%),linear-gradient(135deg,#1b3a59,#0b1828)}
-.ft-signature .cb-cinema .cb-cinema-cortina{font:700 clamp(24px,5vw,52px) Oswald,sans-serif;letter-spacing:0;background:radial-gradient(circle at 50%,#1b3a59,transparent 58%),#050d1af2;color:var(--claro)}
-.ft-signature .cb-cinema .cb-cinema-cortina small{font-size:12px;letter-spacing:0;color:var(--suave)}
-.ft-signature .cb-cinema .cb-cinema-informacao strong{font:700 clamp(23px,6vw,52px)/1.1 Oswald,sans-serif;letter-spacing:0}
-.ft-signature .cb-cinema .cb-cinema-informacao>span:last-child{font:500 13px/1.3 Inter,sans-serif}
-.ft-signature .cb-cinema-modular .cb-cinema-informacao{bottom:12%;padding-left:5%}
-.ft-signature .cb-cinema-selo{font-size:12px;letter-spacing:0;color:#c1cfdd}
-.ft-signature .cb-bola .cb-cena-acoes h1{font:700 clamp(20px,4vw,30px)/1.2 Oswald,sans-serif;color:var(--claro)}
-.ft-signature .cb-bola .cb-rever{color:var(--claro);background:var(--dentro);border:1px solid var(--linha);border-radius:12px;min-height:44px;font-size:13px}
-.ft-signature .cb-bola .cb-rever:is(:hover,:focus-visible){border-color:var(--gelo)}
-.ft-signature .cb-bola>h2{font:700 17px Oswald,sans-serif;letter-spacing:0}
-.ft-signature .cb-bola:has(.cb-ranking)>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.ft-signature .cb-bola .cb-nome{font-size:18px;font-weight:700;color:var(--claro)}
-.ft-signature .cb-nome small{font-size:13px;color:var(--suave)}
-.ft-signature .cb-bola :is(.cb-emocao,.cb-ausente){color:#c1cfdd;font:400 14px/1.45 Inter,sans-serif}
-.ft-signature .cb-ranking{display:grid;gap:6px;max-width:none}
-.ft-signature .cb-ranking li{border:1px solid transparent;background:var(--dentro);border-radius:12px;font-size:14px;line-height:1.3}
-.ft-signature .cb-ranking li.cb-eu{border-color:var(--gelo)}
-.ft-signature .cb-ranking b{font:700 22px Oswald,sans-serif}
-.ft-signature .cb-ranking small{font-size:12px;color:var(--suave)}
+:is(.ft-signature,.hist) .cb-bola .cb-eyebrow{font:600 14px Inter,sans-serif;letter-spacing:0;color:#c1cfdd}
+:is(.ft-signature,.hist) .cb-cinema{border-color:var(--linha);border-radius:16px;box-shadow:none}
+:is(.ft-signature,.hist) .cb-cinema.cb-cinema-modular{background:linear-gradient(0deg,#050d1add,transparent 60%),linear-gradient(135deg,#1b3a59,#0b1828)}
+:is(.ft-signature,.hist) .cb-cinema .cb-cinema-cortina{font:700 clamp(24px,5vw,52px) Oswald,sans-serif;letter-spacing:0;background:radial-gradient(circle at 50%,#1b3a59,transparent 58%),#050d1af2;color:var(--claro)}
+:is(.ft-signature,.hist) .cb-cinema .cb-cinema-cortina small{font-size:12px;letter-spacing:0;color:var(--suave)}
+:is(.ft-signature,.hist) .cb-cinema .cb-cinema-informacao strong{font:700 clamp(23px,6vw,52px)/1.1 Oswald,sans-serif;letter-spacing:0}
+:is(.ft-signature,.hist) .cb-cinema .cb-cinema-informacao>span:last-child{font:500 13px/1.3 Inter,sans-serif}
+:is(.ft-signature,.hist) .cb-cinema-modular .cb-cinema-informacao{bottom:12%;padding-left:5%}
+:is(.ft-signature,.hist) .cb-cinema-selo{font-size:12px;letter-spacing:0;color:#c1cfdd}
+:is(.ft-signature,.hist) .cb-bola .cb-cena-acoes h1{font:700 clamp(20px,4vw,30px)/1.2 Oswald,sans-serif;color:var(--claro)}
+:is(.ft-signature,.hist) .cb-bola .cb-rever{color:var(--claro);background:var(--dentro);border:1px solid var(--linha);border-radius:12px;min-height:44px;font-size:13px}
+:is(.ft-signature,.hist) .cb-bola .cb-rever:is(:hover,:focus-visible){border-color:var(--gelo)}
+:is(.ft-signature,.hist) .cb-bola>h2{font:700 17px Oswald,sans-serif;letter-spacing:0}
+:is(.ft-signature,.hist) .cb-bola:has(.cb-ranking)>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:is(.ft-signature,.hist) .cb-bola .cb-nome{font-size:18px;font-weight:700;color:var(--claro)}
+:is(.ft-signature,.hist) .cb-nome small{font-size:13px;color:var(--suave)}
+:is(.ft-signature,.hist) .cb-bola :is(.cb-emocao,.cb-ausente){color:#c1cfdd;font:400 14px/1.45 Inter,sans-serif}
+:is(.ft-signature,.hist) .cb-ranking{display:grid;gap:6px;max-width:none}
+:is(.ft-signature,.hist) .cb-ranking li{border:1px solid transparent;background:var(--dentro);border-radius:12px;font-size:14px;line-height:1.3}
+:is(.ft-signature,.hist) .cb-ranking li.cb-eu{border-color:var(--gelo)}
+:is(.ft-signature,.hist) .cb-ranking b{font:700 22px Oswald,sans-serif}
+:is(.ft-signature,.hist) .cb-ranking small{font-size:12px;color:var(--suave)}
 @media(min-width:740px) and (min-height:680px){
- .ft-signature .cb-ranking{grid-template-columns:repeat(3,minmax(0,1fr))}
- .ft-signature .cb-bola .cb-cinema{max-height:38dvh}
+ :is(.ft-signature,.hist) .cb-ranking{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :is(.ft-signature,.hist) .cb-bola .cb-cinema{max-height:38dvh}
 }
 @media(max-width:650px){
  .ft-signature .ft-cabecalho{padding:12px 14px}.ft-signature .ft-cabecalho>span{font-size:17px;white-space:nowrap}
@@ -113,3 +113,5 @@ dialog.ft-signature.ft-apresentacao>.cb-bola{background:transparent;border:0;pad
  .ft-signature.ft-modal>footer{padding:10px 14px}
  .ft-signature .ft-comp>b{max-width:96px}
 }
+
+.hist .cb-bola{--claro:#f3f7fb;--suave:#a9bbce;--dentro:#12233a;--linha:#ffffff1c;--gelo:#9bdeff;background:#0b1828;border-color:#ffffff1c;border-radius:16px;box-shadow:none}

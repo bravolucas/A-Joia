@@ -2,7 +2,7 @@
  --champagne:#9bdeff;
  container-type:inline-size;
  padding:0 12px 12px;
- background:linear-gradient(155deg,#163454,#08192d 48%);
+ background:#12233a;
  border:1px solid #8db6e536;border-radius:20px;overflow:hidden;
 }
 #csg-trajetoria .rp-historico-titulo{
@@ -22,10 +22,10 @@
 #csg-trajetoria .rp-historico .grid>span:nth-child(2){flex-wrap:wrap;gap:4px}
 #csg-trajetoria .rp-historico .grid>span:nth-child(2) .truncate{white-space:normal;overflow-wrap:anywhere;min-width:0;flex:1 1 52px}
 #csg-trajetoria .rp-historico .grid>span:nth-last-child(-n+3){justify-content:center;text-align:center;color:#deebff}
-#csg-trajetoria .rp-historico .rp-historico-linha{background:#96caff0a;opacity:1;box-shadow:inset 0 1px #b9dfff12}
-#csg-trajetoria .rp-historico .rp-historico-atual{background:linear-gradient(105deg,#345679,#183452);border:none;box-shadow:inset 3px 0 var(--champagne),inset 0 1px #ffffff29}
+#csg-trajetoria .rp-historico .rp-historico-linha{background:#96caff0a;opacity:1;box-shadow:none}
+#csg-trajetoria .rp-historico .rp-historico-atual{background:#1a3150;border:none;box-shadow:inset 3px 0 var(--champagne)}
 #csg-trajetoria .rp-historico .cp-ovr{background:#071829;color:#d1e6fb;border:1px solid #a8caea40}
-#csg-trajetoria .rp-historico-atual .cp-ovr{background:linear-gradient(#c8eeff,#9bdeff);color:#102037}
+#csg-trajetoria .rp-historico-atual .cp-ovr{background:#9bdeff;color:#102037}
 #csg-trajetoria .rp-historico .cp-card>button{min-height:38px;text-align:center;border-radius:12px;padding:6px;color:var(--champagne);background:#061426;margin:4px 0}
 #csg-trajetoria .rp-historico .cp-card>button:is(:hover,:focus-visible){background:var(--champagne);color:#07182a}
 @container (max-width:330px){

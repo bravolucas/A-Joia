@@ -2,8 +2,8 @@
 .dj-faixas{display:none}
 .arena-signature .arena-quadro{--ouro:#9bdeff;--marfim:#f3f7fb;--gelo:#c9dced}
 .arena-signature .arena-quadro .vf-confronto{
- background:linear-gradient(105deg,#183652,#07192f 47%,#16324f);
- border:1px solid #d2e8ff35;box-shadow:inset 0 1px #fff2;
+ background:#12233a;
+ border:0;box-shadow:none;
 }
 .arena-signature .arena-quadro .vf-versus{color:var(--ouro);font:700 20px Oswald,sans-serif}
 .arena-signature .arena-quadro .vf-contexto-lance{color:var(--gelo)}
@@ -12,14 +12,14 @@
  color:var(--marfim);font:600 clamp(16px,2vw,25px)/1.2 Oswald,sans-serif;
 }
 .arena-signature .dj-painel,.arena-signature .arena-quadro.lc .lc-jogo{
- background:linear-gradient(135deg,#15314dea,#08182c 60%);border-color:#adc9eb4a;box-shadow:inset 0 1px #fff2
+ background:#0b1828;border-color:#ffffff1c;box-shadow:none
 }
 .arena-signature .dj-painel>header>b,.arena-signature .lc-jogo>header>b{
  font-family:Oswald,sans-serif;color:var(--marfim)
 }
 .arena-signature .dj-painel>header>span,.arena-signature .arena-quadro.lc .lc-jogo>header>span,.arena-signature .dj-rival{color:var(--ouro)}
 .arena-signature .dj-painel>header>p,.arena-signature .lc-dica{color:var(--gelo)}
-.arena-signature .dj-campo{background:linear-gradient(140deg,#071829,#10263c);box-shadow:inset 0 0 0 1px #c6ddf533;filter:drop-shadow(0 5px 9px #030b19a0)}
+.arena-signature .dj-campo{background:none}
 .arena-signature .dj-faixas{display:block}
 .arena-signature .dj-campo>g>circle:first-child{stroke:#ffd3bb;stroke-width:1}
 .arena-signature .dj-campo>circle[fill="#9bdeff"]{stroke:#f3f7fb;stroke-width:2;filter:drop-shadow(0 0 5px #9bdeff)}
@@ -27,11 +27,11 @@
 .arena-signature .arena-quadro .vf-falta-alvos button,
 .arena-signature .arena-quadro .vf-passe-opcoes button,
 .arena-signature .arena-quadro.lc .lc-opcoes button{
- background:linear-gradient(150deg,#254768,#10263e);color:var(--marfim);border-color:#abc9e44d;box-shadow:inset 0 1px #fff2,0 2px #061324
+ background:#12233a;color:var(--marfim);border-color:transparent;box-shadow:none
 }
 .arena-signature .dj-escolhas button:is(:hover,:focus-visible),
 .arena-signature .arena-quadro :is(.vf-falta-alvos,.vf-passe-opcoes,.lc-opcoes) button:not(:disabled):is(:hover,:focus-visible){
- background:linear-gradient(150deg,#375a7a,#19354e);border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro),inset 0 0 20px #9bdeff26
+ background:#1a3150;border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro)
 }
 .arena-signature .dj-escolhas strong{font-family:Oswald,sans-serif;}
 .arena-signature .dj-escolhas small{color:var(--gelo)}
@@ -45,8 +45,8 @@
 .arena-signature .arena-quadro.lc .lc-controles{background:#10263d;border-color:#c9dcf529}
 .arena-signature .arena-quadro .lc-impacto{background:#06152cba}
 .arena-signature .arena-quadro :is(.dj-continuar,.lc-continuar,.lc-saltar,.mini-continuar){
- background:#9bdeff;color:#0a1a2c;border-radius:26px;box-shadow:inset 0 -3px #12233a40;
- font:600 16px/1.2 Oswald,sans-serif;
+ background:#9bdeff;color:#0a1a2c;border-radius:12px;box-shadow:none;
+ font:700 16px/1.2 Inter,sans-serif;
 }
 .arena-signature .arena-quadro .mini-feedback>p,.arena-signature .arena-quadro .lc-ajuda{color:var(--gelo)}
 @media(max-width:360px){.arena-signature .dj-numero{width:20px;height:20px;font-size:12px}.arena-signature .dj-escolhas button{gap:6px}}
@@ -55,3 +55,26 @@
  .arena-signature .arena-quadro.lc .lc-dica{padding-bottom:4px}
  .arena-signature .arena-quadro.lc .lc-tempo{margin-block:5px}
 }
+
+.arena-signature{
+ .arena-quadro .vf-confronto .vf-match-club strong{font-size:15px}
+ .arena-quadro .vf-contexto-lance{font-size:14px}
+ .arena-quadro .vf-cabecalho-momento .rp-chip{font-size:13px;letter-spacing:0;text-transform:none}
+ .arena-quadro .vf-versus small{font-size:12px;letter-spacing:0;text-transform:none}
+ :is(.dj-painel,.lc-jogo)>header>span{font:600 13px Inter,sans-serif;letter-spacing:0;text-transform:lowercase;&::first-letter{text-transform:uppercase}}
+ :is(.dj-painel,.lc-jogo)>header>b{letter-spacing:0;font-weight:700}
+ .dj-painel>header>p,.dj-resultado p,.lc-dica{font-size:14px}
+ .dj-escolhas strong{font-size:17px;font-weight:700} .dj-escolhas small{font-size:13px}
+ .dj-escolhas em{font:600 12px/1.25 Inter,sans-serif;letter-spacing:0;text-transform:none;max-width:90px}
+ .dj-rival{font-size:13px;color:#a9bbce}
+ .dj-resultado>span{font-size:13px;letter-spacing:0;text-transform:none;color:#c1cfdd}
+ .dj-resultado>strong{text-transform:lowercase;letter-spacing:0;font-weight:700;&::first-letter{text-transform:uppercase}}
+ .dj-resultado>.jr-festa-lance strong{font-size:13px;color:#9bdeff}
+ .dj-campo text[font-size="8"]{display:none}
+}
+@media(max-height:650px) and (max-width:600px){.arena-signature{
+ .arena-quadro .vf-cabecalho-momento .rp-chip,.arena-quadro .vf-contexto-lance,.dj-painel>header>p,.dj-escolhas small,.dj-rival{font-size:12px}
+ .dj-escolhas strong{font-size:14px} .dj-painel>header>span,.arena-quadro .vf-cabecalho-momento .rp-chip,.arena-quadro .vf-cabecalho-momento h2{display:none}
+ .dj-escolhas button{padding:5px 9px} .dj-escolhas small{line-height:1.2}
+}}
+.arena-signature .dj-campo .vf-camisa{filter:drop-shadow(0 0 1px #ffffffb3)}

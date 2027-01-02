@@ -7,7 +7,7 @@
 .cc-pack-foil img{width:100%;height:100%;object-fit:fill;display:block}
 .cc-pack-foil-tipo{position:absolute;top:68%;font:700 27px/1 var(--cc-titulo);text-shadow:0 2px 4px #04101e}
 .cc-pack-foil-conteudo{position:absolute;top:79%;font-size:12px;font-weight:600;color:#dbe6f0;text-shadow:0 1px 4px #000}
-.cc-pack-cardback{position:absolute;inset:11% 9% 9%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:14px;background:linear-gradient(160deg,#2b6b9c,#0b1c31);box-shadow:0 0 60px #9bdeff8c}
+.cc-pack-cardback{position:absolute;inset:11% 9% 9%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:14px;background:#1a3150;box-shadow:0 0 60px #9bdeff8c}
 .cc-pack-cardback span{font-size:40px;color:var(--cc-gelo)}.cc-pack-cardback b{font:700 28px/1 var(--cc-titulo)}.cc-pack-cardback small{font-size:12px;color:var(--cc-suave)}
 .cc-pack-palco :is(h2,p,button){position:relative;z-index:1}
 .cc-pack-palco h2{margin:0 0 6px;font:700 32px/1.1 var(--cc-titulo);}

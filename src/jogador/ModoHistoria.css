@@ -35,3 +35,6 @@
 .cp.hist :is([class*="text-[#A1A1AA]"],[class*="text-[#71717A]"]){color:var(--suave)}
 .cp.hist .janela-conteudo{flex:0 1 auto}
 .cp.hist .cp-res-icone+div{display:none}
+
+.cp.hist .text-\[24px\].font-black{font:700 26px/1.25 Oswald,sans-serif}
+.cp.hist .h-36{border-radius:16px;overflow:hidden;margin-inline:0;margin-top:0}

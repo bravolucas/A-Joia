@@ -5,8 +5,8 @@
   color:#f3f7fb;
 }
 .rsg-ultimo,.rsg-resumo .rsg-balanco{
-  border-radius:21px;border:1px solid #a6c3df40;background:linear-gradient(135deg,#122f4b,#09192c 75%);
-  box-shadow:0 14px 28px #030c1a40,inset 0 1px #ffffff0f;overflow:hidden;
+  border-radius:16px;border:1px solid #a6c3df40;background:#12233a;
+  box-shadow:0 14px 28px #030c1a40;overflow:hidden;
 }
 .rsg-ultimo{padding:0 18px 10px}
 .rsg-ultimo .rsg-topo,.rsg-resumo .rsg-capa{display:flex;align-items:center;gap:14px;background:var(--rsg-capa);padding:20px}
@@ -29,11 +29,11 @@
 .rsg-ultimo>.truncate{white-space:normal;overflow-wrap:anywhere}
 .rsg-ultimo>div:last-child{flex-wrap:wrap}
 .rsg-ultimo button[aria-label^="Resumo da temporada"],.rsg-dialog .jr-gaveta-painel>header button{
-  min-height:44px;border-radius:26px;background:#1c3955;color:var(--rsg-ouro);border:1px solid #9bdeff4a;padding:8px 16px;font:700 13px Inter,sans-serif;
+  min-height:44px;border-radius:16px;background:#1c3955;color:var(--rsg-ouro);border:1px solid #9bdeff4a;padding:8px 16px;font:700 13px Inter,sans-serif;
 }
 .rsg-ultimo button[aria-label^="Resumo da temporada"]:is(:hover,:focus-visible),.rsg-dialog .jr-gaveta-painel>header button:is(:hover,:focus-visible){background:var(--rsg-ouro);color:#0a1d31}
 html body .jr-gaveta.rsg-dialog{
-  width:min(900px,calc(100% - 20px));margin:auto;border-radius:22px;border:1px solid #accee04a;
+  width:min(900px,calc(100% - 20px));margin:auto;border-radius:16px;border:1px solid #accee04a;
   background:#071629;color:#d5e3ee;max-height:94dvh;
 }
 .rsg-dialog::backdrop{background:#010c1dd9;backdrop-filter:blur(6px)}
@@ -43,7 +43,7 @@ html body .jr-gaveta.rsg-dialog{
 .rsg-dialog .jr-gaveta-corpo{display:block;padding:0}
 .rsg-resumo{width:100%;max-width:900px;margin:auto;padding:16px;overflow-wrap:anywhere}
 .rsg-resumo>.rsg-balanco{order:-1;flex:none;padding-bottom:12px}
-.rsg-resumo .rsg-numeros{gap:0;padding:14px 0;background:linear-gradient(110deg,#204668,#102840);border-block:1px solid #afcfe629}
+.rsg-resumo .rsg-numeros{gap:0;padding:14px 0;background:#1a3150;border-block:1px solid #afcfe629}
 .rsg-resumo .rsg-numeros>div{background:none;border-radius:0;padding:0}
 .rsg-resumo .rsg-numeros .font-stat{font-size:36px}
 .rsg-resumo .rsg-numeros>div>div:last-child{color:#d2e1ef}
@@ -54,7 +54,7 @@ html body .jr-gaveta.rsg-dialog{
 .rsg-resumo section[aria-label="Notícias da temporada"] .rounded-xl{border-radius:0;background:none;border:none;border-left:2px solid #9bdeff77;padding:4px 12px}
 .rsg-resumo .jr-ecos>*,.rsg-resumo .car-painel,.rsg-resumo .rp-painel:not(.rsg-balanco){background:#0d2238;border-color:#94b5d32e;color:#cfdfed}
 .rsg-resumo .jr-ecos strong,.rsg-resumo .car-fase span{color:var(--rsg-ouro)}
-.rsg-resumo .rp-btn.rp-prim{background:#9bdeff;border-radius:32px;color:#07182d;font:600 18px Oswald,sans-serif}
+.rsg-resumo .rp-btn.rp-prim{background:#9bdeff;border-radius:16px;color:#07182d;font:600 18px Oswald,sans-serif}
 @media(min-width:760px){
   .rsg-resumo .rsg-balanco{display:grid;grid-template-columns:1.08fr 1fr;align-items:start}
   .rsg-resumo .rsg-balanco>*{grid-column:1/-1;min-width:0}

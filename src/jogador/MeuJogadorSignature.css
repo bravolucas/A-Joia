@@ -168,3 +168,5 @@ html body .mjs-controles :is(.hf-link,.mp-open){display:flex;align-items:center;
 }
 @media(max-width:360px){.mjs-nav button{font-size:13px;padding:0 2px}}
 @media(prefers-reduced-motion:reduce){.mjs-dialog *{transition:none!important}}
+
+html body .mjs-dialog [class*="tracking-["]{letter-spacing:0;text-transform:none;font-family:Inter,sans-serif;color:var(--texto)}

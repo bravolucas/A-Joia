@@ -164,10 +164,10 @@ function CenasClubeLegado({c,mudanca,onFim,children}){
 }
 
 export function PrimeiraSelecao({c,estreia,onFim}){
- const ref=useRef(null);
+ const ref=useRef(null),historia=React.useContext(JanelasSignature);
  useEffect(()=>{const liberar=bloquearRolagem(document.body);ref.current?.focus();const tempo=window.matchMedia('(prefers-reduced-motion: reduce)').matches?500:2400;const t=setTimeout(onFim,tempo);return()=>{clearTimeout(t);liberar();};},[onFim]);
  const cor=({BRA:'#ecd34c',ARG:'#96cce0',ENG:'#f0f0e6',ALE:'#e8e8e3',POR:'#a62932',FRA:'#244cb2',ESP:'#b52d38',ITA:'#275aae'})[c.nac]||'#266b4a';
- return createPortal(<div className="jr-cinema jr-internacional" role="dialog" aria-modal="true" aria-label="Sua primeira convocação"><div className="jr-cinema-arte"/><div className="jr-cinema-conteudo"><span>A CAMISA DO SEU PAÍS</span><img src={bandeiraDe(c.nac)} alt={c.nac}/><h2>{estreia?'Convocação e estreia internacional':'Sua primeira convocação'}</h2><p>O nome da família na camisa. Uma memória que fica na carreira e no museu.</p><div className="jr-selecao-camisa"><CamisaPremium cor={cor} sobrenome={c.nome.toUpperCase().split(' ').at(-1)} numero={numeroSelecaoDe(c)}/></div><button ref={ref} onClick={onFim}>Seguir minha história →</button><small>A apresentação avança sozinha.</small></div></div>,document.body);
+ return createPortal(<div className={`${historia?'hist ':''}jr-cinema jr-internacional`} role="dialog" aria-modal="true" aria-label="Sua primeira convocação"><div className="jr-cinema-arte"/><div className="jr-cinema-conteudo"><span>A CAMISA DO SEU PAÍS</span><img src={bandeiraDe(c.nac)} alt={c.nac}/><h2>{estreia?'Convocação e estreia internacional':'Sua primeira convocação'}</h2><p>O nome da família na camisa. Uma memória que fica na carreira e no museu.</p><div className="jr-selecao-camisa"><CamisaPremium cor={cor} sobrenome={c.nome.toUpperCase().split(' ').at(-1)} numero={numeroSelecaoDe(c)}/></div><button ref={ref} onClick={onFim}>Seguir minha história →</button><small>A apresentação avança sozinha.</small></div></div>,document.body);
 }
 
 

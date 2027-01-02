@@ -1,93 +1,87 @@
-.cis-dialog{width:min(1120px,calc(100% - 36px));max-width:none;max-height:calc(100dvh - 36px);padding:0;border:1px solid #b6a07680;border-radius:0;background:#102336;color:#f3ead9;overflow:auto;box-shadow:0 25px 90px #000b;margin:auto}
-.cis-dialog::backdrop{background:#030b14cc;backdrop-filter:blur(6px)}
-.cis-janela{min-width:0}
-.cis-cab{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:22px 28px;background:linear-gradient(115deg,#0c2033,#1d364d);border-bottom:1px solid #d8ba8045}
-.cis-cab span{display:block;font:700 10px/1.4 Inter,sans-serif;letter-spacing:.2em;color:#d8bb85}
-.cis-cab h2{font:700 clamp(30px,4vw,47px)/1.1 Oswald,Impact,sans-serif;text-transform:uppercase;color:#f5eee0;margin:7px 0 0}
-.cis-cab button{width:43px;height:43px;flex:none;background:#102437;border:1px solid #798a9b70;color:#e8d5b2;font-size:28px;line-height:1;box-shadow:inset 0 1px 0 #ffffff18}
-.cis-app{font:500 14px/1.45 Inter,system-ui,sans-serif;color:#efe7d8;min-width:0;background:#0c1b2b}
-.cis-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:11px 14px 0;background:linear-gradient(180deg,#142c42,#0b1c2b)}
-.cis-tabs button{position:relative;display:flex;min-height:57px;align-items:center;justify-content:center;gap:10px;padding:8px 12px;border:1px solid #8398aa36;border-bottom:3px solid #6d83972c;background:linear-gradient(145deg,#243a50,#13283a);color:#b9c9d5;font-weight:700;box-shadow:inset 0 1px 0 #ffffff12;transition:background .18s,color .18s,transform .18s}
-.cis-tabs button[aria-pressed=true]{color:#f7e4bb;border-bottom-color:#dbb879;background:linear-gradient(150deg,#3c4c5b,#1b3245)}
-.cis-tabs button:hover,.cis-item:hover{background:#29465d;color:#fff0d2}
-.cis-tabs b{min-width:25px;height:25px;display:grid;place-items:center;border:1px solid #d6ba813d;background:#102337;color:#d9c49d;font-size:11px}
-.cis-alerta{width:8px;height:8px;background:#f2c078;transform:rotate(45deg);box-shadow:0 0 10px #f4c077a8;flex:none}
-.cis-corpo{min-height:410px;display:grid;grid-template-columns:minmax(220px, .8fr) minmax(0,1.55fr);background:#0b1928}
-.cis-lista{padding:14px;border-right:1px solid #9cb1c330;min-width:0}
-.cis-lista-cab{display:flex;justify-content:space-between;align-items:center;color:#aabbd0;text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:700;margin:3px 2px 12px}
-.cis-lista-cab small{color:#d7bd8a}
-.cis-item{display:flex;width:100%;align-items:center;gap:11px;text-align:left;padding:13px 10px;margin-bottom:7px;background:linear-gradient(145deg,#162c40,#132536);color:#f1ebde;border:1px solid #8397a939;border-left:3px solid #3d5870;min-height:87px;transition:background .18s,border .18s}
-.cis-item[aria-pressed=true]{background:linear-gradient(135deg,#2c465d,#1a3045);border-color:#b9a27285;border-left:3px solid #e0c18c;box-shadow:inset 0 0 18px #c8b4890d}
-.cis-item[data-pendente=true]{border-left-color:#f1c177}
-.cis-icone,.cis-avatar{flex:none;width:37px;height:37px;display:grid;place-items:center;background:#0a1c2d;border:1px solid #b9a27270;color:#e4c48f;font-size:18px;font-weight:800}
-.cis-tabs .cis-icone{width:25px;height:25px;border:0;background:transparent;font-size:20px}
-.cis-avatar{border-radius:50%;font-size:13px;background:linear-gradient(140deg,#3c5669,#132d42)}
-.cis-item-texto{min-width:0;flex:1;display:grid;gap:3px}
-.cis-item-texto small{font:700 9px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#d3b680}
-.cis-item-texto strong{font-size:14px;color:#f4eee2;overflow-wrap:anywhere}
-.cis-item-texto>span{font-size:11px;color:#afc2d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cis-seta{color:#d4b887;font-size:23px}
-.cis-sem-registros,.cis-limite{display:block;padding:15px 8px;color:#a9bccb;font-size:12px}
-.cis-leitura{display:flex;align-items:stretch;justify-content:center;min-width:0;padding:25px;background:radial-gradient(ellipse at 70% 10%,#203c52 0%,#0e2234 60%,#0b1a29 100%)}
-.cis-documento{align-self:start;width:100%;min-width:0;color:#172a38;background:#f2ecdf;box-shadow:0 10px 28px #0006,0 0 0 1px #b6a17d;position:relative;overflow:hidden}
-.cis-doc-cab{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#142c42,#233e54);color:#f0e6d4;padding:23px 22px;border-bottom:4px solid #bca171}
-.cis-selo{display:grid;place-items:center;width:37px;height:37px;flex:none;transform:rotate(45deg);border:1px solid #d5b880;color:#e3c38d;font-size:20px}
-.cis-doc-cab>span{font:800 21px/1.1 Oswald,Impact,sans-serif;letter-spacing:.08em}
-.cis-doc-cab small{display:block;font:500 10px/1.4 Inter,sans-serif;letter-spacing:0;color:#c5d1d7;margin-top:5px}
-.cis-doc-cab b{margin-left:auto;color:#d7be8b;font-size:15px}
-.cis-doc-body{min-height:215px;padding:28px 25px 35px;background:repeating-linear-gradient(0deg,#bca17d06 0px,#bca17d06 1px,transparent 1px,transparent 5px)}
-.cis-classificacao{display:inline-block;color:#475d69;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid #a79169;padding-bottom:5px}
-.cis-classificacao[data-pendente=true]{color:#80531e}
-.cis-doc-body h3{font:700 clamp(24px,4vw,35px)/1.12 Oswald,Impact,sans-serif;color:#172b3b;margin:13px 0 17px;overflow-wrap:anywhere}
-.cis-doc-body p{color:#344856;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
-.cis-cta{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:48px;width:min(100%,280px);margin-top:26px;padding:10px 17px;background:linear-gradient(150deg,#f4e0b6,#d0ad70);border:1px solid #9c7e46;color:#182b39;font-weight:800;box-shadow:0 4px 0 #8e744b;transition:filter .18s,transform .18s}
-.cis-cta:hover{filter:brightness(1.06);transform:translateY(-2px)}
-.cis-doc-rodape{display:flex;align-items:center;gap:9px;border-top:1px solid #b9ab91;padding:14px 25px;color:#54636a;font-size:11px}
-.cis-doc-rodape span{color:#a2834e}
-.cis-chat{width:100%;min-width:0;background:#0a1e2d;border:1px solid #617b8d50;box-shadow:0 9px 25px #0005}
-.cis-chat header{display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(145deg,#28465a,#172f43);border-bottom:1px solid #7c94a54a}
-.cis-chat h3{font-size:17px;font-weight:800;color:#f5ead8;margin:0;overflow-wrap:anywhere}
-.cis-chat header small{color:#b0c1cd;font-size:11px}
-.cis-chat-body{min-height:270px;padding:22px 16px;background:repeating-linear-gradient(135deg,#627f9109 0,#627f9109 1px,transparent 1px,transparent 20px)}
-.cis-chat-data{display:block;text-align:center;color:#9eb4c4;font-size:11px;margin:0 0 20px}
-.cis-chat-body p{max-width:87%;margin:0;background:#29465a;border:1px solid #66879b45;border-left:3px solid #bda779;border-radius:0 11px 11px 11px;padding:15px;color:#f2eee6;line-height:1.6;overflow-wrap:anywhere}
-.cis-vazio{align-self:center;text-align:center;color:#b6c7d3;max-width:300px;padding:22px;min-height:190px}
-.cis-vazio .cis-icone{margin:0 auto 15px;width:50px;height:50px;transform:rotate(45deg);font-size:22px}
-.cis-vazio h3{font:650 24px/1.2 Oswald,Impact,sans-serif;color:#e8dabe;margin:0 0 11px}
-.cis-vazio p{font-size:12px}
-.cis-app button:focus-visible,.cis-cab button:focus-visible{outline:2px solid #efce93;outline-offset:3px}
-.h2-central .cis-app{margin-top:10px}
-.h2-central .cis-corpo{grid-template-columns:minmax(170px,.9fr) minmax(0,1.3fr)}
-.h2-central .cis-leitura{padding:12px}
-@media(max-width:650px){.cis-dialog{width:calc(100% - 18px);max-height:calc(100dvh - 18px)}.cis-cab{padding:16px 15px}.cis-tabs{padding:8px 8px 0;gap:3px}.cis-tabs button{font-size:11px;gap:5px;min-height:52px;padding:5px 3px}.cis-tabs b{min-width:20px;height:20px}.cis-tabs .cis-icone{width:18px;font-size:15px}.cis-corpo,.h2-central .cis-corpo{display:flex;flex-direction:column;min-height:0}.cis-lista{padding:10px 9px;max-height:235px;overflow-y:auto;border-right:0;border-bottom:1px solid #8ba0b344}.cis-item{min-height:68px;padding:9px 8px;margin-bottom:6px}.cis-leitura,.h2-central .cis-leitura{padding:11px;min-height:230px}.cis-doc-cab{padding:15px}.cis-doc-body{padding:17px;min-height:145px}.cis-doc-rodape{padding:10px 16px}.cis-doc-body p{font-size:14px}.cis-chat-body{min-height:170px}.cis-doc-cab>span{font-size:18px}.cis-doc-cab small{font-size:9px}.cis-tabs .cis-alerta{width:6px;height:6px}.cis-doc-body h3{margin:10px 0 13px}}
-@media(prefers-reduced-motion:reduce){.cis-app *{transition:none!important}}
-
-/* A aba H2 tem regras genéricas de article/p; mantenha a identidade de papel e chat. */
-.h2-central .cis-app .cis-documento{background:#f2ecdf;border:0;border-radius:0;padding:0}.h2-central .cis-app .cis-chat{background:#0a1e2d;border:1px solid #617b8d50;border-radius:0;padding:0}.h2-central .cis-app .cis-doc-body p{color:#344856;margin:0}.h2-central .cis-app .cis-chat-body p{color:#f2eee6;margin:0}.h2-central .cis-app .cis-vazio p{color:#b6c7d3;margin:0}
-
-/* Atlas • Bastidores. A correspondência arquivada mantém o papel original. */
-.cis-dialog{border:0;border-radius:18px;background:#06152d}
-.cis-dialog .cis-cab{background:linear-gradient(110deg,#06152d,#12396e);border:0}
-.cis-dialog .cis-cab h2{font:clamp(28px,4vw,48px)/1.1 Anton,sans-serif}
-.cis-dialog .cis-cab button{border-radius:50%}
-.cis-dialog .cis-tabs,.cis-dialog .cis-corpo{background:#06152d}
-.cis-dialog .cis-tabs button{background:none;border:0;border-bottom:3px solid #bfdbff20}
-.cis-dialog .cis-tabs button[aria-pressed=true]{color:#ffdf96;border-color:#ffdf96}
-.cis-dialog .cis-item{background:transparent;border:0;border-bottom:1px solid #b5d1ff35}
-.cis-dialog .cis-item:hover{background:#153764}
-.cis-dialog .cis-item[aria-pressed=true]{background:#f8eed9;color:#07162d;border-radius:7px 22px 7px 7px}
-.cis-dialog .cis-item[aria-pressed=true] .cis-item-texto>*{color:#122440}
-.cis-dialog .cis-cta{border-radius:32px;background:linear-gradient(110deg,#ffedc5,#efbd6a);border:0;color:#06152d}
-.cis-dialog .cis-leitura{
- background:linear-gradient(95deg,#04152ef7,#061d3db0),url('../../arte/diamond/r04-vestiario-prejogo-1280.webp') center/cover;
+/* Caixa de entrada da História: lista à esquerda, leitura à direita.
+   O mesmo painel aparece na janela e na aba Mensagens da História 2.0. */
+.cis-dialog,.cis-app{
+ --gelo:#9bdeff;--tinta:#082036;--fundo:#050d1a;--painel:#0b1828;--interno:#12233a;--linha:#ffffff1c;--texto:#f3f7fb;--suave:#a9bbce;
+ color:var(--texto);font:400 15px/1.5 Inter,system-ui,sans-serif
 }
-.cis-dialog .cis-documento:has([data-pendente=true]){align-self:center;background:none;box-shadow:none;color:#fff9eb}
-.cis-dialog .cis-documento:has([data-pendente=true]) :is(.cis-doc-cab,.cis-doc-rodape){display:none}
-.cis-dialog .cis-doc-body:has([data-pendente=true]){background:none;padding:clamp(10px,2vw,28px);min-height:0}
-.cis-dialog .cis-classificacao[data-pendente=true]{color:#ffdf96}
-.cis-dialog .cis-doc-body:has([data-pendente=true]) h3{color:#fff9eb;font:clamp(30px,4vw,54px)/1.09 Anton,sans-serif;text-transform:uppercase}
-.cis-dialog .cis-doc-body:has([data-pendente=true]) p{color:#e4efff}
-.cis-dialog .cis-chat{background:#04152e99;border:none;border-radius:16px;overflow:hidden}
-.cis-dialog .cis-chat header{background:#12305ad9}
-.cis-dialog .cis-chat-body{background:none}
-.cis-dialog .cis-chat-body p{background:#163c72;border:none;border-radius:3px 18px 18px}
+.cis-dialog{width:min(1120px,calc(100% - 36px));max-width:none;max-height:calc(100dvh - 36px);margin:auto;padding:0;overflow:auto;border:1px solid var(--linha);border-radius:20px;background:var(--fundo);box-shadow:0 30px 90px #000c}
+.cis-dialog::backdrop{background:#020812cc;backdrop-filter:blur(8px)}
+.cis-janela{min-width:0}
+.cis-cab{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px 14px 24px}
+.cis-cab h2{margin:0;font:700 clamp(26px,3.4vw,38px)/1.1 Oswald,sans-serif;}
+.cis-cab button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff17;color:var(--texto);font-size:24px;line-height:1;transition:background .18s}
+.cis-cab button:hover{background:#ffffff2e}
+.cis-app{min-width:0;background:var(--fundo)}
+.cis-app button:focus-visible,.cis-cab button:focus-visible{outline:2px solid var(--gelo);outline-offset:-3px}
+
+.cis-tabs{display:flex;gap:6px;padding:0 24px;border-bottom:1px solid var(--linha)}
+.cis-tabs button{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--suave);font-weight:600;transition:color .18s,border-color .18s}
+.cis-tabs button:hover{color:var(--texto)}
+.cis-tabs button[aria-pressed=true]{border-bottom-color:var(--gelo);color:var(--texto)}
+.cis-tabs b{min-width:24px;padding:2px 7px;border-radius:8px;background:var(--interno);font-size:13px;font-weight:600;text-align:center}
+.cis-tabs button[aria-pressed=true] b{background:var(--gelo);color:var(--tinta)}
+.cis-tabs .cis-icone{width:20px;height:20px;border-radius:0;background:none;color:inherit}
+.cis-alerta{flex:none;width:8px;height:8px;border-radius:50%;background:var(--gelo)}
+
+.cis-corpo{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.5fr);min-height:min(520px,calc(100dvh - 180px))}
+.cis-lista{min-width:0;padding:14px;border-right:1px solid var(--linha)}
+.cis-lista-cab{display:flex;align-items:center;justify-content:space-between;margin:2px 10px 10px;font-size:13px;color:var(--suave)}
+.cis-item{display:flex;align-items:center;gap:12px;width:100%;min-height:82px;margin-bottom:6px;padding:12px;border:1px solid transparent;border-radius:12px;background:none;color:var(--texto);text-align:left;transition:background .18s,border-color .18s}
+.cis-item:hover{background:var(--interno)}
+.cis-item[aria-pressed=true]{border-color:var(--gelo);background:#9bdeff1f}
+.cis-icone,.cis-avatar{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--interno);color:var(--gelo);font-size:14px;font-weight:700}
+.cis-avatar{border-radius:50%}
+.cis-icone svg{width:20px;height:20px}
+.cis-item[data-pendente=true] .cis-icone{background:var(--gelo);color:var(--tinta)}
+.cis-item-texto{display:grid;gap:2px;flex:1;min-width:0}
+.cis-item-texto small{font-size:13px;color:var(--gelo)}
+.cis-item-texto strong{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.cis-item-texto>span{overflow:hidden;font-size:13px;color:var(--suave);white-space:nowrap;text-overflow:ellipsis}
+.cis-seta{display:none}
+.cis-sem-registros,.cis-limite{display:block;padding:12px 10px;font-size:14px;color:var(--suave)}
+
+.cis-leitura{display:flex;min-width:0;padding:0;background:linear-gradient(0deg,var(--fundo) 12%,#050d1ab8 70%,#050d1a8c),url('../../arte/diamond/r04-vestiario-prejogo-1280.webp') center/cover}
+.cis-documento,.cis-chat{display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-width:0;padding:32px;background:transparent}
+.cis-doc-body{min-width:0}
+.cis-classificacao{display:inline-block;font-size:15px;font-weight:600;color:var(--gelo)}
+.cis-classificacao[data-pendente=true]{padding:6px 12px;border-radius:8px;background:var(--gelo);color:var(--tinta)}
+.cis-doc-body h3{margin:12px 0;font:700 clamp(28px,4vw,50px)/1.08 Oswald,sans-serif;text-wrap:balance;overflow-wrap:anywhere}
+.cis-doc-body p{max-width:60ch;margin:0;font-size:17px;line-height:1.55;color:#d3dfea;overflow-wrap:anywhere}
+.cis-cta{display:inline-flex;align-items:center;gap:12px;min-height:54px;margin-top:24px;padding:0 24px;border:0;border-radius:12px;background:var(--gelo);color:var(--tinta);font-size:16px;font-weight:700;transition:background .18s,box-shadow .18s}
+.cis-cta:hover{background:#c8eeff;box-shadow:0 8px 34px #9bdeff4d}
+.cis-doc-rodape{margin-top:24px;padding-top:14px;border-top:1px solid var(--linha);font-size:13px;color:var(--suave)}
+.cis-chat{justify-content:flex-start;background:#050d1ab8}
+.cis-chat header{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid #ffffff2e}
+.cis-chat header .cis-avatar{width:52px;height:52px;font-size:16px}
+.cis-chat h3{margin:0;font:700 24px/1.2 Oswald,sans-serif;overflow-wrap:anywhere}
+.cis-chat header small{font-size:14px;color:var(--suave)}
+.cis-chat-data{display:block;margin:20px 0 12px;font-size:13px;color:var(--suave)}
+.cis-chat-body p{width:fit-content;max-width:min(88%,58ch);margin:16px 0 0;padding:16px 18px;border-radius:4px 16px 16px;background:var(--interno);font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+.cis-chat-data+p{margin-top:0}
+.cis-vazio{align-self:center;max-width:360px;margin:auto;padding:32px;text-align:center}
+.cis-vazio .cis-icone{margin:0 auto 16px;width:56px;height:56px}
+.cis-vazio h3{margin:0 0 8px;font:700 26px/1.2 Oswald,sans-serif}
+.cis-vazio p{margin:0;font-size:15px;color:#d3dfea}
+
+/* A aba da História 2.0 aplica estilos genéricos em article e p. */
+.h2-central .cis-app{margin-top:10px;overflow:hidden;border:1px solid var(--linha);border-radius:16px}
+.h2-central .cis-app :is(.cis-documento,.cis-chat){margin:0;padding:20px;border:0;border-radius:0;background:#050d1a66}
+.h2-central .cis-app .cis-doc-body p{margin:0;color:#d3dfea}
+.h2-central .cis-app .cis-chat-body p{color:var(--texto)}
+.h2-central .cis-corpo{grid-template-columns:minmax(190px,.9fr) minmax(0,1.3fr);min-height:360px}
+.h2-central .cis-doc-body h3{font-size:clamp(24px,3vw,34px)}
+@media(max-width:650px){
+ .cis-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:16px}
+ .cis-cab{padding:12px 12px 8px 16px}
+ .cis-tabs{gap:0;padding:0 8px}
+ .cis-tabs button{flex:1;justify-content:center;gap:7px;padding:4px 6px;font-size:14px;line-height:1.25}
+ .cis-tabs .cis-icone{display:none}
+ .cis-corpo,.h2-central .cis-corpo{display:flex;flex-direction:column;min-height:0}
+ .cis-lista{max-height:236px;padding:8px;overflow-y:auto;border-right:0;border-bottom:1px solid var(--linha)}
+ .cis-item{min-height:70px;padding:10px}
+ .cis-leitura{min-height:300px;background-image:linear-gradient(0deg,var(--fundo) 12%,#050d1ab8 70%,#050d1a8c),url('../../arte/diamond/r04-vestiario-prejogo-768.webp')}
+ .cis-documento,.cis-chat{padding:20px 16px}
+ .cis-doc-body p{font-size:16px}
+ .cis-cta{display:flex;justify-content:center;width:100%}
+}
+@media(prefers-reduced-motion:reduce){.cis-app *,.cis-cab button{transition:none!important}}

@@ -1,7 +1,6 @@
 .me-painel{display:grid;gap:13px;margin-top:14px;padding:15px;border:1px solid #5d8c8548;border-radius:14px;background:linear-gradient(145deg,#101f24,#102026 68%,#152b25);color:#dce8e5;font:400 12px/1.5 Inter,system-ui,sans-serif;min-width:0}
 .me-painel *{box-sizing:border-box}
 .me-cabecalho,.me-retornos>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.me-sobretitulo{display:block;letter-spacing:.15em;color:#82cbb6;font-size:9px;font-weight:800}
 .me-painel h3,.me-painel h4,.me-painel p{margin:0}
 .me-cabecalho h3{font-size:18px;color:#f1e5c2;line-height:1.3;margin:3px 0 5px}
 .me-cabecalho p{max-width:510px;color:#aac5bd;font-size:12px}

@@ -22,37 +22,38 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  const abrir=()=>page.getByRole('button',{name:/Continuar.*Auditoria Comissao|Modo Treinador.*Auditoria Comissao/}).click();
  const nav=page.getByRole('navigation',{name:'Áreas do treinador'}),painel=page.getByRole('region',{name:'Comissão técnica nominal'});
  const salvo=async()=>{const s=await lerSave(page,SAVE_TREINADOR);return s?.c?.tecnico?.comissaoPessoalF7?.contatos?.some(p=>p.id===id)||false;};
- async function clube(){await abrir();await nav.getByRole('button',{name:'Clube',exact:true}).click();await expect(painel).toBeVisible({timeout:30000});}
+ async function clube(){await abrir();await nav.getByRole('button',{name:'Clube',exact:true}).click();await page.getByRole('navigation',{name:'Áreas do clube'}).getByRole('button',{name:'Comissão'}).click();await expect(painel).toBeVisible({timeout:30000});}
  console.log('[F7] abrir clube e comissão',width);
  await clube();
- await painel.getByRole('button',{name:'Adicionar à lista de confiança'}).click();
- // O painel também tem o status do editor de bolas paradas (F4.6); validar a mensagem da comissão.
+ await painel.getByRole('button',{name:/Olheiro da base/}).click();await painel.getByRole('button',{name:'Adicionar à lista de confiança'}).click();
  await expect(painel.getByRole('status').filter({hasText:'Profissional incluído na lista de confiança.'})).toHaveText('Profissional incluído na lista de confiança.');
  await expect.poll(salvo,{timeout:30000}).toBe(true);
+ if(width===390)await painel.getByRole('button',{name:'Fechar cargo'}).click();
+ await painel.getByRole('navigation',{name:'Comissão'}).getByRole('button',{name:'Contratar'}).click();
  const situacao=painel.getByRole('combobox',{name:'Situação',exact:true});await expect(situacao).toBeVisible({timeout:15000});await situacao.selectOption('equipe',{timeout:15000});
  await painel.getByLabel('Nome ou clube').fill('joao auditor');
- await expect(painel.getByRole('row').filter({hasText:'João Auditor'})).toHaveCount(1);
+ await expect(painel.getByRole('listitem').filter({hasText:'João Auditor'})).toHaveCount(1);
  await page.screenshot({path:info.outputPath('f7-comissao-'+width+'.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  console.log('[F7] recarregar comissão',width);
- await page.reload();await clube();await expect(painel.getByRole('button',{name:'Retirar da lista de confiança'})).toBeVisible();
+ await page.reload();await clube();await painel.getByRole('button',{name:/Olheiro da base/}).click();await expect(painel.getByRole('button',{name:'Retirar da lista de confiança'})).toBeVisible();
  await painel.getByRole('button',{name:'Retirar da lista de confiança'}).click();await expect.poll(salvo,{timeout:30000}).toBe(false);
+ if(width===390)await painel.getByRole('button',{name:'Fechar cargo'}).click();
  console.log('[F7] abrir recrutamento',width);
  await nav.getByRole('button',{name:'Transferências',exact:true}).click();
  const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});
- await areas.getByRole('button',{name:/^Pesquisar jogadores/}).click();
- await page.getByText(/^Missões de scouting ·/).click();
- const autorizar=page.getByRole('button',{name:'Autorizar missão de observação'});
+ const olheiros=async()=>{await areas.getByRole('button',{name:/^Planejar/}).click();await page.getByRole('navigation',{name:'Planejar',exact:true}).getByRole('button',{name:'Olheiros'}).click();};
+ await olheiros();await expect(page.getByRole('region',{name:'Nova missão'})).toBeVisible();
+ const autorizar=page.getByRole('button',{name:/^Enviar olheiros/});
  await expect(autorizar).toBeEnabled({timeout:30000});await autorizar.click();
- const cancelar=page.getByRole('button',{name:'Cancelar e liberar créditos'});
+ const cancelar=page.getByRole('button',{name:/^Cancelar e recuperar/});
  await expect(cancelar).toBeVisible();
  const fila=async()=>{const s=await lerSave(page,SAVE_TREINADOR);return s?.c?.tecnico?.scoutingHistoria?.filaF7?.length||0;};
  await expect.poll(fila,{timeout:30000}).toBe(1);
  await page.screenshot({path:info.outputPath('f7-missao-'+width+'.png'),fullPage:true});
  console.log('[F7] recarregar missão',width);
- await page.reload();await abrir();await nav.getByRole('button',{name:'Transferências',exact:true}).click();await areas.getByRole('button',{name:/^Pesquisar jogadores/}).click();
- // Com missão ativa o painel já abre sozinho (F10); clicar no resumo o fecharia.
- const missoes=page.locator('details.sch-avancados',{has:page.getByText(/^Missões de scouting ·/)});if(!(await missoes.evaluate(e=>e.open)))await missoes.locator('summary').click();await expect(cancelar).toBeVisible({timeout:15000});await expect.poll(fila,{timeout:30000}).toBe(1);
+ await page.reload();await abrir();await nav.getByRole('button',{name:'Transferências',exact:true}).click();await olheiros();
+ await expect(cancelar).toBeVisible({timeout:15000});await expect.poll(fila,{timeout:30000}).toBe(1);
  await cancelar.click();await expect.poll(fila,{timeout:30000}).toBe(0);await expect(cancelar).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(erros).toEqual([]);
 });

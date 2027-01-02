@@ -7,7 +7,7 @@ import goleiro from '../../arte/criacao/goleiro-tatico.webp';
 import './PosicaoSignature.css';
 
 // Coordinates are percentages of a single pitch, shared by its markings and hit targets.
-const pontos={ME:[22,46],MD:[78,46],ALE:[20,58],ALD:[80,58],GOL:[50,94],ZAG:[55,79],LD:[91,71],LE:[9,71],VOL:[41,64],MC:[59,51],MEI:[41,38],PD:[86,26],PE:[14,26],ATA:[50,17]};
+const pontos={ME:[22,43],MD:[78,43],ALE:[20,59],ALD:[80,59],GOL:[50,94],ZAG:[55,79],LD:[91,71],LE:[9,71],VOL:[41,64],MC:[59,51],MEI:[41,38],PD:[86,26],PE:[14,26],ATA:[50,17]};
 // Project the positions onto the exact perspective plane; interactive avatars
 // live on a separate flat layer so their silhouettes and hitboxes cannot be clipped.
 const projetar=([x,y],altura,angulo,perspectiva,borda)=>{
@@ -17,7 +17,7 @@ const projetar=([x,y],altura,angulo,perspectiva,borda)=>{
  return [(x/100-.5)*fator,(py*Math.cos(rad)*fator)/altura];
 };
 const coordenadas=p=>{
- const desktop=projetar(p,595,32,950,6),mobile=projetar(p,505,27,1000,4),pequeno=projetar(p,470,27,1000,4);
+ const desktop=projetar(p,540,32,950,0),mobile=projetar(p,505,27,1000,0),pequeno=projetar(p,470,27,1000,0);
  return {'--dx-d':desktop[0],'--dy-d':desktop[1],'--dx-m':mobile[0],'--dy-m':mobile[1],'--dx-p':pequeno[0],'--dy-p':pequeno[1]};
 };
 const setores={GOL:'Gol',ZAG:'Defesa',LD:'Defesa',LE:'Defesa',ALE:'Defesa',ALD:'Defesa',VOL:'Meio-campo',MC:'Meio-campo',MEI:'Meio-campo',ME:'Meio-campo',MD:'Meio-campo',PD:'Ataque',PE:'Ataque',ATA:'Ataque'};
@@ -38,7 +38,6 @@ export default function PosicaoSignature({pos,nome,onEscolher,onSortear}){
  const escolher=id=>{H(null);onEscolher(id);};
  return <>
   <section className="cc-tatica" aria-label="Prancheta tática">
-   <div className="cc-tatica-cab"><span>CAMPO DE POSIÇÕES</span><span>↑ ATAQUE</span></div>
    <div className="cc-tatica-palco">
     <div className="cc-tatica-base">
      <div className="cc-tatica-campo" aria-hidden="true">
@@ -55,11 +54,10 @@ export default function PosicaoSignature({pos,nome,onEscolher,onSortear}){
       </button>)}
     </div>
    </div>
-   <div className="cc-tatica-rodape"><span>{POSICOES.length} posições disponíveis</span><span>◆ Posição selecionada</span></div>
   </section>
   <div className="cc-controles cc-tatica-controles">
    <div className="cc-tatica-dossie" aria-live="polite" aria-atomic="true">
-    <div className="cc-tatica-dossie-top"><span>{papel?(destaque===pos?'POSIÇÃO SELECIONADA':'EXPLORANDO POSIÇÃO'):'SEU LUGAR EM CAMPO'}</span><span>{nome}</span></div>
+    <div className="cc-tatica-dossie-top"><span>{papel?(destaque===pos?'Posição selecionada':'Explorando posição'):'Seu lugar em campo'}</span><span>{nome}</span></div>
     <div className="cc-tatica-retrato" aria-hidden="true">
      <span className="cc-tatica-retrato-letra">{papel?.id||'?'}</span>
      <span className="cc-tatica-retrato-aro"/>
@@ -71,7 +69,7 @@ export default function PosicaoSignature({pos,nome,onEscolher,onSortear}){
      <h2>{papel?.label||'O campo espera por você'}</h2>
      <p>{papel?descricoes[destaque]:'Passe sobre um jogador ou toque para escolher sua posição.'}</p>
     </div>
-    {papel&&<div className="cc-tatica-decisao"><span>NAS DECISÕES</span><strong>{decisoes[miniDaPosicao(destaque)]}</strong></div>}
+    {papel&&<div className="cc-tatica-decisao"><span>Nas decisões</span><strong>{decisoes[miniDaPosicao(destaque)]}</strong></div>}
    </div>
    <button type="button" className="cc-aleatorio cc-tatica-sortear" onClick={()=>{H(null);F(null);onSortear();}}>↻ Sortear posição</button>
   </div>

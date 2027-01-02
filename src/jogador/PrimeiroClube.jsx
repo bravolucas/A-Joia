@@ -1,11 +1,10 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {clubeDe} from './rapido.js';
-import {escudoDe} from '../comum/arte.js';
-import {CamisaPremium} from '../comum/VisualFutebol.jsx';
-import cena from '../../arte/criacao/assinatura-signature.webp';
-import MesaPropostasSignature from './MesaPropostasSignature.jsx';
+import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
+import coletiva from '../../arte/diamond/r07-apresentacao-contratacao-1280.webp';
+import coletivaP from '../../arte/diamond/r07-apresentacao-contratacao-768.webp';
+import MesaPropostasSignature,{Escudo} from './MesaPropostasSignature.jsx';
 import './PrimeiroClube.css';
-import './AssinaturaSignature.css';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 
 export default function PrimeiroClube({evento,jogador,onEscolher}){
@@ -16,26 +15,20 @@ export default function PrimeiroClube({evento,jogador,onEscolher}){
  function escolher(op){if(lock.current)return;lock.current=true;S(op);const reduz=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!reduz)timer.current=setTimeout(()=>concluir(op),5600);}
  const clube=escolha?clubeDe(escolha.oferta.clube):null;
  const propostas=evento.opcoes.filter(op=>op.oferta);
- return <section className={`pc pc-signature ${escolha?'pc-assinando':''}`} aria-label="Seu primeiro clube" style={{'--pc-foto':`url(${cena})`,'--pc-cor':clube?.cor||'#245ac2'}}>
- {!escolha?<MesaPropostasSignature propostas={propostas} jogador={jogador} onAssinar={escolher}/>:<div className="pc-cinema pc-cinema-signature" tabIndex="-1" ref={ref} aria-label={`Assinando com o ${clube.nome}`}>
-   <div className="pc-cinema-main">
-    <div className="pc-cinema-foto" aria-hidden="true"/>
-    <div className="pc-cinema-esquerda">
-     <header className="pc-cinema-titulo"><span className="pc-kicker">A JOIA · PRIMEIRO CONTRATO</span><h2>O sonho ganhou<br/>um escudo.</h2></header>
-     <article className="pc-documento" aria-label="Termo de ingresso">
-      <div className="pc-doc-topo">{escudoDe(clube.nome)?<img src={escudoDe(clube.nome)} alt=""/>:<span className="pc-doc-monograma" aria-hidden="true">{clube.nome.slice(0,2).toUpperCase()}</span>}<div><small>Categoria de base</small><strong><LinkEntidade tipo="clube" nome={clube.nome}/></strong></div></div>
-      <h3>Termo de ingresso</h3>
-      <dl className="pc-doc-dados"><div className="pc-doc-atleta"><dt>Atleta</dt><dd className="pc-nome"><LinkEntidade tipo="jogador" id="voce" nome={jogador?.nome||'Nova promessa'}/></dd></div><div><dt>Competição</dt><dd><LinkEntidade tipo="competicao" nome={escolha.oferta.ligaNome}/></dd></div></dl>
-      <div className="pc-firma"><span className="pc-assinatura-nome" aria-hidden="true">{jogador?.nome||'Nova promessa'}</span><span className="pc-firma-legenda">Assinatura do atleta</span></div>
-      <div className="pc-doc-final"><span className="pc-carimbo" role="status">✓ Contrato assinado</span></div>
-     </article>
-    </div>
-    <aside className="pc-cinema-clube" aria-label={`Bem-vindo ao ${clube.nome}`}>
-     <div className="pc-camisa"><CamisaPremium nome={clube.nome} cor={clube.cor} numero={null}/></div>
-     <div className="pc-cinema-clube-texto"><small>Bem-vindo ao clube</small><strong>{clube.nome}</strong></div>
-    </aside>
+ const nome=jogador?.nome||'Nova promessa';
+ return <section className={`pc-signature ${escolha?'pc-assinando':''}`} aria-label="Seu primeiro clube" style={{'--pc-clube':clube?.cor||'#245ac2'}}>
+ {!escolha?<MesaPropostasSignature propostas={propostas} jogador={jogador} onAssinar={escolher}/>:<div className="pc-cinema" tabIndex="-1" ref={ref} aria-label={`Assinando com o ${clube.nome}`}>
+   <div className="pc-cinema-foto" aria-hidden="true"><img src={coletiva} srcSet={`${coletivaP} 768w, ${coletiva} 1280w`} sizes="100vw" alt=""/></div>
+   <div className="pc-cinema-palco" aria-hidden="true"><Escudo clube={clube} className="pc-marca"/><PersonagemCinematico pose="apresentacao" clube={clube} aparencia={jogador?.aparencia} idade={jogador?.idade} className="pc-atleta"/></div>
+   <div className="pc-cinema-info">
+    <header className="pc-titulo"><h2>O sonho ganhou um escudo.</h2></header>
+    <article className="pc-documento" aria-label="Termo de ingresso">
+     <div className="pc-documento-clube"><Escudo clube={clube} className="pc-proposta-escudo"/><div><strong><LinkEntidade tipo="clube" nome={clube.nome}/></strong><small>Primeiro contrato · Categoria de base</small></div></div>
+     <dl className="pc-dados"><div><dt>Atleta</dt><dd><LinkEntidade tipo="jogador" id="voce" nome={nome}/></dd></div><div><dt>Competição</dt><dd><LinkEntidade tipo="competicao" nome={escolha.oferta.ligaNome}/></dd></div></dl>
+     <div className="pc-firma"><span className="pc-assinatura-nome" aria-hidden="true">{nome}</span><span className="pc-carimbo" role="status">✓ Contrato assinado</span></div>
+    </article>
    </div>
-   <footer className="pc-cinema-rodape"><div className="pc-cinema-progresso" aria-hidden="true"><span/></div><button type="button" className="pc-pular" aria-label="Entrar no clube →" onClick={()=>concluir(escolha)}>Entrar no clube <span aria-hidden="true">→</span></button></footer>
+   <footer className="pc-cinema-rodape"><div className="pc-cinema-progresso" aria-hidden="true"><span/></div><button type="button" className="pc-acao pc-pular" aria-label="Entrar no clube →" onClick={()=>concluir(escolha)}>Entrar no clube →</button></footer>
  </div>}
  </section>;
 }

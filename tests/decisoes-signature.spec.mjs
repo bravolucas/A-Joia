@@ -37,7 +37,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('decisões mo
  if(process.env.DECISAO_CAPTURE&&width!==320)await capturar(page,painel,'A_JOIA_decisao_moderno_'+width);
  await page.keyboard.press('Tab');
  await escolha.focus();
- await expect(escolha.locator('.eds-escolher b')).toHaveCSS('background-color','rgb(240, 214, 165)');
+ await expect(escolha.locator('.eds-escolher b')).toHaveCSS('background-color','rgb(155, 222, 255)');
  await painel.getByRole('button',{name:/Aceitar a nova função/}).focus();expect((await lerSave(page)).c).toEqual(antes.c);
  await painel.getByRole('button',{name:/Aceitar a nova função/}).click();
  const depois=await lerSave(page);expect(depois.c).not.toEqual(antes.c);

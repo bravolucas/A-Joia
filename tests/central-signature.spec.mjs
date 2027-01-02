@@ -128,7 +128,7 @@ for(const width of [320,390,1440])test('Central: identidade, camisa real e pose 
  const caixas=await hero.evaluate(el=>{
   const palco=el.querySelector('.atlas-palco').getBoundingClientRect();
   const foto=el.querySelector('.atlas-atleta').getBoundingClientRect();
-  const botoes=[...el.querySelectorAll('.atlas-rodape-acoes button')].map(b=>b.getBoundingClientRect());
+  const botoes=[...el.querySelectorAll('.atlas-acoes button')].map(b=>b.getBoundingClientRect());
   return {overflow:document.documentElement.scrollWidth>innerWidth+1,altura:foto.height,fora:botoes.some(b=>b.left<-1||b.right>innerWidth+1),palco:palco.height};
  });
  expect(caixas.overflow).toBe(false);expect(caixas.fora).toBe(false);expect(caixas.altura).toBeGreaterThan(150);expect(caixas.palco).toBeGreaterThan(200);

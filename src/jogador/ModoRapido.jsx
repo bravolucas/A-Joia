@@ -12,6 +12,7 @@ import {estiloCenarioDiamond} from '../comum/diamond/estiloCenarioDiamond.js';
 import PainelCarreiraDiamond from '../comum/diamond/PainelCarreiraDiamond.jsx';
 import './MercadoSignature.css';
 import './CompeticoesSignature.css';
+import './DiaDeJogoAtlas.css';
 import CentralSignature from './CentralSignature.jsx';
 import './EventoDecisaoSignature.css';
 import comissaoDecisaoSignature from '../../arte/diamond/r36-comissao-tecnica-1280.webp';
@@ -41,7 +42,7 @@ import BaseH3 from './BaseH3.jsx';
 import './Carreiras.css';
 import {resumoPenaltis} from '../competicoes/disputaPenaltis.js';
 import LigasEmDisputa from '../simulacao/LigasEmDisputa.jsx';
-import {prepararElencoTecnico,candidatarTecnico} from '../treinador/tecnico.js';
+import {prepararElencoTecnico,candidatarTecnico,definirFormacaoTecnico} from '../treinador/tecnico.js';
 import {negociarElencoTecnico} from '../treinador/mercadoTecnico.js';
 import {RevelacaoTela} from '../comum/efeitos/Movimento.jsx';
 import {BotaoMuseuPessoal,MuseuFimCarreira} from '../museu/MuseuPessoal.jsx';
@@ -58,6 +59,7 @@ import {prepararDecisaoJogo} from './decisaoDeJogo.js';
 import {contextoAgenda} from '../competicoes/calendarioCopas.js';
 import {limparClassicosAvulsos,atualizarFluxoCopasJogador,etapaAgendaJogador,registrarLanceLegadoJogador,chaveCopaJogador,escolherCopaJogador,concluirEventoJogador,avancarCalendarioJogador,dadosCalendarioJogador,proximoCompromissoJogador} from './copasJogador.js';
 import CalendarioTemporada from '../treinador/CalendarioTemporada.jsx';
+import CalendarioHistoria from '../treinador/CalendarioHistoria.jsx';
 import CopaEscolha,{MarcoLiga} from '../treinador/CopaEscolha.jsx';
 import PartidaLiga from '../treinador/PartidaLiga.jsx';
 import {iniciarCopaCompartilhada,escolherCopaCompartilhada,chaveCopaCompartilhada} from './copaSelecaoCompartilhada.js';
@@ -85,6 +87,7 @@ import LojaJogador from "./LojaJogador.jsx";
 import {comprarUpJogador,upJogadorDe,upsAtivosJogador} from "./lojaJogador.js";
 import DesafioTemporada from "./DesafioTemporada.jsx";
 import "./InterfaceJogo.css";
+import "./ModoHistoria.css";
 import "../comum/LayoutDesktop.css";
 import ConquistasJogador from "./ConquistasJogador.jsx";
 import { bloquearRolagem } from "../comum/bloqueioRolagem.js";
@@ -741,7 +744,7 @@ function MelhoresCarreiras() {
       <ol className="rp-painel p-3 flex flex-col gap-2">
         {hall.map((h, i) => (
           <li key={h.id} className="flex items-center gap-3">
-            <span className="font-stat text-lg w-6 text-center" style={{ color: i === 0 ? "#EBC557" : "#9EB5C9" }}>{i + 1}</span>
+            <span className="font-stat text-lg w-6 text-center" style={{ color: i === 0 ? "var(--gelo,#EBC557)" : "#9EB5C9" }}>{i + 1}</span>
             <div className="min-w-0 flex-1">
               <div className="text-[16px] font-semibold text-[#F2F5F3] truncate">{h.nome} <span className="text-[13px] font-normal text-[#9EB5C9]">· {h.posicao}{h.diario ? " · do dia" : ""}</span></div>
               <div className="text-[13px] text-[#9EB5C9]"><Icone e={h.icone} /> {h.nivel} · {h.gols} gols · {h.titulos} títulos</div>
@@ -765,7 +768,7 @@ function CabecalhoMomento({ c, momento, onReacao }) {
       <ReacaoAntigoClube c={c} momento={{...momento,adversario:adv}} onReacao={onReacao}/>
       <div className="vf-matchbar vf-confronto" aria-label="Confronto da decisão"><span className="vf-match-club">{selecao?<Bandeira nac={c.nac} size={30}/>:<ClubDot club={clubeDe(c.emprestimo?.destino||c.clubeNome)} size={32}/>}<strong>{selecao?nacDe(c.nac).label:c.emprestimo?.destino||c.clubeNome}</strong></span><span className="vf-versus">VS<small>{contexto.contexto.fase}</small></span><span className="vf-match-club vf-adversario">{adv&&<>{selecao?<Bandeira nac={adv.id} size={30}/>:<ClubDot club={clubeDe(adv.nome)} size={32}/>}<strong>{adv.nome}</strong></>}</span></div>
       <p className="vf-contexto-lance">{momento.lance?`${momento.lance.disputa?`Pênaltis · ${momento.lance.gp}–${momento.lance.gc} no jogo`:`${momento.lance.minuto}′ · ${momento.lance.gp}–${momento.lance.gc}`} · `:''}{contexto.contexto.situacao}</p>
-      <span className="rp-chip" style={{ color: "#EBC557", background: "rgba(216,180,74,.14)" }}>
+      <span className="rp-chip" style={{ color: "var(--gelo,#EBC557)", background: "rgba(216,180,74,.14)" }}>
         {momento.total > 1 ? `Desafio ${momento.ordem} de ${momento.total}` : "Momento decisivo"} · {NOME_MINI[mini]}
       </span>
       <h2 className="display text-lg text-[#F2F5F3] mt-3">{momento.titulo}</h2>
@@ -1413,7 +1416,7 @@ function TelaTraco({ signature, c, opcoes, onEscolher }) {
   return (
     <div className={`rp-tracos max-w-xl mx-auto px-4 py-6 flex flex-col gap-4 rp-entra ${signature?"sig-tracos":""}`}>
       <div>
-        <span className="rp-chip" style={{ color: "#EBC557", background: "rgba(216,180,74,.14)" }}>Marco {marco} de 3 · {c.idade} anos</span>
+        <span className="rp-chip" style={{ color: "var(--gelo,#EBC557)", background: "rgba(216,180,74,.14)" }}>Marco {marco} de 3 · {c.idade} anos</span>
         <h2 className="display text-lg text-[#F2F5F3] mt-3">Que jogador você quer ser?</h2>
         <p className="text-[17px] text-[#9EB5C9] mt-1">Escolha um traço. Ele fica com você até o fim e muda como sua carreira é simulada.</p>
       </div>
@@ -1499,11 +1502,23 @@ function CartaoEvento({ jogador, evento, resultado, efeitos, onEscolher, onPedir
               );
             }
             // proposta: tocar assina direto; negociar é opcional
+            if (o.negociar && signature && o.oferta) {
+              const cl = clubeDe(o.oferta.clube);
+              return (
+                <article key={o.id} className="rp-opcao ms-oferta" data-oferta-signature>
+                  <header><ClubDot club={cl} size={52} /><div><h3>{cl.nome}</h3>{o.dica && <p>{o.dica}</p>}</div></header>
+                  <ProjetoOferta c={jogador} nome={o.oferta.clube} projeto={o.oferta.projeto||projetoOferta(jogador,o.oferta.clube)}/>
+                  <div className="ms-acoes">
+                    <button type="button" className="ms-assinar" onClick={() => onEscolher(o.id, true)} aria-label={`Assinar contrato com o ${cl.nome}`}>Assinar contrato</button>
+                    <button type="button" className="ms-negociar" onClick={() => onEscolher(o.id, false)} aria-label={`Negociar com o ${cl.nome}`}>Negociar</button>
+                  </div>
+                </article>
+              );
+            }
             if (o.negociar) {
               return (
-                <div key={o.id} className="rp-opcao flex items-stretch overflow-hidden" data-oferta-signature={signature&&o.oferta?true:undefined}>
+                <div key={o.id} className="rp-opcao flex items-stretch overflow-hidden">
                   <button onClick={() => onEscolher(o.id, true)} className="flex-1 min-w-0 text-left px-3.5 py-2.5">
-                    {signature&&o.oferta&&<span className="ms-assinar">Assinar contrato →</span>}
                     <div className="flex items-center gap-2">
                       {o.oferta && <ClubDot club={clubeDe(o.oferta.clube)} size={22} />}
                       <span className="font-bold text-[16px] text-[#F2F5F3] truncate">{o.oferta ? o.oferta.clube : o.label}</span>
@@ -1672,7 +1687,7 @@ function TelaEvento({ c, evento, resultado, efeitos, temMais, aviso, manchete, o
 function TelaNegociacao({ signature=false, c, n, onAjustar, onAssinar, onSair, onTrocaLuvas }) {
   const cl = clubeDe(n.clube);
   const t = n.termos, o = n.original;
-  const corPac = n.paciencia >= 60 ? "#BCEAFF" : n.paciencia >= 30 ? "#EBC557" : "#E36B5B";
+  const corPac = n.paciencia >= 60 ? "#BCEAFF" : n.paciencia >= 30 ? (signature ? "#F5B97A" : "#EBC557") : "#E36B5B";
   const humor = n.colapsou ? "Saiu da mesa" : n.paciencia >= 60 ? "Tranquila" : n.paciencia >= 30 ? "Impaciente" : "No limite";
   const fmt = { salario: (v) => `${formatarValor(v)}/ano`, anos: (v) => `${v} ano${v > 1 ? "s" : ""}`, multa: (v) => formatarValor(v), bonusGol: (v) => `${formatarValor(v)}/gol`, papel: (v) => papelDe(v)?.label || "A definir" };
   const luvas = n.luvas ? Math.round(t.salario * 0.5) : 0;
@@ -1848,8 +1863,8 @@ function CartaFinal({ c }) {
   const totalTitulos = c.lista.filter((x) => !ehPremioIndividual(x.tipo)).length;
   return (
     <div className="rp-carta w-full rounded-[28px] p-[2px]" style={{ background: `linear-gradient(160deg, ${L.nivel.cor}, #071321 55%, ${L.nivel.cor})` }}>
-      <div className="rounded-[26px] p-5 relative overflow-hidden" style={{ background: "linear-gradient(170deg, #17201C, #071321)" }}>
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(180deg, rgba(7,19,33,.35) 0%, rgba(23,32,28,.85) 70%, #17201C 100%), url(${fotoDoNivel(L.nivel)}) center/cover` }} />
+      <div className="rounded-[26px] p-5 relative overflow-hidden" style={{ background: "var(--painel, linear-gradient(170deg, #17201C, #071321))" }}>
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(180deg, rgba(5,13,26,.6) 0%, rgba(8,18,32,.86) 70%, var(--painel, #17201C) 100%), url(${fotoDoNivel(L.nivel)}) center/cover` }} />
         <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full opacity-20 blur-2xl" style={{ background: L.nivel.cor }} />
         <div className="flex items-start justify-between relative">
           <div>
@@ -1916,7 +1931,7 @@ function PopupPosCarreira({ c, onFechar }) {
   const pc = c.posCarreira;
   return (
     <TelaCheia rotulo={`Depois da bola: ${pc.nome}`} cor={pc.cor} onFechar={onFechar} botao="Ver o legado" centro={false}>
-      <div className="-mx-4 -mt-6 h-36 relative shrink-0" style={{ background: `linear-gradient(180deg, rgba(11,11,12,.1), #0B0B0C), url(${FOTO_POS_CARREIRA[pc.id] || ARTE.porDoSol}) center/cover` }}>
+      <div className="-mx-4 -mt-6 h-36 relative shrink-0" style={{ background: `linear-gradient(180deg, transparent, var(--chao, #0B0B0C)), url(${FOTO_POS_CARREIRA[pc.id] || ARTE.porDoSol}) center/cover` }}>
         <div className="absolute left-4 bottom-1 flex items-center gap-3">
           <span className="w-12 h-12 rounded-2xl flex items-center justify-center text-[26px] border border-white/15" style={{ background: `${pc.cor}33` }}><Icone e={pc.icone} size={26} cor={pc.cor} /></span>
           <span>
@@ -1925,7 +1940,7 @@ function PopupPosCarreira({ c, onFechar }) {
           </span>
         </div>
       </div>
-      <div className="cp-pop text-[24px] font-black leading-tight text-center mt-2" style={{ color: pc.cor }}>{pc.manchete}</div>
+      <div className="cp-pop text-[24px] font-black leading-tight text-center mt-2" style={{ color: `var(--claro,${pc.cor})` }}>{pc.manchete}</div>
       {pc.numeros?.length > 0 && (
         <div className={`grid gap-2 ${pc.numeros.length > 2 ? "grid-cols-4" : "grid-cols-2"}`}>
           {pc.numeros.map(([k, v], i) => (
@@ -1937,7 +1952,7 @@ function PopupPosCarreira({ c, onFechar }) {
         </div>
       )}
       {pc.titulos?.length > 0 && (
-        <div className="rounded-[20px] p-3 border border-[#CA8A04]/50" style={{ background: "linear-gradient(160deg, rgba(234,179,8,.14), #161618 65%)" }}>
+        <div className="rounded-[20px] p-3 border border-[#CA8A04]/50" style={{ background: "var(--dentro, linear-gradient(160deg, rgba(234,179,8,.14), #161618 65%))" }}>
           <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FACC15] mb-2">{pc.titulos.length} {pc.titulos.length > 1 ? "conquistas" : "conquista"}</div>
           <TacasAgrupadas titulos={pc.titulos} size={34} />
         </div>
@@ -2138,7 +2153,7 @@ function GaleriaFim({ c, signature }) {
           const tits = titulosDe(k.nome);
           return (
             <div key={k.nome} className={`relative overflow-hidden rounded-[18px] p-2.5 flex flex-col items-center ${alta ? "lg:min-h-[400px] lg:justify-center" : ""} min-h-[200px] cp-surge`}
-              style={{ background: `linear-gradient(180deg, ${cor}CC, ${cor}55 55%, #141416)`, animationDelay: `${0.2 + i * 0.05}s` }}>
+              style={{ background: `linear-gradient(180deg, ${cor}CC, ${cor}55 55%, var(--dentro, #141416))`, animationDelay: `${0.2 + i * 0.05}s` }}>
               <div className="absolute inset-0 flex items-center justify-center opacity-[.09] pointer-events-none" aria-hidden="true" style={{ transform: "scale(3.2)" }}><ClubDot club={cl} size={60} /></div>
               <div className="absolute top-2 left-3 text-[10px] font-bold text-white/50">{k.de === k.ate ? k.de : `${k.de}–${k.ate}`}</div>
               <div className="relative mt-4"><ClubDot club={cl} size={52} /></div>
@@ -2334,7 +2349,7 @@ function TelaFim({ c, onNova, onSair, onPosCarreira, onComecarTecnico }) {
           {Object.entries(L.partes).map(([k, v]) => (
             <div key={k}>
               <div className="flex justify-between text-[15px]"><span className="text-[#C9D9E8]">{rotulos[k]}</span><span className="font-stat">{v}</span></div>
-              <Barra valor={(v / Math.max(1, L.pontos)) * 100} cor="#D8B44A" />
+              <Barra valor={(v / Math.max(1, L.pontos)) * 100} cor="var(--gelo,#D8B44A)" />
             </div>
           ))}
         </div>
@@ -2404,13 +2419,14 @@ function useContagem(de, para, atraso = 350, dur = 900) {
   return v;
 }
 function TelaCheia({ rotulo, cor = "#3F3F46", children, botao = "Continuar", onFechar, bloqueado = false, centro = true, classe = "", ocupado=false }) {
+  const historia = React.useContext(JanelasSignature);
   useEffect(() => bloquearRolagem(document.body), []);
   return createPortal(
-    <div className={`cp ${classe} fixed inset-0 z-[70] overflow-y-auto cp-surge janela-tela-cheia`} role="dialog" aria-modal="true" aria-label={rotulo} data-pop=""
-      style={{ background: `radial-gradient(130% 55% at 50% 0%, ${cor}55, #0B0B0C 62%), #0B0B0C` }}>
+    <div className={`cp ${historia?"hist":""} ${classe} fixed inset-0 z-[70] overflow-y-auto cp-surge janela-tela-cheia`} role="dialog" aria-modal="true" aria-label={rotulo} data-pop=""
+      style={{ background: historia ? `linear-gradient(180deg, ${cor}2e, transparent 260px), #050d1a` : `radial-gradient(130% 55% at 50% 0%, ${cor}55, #0B0B0C 62%), #0B0B0C` }}>
       <div className="janela-estrutura max-w-md mx-auto px-4 pt-6 pb-5 flex flex-col">
         <header className="janela-contexto">{rotulo}</header>
-        {botao==="Pular sorteio"&&<div className="sticky top-0 z-20 py-2 bg-[#0B0B0C] rounded-xl"><button type="button" disabled={ocupado} onClick={onFechar} className="cp-pill cp-branca cp-pular text-[16px] w-full shrink-0">{botao}</button></div>}
+        {botao==="Pular sorteio"&&<div className={`sticky top-0 z-20 py-2 ${historia?"":"bg-[#0B0B0C]"} rounded-xl`}><button type="button" disabled={ocupado} onClick={onFechar} className="cp-pill cp-branca cp-pular text-[16px] w-full shrink-0">{botao}</button></div>}
         <div className={`janela-conteudo flex-1 flex flex-col gap-3 ${centro ? "justify-center" : ""}`}>{children}</div>
         {botao!=="Pular sorteio"&&<button disabled={ocupado} onClick={onFechar} className={`cp-pill cp-branca text-[16px] w-full mt-5 shrink-0 ${bloqueado ? "cp-pular" : ""}`}>{botao}</button>}
       </div>
@@ -2463,10 +2479,11 @@ function BarraChances({ chances, alta = false, ponteiro = null, destaque = null 
 }
 /* Scanner do sorteio: anel com as faixas de chance (verde ganha, cinza nada, vermelho perde),
    um feixe que gira e desacelera até parar na faixa sorteada, e os números correndo no centro. */
-const NEON = (d) => (d > 0 ? "#22F59B" : d < 0 ? "#FF4D6D" : "#94A3B8");
+const NEON = (d, h) => (d > 0 ? (h ? "#8fe3b0" : "#22F59B") : d < 0 ? (h ? "#ffa99e" : "#FF4D6D") : h ? "#a9bbce" : "#94A3B8");
 function polar(cx, cy, r, ang) { const a = (ang - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
 function arco(cx, cy, r, a0, a1) { const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; }
 function ScannerChances({ chances, alvo, idx, estatico, onFim, dReal = null }) {
+  const historia = React.useContext(JanelasSignature), foco = historia ? "#9bdeff" : "#22F59B", claro = historia ? "#f3f7fb" : "#E6FFF4";
   const [ang, setAng] = useState(estatico ? alvo * 360 : 0);
   const [fim, setFim] = useState(!!estatico);
   const [ruido, setRuido] = useState(0);
@@ -2495,38 +2512,38 @@ function ScannerChances({ chances, alvo, idx, estatico, onFim, dReal = null }) {
   const sorteado = dReal != null && chances[idx].d !== 0 ? { ...chances[idx], d: dReal } : chances[idx];
   // faixas com nome (vitória/eliminado) em vez de pontos de OVR
   const txtFaixa = (f, n) => (f.marca ? f.marca : f.d > 0 ? `+${f.d}` : f.d < 0 ? `−${-f.d}` : f.rotulo ? f.rotulo.slice(0, n) : "0");
-  const corRes = NEON(sorteado.d);
+  const corRes = NEON(sorteado.d, historia);
   const [px, py] = polar(C, C, R + 14, ang % 360);
   return (
-    <div className="cp-scanner relative rounded-[22px] border border-white/10 p-4 overflow-hidden" style={{ background: "radial-gradient(circle at 50% 45%, rgba(34,245,155,.06), transparent 60%), #0C0F12" }}>
-      <div className="absolute inset-0 pointer-events-none opacity-[.07]" style={{ backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "22px 22px" }} aria-hidden="true" />
-      {["top-2 left-2 border-t border-l", "top-2 right-2 border-t border-r", "bottom-2 left-2 border-b border-l", "bottom-2 right-2 border-b border-r"].map((k) => <span key={k} className={`absolute w-4 h-4 ${k} border-[#22F59B]/60`} aria-hidden="true" />)}
+    <div className="cp-scanner relative rounded-[22px] border border-white/10 p-4 overflow-hidden" style={{ background: historia ? "#0b1828" : "radial-gradient(circle at 50% 45%, rgba(34,245,155,.06), transparent 60%), #0C0F12" }}>
+      {!historia && <><div className="absolute inset-0 pointer-events-none opacity-[.07]" style={{ backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "22px 22px" }} aria-hidden="true" />
+      {["top-2 left-2 border-t border-l", "top-2 right-2 border-t border-r", "bottom-2 left-2 border-b border-l", "bottom-2 right-2 border-b border-r"].map((k) => <span key={k} className={`absolute w-4 h-4 ${k} border-[#22F59B]/60`} aria-hidden="true" />)}</>}
       <div className="relative flex items-center justify-between text-[10px] font-bold tracking-[0.22em] font-mono">
-        <span className="text-[#22F59B]/80">{fim ? "RESULTADO" : "ANALISANDO"}</span>
-        <span className="text-white/40">{fim ? `${Math.round(sorteado.p * 100)}% DE CHANCE` : `${chances.length} FAIXAS`}</span>
+        <span className="text-[#22F59B]/80">{historia ? (fim ? "Resultado" : "Sorteando") : fim ? "RESULTADO" : "ANALISANDO"}</span>
+        <span className="text-white/40">{historia ? (fim ? `${Math.round(sorteado.p * 100)}% de chance` : `${chances.length} resultados possíveis`) : fim ? `${Math.round(sorteado.p * 100)}% DE CHANCE` : `${chances.length} FAIXAS`}</span>
       </div>
       <svg viewBox="0 0 240 240" className="relative w-full max-w-[260px] mx-auto block mt-1" role="img" aria-label={fim ? `Resultado: ${sorteado.marca || `${sorteado.d > 0 ? "+" : ""}${sorteado.d} OVR`}` : "Sorteando"}>
         <defs>
           <filter id="scGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-          <radialGradient id="scCentro"><stop offset="0" stopColor="#151A1F" /><stop offset="1" stopColor="#0C0F12" /></radialGradient>
+          <radialGradient id="scCentro"><stop offset="0" stopColor={historia ? "#12233a" : "#151A1F"} /><stop offset="1" stopColor={historia ? "#0b1828" : "#0C0F12"} /></radialGradient>
         </defs>
         {/* régua de marcações */}
         {Array.from({ length: 72 }, (_, k) => { const [x0, y0] = polar(C, C, 112, k * 5), [x1, y1] = polar(C, C, k % 6 ? 108 : 104, k * 5); return <line key={k} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#fff" strokeOpacity={k % 6 ? 0.15 : 0.35} strokeWidth="1" />; })}
         {/* faixas de chance */}
         <circle cx={C} cy={C} r={R} fill="none" stroke="#fff" strokeOpacity=".05" strokeWidth="16" />
         {faixas.map((f) => (
-          <path key={f.i} d={arco(C, C, R, f.a0 + 1.2, f.a1 - 1.2)} fill="none" stroke={NEON(f.d)} strokeWidth={fim && f.i === idx ? 18 : 14} strokeLinecap="butt"
+          <path key={f.i} d={arco(C, C, R, f.a0 + 1.2, f.a1 - 1.2)} fill="none" stroke={NEON(f.d, historia)} strokeWidth={fim && f.i === idx ? 18 : 14} strokeLinecap="butt"
             opacity={fim ? (f.i === idx ? 1 : 0.22) : 0.85} filter={fim && f.i === idx ? "url(#scGlow)" : undefined} style={{ transition: "opacity .4s, stroke-width .4s" }} />
         ))}
         {/* feixe que varre */}
         <g transform={`rotate(${ang % 360} ${C} ${C})`}>
-          <path d={`M${C} ${C} L${C - 9} ${C - R - 4} A ${R + 4} ${R + 4} 0 0 1 ${C + 9} ${C - R - 4} Z`} fill={fim ? corRes : "#22F59B"} opacity=".16" />
-          <line x1={C} y1={C - 60} x2={C} y2={C - R - 12} stroke={fim ? corRes : "#E6FFF4"} strokeWidth="3.5" strokeLinecap="round" filter="url(#scGlow)" />
+          <path d={`M${C} ${C} L${C - 9} ${C - R - 4} A ${R + 4} ${R + 4} 0 0 1 ${C + 9} ${C - R - 4} Z`} fill={fim ? corRes : foco} opacity=".16" />
+          <line x1={C} y1={C - 60} x2={C} y2={C - R - 12} stroke={fim ? corRes : claro} strokeWidth="3.5" strokeLinecap="round" filter="url(#scGlow)" />
         </g>
-        <circle cx={px} cy={py} r="4" fill={fim ? corRes : "#E6FFF4"} filter="url(#scGlow)" />
+        <circle cx={px} cy={py} r="4" fill={fim ? corRes : claro} filter="url(#scGlow)" />
         {/* centro */}
         <circle cx={C} cy={C} r="62" fill="url(#scCentro)" stroke="#fff" strokeOpacity=".08" />
-        <circle cx={C} cy={C} r="56" fill="none" stroke={fim ? corRes : "#22F59B"} strokeOpacity=".35" strokeDasharray="2 5" />
+        <circle cx={C} cy={C} r="56" fill="none" stroke={fim ? corRes : foco} strokeOpacity=".35" strokeDasharray="2 5" />
         {fim ? (
           <g className="cp-pop">
             <text x={C} y={C + (sorteado.marca ? 6 : sorteado.d ? 8 : 4)} textAnchor="middle" fontFamily="Inter, system-ui" fontWeight="900" fontSize={sorteado.marca ? (sorteado.marca.length > 9 ? 17 : 22) : sorteado.d ? 46 : sorteado.rotulo ? 13 : 30} fill={corRes} filter="url(#scGlow)">
@@ -2536,15 +2553,15 @@ function ScannerChances({ chances, alvo, idx, estatico, onFim, dReal = null }) {
           </g>
         ) : (
           <>
-            <text x={C} y={C + 10} textAnchor="middle" fontFamily="ui-monospace, monospace" fontWeight="700" fontSize="30" fill="#E6FFF4">{String(ruido).padStart(2, "0")}%</text>
-            <text x={C} y={C + 30} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9" letterSpacing="2.5" fill="#22F59B" fillOpacity=".7">CALCULANDO</text>
+            <text x={C} y={C + 10} textAnchor="middle" fontFamily="ui-monospace, monospace" fontWeight="700" fontSize="30" fill={claro}>{String(ruido).padStart(2, "0")}%</text>
+            <text x={C} y={C + 30} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize={historia ? 12 : 9} letterSpacing={historia ? 0 : 2.5} fill={foco} fillOpacity=".7">{historia ? "Calculando" : "CALCULANDO"}</text>
           </>
         )}
       </svg>
       {/* legenda das faixas */}
       <div className="relative flex flex-wrap justify-center gap-1.5 mt-2">
         {faixas.map((f) => (
-          <span key={f.i} className="font-mono text-[11px] font-bold px-2 py-1 rounded-md border transition-opacity" style={{ color: NEON(f.d), borderColor: `${NEON(f.d)}55`, background: `${NEON(f.d)}12`, opacity: fim && f.i !== idx ? 0.35 : 1 }}>
+          <span key={f.i} className="font-mono text-[11px] font-bold px-2 py-1 rounded-md border transition-opacity" style={{ color: NEON(f.d, historia), borderColor: `${NEON(f.d, historia)}55`, background: `${NEON(f.d, historia)}12`, opacity: fim && f.i !== idx ? 0.35 : 1 }}>
             {txtFaixa(f, 14)} · {Math.round(f.p * 100)}%
           </span>
         ))}
@@ -2555,6 +2572,7 @@ function ScannerChances({ chances, alvo, idx, estatico, onFim, dReal = null }) {
 
 /* Resultado de uma escolha (decisão da janela ou desafio de OVR): tela cheia, com sorteio quando há chances */
 export function PopupResultado({ info, onFechar }) {
+  const historia = React.useContext(JanelasSignature);
   const temRoleta = !!info.chances;
   const [revelado, setRevelado] = useState(!temRoleta);
   const dOvr = (info.ovrDepois ?? 0) - (info.ovrAntes ?? 0);
@@ -2564,12 +2582,12 @@ export function PopupResultado({ info, onFechar }) {
   const sorteado = temRoleta ? info.chances[info.idx] : null;
   return (
     <TelaCheia rotulo={info.titulo} cor={corFundo} centro={!info.foto} botao={revelado ? "Continuar" : "Pular sorteio"} bloqueado={!revelado} onFechar={() => (revelado ? onFechar() : revelar())}>
-      {info.foto && <div className="-mx-4 -mt-6 h-32 shrink-0 cp-surge" style={{ background: `linear-gradient(180deg, rgba(11,11,12,.15), #0B0B0C), url(${info.foto}) center/cover` }} aria-hidden="true" />}
+      {info.foto && <div className="-mx-4 -mt-6 h-32 shrink-0 cp-surge" style={{ background: `linear-gradient(180deg, ${historia ? "#050d1a33, #050d1a" : "rgba(11,11,12,.15), #0B0B0C"}), url(${info.foto}) center/cover` }} aria-hidden="true" />}
       <div className={`flex flex-col items-center text-center ${info.foto ? "-mt-12 relative" : "pt-4"}`}>
-        <span className="w-16 h-16 rounded-2xl bg-[#0B0B0C]/80 backdrop-blur border border-white/10 flex items-center justify-center text-[34px]"><Icone e={info.icone} size={34} cor="#22F59B" /></span>
+        <span className="w-16 h-16 rounded-2xl cp-res-icone bg-[#0B0B0C]/80 backdrop-blur border border-white/10 flex items-center justify-center text-[34px]"><Icone e={info.icone} size={34} cor={historia ? "#9bdeff" : "#22F59B"} /></span>
         <div className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#A1A1AA] mt-3">{info.titulo}</div>
         {info.contexto && <p className="text-[14px] text-[#A1A1AA] leading-snug mt-2 line-clamp-3">{info.contexto}</p>}
-        {info.escolha && <div className="mt-3 inline-flex flex-col items-center"><span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#71717A]">Sua escolha</span><span className="text-[22px] font-extrabold text-white leading-tight mt-0.5">{info.escolha}</span></div>}
+        {info.escolha && <div className="mt-3 inline-flex flex-col items-center"><span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#71717A]">Sua escolha</span><span className="cp-res-escolha text-[22px] font-extrabold text-white leading-tight mt-0.5">{info.escolha}</span></div>}
       </div>
       {temRoleta && <div className="mt-1"><ScannerChances chances={info.chances} alvo={info.alvo} idx={info.idx} estatico={revelado} onFim={revelar} dReal={info.chances[info.idx]?.d && info.ovrDepois != null ? info.ovrDepois - info.ovrAntes : null} /></div>}
       {revelado && (
@@ -2698,7 +2716,7 @@ function TelaCopa({ signature=false, c, card, onAvancar, jogadaSalva, onRegistra
           const feito = i < faseAtual, agora = i === faseAtual;
           return (
             <div key={f} className="flex flex-col items-center gap-1">
-              <div className="h-1.5 w-full rounded-full" style={{ background: feito ? "#9BDEFF" : agora ? "linear-gradient(90deg,#EBC557,#FDE68A)" : "rgba(255,255,255,.08)" }} />
+              <div className="h-1.5 w-full rounded-full" style={{ background: feito ? "#9BDEFF" : agora ? "var(--gelo,linear-gradient(90deg,#EBC557,#FDE68A))" : "rgba(255,255,255,.08)" }} />
               <span className={`text-[11px] font-bold ${agora ? "text-[#EBC557]" : feito ? "text-[#BCEAFF]" : "text-[#52525B]"}`}>{f}</span>
             </div>
           );
@@ -2781,7 +2799,7 @@ function TelaCopa({ signature=false, c, card, onAvancar, jogadaSalva, onRegistra
 /* Apresentação oficial num clube grande: o jogador e o dirigente seguram a camisa com o nome
    e o número, na sala de imprensa (painel com o escudo repetido) ou no gramado do estádio. */
 const lumi = (hex) => { const h = (hex || "#333").replace("#", ""); const n = parseInt(h.length === 3 ? h.split("").map((x) => x + x).join("") : h, 16); return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
-export function ApresentacaoGrande(props){return <ApresentacaoOficial {...props}/>;}
+export function ApresentacaoGrande(props){return <ApresentacaoOficial historia={React.useContext(JanelasSignature)} {...props}/>;}
 
 /* Barra de "a temporada vai rolar sozinha" (anos sem decisão, como no Copero) */
 function AutoAvanco({ c, ms, onAgora, onPausar }) {
@@ -2975,6 +2993,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
     if(etapa!=='retomarTemporada'||!c||!card||retomadaSemEvento.current===card)return;
     retomadaSemEvento.current=card;seguirAgendaJogador(c,card);
   },[etapa,c,card]);
+  const dadosAgenda=useMemo(()=>card?.ligaPropria?dadosCalendarioJogador(card):null,[card]);
+  const abrirCopaAgenda=()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));};
   const acaoCalendarioJogador=acao=>{
     if(salvando||estado.resultadoLiga)return;
     try{
@@ -3205,8 +3225,10 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
   };
   const torneio = c && c.idade >= 18 ? (anoDeCopa(c.ano) ? "Copa do Mundo" : anoDeContinentalSelecao(c.ano) ? nomeCopaContinental(c.nac) : null) : null;
   const centralSignature=chaveSave===SAVE_HISTORIA&&etapa==="evento"&&!primeiroClube;
+  const agendaSignature=chaveSave===SAVE_HISTORIA&&!!card?.ligaPropria&&!primeiroClube&&['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa);
   const preparacaoSignature=centralSignature&&!estado.forcada&&!evento&&!estado.desafioResultado&&!desafioPendente(c)&&!estado.auto;
   const irDecisaoInbox=()=>{setGaveta(null);requestAnimationFrame(()=>{const alvo=document.getElementById("csg-proximo-passo");alvo?.focus({preventScroll:true});alvo?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});};
+  const negocioSignature=chaveSave===SAVE_HISTORIA&&c&&!c.tecnico&&['negociacao','janelaH8','copa','calendarioLiga'].includes(etapa);
   const painelCentralH2=centralH2&&<CentralHistoria2 modelo={centralH2} integrada={centralSignature} diagnostico={['preview','pilot','engine'].includes(parametroHistoria2())} onDecisao={centralSignature?irDecisaoInbox:undefined} onTreino={salvando||estado.resultadoLiga?undefined:escolherTreinoRodadaH7} onRotina={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento')return st;const c2=escolherRotinaH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onPatrocinio={salvando||etapa!=='evento'?undefined:(id=>setEstado(st=>{if(st.etapa!=='evento'||st.c?.historia2?.motorLiga!==1)return st;const c2=assinarPatrocinioH13(st.c,id);return c2===st.c?st:{...st,c:c2};}))} onFocoTreino={salvando?undefined:(atributo=>setEstado(st=>{if(st.c?.historia2?.motorEvolucao!==1||!st.card)return st;const k=escolherFocoTreinoH7(st.card,st.c.posicao,atributo);return k===st.card?st:{...st,card:k,auto:false};}))} onFicha={etapa==='evento'?()=>setGaveta("ficha"):undefined} onOvr={etapa==='evento'?()=>setGaveta("ovr"):undefined} onLegado={etapa==='evento'?()=>setEstanteAberta(true):undefined}/>;
   const fichaSignature=chaveSave===SAVE_HISTORIA&&c&&!c.tecnico;
   const fichaAcoes=gaveta==="ficha"&&c&&<>
@@ -3218,13 +3240,14 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
             <span className="text-[15px] font-bold text-[#EBC557]">Ver loja →</span>
           </button>
   </>;
+  const cabecalhoHistoria=fichaSignature&&mostrarCabecalho;
   const fichaMenu=gaveta==="ficha"&&c&&(
           <button onClick={sairParaMenu} className="rp-btn rp-sec text-[15px]">Voltar ao menu (o jogo fica salvo)</button>
   );
   return (
-    <ProvedorLinks c={c}><JanelasSignature.Provider value={!!fichaSignature}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : etapa==="fim" && fichaSignature ? "rp rp-jogador lf-signature" : etapa==="momento" && fichaSignature ? "rp rp-jogador arena-signature" : "rp rp-jogador"}>
+    <ProvedorLinks c={c}><JanelasSignature.Provider value={!!fichaSignature}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={`${etapa === "tecnico" ? "rp ct-root" : etapa==="fim" && fichaSignature ? "rp rp-jogador lf-signature" : etapa==="momento" && fichaSignature ? "rp rp-jogador arena-signature" : "rp rp-jogador"}${fichaSignature?" hist":""}`}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
-      {painel ? <CartaoCarreira atlas={centralSignature} c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
+      {painel||agendaSignature||negocioSignature||cabecalhoHistoria ? <CartaoCarreira atlas={centralSignature||agendaSignature||negocioSignature||cabecalhoHistoria} c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
         : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
         {!centralSignature&&painelCentralH2}
@@ -3235,8 +3258,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         {primeiroClube&&<div className="pc-tela"><PrimeiroClube evento={evento} jogador={c} onEscolher={escolherEvento}/></div>}
         {etapa === "evento" && !primeiroClube && (
           <section className={centralSignature?"rp-jornada csg-central":"rp-jornada"} aria-label="Sua carreira e decisões">
-            {centralSignature&&<CentralSignature eventoId={evento?.id} eventoAberto={!!(evento&&!resultado)} desafioResultado={estado.desafioResultado} desafioRevelado={!!estado.desafioResultado&&desafioReveladoCentral===estado.desafioResultado} simulando={!!estado.auto} treino={preparacaoSignature} encerrando={estado.forcada} c={c} clube={c.emprestimo?.destino||c.clubeNome||"Sem clube"} posicao={posicaoDe(c.posicao).label} numero={numeroDe(c)} pendente={!!(evento&&!resultado)||!!(desafioPendente(c)&&!estado.desafioResultado&&!evento)} acao={estado.forcada?"Encerrar o ciclo":resultado||estado.desafioResultado?"Ver resultado":evento?evento.titulo:desafioPendente(c)?"Desafio da temporada":estado.auto?"Temporada em andamento":"Escolher treino"} onFicha={()=>setGaveta("ficha")} onEstante={()=>setEstanteAberta(true)} onInbox={()=>setGaveta("inbox")} onClube={()=>setGaveta("clube")} pendencias={evento&&!resultado?1:0}/>}
-            <div className="dx-coluna-trajetoria" id={centralSignature?"csg-trajetoria":undefined} tabIndex={centralSignature?-1:undefined}><PainelCarreiraDiamond c={c} clube={c.clubeNome?clubeDe(c.emprestimo?.destino||c.clubeNome):null} nacionalidade={nacDe(c.nac).label} numero={numeroDe(c)} ovr={ovrDe(c)} posicao={posicaoDe(c.posicao).label}/><TabelaCarreira c={c} signature={centralSignature} /></div>
+            {centralSignature&&<CentralSignature eventoId={evento?.id} eventoAberto={!!(evento&&!resultado)} desafioResultado={estado.desafioResultado} desafioRevelado={!!estado.desafioResultado&&desafioReveladoCentral===estado.desafioResultado} simulando={!!estado.auto} treino={preparacaoSignature} encerrando={estado.forcada} c={c} clube={c.emprestimo?.destino||c.clubeNome||"Sem clube"} posicao={posicaoDe(c.posicao).label} numero={numeroDe(c)} pendente={!!(evento&&!resultado)||!!(desafioPendente(c)&&!estado.desafioResultado&&!evento)} acao={estado.forcada?"Encerrar o ciclo":resultado||estado.desafioResultado?"Ver resultado":evento?evento.titulo:desafioPendente(c)?"Desafio da temporada":estado.auto?"Temporada em andamento":"Escolher treino"} onFicha={()=>setGaveta("ficha")} onEstante={()=>setEstanteAberta(true)} onInbox={()=>setGaveta("inbox")} onClube={()=>setGaveta("clube")} onLoja={()=>setPatrimonioAberto(true)} pendencias={(evento&&!resultado)||(!evento&&!estado.forcada&&!estado.desafioResultado&&desafioPendente(c))?1:0}/>}
+            <div className="dx-coluna-trajetoria" id={centralSignature?"csg-trajetoria":undefined} tabIndex={centralSignature?-1:undefined}>{!centralSignature&&<PainelCarreiraDiamond c={c} clube={c.clubeNome?clubeDe(c.emprestimo?.destino||c.clubeNome):null} nacionalidade={nacDe(c.nac).label} numero={numeroDe(c)} ovr={ovrDe(c)} posicao={posicaoDe(c.posicao).label}/>}<TabelaCarreira c={c} signature={centralSignature} />{centralSignature&&!estado.desafioResultado&&<PainelProgressaoCarreira c={c} onNumero={receberNumero}/>}</div>
             <div className="rp-proxima max-w-xl mx-auto px-3 pt-2.5 flex flex-col gap-2.5">
               {!preparacaoSignature&&<header className="rp-proximo-passo" id={centralSignature?"csg-proximo-passo":undefined} tabIndex={centralSignature?-1:undefined}><span className="rp-etiqueta">Temporada {c.ano}</span><h1>{estado.forcada ? "Hora de encerrar o ciclo" : estado.desafioResultado ? "Resultado do desafio" : resultado ? "Decisão tomada" : evento ? "Sua próxima decisão" : desafioPendente(c) ? "Desafio da temporada" : estado.auto ? "Temporada em andamento" : "Prepare sua temporada"}</h1><p>{estado.forcada ? "Confira o aviso e veja o legado da sua carreira." : estado.desafioResultado ? "Veja o que mudou e siga para preparar a temporada." : resultado ? "Confira o resultado da sua escolha antes de seguir." : evento ? "Compare as opções abaixo e escolha o próximo passo." : desafioPendente(c) ? "Uma escolha, um resultado. Tudo acontece aqui." : estado.auto ? "Acompanhe a simulação ou avance quando quiser." : "Escolha um treino abaixo para começar. O histórico fica disponível para consulta."}</p></header>}
               {!centralSignature&&<>
@@ -3265,9 +3288,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
                   dica={c.temporadas.length === 0 ? (centralSignature?null:"Cada carta é um treino diferente. Escolha uma e a temporada começa.") : torneio ? `🌎 Ano de ${torneio}: jogue bem para ser convocado.` : null} />
               )}
               {centralSignature&&<>
-              <button className="lj-atalho" onClick={()=>setPatrimonioAberto(true)}><span>Loja do jogador<small>{upsAtivosJogador(c).length} UPs ativos · melhorias permanentes e temporárias</small></span><strong>{formatarValor(c.patrimonio||0)} →</strong></button>
               {ultimo && !evento && <><ResumoCompacto signature={centralSignature} card={ultimo} onDetalhes={() => setGaveta("resumo")} /><EcosDaTemporada card={ultimo}/></>}
-              {!estado.desafioResultado&&<PainelProgressaoCarreira c={c} onNumero={receberNumero}/>}
               {!estado.desafioResultado&&<PainelJornada c={c} onAcao={acaoJornada} caminho={caminhoSelecao(c)} interesses={interesseMercado(c)} onAbrirLoja={()=>setPatrimonioAberto(true)}/>}
               </>}
               {!evento && !estado.forcada && podeAposentar(c) && (
@@ -3278,8 +3299,8 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         )}
         {centralSignature&&painelCentralH2}
         {etapa === "negociacao" && estado.neg && <TelaNegociacao signature={chaveSave===SAVE_HISTORIA} c={c} n={estado.neg} onAjustar={ajustarNeg} onAssinar={assinar} onSair={sairNeg} onTrocaLuvas={(p) => setEstado((st) => ({ ...st, neg: trocarSalarioPorLuvas(st.neg, p) }))} />}
-        {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className={chaveSave===SAVE_HISTORIA?"sig-agenda":"max-w-xl mx-auto rp-painel p-4"}>{c.transferenciaAcordadaH8?.ano===card.ano&&<p className="mb-3 rounded-lg border border-[#D8B44A]/40 p-2 text-sm" role="note">Acordo assinado com o <strong>{c.transferenciaAcordadaH8.clube}</strong>: você muda ao fim desta temporada.</p>}<CalendarioTemporada modoJogador signature={chaveSave===SAVE_HISTORIA} dados={dadosCalendarioJogador(card)} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirLiga={()=>setLigaMinimizada(null)} onAbrirCopa={()=>{setEstadualAberto(true);setEstado(st=>({...st,etapa:etapaAgendaJogador(st.card)||st.etapa}));}}/></section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
-        {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
+        {(['estadual','copasClubes','calendarioLiga','calendario'].includes(etapa))&&(card?.ligaPropria?<section className={chaveSave===SAVE_HISTORIA?"sig-agenda":"max-w-xl mx-auto rp-painel p-4"}>{c.transferenciaAcordadaH8?.ano===card.ano&&<p className="mb-3 rounded-lg border border-[#D8B44A]/40 p-2 text-sm" role="note">Acordo assinado com o <strong>{c.transferenciaAcordadaH8.clube}</strong>: você muda ao fim desta temporada.</p>}{chaveSave===SAVE_HISTORIA?<CalendarioHistoria key={`${card.clube}|${card.ano}`} c={c} card={card} dados={dadosAgenda} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirJogo={tipo=>['liga','playoff'].includes(tipo)?setLigaMinimizada(null):abrirCopaAgenda()}/>:<CalendarioTemporada modoJogador dados={dadosAgenda} ocupado={salvando} onAcao={acaoCalendarioJogador} onAbrirLiga={()=>setLigaMinimizada(null)} onAbrirCopa={abrirCopaAgenda}/>}</section>:<section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">{card.estadualEmJogo?.nome||'Calendário da temporada'}</h2><p className="my-3 text-sm">Acompanhe os jogos na ordem do calendário. Seu progresso está salvo.</p><LigasEmDisputa estado={card.calendarioLigasExternas}/><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>{etapa==='estadual'?'Retomar estadual →':'Retomar temporada →'}</button></section>)}
+        {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && estadualAberto && <CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} tematica={chaveSave===SAVE_HISTORIA} campanha={card.copaCompartilhada} chave={chaveCopaCompartilhada(card)} onEscolher={responderCopaSelecao} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
         {etapa === "copa" && card?.copaCompartilhada && !card.copa.fim && !estadualAberto && <section className="max-w-xl mx-auto rp-painel p-5"><h2 className="text-xl font-bold">Copa de seleções</h2><p className="my-3 text-sm">O sorteio, o chaveamento e suas estratégias estão salvos.</p><button className="rp-btn rp-ouro" onClick={()=>setEstadualAberto(true)}>Retomar Copa do Mundo →</button></section>}
         {etapa === "copa" && (!card?.copaCompartilhada||card.copa.fim) && card?.copa && <TelaCopa signature={fichaSignature} key={`${card.copa.etapa}:${card.copa.fase}:${card.copa.jogos.length}`} c={c} card={card} jogadaSalva={estado.copaJogada} onRegistrar={jogada=>setEstado(st=>({...st,copaJogada:jogada,auto:false}))} onAvancar={avancarCopa} />}
         {etapa === "janelaH8" && card?.janelaH8?.decisao && <ConfirmacaoJanelaH8 signature={!!fichaSignature} c={c} card={card} ocupado={salvando} onSeguir={()=>seguirAgendaJogador(c,card)}/>}
@@ -3300,7 +3321,7 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
         </section>}
         {previewH2&&chaveSave===SAVE_HISTORIA&&etapa==='fim'&&!apresentacao&&c?.aposentado&&<LegadoH15 l={consultarLegadoH15(c)} r={c.historia2?.motorEstatisticas===1?reconhecimentoH15(c):null}/>}
         {etapa === "fim" && !treinadorDireto && <FimDeCarreira signature={!!fichaSignature} c={c} onAbrirMuseu={()=>setSolicitacaoMuseuFinal(n=>n+1)} onNova={nova} onSair={sairParaMenu} onComecarTecnico={comecarTecnico} onPosCarreira={(id) => setEstado((st) => ({ ...st, c: escolherPosCarreira(st.c, id) }))} />}
-        {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onPreliminarF12={acao=>setEstado(st=>{const novo=agirPreliminarF12(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onConvivenciaHistoria={acao=>setEstado(st=>{const novo=agirConvivenciaHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onScoutingHistoria={acao=>setEstado(st=>{const novo=agirScoutingHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
+        {etapa === "tecnico" && !legadoTecnicoAberto && <CarreiraTecnico c={c} chaveSave={chaveSave} onFormacao={f=>setEstado(st=>({...st,c:definirFormacaoTecnico(st.c,f)}))} onPreliminarF12={acao=>setEstado(st=>{const novo=agirPreliminarF12(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onConvivenciaHistoria={acao=>setEstado(st=>{const novo=agirConvivenciaHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onScoutingHistoria={acao=>setEstado(st=>{const novo=agirScoutingHistoria(st.c,acao);return novo===st.c?st:{...st,c:novo};})} onCandidatarTecnico={nome=>setEstado(st=>({...st,c:candidatarTecnico(st.c,nome)}))} onAbrirElenco={()=>setEstado(st=>({...st,c:prepararElencoTecnico(st.c)}))} onNegociarElenco={negociarElenco} onCopaEscolha={(chave,op)=>setEstado(st=>({...st,c:resolverCopaEscolhaTecnico(st.c,chave,op)}))}
           onComprarMelhoria={id=>{const novo=comprarMelhoriaTecnico(c,id);setEstado(st=>st.c===c?{...st,c:novo}:st);}}
           onEscolhaRapida={(chave,op) => setEstado(st => ({...st,c:escolherPretemporadaRapidaTecnico(st.c,chave,op,undefined,{interativo:true,copasInterativas:true,calendario:true})}))}
           onParada={(chave, op) => setEstado(st => ({ ...st, c: responderParadaTecnico(st.c, chave, op) }))}
@@ -3351,10 +3372,10 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
           <TelaResumo signature={fichaSignature} c={c} card={ultimo} gaveta onRever={() => { setGaveta(null); setEstado((st) => ({ etapa: "fechamento", c: st.c, card: ultimo, retorno: st,auto:false })); }} />
         </Gaveta>
       )}
-      {card?.ligaPropria&&(estado.resultadoLiga||(ligaAberta&&['liga','playoff'].includes(proximoCompromissoJogador(card)?.tipo)))&&<PartidaLiga signature={chaveSave===SAVE_HISTORIA} key={estado.resultadoLiga?`resultado-${estado.resultadoLiga.ano}-${estado.resultadoLiga.rodada}`:'pre-jogo'} dados={dadosCalendarioJogador(card)} resultado={estado.resultadoLiga} ocupado={salvando} onEscolher={estrategia=>acaoCalendarioJogador({modo:'jogar',estrategia})} onFechar={()=>{if(estado.resultadoLiga){setLigaMinimizada(null);seguirAgendaJogador(c,card);}else setLigaMinimizada(chaveLiga);}}/>}
-      {etapa==='calendarioLiga'&&card?.calendarioCopas?.pausa&&estadualAberto&&<MarcoLiga agenda={card.calendarioCopas} temporada={card} ligasExternas={<LigasEmDisputa estado={card.calendarioLigasExternas}/>} onContinuar={()=>responderCopaJogador(chaveCopaJogador(card),'continuar')} onMinimizar={()=>setEstadualAberto(false)}/>}
-      {etapa==='copasClubes'&&card?.calendarioCopas&&estadualAberto&&<CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} calendario={contextoAgenda(card.calendarioCopas)} campanha={card.calendarioCopas.campeonatos[card.calendarioCopas.indice]} chave={chaveCopaJogador(card)} onEscolher={responderCopaJogador} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
-      {etapa==='estadual'&&card?.estadualEmJogo&&estadualAberto&&<CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} calendario={contextoAgenda(card.calendarioCopas)} campanha={card.estadualEmJogo} chave={card.calendarioCopas?chaveCopaJogador(card):chaveEstadualJogador(card)} onEscolher={responderEstadual} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
+      {card?.ligaPropria&&(estado.resultadoLiga||(ligaAberta&&['liga','playoff'].includes(proximoCompromissoJogador(card)?.tipo)))&&<PartidaLiga signature={chaveSave===SAVE_HISTORIA} tematica={chaveSave===SAVE_HISTORIA} key={estado.resultadoLiga?`resultado-${estado.resultadoLiga.ano}-${estado.resultadoLiga.rodada}`:'pre-jogo'} dados={dadosCalendarioJogador(card)} resultado={estado.resultadoLiga} ocupado={salvando} onEscolher={estrategia=>acaoCalendarioJogador({modo:'jogar',estrategia})} onFechar={()=>{if(estado.resultadoLiga){setLigaMinimizada(null);seguirAgendaJogador(c,card);}else setLigaMinimizada(chaveLiga);}}/>}
+      {etapa==='calendarioLiga'&&card?.calendarioCopas?.pausa&&estadualAberto&&<MarcoLiga signature={chaveSave===SAVE_HISTORIA} agenda={card.calendarioCopas} temporada={card} ligasExternas={<LigasEmDisputa estado={card.calendarioLigasExternas}/>} onContinuar={()=>responderCopaJogador(chaveCopaJogador(card),'continuar')} onMinimizar={()=>setEstadualAberto(false)}/>}
+      {etapa==='copasClubes'&&card?.calendarioCopas&&estadualAberto&&<CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} tematica={chaveSave===SAVE_HISTORIA} data={card.calendarioCopas?.dataAtual} calendario={contextoAgenda(card.calendarioCopas)} campanha={card.calendarioCopas.campeonatos[card.calendarioCopas.indice]} chave={chaveCopaJogador(card)} onEscolher={responderCopaJogador} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
+      {etapa==='estadual'&&card?.estadualEmJogo&&estadualAberto&&<CopaEscolha modoJogador signature={chaveSave===SAVE_HISTORIA} tematica={chaveSave===SAVE_HISTORIA} data={card.calendarioCopas?.dataAtual} calendario={contextoAgenda(card.calendarioCopas)} campanha={card.estadualEmJogo} chave={card.calendarioCopas?chaveCopaJogador(card):chaveEstadualJogador(card)} onEscolher={responderEstadual} ocupado={false} onMinimizar={()=>setEstadualAberto(false)}/>}
       {chegadaPendente&&!popup&&<ChegadaCarreira key={clubePendente?'clube':'selecao'} c={clubePendente?c:cDaSelecao} alvo={clubePendente?'clube':'selecao'} precisaNumero={clubePendente?!infoChegada.escolhido:true} onNumero={receberNumero} onPlano={receberPlano}/>}
       {estanteAberta && c && <Estante signature={!!fichaSignature} c={c} onFechar={() => setEstanteAberta(false)} />}
       {patrimonioAberto && c && <Patrimonio signature={chaveSave===SAVE_HISTORIA} c={c} etapa={etapa} onComprar={comprar} onFechar={() => setPatrimonioAberto(false)} />}

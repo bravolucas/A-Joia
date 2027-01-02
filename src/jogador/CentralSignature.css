@@ -1,9 +1,79 @@
-/* Signature — scoped to the story player's decision hub. */
-html body .rp-jogador .rp-jornada.csg-central{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,.9fr);align-items:start;gap:20px;max-width:1260px;margin:20px auto;padding:0 24px}
-html body .rp-jogador .rp-jornada.csg-central>.csg-hero{grid-column:1/-1;grid-row:1;order:-2;min-width:0;overflow:hidden;color:#f4efe2;background:#11283e;border:1px solid #7e8a9445;box-shadow:0 14px 32px #03091166}
-.csg-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid #93a3ad33;background:linear-gradient(180deg,#20354a,#0e2235);padding:0 12px}
-.csg-nav button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;color:#aebdca;font-size:13px;font-weight:750;border-right:1px solid #7b8d9d2e;border-bottom:3px solid transparent;transition:color .15s,background .15s}
-.csg-nav button:last-child{border-right:0}.csg-nav button:hover,.csg-nav .csg-nav-atual{color:#f9e5bc;background:linear-gradient(0deg,#c4a36c22,transparent);border-bottom-color:#d1b175}
+/* Central do atleta: palco de ponta a ponta com a próxima ação, o jogador e
+   blocos clicáveis; a decisão, a trajetória e os painéis seguem a mesma paleta. */
+html body .rp-jogador .rp-jornada.csg-central{
+ --gelo:#9bdeff;--tinta:#082036;--fundo:#050d1a;--painel:#0b1828;--linha:#ffffff1c;--texto:#f3f7fb;--suave:#a9bbce;
+ display:grid;grid-template-columns:minmax(24px,1fr) minmax(0,740px) minmax(0,452px) minmax(24px,1fr);column-gap:20px;row-gap:20px;
+ align-items:start;max-width:none;margin:0;padding:0 0 20px;overflow:clip;background:var(--fundo);color:var(--texto);font-family:Inter,system-ui,sans-serif
+}
+html body .rp-jogador .rp-jornada.csg-central>.csg-hero{grid-column:1/-1;grid-row:1;order:-2;min-width:0}
+html body .rp-jogador .rp-jornada.csg-central>.rp-proxima{grid-column:2;grid-row:2;order:0;max-width:none;width:100%;min-width:0;margin:0;padding:0;gap:14px}
+html body .rp-jogador .rp-jornada.csg-central>.dx-coluna-trajetoria{display:flex;flex-direction:column;grid-column:3;grid-row:2;order:1;gap:14px;min-width:0;max-width:none;margin:0;padding:0}
+html body .rp-jogador .rp-jornada.csg-central .rp-historico{width:100%;max-width:none;margin:0;padding:0;background:transparent}
+.csg-central #csg-proximo-passo,.csg-central #csg-trajetoria{scroll-margin-top:calc(var(--csg-hud-height,180px) + var(--csg-nav-height,62px) + 12px)}
+.csg-central :is(button,summary,[tabindex]):focus-visible{outline:2px solid var(--gelo);outline-offset:3px}
+html body .rp.rp-jogador:has(.csg-hero){background:#050d1a}
+html body .rp-jogador>header.atlas-hud{background:#050d1a;box-shadow:none;border-bottom-color:#ffffff14}
+
+/* Palco */
+#csg-inicio{
+ --arte:url('../../arte/diamond/r32-tunel-1280.webp');
+ position:relative;scroll-margin-top:var(--csg-hud-height,175px);background:var(--fundo);outline:0
+}
+#csg-inicio[data-perfil=true]{--arte:url('../../arte/diamond/r11-estadio-noite-1280.webp')}
+.atlas-palco{
+ position:relative;isolation:isolate;container-type:inline-size;overflow:hidden;box-sizing:border-box;
+ display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center;gap:24px;
+ height:clamp(440px,calc(100dvh - var(--csg-hud-height,112px) - 100px),720px);
+ padding:20px max(24px,calc((100% - 1212px)/2)) 26px
+}
+.atlas-palco:before{content:"";position:absolute;inset:0;z-index:-2;background:
+ linear-gradient(0deg,var(--fundo),#0000 34%),linear-gradient(90deg,#050d1af2 8%,#050d1aa6 40%,#050d1a33 62%,#050d1ab3),
+ radial-gradient(ellipse 34% 70% at 58% 45%,color-mix(in srgb,var(--clube,#245ac2) 62%,transparent),#0000),var(--arte) center/cover}
+.atlas-atleta{position:absolute;z-index:-1;left:57%;top:3%;height:128%;aspect-ratio:720/768;transform:translateX(-50%);filter:drop-shadow(0 18px 40px #000b);mask-image:linear-gradient(#000 52%,#0000 73%);pointer-events:none}
+.atlas-texto{max-width:520px;overflow-wrap:break-word;animation:atlas-entrada .28s ease-out}
+.atlas-marca{display:inline-block;font-size:15px;font-weight:600;color:var(--gelo)}
+.atlas-marca[data-pendente=true]{text-shadow:none;padding:6px 12px;border-radius:8px;background:var(--gelo);color:var(--tinta)}
+.atlas-palco h2{margin:14px 0 12px;font:700 clamp(44px,6cqw,84px)/1.02 Oswald,sans-serif;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance}
+.atlas-palco h2[data-longo=true]{font-size:clamp(34px,4.2cqw,58px)}
+.atlas-texto p{margin:0 0 24px;font-size:17px;line-height:1.45;color:#d3dfea}
+.atlas-acoes{display:flex;flex-wrap:wrap;gap:10px}
+.atlas-acoes button{min-height:56px;padding:0 26px;border-radius:12px;font-size:16px;font-weight:700;transition:background .18s,box-shadow .18s,transform .18s}
+.csg-avancar{background:var(--gelo);color:var(--tinta);white-space:nowrap}
+.csg-avancar>span{margin-left:10px}
+.csg-avancar:hover{background:#c8eeff;box-shadow:0 8px 34px #9bdeff4d;transform:translateY(-2px)}
+.atlas-alternar{border:1px solid #ffffff40;background:#050d1a66;backdrop-filter:blur(8px)}
+.atlas-alternar:hover{background:#ffffff24}
+.atlas-totais{display:flex;gap:32px;margin:0 0 24px;color:#d3dfea;font-size:14px}
+.atlas-totais dd{margin:0;font:700 38px/1.15 Oswald,sans-serif;color:var(--texto)}
+.atlas-assinatura{position:absolute;left:57%;bottom:22px;transform:translateX(-50%);max-width:36%;text-align:center;text-shadow:0 2px 14px #000;overflow-wrap:anywhere}
+.atlas-assinatura strong{display:block;font:700 32px/1.15 Oswald,sans-serif;text-transform:uppercase}
+.atlas-assinatura>span{font-size:14px;color:#d3dfea}
+.atlas-clube-historia{display:none}
+/* De costas, o número da camisa fica livre. */
+#csg-inicio[data-costas=true]{.atlas-assinatura{display:none} .atlas-atleta{mask-image:linear-gradient(#000 70%,#0000 78%)}}
+@keyframes atlas-entrada{from{opacity:.25;transform:translateX(-14px)}}
+
+/* Blocos */
+.csg-blocos{display:grid;gap:12px;align-self:center;min-width:0}
+.csg-blocos>button{display:flex;flex-direction:column;gap:10px;min-width:0;padding:18px 20px;border-radius:16px;text-align:left;background:#081527c7;border:1px solid var(--linha);backdrop-filter:blur(16px);transition:transform .2s,background .2s,border-color .2s}
+.csg-blocos>button:hover{transform:translateX(-6px);border-color:var(--gelo);background:#12263ce0}
+.csg-bloco-topo{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.csg-bloco-topo b,.csg-bloco-linha b{margin-left:auto;font-weight:600;color:var(--texto);white-space:nowrap}
+.csg-bloco-topo b{font-size:13px;color:var(--suave)}
+.csg-bloco-numeros{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;font-size:13px;color:var(--suave)}
+.csg-bloco-numeros strong{display:block;font:700 30px/1.15 Oswald,sans-serif;color:var(--texto)}
+.csg-blocos>button>strong{font:700 28px/1.1 Oswald,sans-serif}
+.csg-bloco-linha{display:flex;gap:10px;font-size:13px;color:var(--suave)}
+.csg-bloco-barra{height:6px;margin-top:-4px;border-radius:3px;background:#ffffff24;overflow:hidden}
+.csg-bloco-barra i{display:block;height:100%;border-radius:3px;background:var(--gelo)}
+
+/* Atalhos */
+.csg-nav-slot{min-height:var(--csg-slot-height,56px);width:min(100% - 48px,1212px);margin:auto}
+.csg-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px 0}
+.csg-nav button{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border-radius:12px;color:var(--suave);font-size:14px;font-weight:600;transition:color .15s,background .15s}
+.csg-nav button:hover{color:var(--texto);background:#ffffff12}
+.csg-nav .csg-nav-atual{color:var(--texto);background:#ffffff1c}
+.csg-nav-atual .csg-icon{color:var(--gelo)}
 .csg-icon{display:block;width:18px;height:18px;position:relative;color:inherit;flex:none}
 .csg-grid{border:1px solid currentColor;box-shadow:inset 0 0 0 3px #192c3e;transform:rotate(45deg) scale(.78);background:currentColor}
 .csg-player:before{content:"";position:absolute;top:0;left:5px;width:8px;height:8px;border:1px solid currentColor;border-radius:50%}
@@ -11,135 +81,126 @@ html body .rp-jogador .rp-jornada.csg-central>.csg-hero{grid-column:1/-1;grid-ro
 .csg-chart{border-left:1px solid currentColor;border-bottom:1px solid currentColor;background:linear-gradient(135deg,transparent 44%,currentColor 45% 52%,transparent 53%)}
 .csg-trophy:before{content:"";position:absolute;left:3px;top:1px;width:12px;height:11px;border:1px solid currentColor;border-radius:1px 1px 5px 5px}
 .csg-trophy:after{content:"";position:absolute;bottom:0;left:5px;width:8px;height:6px;border-bottom:1px solid currentColor;background:linear-gradient(90deg,transparent 43%,currentColor 44% 56%,transparent 57%)}
-html body .rp-jogador .rp-jornada.csg-central>.rp-proxima{grid-column:1;grid-row:2;order:0;max-width:none;width:100%;min-width:0;margin:0;padding:0;gap:12px}
-html body .rp-jogador .rp-jornada.csg-central>.dx-coluna-trajetoria{display:flex;flex-direction:column;grid-column:2;grid-row:2;order:1;gap:14px;min-width:0;max-width:none;margin:0;padding:0}
-.csg-central #csg-proximo-passo,.csg-central #csg-trajetoria{scroll-margin-top:210px}
-html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo{border-radius:0;border:1px solid #8ca1b243;border-left:3px solid #c8ac78;padding:18px 20px;background:linear-gradient(115deg,#20374e,#0d2133);box-shadow:0 8px 22px #01070d33}
-html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo h1{font-family:Barlow Condensed,Oswald,Impact,'Arial Narrow',sans-serif;font-size:clamp(24px,3vw,35px);text-transform:uppercase;color:#f3eddf;line-height:1.06;letter-spacing:.01em}
-html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo p{color:#bfd0de;font-size:13px;line-height:1.45}
-html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo .rp-etiqueta{color:#d9bb82;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.csg-central :is(button,[tabindex]):focus-visible{outline:2px solid #efd39b;outline-offset:3px}
-@media(max-width:767px){
- html body .rp-jogador .rp-jornada.csg-central{grid-template-columns:minmax(0,1fr);padding:0 12px;margin:12px auto;gap:14px}
- .csg-nav{padding:0 3px}
- .csg-nav button{min-height:62px;flex-direction:column;gap:5px;font-size:10px;line-height:1.1;text-align:center}
- .csg-central #csg-proximo-passo,.csg-central #csg-trajetoria{scroll-margin-top:185px}
- html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo{padding:13px 14px}
-}
-@media(prefers-reduced-motion:reduce){.csg-central *{transition:none!important;scroll-behavior:auto!important}}
-
-html body .rp-jogador .rp-jornada.csg-central .rp-historico{width:100%;max-width:none;margin:0;padding:0;background:transparent}
-@media(max-width:767px){html body .rp-jogador .rp-jornada.csg-central>.dx-coluna-trajetoria{grid-column:1;grid-row:3}html body .rp-jogador .rp-jornada.csg-central>.rp-proxima{grid-column:1;grid-row:2}}
-
-.csg-inbox{width:18px;height:13px;border:1px solid currentColor;clip-path:none;overflow:hidden}.csg-inbox:after{content:"";position:absolute;width:12px;height:12px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);left:2px;top:-7px}.csg-inbox-pendente{color:#f2d4a0;font-size:10px;padding:2px 4px;background:#774f28;border:1px solid #bd9355;line-height:1}.csg-nav button{position:relative}@media(max-width:767px){.csg-inbox-pendente{position:absolute;top:5px;right:5px}.csg-nav button{font-size:9px}}
-
+.csg-inbox{width:18px;height:13px;border:1px solid currentColor;clip-path:none;overflow:hidden}.csg-inbox:after{content:"";position:absolute;width:12px;height:12px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);left:2px;top:-7px}
 .csg-club{border:1px solid currentColor;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);background:linear-gradient(90deg,transparent 44%,currentColor 45% 55%,transparent 56%)}
-@media(max-width:767px){.csg-nav{grid-template-columns:repeat(6,minmax(56px,1fr));overflow-x:auto}.csg-nav button{min-width:0}}
-
-/* Navigation stays within the same accessible Central; dock it after the banner scrolls away. */
-.csg-nav-slot{min-height:var(--csg-slot-height,62px)}
-.csg-nav-slot[data-docked=true]>.csg-nav{
- position:fixed;z-index:29;top:var(--csg-dock-top,180px);left:var(--csg-dock-left,0px);width:var(--csg-dock-width,100%);
- background:#11283bef;border:1px solid #b5cce333;border-radius:0 0 17px 17px;
- box-shadow:0 9px 28px #020b17a0;backdrop-filter:blur(16px);padding:5px 8px;
- gap:4px
-}
-.csg-nav-slot[data-docked=true]>.csg-nav button{
- border:0;min-height:48px;border-radius:12px;font-weight:720;
-}
-.csg-nav-slot[data-docked=true]>.csg-nav :is(.csg-nav-atual,button:hover){
- background:#e7d5b419;color:#f0d5a1
-}
-.csg-nav-slot[data-docked=true]>.csg-nav .csg-nav-atual:after{
- content:"";position:absolute;bottom:3px;left:22%;right:22%;height:2px;border-radius:2px;background:#e4c994
-}
+.csg-inbox-pendente{min-width:20px;padding:3px 6px;border-radius:10px;background:var(--gelo);color:var(--tinta);font-size:12px;font-weight:700;line-height:1.15;text-align:center}
+.csg-nav-slot[data-docked=true]>.csg-nav{position:fixed;z-index:29;top:var(--csg-dock-top,180px);left:var(--csg-dock-left,0px);width:var(--csg-dock-width,100%);padding:6px;background:#0b1828f2;border:1px solid var(--linha);border-top:0;border-radius:0 0 16px 16px;box-shadow:0 12px 30px #0009;backdrop-filter:blur(16px)}
 .csg-nav-slot[data-docked=true]>.csg-nav button:focus-visible{outline-offset:-3px}
-.csg-central #csg-proximo-passo,.csg-central #csg-trajetoria{scroll-margin-top:calc(var(--csg-hud-height,180px) + var(--csg-nav-height,62px) + 12px)}
-@media(max-width:767px){
- .csg-nav-slot[data-docked=true]>.csg-nav{
-  top:auto;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto;
-  grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;border-radius:19px;padding:5px 4px;overflow:visible
- }
- .csg-nav-slot[data-docked=true]>.csg-nav button{min-height:56px;padding:4px 1px;gap:5px;font-size:9px;text-wrap:balance}
- .csg-nav-slot[data-docked=true]>.csg-nav .csg-inbox-pendente{border-radius:10px;top:2px;right:3px}
- .csg-central #csg-proximo-passo,.csg-central #csg-trajetoria{scroll-margin-top:calc(var(--csg-hud-height,180px) + 10px)}
- html body .rp-jogador:has(.csg-nav-slot)>main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-}
 
-/* Atlas — one stage, two views. Keep the dock independent of the artwork. */
-#csg-inicio{
- --ouro:#ffdf96; --arte:url('../../arte/diamond/r32-tunel-1280.webp');
- scroll-margin-top:var(--csg-hud-height,175px);
- background:#06152d; color:#fff9eb; font-family:Inter,sans-serif;
- container-type:inline-size;
+/* Painéis abaixo do palco */
+html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo:not(.tps-hero){padding:4px 0;border:0;border-radius:0;background:none;box-shadow:none}
+html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo h1{font:700 clamp(28px,3vw,40px)/1.1 Oswald,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--texto)}
+html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo p{margin-top:6px;font-size:15px;line-height:1.45;color:var(--suave)}
+html body .rp-jogador .rp-jornada.csg-central .rp-proximo-passo .rp-etiqueta{display:none}
+html body .rp-jogador .rp-jornada.csg-central :is(.dt,.car-painel,.jr-painel,.tp.tp-signature,.rp-evento.eds-signature,.rp-historico .cp-card){background:var(--painel);border:1px solid var(--linha);border-radius:20px;box-shadow:none}
+/* desafio */
+.csg-central .dt{padding:22px}
+.csg-central .dt-header{display:none}
+.csg-central .dt h2{margin:0 0 6px;font-size:22px;font-weight:700;color:var(--texto)}
+.csg-central :is(.dt-intro,.dt-resultado>p,.dt-detalhes>p){color:var(--suave);font-size:14px}
+html body .csg-central .dt-opcoes>button{background:#12233a;border:1px solid var(--linha);border-radius:16px;box-shadow:none}
+html body .csg-central .dt-opcoes>button:hover{background:#1a3150;border-color:var(--gelo)}
+.csg-central .dt-opcao-foto{filter:none}
+.csg-central .dt-opcoes .dt-risco{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--suave)}
+.csg-central .dt-risco>b{display:none}
+.csg-central .dt-opcoes strong{font-size:17px;color:var(--texto)}
+.csg-central .dt-opcoes .dt-descricao{font-size:13px;color:var(--suave)}
+.csg-central .dt-opcoes .dt-chances>span{font-size:13px}.csg-central .dt-opcoes .dt-chances b{font-size:20px}
+.csg-central .dt-opcoes .dt-escolher{padding:12px 14px;border-radius:10px;background:#ffffff1a;color:var(--texto);font-size:14px;transition:background .18s,color .18s}
+.csg-central .dt-opcoes>button:is(:hover,:focus-visible) .dt-escolher{background:var(--gelo);color:var(--tinta)}
+.csg-central .dt-recusar{min-height:48px;border:1px solid #ffffff38;border-radius:12px;color:var(--texto);font-size:14px;font-weight:600}
+.csg-central .dt-recusar:hover{background:#ffffff14}
+.csg-central .dt-footer>button{background:var(--gelo);color:var(--tinta);font-size:16px}
+.csg-central :is(.dt-evolucao,.dt-sorteio,.dt-arena-revelacao,.dt-carta-resultado){background:#12233a;border-color:var(--linha)}
+.csg-central .dt-carta-ativa{background:#1f3d5c;border-color:var(--gelo);box-shadow:none}
+.csg-central .dt-carta-confirmada strong{color:var(--gelo)}
+.csg-central .dt-etapa{color:var(--gelo)}
+.csg-central .dt-sorteio-legenda .dt-faixa-escolhida{background:var(--gelo);color:var(--tinta)}
+.csg-central :is(.dt-indicador,.dt-indicador:before,.dt-transicao i){background-color:var(--gelo)}
+.csg-central .dt-indicador.dt-bola-revelacao{background:none}
+.csg-central :is(.jr-projeto,.jr-projeto small){font-size:13px;line-height:1.5;color:var(--suave)}
+.csg-central .jr-projeto b{font-size:14px;color:var(--gelo)}
+/* lugar no futebol e perfil */
+.csg-central .car-painel{margin:0;padding:18px 20px;color:var(--suave)}
+.csg-central .car-fase{flex-wrap:wrap}
+.csg-central .car-fase span{order:1;font-size:13px;letter-spacing:0;text-transform:none;color:var(--suave)}
+.csg-central .car-fase b{font:600 20px/1.2 Oswald,sans-serif;color:var(--texto)}
+.csg-central :is(.car-painel>p,.car-painel details>p,.car-painel label,.car-painel details>small,.car-painel button>small){font-size:13px;color:var(--suave)}
+.csg-central .car-painel summary{min-height:44px;font-size:14px;font-weight:600;color:var(--gelo)}
+.csg-central .car-painel h3{font-size:16px;color:var(--texto)}
+.csg-central .car-painel details>button{background:#ffffff12;border-color:var(--linha);color:var(--texto);font-size:14px}
+.csg-central .jr-painel{color:var(--suave);font-size:13px}
+.csg-central .jr-painel>details{padding:14px 20px}
+.csg-central .jr-painel>details>summary b{font:600 20px/1.2 Oswald,sans-serif;color:var(--texto)}
+html body .rp-jogador .csg-central .jr-mercado-aba>summary b{color:var(--texto)}
+#csg-trajetoria .rp-historico .italic{font-style:normal}
+.csg-central .jr-painel :is(h3,dd){color:var(--texto)}
+.csg-central .jr-painel :is(summary small,small){font-size:13px;color:var(--suave)}
+.csg-central .jr-painel summary i{font-size:26px;color:var(--gelo)}
+.csg-central .jr-painel h3{font-size:15px}
+.csg-central :is(.jr-fichas>div,.jr-vinculos p,.jr-interesses p){background:#12233a;border-color:var(--linha)}
+.csg-central :is(.jr-abas,.jr-botoes,.jr-prioridades) button{background:#ffffff12;border:1px solid var(--linha);color:var(--texto);font-size:13px;border-radius:10px}
+.csg-central .jr-abas button[aria-selected=true],.csg-central .jr-prioridades button[aria-pressed=true]{background:var(--gelo);border-color:var(--gelo);color:var(--tinta)}
+html body .csg-central .jr-mercado-aba{border:0;border-top:1px solid var(--linha);border-radius:0;background:none}
+/* detalhes da carreira */
+html body section.h2-central.h2-integrada{width:min(100% - 48px,1212px);padding:22px;background:#0b1828;border:1px solid #ffffff1c;border-radius:20px;font-family:Inter,system-ui,sans-serif}
+.h2-integrada .h2-cab h2{font:700 30px/1.15 Oswald,sans-serif;text-transform:uppercase}
+.h2-integrada .h2-nav{gap:4px;margin:16px 0}
+.h2-integrada .h2-nav button{background:none;border:0;border-radius:10px;color:#a9bbce}
+.h2-integrada .h2-nav button:hover{background:#ffffff12;color:#f3f7fb}
+.h2-integrada .h2-nav button[aria-pressed=true]{background:#9bdeff;color:#082036}
+.h2-central.h2-integrada article{background:#12233a;border:0;border-radius:14px;padding:18px}
+.h2-central.h2-integrada h3{font-size:17px;font-weight:700}
+
+@media(max-width:1023px){
+ .atlas-palco{grid-template-columns:minmax(0,1fr);height:auto;padding-block:24px;gap:20px}
+ .atlas-texto{width:52%;min-height:330px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+ .atlas-atleta{left:76%;top:12px;height:560px}
+ .atlas-assinatura{display:none}
+ .csg-blocos{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .csg-blocos>button:hover{transform:translateY(-4px)}
 }
-#csg-inicio[data-perfil=true]{--arte:url('../../arte/diamond/r11-estadio-noite-1280.webp')}
-.csg-nav-slot:not([data-docked=true]) .csg-nav{background:#06152d;border:0;grid-template-columns:repeat(6,minmax(0,1fr))}
-.csg-nav-slot:not([data-docked=true]) button{border-right:none;color:#deebff}
-.csg-nav-slot:not([data-docked=true]) :is(.csg-nav-atual,button:hover){color:var(--ouro);background:none;border-bottom-color:var(--ouro)}
-.atlas-palco{
- position:relative;isolation:isolate;display:flex;align-items:center;
- min-height:clamp(370px,40cqw,520px);overflow:hidden;padding:4% 5%;
- background:linear-gradient(0deg,#06152d,transparent 25%,transparent 75%,#06152d),
-  linear-gradient(95deg,#041029 3%,#051c42e8 32%,#123c7e55 78%,#03122ebd),var(--arte) center/cover;
-}
-.atlas-palco:before{
- content:"";position:absolute;inset:0;z-index:-2;clip-path:polygon(66% 0,97% 0,69% 100%,38% 100%);
- background:repeating-linear-gradient(116deg,transparent 0 6px,#c8ebff12 6px 7px),linear-gradient(150deg,#3068ffad,#08286c08);
-}
-.atlas-numero{position:absolute;top:0;right:5%;font:40cqw/1 Anton;color:#b7d8ff36;transform:skew(-9deg);z-index:-2}
-.atlas-atleta{position:absolute;inset:0 3% 0 auto;width:53%;z-index:-1;filter:drop-shadow(0 0 27px #158aff4d);mask-image:linear-gradient(black 76%,transparent)}
-.atlas-texto{width:55%;overflow-wrap:anywhere;animation:atlas-entrada .28s ease-out}
-.atlas-marca,.atlas-assinatura span{font-weight:800;color:var(--ouro);text-transform:uppercase;letter-spacing:.12em;font-size:clamp(11px,1.1cqw,14px)}
-.atlas-palco h2{font:400 clamp(48px,9.3cqw,115px)/1.03 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.012em;margin:.16em 0;text-wrap:balance}
-.atlas-palco h2[data-longo=true]{font-size:clamp(32px,5.2cqw,68px)}
-.atlas-palco em{color:var(--ouro);font-style:normal}
-.atlas-texto p{font-size:clamp(14px,1.5cqw,19px);color:#e7f0ff;margin:0 0 1.4em}
-.csg-avancar{display:flex;align-items:center;justify-content:space-between;gap:3em;min-height:48px;padding:.82em 1.6em;border-radius:40px;background:linear-gradient(110deg,#ffedc5,#efbd6a);color:#06152d;font-weight:850;font-size:clamp(15px,1.5cqw,19px);transition:transform .16s}
-.csg-avancar:is(:hover,:focus-visible){background:ivory;transform:scale(1.035)}
-.atlas-assinatura{position:absolute;right:4%;bottom:10%;max-width:37%;text-align:right;text-shadow:0 2px 12px #00132f,0 1px 4px #021022;overflow-wrap:anywhere}
-.atlas-assinatura strong{display:block;font:italic 3.1cqw/1.25 Anton;text-transform:uppercase}
-.atlas-rodape,.atlas-rodape>div{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
-.atlas-rodape{margin:0 4%;padding:8px 0;justify-content:space-between;font-size:15px;font-weight:700;border-top:1px solid #ffffff40}
-.atlas-rodape>button{min-height:44px;color:var(--ouro);flex:none}
-.atlas-rodape>button:hover{text-decoration:underline}
-@keyframes atlas-entrada{from{opacity:.25;transform:translateX(12px)}}
-@media(prefers-reduced-motion:reduce){.atlas-texto{animation:none}}
 @media(max-width:767px){
+ html body .rp-jogador .rp-jornada.csg-central{grid-template-columns:12px minmax(0,1fr) 12px;column-gap:0;row-gap:16px}
+ html body .rp-jogador .rp-jornada.csg-central>:is(.rp-proxima,.dx-coluna-trajetoria){grid-column:2}
+ html body .rp-jogador .rp-jornada.csg-central>.dx-coluna-trajetoria{grid-row:3}
  #csg-inicio{--arte:url('../../arte/diamond/r32-tunel-768.webp')}
  #csg-inicio[data-perfil=true]{--arte:url('../../arte/diamond/r11-estadio-noite-768.webp')}
- .csg-nav-slot:not([data-docked=true]) button{font-size:clamp(9px,2.6cqw,11px);padding:3px 1px;overflow-wrap:anywhere}
- .atlas-palco{display:block;padding:clamp(172px,55cqw,235px) 6% 4%;min-height:0}
- .atlas-numero{font-size:60cqw;left:5%;right:auto}
- .atlas-atleta{inset:-4% -6% auto auto;width:85%;height:clamp(248px,84cqw,340px);mask-image:linear-gradient(black 53%,transparent)}
- .atlas-texto{width:100%;text-shadow:0 2px 9px #03132b}
- .atlas-palco h2{font-size:clamp(45px,15cqw,70px)}
- .atlas-texto p{margin-bottom:1em}
- .atlas-assinatura{position:static;text-align:left;max-width:none;display:flex;flex-direction:column-reverse;margin-top:16px}
- .atlas-assinatura strong{font-size:21px}
- .atlas-assinatura span{font-size:10px}
- .atlas-rodape{font-size:13px}
+ .csg-nav-slot{width:calc(100% - 24px)}
+ .csg-nav{gap:0}
+ .csg-nav button{flex-direction:column;gap:5px;min-height:56px;padding:4px 1px;font-size:clamp(9px,2.7vw,11px);line-height:1.1;text-align:center;overflow-wrap:anywhere}
+ .csg-nav .csg-inbox-pendente{position:absolute;top:2px;right:4px}
+ .csg-nav-slot[data-docked=true]>.csg-nav{top:auto;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto;padding:5px 4px;border:1px solid var(--linha);border-radius:18px}
+ html body .rp-jogador:has(.csg-nav-slot)>main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .csg-central #csg-proximo-passo,.csg-central #csg-trajetoria{scroll-margin-top:calc(var(--csg-hud-height,180px) + 10px)}
+ .atlas-palco{display:block;padding:0 12px 4px}
+ .atlas-palco:before{background:linear-gradient(0deg,var(--fundo) 4%,#050d1a88 50%,#0000) 0 0/100% 480px no-repeat,radial-gradient(ellipse 70% 50% at 60% 45%,color-mix(in srgb,var(--clube,#245ac2) 62%,transparent),#0000) 0 0/100% 480px no-repeat,var(--arte) 50% 0/auto 480px no-repeat}
+ .atlas-atleta{left:62%;top:6px;height:470px;mask-image:linear-gradient(#000 40%,#0000 60%)}
+ #csg-inicio[data-costas=true]{.atlas-atleta{mask-image:linear-gradient(#000 78%,#0000)} .atlas-texto{padding-top:400px}}
+ .atlas-acoes .atlas-alternar{flex:1 1 auto}
+ .atlas-texto{display:block;width:auto;min-height:0;max-width:none;padding-top:220px;text-shadow:0 2px 14px #050d1a}
+ .atlas-palco h2{margin:10px 0 8px;font-size:clamp(38px,12vw,56px)}
+ .atlas-palco h2[data-longo=true]{font-size:clamp(28px,8.4vw,40px)}
+ .atlas-texto p{margin-bottom:16px;font-size:15px}
+ .atlas-totais{gap:26px;margin-bottom:16px}
+ .atlas-acoes button{min-height:52px;padding:0 20px;font-size:15px;text-shadow:none}
+ .csg-avancar{flex:1}
+ .atlas-assinatura{display:block;position:static;transform:none;max-width:none;margin:18px 0 14px;text-align:left}
+ .atlas-assinatura strong{font-size:22px}
+ .atlas-clube-link:has(~.atlas-clube-historia),.atlas-assinatura>span>.atlas-clube-link:has(+.atlas-clube-historia){display:none}
+ .atlas-clube-historia{display:inline;min-height:44px;color:var(--gelo);text-align:left;overflow-wrap:anywhere}
+ .csg-blocos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .csg-blocos>button{padding:14px}
+ .csg-blocos>button:first-child{grid-column:1/-1}
+ .csg-blocos>button>strong{font-size:24px}
+ .csg-bloco-topo{font-size:15px}
+ .csg-central .dt{padding:16px}
+ html body section.h2-central.h2-integrada{width:calc(100% - 24px);padding:16px}
 }
-.atlas-totais{display:flex;gap:2em;margin:0 0 20px;color:#e9f3ff;font-size:13px}
-.atlas-totais dd{font:30px Anton;color:var(--ouro);margin:0}
-.atlas-atleta[data-enquadramento=busto]{top:4%;mask-image:linear-gradient(black 70%,transparent)}
-@media(max-width:767px){
- .atlas-atleta[data-enquadramento=busto]{top:1%;height:clamp(225px,75cqw,310px);mask-image:linear-gradient(black 47%,transparent 98%)}
- .atlas-totais{gap:1.3em}
-}
-
-.atlas-clube-historia{display:none;min-height:44px;text-align:left;overflow-wrap:anywhere}
-/* Mesmo corte em que o cabeçalho esconde o clube. */
-@media(max-width:767px){.atlas-clube-link:has(~.atlas-clube-historia){display:none}.atlas-clube-historia{display:block}}
-
-/* Alternância explícita frente/costas, sem mudar o perfil ou a Central normal. */
-.atlas-rodape .atlas-rodape-acoes{justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;flex:none}
-.atlas-rodape-acoes>button{min-height:44px;color:var(--ouro);white-space:nowrap}
-.atlas-rodape-acoes>button:hover{text-decoration:underline}
-.atlas-rodape-acoes>button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
-.atlas-atleta[data-pose=central-sobre-o-ombro]{mask-image:linear-gradient(black 88%,transparent)}
-@media(max-width:767px){
- .atlas-rodape{flex-wrap:wrap}
- .atlas-rodape .atlas-rodape-acoes{flex:1 1 auto}
- #csg-inicio[data-costas=true] .atlas-palco{padding-top:clamp(230px,72cqw,300px)}
+@media(prefers-reduced-motion:reduce){.csg-central *{transition:none!important;scroll-behavior:auto!important}.atlas-texto{animation:none}}
+@media(max-width:359px){
+ .csg-nav-slot:not([data-docked=true])>.csg-nav{margin-inline:-9px}
+ .csg-nav button{letter-spacing:-.03em}
+ .csg-blocos .csg-bloco-linha{flex-wrap:wrap;gap:2px 8px}
+ .atlas-identidade img{display:none}
 }

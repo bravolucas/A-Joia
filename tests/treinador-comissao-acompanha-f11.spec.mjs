@@ -17,7 +17,7 @@ for(const width of [390,1366])test('F11.5: trazer a comissão de confiança em '
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(URL);
  await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
- const abrir=async()=>{await page.getByRole('button',{name:/Continuar.*Comissao Fiel|Modo Treinador.*Comissao Fiel/}).click();await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Clube',exact:true}).click();};
+ const abrir=async()=>{await page.getByRole('button',{name:/Continuar.*Comissao Fiel|Modo Treinador.*Comissao Fiel/}).click();await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Clube',exact:true}).click();await page.getByRole('navigation',{name:'Áreas do clube'}).getByRole('button',{name:'Comissão'}).click();await page.getByRole('navigation',{name:'Comissão',exact:true}).getByRole('button',{name:/^De confiança/}).click();};
  await abrir();
  const bloco=page.getByRole('article',{name:'Trazer comissão de confiança'});
  await expect(bloco).toContainText('Ana Auxiliar',{timeout:30000});await expect(bloco).toContainText('Beto Reserva: Cargo já ocupado');

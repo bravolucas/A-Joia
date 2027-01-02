@@ -89,7 +89,10 @@ for(const width of [390,1366]){
   await page.screenshot({path:info.outputPath('treinador-geral.png'),fullPage:true});
   const antes=await lerSave(page,SAVE_TREINADOR);
   await nav.getByRole('button',{name:'Calendário',exact:true}).click();
-  await expect.poll(()=>foto.evaluate(i=>i.currentSrc)).toContain('r02-area-tecnica');
+  // O calendário da História tem tela própria; a área técnica ilustra a pré-temporada sem jogos.
+  await expect(page.getByRole('heading',{level:1,name:'Calendário'})).toBeVisible();
+  const vazio=page.locator('.cx-vazio');if(await vazio.count())expect(await vazio.evaluate(e=>getComputedStyle(e).backgroundImage)).toContain('r02-area-tecnica');
+  else await expect(page.locator('.cx-mes .joia-escudo').first()).toBeVisible();
   await page.screenshot({path:info.outputPath('treinador-calendario.png'),fullPage:true});
   expect(await lerSave(page,SAVE_TREINADOR)).toEqual(antes);
   expect(erros).toEqual([]);

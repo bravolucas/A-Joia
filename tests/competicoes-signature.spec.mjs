@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {criarJogador,jogarTemporada} from '../src/jogador/rapido.js';
+import {avancarCalendarioJogador} from '../src/jogador/copasJogador.js';
 import {instalarSave,lerSave} from './helpers/save-browser.mjs';
 for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Calendário da História '+width,async({page})=>{
  await page.setViewportSize({width,height});
@@ -25,18 +26,68 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Calendário 
  if(await fechar.count())await fechar.first().click();
  await page.evaluate(()=>document.fonts.ready);
  if(process.env.CAL_FOTO&&width!==320)await page.screenshot({path:'/mnt/data/Competicoes-'+process.env.CAL_FOTO+'-'+width+'.png'});
- await expect(page.locator(".sig-agenda .cal-proximo")).toBeVisible();
+ const painel=cal.getByRole('complementary',{name:'Jogo selecionado'});
+ await expect(painel).toContainText('Santos');
  const antes=await lerSave(page);
+ // Tocar em outro jogo mostra os detalhes sem avançar a temporada.
+ await cal.getByRole('button',{name:'Próximo mês'}).click();
+ await cal.locator('.cx-mes button:not([data-proximo])').first().click();
+ await expect(painel.getByRole('button',{name:'Simular até este dia'})).toBeVisible();
+ await painel.getByRole('button',{name:'Voltar ao próximo jogo'}).click();
+ await expect(painel.getByRole('button',{name:'Retomar partida'})).toBeVisible();
+ await cal.getByRole('button',{name:'Temporada inteira'}).click();
+ expect(await cal.locator('.cx-linha').count()).toBeGreaterThan(30);
+ await expect(cal.getByRole('region',{name:'Avançar a temporada'}).getByRole('button')).toHaveCount(4);
+ const areas=cal.getByRole('navigation',{name:'Áreas do calendário'});
+ await areas.getByRole('button',{name:'Competições'}).click();
  const expandir=cal.locator(".sig-expandir");
  await expandir.click();await expect(expandir).toHaveAttribute("aria-expanded","true");
  expect(await cal.locator(".cal-tabela tbody tr").count()).toBeGreaterThan(7);
- if(process.env.CAL_FOTO&&width!==320){
-  await cal.locator(".cal-tabela").evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-165));
-  await page.screenshot({path:"/mnt/data/Liga-"+width+".png"});
- }
  await expandir.click();
- await cal.locator('.cal-mais').click();
- await expect(cal.locator('.cal-mais')).toHaveText('Mostrar menos');
+ await areas.getByRole('button',{name:'Pelo mundo'}).click();
  expect(await cal.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  expect((await lerSave(page)).card.ligaPropria.indice).toBe(antes.card.ligaPropria.indice);
+});
+
+for(const [width,height] of [[1366,768],[390,844],[320,640]])test('Painel de competições mostra tabela, chave e jogos '+width,async({page})=>{
+ await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:'reduce'});
+ const c=criarJogador({nome:'Atleta Teste',nac:'BRA',posicao:'ATA',personalidade:'ascensao',origem:'base',pe:'destro',numero:9,ritmo:'normal',simulacaoLiga:'jogo-a-jogo',codigo:'SIG-CAL'});
+ c.clubeNome='Flamengo';c.idade=22;c.ano=2027;c.desafioAno=c.ano;c.flags.baseEscolhida=true;
+ const t=jogarTemporada(c,{copasInterativas:true}),card=avancarCalendarioJogador(t.card,{modo:'ate',data:10.5});
+ await page.addInitScript(()=>localStorage.setItem('a-joia:pular-sorteios','1'));
+ await page.goto('http://127.0.0.1:4173/A-Joia/');
+ await instalarSave(page,{v:1,etapa:'calendario',c:t.c||c,card,auto:false});
+ await page.reload();await page.getByRole('button',{name:/Continuar · Atleta Teste/}).click();
+ const fechar=page.getByRole('button',{name:'Fechar janela'}).first();
+ await expect(fechar).toBeVisible();await fechar.click();
+ const antes=JSON.stringify((await lerSave(page)).card);
+ const areas=page.getByRole('navigation',{name:'Áreas do calendário'});
+ await areas.getByRole('button',{name:'Competições'}).click();
+ const painel=page.getByRole('region',{name:'Competições da temporada'});
+ await expect(painel.locator('.cal-tabela')).toBeVisible();
+ await painel.getByRole('button',{name:/Libertadores/}).click();
+ const chave=painel.getByRole('group',{name:'Mata-mata · Libertadores'});
+ await expect(chave.locator('li[data-eu]:visible').last()).toContainText('Flamengo');
+ if(width<700){await painel.getByRole('button',{name:'Oitavas'}).click();await expect(chave.locator('li:visible')).toHaveCount(8);}
+ else await expect(chave.locator('li:visible')).toHaveCount(15);
+ await painel.getByRole('button',{name:'Grupos',exact:true}).click();
+ await expect(painel.getByRole('table')).toHaveCount(8);
+ await painel.getByRole('button',{name:'Jogos do time'}).click();
+ await expect(painel.locator('.pc-jogos')).toContainText('Agregado');
+ await painel.getByRole('button',{name:'Números'}).click();
+ await expect(painel.getByRole('heading',{name:'Flamengo'})).toBeVisible();
+ await painel.getByRole('button',{name:'Campeões',exact:true}).click();
+ await expect(painel.locator('.pc-campeoes li').first()).toContainText('2026');
+ await painel.getByRole('button',{name:/^Brasileirão/}).first().click();
+ await expect(painel.locator('.pc-legenda')).toContainText('Rebaixamento');
+ await painel.getByRole('button',{name:'Jogos do time'}).click();
+ await expect(painel.locator('.pc-jogos li').first()).toContainText('ª rodada');
+ await areas.getByRole('button',{name:'Resultados'}).click();
+ const resultados=page.getByRole('region',{name:'Partidas com resultado registrado'});
+ await expect(resultados.locator('.cx-voce').first()).toContainText(/Você/);
+ await resultados.getByRole('button',{name:'Libertadores',exact:true}).first().click();
+ await expect(resultados.locator('.cx-jogo small').first()).toContainText('Libertadores');
+ expect((await resultados.locator('.cx-jogo small').allTextContents()).every(t=>t.startsWith('Libertadores'))).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(JSON.stringify((await lerSave(page)).card)).toBe(antes);
 });

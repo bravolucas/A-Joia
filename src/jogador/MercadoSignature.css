@@ -1,48 +1,114 @@
-/* Mercado do atleta, restrito à Central Signature. */
-html body .csg-central .jr-mercado-aba{
- --ms-ouro:#f1d49f;--ms-linha:#a6c5df38;
- background:#0e2133;border:1px solid var(--ms-linha);border-radius:20px;
- scroll-margin-top:calc(var(--csg-hud-height,180px) + var(--csg-nav-height,62px) + 12px)
-}
-html body .csg-central .jr-mercado-aba>summary{background:transparent;color:#f6e9d0;align-items:center}
-.csg-central .jr-mercado-aba>summary b{font:600 19px/1.2 Oswald,sans-serif}
-.csg-central .jr-mercado-aba>summary small{color:#b1c6d6}
-.csg-central .jr-mercado-aba>summary i{color:var(--ms-ouro);transition:transform .2s}
+/* Mercado do atleta na História: busca de clubes, propostas e mesa de negociação. */
+.csg-central .jr-mercado-aba,[data-oferta-signature],[data-mesa-signature]{--gelo:#9bdeff;--tinta:#082036;--texto:#f3f7fb;--suave:#a9bbce;--linha:#ffffff1c}
+html body .csg-central .jr-mercado-aba{padding:14px 20px;border:0;border-top:1px solid var(--linha);border-radius:0;background:none;scroll-margin-top:calc(var(--csg-hud-height,180px) + var(--csg-nav-height,62px) + 12px)}
+html body .csg-central .jr-mercado-aba>summary{background:none;align-items:center}
+html body .rp-jogador .csg-central .jr-mercado-aba>summary b{font:600 20px/1.2 Oswald,sans-serif;color:var(--texto)}
+.csg-central .jr-mercado-aba>summary i{color:var(--gelo);transition:transform .2s}
 .csg-central .jr-mercado-aba[open]>summary i{transform:rotate(45deg)}
-html body .csg-central .me-painel{background:none;border:0;padding:0;margin:0;gap:12px;color:#e7edf2}
-.csg-central .me-painel .me-cabecalho{
- display:flex;flex-flow:row wrap;align-items:flex-start;justify-content:space-between;gap:8px;
- padding:18px;border-radius:16px;
- background:linear-gradient(90deg,#061425fa,#0b2035b0 62%,#0b203528),url('../../arte/diamond/r06-negociacao-contratual-768.webp') center 46%/cover
+/* ---- busca de clubes ---- */
+html body .csg-central .me-painel{container-type:inline-size;gap:16px;margin:14px 0 0;padding:0;border:0;background:none;color:var(--texto);font:400 14px/1.5 Inter,sans-serif}
+.csg-central .me-painel .me-cabecalho{align-items:flex-end;padding:72px 20px 18px;border-radius:14px;background:linear-gradient(0deg,#0b1828f2 8%,#0b182833),url('../../arte/diamond/r06-negociacao-contratual-768.webp') center 46%/cover}
+html body .csg-central .me-cabecalho h3{margin:0;font:700 30px/1.1 Oswald,sans-serif;color:var(--texto)}
+html body .csg-central .me-cabecalho p{max-width:460px;margin-top:6px;font-size:14px;color:#d3dfea}
+.csg-central .me-contador{padding:0;border:0;font-size:14px;color:#d3dfea}
+html body .rp-jogador .csg-central .me-painel h4{font:700 20px/1.2 Oswald,sans-serif;color:var(--texto)}
+.csg-central .me-painel :is(small,.me-resultados,.me-incerteza,.me-proprio,.me-dados span,.me-conversa p,.me-observadores,.me-observadores p){font-size:13px;color:var(--suave)}
+.csg-central .me-resultados strong{color:var(--texto)}
+.csg-central .me-filtros{gap:12px}
+.csg-central .me-filtros label{gap:6px;font-size:13px;font-weight:500;color:var(--suave)}
+.csg-central .me-filtros :is(input,select){height:46px;padding:0 12px;border:1px solid #ffffff2b;border-radius:10px;background:#12233a;color:var(--texto);font-size:15px}
+.csg-central .me-painel :is(button,input,select,summary):focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
+.csg-central .me-lista{gap:6px;align-items:start}
+.csg-central .me-painel .me-clube{gap:12px;min-height:58px;padding:7px 6px 7px 12px;border:1px solid transparent;border-radius:12px;background:#12233a}
+.csg-central .me-painel .me-clube:hover{background:#1a3150;border-color:transparent}
+.csg-central .me-painel .me-clube.me-selecionado{background:#1f3d5c;border-color:var(--gelo)}
+.csg-central .me-clube img{width:32px;height:32px}
+.csg-central .me-clube-texto strong{font-size:15px;font-weight:600}
+.csg-central .me-clube .me-forca{padding:0;border:0;font-size:13px;color:var(--suave)}
+.csg-central .me-clube .me-seta{min-width:44px;min-height:44px;color:var(--gelo)}
+.csg-central .me-estado{padding:5px 9px;border-radius:8px;font-size:13px;font-weight:600}
+.csg-central .me-aguardando{color:#d3dfea;background:#ffffff1a}
+.csg-central .me-positivo{color:var(--tinta);background:var(--gelo)}
+.csg-central .me-negativo{color:#ffb9ae;background:#e36b5b2e}
+.csg-central .me-paginacao{gap:16px;font-size:14px;color:var(--suave)}
+html body .rp-jogador .csg-central :is(.me-paginacao button,.me-retornar){min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#ffffff17;color:var(--texto);font:600 14px Inter,sans-serif;transition:background .18s}
+html body .rp-jogador .csg-central :is(.me-paginacao button,.me-retornar):hover:not(:disabled){background:#ffffff2e}
+.csg-central .me-retornar:disabled{opacity:.5}
+.csg-central .me-painel .me-detalhe{min-width:0;gap:14px;padding:18px;border:1px solid var(--linha);border-radius:14px;background:#0f1f34}
+.csg-central .me-detalhe>header{flex-wrap:wrap}
+.csg-central .me-detalhe>header>span{font-weight:600;color:var(--suave)}
+.csg-central .me-alvo-nome{gap:12px}
+.csg-central .me-alvo-nome img{width:48px;height:48px}
+.csg-central .me-painel .me-dados>div{gap:2px;padding:12px 14px;border:0;border-radius:10px;background:#12233a}
+.csg-central .me-lista .me-dados{grid-template-columns:minmax(0,1fr)}
+.csg-central .me-lista .me-dados>div{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px}
+.csg-central .me-lista .me-dados span{grid-column:1/-1}
+.csg-central .me-dados strong{font:700 19px/1.3 Oswald,sans-serif;color:var(--texto)}
+html body .rp-jogador .csg-central .me-sondar{min-height:50px;padding:8px 16px;border:0;border-radius:12px;background:var(--gelo);color:var(--tinta);font:700 15px/1.3 Inter,sans-serif;transition:background .18s}
+html body .rp-jogador .csg-central .me-sondar:hover:not(:disabled){background:#c8eeff}
+.csg-central .me-retornos{gap:10px;padding:0;border:0}
+.csg-central .me-retornos>header{align-items:center}
+.csg-central .me-painel .me-conversa{padding:12px 14px;border:0;border-radius:12px;background:#12233a}
+.csg-central .me-conversa>div:first-child:not(:only-child){display:grid;gap:2px}
+.csg-central .me-conversa strong{font-size:15px;color:var(--texto)}
+.csg-central .me-observadores{padding-top:14px;border-color:var(--linha)}
+.csg-central .me-observadores summary{min-height:44px;align-content:center;font-size:14px;font-weight:600;color:var(--texto)}
+.csg-central :is(.me-vazio,.me-alerta,.me-aviso){padding:14px;border:0;border-radius:12px;background:#12233a;font-size:14px;color:#d3dfea}
+.csg-central .me-painel .me-aviso{border:1px solid var(--gelo);color:var(--texto)}
+@container(min-width:620px){
+ .csg-central .me-retornos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .csg-central .me-retornos>:is(header,.me-vazio,.me-ultima-devolutiva){grid-column:1/-1}
+ .csg-central .me-lista:has(>.me-detalhe){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+ .csg-central .me-lista:has(>.me-detalhe)>.me-clube{grid-column:1}
+ .csg-central .me-lista>.me-detalhe{position:sticky;top:calc(var(--csg-hud-height,120px) + var(--csg-nav-height,60px) + 12px);grid-column:2;grid-row:1/span 12}
 }
-.csg-central .me-cabecalho>div{flex:1 1 175px}
-.csg-central .me-painel .me-sobretitulo,.csg-central .me-dados strong{color:var(--ms-ouro)}
-html body .csg-central .me-cabecalho h3{font:700 clamp(27px,3vw,38px)/1.15 Oswald,sans-serif;color:#fff2db;margin:5px 0}
-html body .csg-central .me-cabecalho p{color:#d2e1ed;max-width:345px;font-size:12px}
-.csg-central .me-contador{color:#ffe5b9;background:#061323cf;border-color:#d8ba8266}
-.csg-central .me-painel :is(.me-filtros label,.me-resultados,.me-incerteza,.me-vazio,.me-clube-texto small,.me-dados small){color:#b8cddd}
-.csg-central .me-filtros :is(input,select){height:42px;background:#081a2b;border:1px solid #8aaac15e;border-radius:12px;color:#eff5fa}
-.csg-central .me-painel :is(button,input,select):focus-visible{outline:2px solid var(--ms-ouro);outline-offset:2px}
-.csg-central .me-painel .me-clube{background:linear-gradient(110deg,#1c394f,#132c41);border:1px solid var(--ms-linha);border-radius:14px;min-height:60px}
-.csg-central .me-painel .me-clube:is(:hover,.me-selecionado){background:linear-gradient(110deg,#394956,#18374c);border-color:var(--ms-ouro);box-shadow:inset 3px 0 var(--ms-ouro)}
-.csg-central .me-clube .me-forca,.csg-central .me-clube .me-seta{color:#f6d8a5;border-color:#f6d8a540}
-.csg-central .me-painel :is(.me-detalhe,.me-retornos,.me-conversa){background:linear-gradient(135deg,#1b374e,#10283c);border-color:var(--ms-linha);border-radius:16px}
-.csg-central .me-painel .me-dados>div{background:#0b1f31;border-radius:10px}
-html body .csg-central .me-painel h4{font:600 23px/1.15 Oswald,sans-serif;color:#f9edda}
-.csg-central .me-painel .me-sondar{background:linear-gradient(115deg,#ffebc5,#ddbb7d);color:#0c2135;border-radius:24px;min-height:44px}
-.csg-central .me-paginacao button,.csg-central .me-retornar{background:#203d55;color:#f4e6d0;border-color:var(--ms-linha)}
-html body .eds-signature [data-oferta-signature]{display:flex;flex-direction:column;border-radius:17px;background:linear-gradient(125deg,#25455a,#12283e);border:1px solid #adc9db44}
-.eds-signature .ms-assinar{display:block;color:#ffdfa7;font-weight:750;font-size:13px;margin-bottom:8px}
-html body .eds-signature [data-oferta-signature]>button:last-child{background:#0e2437;color:#f8dbab;border:0;border-top:1px solid #bcd6ed38;min-height:44px;text-transform:capitalize;font-size:14px}
-.eds-signature [data-oferta-signature]>button:is(:hover,:focus-visible){box-shadow:inset 4px 0 #efd095;filter:brightness(1.2)}
-@media(max-width:480px){
- .csg-central .me-painel .me-cabecalho{padding:12px;gap:4px}
- .csg-central .me-contador{font-size:10px}
- .csg-central .me-painel .me-clube{gap:5px}
+@container(max-width:480px){
+ .csg-central .me-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .csg-central .me-filtros label:last-child{grid-column:1/-1}
+ .csg-central .me-painel .me-cabecalho{padding:56px 14px 14px}
+ .csg-central .me-contador{display:none}
+ .csg-central .me-painel .me-clube{gap:10px;padding-left:10px}
+ .csg-central .me-clube .me-seta{min-width:30px}
+ .csg-central .me-painel .me-detalhe{padding:14px}
+ .csg-central .me-painel .me-clube:has(.me-estado) .me-forca{display:none}
 }
-html body .rp-jogador [data-mesa-signature]>.rp-painel{background:linear-gradient(135deg,#1b364c,#0d2032);border:1px solid #9abfd43d;border-radius:19px}
-html body .rp-jogador [data-mesa-signature] h2{font:700 clamp(26px,4vw,38px)/1.16 Oswald,sans-serif;color:#fff2db}
-[data-mesa-signature] .font-stat{font:600 21px/1.25 Oswald,sans-serif}
-html body .rp-jogador [data-mesa-signature] .rp-sec{border-radius:22px;background:#26455c;border:1px solid #99bfd449;color:#f3e6cd;min-width:44px}
-html body .rp-jogador [data-mesa-signature] .rp-ouro{border-radius:26px;background:linear-gradient(120deg,#fff0cf,#e3c081);color:#0b2438}
-[data-mesa-signature] button:enabled:is(:hover,:focus-visible){outline:2px solid #efcf97;outline-offset:1px}
+/* ---- propostas ---- */
+html body .rp-jogador .eds-signature .ms-oferta{display:flex;flex-direction:column;gap:14px;padding:18px;cursor:default}
+html body .rp-jogador .eds-signature .ms-oferta:focus-within{box-shadow:none}
+.ms-oferta>header{display:flex;align-items:center;gap:14px}
+.ms-oferta>header>div{min-width:0}
+html body .rp-jogador .eds-signature .ms-oferta h3{font:700 24px/1.15 Oswald,sans-serif;color:var(--texto);overflow-wrap:anywhere}
+.ms-oferta>header p{margin-top:2px;font-size:14px;color:var(--suave)}
+html body .csg-central .ms-oferta .jr-projeto{display:grid;gap:6px;margin:0;padding:14px;border:0;border-radius:12px;background:#0b1828;color:#d3dfea}
+html body .csg-central .ms-oferta .jr-projeto b{font:600 17px/1.3 Oswald,sans-serif;color:var(--gelo)}
+html body .csg-central .ms-oferta .jr-projeto :is(span,small){font-size:14px;line-height:1.45}
+.ms-acoes{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:auto}
+html body .rp-jogador .ms-acoes button{min-height:50px;padding:6px 12px;border-radius:12px;font:700 15px/1.2 Inter,sans-serif;transition:background .18s}
+html body .rp-jogador .ms-acoes .ms-assinar{background:var(--gelo);color:var(--tinta)}
+html body .rp-jogador .ms-acoes .ms-assinar:hover{background:#c8eeff}
+html body .rp-jogador .ms-acoes .ms-negociar{background:#ffffff1a;color:var(--texto)}
+html body .rp-jogador .ms-acoes .ms-negociar:hover{background:#ffffff33}
+@media(min-width:1000px){
+ html body .rp-jogador .eds-options:has(.jr-projeto){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ html body .rp-jogador .eds-options:has(.jr-projeto)>:not(:has(.jr-projeto)),html body .rp-jogador .eds-options>:has(.jr-projeto):nth-child(odd):not(:has(+* .jr-projeto)){grid-column:1/-1}
+}
+/* ---- mesa de negociação ---- */
+html body .rp-jogador [data-mesa-signature]{max-width:1120px;gap:16px;padding-block:24px}
+html body .rp-jogador [data-mesa-signature]>.rp-painel{border:1px solid var(--linha);border-radius:20px;background:#0b1828;box-shadow:none}
+html body .rp-jogador [data-mesa-signature] h2{font:700 clamp(28px,3.4vw,40px)/1.15 Oswald,sans-serif;color:var(--texto);white-space:normal}
+[data-mesa-signature] [data-cenario-id]{min-height:200px;align-items:flex-end!important}
+html body .rp-jogador [data-mesa-signature] .uppercase{font-size:14px;font-weight:600;text-transform:none;color:var(--gelo)}
+html body .rp-jogador [data-mesa-signature] .font-stat{font:600 20px/1.3 Oswald,sans-serif;color:var(--texto);text-transform:none}
+html body .rp-jogador [data-mesa-signature] [class*="EBC557"]{color:var(--gelo)}
+html body .rp-jogador [data-mesa-signature] :is(.rp-sec,.rp-prim,.rp-ouro){min-width:48px;border:0;border-radius:12px;background:#ffffff1a;box-shadow:none;color:var(--texto);font:600 15px Inter,sans-serif;text-transform:none;transition:background .18s}
+html body .rp-jogador [data-mesa-signature] .rp-sec:enabled:hover{background:#ffffff33}
+html body .rp-jogador [data-mesa-signature] :is(.rp-prim,.rp-ouro){background:var(--gelo);color:var(--tinta)}
+html body .rp-jogador [data-mesa-signature] :is(.rp-prim,.rp-ouro):hover{background:#c8eeff}
+html body .rp-jogador [data-mesa-signature] .rp-ouro{min-height:54px;font-weight:700;font-size:16px}
+[data-mesa-signature] button:focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
+@media(min-width:900px){
+ html body .rp-jogador [data-mesa-signature]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-auto-rows:auto;align-items:start}
+ [data-mesa-signature]>*{grid-column:1}
+ html body .rp-jogador [data-mesa-signature]>:nth-child(2){grid-column:2;grid-row:1/span 6;padding:12px}
+}
+@media(max-width:767px){html body .csg-central .jr-mercado-aba{padding-inline:12px}}

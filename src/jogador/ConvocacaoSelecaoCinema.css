@@ -69,3 +69,28 @@
 @media(max-width:560px){.cp-convocacao-pop .janela-estrutura{padding:8px;gap:4px}.cs-cabecalho{padding:3px 0}.cs-selecao{gap:5px}.cs-marca{font-size:15px}.cs-marca small{font-size:7px;letter-spacing:0}.cs-selecao b{font-size:12px}.cs-selecao small{font-size:7px;letter-spacing:0}.cs-edicao{font-size:9px}.cs-visor{aspect-ratio:1.16;min-height:250px;border-radius:9px}.cs-tv{top:14%;right:2%;width:62%;height:58%;border-width:1px}.cs-tv-federacao{padding:5px;gap:5px}.cs-tv-federacao small{font-size:7px;letter-spacing:0}.cs-tv-federacao b{font-size:11px}.cs-tv-federacao img{width:24px;height:16px}.cs-tv-boletim>span{font-size:12px}.cs-tv-boletim>small{font-size:8px}.cs-tv-boletim>strong{font-size:9px}.cs-tv-lista{padding:5px;gap:2px}.cs-tv-lista>strong{font-size:9px}.cs-tv-lista ul{gap:2px}.cs-tv-lista li{font-size:9px}.cs-tv-lista em{font-size:7px;padding:1px;margin-right:4px}.cs-tv-lista>span{font-size:8px}.cs-banner{left:5%;right:4%;bottom:7%;padding:13px 5px}.cs-banner strong{font-size:clamp(23px,7vw,37px)}.cs-banner span{font-size:12px}.cs-banner small{font-size:8px}.cs-faixa-status{gap:5px}.cs-etapa{gap:6px}.cs-etapa strong{font-size:13px}.cs-progresso{width:27%}.cs-legenda p{font-size:12px}}
 @media(max-height:560px) and (min-width:561px){.cs-visor{aspect-ratio:2;min-height:200px}.cs-tv{height:63%}}
 @media(prefers-reduced-motion:reduce){.cs-cinema *,.cs-cinema *::before,.cs-cinema *::after{animation:none!important;transition:none!important}.cs-iluminacao{display:none}.cs-confetes{display:none}}
+
+/* Modo História: mesmas cenas e tempos, com a linguagem visual do modo. */
+.hist{
+ .cs-cinema{--cs-cor:#9bdeff;--cs-cor2:#1a3150;color:#f3f7fb}
+ &.cp-convocacao-pop .janela-contexto,.cp-convocacao-pop .janela-contexto{font-size:14px;letter-spacing:0;text-transform:none;color:#a9bbce}
+ &.cp-convocacao-pop .janela-estrutura>button,.cp-convocacao-pop .janela-estrutura>button{background:#9bdeff;color:#082036;border:0;font:700 16px Inter,sans-serif}
+ .cs-cabecalho{border-color:#ffffff1c}
+ .cs-marca{font:700 clamp(18px,3vw,30px)/1.1 Oswald,sans-serif;color:#f3f7fb;text-shadow:none;small{font:500 13px Inter,sans-serif;letter-spacing:0;color:#a9bbce}}
+ .cs-selecao small,.cs-edicao{font-size:13px;letter-spacing:0;color:#a9bbce}
+ .cs-selecao b{font:700 clamp(15px,2vw,20px)/1.2 Oswald,sans-serif}
+ .cs-visor{border-color:#ffffff1c;box-shadow:none}
+ .cs-tv{background:#0b1828f2;border:1px solid #ffffff2e;box-shadow:0 9px 27px #0008;border-radius:12px;transform:none}
+ .cs-tv-federacao{background:#12233a;border-color:#ffffff1c;small{font-size:12px;letter-spacing:0;color:#a9bbce}}
+ .cs-tv-boletim>span{font-family:Oswald,sans-serif;font-weight:700;color:#9bdeff}
+ .cs-tv-boletim>small{font-size:12px}
+ .cs-tv-lista>strong{letter-spacing:0;font-size:clamp(12px,1.35vw,16px)}
+ .cs-tv-lista li{font-size:clamp(12px,1.28vw,14px)} .cs-tv-lista em{font-size:12px;letter-spacing:0}
+ .cs-tv-lista>span{font-size:12px;letter-spacing:0;color:#a9bbce}
+ .cs-banner{background:#0b1828f2;border-color:#9bdeff66;box-shadow:none;small{font-size:13px;letter-spacing:0;color:#c1cfdd} strong{font:700 clamp(23px,4.5vw,50px)/1.1 Oswald,sans-serif;letter-spacing:0;color:#f3f7fb;text-shadow:none}}
+ .cs-banner-tristeza{border-color:#ffa99e66;strong{color:#ffa99e}}
+ .cs-etapa>span{font-size:13px} .cs-etapa strong{font:600 clamp(15px,2vw,19px)/1.25 Inter,sans-serif}
+ .cs-marca small,.cs-selecao small,.cs-tv-federacao small,.cs-tv-lista>:is(strong,span),.cs-banner small,.cs-tv-boletim>span{text-transform:lowercase;&::first-letter{text-transform:uppercase}}
+ .cs-progresso .cs-ativo{box-shadow:none}
+ @media(max-width:560px){.cs-marca small,.cs-selecao small{display:none}}
+}

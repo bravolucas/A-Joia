@@ -18,6 +18,7 @@ for(const width of [390,1366])test('F4.6: editor, escolhas manuais e recarga em 
  async function entrar(){
   await page.getByRole('button',{name:/Continuar.*Auditoria Rotinas|Modo Treinador.*Auditoria Rotinas/}).click();
   await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Clube',exact:true}).click();
+  await page.getByRole('navigation',{name:'Áreas do clube'}).getByRole('button',{name:'Comissão'}).click();await page.getByRole('navigation',{name:'Comissão',exact:true}).getByRole('button',{name:'Bolas paradas'}).click();
   await expect(editor).toBeVisible({timeout:30000});
  }
  await entrar();await expect(ofensiva).toBeEnabled();await ofensiva.selectOption('curta');await defensiva.selectOption('zona');

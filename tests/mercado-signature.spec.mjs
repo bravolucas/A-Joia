@@ -21,6 +21,8 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test('Mercado da H
  await mercado.getByLabel('Buscar clube').fill('Palmeiras');
  await mercado.getByRole('button',{name:'Analisar Palmeiras',exact:true}).click();
  await expect(mercado.locator('.me-alvo-nome')).toContainText('Palmeiras');
+ // A análise aparece junto do clube tocado, não no fim da lista.
+ await expect(mercado.locator('.me-clube.me-selecionado + .me-detalhe')).toBeVisible();
  await mercado.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-(innerWidth>800?250:190)));
  await page.mouse.move(0,0);await page.evaluate(()=>document.fonts.ready);
  if(process.env.FOTO&&width!==320)await page.screenshot({path:'/mnt/data/Mercado-'+process.env.FOTO+'-'+width+'.png'});
@@ -32,6 +34,10 @@ test('negociar uma oferta não assina o contrato',async({page})=>{
  await abrir(page,jogador(),{evento:{id:'propostas',titulo:'Propostas',texto:'Proposta de teste',opcoes:[{id:'ir:'+clube,label:'Negociar com o '+clube,oferta:{clube},negociar:{clube,tipo:'transferencia'}}]}});
  const oferta=page.locator('[data-oferta-signature]');
  await expect(oferta).toContainText('Assinar contrato');
+ // Tocar no cartão só lê a proposta; assinar exige o botão.
+ await oferta.locator('h3').click();
+ expect((await lerSave(page)).c.clubeNome).toBe('Santos');
+ await expect(page.getByRole('dialog')).toHaveCount(0);
  await oferta.getByRole('button',{name:'Negociar com o Palmeiras'}).click();
  await expect.poll(async()=>(await lerSave(page)).etapa).toBe('negociacao');
  await expect(page.locator("[data-mesa-signature]")).toContainText("Paciência da diretoria");

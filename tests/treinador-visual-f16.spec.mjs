@@ -43,7 +43,8 @@ for(const width of [390,1366])test('Treinador: texto de pelo menos 10 px, respir
   });
   expect(r,nome).toEqual({miudo:[],colado:[],fora:0});
   if(i===3&&width<650){
-   const tabela=page.locator('.ctm-jogos').first(),placar=tabela.locator('.ctm-score').first();
+   await page.getByRole('navigation',{name:'Áreas do calendário'}).getByRole('button',{name:'Resultados'}).click();
+   const placar=page.getByRole('region',{name:'Partidas com resultado registrado'}).locator('.cx-jogo>b').first();
    await expect(placar).toBeVisible();
    const caixa=await placar.boundingBox();expect(caixa.x+caixa.width).toBeLessThan(width);
   }

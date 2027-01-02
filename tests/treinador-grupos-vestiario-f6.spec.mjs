@@ -18,6 +18,7 @@ for(const width of [390,1366])test('F6.1: clima dos grupos do vestiário em '+wi
  await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
  await page.getByRole('button',{name:/Continuar.*Auditoria Grupos|Modo Treinador.*Auditoria Grupos/}).click();
  await page.getByRole('navigation',{name:'Áreas do treinador'}).getByRole('button',{name:'Elenco',exact:true}).click();
+ await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Vestiário',exact:true}).click();
  const grupos=page.getByRole('region',{name:'Expectativas do elenco'}).locator('details').filter({hasText:'Grupos do vestiário'});
  await grupos.getByText('Grupos do vestiário',{exact:true}).click();
  await expect(grupos.getByRole('listitem').filter({hasText:'Capitão'}).first()).toContainText('insatisfeito · '+p.nome);

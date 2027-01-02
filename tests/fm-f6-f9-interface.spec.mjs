@@ -19,7 +19,7 @@ for(const width of [390,1366])test('F6/F9: promessa e diagnóstico da academia e
  await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
  const abrir=()=>page.getByRole('button',{name:/Continuar.*Auditoria Gestao|Modo Treinador.*Auditoria Gestao/}).click();
  const nav=page.getByRole('navigation',{name:'Áreas do treinador'});
- await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();
+ await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Vestiário',exact:true}).click();
  const pauta=page.getByRole('region',{name:'Pauta de conversas'});
  await expect(pauta).toBeVisible();
  await pauta.getByLabel('Resposta').selectOption('prometer-minutos');
@@ -29,11 +29,11 @@ for(const width of [390,1366])test('F6/F9: promessa e diagnóstico da academia e
  await expect(painel.getByText(/0\/4 partidas elegíveis · meta 70%/)).toBeVisible();
  await expect.poll(async()=>{const s=await lerSave(page,SAVE_TREINADOR);return s?.c?.tecnico?.convivenciaHistoria?.acordos.find(a=>a.id===id)?.promessaF6?.jogos;},{timeout:30000}).toBe(0);
  await page.screenshot({path:info.outputPath('f6-promessa-'+width+'.png'),fullPage:true});
- await page.reload();await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();
+ await page.reload();await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Vestiário',exact:true}).click();
  await expect(painel.getByText('Compromisso de minutos · Em acompanhamento',{exact:true})).toBeVisible();
  await nav.getByRole('button',{name:'Transferências',exact:true}).click();
- await page.getByRole('navigation',{name:'Áreas de recrutamento'}).getByRole('button',{name:/^Planejamento\b/}).click();
- await page.getByText('Diagnóstico financeiro e institucional',{exact:true}).click();
+ await page.getByRole('navigation',{name:'Áreas de recrutamento'}).getByRole('button',{name:/^Planejar\b/}).click();
+ await page.getByRole('button',{name:'Diretoria e finanças',exact:true}).click();
  await expect(page.getByText(/Sem meta de formação pactuada/)).toBeVisible();
  await page.screenshot({path:info.outputPath('f9-formacao-'+width+'.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

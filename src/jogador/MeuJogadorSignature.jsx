@@ -10,11 +10,6 @@ import {clubeDe,ligaDe,numeroDe,nacDe,peDe,posicaoDe,statusNoClube,estadoMental,
 import './MeuJogadorSignature.css';
 
 const valor=n=>Number.isFinite(n)?n.toLocaleString('pt-BR'):'—';
-function irPara(id){
- const alvo=document.getElementById('mjs-'+id);if(!alvo)return;
- alvo.focus({preventScroll:true});
- alvo.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-}
 function Dados({dados}){return <dl className="mjs-dados">{dados.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
 function Medidor({nome,valor:v,extra}){
  return <div className="mjs-medidor"><div><span>{nome}</span><strong>{valor(v)}<small>/100</small></strong></div><div className="mjs-barra" role="progressbar" aria-label={nome} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.max(0,Math.min(100,v??0))}><span style={{width:`${Math.max(0,Math.min(100,v??0))}%`}}/></div>{extra&&<small>{extra}</small>}</div>
@@ -45,7 +40,12 @@ function AtributosAtlas({atributos,posicao}){
 
 export default function MeuJogadorSignature({c,onOvr,evolucao,carreira,configuracoes}){
  const raiz=useRef(null),[secao,S]=useState("perfil");
- useEffect(()=>{const el=raiz.current?.closest(".jr-gaveta-corpo");if(!el)return;const atualizar=()=>{if(!el.clientHeight||!el.getClientRects().length)return;if(el.scrollTop<=2){S("perfil");return;}const limite=el.getBoundingClientRect().top+110;let atual="perfil";for(const id of ["evolucao","carreira","configuracoes"]){const alvo=raiz.current?.querySelector("#mjs-"+id);if(alvo&&alvo.getBoundingClientRect().top<=limite)atual=id;}if(el.scrollTop>0&&el.scrollTop+el.clientHeight>=el.scrollHeight-3)atual="configuracoes";S(atual);};el.addEventListener("scroll",atualizar,{passive:true});const frame=requestAnimationFrame(atualizar);return()=>{cancelAnimationFrame(frame);el.removeEventListener("scroll",atualizar);};},[]);
+ const primeira=useRef(true);
+ useEffect(()=>{
+  if(primeira.current){primeira.current=false;return;}
+  const corpo=raiz.current.closest('.jr-gaveta-corpo');if(corpo)corpo.scrollTop=0;
+  raiz.current.querySelector('#mjs-'+secao)?.focus({preventScroll:true});
+ },[secao]);
  const clube=clubeDe(c.emprestimo?.destino||c.clubeNome),nac=nacDe(c.nac),numero=numeroDe(c),posicao=posicaoDe(c.posicao),d=detalharOvr(c),mental=estadoMental(c.moral),torcida=c.torcida?.[clube.nome]??30,flag=bandeiraDe(c.nac),tracos=(c.tracos||[]).map(tracoDe).filter(Boolean);
  const contrato=c.contrato,st=statusNoClube(c,clube.nome);
  const temporadas=c.temporadas||[],ultima=temporadas.at(-1),ovrAnterior=ultima?.ovrDepois??ultima?.ovr;
@@ -54,20 +54,18 @@ export default function MeuJogadorSignature({c,onOvr,evolucao,carreira,configura
  const destaques=[['Última temporada',ultima?.ano??'—'],['Nota média',Number.isFinite(ultima?.nota)?ultima.nota.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2}):'—'],['OVR desde a última temporada',delta===null?'—':sinal(delta)]];
  const icones={perfil:'💎',evolucao:'📈',carreira:'💼',configuracoes:'⚙︎'};
  return <div className="mjs-app" ref={raiz}>
-  <nav className="mjs-nav" aria-label="Áreas de Meu Jogador">{[['perfil','Perfil'],['evolucao','Evolução'],['carreira','Carreira'],['configuracoes','Configurações']].map(([id,n])=><button type="button" aria-current={secao===id?"location":undefined} onClick={()=>{S(id);irPara(id);}} key={id}><i aria-hidden="true"><Icone e={icones[id]} size={19}/></i><span>{n}</span></button>)}</nav>
+  <nav className="mjs-nav" aria-label="Áreas de Meu Jogador">{[['perfil','Perfil'],['evolucao','Evolução'],['carreira','Carreira'],['configuracoes','Configurações']].map(([id,n])=><button type="button" aria-current={secao===id?"location":undefined} onClick={()=>S(id)} key={id}><i aria-hidden="true"><Icone e={icones[id]} size={19}/></i><span>{n}</span></button>)}</nav>
+ {secao==='perfil'&&<>
   <section id="mjs-perfil" className="mjs-topo" tabIndex={-1} aria-label="Perfil do atleta">
    <div className="mjs-estudio">
-    <div className="mjs-placa"><span>◆ &nbsp; A JOIA</span><strong>{c.posicao}</strong><small>{posicao.label}</small></div>
-    <div className="mjs-camisa-numero" aria-hidden="true">{numero}</div>
     <PersonagemCinematico className="mjs-personagem" pose="neutro" enquadramento="busto" clube={clube} aparencia={c.aparencia} numero={numero} idade={c.idade} semente={c.nome} permitirLegado={false}/>
-    <button type="button" className="mjs-ovr" onClick={onOvr} aria-label="Detalhar OVR"><span>OVERALL</span><strong>{d.ovr}</strong><small>Detalhar OVR ↗</small></button>
-    <div className="mjs-estudio-rodape"><span>{c.ano}</span><span>◆</span><span>#{numero}</span></div>
    </div>
    <div className="mjs-perfil">
     <div className="mjs-identidade">
-     <div className="mjs-nacao">{flag&&<img src={flag} alt=""/>}<span>{nac.label}</span><span className="mjs-divisor">◆</span><span>{c.idade} anos</span></div>
+     <div className="mjs-nacao">{flag&&<img src={flag} alt=""/>}<span>{nac.label}</span><span>{c.idade} anos</span><span>{c.ano}</span></div>
      <h2><LinkEntidade tipo="jogador" id="voce" nome={c.nome}/></h2>
      <div className="mjs-clube"><ClubDot club={clube} size={30}/><span><LinkEntidade tipo="clube" nome={clube.nome}/>{c.emprestimo?' (empréstimo)':''}</span><small><TextoComLinks>{ligaDe(clube.liga).nome}</TextoComLinks></small></div>
+     <button type="button" className="mjs-ovr" onClick={onOvr} aria-label="Detalhar OVR"><strong>{d.ovr}</strong><span>OVR<small>Ver detalhes</small></span></button>
      <Dados dados={ [['Posição',posicao.label],['Pé dominante',peDe(c.pe).nome],['Camisa',numero],['Situação',st.label]] }/>
     </div>
     <AtributosAtlas atributos={d.atributos} posicao={c.posicao}/>
@@ -78,21 +76,22 @@ export default function MeuJogadorSignature({c,onOvr,evolucao,carreira,configura
   </div>
   <section className="mjs-caracteristicas" aria-label="Características de carreira">
    <div className="mjs-sec-cab"><h3>Características de carreira</h3><span>{tracos.length} adquirida{tracos.length!==1?'s':''}</span></div>
-   {tracos.length?<div className="mjs-tracos">{tracos.map(t=><article key={t.id||t.nome} className="mjs-traco"><span className="mjs-insignia" aria-hidden="true"><Icone e={t.icone||'◆'} size={26}/></span><div><strong>{t.nome}</strong><small>{t.desc}</small></div></article>)}</div>:<div className="mjs-sem-traco"><span aria-hidden="true" className="mjs-insignia mjs-insignia-vazia">◆</span><div><strong>Nenhuma característica conquistada</strong><small>As características adquiridas nos marcos da carreira aparecem aqui.</small></div></div>}
+   {tracos.length?<div className="mjs-tracos">{tracos.map(t=><article key={t.id||t.nome} className="mjs-traco"><span className="mjs-insignia" aria-hidden="true"><Icone e={t.icone||'⭐'} size={24}/></span><div><strong>{t.nome}</strong><small>{t.desc}</small></div></article>)}</div>:<div className="mjs-sem-traco"><div><strong>Nenhuma característica conquistada</strong><small>As características adquiridas nos marcos da carreira aparecem aqui.</small></div></div>}
   </section>
-  <section id="mjs-evolucao" className="mjs-secao" tabIndex={-1} aria-label="Evolução do atleta">
+ </>}
+  {secao==='evolucao'&&<section id="mjs-evolucao" className="mjs-secao" tabIndex={-1} aria-label="Evolução do atleta">
    <div className="mjs-sec-cab"><h3>Evolução</h3><span>{c.ano}</span></div>
    <div className="mjs-evolucao-destaques" aria-label="Última temporada">{destaques.map(([k,v],i)=><div key={k}><span>{k}</span><strong data-tendencia={i===2&&delta!==null?(delta>0?'alta':delta<0?'baixa':'igual'):undefined}>{v}</strong></div>)}</div>
    <div className="mjs-medidores"><Medidor nome="Moral" valor={c.moral} extra={mental.nome}/><Medidor nome="Torcida" valor={torcida}/><Medidor nome="Fama" valor={c.fama}/></div>
    <div className="mjs-controles">{evolucao}</div>
-  </section>
-  <section id="mjs-carreira" className="mjs-secao" tabIndex={-1} aria-label="Situação profissional">
-   <div className="mjs-sec-cab"><h3>Carreira</h3><span>VÍNCULO PROFISSIONAL</span></div>
+  </section>}
+  {secao==='carreira'&&<section id="mjs-carreira" className="mjs-secao" tabIndex={-1} aria-label="Situação profissional">
+   <div className="mjs-sec-cab"><h3>Carreira</h3><span>Vínculo profissional</span></div>
    {contrato&&<div className="mjs-contrato"><Dados dados={ [['Salário anual',formatarValor(contrato.salario)],['Cláusula',formatarValor(contrato.multa)],['Contrato',contrato.restantes<=0?'Encerrado':`${contrato.restantes} ano${contrato.restantes>1?'s':''}`]] }/></div>}
    <div className="mjs-controles">{carreira}</div>
-  </section>
-  <section id="mjs-configuracoes" className="mjs-secao" tabIndex={-1} aria-label="Configurações da carreira">
+  </section>}
+  {secao==='configuracoes'&&<section id="mjs-configuracoes" className="mjs-secao" tabIndex={-1} aria-label="Configurações da carreira">
    <div className="mjs-sec-cab"><h3>Configurações</h3></div><div className="mjs-controles">{configuracoes}</div>
-  </section>
+  </section>}
  </div>;
 }

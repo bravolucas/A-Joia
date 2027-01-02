@@ -29,7 +29,7 @@ test('preferência e assinatura são opcionais, persistem e não concedem OVR ao
 });
 
 test('UP comprado continua visível na preparação sem abrir a loja',async({page})=>{
- const c=jogador();await abrir(page,c);await page.locator('.lj-atalho').click();const loja=page.getByRole('dialog',{name:'Loja do jogador'});
+ const c=jogador();await abrir(page,c);await page.locator('.csg-bloco-loja').click();const loja=page.getByRole('dialog',{name:'Loja do jogador'});
  const item=loja.locator('article').filter({has:page.getByRole('heading',{name:'UP de criação',exact:true})});await item.getByRole('button',{name:/Comprar/}).click();await loja.getByRole('button',{name:'Fechar loja',exact:true}).click();
  await expect(page.getByLabel('Impulsos ativos na temporada')).toContainText('UP de criação');await expect(page.getByLabel('Impulsos ativos na temporada')).toContainText('1 temporada(s) restante(s)');
 });

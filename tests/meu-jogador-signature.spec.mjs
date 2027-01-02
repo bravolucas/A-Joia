@@ -31,7 +31,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test(`perfil respo
  if(process.env.PERFIL_CAPTURE&&width!==320){await page.mouse.move(0,0);await page.screenshot({path:`/mnt/data/A_JOIA_meu_jogador_${width}.png`});}
  if(process.env.PERFIL_CAPTURE&&width===1440){await tracos.scrollIntoViewIfNeeded();await page.screenshot({path:'/mnt/data/A_JOIA_meu_jogador_caracteristicas.png'});}
  if(process.env.PERFIL_CAPTURE&&width===390){await d.locator('.mjs-atributos').scrollIntoViewIfNeeded();await page.screenshot({path:'/mnt/data/A_JOIA_meu_jogador_atributos_mobile.png'});}
- await d.getByRole('navigation',{name:'Áreas de Meu Jogador'}).getByRole('button',{name:'Evolução',exact:true}).click();await expect(d.locator('#mjs-evolucao')).toBeFocused();await expect(d.getByText('Foco da temporada',{exact:true})).toBeVisible();
+ await d.getByRole('navigation',{name:'Áreas de Meu Jogador'}).getByRole('button',{name:'Evolução',exact:true}).click();await expect(d.locator('#mjs-evolucao')).toBeFocused();await expect(d.locator('#mjs-perfil')).toHaveCount(0);await expect(d.getByText('Foco da temporada',{exact:true})).toBeVisible();
  await expect(d.getByRole('progressbar',{name:'Moral'})).toHaveAttribute('aria-valuenow','79');
  await expect(d.getByRole('progressbar',{name:'Torcida'})).toHaveAttribute('aria-valuenow','68');
  const ult=d.getByLabel('Última temporada',{exact:true});await expect(ult).toContainText('2031');

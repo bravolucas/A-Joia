@@ -1,5 +1,5 @@
 /* Peças visuais compartilhadas pelas telas do treinador. */
-import React, { useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { NACIONALIDADES } from '../dados/data.js';
 import { escudoDe, bandeiraDe } from '../comum/arte.js';
@@ -18,8 +18,11 @@ export function Bandeira({ pais }) {
 }
 
 const janelasTreinador = [];
+/** Ligado na História completa: as janelas usam o visual novo. */
+export const JanelasHistoria = createContext(false);
 
 export function JanelaTreinador({ titulo, rotulo = titulo, onFechar, children, classe = '' }) {
+  const historia = useContext(JanelasHistoria);
   const painel = useRef(null);
   const focoAnterior = useRef(document.activeElement);
   const fechar = useRef(onFechar);
@@ -45,7 +48,7 @@ export function JanelaTreinador({ titulo, rotulo = titulo, onFechar, children, c
     return () => { liberarRolagem(); document.removeEventListener('keydown', teclado); janelasTreinador.splice(janelasTreinador.indexOf(janela), 1); if (inferior) inferior.inert = false; anterior?.focus({preventScroll:true}); };
   }, []);
   return createPortal(<div className="ct-overlay" onClick={onFechar}>
-    <section ref={painel} role="dialog" aria-modal="true" aria-label={rotulo} className={`ct-modal ${classe}`} onClick={e => e.stopPropagation()}>
+    <section ref={painel} role="dialog" aria-modal="true" aria-label={rotulo} className={`ct-modal ${historia?'ct-hist ':''}${classe}`} onClick={e => e.stopPropagation()}>
       <header className="ct-modal-header"><h2>{titulo}</h2><button type="button" aria-label="Fechar janela" onClick={onFechar}>×</button></header>
       {children}
     </section>

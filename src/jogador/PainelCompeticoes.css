@@ -1,0 +1,131 @@
+/* Competições da carreira na História: lista de torneios, tabela, chave e jogos. */
+.pc,.pc-quadro{--gelo:#9bdeff;--tinta:#082036;--painel:#0b1828;--interno:#12233a;--linha:#ffffff1c;--texto:#f3f7fb;--suave:#a9bbce;--certo:#8fe3b0;--erro:#ffa99e;font-family:Inter,system-ui,sans-serif;color:var(--texto)}
+.pc :is(ol,p),.pc-quadro :is(ol,p){margin:0;padding:0;list-style:none}
+.pc{display:grid;grid-template:auto 1fr/270px minmax(0,1fr);margin:12px max(24px,calc((100% - 1212px)/2)) 20px;border:1px solid var(--linha);border-radius:16px;background:var(--painel);overflow:hidden}
+html body .rp-jogador .pc>h3{margin:0;padding:20px 20px 12px;font:700 21px/1.25 Oswald,sans-serif;color:var(--texto)}
+.pc-lista{grid-column:1;display:grid;align-content:start;gap:6px;padding:0 12px 16px}
+html body .rp-jogador .pc-lista button{display:flex;align-items:center;gap:12px;min-width:0;min-height:68px;padding:8px 12px;border:0;border-radius:12px;background:transparent;color:var(--texto);text-align:left;transition:background .18s}
+html body .rp-jogador .pc-lista button:hover{background:#1a3150}
+html body .rp-jogador .pc-lista button[aria-pressed=true]{background:var(--gelo);color:var(--tinta)}
+.pc-lista img{width:38px!important;height:46px!important}
+.pc-lista span{min-width:0}
+.pc-lista :is(strong,small){display:block;overflow-wrap:anywhere}
+.pc-lista strong{font-size:15px;line-height:1.25}
+.pc-lista small{margin-top:2px;font-size:13px;color:var(--suave)}
+.pc-lista button[aria-pressed=true] small{color:#17405c}
+.pc :is(button,summary):focus-visible,.pc-quadro :is(button,summary,.pc-chave):focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
+.pc-painel{grid-column:2;grid-row:1/3;min-width:0;padding:20px;border-left:1px solid var(--linha);background:#0f1f34}
+html body .rp-jogador .pc-topo{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 14px;padding:0;border:0;background:none}
+.pc-topo small{font-size:14px;color:var(--suave)}
+html body .rp-jogador .pc-topo h4{margin:0;font:700 26px/1.2 Oswald,sans-serif;color:var(--texto)}
+.pc-quadro{container-type:inline-size;min-width:0}
+.pc-abas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+html body .pc-abas button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#ffffff17;color:var(--texto);font:600 14px Inter,sans-serif;transition:background .18s}
+html body .pc-abas button:hover{background:#ffffff2e}
+html body .pc-abas button[aria-pressed=true]{background:var(--gelo);color:var(--tinta)}
+.pc-vazio{font-size:14px;color:var(--suave)}
+html body .pc-quadro .ajoia-entity-link{min-height:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;text-transform:none;letter-spacing:0;white-space:inherit}
+/* chave */
+.pc-fases{display:none}
+.pc-chave{display:flex;gap:28px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin;scrollbar-color:#ffffff38 transparent;position:relative}
+.pc-chave>section{display:flex;flex:1 0 158px;flex-direction:column;min-width:0}
+html body .pc-quadro h4{margin:0 0 10px;font:600 14px/1.3 Inter,sans-serif;color:var(--suave)}
+html body .pc-chave>section[data-atual] h4{color:var(--gelo)}
+.pc-chave ol{display:flex;flex:1;flex-direction:column;justify-content:space-around;gap:8px}
+.pc-confronto{position:relative;display:grid;gap:4px;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:#1a2f4b}
+.pc-confronto[data-eu]{border-color:var(--gelo)}
+.pc-time{display:flex;align-items:center;gap:8px;min-width:0;min-height:24px;font-size:14px;color:#d3dfea}
+.pc-time b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25;font-weight:500}
+.pc-time>i{width:22px;height:22px;border:1px dashed #ffffff3d;border-radius:50%}
+.pc-time>i+b{color:var(--suave)}
+.pc-time[data-venceu]{color:var(--texto)}.pc-time[data-venceu] b{font-weight:700}
+.pc-time[data-eu] b{color:var(--gelo)}
+.pc-time strong{font:700 17px/1 Oswald,sans-serif}
+.pc-confronto small,.pc-nota{font-size:12px;line-height:1.35;color:var(--suave)}
+/* linhas da chave: dois confrontos alimentam o seguinte */
+.pc-chave>section[data-ligada] li:after{content:"";position:absolute;left:calc(100% + 1px);width:14px;height:calc(50% + 4px);border:0 solid #ffffff3d;border-right-width:1px;pointer-events:none}
+.pc-chave>section[data-ligada] li:nth-child(odd):after{top:50%;border-top-width:1px}
+.pc-chave>section[data-ligada] li:nth-child(even):after{bottom:50%;border-bottom-width:1px}
+.pc-chave>section[data-recebe] li:before{content:"";position:absolute;right:calc(100% + 1px);top:50%;width:13px;border-top:1px solid #ffffff3d}
+.pc-chave>.pc-campeao{flex:0 0 150px;align-items:center;justify-content:center;gap:4px;text-align:center}
+.pc-campeao small{margin-top:10px;font-size:14px;color:#f2c75c}
+.pc-campeao strong{font:700 22px/1.2 Oswald,sans-serif}
+.pc-avulsa{margin-top:16px;padding-top:14px;border-top:1px solid var(--linha)}
+.pc-avulsa summary{min-height:44px;align-content:center;cursor:pointer;font-size:14px;font-weight:600}
+.pc-avulsa ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}
+/* tabelas */
+.pc-tabelas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px 24px;align-items:start}
+.pc-tabelas[data-unica]{grid-template-columns:minmax(0,1fr)}
+.pc-tabelas table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.pc-tabelas caption{padding-bottom:4px;text-align:left;font:600 16px/1.3 Oswald,sans-serif}
+.pc-tabelas table[data-minha] caption{color:var(--gelo)}
+.pc-tabelas th{padding:6px;font-size:12px;font-weight:500;color:var(--suave);text-align:center}
+.pc-tabelas abbr{text-decoration:none}
+.pc-tabelas td{padding:8px 6px;border-top:1px solid var(--linha);text-align:center}
+.pc-tabelas :is(th,td):first-child{width:34px}
+.pc-tabelas :is(th,td):nth-child(2){width:100%;text-align:left}
+.pc-tabelas td>span{display:flex;align-items:center;gap:9px;overflow-wrap:anywhere}
+.pc-tabelas td:last-child{font:700 17px/1 Oswald,sans-serif}
+.pc-tabelas tr[data-zona] td:first-child{box-shadow:inset 3px 0 var(--zona)}
+.pc-quadro [data-zona=a]{--zona:var(--certo)}.pc-quadro [data-zona=b]{--zona:#f5b97a}.pc-quadro [data-zona=c]{--zona:var(--erro)}.pc-quadro [data-zona=d]{--zona:#5fb8a8}.pc-quadro [data-zona=e]{--zona:#c5b3ff}.pc-quadro [data-zona=f]{--zona:#8f9fb5}
+html body .rp-jogador .sig-agenda .pc-quadro .cal-tabela tr[data-zona] td:first-child{box-shadow:inset 3px 0 var(--zona)}
+.pc-tabelas tr[data-eu] td{background:#9bdeff1f;font-weight:700;color:var(--gelo)}
+.pc-quadro .pc-legenda{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:13px;color:var(--suave)}
+.pc-legenda span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:3px;background:var(--zona)}
+.pc-quadro .pc-aviso{margin-top:6px;font-size:13px;color:var(--suave)}
+/* números e campeões */
+.pc-numeros{display:grid;gap:22px}
+html body .pc-quadro :is(.pc-numeros,.pc-campeoes) h4{font:600 17px/1.3 Oswald,sans-serif;color:var(--texto)}
+.pc-numeros dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:0}
+.pc-numeros dl>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:12px 14px;border-radius:12px;background:#1a2f4b}
+.pc-numeros dt{font-size:13px;color:var(--suave)}
+.pc-numeros dd{margin:0 0 4px;font:700 28px/1 Oswald,sans-serif;font-variant-numeric:tabular-nums}
+.pc-campeoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px 32px;align-items:start}
+.pc-campeoes li{display:flex;align-items:center;gap:14px;min-height:46px;padding:6px 0;border-top:1px solid var(--linha);font-size:15px}
+.pc-campeoes li>div{display:flex;flex:1;flex-wrap:wrap;gap:4px 14px;min-width:0}
+.pc-campeoes :is(time,strong){width:44px;font:600 17px/1 Oswald,sans-serif;color:#d3dfea;font-variant-numeric:tabular-nums}
+.pc-campeoes strong{color:#f2c75c}
+.pc-campeoes small{font-size:13px;color:var(--gelo)}
+.pc-vencedor{display:flex;align-items:center;gap:9px;min-width:0;overflow-wrap:anywhere}
+html body .pc-campeoes .pc-historico{grid-column:1/-1;justify-self:start;min-height:46px;padding:0 18px;border:0;border-radius:10px;background:#ffffff1f;color:var(--texto);font:600 14px Inter,sans-serif}
+html body .pc-campeoes .pc-historico:hover{background:#ffffff38}
+/* jogos */
+.pc-jogos li{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--linha);font-size:15px}
+.pc-jogos li:first-child{border-top:0}
+.pc-jogos small{font-size:13px;color:var(--suave)}
+.pc-jogos p{overflow-wrap:anywhere}
+.pc-jogos p+p{margin-top:4px}
+.pc-jogos b{white-space:nowrap}
+.pc-jogos p:has(em){padding-left:82px}
+.pc-jogos em{display:inline-block;width:82px;margin-left:-82px;font-style:normal;font-size:13px;color:var(--suave)}
+.pc-jogos span[data-eu]{color:var(--gelo);font-weight:600}
+.pc-jogos .pc-agregado{font-size:13px;color:#d3dfea}
+.pc-jogos i{font-style:normal;font-size:14px;font-weight:600;color:#d3dfea}
+.pc-jogos li[data-resultado=V] i{color:var(--certo)}.pc-jogos li[data-resultado=D] i{color:var(--erro)}
+@container(max-width:715px){
+ .pc-fases{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+ html body .pc-fases button{flex:1 0 auto;min-height:44px;padding:0 10px;border:0;border-bottom:2px solid var(--linha);background:none;color:var(--suave);font:600 14px Inter,sans-serif}
+ html body .pc-fases button[aria-pressed=true]{border-color:var(--gelo);color:var(--gelo)}
+ .pc-chave{flex-direction:column;gap:16px;padding:0;overflow:visible}
+ .pc-chave>section{flex:none}
+ .pc-chave>section:not([data-aberta],.pc-campeao),.pc-chave>section>h4,.pc-chave li:after,.pc-chave li:before{display:none!important}
+ .pc-chave ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+ .pc-chave>.pc-campeao{flex:none}
+}
+@container(max-width:520px){
+ .pc-jogos li{grid-template-columns:minmax(0,1fr) auto}
+ .pc-jogos li>small{grid-column:1}.pc-jogos li>i{grid-column:2;grid-row:1}.pc-jogos li>div{grid-column:1/-1}
+}
+@media(max-width:960px){
+ .pc{display:block}
+ .pc-lista{display:flex;overflow-x:auto;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:#ffffff38 transparent}
+ html body .rp-jogador .pc-lista button{flex:0 0 auto;max-width:240px;background:var(--interno)}
+ .pc-painel{border-left:0;border-top:1px solid var(--linha)}
+}
+@media(max-width:600px){
+ .pc{margin:8px 12px 12px}
+ html body .rp-jogador .pc>h3{padding:16px 14px 10px}
+ .pc-painel{padding:16px 14px}
+ html body .rp-jogador .pc-topo h4{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){.pc button,.pc-quadro button{transition:none!important}}

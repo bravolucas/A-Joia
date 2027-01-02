@@ -16,13 +16,14 @@ for(const width of [390,1366])test('F10.3: voltar do navegador entre áreas em '
  await instalarSave(page,{v:VERSAO_RAPIDO,etapa:'tecnico',c},SAVE_TREINADOR);await page.reload();
  await page.getByRole('button',{name:/Continuar.*Auditoria Voltar|Modo Treinador.*Auditoria Voltar/}).click();
  const nav=page.getByRole('navigation',{name:'Áreas do treinador'}),area=n=>nav.getByRole('button',{name:n,exact:true});
- const titulo=n=>page.locator('.ct-manager .ctm-page-heading h1').filter({hasText:n});
+ const titulo=n=>page.locator('.ct-manager .mk-topo h1').filter({hasText:n});
  await expect(area('Elenco')).toBeVisible();
  const inicio=await page.evaluate(()=>history.length);
  await area('Elenco').click();await expect(titulo('Elenco')).toBeVisible();
  await area('Carreira').click();await expect(titulo('Carreira')).toBeVisible();
  await page.goBack();await expect(titulo('Elenco')).toBeVisible();
  // Com o Arquivo Vivo aberto, voltar fecha a janela e continua no Elenco.
+ await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Vestiário',exact:true}).click();
  await page.getByRole('region',{name:'Expectativas do elenco'}).locator('.sch-lista article').first().getByRole('button').first().click();
  const arquivo=page.getByRole('dialog',{name:'História do futebol'});await expect(arquivo).toBeVisible();
  await page.goBack();await expect(arquivo).toHaveCount(0);await expect(titulo('Elenco')).toBeVisible();

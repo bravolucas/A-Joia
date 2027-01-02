@@ -22,7 +22,7 @@ for(const width of [390,1366])test('F5: foco individual persiste e pode ser remo
  const nav=page.getByRole('navigation',{name:'Áreas do treinador'});
  const perfil=page.getByRole('region',{name:'Perfil de desenvolvimento'});
  const foco=perfil.getByLabel('Foco de treinamento');
- async function entrar(){await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();await expect(perfil).toBeVisible({timeout:30000});const seletor=perfil.getByRole('combobox',{name:'Atleta',exact:true});await expect(seletor).toBeVisible();await seletor.selectOption(id,{timeout:15000});}
+ async function entrar(){await abrir();await nav.getByRole('button',{name:'Elenco',exact:true}).click();await page.getByRole('navigation',{name:'Seções do elenco'}).getByRole('button',{name:'Ficha',exact:true}).click();await expect(perfil).toBeVisible({timeout:30000});const seletor=perfil.getByRole('combobox',{name:'Atleta',exact:true});await expect(seletor).toBeVisible();await seletor.selectOption(id,{timeout:15000});}
  const salvo=async()=>{const s=await lerSave(page,SAVE_TREINADOR);return s?.c?.tecnico?.focosIndividuaisF5?.planos?.find(x=>x.id===id)?.funcao??null;};
  await entrar();await expect(foco).toBeEnabled();await foco.selectOption(f.id);
  await expect(perfil.getByRole('status')).toHaveText('Foco individual definido.');await expect.poll(salvo,{timeout:30000}).toBe(f.id);

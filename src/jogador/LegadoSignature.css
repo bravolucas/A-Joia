@@ -1,38 +1,34 @@
-.lf-signature{--lf-ouro:#f0d49c;--lf-neve:#fff6e2}
+.lf-signature{--lf-ouro:#9bdeff;--lf-neve:#f3f7fb}
 .lf-signature .mp-end-entry{
  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
  margin:16px auto 0;width:calc(100% - 24px);max-width:1128px;
- background:linear-gradient(110deg,#163855,#091b31);border:1px solid #a6c7eb38;border-radius:16px;padding:10px 16px;
+ background:#0b1828;border:1px solid #ffffff1c;border-radius:16px;padding:12px 20px;
 }
-.lf-signature .mp-end-entry p{margin:0;color:#d7e6f5;font-size:13px}
-.lf-signature .mp-end-entry .mp-open{border-radius:26px;background:#081a2d;border:1px solid #efd49766;color:var(--lf-ouro);font-weight:700;min-height:44px;padding:8px 16px}
-.lf-signature .lf-galeria .cp{background:#08182b;border-color:#9cb8d233}
+.lf-signature .mp-end-entry p{margin:0;color:#f3f7fb;font-size:15px}
+.lf-signature .mp-end-entry .mp-open{border-radius:10px;background:#12233a;border:1px solid transparent;color:var(--lf-ouro);font-weight:700;min-height:44px;padding:8px 16px}
+.lf-signature .lf-galeria .cp{padding:0;background:none;border:0}
 .lf-signature .cp-topo-fim{display:grid;grid-template-columns:1.45fr 1fr 1.15fr;gap:12px}
-.lf-signature .cp-topo-fim>div{background:linear-gradient(150deg,#1c3c5b,#0a1f36) !important;border:1px solid #bcddff26 !important}
+.lf-signature .cp-topo-fim>div{background:#0b1828 !important;border:1px solid #ffffff1c !important}
 .lf-signature .cp-topo-fim>div:last-child>div:first-child{color:var(--lf-ouro)}
 .lf-signature .cp-topo-fim>div:last-child>div:nth-child(2)>span:not([class*="FDE68A"]){color:#afc3db}
 .lf-signature .lf-capa{
  position:relative;isolation:isolate;overflow:hidden;min-width:0;
  display:flex;flex-direction:column;justify-content:space-between;border-radius:18px;
  background:linear-gradient(90deg,#05152bf5,#06192fc9 47%,#12294929),url('../../arte/diamond/r11-estadio-noite-768.webp') center/cover;
- box-shadow:inset 0 1px #ffdca663;
+ 
 }
 .lf-capa .lf-retrato{position:absolute;right:-8%;bottom:0;width:62%;height:98%;z-index:-1}
 .lf-capa .lf-dados{padding:22px 0 14px 16px;max-width:62%;overflow-wrap:anywhere;text-shadow:0 2px 8px #031023}
-.lf-capa .lf-dados small,.lf-capa dt{font:600 11px Oswald,sans-serif;color:var(--lf-ouro);text-transform:uppercase;letter-spacing:.1em}
-.lf-capa .lf-dados h1{margin:6px 0;font:italic 700 clamp(29px,3vw,42px)/1.08 Oswald,sans-serif;color:var(--lf-neve);text-transform:uppercase}
-.lf-capa .lf-dados p{font-size:13px;font-weight:600;color:#e0efff}
+.lf-capa .lf-dados small,.lf-capa dt{font:500 14px Inter,sans-serif;color:#c1cfdd;}
+.lf-capa .lf-dados h1{margin:6px 0;font:700 clamp(29px,3vw,42px)/1.08 Oswald,sans-serif;color:var(--lf-neve);}
+.lf-capa .lf-dados p{font-size:15px;font-weight:600;color:#e0efff}
 .lf-capa dl{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .lf-capa dd{font:600 23px Oswald,sans-serif;color:var(--lf-neve)}
 .lf-capa>div:last-child{background:#041326db;border-top:1px solid #ffffff30;border-radius:0}
 .lf-signature .cp-galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
 .lf-signature .cp-galeria>div:only-child{min-height:0}
 .lf-signature .lf-galeria>div:nth-child(2){justify-content:center}
-.lf-signature .lf-galeria .cp-pill{background:#112943;color:#ecf4ff;border:1px solid #cfe6ff38}
-.lf-signature .lf-galeria .rp-btn{border-radius:28px;font:600 16px Oswald,sans-serif;min-height:52px}
-.lf-signature .lf-galeria .rp-ouro{background:linear-gradient(#fff1cb,#dfba7d);color:#071a30}
-.lf-signature .lf-galeria button:is(:hover,:focus-visible),.lf-signature .mp-open:hover{border-color:var(--lf-ouro);box-shadow:0 0 14px #ecc77c44}
-.lf-signature .rp-legado-completo>div:first-child{background:linear-gradient(#06172960,#071321),url('../../arte/diamond/r11-estadio-noite-768.webp') center/cover !important}
+.lf-signature .rp-legado-completo>div:first-child{background:linear-gradient(#050d1a40,#050d1a),url('../../arte/diamond/r11-estadio-noite-768.webp') center/cover !important}
 @media(max-width:990px){
  .lf-signature .cp-topo-fim{grid-template-columns:repeat(2,minmax(0,1fr))}
  .lf-signature .lf-capa{grid-column:1/-1}
@@ -42,7 +38,6 @@
  .lf-signature .cp-topo-fim{grid-template-columns:minmax(0,1fr)}
  .lf-capa .lf-retrato{width:70%;right:-13%}
  .lf-capa .lf-dados{padding-left:12px}
- .lf-capa dt{letter-spacing:0;font-size:10px}
  .lf-signature .mp-end-entry .mp-open,.lf-signature .lf-galeria .cp-pill{width:100%}
 }
 @media(min-width:800px){
@@ -52,4 +47,27 @@
  .lf-signature .cp-galeria>div:only-child>div:nth-child(-n+5){grid-column:1}
  .lf-signature .cp-galeria>div:only-child>div:nth-child(6){grid-area:1/2/4/3}
  .lf-signature .cp-galeria>div:only-child>:nth-child(7){grid-area:1/3/4/4}
+}
+
+/* Legado completo: painéis planos, um assunto por painel. */
+.lf-signature :is(.lf-galeria,.rp-legado-completo){
+ .rp-btn.w-full{display:block;text-transform:lowercase;&::first-letter{text-transform:uppercase}}
+ :is(.car-retrospectiva,.jr-legado){padding:20px;border:1px solid #ffffff1c;border-radius:16px;background:#0b1828;color:#f3f7fb;box-shadow:none}
+ :is(.car-retrospectiva,.jr-legado) :is(h2,h3,strong){font-family:Oswald,sans-serif;font-weight:700;letter-spacing:0;color:#f3f7fb}
+ :is(.car-retrospectiva,.jr-legado) :is(h2,h3){font-size:22px}
+ :is(.car-retrospectiva,.jr-legado) :is(p,small,span,summary,label){font-size:14px;line-height:1.5;color:#c1cfdd}
+ .jr-selecionar label{background:#12233a}
+ .rp-painel>div:first-child:is(.text-xs,[class*="tracking-"]){font:700 20px/1.3 Oswald,sans-serif;color:#f3f7fb}
+ .grid>.rp-painel>div:first-child{font:500 14px/1.4 Inter,sans-serif;color:#a9bbce;text-transform:lowercase;&::first-letter{text-transform:uppercase}}
+ .grid>.rp-painel>.font-stat{font-size:24px;font-weight:700}
+ svg{[fill="#EBC557"]{fill:#9bdeff} [stroke="#D8B44A"]{stroke:#9bdeff}}
+ .cj-vazia{font-size:13px;text-transform:lowercase;letter-spacing:0;&::first-letter{text-transform:uppercase}}
+ .rp-btn.rp-prim{background:#12233a;border:1px solid #ffffff1c;color:#f3f7fb}
+ .rp-btn.display{font:700 16px Inter,sans-serif}
+ h2.display{font:700 30px/1.2 Oswald,sans-serif;color:#f3f7fb!important}
+ .rp-anos-titulo{font-size:13px;color:#a9bbce}
+ [class*="bg-[#071321]"]{background:#12233a;border-color:transparent}
+}
+.lf-signature .lf-galeria :is(.cp-topo-fim,.cp-galeria){
+ .grid-cols-3{background:#050d1a66;div>div:first-child{font:500 13px Inter,sans-serif;color:#c1cfdd;text-transform:lowercase;&::first-letter{text-transform:uppercase}} div>div:last-child{font:700 20px/1.2 Oswald,sans-serif}}
 }

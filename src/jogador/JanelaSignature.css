@@ -1,42 +1,38 @@
+/* Janela de transferências do meio do ano (História). */
 .rp-jogador section.jh-sig{
- --ouro:#f2d69f;--marfim:#fff6e6;
- width:min(1120px,100%);max-width:none;
- background:linear-gradient(100deg,#06172bec,#08192a88),linear-gradient(transparent,#07182b 185px),url('../../arte/diamond/r06-negociacao-contratual-1280.webp') center top/100% auto no-repeat,#07182b;
- border:1px solid #c8e3ff26;border-radius:22px;padding:clamp(14px,2vw,26px)
+ --gelo:#9bdeff;--tinta:#082036;--texto:#f3f7fb;--suave:#a9bbce;--linha:#ffffff1c;
+ width:min(1120px,calc(100% - 24px));max-width:none;margin-block:24px;padding:clamp(16px,2.2vw,28px);
+ border:1px solid var(--linha);border-radius:20px;box-shadow:none;color:var(--texto);
+ background:linear-gradient(#0b182899,#0b1828 200px),url('../../arte/diamond/r06-negociacao-contratual-1280.webp') center top/100% auto no-repeat,#0b1828;
 }
-.jh-sig>small,.jh-sig .jh-prazo{font:600 12px Oswald,sans-serif;letter-spacing:.11em;color:var(--ouro);text-transform:uppercase;opacity:1}
-.jh-sig>small:before{content:"";display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--ouro);margin-right:10px}
-.jh-sig #janela-h8-titulo{font:italic 700 clamp(25px,3vw,40px)/1.12 Oswald,sans-serif;text-transform:uppercase;color:var(--marfim);margin:9px 0}
-.jh-sig>p{max-width:730px;color:#d2e3f6;line-height:1.45}
-.jh-sig>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:20px 0 10px}
-.jh-sig li{
- min-width:0;padding:0 16px 16px;border-radius:20px;overflow:hidden;
- background:linear-gradient(145deg,#152f4a,#091b31);border:1px solid #a5c9ec44;box-shadow:0 10px 25px #020b1838
-}
-.jh-sig li>div:first-child{
- margin:0 -16px 12px;padding:18px;gap:14px;
- background:linear-gradient(95deg,#07192ff5,#132c4599),url('../../arte/diamond/r11-estadio-noite-768.webp') center 50%/cover;
- border-bottom:1px solid #eed49b42
-}
-.jh-sig li strong.block{font:italic 700 26px/1.2 Oswald,sans-serif;color:var(--marfim);overflow-wrap:anywhere;text-transform:uppercase}
-.jh-sig li dl{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);row-gap:7px;align-items:baseline}
-.jh-sig li dd{color:#edf5ff;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.jh-sig li dd span{font-weight:400}
-.jh-sig li .jh-total,.jh-sig li .jh-total+dd{color:var(--ouro);font:600 18px Oswald,sans-serif;opacity:1;padding-top:6px}
-.jh-sig li p{color:#c1d3e8;opacity:1;line-height:1.45}
+.jh-sig>small,.jh-sig .jh-prazo{font:600 14px Inter,sans-serif;color:var(--gelo);opacity:1}
+.jh-sig #janela-h8-titulo{margin:6px 0 10px;font:700 clamp(28px,3.4vw,42px)/1.1 Oswald,sans-serif;color:var(--texto)}
+.jh-sig>p{max-width:760px;font-size:15px;line-height:1.5;color:#d3dfea;opacity:1}
+html body .jh-sig>p.border{padding:12px 14px;border:0;border-radius:12px;background:#12233ae6}
+.jh-sig>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:20px 0 12px}
+.jh-sig li{display:flex;flex-direction:column;min-width:0;padding:18px;border:0;border-radius:16px;background:#12233a}
+.jh-sig li>div:first-child{gap:14px;margin-bottom:8px}
+.jh-sig li strong.block{font:700 26px/1.15 Oswald,sans-serif;color:var(--texto);overflow-wrap:anywhere}
+.jh-sig li small{font-size:14px;color:var(--suave);opacity:1}
+.jh-sig li dl,.jh-sig>dl{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:0;font-size:14px}
+.jh-sig>dl{padding:6px 16px;border-radius:14px;background:#12233a}
+.jh-sig :is(dt,dd){padding:8px 0;border-bottom:1px solid var(--linha);opacity:1}
+.jh-sig dt{color:var(--suave)}
+.jh-sig dd{color:var(--texto);font-weight:600;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.jh-sig dd span{font-weight:400}
+.jh-sig :is(dt:last-of-type,dd:last-of-type){border-bottom:0}
+.jh-sig li .jh-total,.jh-sig li .jh-total+dd{font:700 18px Oswald,sans-serif;color:var(--gelo);white-space:nowrap}
+.jh-sig li p{font-size:13px;line-height:1.45;color:var(--suave);opacity:1}
 .jh-sig li dl+p{min-height:2.9em}
-.jh-sig .jh-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.jh-sig .jh-acoes .rp-btn{width:100%;padding:9px;line-height:1.3;border-radius:14px;white-space:normal}
-.jh-sig .jh-acoes .rp-prim,.jh-sig .jh-acoes .rp-ouro,.jh-sig .jh-acoes .rp-sec:last-child:nth-child(even){grid-column:1/-1}
-.jh-sig .jh-acoes .rp-prim{background:linear-gradient(165deg,#fff0ca,#dbb576);color:#071a30;box-shadow:inset 0 -3px #6b420e33;font:italic 600 17px Oswald,sans-serif;text-transform:uppercase;border-radius:26px}
-.jh-sig .jh-acoes .rp-sec{background:linear-gradient(135deg,#204362,#102b47);border:1px solid #afcde83d;color:#e2efff}
-.jh-sig>.rp-sec{border-radius:26px;border:1px solid #ddb97a70;color:var(--ouro)}
-.jh-sig button:not(:disabled):is(:hover,:focus-visible){box-shadow:0 0 0 2px var(--ouro),0 4px 18px #efc47733;filter:brightness(1.1)}
+.jh-sig .jh-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:12px}
+html body .rp-jogador .jh-sig .rp-btn{min-height:48px;padding:8px 12px;border:0;border-radius:12px;background:#ffffff1a;box-shadow:none;color:var(--texto);font:600 14px/1.3 Inter,sans-serif;text-transform:none;white-space:normal;transition:background .18s}
+html body .rp-jogador .jh-sig .rp-btn:enabled:hover{background:#ffffff33}
+html body .rp-jogador .jh-sig .rp-btn.rp-prim{background:var(--gelo);color:var(--tinta);font-weight:700;font-size:16px}
+html body .rp-jogador .jh-sig .rp-btn.rp-prim:enabled:hover{background:#c8eeff}
+.jh-sig button:focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
+.jh-sig .jh-acoes :is(.rp-prim,.rp-ouro,.rp-sec:last-child:nth-child(even)){grid-column:1/-1}
 @media(max-width:480px){
- .jh-sig .jh-acoes{grid-template-columns:1fr}
+ .jh-sig .jh-acoes{grid-template-columns:minmax(0,1fr)}
+ .jh-sig li{padding:14px}
  .jh-sig li dl+p{min-height:0}
- .jh-sig .jh-total{font-size:15px}
 }
-.jh-sig>dl{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);row-gap:9px;padding:14px 16px;border-radius:18px;background:#091b31b3;border:1px solid #a5c9ec44}
-.jh-sig>dl dd{color:#edf5ff;font-weight:600;text-align:right;overflow-wrap:anywhere}
-.jh-sig>.rp-prim{background:linear-gradient(165deg,#fff0ca,#dbb576);color:#071a30;border-radius:26px;font:italic 600 17px Oswald,sans-serif;text-transform:uppercase}

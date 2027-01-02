@@ -87,6 +87,7 @@ import LojaJogador from "./LojaJogador.jsx";
 import {comprarUpJogador,upJogadorDe,upsAtivosJogador} from "./lojaJogador.js";
 import DesafioTemporada from "./DesafioTemporada.jsx";
 import "./InterfaceJogo.css";
+import "./ModoHistoria.css";
 import "../comum/LayoutDesktop.css";
 import ConquistasJogador from "./ConquistasJogador.jsx";
 import { bloquearRolagem } from "../comum/bloqueioRolagem.js";
@@ -2418,13 +2419,14 @@ function useContagem(de, para, atraso = 350, dur = 900) {
   return v;
 }
 function TelaCheia({ rotulo, cor = "#3F3F46", children, botao = "Continuar", onFechar, bloqueado = false, centro = true, classe = "", ocupado=false }) {
+  const historia = React.useContext(JanelasSignature);
   useEffect(() => bloquearRolagem(document.body), []);
   return createPortal(
-    <div className={`cp ${classe} fixed inset-0 z-[70] overflow-y-auto cp-surge janela-tela-cheia`} role="dialog" aria-modal="true" aria-label={rotulo} data-pop=""
-      style={{ background: `radial-gradient(130% 55% at 50% 0%, ${cor}55, #0B0B0C 62%), #0B0B0C` }}>
+    <div className={`cp ${historia?"hist":""} ${classe} fixed inset-0 z-[70] overflow-y-auto cp-surge janela-tela-cheia`} role="dialog" aria-modal="true" aria-label={rotulo} data-pop=""
+      style={{ background: historia ? `linear-gradient(180deg, ${cor}2e, transparent 260px), #050d1a` : `radial-gradient(130% 55% at 50% 0%, ${cor}55, #0B0B0C 62%), #0B0B0C` }}>
       <div className="janela-estrutura max-w-md mx-auto px-4 pt-6 pb-5 flex flex-col">
         <header className="janela-contexto">{rotulo}</header>
-        {botao==="Pular sorteio"&&<div className="sticky top-0 z-20 py-2 bg-[#0B0B0C] rounded-xl"><button type="button" disabled={ocupado} onClick={onFechar} className="cp-pill cp-branca cp-pular text-[16px] w-full shrink-0">{botao}</button></div>}
+        {botao==="Pular sorteio"&&<div className={`sticky top-0 z-20 py-2 ${historia?"":"bg-[#0B0B0C]"} rounded-xl`}><button type="button" disabled={ocupado} onClick={onFechar} className="cp-pill cp-branca cp-pular text-[16px] w-full shrink-0">{botao}</button></div>}
         <div className={`janela-conteudo flex-1 flex flex-col gap-3 ${centro ? "justify-center" : ""}`}>{children}</div>
         {botao!=="Pular sorteio"&&<button disabled={ocupado} onClick={onFechar} className={`cp-pill cp-branca text-[16px] w-full mt-5 shrink-0 ${bloqueado ? "cp-pular" : ""}`}>{botao}</button>}
       </div>
@@ -2477,10 +2479,11 @@ function BarraChances({ chances, alta = false, ponteiro = null, destaque = null 
 }
 /* Scanner do sorteio: anel com as faixas de chance (verde ganha, cinza nada, vermelho perde),
    um feixe que gira e desacelera até parar na faixa sorteada, e os números correndo no centro. */
-const NEON = (d) => (d > 0 ? "#22F59B" : d < 0 ? "#FF4D6D" : "#94A3B8");
+const NEON = (d, h) => (d > 0 ? (h ? "#8fe3b0" : "#22F59B") : d < 0 ? (h ? "#ffa99e" : "#FF4D6D") : h ? "#a9bbce" : "#94A3B8");
 function polar(cx, cy, r, ang) { const a = (ang - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
 function arco(cx, cy, r, a0, a1) { const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; }
 function ScannerChances({ chances, alvo, idx, estatico, onFim, dReal = null }) {
+  const historia = React.useContext(JanelasSignature), foco = historia ? "#9bdeff" : "#22F59B", claro = historia ? "#f3f7fb" : "#E6FFF4";
   const [ang, setAng] = useState(estatico ? alvo * 360 : 0);
   const [fim, setFim] = useState(!!estatico);
   const [ruido, setRuido] = useState(0);
@@ -2509,38 +2512,38 @@ function ScannerChances({ chances, alvo, idx, estatico, onFim, dReal = null }) {
   const sorteado = dReal != null && chances[idx].d !== 0 ? { ...chances[idx], d: dReal } : chances[idx];
   // faixas com nome (vitória/eliminado) em vez de pontos de OVR
   const txtFaixa = (f, n) => (f.marca ? f.marca : f.d > 0 ? `+${f.d}` : f.d < 0 ? `−${-f.d}` : f.rotulo ? f.rotulo.slice(0, n) : "0");
-  const corRes = NEON(sorteado.d);
+  const corRes = NEON(sorteado.d, historia);
   const [px, py] = polar(C, C, R + 14, ang % 360);
   return (
-    <div className="cp-scanner relative rounded-[22px] border border-white/10 p-4 overflow-hidden" style={{ background: "radial-gradient(circle at 50% 45%, rgba(34,245,155,.06), transparent 60%), #0C0F12" }}>
-      <div className="absolute inset-0 pointer-events-none opacity-[.07]" style={{ backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "22px 22px" }} aria-hidden="true" />
-      {["top-2 left-2 border-t border-l", "top-2 right-2 border-t border-r", "bottom-2 left-2 border-b border-l", "bottom-2 right-2 border-b border-r"].map((k) => <span key={k} className={`absolute w-4 h-4 ${k} border-[#22F59B]/60`} aria-hidden="true" />)}
+    <div className="cp-scanner relative rounded-[22px] border border-white/10 p-4 overflow-hidden" style={{ background: historia ? "#0b1828" : "radial-gradient(circle at 50% 45%, rgba(34,245,155,.06), transparent 60%), #0C0F12" }}>
+      {!historia && <><div className="absolute inset-0 pointer-events-none opacity-[.07]" style={{ backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "22px 22px" }} aria-hidden="true" />
+      {["top-2 left-2 border-t border-l", "top-2 right-2 border-t border-r", "bottom-2 left-2 border-b border-l", "bottom-2 right-2 border-b border-r"].map((k) => <span key={k} className={`absolute w-4 h-4 ${k} border-[#22F59B]/60`} aria-hidden="true" />)}</>}
       <div className="relative flex items-center justify-between text-[10px] font-bold tracking-[0.22em] font-mono">
-        <span className="text-[#22F59B]/80">{fim ? "RESULTADO" : "ANALISANDO"}</span>
-        <span className="text-white/40">{fim ? `${Math.round(sorteado.p * 100)}% DE CHANCE` : `${chances.length} FAIXAS`}</span>
+        <span className="text-[#22F59B]/80">{historia ? (fim ? "Resultado" : "Sorteando") : fim ? "RESULTADO" : "ANALISANDO"}</span>
+        <span className="text-white/40">{historia ? (fim ? `${Math.round(sorteado.p * 100)}% de chance` : `${chances.length} resultados possíveis`) : fim ? `${Math.round(sorteado.p * 100)}% DE CHANCE` : `${chances.length} FAIXAS`}</span>
       </div>
       <svg viewBox="0 0 240 240" className="relative w-full max-w-[260px] mx-auto block mt-1" role="img" aria-label={fim ? `Resultado: ${sorteado.marca || `${sorteado.d > 0 ? "+" : ""}${sorteado.d} OVR`}` : "Sorteando"}>
         <defs>
           <filter id="scGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-          <radialGradient id="scCentro"><stop offset="0" stopColor="#151A1F" /><stop offset="1" stopColor="#0C0F12" /></radialGradient>
+          <radialGradient id="scCentro"><stop offset="0" stopColor={historia ? "#12233a" : "#151A1F"} /><stop offset="1" stopColor={historia ? "#0b1828" : "#0C0F12"} /></radialGradient>
         </defs>
         {/* régua de marcações */}
         {Array.from({ length: 72 }, (_, k) => { const [x0, y0] = polar(C, C, 112, k * 5), [x1, y1] = polar(C, C, k % 6 ? 108 : 104, k * 5); return <line key={k} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#fff" strokeOpacity={k % 6 ? 0.15 : 0.35} strokeWidth="1" />; })}
         {/* faixas de chance */}
         <circle cx={C} cy={C} r={R} fill="none" stroke="#fff" strokeOpacity=".05" strokeWidth="16" />
         {faixas.map((f) => (
-          <path key={f.i} d={arco(C, C, R, f.a0 + 1.2, f.a1 - 1.2)} fill="none" stroke={NEON(f.d)} strokeWidth={fim && f.i === idx ? 18 : 14} strokeLinecap="butt"
+          <path key={f.i} d={arco(C, C, R, f.a0 + 1.2, f.a1 - 1.2)} fill="none" stroke={NEON(f.d, historia)} strokeWidth={fim && f.i === idx ? 18 : 14} strokeLinecap="butt"
             opacity={fim ? (f.i === idx ? 1 : 0.22) : 0.85} filter={fim && f.i === idx ? "url(#scGlow)" : undefined} style={{ transition: "opacity .4s, stroke-width .4s" }} />
         ))}
         {/* feixe que varre */}
         <g transform={`rotate(${ang % 360} ${C} ${C})`}>
-          <path d={`M${C} ${C} L${C - 9} ${C - R - 4} A ${R + 4} ${R + 4} 0 0 1 ${C + 9} ${C - R - 4} Z`} fill={fim ? corRes : "#22F59B"} opacity=".16" />
-          <line x1={C} y1={C - 60} x2={C} y2={C - R - 12} stroke={fim ? corRes : "#E6FFF4"} strokeWidth="3.5" strokeLinecap="round" filter="url(#scGlow)" />
+          <path d={`M${C} ${C} L${C - 9} ${C - R - 4} A ${R + 4} ${R + 4} 0 0 1 ${C + 9} ${C - R - 4} Z`} fill={fim ? corRes : foco} opacity=".16" />
+          <line x1={C} y1={C - 60} x2={C} y2={C - R - 12} stroke={fim ? corRes : claro} strokeWidth="3.5" strokeLinecap="round" filter="url(#scGlow)" />
         </g>
-        <circle cx={px} cy={py} r="4" fill={fim ? corRes : "#E6FFF4"} filter="url(#scGlow)" />
+        <circle cx={px} cy={py} r="4" fill={fim ? corRes : claro} filter="url(#scGlow)" />
         {/* centro */}
         <circle cx={C} cy={C} r="62" fill="url(#scCentro)" stroke="#fff" strokeOpacity=".08" />
-        <circle cx={C} cy={C} r="56" fill="none" stroke={fim ? corRes : "#22F59B"} strokeOpacity=".35" strokeDasharray="2 5" />
+        <circle cx={C} cy={C} r="56" fill="none" stroke={fim ? corRes : foco} strokeOpacity=".35" strokeDasharray="2 5" />
         {fim ? (
           <g className="cp-pop">
             <text x={C} y={C + (sorteado.marca ? 6 : sorteado.d ? 8 : 4)} textAnchor="middle" fontFamily="Inter, system-ui" fontWeight="900" fontSize={sorteado.marca ? (sorteado.marca.length > 9 ? 17 : 22) : sorteado.d ? 46 : sorteado.rotulo ? 13 : 30} fill={corRes} filter="url(#scGlow)">
@@ -2550,15 +2553,15 @@ function ScannerChances({ chances, alvo, idx, estatico, onFim, dReal = null }) {
           </g>
         ) : (
           <>
-            <text x={C} y={C + 10} textAnchor="middle" fontFamily="ui-monospace, monospace" fontWeight="700" fontSize="30" fill="#E6FFF4">{String(ruido).padStart(2, "0")}%</text>
-            <text x={C} y={C + 30} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9" letterSpacing="2.5" fill="#22F59B" fillOpacity=".7">CALCULANDO</text>
+            <text x={C} y={C + 10} textAnchor="middle" fontFamily="ui-monospace, monospace" fontWeight="700" fontSize="30" fill={claro}>{String(ruido).padStart(2, "0")}%</text>
+            <text x={C} y={C + 30} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize={historia ? 12 : 9} letterSpacing={historia ? 0 : 2.5} fill={foco} fillOpacity=".7">{historia ? "Calculando" : "CALCULANDO"}</text>
           </>
         )}
       </svg>
       {/* legenda das faixas */}
       <div className="relative flex flex-wrap justify-center gap-1.5 mt-2">
         {faixas.map((f) => (
-          <span key={f.i} className="font-mono text-[11px] font-bold px-2 py-1 rounded-md border transition-opacity" style={{ color: NEON(f.d), borderColor: `${NEON(f.d)}55`, background: `${NEON(f.d)}12`, opacity: fim && f.i !== idx ? 0.35 : 1 }}>
+          <span key={f.i} className="font-mono text-[11px] font-bold px-2 py-1 rounded-md border transition-opacity" style={{ color: NEON(f.d, historia), borderColor: `${NEON(f.d, historia)}55`, background: `${NEON(f.d, historia)}12`, opacity: fim && f.i !== idx ? 0.35 : 1 }}>
             {txtFaixa(f, 14)} · {Math.round(f.p * 100)}%
           </span>
         ))}
@@ -2569,6 +2572,7 @@ function ScannerChances({ chances, alvo, idx, estatico, onFim, dReal = null }) {
 
 /* Resultado de uma escolha (decisão da janela ou desafio de OVR): tela cheia, com sorteio quando há chances */
 export function PopupResultado({ info, onFechar }) {
+  const historia = React.useContext(JanelasSignature);
   const temRoleta = !!info.chances;
   const [revelado, setRevelado] = useState(!temRoleta);
   const dOvr = (info.ovrDepois ?? 0) - (info.ovrAntes ?? 0);
@@ -2578,12 +2582,12 @@ export function PopupResultado({ info, onFechar }) {
   const sorteado = temRoleta ? info.chances[info.idx] : null;
   return (
     <TelaCheia rotulo={info.titulo} cor={corFundo} centro={!info.foto} botao={revelado ? "Continuar" : "Pular sorteio"} bloqueado={!revelado} onFechar={() => (revelado ? onFechar() : revelar())}>
-      {info.foto && <div className="-mx-4 -mt-6 h-32 shrink-0 cp-surge" style={{ background: `linear-gradient(180deg, rgba(11,11,12,.15), #0B0B0C), url(${info.foto}) center/cover` }} aria-hidden="true" />}
+      {info.foto && <div className="-mx-4 -mt-6 h-32 shrink-0 cp-surge" style={{ background: `linear-gradient(180deg, ${historia ? "#050d1a33, #050d1a" : "rgba(11,11,12,.15), #0B0B0C"}), url(${info.foto}) center/cover` }} aria-hidden="true" />}
       <div className={`flex flex-col items-center text-center ${info.foto ? "-mt-12 relative" : "pt-4"}`}>
-        <span className="w-16 h-16 rounded-2xl bg-[#0B0B0C]/80 backdrop-blur border border-white/10 flex items-center justify-center text-[34px]"><Icone e={info.icone} size={34} cor="#22F59B" /></span>
+        <span className="w-16 h-16 rounded-2xl cp-res-icone bg-[#0B0B0C]/80 backdrop-blur border border-white/10 flex items-center justify-center text-[34px]"><Icone e={info.icone} size={34} cor={historia ? "#9bdeff" : "#22F59B"} /></span>
         <div className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#A1A1AA] mt-3">{info.titulo}</div>
         {info.contexto && <p className="text-[14px] text-[#A1A1AA] leading-snug mt-2 line-clamp-3">{info.contexto}</p>}
-        {info.escolha && <div className="mt-3 inline-flex flex-col items-center"><span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#71717A]">Sua escolha</span><span className="text-[22px] font-extrabold text-white leading-tight mt-0.5">{info.escolha}</span></div>}
+        {info.escolha && <div className="mt-3 inline-flex flex-col items-center"><span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#71717A]">Sua escolha</span><span className="cp-res-escolha text-[22px] font-extrabold text-white leading-tight mt-0.5">{info.escolha}</span></div>}
       </div>
       {temRoleta && <div className="mt-1"><ScannerChances chances={info.chances} alvo={info.alvo} idx={info.idx} estatico={revelado} onFim={revelar} dReal={info.chances[info.idx]?.d && info.ovrDepois != null ? info.ovrDepois - info.ovrAntes : null} /></div>}
       {revelado && (
@@ -3236,13 +3240,14 @@ export default function ModoRapido({ onSair, ritmoInicial = "intenso", nova: com
             <span className="text-[15px] font-bold text-[#EBC557]">Ver loja →</span>
           </button>
   </>;
+  const cabecalhoHistoria=fichaSignature&&mostrarCabecalho;
   const fichaMenu=gaveta==="ficha"&&c&&(
           <button onClick={sairParaMenu} className="rp-btn rp-sec text-[15px]">Voltar ao menu (o jogo fica salvo)</button>
   );
   return (
-    <ProvedorLinks c={c}><JanelasSignature.Provider value={!!fichaSignature}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={etapa === "tecnico" ? "rp ct-root" : etapa==="fim" && fichaSignature ? "rp rp-jogador lf-signature" : etapa==="momento" && fichaSignature ? "rp rp-jogador arena-signature" : "rp rp-jogador"}>
+    <ProvedorLinks c={c}><JanelasSignature.Provider value={!!fichaSignature}><div data-patamar={c&&!c.tecnico?patamarCarreira(c).id:undefined} className={`${etapa === "tecnico" ? "rp ct-root" : etapa==="fim" && fichaSignature ? "rp rp-jogador lf-signature" : etapa==="momento" && fichaSignature ? "rp rp-jogador arena-signature" : "rp rp-jogador"}${fichaSignature?" hist":""}`}>
       <style>{ESTILO_BASE}</style>{salvando&&<div className="mv-salvando" aria-live="polite"><span>Salvando progresso…</span></div>}{erroSave&&<div role="alert" className="mv-erro-save">{erroSave}</div>}
-      {painel||agendaSignature||negocioSignature ? <CartaoCarreira atlas={centralSignature||agendaSignature||negocioSignature} c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
+      {painel||agendaSignature||negocioSignature||cabecalhoHistoria ? <CartaoCarreira atlas={centralSignature||agendaSignature||negocioSignature||cabecalhoHistoria} c={c} etapa={etapa} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} onFicha={() => setGaveta("ficha")} onOvr={() => setGaveta("ovr")} contadorPulsa={contadorPulsa} recorde={recorde} />
         : <Cabecalho etapa={etapa} treinador={treinadorDireto || etapa === "tecnico"} c={mostrarCabecalho ? c : null} onSair={sairParaMenu} onEstante={() => setEstanteAberta(true)} />}
       <RevelacaoTela as="main" identidade={etapa} className="pb-10">
         {!centralSignature&&painelCentralH2}

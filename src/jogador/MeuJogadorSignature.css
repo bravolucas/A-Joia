@@ -7,7 +7,7 @@ html body dialog.jr-gaveta.mjs-dialog{
 html body .mjs-dialog::backdrop{background:#020812cc;backdrop-filter:blur(8px)}
 html body .mjs-dialog>.jr-gaveta-painel{display:flex;flex-direction:column;height:100%;max-height:none}
 html body .mjs-dialog>.jr-gaveta-painel>header{padding:16px 20px 10px 24px;background:var(--fundo);border:0}
-html body .mjs-dialog>.jr-gaveta-painel>header h2{font:700 clamp(26px,3vw,36px)/1.1 Oswald,sans-serif;text-transform:uppercase;color:var(--texto)}
+html body .mjs-dialog>.jr-gaveta-painel>header h2{font:700 clamp(26px,3vw,36px)/1.1 Oswald,sans-serif;color:var(--texto)}
 html body .mjs-dialog>.jr-gaveta-painel>header button{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#ffffff17;color:var(--texto);font-size:15px;font-weight:600;transition:background .18s}
 html body .mjs-dialog>.jr-gaveta-painel>header button:hover{background:#ffffff2e}
 html body .mjs-dialog .jr-gaveta-corpo{display:block;flex:1;min-height:0;max-height:none;padding:0;overflow-y:auto}
@@ -32,7 +32,7 @@ html body .mjs-nav button:focus-visible{outline-offset:-3px}
 .mjs-identidade{min-width:0;z-index:1}
 .mjs-nacao{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:#d3dfea}
 .mjs-nacao img{width:26px;height:18px;border-radius:3px;object-fit:cover}
-html body .mjs-dialog .mjs-identidade h2{margin:10px 0 12px;font:700 clamp(36px,4.4vw,58px)/1.02 Oswald,sans-serif;text-transform:uppercase;color:var(--texto);overflow-wrap:anywhere}
+html body .mjs-dialog .mjs-identidade h2{margin:10px 0 12px;font:700 clamp(36px,4.4vw,58px)/1.02 Oswald,sans-serif;color:var(--texto);overflow-wrap:anywhere}
 .mjs-identidade h2 .ajoia-entity-link{color:inherit;text-transform:inherit;font:inherit;text-align:left}
 .mjs-clube{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:17px;font-weight:600}
 .mjs-clube>small{font-size:14px;font-weight:400;color:var(--suave)}
@@ -98,7 +98,7 @@ html body .mjs-at-linha{display:flex;align-items:baseline;justify-content:space-
 .mjs-controles>*{min-width:0;margin:0}
 /* Painéis reaproveitados de outras telas */
 html body .mjs-controles :is(.rp-painel,.ip-detalhe,.pv){border:1px solid var(--linha);border-radius:16px;background:var(--painel);box-shadow:none;color:var(--texto)}
-html body .mjs-controles .rp-painel :is(.uppercase){font:700 18px/1.3 Oswald,sans-serif;letter-spacing:0;text-transform:none;color:var(--texto)}
+html body .mjs-controles .rp-painel :is(.uppercase){font:700 18px/1.3 Oswald,sans-serif;text-transform:none;color:var(--texto)}
 html body .mjs-controles [class*="EBC557"]{color:var(--gelo)}
 html body .mjs-controles :is(.rp-opcao,.hf-link,.mp-open,.rp-btn.rp-sec){min-height:56px;padding:12px 18px;border:1px solid var(--linha);border-radius:12px;background:var(--interno);box-shadow:none;color:var(--texto);font:600 15px/1.35 Inter,sans-serif;text-align:left;transition:border-color .18s,background .18s}
 html body .mjs-controles :is(.rp-opcao,.hf-link,.mp-open,.rp-btn.rp-sec,button.rp-painel):hover{border-color:var(--gelo);background:#9bdeff1f}
@@ -106,11 +106,11 @@ html body .mjs-controles .rp-opcao :is(div,span){color:inherit}
 html body .mjs-controles .grid .rp-opcao{display:flex;flex-direction:column;justify-content:center;padding:10px 12px}
 html body .mjs-controles .rp-opcao:is(.sel,[aria-pressed=true]){border-color:var(--gelo);background:var(--gelo);color:var(--tinta)}
 html body .mjs-controles :is(.hf-link,.mp-open){display:flex;align-items:center;width:100%}
-.mjs-controles svg [stroke="#D8B44A"]{stroke:#7f97ae}
-.mjs-controles svg [fill="#EBC557"]{fill:var(--gelo)}
-.mjs-controles svg [fill="#B89A4A"]{fill:var(--suave)}
+.mjs-controles svg [stroke="#9bdeff"]{stroke:#7f97ae}
+.mjs-controles svg [fill="#9bdeff"]{fill:var(--gelo)}
+.mjs-controles svg [fill="#9bdeff"]{fill:var(--suave)}
 .mjs-controles svg [fill="rgba(216,180,74,.16)"]{fill:#7f97ae26}
-.mjs-controles [class*="bg-[#D8B44A]"]{background:#7f97ae}
+.mjs-controles [class*="bg-[#9bdeff]"]{background:#7f97ae}
 .mjs-controles .ip-detalhe{grid-column:1/-1;padding:18px;font-size:14px;color:var(--suave)}
 .mjs-controles .ip-detalhe strong{font:700 20px/1.3 Oswald,sans-serif;color:var(--texto)}
 .mjs-controles .ip-detalhe small{font-size:13px}

@@ -1,7 +1,7 @@
 /* Componentes do História. Os diálogos são renderizados fora da raiz .rp. */
 .sov-dialog,[data-selecao="signature"],.sov-resultado,[data-festa="signature"]{
-  --sov-ouro:#f2d398;
-  --sov-papel:#fff6e5;
+  --sov-ouro:#9bdeff;
+  --sov-papel:#f3f7fb;
   --sov-linha:1px solid #bedafd30;
   --sov-estadio:linear-gradient(100deg,#041528f7,#071e388f 56%,#05172b48),url('../../arte/diamond/r11-estadio-noite-1280.webp') center 52%/cover;
 }
@@ -14,7 +14,7 @@ html body dialog.jr-gaveta.sov-dialog{
 .sov-dialog>.jr-gaveta-painel{max-height:93dvh}
 .sov-dialog .jr-gaveta-corpo{display:block;padding:8px 20px 20px}
 .sov-dialog .jr-gaveta-painel>header{background:#050d1a;padding:16px 20px 8px 24px;border:0}
-.sov-dialog .jr-gaveta-painel>header h2{color:#f3f7fb;font:700 clamp(26px,3vw,34px)/1.1 Oswald,sans-serif;text-transform:uppercase}
+.sov-dialog .jr-gaveta-painel>header h2{color:#f3f7fb;font:700 clamp(26px,3vw,34px)/1.1 Oswald,sans-serif;}
 html body .sov-dialog .jr-gaveta-painel>header button{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#ffffff17;color:#f3f7fb;font:600 15px Inter,sans-serif}
 html body .sov-dialog .jr-gaveta-painel>header button:hover{background:#ffffff2e}
 html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
@@ -25,11 +25,11 @@ html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px 
 .rp [data-selecao="signature"]>.jr-consultar:hover{background:#ffffff38}
 [data-selecao="signature"] :is(button,summary):focus-visible{outline:2px solid #9bdeff;outline-offset:2px}
 .sov-dialog section.rp-painel{min-width:0;overflow-wrap:anywhere;border:1px solid var(--linha);border-radius:16px;padding:16px;background:#0b1828;box-shadow:none}
-.sov-dialog section>.tracking-wider{color:#f3f7fb;font:700 19px/1.3 Oswald,sans-serif;letter-spacing:0}
+.sov-dialog section>.tracking-wider{color:#f3f7fb;font:700 19px/1.3 Oswald,sans-serif;}
 .sov-dialog section[aria-label="Próximo ponto de OVR"]{
   background:linear-gradient(0deg,#0b1828 4%,#0b182899),url('../../arte/diamond/r03-centro-treinamento-768.webp') center/cover;
 }
-.sov-dialog section:first-child .tracking-wider{font:600 14px Inter,sans-serif;letter-spacing:0;color:var(--gelo)}
+.sov-dialog section:first-child .tracking-wider{font:600 14px Inter,sans-serif;color:var(--gelo)}
 .sov-dialog section:first-child .leading-none{font:700 68px/1.12 Oswald,sans-serif;color:#f3f7fb}
 .sov-dialog section:first-child .text-right{font-size:15px;color:#f3f7fb}
 .sov-dialog section:first-child b{font-size:21px}
@@ -58,11 +58,11 @@ html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px 
   background:linear-gradient(0deg,#050d1af2 6%,#050d1a80),url('../../arte/diamond/r11-estadio-noite-1280.webp') center 46%/cover!important;border:1px solid #ffffff1c;border-radius:20px;box-shadow:none;
 }
 [data-selecao="signature"]>section:first-child>.absolute{display:none}
-[data-selecao="signature"]>section:first-child .font-black{color:#f3f7fb;font:700 clamp(26px,3.4vw,44px)/1.12 Oswald,sans-serif;text-transform:uppercase}
-[data-selecao="signature"]>section:first-child .min-w-0>.uppercase,[data-selecao="signature"] .sov-jogo>.uppercase{color:#9bdeff;font:600 14px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none}
-[data-selecao="signature"]>section:first-child .rounded-full{padding:6px 11px;border-radius:8px;background:#ffffff1f!important;color:#f3f7fb!important;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+[data-selecao="signature"]>section:first-child .font-black{color:#f3f7fb;font:700 clamp(26px,3.4vw,44px)/1.12 Oswald,sans-serif;}
+[data-selecao="signature"]>section:first-child .min-w-0>.uppercase,[data-selecao="signature"] .sov-jogo>.uppercase{color:#9bdeff;font:600 14px/1.4 Inter,sans-serif;text-transform:none}
+[data-selecao="signature"]>section:first-child .rounded-full{padding:6px 11px;border-radius:8px;background:#ffffff1f!important;color:#f3f7fb!important;font-size:13px;font-weight:600;text-transform:none}
 [data-selecao="signature"] [aria-label="Fases da Copa"] span{font-size:13px;color:#a9bbce}
-[data-selecao="signature"] [aria-label="Fases da Copa"] .text-\[\#EBC557\]{color:#9bdeff}
+[data-selecao="signature"] [aria-label="Fases da Copa"] .text-\[\#9bdeff\]{color:#9bdeff}
 [data-selecao="signature"] [aria-label="Fases da Copa"] [style*="EBC557"],[data-selecao="signature"] [aria-label="Fases da Copa"] [style*="235, 197, 87"]{background:#9bdeff!important}
 .rp [data-selecao="signature"]>.cp-card{padding-inline:16px;background:#0b1828;border:1px solid #ffffff1c!important;border-radius:16px;box-shadow:none}
 [data-selecao="signature"] .sov-jogo .truncate{white-space:normal;text-align:center;overflow-wrap:anywhere;font:700 20px/1.2 Oswald,sans-serif}
@@ -73,7 +73,7 @@ html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px 
 [data-selecao="signature"] .sov-opcoes>button.rp-ouro{min-height:52px;border:0;border-radius:12px;background:#9bdeff;color:#082036;box-shadow:none;font:700 16px Inter,sans-serif;text-transform:none}
 [data-selecao="signature"] .sov-opcoes .block.font-bold{font:600 18px/1.25 Oswald,sans-serif}
 [data-selecao="signature"] .sov-opcoes .block+.block{margin-top:3px;font-size:14px;line-height:1.4;color:#a9bbce}
-[data-selecao="signature"] .sov-opcoes .rounded-full{padding:5px 9px;border-radius:8px;font-size:12px;letter-spacing:0;text-transform:none}
+[data-selecao="signature"] .sov-opcoes .rounded-full{padding:5px 9px;border-radius:8px;font-size:12px;text-transform:none}
 [data-selecao="signature"] .copa-chances>span{background:#0b1828;border:none;border-radius:8px;padding:5px 2px;font-size:13px}
 [data-selecao="signature"] .copa-chances strong{font:600 17px Oswald,sans-serif}
 [data-selecao="signature"] .copa-grupo :is(summary,table,small){font-size:14px}
@@ -83,7 +83,7 @@ html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px 
 .sov-resultado .janela-contexto,.sov-resultado .cp-copa-intro>.font-extrabold{color:#f3f7fb;font-family:Oswald,sans-serif;font-style:normal}
 .sov-resultado .cp-pill.cp-branca{min-height:52px;border:0;border-radius:12px;background:#9bdeff;box-shadow:none;color:#082036;font:700 16px Inter,sans-serif;text-transform:none}
 [data-festa="signature"]>.rp-btn.rp-ouro{
-  background:linear-gradient(#ffedc5,#dbb372);border-radius:28px;color:#091b30;font:italic 600 17px Oswald,sans-serif;text-transform:uppercase;
+  background:#9bdeff;border-radius:28px;color:#091b30;font:600 17px Oswald,sans-serif;
 }
 @media(min-width:1000px){
   .rp [data-selecao="signature"]>section:first-child{grid-row:1;padding-right:300px}
@@ -104,9 +104,9 @@ html body .sov-dialog .jr-gaveta-painel>header button:focus-visible{outline:2px 
 /* Conquistas em saves anteriores à sequência atual de premiações. */
 [data-festa="signature"] .sov-titulo>div{
   background:linear-gradient(#02132844,#061629 90%),url('../../arte/diamond/r27-conquista-titulo-768.webp') center/cover!important;
-  border:1px solid #eecb8744;
+  border:1px solid #9bdeff44;
 }
-[data-festa="signature"] .sov-titulo .text-3xl{font:italic 700 clamp(38px,8vw,65px)/1.1 Oswald,sans-serif;color:var(--sov-papel)}
+[data-festa="signature"] .sov-titulo .text-3xl{font:700 clamp(38px,8vw,65px)/1.1 Oswald,sans-serif;color:var(--sov-papel)}
 [data-festa="signature"] .sov-titulo .text-lg{font:600 25px Oswald,sans-serif;color:var(--sov-ouro)}
 @media(prefers-reduced-motion:reduce){
   [data-festa="signature"] .sov-titulo *{animation:none!important;opacity:1}

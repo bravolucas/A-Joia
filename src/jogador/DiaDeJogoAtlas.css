@@ -5,7 +5,7 @@ html body .ct-modal.cce-modal:is(.sig-partida,.sig-copa){
  width:min(96vw,1120px);border:1px solid var(--linha);border-radius:20px;background:var(--fundo);color:var(--texto);box-shadow:0 30px 90px #000c;font-family:Inter,system-ui,sans-serif
 }
 html body .cce-modal:is(.sig-partida,.sig-copa)>.ct-modal-header{padding:8px 12px 8px 24px;background:var(--fundo);border-bottom:1px solid var(--linha)}
-html body .cce-modal:is(.sig-partida,.sig-copa)>.ct-modal-header h2{font:600 15px/1.3 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--gelo)}
+html body .cce-modal:is(.sig-partida,.sig-copa)>.ct-modal-header h2{font:600 15px/1.3 Inter,sans-serif;text-transform:none;color:var(--gelo)}
 .cce-modal:is(.sig-partida,.sig-copa) :is(button,summary):focus-visible{outline:2px solid var(--gelo);outline-offset:3px}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo[data-tema]{--cce-cor:var(--gelo);--cce-fundo:var(--fundo);padding:0 24px 24px;background:var(--fundo)}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo>:is(.cce-foto,.cce-ambiente,.liga-luz-cena,.cce-agenda,.liga-faixa-rodada){display:none}
@@ -13,14 +13,13 @@ html body .cce-modal:is(.sig-partida,.sig-copa) .cce-contexto-generico{display:n
 
 /* Competição */
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-topo{display:flex;align-items:center;gap:14px;margin:0;padding:16px 0;border:0;border-radius:0;background:none}
-html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-topo small{font:500 13px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--suave)}
-html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-topo h2{margin:0;font:700 clamp(24px,3vw,32px)/1.15 Oswald,sans-serif;text-transform:uppercase;text-shadow:none;color:var(--texto)}
+html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-topo small{font:500 13px/1.4 Inter,sans-serif;text-transform:none;color:var(--suave)}
+html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-topo h2{margin:0;font:700 clamp(24px,3vw,32px)/1.15 Oswald,sans-serif;text-shadow:none;color:var(--texto)}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-topo p{margin:2px 0 0;font-size:14px;color:var(--gelo)}
 .sig-partida .liga-cabecalho small,.sig-partida .liga-selo-transmissao{display:none!important}
 
 /* Confronto e placar */
 .cce-modal:is(.sig-partida,.sig-copa) :is(.cce-topo h2,.cce-confronto strong,.liga-time-placar strong) .ajoia-entity-link{text-transform:inherit}
-.sig-partida .liga-time-placar>small:first-letter{text-transform:uppercase}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo[data-tema]:is([data-resultado],[data-penaltis]) :is(.cce-confronto:not(.cce-confronto-penaltis),.liga-placar-topo){
  --foto-confronto:var(--dx-estadio-desktop,var(--campo));
  margin:0 -24px;padding:34px 28px;border:0;border-radius:0;box-shadow:none;
@@ -29,25 +28,25 @@ html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo[data-tema]:is([data-r
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-confronto:not(.cce-confronto-penaltis){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;min-height:0}
 .cce-modal:is(.sig-partida,.sig-copa) .cce-confronto>div{display:grid;justify-items:center;gap:8px;min-width:0;text-align:center}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-confronto:not(.cce-confronto-penaltis)>div>img{width:92px!important;height:92px!important;max-width:none;max-height:none;filter:drop-shadow(0 10px 22px #000a)}
-html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo :is(.cce-confronto>div,.liga-time-placar)>strong{font:700 clamp(21px,3.4vw,42px)/1.12 Oswald,sans-serif;text-transform:uppercase;text-shadow:0 2px 16px #000a;color:var(--texto);overflow-wrap:anywhere}
+html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo :is(.cce-confronto>div,.liga-time-placar)>strong{font:700 clamp(21px,3.4vw,42px)/1.12 Oswald,sans-serif;text-shadow:0 2px 16px #000a;color:var(--texto);overflow-wrap:anywhere}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-confronto>div>span{font-size:14px;color:#d3dfea}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-confronto:not(.cce-confronto-penaltis)>b{font:500 44px/1 Oswald,sans-serif;text-shadow:none;color:var(--gelo);text-align:center}
-html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-confronto>b small{display:block;margin-bottom:8px;font:600 13px/1.3 Inter,sans-serif;letter-spacing:0;color:#d3dfea}
+html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-confronto>b small{display:block;margin-bottom:8px;font:600 13px/1.3 Inter,sans-serif;color:#d3dfea}
 .sig-partida .cce-confronto>b small{display:none!important}
-html body .cce-modal.sig-partida .liga-placar-topo>small{font:600 14px/1.3 Inter,sans-serif;letter-spacing:0;color:#d3dfea}
-.sig-partida .liga-time-placar>small,.sig-partida .liga-time-placar .liga-forca strong{font:inherit;letter-spacing:0;color:inherit}
-html body .cce-modal.sig-partida .liga-corpo .liga-time-placar>small{order:3;font-size:13px;letter-spacing:0;text-transform:lowercase;color:var(--suave)}
+html body .cce-modal.sig-partida .liga-placar-topo>small{font:600 14px/1.3 Inter,sans-serif;color:#d3dfea}
+.sig-partida .liga-time-placar>small,.sig-partida .liga-time-placar .liga-forca strong{font:inherit;color:inherit}
+html body .cce-modal.sig-partida .liga-corpo .liga-time-placar>small{order:3;font-size:13px;text-transform:lowercase;color:var(--suave)}
 html body .cce-modal.sig-partida .liga-time-placar .liga-forca{order:3;font-size:13px;color:var(--suave)}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-placar>strong{font:700 clamp(54px,9vw,104px)/1 Oswald,sans-serif;text-shadow:0 4px 30px #000a;color:var(--texto);white-space:nowrap}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-placar>strong i{margin:0 .16em;font-size:.5em;font-style:normal;vertical-align:.24em;color:var(--suave)}
-html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-resultado h3{width:max-content;max-width:100%;margin:16px auto 0;padding:7px 18px;border-radius:10px;font:700 20px/1.3 Oswald,sans-serif;letter-spacing:.02em;background:#ffffff24;color:var(--texto)}
+html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-resultado h3{width:max-content;max-width:100%;margin:16px auto 0;padding:7px 18px;border-radius:10px;font:700 20px/1.3 Oswald,sans-serif;background:#ffffff24;color:var(--texto)}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-venceu h3{background:#7fe3ab;color:#06281a}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-perdeu h3{background:#ff9ca0;color:#3a070c}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-resultado{padding:0;border:0;background:none;text-align:center}
 html body .cce-modal.sig-copa .cce-corpo .cce-resultado>.cce-placar{display:flex;align-items:center;justify-content:center;gap:clamp(18px,6vw,64px);margin:0 -24px;padding:30px 20px 6px;background:linear-gradient(0deg,var(--fundo) 2%,#050d1a73 60%,#050d1a99),var(--campo) center 50%/cover}
 .sig-copa .cce-resultado>.cce-placar>img{width:92px!important;height:92px!important}
 html body .cce-modal.sig-copa .cce-resultado>:is([data-cenario-id],.resumo-partida){margin-top:18px}
-.sig-copa .cce-resultado>small{display:block;font-size:13px;letter-spacing:0;color:var(--suave)}
+.sig-copa .cce-resultado>small{display:block;font-size:13px;color:var(--suave)}
 .sig-copa .cce-resultado>p{margin:10px 0;font-size:15px;color:#d3dfea}
 
 /* Plano de jogo */
@@ -62,7 +61,7 @@ html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo[data-tema] .cce-opcoe
 .atlas-planos .atlas-legenda{display:flex;flex-direction:column;gap:6px;flex:1}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-opcoes>button :is(.atlas-legenda b,strong){padding:0;font:700 22px/1.2 Oswald,sans-serif;text-transform:none;color:inherit}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-opcoes>button :is(.atlas-legenda div,span:not(.cce-escolher,.cce-escolher span)){display:block;padding:0;font:400 14px/1.5 Inter,sans-serif;color:#d3dfea}
-html body .cce-modal:is(.sig-partida,.sig-copa) .cce-opcoes>button :is(.atlas-legenda small,.cce-risco){margin-top:auto;padding-top:6px;font:600 13px/1.3 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--gelo)}
+html body .cce-modal:is(.sig-partida,.sig-copa) .cce-opcoes>button :is(.atlas-legenda small,.cce-risco){margin-top:auto;padding-top:6px;font:600 13px/1.3 Inter,sans-serif;text-transform:none;color:var(--gelo)}
 .atlas-planos button>i{position:absolute;right:18px;bottom:16px;font:500 26px/.8 Inter,sans-serif;color:var(--gelo)}
 .sig-copa .cce-opcoes .cce-carta-topo{justify-content:center;color:var(--gelo)}
 .sig-copa .cce-opcoes .cce-carta-topo em{display:none}
@@ -75,8 +74,7 @@ html body .cce-modal:is(.sig-partida,.sig-copa) .cce-opcoes>button :is(.atlas-le
 
 /* Pós-jogo */
 html body .cce-modal.sig-partida .liga-corpo .liga-participacao{margin:0 0 20px;padding:0;border:1px solid var(--linha);border-radius:16px;background:var(--interno);box-shadow:none;color:var(--texto)}
-html body .cce-modal.sig-partida .liga-participacao h4{padding:16px 20px 0;font:700 18px/1.2 Oswald,sans-serif;letter-spacing:0;text-align:left;color:var(--texto);text-transform:lowercase}
-.sig-partida .liga-participacao h4:first-letter{text-transform:uppercase}
+html body .cce-modal.sig-partida .liga-participacao h4{padding:16px 20px 0;font:700 18px/1.2 Oswald,sans-serif;text-align:left;color:var(--texto);text-transform:lowercase}
 html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-individual{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:6px 20px 16px;border:0;background:none}
 html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-individual>small{margin:0;font-size:14px;text-align:left;color:inherit}
 .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-individual>div{display:flex;gap:28px}
@@ -85,9 +83,8 @@ html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-individual b{dis
 html body .cce-modal.sig-copa .resumo-partida-individual{margin:0 0 4px;padding:14px 20px;background:var(--interno);color:var(--texto)}
 html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida{width:100%;max-width:none;margin:0;border:1px solid var(--linha);border-radius:16px;background:var(--painel);color:var(--texto)}
 html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-topo{padding:16px 20px 8px;border:0;background:none}
-html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-topo strong{font:700 20px/1.2 Oswald,sans-serif;letter-spacing:0;color:var(--texto);text-transform:lowercase}
+html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-topo strong{font:700 20px/1.2 Oswald,sans-serif;color:var(--texto);text-transform:lowercase}
 .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-topo strong{display:block}
-.cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-topo strong:first-letter{text-transform:uppercase}
 .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-topo small{display:none}
 html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-duelo-cabecalho{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);padding:8px 20px 10px;border-color:var(--linha)}
 html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-duelo-cabecalho>div{gap:0;padding:0;border:0;background:none;color:var(--texto)}
@@ -103,10 +100,10 @@ html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-lista li .resumo
 html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-lista li[data-evento=gol] .resumo-tipo-evento{display:none}
 html body .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida-duelo .resumo-partida-placar{order:3;font-size:13px}
 html body .cce-modal:is(.sig-partida,.sig-copa) :is(.resumo-chances,.resumo-pressao,.resumo-partida-cartoes,.resumo-partida-legado,.resumo-partida>details){padding:14px 20px;border-bottom:1px solid var(--linha);font-size:14px;text-align:left}
-html body .cce-modal:is(.sig-partida,.sig-copa) :is(.resumo-chances,.resumo-pressao) header strong{font:700 17px/1.2 Oswald,sans-serif;letter-spacing:0;color:var(--texto)}
+html body .cce-modal:is(.sig-partida,.sig-copa) :is(.resumo-chances,.resumo-pressao) header strong{font:700 17px/1.2 Oswald,sans-serif;color:var(--texto)}
 .cce-modal:is(.sig-partida,.sig-copa) .resumo-partida>details>summary{min-height:32px;cursor:pointer;color:var(--gelo)}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-revelacao{margin:0;padding:16px 20px;border:1px solid var(--linha);border-radius:16px;background:var(--painel);text-align:left}
-html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-revelacao small{font-size:13px;letter-spacing:0;color:var(--suave)}
+html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-revelacao small{font-size:13px;color:var(--suave)}
 .cce-modal:is(.sig-partida,.sig-copa) .cce-revelacao>div{display:flex;justify-content:flex-start;gap:30px;margin-top:8px}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-revelacao b{font:700 28px/1.15 Oswald,sans-serif;color:var(--texto)}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-revelacao b span{display:block;font:400 13px/1.3 Inter,sans-serif;color:var(--suave)}
@@ -114,22 +111,22 @@ html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-revelacao b span
 html body .cce-modal.sig-partida .liga-corpo .liga-mini-tabela{margin:0;border:1px solid var(--linha);border-radius:16px;background:var(--painel);box-shadow:none}
 html body .cce-modal.sig-partida .liga-classificacao-previa{margin:20px 0 0}
 html body .cce-modal.sig-partida .liga-corpo .liga-mini-posicao{padding:16px 20px;border-color:var(--linha);background:none}
-html body .cce-modal.sig-partida .liga-corpo .liga-mini-posicao :is(strong,.liga-mini-campanha b){font-family:Oswald,sans-serif;letter-spacing:0;color:var(--texto)}
-html body .cce-modal.sig-partida .liga-corpo .liga-mini-posicao small{font-size:13px;letter-spacing:0;text-transform:none;color:var(--suave)}
+html body .cce-modal.sig-partida .liga-corpo .liga-mini-posicao :is(strong,.liga-mini-campanha b){font-family:Oswald,sans-serif;color:var(--texto)}
+html body .cce-modal.sig-partida .liga-corpo .liga-mini-posicao small{font-size:13px;text-transform:none;color:var(--suave)}
 .sig-partida .liga-mini-campanha{font-size:13px}
 html body .cce-modal.sig-partida .liga-corpo .liga-mini-linha{border-color:var(--linha);font-size:14px}
 html body .cce-modal.sig-partida .liga-corpo .liga-mini-cabecalho{background:none;font-size:12px;color:var(--suave)}
 html body .cce-modal.sig-partida .liga-corpo .liga-mini-linha[data-meu=true]{background:#9bdeff1f;box-shadow:inset 3px 0 var(--gelo)}
-.sig-partida .liga-mini-voce{font-size:12px!important;letter-spacing:0!important;text-transform:lowercase;color:var(--gelo)!important}
+.sig-partida .liga-mini-voce{font-size:12px!important;text-transform:lowercase;color:var(--gelo)!important}
 html body .cce-modal.sig-partida .liga-tabela-expandir{width:calc(100% - 40px);min-height:46px;margin:14px 20px;border:1px solid #ffffff2e;border-radius:10px;background:transparent;font-size:14px;font-weight:600}
 html body .cce-modal.sig-partida .liga-tabela-expandir:hover{border-color:var(--gelo);background:#1b3552}
 
 /* Copa: etapas, tabela e regulamento */
-html body .cce-modal.sig-copa .cce-etapa span{padding:10px;border:1px solid var(--linha);border-radius:10px;background:var(--painel);font-size:13px;letter-spacing:0;color:var(--suave)}
+html body .cce-modal.sig-copa .cce-etapa span{padding:10px;border:1px solid var(--linha);border-radius:10px;background:var(--painel);font-size:13px;color:var(--suave)}
 html body .cce-modal.sig-copa :is(.cce-etapa span.atual,.cce-ida-volta strong){border-color:var(--gelo);background:var(--gelo);color:var(--tinta)}
 html body .cce-modal.sig-copa .cce-placar-anterior{margin-bottom:14px;border-color:var(--linha);background:var(--painel)}
-html body .cce-modal.sig-copa .cce-placar-anterior :is(small,p){font-size:13px;letter-spacing:0}
-html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-pressao:not(.cce-contexto-generico){margin:16px 0 0;padding:12px 16px;border:1px solid var(--gelo);border-radius:12px;background:#9bdeff14;font-size:14px;letter-spacing:0;color:var(--texto)}
+html body .cce-modal.sig-copa .cce-placar-anterior :is(small,p){font-size:13px;}
+html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-pressao:not(.cce-contexto-generico){margin:16px 0 0;padding:12px 16px;border:1px solid var(--gelo);border-radius:12px;background:#9bdeff14;font-size:14px;color:var(--texto)}
 html body .cce-modal.sig-copa :is(.cce-formato,.cce-tabela){margin:14px 0 0;padding:4px 20px;border:1px solid var(--linha);border-radius:16px;background:var(--painel);font-size:14px;text-align:left;color:#d3dfea}
 html body .cce-modal.sig-copa :is(.cce-formato,.cce-tabela)>summary{min-height:44px;display:flex;align-items:center;padding:0;border:0;cursor:pointer;font-size:14px;font-weight:600;color:var(--texto)}
 html body .cce-modal.sig-copa .cce-tabela>div{padding:10px 6px;border-bottom:1px solid var(--linha);font-size:14px}
@@ -139,10 +136,9 @@ html body .cce-modal.sig-copa .cce-tabela>div.cce-eu{background:#9bdeff1f;box-sh
 /* Simulação e rodapé */
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-veredito{border:1px solid var(--linha);border-radius:16px;background:#0b1828f2;box-shadow:none}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-veredito>strong{font:700 34px/1.15 Oswald,sans-serif}
-html body .cce-modal:is(.sig-partida,.sig-copa) :is(.cce-veredito,.cce-prancheta) :is(small,p,span,b){font-size:14px;letter-spacing:0}
+html body .cce-modal:is(.sig-partida,.sig-copa) :is(.cce-veredito,.cce-prancheta) :is(small,p,span,b){font-size:14px;}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-prancheta>*{font-size:13px}
 html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-cinematica{background:linear-gradient(#050d1ad9,#050d1af2),var(--campo) center/cover}
-.cce-modal:is(.sig-partida,.sig-copa) .cce-cinematica :is(small,p,span){letter-spacing:0}
 html body .cce-modal:is(.sig-partida,.sig-copa)>.cce-rodape{padding:14px 24px;background:var(--fundo);border-top:1px solid var(--linha)}
 html body .cce-modal:is(.sig-partida,.sig-copa) .ct-primary{min-height:56px;border:0;border-radius:12px;background:var(--gelo);color:var(--tinta);box-shadow:none;font:700 16px/1.2 Inter,sans-serif;transition:background .18s,box-shadow .18s}
 html body .cce-modal:is(.sig-partida,.sig-copa) .ct-primary:enabled:hover{background:#c8eeff;box-shadow:0 8px 34px #9bdeff4d}
@@ -214,7 +210,7 @@ html body .cce-modal:is(.sig-partida,.sig-copa) .ct-primary:enabled:hover{backgr
 @media(max-width:600px) and (max-height:650px){
  .cce-opcoes .atlas-quadro{width:54px;height:36px}
  html body .cce-modal.sig-partida .cce-corpo[data-tema] .atlas-planos>button{gap:10px;padding:5px 30px 5px 10px}
- html body .cce-modal.sig-partida .cce-corpo .cce-confronto>div>span{font-size:11.5px}
+ html body .cce-modal.sig-partida .cce-corpo .cce-confronto>div>span{font-size:12px}
 }
 @media(min-width:741px) and (max-height:820px){
  html body .cce-modal:is(.sig-partida,.sig-copa) .cce-corpo .cce-topo{padding:8px 0}
@@ -236,8 +232,8 @@ html body .cce-modal:is(.sig-partida,.sig-copa) .ct-primary:enabled:hover{backgr
 
 /* Sorteio das copas */
 .sig-copa .sct{--cce-cor:var(--gelo);gap:16px;margin-top:4px}
-.sig-copa .sct-topo small{font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--gelo)}
-html body .sig-copa .sct-topo h3{margin:4px 0 6px;font:700 clamp(24px,3.4vw,38px)/1.12 Oswald,sans-serif;letter-spacing:0;text-transform:uppercase;color:var(--texto)}
+.sig-copa .sct-topo small{font-size:14px;font-weight:600;text-transform:none;color:var(--gelo)}
+html body .sig-copa .sct-topo h3{margin:4px 0 6px;font:700 clamp(24px,3.4vw,38px)/1.12 Oswald,sans-serif;color:var(--texto)}
 .sig-copa .sct-topo p{max-width:720px;font-size:14px;color:#d3dfea}
 .sig-copa .sct-acoes-topo{padding:10px 12px;border:0;background:var(--interno);box-shadow:0 8px 24px #0006}
 html body .sig-copa .sct-acoes-topo button{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--gelo);color:var(--tinta);box-shadow:none;font:700 15px Inter,sans-serif}
@@ -246,7 +242,7 @@ html body .sig-copa .sct-acoes-topo button.ct-secondary{background:#ffffff1f;col
 .sig-copa .sct-urna{min-height:64px;padding:10px 18px;border:0;background:linear-gradient(90deg,#0b1828e6,#0b182899),var(--campo) center 45%/cover;font:600 20px/1.2 Oswald,sans-serif;color:var(--texto)}
 .sig-copa .sct-grupos{gap:10px}
 .sig-copa .sct-grupo{gap:8px;padding:14px;border-color:transparent;background:var(--painel)}
-.sig-copa .sct-grupo>b{font:600 17px/1.2 Oswald,sans-serif;letter-spacing:0;color:var(--texto)}
+.sig-copa .sct-grupo>b{font:600 17px/1.2 Oswald,sans-serif;color:var(--texto)}
 .sig-copa .sct-grupo>span{gap:8px;min-height:24px;font-size:14px;line-height:1.25;white-space:normal}
 .sig-copa .sct-meu{border-color:var(--gelo)}
 .sig-copa .sct-grupo.sct-meu{background:#1f3d5c}.sig-copa .sct-grupo.sct-meu>b{color:var(--gelo)}
@@ -269,5 +265,5 @@ html body .cce-marco.sig-copa .cce-corpo .cce-resultado{padding:28px 16px;border
 .sig-copa .dx-ligas-exteriores summary{min-height:48px;align-content:center;font-size:15px}
 .sig-copa .dx-ligas-exteriores .dx-liga-marca{border-left:0!important;background:var(--interno)!important}
 .sig-copa .dx-ligas-exteriores select{min-height:44px;padding:0 10px;border:1px solid #ffffff2b;border-radius:10px;background:var(--interno);color:var(--texto)}
-html body .cce-modal.sig-copa .cce-placar-anterior small{font-size:13px;letter-spacing:0;color:var(--gelo)}
+html body .cce-modal.sig-copa .cce-placar-anterior small{font-size:13px;color:var(--gelo)}
 html body .cce-marco.sig-copa .cce-corpo{--cce-cor:var(--gelo);--cce-fundo:var(--fundo);background:var(--fundo)}

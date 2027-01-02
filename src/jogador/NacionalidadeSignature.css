@@ -6,7 +6,7 @@
 /* Dobras do tecido e sombra para o texto */
 .cc-pais-moldura::after{content:"";position:absolute;inset:0;background:linear-gradient(#050d1acc,transparent 120px),linear-gradient(90deg,#050d1ae0,#050d1a80 36%,transparent 62%),repeating-linear-gradient(101deg,#0000 0,#00000052 7%,#ffffff1c 12%,#0000 17%)}
 .cc-pais-sem-bandeira{position:absolute;inset:0;display:grid;place-items:center;font:700 40vw/1 var(--cc-titulo);opacity:.15}
-.cc-pais-legenda strong{display:block;font:700 clamp(30px,3.6vw,56px)/1.05 var(--cc-titulo);text-transform:uppercase;overflow-wrap:anywhere;animation:ccSecao .3s ease-out both}
+.cc-pais-legenda strong{display:block;font:700 clamp(30px,3.6vw,56px)/1.05 var(--cc-titulo);overflow-wrap:anywhere;animation:ccSecao .3s ease-out both}
 .cc-pais-legenda span{display:block;margin-top:6px;font-size:14px;color:#dbe6f0}
 .cc .cc-pais-controles{gap:14px}
 .cc-pais-lista-cab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}

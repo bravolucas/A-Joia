@@ -34,12 +34,12 @@
 .cc-tatica-dossie-top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--cc-suave)}
 .cc-tatica-dossie-top span:last-child{text-align:right;overflow-wrap:anywhere;max-width:50%}
 .cc-tatica-retrato{position:relative;isolation:isolate;height:196px;margin:12px 0 18px;display:grid;place-items:end center;overflow:hidden;border-radius:14px;background:radial-gradient(circle at 50% 100%,#2f7fb58c,transparent 70%)}
-.cc-tatica-retrato-letra{position:absolute;inset:0;display:grid;place-items:center;z-index:-1;font:700 168px/1 var(--cc-titulo);letter-spacing:-.04em;color:#9bdeff2e}
+.cc-tatica-retrato-letra{position:absolute;inset:0;display:grid;place-items:center;z-index:-1;font:700 168px/1 var(--cc-titulo);color:#9bdeff2e}
 .cc-tatica-retrato-aro{display:none}
 .cc-tatica-retrato img{height:184px;object-fit:contain;filter:drop-shadow(0 8px 12px #0009)}
 .cc-tatica-retrato-camisa{position:absolute;top:31%;left:50%;transform:translateX(-50%);font:700 20px/1 var(--cc-titulo)}
 .cc-tatica-papel>span{font-size:13px;font-weight:600;color:var(--cc-gelo)}
-.cc-tatica-papel h2{margin:4px 0 8px;font:700 38px/1.06 var(--cc-titulo);text-transform:uppercase;overflow-wrap:anywhere}
+.cc-tatica-papel h2{margin:4px 0 8px;font:700 38px/1.06 var(--cc-titulo);overflow-wrap:anywhere}
 .cc-tatica-papel p{font-size:15px;line-height:1.5;color:#c6d4e2}
 .cc-tatica-decisao{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--cc-linha);font-size:14px}
 .cc-tatica-decisao span{color:var(--cc-suave)}.cc-tatica-decisao strong{font-weight:600}
@@ -56,5 +56,5 @@
  .cc-tatica-palco{--field-width:83%;--field-height:470px;min-height:495px}
  .cc-tatica-marcador{--dx:var(--dx-p);--dy:var(--dy-p);width:44px;height:55px}
  .cc-tatica-avatar{width:30px;height:38px}
- .cc-tatica-nome{font-size:11px;min-width:32px;padding:3px 5px}
+ .cc-tatica-nome{font-size:12px;min-width:32px;padding:3px 5px}
 }

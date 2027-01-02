@@ -17,7 +17,7 @@ html body .rp-jogador .eds-signature .eds-header--sem-foto>span{display:flex}
 .eds-contexto{color:var(--eds-gold);font-size:14px;font-weight:600;margin-bottom:6px}
 html body .rp-jogador .eds-signature .eds-header h2{
   font:800 clamp(32px,4vw,46px)/1.08 Oswald,'Barlow Condensed',Impact,sans-serif;
-  letter-spacing:-.015em;color:var(--eds-ivory);margin:0;text-shadow:0 2px 16px #000a;overflow-wrap:anywhere
+  color:var(--eds-ivory);margin:0;text-shadow:0 2px 16px #000a;overflow-wrap:anywhere
 }
 html body .rp-jogador .eds-signature .eds-header p{
   display:block;overflow:visible;-webkit-line-clamp:unset;font-size:14px;line-height:1.5;color:#e1e8ed;
@@ -53,8 +53,7 @@ html body .rp-jogador .eds-signature .rp-chip{border-radius:8px;font-size:13px;f
 html body .rp-jogador .eds-signature .eds-risco{
   display:inline-flex;align-items:center;gap:6px;color:var(--eds-risk)!important;
   background:color-mix(in srgb,var(--eds-risk) 13%,transparent)!important;
-  text-transform:none;letter-spacing:0
-}
+  text-transform:none;}
 .eds-signature .eds-risco:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 html body .rp-jogador .eds-signature .eds-dica{padding:0;color:#cbd8e1;font-size:14px;line-height:1.5;overflow-wrap:anywhere;margin:0}
 .eds-escolher{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#9bdeff;font-size:14px;font-weight:700;margin-top:auto;padding-top:7px;width:100%}

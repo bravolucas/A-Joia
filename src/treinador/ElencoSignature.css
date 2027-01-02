@@ -1,10 +1,6 @@
 /* Elenco do treinador na História: seções, campo, lista, ficha e vestiário. */
 html body .rp.ct-root .ct.ct-manager.ct-sig{
- .ele-secoes{display:flex;gap:6px;padding:6px;border:1px solid var(--linha);border-radius:14px;background:var(--painel);overflow-x:auto;scrollbar-width:none}
- .ele-secoes button{flex:1 0 auto;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:none;color:var(--suave);font:600 15px Inter,sans-serif;cursor:pointer}
- .ele-secoes button:hover{background:var(--interno);color:var(--texto)}
- .ele-secoes button[aria-pressed=true]{background:var(--gelo);color:var(--tinta)}
- :is(.ele-secoes,.ele-formacoes,.ele-banco,.ele-campo) button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+ :is(.ele-formacoes,.ele-banco) button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
  /* Escalação */
  .ele-escalacao{padding:22px;display:grid;gap:18px}
@@ -15,19 +11,6 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
  .ele-formacoes button{min-height:44px;padding:0 16px;border:1px solid var(--linha);border-radius:10px;background:var(--interno);color:var(--texto);font:700 17px Oswald,sans-serif;cursor:pointer}
  .ele-formacoes button[aria-pressed=true]{border-color:var(--gelo);color:var(--gelo)}
  .ele-quadro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:20px;align-items:start}
- .ele-campo{position:relative;height:620px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(#1f5137 0 10%,#235a3d 10% 20%)}
- .ele-campo svg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);border:2px solid #ffffff59;color:#ffffff59}
- .ele-campo ol{position:absolute;inset:0;margin:0;padding:0;list-style:none}
- .ele-campo li{position:absolute;transform:translate(-50%,-50%);width:27%;display:grid;justify-items:center}
- .ele-campo button{display:grid;justify-items:center;gap:3px;max-width:100%;padding:2px;border:0;border-radius:10px;background:none;color:#fff;cursor:pointer}
- .ele-campo button b{display:grid;place-items:center;width:48px;height:48px;border:2px solid #ffffff;border-radius:50%;background:var(--tinta);font:700 20px/1 Oswald,sans-serif;transition:transform .15s}
- .ele-campo button:hover:not(:disabled) b{transform:translateY(-2px)}
- .ele-campo button span{max-width:100%;padding:3px 8px;border-radius:6px;background:#06121fe0;font:600 14px/1.2 Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .ele-campo button small{font:600 12px/1.2 Inter,sans-serif;color:#eaf5ee;text-shadow:0 1px 3px #000}
- .ele-campo .ele-goleiro b{background:#0a0a0a}
- .ele-campo button[aria-pressed=true] :is(b,span){background:var(--gelo);color:var(--tinta)}
- .ele-campo .ele-vaga b{border-style:dashed;background:#06121f99}
- .ele-campo button:disabled{cursor:default}
  .ele-lado{display:grid;gap:20px}
  .ele-atleta{display:grid;gap:14px;padding:18px;border-radius:14px;background:var(--interno)}
  .ele-atleta>div:first-child{display:flex;align-items:center;gap:14px}
@@ -130,6 +113,12 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
   :is(small,p,li,summary){font-size:14px;line-height:1.5}
   small{color:var(--suave)}
   progress{width:100%;height:8px;accent-color:var(--gelo)}
+  /* Atleta sem compromisso cabe numa linha; quem tem compromisso mantém o cartão aberto. */
+  @media(min-width:901px){
+   .sch-lista{grid-template-columns:minmax(0,1fr);gap:8px}
+   .sch-lista>article:not(:has(>div+div)){display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) auto auto 150px auto;grid-template-rows:auto auto;gap:0 12px;align-items:center;padding:10px 16px;
+    &>div:first-child{display:contents} &>div:first-child>strong{grid-area:1/1} &>div:first-child>small{grid-area:2/1} &>div:first-child>small~small{grid-area:1/2/3/3}
+    &>div:first-child>button{grid-row:1/3} &>label{grid-area:1/5/3/6} &>label+button{grid-area:1/6/3/7} &>:not(div:first-child,label,label+button){grid-column:1/-1}}}
   .sch-negociacao{border:0;border-radius:12px;background:var(--interno)}
   .sch-negociacao h3{margin:0;font:700 20px/1.2 Oswald,sans-serif}
   .ele-mais{justify-self:center;min-height:46px;padding:0 24px}
@@ -141,19 +130,13 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
 
  @media(max-width:900px){
   .ele-quadro{grid-template-columns:minmax(0,1fr)}
-  .ele-campo{height:540px}
   .sch[aria-label="Expectativas do elenco"] .sch-lista{grid-template-columns:minmax(0,1fr)}
  }
  @media(max-width:650px){
-  .ele-secoes{display:grid;grid-template-columns:repeat(4,auto);gap:2px;padding:4px}
-  .ele-secoes button{padding:0 4px;font-size:13px}
   .ele-escalacao{padding:16px}
   .ele-escalacao h2{font-size:23px}
   .ele-formacoes{width:100%}
   .ele-formacoes button{flex:1}
-  .ele-campo{height:500px;margin-inline:-6px}
-  .ele-campo button b{width:42px;height:42px;font-size:18px}
-  .ele-campo button span{padding:2px 5px;font-size:12px}
   .ele-escalacao>footer{flex-direction:column;align-items:stretch}
   .ge-integrada{margin:0 14px 16px}
   .ge-financas{grid-template-columns:repeat(3,minmax(0,1fr))}

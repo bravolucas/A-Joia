@@ -8,7 +8,7 @@
 .cis-dialog::backdrop{background:#020812cc;backdrop-filter:blur(8px)}
 .cis-janela{min-width:0}
 .cis-cab{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px 14px 24px}
-.cis-cab h2{margin:0;font:700 clamp(26px,3.4vw,38px)/1.1 Oswald,sans-serif;text-transform:uppercase}
+.cis-cab h2{margin:0;font:700 clamp(26px,3.4vw,38px)/1.1 Oswald,sans-serif;}
 .cis-cab button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff17;color:var(--texto);font-size:24px;line-height:1;transition:background .18s}
 .cis-cab button:hover{background:#ffffff2e}
 .cis-app{min-width:0;background:var(--fundo)}
@@ -45,7 +45,7 @@
 .cis-doc-body{min-width:0}
 .cis-classificacao{display:inline-block;font-size:15px;font-weight:600;color:var(--gelo)}
 .cis-classificacao[data-pendente=true]{padding:6px 12px;border-radius:8px;background:var(--gelo);color:var(--tinta)}
-.cis-doc-body h3{margin:12px 0;font:700 clamp(28px,4vw,50px)/1.08 Oswald,sans-serif;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
+.cis-doc-body h3{margin:12px 0;font:700 clamp(28px,4vw,50px)/1.08 Oswald,sans-serif;text-wrap:balance;overflow-wrap:anywhere}
 .cis-doc-body p{max-width:60ch;margin:0;font-size:17px;line-height:1.55;color:#d3dfea;overflow-wrap:anywhere}
 .cis-cta{display:inline-flex;align-items:center;gap:12px;min-height:54px;margin-top:24px;padding:0 24px;border:0;border-radius:12px;background:var(--gelo);color:var(--tinta);font-size:16px;font-weight:700;transition:background .18s,box-shadow .18s}
 .cis-cta:hover{background:#c8eeff;box-shadow:0 8px 34px #9bdeff4d}

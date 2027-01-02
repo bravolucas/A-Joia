@@ -43,7 +43,8 @@ import confetti from 'canvas-confetti';
 import { TacaCompeticao } from '../comum/trofeus.jsx';
 import { NACIONALIDADES, LIGAS } from '../dados/data.js';
 import { CENARIOS } from '../comum/arte.js';
-import { Escudo, Bandeira, JanelaTreinador } from './uiTreinador.jsx';
+import { Escudo, Bandeira, JanelaTreinador, JanelasHistoria } from './uiTreinador.jsx';
+import './JanelasHistoria.css';
 import { competicaoDoTitulo } from '../comum/tacas.js';
 import {
   historicoProfissionalTecnico, objetivoTecnico,
@@ -258,7 +259,7 @@ function TrajetoriaCentro({temporadas,idadeInicio,aberta,setAberta,encerrada,atu
         <footer className="ct-timeline-total"><Bandeira pais={t.pais || 'Brasil'} /><strong>{temporadas.length} temporadas · até {IDADE_MAXIMA_TECNICO} anos</strong><span>{historico.aproveitamento}% aproveitamento</span></footer>
       </section>);}
 
-export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegociarElenco, onSimularTemporada, onSimularAno, onAvancar, onAvancarESimular, onAceitarProposta, onEscolherClubeInicial, onEsperar, onSair, onLegado, onAposentar, onPedirDemissao, onReuniao, onJogar, onIntervir, onEscolhaRapida, onComprarMelhoria, onParada, onFinal, onConviteSelecao, onCopaEscolha, onCalendario, onCandidatarTecnico, onScoutingHistoria, onConvivenciaHistoria, onPreliminarF12, onFormacao, rotuloLegado = '← Ver legado como jogador' }) {
+function CarreiraTecnicoTela({ c, chaveSave, onAbrirElenco, onNegociarElenco, onSimularTemporada, onSimularAno, onAvancar, onAvancarESimular, onAceitarProposta, onEscolherClubeInicial, onEsperar, onSair, onLegado, onAposentar, onPedirDemissao, onReuniao, onJogar, onIntervir, onEscolhaRapida, onComprarMelhoria, onParada, onFinal, onConviteSelecao, onCopaEscolha, onCalendario, onCandidatarTecnico, onScoutingHistoria, onConvivenciaHistoria, onPreliminarF12, onFormacao, rotuloLegado = '← Ver legado como jogador' }) {
   const t = c.tecnico;
   const temporadas = t.temporadas || [];
   const ultima = temporadas.at(-1);
@@ -410,7 +411,7 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
   const clubeAtual = primeira || semClube ? 'Sem clube' : t.clube;
 
   const podeNegociarElenco=!!(onAbrirElenco&&!primeira&&!semClube&&!encerrada&&t.tipoEquipe!=='selecao'&&((t.gestao?.cadastroUnificado&&t.gestao.clube===t.clube)||(t.fase==='pretemporada'&&!t.copasEmJogo&&!t.andamento?.jogos&&!t.andamento?.rodadas&&!t.temporadaPausada)));
-  const abrirElenco=()=>{if(!podeNegociarElenco)return;onAbrirElenco();const jaNoElenco=abaCentro==='elenco';setSecaoElenco('jogadores');setAbaCentro('elenco');requestAnimationFrame(()=>{const alvo=(jaNoElenco&&document.querySelector('.ct-manager .ge-integrada'))||document.querySelector('.ct-manager .ctm-page-heading');alvo?.scrollIntoView({behavior:'instant',block:'start'});});};
+  const abrirElenco=()=>{if(!podeNegociarElenco)return;onAbrirElenco();const jaNoElenco=abaCentro==='elenco';setSecaoElenco('jogadores');setAbaCentro('elenco');requestAnimationFrame(()=>{const alvo=(jaNoElenco&&document.querySelector('.ct-manager .ge-integrada'))||document.querySelector('.ct-manager :is(.ctm-page-heading,.mk-topo)');alvo?.scrollIntoView({behavior:'instant',block:'start'});});};
   const mudarAbaCentro=(aba,secao)=>{if(aba!==abaCentro)setSecaoElenco(secao||'escalacao');setAbaCentro(aba);requestAnimationFrame(()=>document.querySelector('.ct-manager :is(.ctm-page-heading,.mk-topo)')?.scrollIntoView({behavior:'instant',block:'start'}));};
   useVoltarArea(abaCentro,mudarAbaCentro);
   const irParaDecisao=()=>{
@@ -491,7 +492,7 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
     <div className="ct-manager-layout">
       <MenuCentroTreinador mercadoTecnicos={t.motorTecnicoVersao===2} aba={abaCentro} onMudar={mudarAbaCentro} selecao={t.tipoEquipe==='selecao'} clube={clubeAtual} ano={anoPainelTecnico(t)} onLoja={onComprarMelhoria?()=>setLojaAberta(true):null}/>
       <div className={`ct-manager-main ctm-view-${abaCentro}`} id="centro-treinador">
-        <CabecalhoCentro c={c} clube={clubeAtual} aba={abaCentro} encerrada={encerrada} primeira={primeira} semClube={semClube} onDecisao={irParaDecisao} onMudar={mudarAbaCentro} compacto={percursoAnual} signature={historiaCompleta}/>
+        <CabecalhoCentro c={c} clube={clubeAtual} aba={abaCentro} encerrada={encerrada} primeira={primeira} semClube={semClube} onDecisao={irParaDecisao} onMudar={mudarAbaCentro} compacto={percursoAnual} signature={historiaCompleta} secaoElenco={secaoElenco} onSecaoElenco={setSecaoElenco}/>
     {abaCentro==='geral'&&<div className="ct-board" aria-busy={simulando}>
       {!historiaCompleta&&ficha}
         <div className="ct-actions" aria-live="polite"><FasesTemporada etapa={agendaAberta?'momento':t.fase==='resultado'?'resumo':simulando||t.fase==='parada'?'momento':'evento'}/>
@@ -546,4 +547,9 @@ export default function CarreiraTecnico({ c, chaveSave, onAbrirElenco, onNegocia
     {encerrada&&<MuseuFimCarreira c={c} chaveSave={chaveSave} fase="treinador"/>}
     <footer className="ct-footer">{!encerrada&&!primeira&&!semClube&&t.clube&&onPedirDemissao&&<button type="button" disabled={simulando} onClick={()=>setDemissaoAberta(true)}>Pedir demissão</button>}{!encerrada&&onAposentar&&<button type="button" onClick={()=>setAposentadoriaAberta(true)}>Aposentar como treinador</button>}<button type="button" disabled={simulando} onClick={onLegado}>{rotuloLegado}</button><button type="button" onClick={onSair}>Voltar ao início</button></footer>
   </div>;
+}
+
+export default function CarreiraTecnico(props) {
+  const t=props.c.tecnico;
+  return <JanelasHistoria.Provider value={t?.modalidade==='historia'&&t.motorTecnicoVersao===2}><CarreiraTecnicoTela {...props}/></JanelasHistoria.Provider>;
 }

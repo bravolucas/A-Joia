@@ -1,5 +1,5 @@
 import React from 'react';
-import {lugarNoCampo,nomeCurto} from './ElencoSignature.jsx';
+import CampoCamisas from './CampoCamisas.jsx';
 import {NOMES_POSICOES} from './mercadoPesquisa.js';
 import {CartaoAtleta} from './uiMercado.jsx';
 
@@ -11,13 +11,12 @@ export function situacaoDaPosicao(n){
  if(n.prioridade==='alta')return qtd(Math.max(n.proximaFalta,n.proximaXI,1),'para o próximo ano');
  return 'Hora de pensar em quem vem depois.';
 }
-/** Reforços a partir do campo: a posição laranja pede gente. */
-export default function MercadoReforcos({titulares,necessidades,posicao,onPosicao,candidatos,cabem,total,atual,onAbrir,onVerTodos,ficha}){
+/** Reforços a partir do campo: a camisa com a placa laranja pede gente. */
+export default function MercadoReforcos({clube,formacao,titulares,necessidades,posicao,onPosicao,candidatos,cabem,total,atual,onAbrir,onVerTodos,ficha}){
  const vagas=titulares.map(j=>j.setor),pede=new Map(necessidades.filter(n=>n.prioridade!=='coberta').map(n=>[n.posicao,n])),n=necessidades.find(x=>x.posicao===posicao);
  const fora=[...pede.keys()].filter(p=>!vagas.includes(p)),seus=titulares.filter(j=>j.id!==null&&j.setor===posicao).map(j=>j.ovr);
  return <div className="mk-reforcos">
-  <div className="mk-campo"><div className="ele-campo"><svg viewBox="0 0 340 460" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M0 230H340 M70 0V74H270V0 M70 460V386H270V460"/><circle cx="170" cy="230" r="46"/></svg>
-   <ol aria-label="Seu time por posição">{titulares.map((j,i)=>{const [x,y]=lugarNoCampo(vagas,i),falta=pede.has(j.setor);return <li key={i} style={{left:x+'%',top:y+'%'}} className={falta?'mk-pede':undefined}><button type="button" aria-pressed={j.setor===posicao} aria-label={`${NOMES_POSICOES[j.setor]||j.setor}: ${j.id===null?'vaga em aberto':j.nome+', OVR '+j.ovr}${falta?'. '+situacaoDaPosicao(pede.get(j.setor)):''}`} onClick={()=>onPosicao(j.setor)}><b>{j.id===null?'?':j.ovr}</b><span>{j.id===null?'Em aberto':nomeCurto(j.nome)}</span><small>{j.setor}</small></button></li>;})}</ol></div>
+  <div className="mk-campo">{titulares.length===11&&<CampoCamisas clube={clube} formacao={formacao} rotulo="Seu time por posição" atual={posicao} onAtleta={onPosicao} onVaga={onPosicao} onze={titulares.map(j=>{const falta=pede.has(j.setor);return {chave:j.setor,nome:j.id===null?null:j.nome,nota:j.id===null?'?':j.ovr,pede:falta,rotulo:`${NOMES_POSICOES[j.setor]||j.setor}: ${j.id===null?'vaga em aberto':j.nome+', OVR '+j.ovr}${falta?'. '+situacaoDaPosicao(pede.get(j.setor)):''}`};})}/>}
    <p className="mk-chave"><i aria-hidden="true"/>{pede.size?'Precisa de reforço':'Nenhuma posição pede reforço agora'}</p>
    {fora.length>0&&<div className="mk-lugares" role="group" aria-label="Outras posições que pedem reforço">{fora.map(p=><button type="button" key={p} aria-pressed={p===posicao} onClick={()=>onPosicao(p)}>{NOMES_POSICOES[p]||p}</button>)}</div>}</div>
   {ficha||<section className="mk-candidatos" aria-label={`Opções para ${NOMES_POSICOES[posicao]||posicao}`}>

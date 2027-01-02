@@ -262,3 +262,29 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
   .ctm-decisao-principal{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
  }
 }
+
+/* Carreira, Competições, Estatísticas e Treinadores. */
+html body .rp.ct-root .ct.ct-manager.ct-sig{
+ .mk-topo:has(nav)+*{margin-top:0}
+ .ctm-panel details:not(.ele-regras,.sch-grupos,.ct-annual-advanced)>summary{display:flex;align-items:center;gap:10px;min-height:46px;font:600 15px Inter,sans-serif;color:var(--texto);cursor:pointer;list-style:none;
+  &::-webkit-details-marker{display:none} &::after{content:"+";margin-left:auto;font-size:20px;font-weight:500;color:var(--gelo)} &:hover{color:var(--gelo)}}
+ .ctm-panel details:not(.ele-regras,.sch-grupos,.ct-annual-advanced)[open]>summary::after{content:"−"}
+ .ctm-panel>details:not([class])+details:not([class]){border-top:1px solid var(--linha)}
+ details.ctm-panel>summary{padding:0 20px;min-height:60px}
+ .ct-timeline-head,.ct-timeline-head *{text-transform:none;letter-spacing:0;font-size:13px}
+ .ct-actions details:not(.ct-annual-advanced,.cal-temporada *)>summary{display:flex;align-items:center;min-height:44px;font-size:14px;list-style:none;&::-webkit-details-marker{display:none} &::after{content:"+";margin-left:auto;font-size:20px;color:var(--gelo)}}
+ .ct-actions details[open]:not(.ct-annual-advanced,.cal-temporada *)>summary::after{content:"−"}
+ .ctm-table caption{font-size:13px;letter-spacing:0;color:var(--suave)}
+ .ct-wallet-button small,.vc-shelf-header span{text-transform:lowercase;&::first-letter{text-transform:uppercase}}
+ .ct-wallet-button small{display:block}
+ .vc-shelf-header span{display:inline-block;color:var(--suave)}
+ .ctm-empty{padding-block:26px;svg,i{color:var(--gelo)} p{font-size:14px}}
+ .ctm-competition-grid button{border:1px solid transparent;border-radius:14px;background:var(--interno);&:hover{border-color:var(--gelo)} :is(span,small,p){font-size:13px;letter-spacing:0;text-transform:none;color:var(--suave)}}
+ .ctm-competition-grid button strong{font:700 18px/1.25 Oswald,sans-serif;color:var(--texto)}
+ .ctm-panel .ctm-panel{margin:0 20px 16px;border:0;border-radius:12px;background:var(--interno)}
+ .ctm-view-carreira .ctm-club-information{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+ .ctm-league-summary{border:0;border-radius:14px;background:var(--interno)}
+ .ctm-league-summary span{font-size:13px;letter-spacing:0;color:var(--suave)}
+}
+html body .rp.ct-root:has(.ct-sig)>header :is(span,div,p){letter-spacing:0;text-transform:none}
+@media(max-width:650px){html body .rp.ct-root .ct.ct-manager.ct-sig .mk-topo{.mk-proximo{display:none} .ctm-form{margin-left:auto}}}

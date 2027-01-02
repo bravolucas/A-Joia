@@ -2,6 +2,7 @@ import CenarioDiamond from '../comum/diamond/CenarioDiamond.jsx';
 import {PainelPartidaHistoria} from './PainelPartidaHistoria.jsx';
 import {CartasEstrategia,Revelacao} from './CartasEstrategia.jsx';
 import ResumoPartida,{ParticipacaoJogador} from '../comum/ResumoPartida.jsx';
+import ResumoHistoria from './ResumoHistoria.jsx';
 import {miniClassificacaoLiga} from './miniClassificacaoLiga.js';
 import {coresDaPartida} from '../comum/coresPartida.js';
 import SimulacaoCopa from './SimulacaoCopa.jsx';
@@ -22,6 +23,7 @@ import {imagemLogoLiga} from '../competicoes/logosLigas.js';
 const logosLocais=import.meta.glob('../../arte/ligas/logos/*.png',{eager:true,query:'?url',import:'default'});
 import './PartidaLiga.css';
 import './JogoTema.css';
+import './MomentosPartida.css';
 import {corCompeticao} from '../competicoes/corCompeticao.js';
 import {dataPorExtenso} from '../competicoes/calendarioCopas.js';
 import PlanoAtlas from '../jogador/PlanoAtlas.jsx';
@@ -123,7 +125,7 @@ export default function PartidaLiga({signature=false,tematica=false,dados,result
    <Planos opcoes={preparoRodada?cartas.map(carta=>({...carta,risco:`${Math.round(preparoRodada[carta.id].vitoria*100)}% de vitória · projeção inicial` })):cartas} ocupado={ocupado} onEscolher={escolher}/>{manualDisponivel&&onManual&&<button type="button" className="ct-primary" disabled={ocupado} onClick={()=>onManual({modo:'iniciarManualHistoria',chave:chaveManual})}>Comandar partida · etapas de 15 min <span>→</span></button>}<div className="liga-classificacao-previa"><MiniClassificacao dados={dados} resultado={resultado}/></div></>}
 
 
-   {resultado&&<div className={`cce-resultado ${resultado.resultado==='V'?'cce-venceu':resultado.resultado==='D'?'cce-perdeu':'cce-empatou'}`} role="status">{modoJogador&&!playoff?<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances} mostrarParticipacao={false} separarTimes/>:<div className="cce-lances" aria-label="Desempenho da equipe"><small>DESEMPENHO DA EQUIPE</small><p><strong>{playoff?'Resultado do confronto de acesso':`${resultado.resultado==='V'?3:resultado.resultado==='E'?1:0} ponto(s) conquistado(s)`}</strong></p><p>{resultado.casa===clube?resultado.golsCasa:resultado.golsFora} gols marcados · {resultado.casa===clube?resultado.golsFora:resultado.golsCasa} sofridos</p><small>Estratégia: {INTERVENCOES_TECNICO.find(op=>op.id===resultado.estrategia)?.nome||'Manter o plano'}</small>{(resultado.lances?.cronologia||resultado.cronologia)&&<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances||{cronologia:resultado.cronologia}} mostrarParticipacao={false} separarTimes/>}</div>}<small className="liga-registro">Resultado registrado · a temporada continua</small></div>}
+   {resultado&&<div className={`cce-resultado ${resultado.resultado==='V'?'cce-venceu':resultado.resultado==='D'?'cce-perdeu':'cce-empatou'}`} role="status">{tematica?<ResumoHistoria jogo={resultado} usuario={clube} lances={modoJogador?resultado.lances:resultado.lances||{cronologia:resultado.cronologia}}/>:modoJogador&&!playoff?<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances} mostrarParticipacao={false} separarTimes/>:<div className="cce-lances" aria-label="Desempenho da equipe"><small>DESEMPENHO DA EQUIPE</small><p><strong>{playoff?'Resultado do confronto de acesso':`${resultado.resultado==='V'?3:resultado.resultado==='E'?1:0} ponto(s) conquistado(s)`}</strong></p><p>{resultado.casa===clube?resultado.golsCasa:resultado.golsFora} gols marcados · {resultado.casa===clube?resultado.golsFora:resultado.golsCasa} sofridos</p><small>Estratégia: {INTERVENCOES_TECNICO.find(op=>op.id===resultado.estrategia)?.nome||'Manter o plano'}</small>{(resultado.lances?.cronologia||resultado.cronologia)&&<ResumoPartida jogo={resultado} usuario={clube} lances={resultado.lances||{cronologia:resultado.cronologia}} mostrarParticipacao={false} separarTimes/>}</div>}<small className="liga-registro">Resultado registrado · a temporada continua</small></div>}
    {resultado&&!animar&&resultado.resultado==='D'&&<CenarioDiamond id="r26-derrota-eliminacao"/>}
     {resultado&&<Revelacao dados={revelacao}/>}
    {resultado&&!animar&&<MiniClassificacao dados={dados} resultado={resultado}/>}

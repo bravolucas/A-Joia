@@ -23,6 +23,10 @@ html body .rp:is(.ct-root,.rp-jogador) :is(.ct.ct-manager.ct-sig,.sig-agenda){
   nav button{min-height:48px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--suave);font:600 16px Inter,sans-serif;white-space:nowrap;cursor:pointer;
    &:hover{color:var(--texto)} &[aria-pressed=true]{color:#fff;border-color:var(--gelo)} b{margin-left:7px;color:var(--gelo)}}
   dl{display:flex;gap:26px;text-align:right} dt{font-size:13px;color:var(--suave);white-space:nowrap} dd{font:700 22px/1.2 Oswald,sans-serif;white-space:nowrap;&[data-critico]{color:var(--falta)}}}
+ .mk-topo>.mk-folga{flex:1}
+ .mk-topo>.ctm-form{display:flex;gap:5px}
+ .mk-topo>.mk-proximo{display:flex;align-items:center;gap:10px;p{margin:0;font-size:13px;color:var(--suave)} strong{display:block;margin-top:2px;font-size:15px;color:var(--texto)}}
+ .mk-topo .ajoia-entity-link{min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;&:hover{text-decoration:underline}}
  .mk-barra{display:flex;gap:14px;align-items:center}
  .mk-segmentos{display:flex;gap:6px;width:fit-content;max-width:100%;padding:5px;border-radius:12px;background:var(--painel);overflow-x:auto;scrollbar-width:none;
   button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:9px;background:none;color:var(--suave);font:600 15px Inter,sans-serif;cursor:pointer;
@@ -117,10 +121,8 @@ html body .rp:is(.ct-root,.rp-jogador) :is(.ct.ct-manager.ct-sig,.sig-agenda){
 
  /* Reforços */
  .mk-reforcos{display:grid;grid-template-columns:minmax(0,500px) minmax(360px,1fr);gap:24px;align-items:start}
- .mk-campo{display:grid;gap:10px;.ele-campo{height:600px;border-radius:18px}
-  .mk-pede:not(.x) button b{border:3px solid var(--falta)} .mk-pede:not(.x) button span{background:var(--falta);color:#2a1600}
-  li:not(.x) button[aria-pressed=true] b{width:58px;height:58px;border:2px solid #fff;font-size:23px;background:var(--gelo);color:var(--tinta)} li:not(.x) button[aria-pressed=true] span{background:var(--gelo);color:var(--tinta)}}
- .mk-chave{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--suave);i{width:14px;height:14px;border:3px solid var(--falta);border-radius:50%}}
+ .mk-campo{display:grid;gap:10px}
+ .mk-chave{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--suave);i{width:22px;height:12px;border-radius:4px;background:var(--falta)}}
  .mk-candidatos{display:grid;gap:12px;header{display:flex;align-items:end;justify-content:space-between;gap:16px} h2{font:700 32px/1.15 Oswald,sans-serif} header p{margin-top:4px;font-size:15px;color:var(--suave)} header button{flex:none}}
 
  /* Comparação */
@@ -174,7 +176,6 @@ html body .rp:is(.ct-root,.rp-jogador) :is(.ct.ct-manager.ct-sig,.sig-agenda){
   .mk-topo dl div+div{display:none}
   .mk-times,.mk-jogadores,.mk-reforcos,.mk-observados,.mk-mesa{grid-template-columns:minmax(0,1fr)}
   .mk-grade{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
-  .mk-campo .ele-campo{height:480px}
   /* Ficha e elenco sobem como folha, sempre acima do menu de baixo. */
   .mk-fundo{display:block!important;position:fixed;z-index:50;inset:0;background:#02060cb8}
   .mk-lado{display:none;position:fixed;align-self:stretch;z-index:51;inset:72px 0 0;border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain;&[data-aberta]{display:block}}
@@ -187,7 +188,6 @@ html body .rp:is(.ct-root,.rp-jogador) :is(.ct.ct-manager.ct-sig,.sig-agenda){
   .mk-lado{inset:72px 0 var(--nav-baixo);}
   .mk-topo{gap:8px 14px;h1{font-size:27px} nav{gap:4px;overflow-x:auto;scrollbar-width:none} nav button{font-size:14px;min-height:46px;b{margin-left:4px}} dt{font-size:12px} dd{font-size:20px}}
   .mk-segmentos button{padding:0 9px;font-size:13px}
-  .mk-campo .ele-campo{height:420px;button b{width:38px;height:38px;font-size:16px} button span{padding:2px 6px;font-size:12px}} .mk-campo li:not(.x) button[aria-pressed=true] b{width:46px;height:46px;font-size:19px}
   .mk-candidatos h2{font-size:25px} .mk-cartao{gap:12px;padding:8px 14px}
   .mk-faixa-clube{min-height:104px;padding:16px;gap:14px;:is(h2,h3){font-size:26px}} .mk-corpo{padding:14px 16px 18px}
   .mk-negociacao>.mk-faixa-clube{padding-top:62px}

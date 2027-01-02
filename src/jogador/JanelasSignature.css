@@ -13,7 +13,7 @@ dialog[data-jornada=signature]::backdrop{background:#020d1dc9;backdrop-filter:bl
 }
 [data-jornada=signature].jr-modal>header h2{
   display:flex;align-items:center;gap:13px;color:var(--marfim);
-  font:600 clamp(21px,3vw,28px)/1.18 Oswald,sans-serif;text-transform:uppercase;
+  font:600 clamp(21px,3vw,28px)/1.18 Oswald,sans-serif;
 }
 [data-jornada=signature].jr-modal>header button{
   background:#ffffff17;color:var(--marfim);width:44px;height:44px;flex:none;border:0;
@@ -36,9 +36,9 @@ dialog[data-jornada=signature]::backdrop{background:#020d1dc9;backdrop-filter:bl
   background:linear-gradient(100deg,#04162b60,#05182edb 48%,#07152ac9),url('../../arte/diamond/r04-vestiario-prejogo-768.webp') center 45%/cover;
 }
 [data-jornada=signature] .car-chegada-topo>svg{width:132px;height:auto;filter:drop-shadow(0 9px 9px #010b1bb0)}
-[data-jornada=signature] .car-chegada-topo small{font:600 14px Inter,sans-serif;color:var(--ouro);letter-spacing:0}
+[data-jornada=signature] .car-chegada-topo small{font:600 14px Inter,sans-serif;color:var(--ouro);}
 [data-jornada=signature] .car-chegada-topo h2{
-  color:var(--marfim);font:600 clamp(23px,3.4vw,34px)/1.1 Oswald,sans-serif;text-transform:uppercase;margin:6px 0;
+  color:var(--marfim);font:600 clamp(23px,3.4vw,34px)/1.1 Oswald,sans-serif;margin:6px 0;
 }
 [data-jornada=signature] .car-chegada-topo p{color:#e2ecf6;font-size:13px}
 [data-jornada=signature] .car-aviso{margin:14px 0}
@@ -59,11 +59,11 @@ dialog[data-jornada=signature]::backdrop{background:#020d1dc9;backdrop-filter:bl
 [data-jornada=signature] .jr-filtros button{
   flex:1;background:#0b2139;color:#d7e6f6;border:var(--linha);border-radius:24px;padding:7px 9px;min-height:44px;font-weight:700;
 }
-[data-jornada=signature] .jr-elenco caption{font:600 18px Oswald,sans-serif;text-transform:uppercase;color:var(--marfim)}
+[data-jornada=signature] .jr-elenco caption{font:600 18px Oswald,sans-serif;color:var(--marfim)}
 [data-jornada=signature] .jr-elenco thead th{color:var(--ouro);text-align:center}
 [data-jornada=signature] .jr-elenco th:first-child{text-align:left}
 [data-jornada=signature] .jr-elenco tbody th{font-size:13px;color:var(--marfim)}
-[data-jornada=signature] .jr-elenco th small{font-size:11px;max-width:none}
+[data-jornada=signature] .jr-elenco th small{font-size:12px;max-width:none}
 [data-jornada=signature] .jr-elenco td{font:500 16px Oswald,sans-serif}
 [data-jornada=signature] .jr-elenco td:nth-child(2){color:var(--ouro);font-weight:700}
 [data-jornada=signature] .jr-elenco tbody tr:nth-child(even){background:#94c7fd09}
@@ -73,7 +73,7 @@ dialog[data-jornada=signature]::backdrop{background:#020d1dc9;backdrop-filter:bl
 [data-jornada=signature] button:focus-visible{outline:2px solid #c8eeff;outline-offset:2px}
 [data-jornada=signature] :is(.car-numeros,.jr-filtros,header) button:enabled:is(:hover,:focus-visible),
 [data-jornada=signature] .jr-filtros button[aria-pressed=true]{
-  color:#071d34;background:linear-gradient(155deg,#c8eeff,#9bdeff);border-color:#c8eeff;box-shadow:inset 0 -3px #71502330;
+  color:#071d34;background:linear-gradient(155deg,#c8eeff,#9bdeff);border-color:#c8eeff;box-shadow:inset 0 -3px #12233a30;
 }
 [data-jornada=signature] :is(.jr-escolha,.car-planos button):enabled:is(:hover,:focus-visible){
   background:linear-gradient(120deg,#2c5274,#13324e);border-color:var(--ouro);box-shadow:inset 4px 0 var(--ouro);
@@ -88,7 +88,7 @@ dialog[data-jornada=signature]::backdrop{background:#020d1dc9;backdrop-filter:bl
   [data-jornada=signature] .jr-filtros button{padding-inline:4px}
   [data-jornada=signature] .jr-elenco :is(th,td){padding-inline:3px}
   [data-jornada=signature] .jr-elenco tbody th{padding-left:8px}
-  [data-jornada=signature] .jr-elenco th small{font-size:10px}
+  [data-jornada=signature] .jr-elenco th small{font-size:12px}
 }
 @media(prefers-reduced-motion:no-preference){
   dialog[data-jornada=signature][open]{animation:jrSignatureEntrada .22s cubic-bezier(.22,.76,.32,1)}

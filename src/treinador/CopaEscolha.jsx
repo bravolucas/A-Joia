@@ -21,13 +21,17 @@ import {temaCopa} from '../competicoes/temasCopas.js';
 import './CopaEscolha.css';
 import './Paulista.css';
 import './JogoTema.css';
+import './MomentosPartida.css';
 import {corCompeticao} from '../competicoes/corCompeticao.js';
 import {dataPorExtenso} from '../competicoes/calendarioCopas.js';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
 import {QuadroCompeticao} from '../jogador/PainelCompeticoes.jsx';
+import ResumoHistoria from './ResumoHistoria.jsx';
 import SorteioCopa,{sorteioPendente} from './SorteioCopa.jsx';
+// Na História o resumo é o mesmo da liga, com abas.
 export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinimizar,signature=false,tematica=false,modoJogador=false,calendario,data=null,manual=null,manualDisponivel=false,onManual=null}){
  const d=decisaoCopa(c),r=c.resultado,penaltis=d?.penaltis,disputaPenaltis=!!(d?.penaltis||r?.jogo?.penaltis),final=d?.final||r?.final,cena=temaCopa(c),tema=tematica?{...cena,cor:corCompeticao(c.nome,null,c.tipo)}:cena;
+ const Resumo=tematica?ResumoHistoria:ResumoPartida;
  const rodadaIA=!modoJogador&&c.gruposSincronizadosHistoria&&rodadaAutomaticaCopa(c);
  const preparoPenaltis=!modoJogador&&penaltis?prepararPenaltisHistoria(c):null;
  const jogoExibido=r?.jogoExibido||r?.jogo,partidaVencida=jogoExibido?.vencedor===c.usuario;
@@ -56,7 +60,7 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
     {preparoPenaltis&&!r?.disputaPenaltis?<PainelPenaltisHistoria key={chave} preparo={preparoPenaltis} ocupado={ocupado||revelando} onEscolher={op=>onEscolher(chave,op)}/>:penaltis&&modoJogador?<DisputaPenaltis disputa={r?.disputaPenaltis} usuario={c.usuario} adversario={d.adversario} ocupado={ocupado||revelando} onEscolher={op=>onEscolher(chave,op)}/>:<>
     <p className="cce-situacao">{escolhasCopa(c,d).titulo} <span>{d.perfilAdversario?`Rival: ${d.perfilAdversario.nome}. `:''}As chances aparecem depois.</span></p>
     <CartasEstrategia opcoes={escolhasCopa(c,d).opcoes} ocupado={ocupado||revelando} onEscolher={escolher}/>{!penaltis&&manualDisponivel&&onManual&&<button type="button" className="ct-primary" disabled={ocupado||revelando} onClick={()=>onManual({modo:'iniciarManualHistoria',chave})}>Comandar partida · etapas de 15 min <span>→</span></button>}</>}
-    {penaltis&&(r?.jogoExibido||r?.jogo)?.dinamicaHistoria?.manual&&<ResumoPartida jogo={r.jogoExibido||r.jogo} usuario={c.usuario} mostrarParticipacao={false} separarTimes/>}
+    {penaltis&&(r?.jogoExibido||r?.jogo)?.dinamicaHistoria?.manual&&<Resumo jogo={r.jogoExibido||r.jogo} usuario={c.usuario} mostrarParticipacao={false} separarTimes/>}
     {penaltis&&<p className="cce-info">{final?'A taça será decidida na marca. A pressão reduz a vantagem do favorito.':'Um empate no mata-mata abre uma disputa própria. A força dos dois times continua contando.'}</p>}
    </>}
 
@@ -68,7 +72,7 @@ export default function CopaEscolha({campanha:c,chave,onEscolher,ocupado,onMinim
     <h3>{disputaNova&&!serieRevelada?'DECISÃO NOS PÊNALTIS':r.jogoIda?(partidaVencida?'VITÓRIA NA IDA!':r.empate?'EMPATE NA IDA':'DERROTA NA IDA'):r.jogo.penaltis?r.venceu?(c.campeao===c.usuario?'CAMPEÃO NOS PÊNALTIS!':'PASSOU NOS PÊNALTIS!'):c.vice===c.usuario?'VICE-CAMPEÃO NOS PÊNALTIS':'ELIMINADO NOS PÊNALTIS':r.jogo.agregado?r.venceu?(c.campeao===c.usuario?'CAMPEÃO!':'CLASSIFICADO!'):c.vice===c.usuario?'VICE-CAMPEÃO':'ELIMINADO':r.venceu?c.campeao===c.usuario?'CAMPEÃO!':'VITÓRIA!':c.vice===c.usuario?'VICE-CAMPEÃO':r.empate?'EMPATE':'DERROTA'}</h3>
     {!revelando&&(!disputaNova||serieRevelada)&&r.venceu===false&&!r.empate&&!r.jogoIda&&!deveMostrarViceFinal(c,modoJogador)&&<CenarioDiamond id="r26-derrota-eliminacao"/>}
      <p>{jogoExibido.casa} · {jogoExibido.fora}{jogoExibido.prorrogacao?' · após a prorrogação':''}{r.jogo.penaltis?' · pênaltis no agregado':''}</p>
-    {(modoJogador||jogoExibido.cronologia)&&(!disputaNova||serieRevelada)&&<ResumoPartida jogo={jogoExibido} usuario={c.usuario} lances={modoJogador?r.lancesJogador:{cronologia:jogoExibido.cronologia}} mostrarParticipacao={modoJogador} penaltis={!!r.jogo.penaltis} vencedor={r.jogo.vencedor} separarTimes/>}
+    {(modoJogador||jogoExibido.cronologia)&&(!disputaNova||serieRevelada)&&<Resumo jogo={jogoExibido} usuario={c.usuario} lances={modoJogador?r.lancesJogador:{cronologia:jogoExibido.cronologia}} mostrarParticipacao={modoJogador} penaltis={!!r.jogo.penaltis} vencedor={r.jogo.vencedor} separarTimes/>}
     {c.campeao===c.usuario&&!r.jogoIda&&!r.jogo.penaltis&&<TacaCompeticao nome={c.nome} tipo={c.tipo} size={82}/>}
     {r.seriePenaltisHistoria?<ResultadoPenaltisHistoria serie={r.seriePenaltisHistoria}/>:r.disputaPenaltis?<DisputaPenaltis disputa={r.disputaPenaltis} usuario={c.usuario} adversario={r.disputaPenaltis.adversario} onRevelar={()=>setSerieRevelada(true)}/>:r.jogo.penaltis&&<div className="cce-penalti-fim"><CenaPenaltis lado={c.etapa%2?"esquerda":"direita"} resultado venceu={r.venceu}/></div>}
     {!revelando&&(!disputaNova||serieRevelada)&&deveMostrarViceFinal(c,modoJogador)&&<CenaViceFinal key={`${c.nome}-${c.ano}-${c.etapa}`} campanha={c}/>}

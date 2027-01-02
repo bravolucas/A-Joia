@@ -1,101 +1,115 @@
-dialog.ft-modal.ft-signature {
- --marfim:#fff5df;--champagne:#f1d397;--gelo:#b9cfe4;
- border-color:#efd59c50;color:var(--marfim);background:linear-gradient(135deg,#102b48,#061526 64%);
- box-shadow:0 30px 100px #000b,inset 0 1px #ffffff21;
+/* Fim de temporada no Modo História. A cena e a animação do título continuam as originais. */
+dialog.ft-modal.ft-signature{
+ --gelo:#9bdeff;--tinta:#082036;--claro:#f3f7fb;--suave:#a9bbce;--painel:#0b1828;--dentro:#12233a;--linha:#ffffff1c;--taca:#f0cf85;
+ width:min(1120px,calc(100vw - 20px));max-width:none;border:1px solid var(--linha);border-radius:18px;
+ color:var(--claro);background:#050d1a;box-shadow:0 30px 90px #000c;font:400 14px/1.5 Inter,sans-serif;
 }
-.ft-signature .ft-cabecalho>span{font:600 13px Oswald,sans-serif;color:var(--champagne);letter-spacing:.11em}
-.ft-signature .ft-cabecalho>strong{color:var(--gelo);text-align:right}
+.ft-signature .ft-cabecalho{padding:16px 22px;border-color:var(--linha);background:var(--painel)}
+.ft-signature .ft-cabecalho>span{font:700 20px/1.2 Oswald,sans-serif;color:var(--claro);letter-spacing:0;text-transform:none}
+.ft-signature .ft-cabecalho>strong{font-size:13px;color:var(--suave);text-align:right;max-width:none}
+.ft-signature .ft-corpo{padding:18px 22px;gap:18px;max-height:none}
 .ft-signature .ft-palco{
- background:linear-gradient(0deg,#081b30,transparent 70%),linear-gradient(#07142787,#07142766),url('../../arte/diamond/r27-conquista-titulo-768.webp') center/cover;
- background-size:100% 305px,100% 305px,auto 305px;background-position:center top;background-repeat:no-repeat;background-color:#081b30;
- padding-top:14px;border-radius:18px;box-shadow:inset 0 1px #ffffff30;
+ background:linear-gradient(0deg,var(--painel),transparent 70%),linear-gradient(#050d1a8c,#050d1a66),url('../../arte/diamond/r27-conquista-titulo-768.webp');
+ background-size:100% 305px,100% 305px,auto 305px;background-position:center top;background-repeat:no-repeat;background-color:var(--painel);
+ border:1px solid var(--linha);border-radius:16px;padding:16px;
 }
-.ft-signature .ft-palco-curto{background:linear-gradient(#06162b80,#081b30 210px),url('../../arte/diamond/r11-estadio-noite-768.webp') top center/auto 230px no-repeat}
-.ft-signature .ft-clube{color:white;font-weight:700}
-.ft-signature .ft-palco h1,.ft-signature .ft-resultado h1{font:italic 700 clamp(32px,5vw,48px)/1.12 Oswald,sans-serif;color:var(--marfim);text-shadow:0 4px 16px #001024;margin:8px 0}
-.ft-signature .ft-palco h2,.ft-signature .ft-anos{color:var(--champagne)}
-.ft-signature .ft-taca b{background:#0b2038;color:var(--champagne)}
-.ft-signature .ft-numeros{margin:12px 0;padding:9px 0;background:linear-gradient(110deg,#26496a,#132d49);border-radius:14px;box-shadow:inset 0 1px #ffffff30;gap:0}
-.ft-signature .ft-numeros>div{background:none;border:none;border-radius:0;padding:0}
-.ft-signature .ft-numeros>div+div{border-left:1px solid #ffffff22}
-.ft-signature .ft-numeros strong{color:var(--marfim);line-height:1.2}
-.ft-signature .ft-numeros span,.ft-signature .ft-evolucao :is(span,small),.ft-signature .ft-comp small,.ft-signature .ft-mensagem p{color:var(--gelo)}
-.ft-signature .ft-resumo>h2{font:italic 600 21px/1.25 Oswald,sans-serif;text-transform:uppercase;color:var(--marfim)}
-.ft-signature .ft-resumo>h2:before{content:"";display:inline-block;background:var(--champagne);width:8px;height:8px;transform:rotate(45deg);margin:0 10px 4px 3px}
-.ft-signature .ft-evolucao>div,.ft-signature .mv-impacto,.ft-signature .ft-fatos span,.ft-signature .ft-mensagem{background:#112c47;border-color:#aacbeb33;color:#deebfc}
-.ft-signature .ft-evolucao strong,.ft-signature .ft-evolucao i{color:var(--champagne)}
-.ft-signature .ft-comp,.ft-signature .ft-tabela{background:#051527}
-.ft-signature .ft-comp span strong{white-space:normal;overflow-wrap:anywhere;color:#edf5ff}
-.ft-signature .ft-comp>b{white-space:normal;max-width:100px}
-.ft-signature .ft-tabela li:not(.ft-eu){color:var(--gelo)}
-.ft-signature.ft-modal>footer{background:#061426}
-.ft-signature.ft-modal>footer>small{color:var(--gelo)}
-.ft-signature.ft-modal>footer>button{background:linear-gradient(165deg,#fff2ce,#e1bc7c);border-radius:24px;color:#081932;font:italic 600 17px Oswald,sans-serif;text-transform:uppercase;box-shadow:inset 0 -3px #83591c44}
-.ft-signature.ft-modal>footer>button:is(:hover,:focus-visible){background:#fff2cd;box-shadow:0 0 18px #ffd08450}
-@media(max-width:500px){
- .ft-signature .ft-cabecalho>span{font-size:11px;white-space:nowrap}
- .ft-signature .ft-cabecalho>strong{font-size:10px}
- .ft-signature .ft-comp>b{max-width:80px}
-}
+.ft-signature .ft-palco-curto{background:linear-gradient(#050d1a8c,var(--painel) 210px),url('../../arte/diamond/r11-estadio-noite-768.webp') top center/auto 230px no-repeat,var(--painel)}
+.ft-signature .ft-clube{color:var(--claro);font-size:15px;font-weight:700}
+.ft-signature :is(.ft-palco,.ft-resultado) h1{font:700 clamp(32px,5vw,48px)/1.12 Oswald,sans-serif;color:var(--claro);margin:8px 0}
+.ft-signature :is(.ft-palco,.ft-resultado) h2{font:700 clamp(20px,3vw,28px)/1.25 Oswald,sans-serif;color:var(--claro)}
+.ft-signature .ft-sem-taca>strong{font:700 24px/1.25 Oswald,sans-serif;color:var(--claro)}
+.ft-signature .ft-anos{font-size:13px;color:var(--suave)}
+.ft-signature .ft-taca b{background:#0b2038;color:var(--taca);font-size:14px}
+.ft-signature .ft-titulos button{min-height:44px;font-size:13px;color:var(--suave);background:var(--dentro);border:1px solid var(--linha);border-radius:10px}
+.ft-signature .ft-titulos button[aria-pressed=true]{color:var(--claro);border-color:var(--gelo)}
+.ft-signature .ft-titulos small{font-size:12px}
+.ft-signature .ft-numeros{margin:14px 0;padding:10px 0;gap:0;background:var(--dentro);border-radius:12px}
+.ft-signature .ft-numeros>div{background:none;border:0;border-radius:0;padding:2px 4px}
+.ft-signature .ft-numeros>div+div{border-left:1px solid var(--linha)}
+.ft-signature .ft-numeros strong{font:700 30px/1.2 Oswald,sans-serif;color:var(--claro)}
+.ft-signature .ft-numeros span{font-size:13px;color:var(--suave);letter-spacing:0;text-transform:none}
+.ft-signature .ft-resumo{background:var(--painel);border:1px solid var(--linha);border-radius:16px;padding:16px;align-self:start}
+.ft-signature .ft-resumo>:is(h2,.ft-sub){font:700 18px/1.3 Oswald,sans-serif;color:var(--claro);letter-spacing:0;text-transform:none;margin:16px 0 8px}
+.ft-signature .ft-resumo>h2:first-child{margin-top:0}
+.ft-signature .ft-evolucao>div,.ft-signature .mv-impacto{background:var(--dentro);border:1px solid transparent;border-radius:12px;color:var(--claro)}
+.ft-signature .ft-evolucao :is(span,small){font-size:13px;letter-spacing:0;text-transform:none;color:var(--suave)}
+.ft-signature .ft-evolucao strong{font:700 26px/1.3 Oswald,sans-serif;color:var(--claro)}
+.ft-signature .ft-evolucao i{font-style:normal;color:var(--gelo)}
+.ft-signature .ft-campanha-lista{gap:0;margin-top:14px;border-radius:12px;overflow:hidden;background:var(--dentro)}
+.ft-signature .ft-comp{background:none;border:0;border-radius:0;padding:9px 12px}
+.ft-signature .ft-comp+.ft-comp{border-top:1px solid var(--linha)}
+.ft-signature .ft-comp span strong{font-size:14px;white-space:normal;overflow-wrap:anywhere;color:var(--claro)}
+.ft-signature .ft-comp small{font-size:12px;color:var(--suave);white-space:normal}
+.ft-signature .ft-comp>b{font-size:13px;white-space:normal;max-width:130px;text-align:center;border-radius:8px;background:#ffffff12;color:var(--claro)}
+.ft-signature .ft-ouro>b{background:var(--taca);color:#211b0a}
+.ft-signature .ft-bom>b{background:#8fe3b026;color:#8fe3b0}
+.ft-signature .ft-ruim>b{background:#ffa99e26;color:#ffa99e}
+.ft-signature .ft-tabela{background:var(--dentro);border-radius:12px;padding:8px}
+.ft-signature .ft-tabela li{font-size:13px;color:var(--suave)}
+.ft-signature .ft-tabela .ft-eu{background:#9bdeff24;color:var(--claro)}
+.ft-signature .ft-tabela .ft-eu strong{color:var(--claro)}
+.ft-signature .ft-fatos span{font-size:13px;background:var(--dentro);border-color:transparent;color:var(--claro);border-radius:8px}
+.ft-signature .ft-por-competicao p{background:var(--dentro);font-size:13px;flex-wrap:wrap}
+.ft-signature .ft-por-competicao span{color:var(--suave)}
+.ft-signature .ft-manchetes li{background:var(--dentro);border-left:0;border-radius:10px}
+.ft-signature .ft-manchetes small{font-size:12px;color:var(--suave)}
+.ft-signature .ft-destaques li{font-size:13px;color:#c1cfdd}
+.ft-signature .ft-mensagem{background:var(--dentro);border:0;border-radius:10px;padding:10px 12px}
+.ft-signature .ft-mensagem small{font:600 12px Inter,sans-serif;color:var(--gelo)}
+.ft-signature .ft-mensagem p{font-size:13px;color:#c1cfdd;display:block}
+.ft-signature .ft-internacional{font-size:13px;color:#c1cfdd;border-color:var(--linha)}
+.ft-signature :is(.ft-campanha,.ft-amistosos){font-size:13px;color:#c1cfdd}
+.ft-signature :is(.ft-campanha,.ft-amistosos)>summary{min-height:44px;display:flex;align-items:center;font-size:13px;color:var(--gelo);cursor:pointer}
+.ft-signature.ft-modal>footer{background:var(--painel);border-top:1px solid var(--linha);padding:14px 22px}
+.ft-signature.ft-modal>footer>small{font-size:12px;color:var(--suave)}
+.ft-signature.ft-modal>footer>button{background:var(--gelo);color:var(--tinta);border:0;border-radius:12px;min-height:50px;font:700 16px Inter,sans-serif;letter-spacing:0;text-transform:none;box-shadow:none}
+.ft-signature.ft-modal>footer>button:is(:hover,:focus-visible){background:#bceaff}
 
-/* Palco das premiações. A arte continua a cargo do tema Diamond. */
-dialog.ft-signature.ft-apresentacao:has(.ft-resultado-titulo,.cb-bola){
- max-width:740px;isolation:isolate;
-}
-.ft-signature.ft-apresentacao .ft-resultado-titulo{
- position:relative;isolation:isolate;
- background:radial-gradient(ellipse at 50% 42%,#efc67642,transparent 55%);
- padding:clamp(20px,4vh,38px) 14px 22px;
-}
-html body dialog.ft-signature.ft-apresentacao .dx-cenario-celebracao{
- position:absolute;inset:0;z-index:-1;height:100%;width:100%;margin:0;border-radius:0;pointer-events:none;
-}
-html body dialog.ft-signature.ft-apresentacao .dx-cenario-celebracao img{
- height:100%;width:100%;object-fit:cover;
-}
-.ft-signature.ft-apresentacao .dx-cenario-celebracao::after{
- content:"";position:absolute;inset:0;
- background:linear-gradient(#031427ca,#071c3544 37%,#04152afb 86%);
-}
-.ft-signature .ft-resultado-titulo .ft-resultado-kicker{
- display:flex;align-items:center;justify-content:center;gap:10px;font:600 12px Oswald,sans-serif;letter-spacing:.2em;color:var(--champagne)
-}
-.ft-signature .ft-resultado-titulo .ft-resultado-kicker::before,
-.ft-signature .ft-resultado-titulo .ft-resultado-kicker::after{
- content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg)
-}
-.ft-signature .ft-resultado-titulo h1{font-size:clamp(38px,8vw,72px);letter-spacing:-.02em}
-.ft-signature .ft-resultado-titulo .ft-halo{background:radial-gradient(ellipse,#fce4ab82,transparent 70%)}
-.ft-signature .ft-resultado-titulo h2{font:600 clamp(24px,4vw,34px)/1.2 Oswald,sans-serif;color:var(--champagne);margin:12px 0}
-.ft-signature .ft-resultado-titulo .ft-clube{font-size:16px}
-.ft-signature .ft-resultado-titulo p{margin-top:8px;color:var(--gelo)}
+/* Uma conquista por vez. */
+dialog.ft-signature.ft-apresentacao{width:min(740px,calc(100vw - 20px));isolation:isolate}
+.ft-signature.ft-apresentacao :is(.ft-cabecalho,footer){position:relative;z-index:1}
+.ft-signature .ft-resultado{position:relative;isolation:isolate;background:none}
+.ft-signature .ft-resultado-kicker{font:600 14px Inter,sans-serif;letter-spacing:0;color:var(--suave)}
+.ft-signature .ft-resultado p{font-size:14px;color:#c1cfdd}
+.ft-signature .ft-resultado-titulo{padding:clamp(20px,4vh,38px) 14px 22px}
+.ft-signature .ft-resultado-titulo h1{font-size:clamp(38px,8vw,68px)}
+.ft-signature .ft-resultado-titulo h2{margin:12px 0}
+html body dialog.ft-signature.ft-apresentacao .dx-cenario-celebracao{position:absolute;inset:0;z-index:-1;height:100%;width:100%;margin:0;border-radius:0;pointer-events:none}
+html body dialog.ft-signature.ft-apresentacao .dx-cenario-celebracao img{height:100%;width:100%;object-fit:cover}
+.ft-signature.ft-apresentacao .dx-cenario-celebracao::after{content:"";position:absolute;inset:0;background:linear-gradient(#050d1acc,#050d1a59 37%,#050d1afa 88%)}
 .ft-signature.ft-apresentacao>.dx-cenario-celebracao img{filter:blur(5px);transform:scale(1.05)}
-.ft-signature.ft-apresentacao>.dx-cenario-celebracao::after{
- background:linear-gradient(100deg,#07162af5,#091d36a3 55%,#0b1b306e),linear-gradient(transparent,#061426 68%)
-}
-dialog.ft-signature.ft-apresentacao>.cb-bola{
- background:transparent;border:0;padding:14px clamp(12px,3vw,24px) 16px;
-}
-.ft-signature .cb-bola .cb-eyebrow{font:600 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.18em}
-.ft-signature .cb-cinema.cb-cinema-modular{
- background:radial-gradient(ellipse at 70% 40%,#efd59430,transparent 56%),linear-gradient(0deg,#041325dd,transparent 60%);
- border-radius:18px;box-shadow:inset 0 1px #fff2;border-color:#f6dda03b
-}
-.ft-signature .cb-cinema .cb-cinema-informacao strong{font:italic 700 clamp(23px,6vw,52px)/1.1 Oswald,sans-serif;letter-spacing:-.015em}
+
+/* Bola de Ouro: mesma cerimônia, com a moldura da tela nova. */
+dialog.ft-signature.ft-apresentacao>.cb-bola{background:transparent;border:0;padding:16px clamp(12px,3vw,24px)}
+.ft-signature .cb-bola .cb-eyebrow{font:600 14px Inter,sans-serif;letter-spacing:0;color:#c1cfdd}
+.ft-signature .cb-cinema{border-color:var(--linha);border-radius:16px;box-shadow:none}
+.ft-signature .cb-cinema.cb-cinema-modular{background:linear-gradient(0deg,#050d1add,transparent 60%),linear-gradient(135deg,#1b3a59,#0b1828)}
+.ft-signature .cb-cinema .cb-cinema-cortina{font:700 clamp(24px,5vw,52px) Oswald,sans-serif;letter-spacing:0;background:radial-gradient(circle at 50%,#1b3a59,transparent 58%),#050d1af2;color:var(--claro)}
+.ft-signature .cb-cinema .cb-cinema-cortina small{font-size:12px;letter-spacing:0;color:var(--suave)}
+.ft-signature .cb-cinema .cb-cinema-informacao strong{font:700 clamp(23px,6vw,52px)/1.1 Oswald,sans-serif;letter-spacing:0}
+.ft-signature .cb-cinema .cb-cinema-informacao>span:last-child{font:500 13px/1.3 Inter,sans-serif}
 .ft-signature .cb-cinema-modular .cb-cinema-informacao{bottom:12%;padding-left:5%}
-.ft-signature .cb-cinema-selo{color:var(--marfim)}
-.ft-signature .cb-bola .cb-cena-acoes h1{font:italic 600 clamp(19px,4vw,30px)/1.2 Oswald,sans-serif;color:var(--marfim)}
-.ft-signature .cb-bola .cb-rever{color:var(--champagne);background:#071729cc;border:1px solid #f3d39570;border-radius:24px;min-height:44px}
-.ft-signature .cb-rever:is(:hover,:focus-visible){background:#254565}
+.ft-signature .cb-cinema-selo{font-size:12px;letter-spacing:0;color:#c1cfdd}
+.ft-signature .cb-bola .cb-cena-acoes h1{font:700 clamp(20px,4vw,30px)/1.2 Oswald,sans-serif;color:var(--claro)}
+.ft-signature .cb-bola .cb-rever{color:var(--claro);background:var(--dentro);border:1px solid var(--linha);border-radius:12px;min-height:44px;font-size:13px}
+.ft-signature .cb-bola .cb-rever:is(:hover,:focus-visible){border-color:var(--gelo)}
+.ft-signature .cb-bola>h2{font:700 17px Oswald,sans-serif;letter-spacing:0}
 .ft-signature .cb-bola:has(.cb-ranking)>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.ft-signature .cb-bola .cb-nome{font-size:19px;font-weight:700;color:var(--marfim)}
-.ft-signature .cb-bola .cb-emocao{color:var(--gelo);font:400 13px/1.4 Inter,sans-serif}
-.ft-signature .cb-ranking{display:grid;gap:5px;max-width:none}
-.ft-signature .cb-ranking li{border:1px solid #a3c2ed1c;background:#122a43;border-radius:12px;line-height:1.25}
-.ft-signature .cb-ranking li.cb-eu{background:linear-gradient(105deg,#35516e,#142e4b);border-color:#f2d59480;box-shadow:inset 3px 0 var(--cb-cor)}
-.ft-signature .cb-ranking b{font:italic 600 23px Oswald,sans-serif}
-.ft-signature .cb-ranking small{color:var(--gelo)}
+.ft-signature .cb-bola .cb-nome{font-size:18px;font-weight:700;color:var(--claro)}
+.ft-signature .cb-nome small{font-size:13px;color:var(--suave)}
+.ft-signature .cb-bola :is(.cb-emocao,.cb-ausente){color:#c1cfdd;font:400 14px/1.45 Inter,sans-serif}
+.ft-signature .cb-ranking{display:grid;gap:6px;max-width:none}
+.ft-signature .cb-ranking li{border:1px solid transparent;background:var(--dentro);border-radius:12px;font-size:14px;line-height:1.3}
+.ft-signature .cb-ranking li.cb-eu{border-color:var(--gelo)}
+.ft-signature .cb-ranking b{font:700 22px Oswald,sans-serif}
+.ft-signature .cb-ranking small{font-size:12px;color:var(--suave)}
 @media(min-width:740px) and (min-height:680px){
  .ft-signature .cb-ranking{grid-template-columns:repeat(3,minmax(0,1fr))}
  .ft-signature .cb-bola .cb-cinema{max-height:38dvh}
+}
+@media(max-width:650px){
+ .ft-signature .ft-cabecalho{padding:12px 14px}.ft-signature .ft-cabecalho>span{font-size:17px;white-space:nowrap}
+ .ft-signature .ft-corpo{padding:10px}.ft-signature .ft-palco,.ft-signature .ft-resumo{padding:12px}
+ .ft-signature.ft-modal>footer{padding:10px 14px}
+ .ft-signature .ft-comp>b{max-width:96px}
 }

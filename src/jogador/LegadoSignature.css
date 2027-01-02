@@ -1,11 +1,11 @@
-.lf-signature{--lf-ouro:#f0d49c;--lf-neve:#fff6e2}
+.lf-signature{--lf-ouro:#9bdeff;--lf-neve:#f3f7fb}
 .lf-signature .mp-end-entry{
  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
  margin:16px auto 0;width:calc(100% - 24px);max-width:1128px;
  background:linear-gradient(110deg,#163855,#091b31);border:1px solid #a6c7eb38;border-radius:16px;padding:10px 16px;
 }
 .lf-signature .mp-end-entry p{margin:0;color:#d7e6f5;font-size:13px}
-.lf-signature .mp-end-entry .mp-open{border-radius:26px;background:#081a2d;border:1px solid #efd49766;color:var(--lf-ouro);font-weight:700;min-height:44px;padding:8px 16px}
+.lf-signature .mp-end-entry .mp-open{border-radius:26px;background:#081a2d;border:1px solid #9bdeff66;color:var(--lf-ouro);font-weight:700;min-height:44px;padding:8px 16px}
 .lf-signature .lf-galeria .cp{background:#08182b;border-color:#9cb8d233}
 .lf-signature .cp-topo-fim{display:grid;grid-template-columns:1.45fr 1fr 1.15fr;gap:12px}
 .lf-signature .cp-topo-fim>div{background:linear-gradient(150deg,#1c3c5b,#0a1f36) !important;border:1px solid #bcddff26 !important}
@@ -15,12 +15,12 @@
  position:relative;isolation:isolate;overflow:hidden;min-width:0;
  display:flex;flex-direction:column;justify-content:space-between;border-radius:18px;
  background:linear-gradient(90deg,#05152bf5,#06192fc9 47%,#12294929),url('../../arte/diamond/r11-estadio-noite-768.webp') center/cover;
- box-shadow:inset 0 1px #ffdca663;
+ box-shadow:inset 0 1px #9bdeff63;
 }
 .lf-capa .lf-retrato{position:absolute;right:-8%;bottom:0;width:62%;height:98%;z-index:-1}
 .lf-capa .lf-dados{padding:22px 0 14px 16px;max-width:62%;overflow-wrap:anywhere;text-shadow:0 2px 8px #031023}
-.lf-capa .lf-dados small,.lf-capa dt{font:600 11px Oswald,sans-serif;color:var(--lf-ouro);text-transform:uppercase;letter-spacing:.1em}
-.lf-capa .lf-dados h1{margin:6px 0;font:italic 700 clamp(29px,3vw,42px)/1.08 Oswald,sans-serif;color:var(--lf-neve);text-transform:uppercase}
+.lf-capa .lf-dados small,.lf-capa dt{font:600 12px Oswald,sans-serif;color:var(--lf-ouro);}
+.lf-capa .lf-dados h1{margin:6px 0;font:700 clamp(29px,3vw,42px)/1.08 Oswald,sans-serif;color:var(--lf-neve);}
 .lf-capa .lf-dados p{font-size:13px;font-weight:600;color:#e0efff}
 .lf-capa dl{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .lf-capa dd{font:600 23px Oswald,sans-serif;color:var(--lf-neve)}
@@ -30,8 +30,8 @@
 .lf-signature .lf-galeria>div:nth-child(2){justify-content:center}
 .lf-signature .lf-galeria .cp-pill{background:#112943;color:#ecf4ff;border:1px solid #cfe6ff38}
 .lf-signature .lf-galeria .rp-btn{border-radius:28px;font:600 16px Oswald,sans-serif;min-height:52px}
-.lf-signature .lf-galeria .rp-ouro{background:linear-gradient(#fff1cb,#dfba7d);color:#071a30}
-.lf-signature .lf-galeria button:is(:hover,:focus-visible),.lf-signature .mp-open:hover{border-color:var(--lf-ouro);box-shadow:0 0 14px #ecc77c44}
+.lf-signature .lf-galeria .rp-ouro{background:#9bdeff;color:#071a30}
+.lf-signature .lf-galeria button:is(:hover,:focus-visible),.lf-signature .mp-open:hover{border-color:var(--lf-ouro);box-shadow:0 0 14px #9bdeff44}
 .lf-signature .rp-legado-completo>div:first-child{background:linear-gradient(#06172960,#071321),url('../../arte/diamond/r11-estadio-noite-768.webp') center/cover !important}
 @media(max-width:990px){
  .lf-signature .cp-topo-fim{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -42,7 +42,7 @@
  .lf-signature .cp-topo-fim{grid-template-columns:minmax(0,1fr)}
  .lf-capa .lf-retrato{width:70%;right:-13%}
  .lf-capa .lf-dados{padding-left:12px}
- .lf-capa dt{letter-spacing:0;font-size:10px}
+ .lf-capa dt{font-size:12px}
  .lf-signature .mp-end-entry .mp-open,.lf-signature .lf-galeria .cp-pill{width:100%}
 }
 @media(min-width:800px){

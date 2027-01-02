@@ -1,0 +1,37 @@
+/* Linguagem visual do Modo História do jogador (.hist): vale para as telas que
+   ainda são montadas com as classes de .rp e .cp, sem tocar no Express nem no modo rápido. */
+.hist{--gelo:#9bdeff;--tinta:#082036;--chao:#050d1a;--painel:#0b1828;--dentro:#12233a;--claro:#f3f7fb;--suave:#a9bbce;--linha:#ffffff1c}
+.rp.hist{background:var(--chao)}
+.hist [class*="tracking-["],.hist :is(.tracking-wide,.tracking-wider,.tracking-widest){letter-spacing:0;text-transform:none}
+.hist .uppercase{text-transform:none}
+.hist .italic{font-style:normal}
+.hist :is([class*="text-[8"],[class*="text-[9px"],[class*="text-[9."],[class*="text-[10"],[class*="text-[11"]){font-size:12px}
+.hist .font-stat{font-family:Oswald,sans-serif;letter-spacing:0}
+.hist .font-mono{font-family:Inter,system-ui,sans-serif}
+.hist :is([class*="text-[#EBC557]"],[class*="text-[#D8B44A]"],[class*="text-[#FACC15]"],[class*="text-[#FDE68A]"],[class*="text-[#9FD9CD]"],[class*="text-[#22F59B]"]){color:var(--gelo)}
+.hist :is([class*="border-[#D8B44A]"],[class*="border-[#CA8A04]"],[class*="border-[#72B9B0]"]){border-color:#9bdeff40}
+.hist :is([class*="bg-[#D8B44A]"],[class*="bg-[#CA8A04]"]){background-color:#9bdeff1f}
+.hist .rp-chip{font-size:12px;letter-spacing:0;text-transform:none}
+.hist .rp-painel{background:var(--painel);border-color:var(--linha);border-radius:16px;box-shadow:none}
+.hist .rp-btn{border-radius:12px;font:700 16px Inter,sans-serif;min-height:48px}
+.hist .rp-btn:is(.rp-prim,.rp-ouro),.hist .cp-pill.cp-branca{background:var(--gelo);color:var(--tinta);box-shadow:none}
+.hist .rp-btn:is(.rp-prim,.rp-ouro):hover,.hist .cp-pill.cp-branca:hover{background:#bceaff}
+.hist .rp-btn.rp-sec,.hist .cp-pill.cp-contorno{background:var(--dentro);border:1px solid var(--linha);color:var(--claro)}
+.hist .rp-btn.rp-sec:hover,.hist .cp-pill.cp-contorno:hover{border-color:var(--gelo)}
+.hist .cp-pill{border-radius:12px;min-height:48px}
+.hist .rp-opcao{background:var(--dentro);border-color:var(--linha);border-radius:14px}
+.hist .cp-card{background:var(--painel);border-color:var(--linha);border-radius:14px}
+.hist .cp-ovr{background:var(--gelo);color:var(--tinta)}
+.hist :is(.rp-btn,.rp-opcao,.cp-pill,summary):focus-visible{outline:2px solid var(--gelo);outline-offset:3px}
+
+/* Resultado em tela cheia: decisão, convocação, Copa do Mundo. */
+.cp.hist{color:var(--claro)}
+.cp.hist .janela-estrutura{max-width:620px;padding-inline:20px}
+.cp.hist .janela-contexto{color:var(--claro);font:700 20px/1.3 Oswald,sans-serif;letter-spacing:0;text-transform:none;border-color:var(--linha);padding-bottom:14px}
+.cp.hist .cp-res-icone{background:var(--dentro);border-color:var(--linha)}
+.cp.hist .cp-res-escolha{font:700 26px/1.25 Oswald,sans-serif}
+.cp.hist .cp-scanner{border-color:var(--linha);border-radius:16px}
+.cp.hist .janela-estrutura>button{max-width:none;min-height:52px}
+.cp.hist :is([class*="text-[#A1A1AA]"],[class*="text-[#71717A]"]){color:var(--suave)}
+.cp.hist .janela-conteudo{flex:0 1 auto}
+.cp.hist .cp-res-icone+div{display:none}

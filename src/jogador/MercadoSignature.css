@@ -97,7 +97,7 @@ html body .rp-jogador [data-mesa-signature]{max-width:1120px;gap:16px;padding-bl
 html body .rp-jogador [data-mesa-signature]>.rp-painel{border:1px solid var(--linha);border-radius:20px;background:#0b1828;box-shadow:none}
 html body .rp-jogador [data-mesa-signature] h2{font:700 clamp(28px,3.4vw,40px)/1.15 Oswald,sans-serif;color:var(--texto);white-space:normal}
 [data-mesa-signature] [data-cenario-id]{min-height:200px;align-items:flex-end!important}
-html body .rp-jogador [data-mesa-signature] .uppercase{font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--gelo)}
+html body .rp-jogador [data-mesa-signature] .uppercase{font-size:14px;font-weight:600;text-transform:none;color:var(--gelo)}
 html body .rp-jogador [data-mesa-signature] .font-stat{font:600 20px/1.3 Oswald,sans-serif;color:var(--texto);text-transform:none}
 html body .rp-jogador [data-mesa-signature] [class*="EBC557"]{color:var(--gelo)}
 html body .rp-jogador [data-mesa-signature] :is(.rp-sec,.rp-prim,.rp-ouro){min-width:48px;border:0;border-radius:12px;background:#ffffff1a;box-shadow:none;color:var(--texto);font:600 15px Inter,sans-serif;text-transform:none;transition:background .18s}

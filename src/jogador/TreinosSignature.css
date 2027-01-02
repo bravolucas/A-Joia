@@ -16,7 +16,7 @@ html body .rp-jogador .tp-signature .tps-cenario img{width:100%;height:100%!impo
 .tp-signature .tps-atleta{position:absolute;z-index:2;right:0;bottom:0;width:38%;height:96%;mask-image:linear-gradient(#000 80%,transparent);pointer-events:none}
 .tps-hero-copy{position:relative;z-index:2;width:62%;min-width:0}
 html body .rp-jogador .rp-jornada.csg-central .tp-signature .tps-hero-copy>.tps-contexto{display:none}
-html body .rp-jogador .rp-jornada.csg-central .tp-signature .tps-hero h1{margin:0;font:700 clamp(28px,6.4cqw,48px)/1.06 Oswald,sans-serif;text-transform:uppercase;color:var(--texto)}
+html body .rp-jogador .rp-jornada.csg-central .tp-signature .tps-hero h1{margin:0;font:700 clamp(28px,6.4cqw,48px)/1.06 Oswald,sans-serif;color:var(--texto)}
 html body .rp-jogador .rp-jornada.csg-central .tp-signature .tps-hero p{margin:8px 0 0;font-size:15px;line-height:1.4;color:#d3dfea}
 /* planos */
 .tps-area{padding:16px 20px 20px;min-width:0}

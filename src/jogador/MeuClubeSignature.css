@@ -10,7 +10,7 @@
 .mcs-dialog :is(button,input,select):focus-visible{outline:2px solid var(--gelo);outline-offset:-2px}
 .mcs-janela{min-width:0;min-height:100%}
 .mcs-cab{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px 12px 24px;background:var(--fundo)}
-.mcs-cab h2{margin:0;font:700 clamp(26px,3vw,36px)/1.1 Oswald,sans-serif;text-transform:uppercase}
+.mcs-cab h2{margin:0;font:700 clamp(26px,3vw,36px)/1.1 Oswald,sans-serif;}
 .mcs-cab button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff17;color:var(--texto);font-size:24px;line-height:1;transition:background .18s}
 .mcs-cab button:hover{background:#ffffff2e}
 
@@ -21,7 +21,7 @@
 .mcs-identidade{display:flex;align-items:center;gap:24px;min-width:0}
 .mcs-escudo{display:grid;place-items:center;flex:none;width:124px;height:124px;filter:drop-shadow(0 8px 18px #000a)}
 .mcs-escudo :is(img,svg){width:118px!important;height:118px!important;object-fit:contain}
-.mcs-identidade h3{margin:2px 0;font:700 clamp(36px,5.6vw,68px)/1.06 Oswald,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.mcs-identidade h3{margin:2px 0;font:700 clamp(36px,5.6vw,68px)/1.06 Oswald,sans-serif;overflow-wrap:anywhere}
 .mcs-liga{font-size:15px;font-weight:600;color:var(--gelo)}
 .mcs-vinculo{font-size:15px;color:#d3dfea}
 .mcs-forca{flex:none;text-align:right}
@@ -90,8 +90,8 @@
 
 /* Conquistas: o dourado fica com as taças */
 .mcs-tacas{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px;margin-bottom:14px}
-.mcs-tacas>div{display:grid;justify-items:center;align-content:start;gap:4px;padding:18px 10px 14px;border:1px solid var(--linha);border-radius:16px;background:radial-gradient(ellipse at 50% 26%,#e6c56a26,transparent 62%),var(--painel);text-align:center}
-.mcs-tacas strong{font:700 32px/1.2 Oswald,sans-serif;color:#f0d28a}
+.mcs-tacas>div{display:grid;justify-items:center;align-content:start;gap:4px;padding:18px 10px 14px;border:1px solid var(--linha);border-radius:16px;background:radial-gradient(ellipse at 50% 26%,#9bdeff26,transparent 62%),var(--painel);text-align:center}
+.mcs-tacas strong{font:700 32px/1.2 Oswald,sans-serif;color:#9bdeff}
 .mcs-tacas span{font-size:13px;color:var(--suave)}
 .mcs-tacas .vf-revelar{animation:none;opacity:1;transform:none}
 

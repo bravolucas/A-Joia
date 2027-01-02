@@ -5,8 +5,8 @@
  border:1px solid var(--linha);border-radius:20px;box-shadow:none;color:var(--texto);
  background:linear-gradient(#0b182899,#0b1828 200px),url('../../arte/diamond/r06-negociacao-contratual-1280.webp') center top/100% auto no-repeat,#0b1828;
 }
-.jh-sig>small,.jh-sig .jh-prazo{font:600 14px Inter,sans-serif;letter-spacing:0;color:var(--gelo);opacity:1}
-.jh-sig #janela-h8-titulo{margin:6px 0 10px;font:700 clamp(28px,3.4vw,42px)/1.1 Oswald,sans-serif;text-transform:uppercase;color:var(--texto)}
+.jh-sig>small,.jh-sig .jh-prazo{font:600 14px Inter,sans-serif;color:var(--gelo);opacity:1}
+.jh-sig #janela-h8-titulo{margin:6px 0 10px;font:700 clamp(28px,3.4vw,42px)/1.1 Oswald,sans-serif;color:var(--texto)}
 .jh-sig>p{max-width:760px;font-size:15px;line-height:1.5;color:#d3dfea;opacity:1}
 html body .jh-sig>p.border{padding:12px 14px;border:0;border-radius:12px;background:#12233ae6}
 .jh-sig>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:20px 0 12px}

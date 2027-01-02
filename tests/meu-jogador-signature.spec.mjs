@@ -121,3 +121,28 @@ for(const reduzido of [false,true])test('quadro intermediário respeita preferê
  else expect(quadros).toContainEqual(['central-transicao-bracos','modelo-04','adaptado',true]);
  expect((await lerSave(page)).c).toEqual(antes.c);
 });
+
+test('piscada localizada acontece em repouso e para com o controle de movimento',async({page})=>{
+ await page.setViewportSize({width:1200,height:900});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ const c=jogador();c.aparencia={modelo:'modelo-01',tom:'escuro',cabelo:'castanho'};
+ await abrir(page,c);const d=page.getByRole('dialog',{name:'Lucas Bravo',exact:true});
+ const antes=await lerSave(page),seletor=d.getByLabel('Pose do atleta'),atleta=d.locator('.mjs-personagem');
+ await seletor.selectOption('central-bracos-cruzados');
+ await expect(atleta).toHaveAttribute('data-pose','central-bracos-cruzados');
+ await expect(atleta).toHaveAttribute('data-living-visivel','true');
+ await d.evaluate(el=>{
+  window.__piscadasLiving=0;
+  const obs=new MutationObserver(()=>{if(el.querySelector('.mjs-personagem[data-piscada-living=true]'))window.__piscadasLiving++});
+  obs.observe(el,{subtree:true,attributes:true,attributeFilter:['data-piscada-living'],childList:true});
+  window.__pararPiscadas=()=>obs.disconnect();
+ });
+ await expect.poll(()=>page.evaluate(()=>window.__piscadasLiving),{timeout:12000}).toBeGreaterThan(0);
+ await d.getByRole('button',{name:'Pausar movimento'}).click();
+ await expect(atleta).not.toHaveAttribute('data-piscada-living','true');
+ const n=await page.evaluate(()=>window.__piscadasLiving);
+ await page.waitForTimeout(5300);
+ expect(await page.evaluate(()=>window.__piscadasLiving)).toBe(n);
+ await page.evaluate(()=>window.__pararPiscadas());
+ expect((await lerSave(page)).c).toEqual(antes.c);
+});

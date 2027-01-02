@@ -69,3 +69,25 @@ test('calibração individual: tecido, cabelo, escudo e personalizações de cad
  assert.equal(selecionarQuadroLiving(catalogo,{aparencia:{modelo:'a'}}),null);
  assert.equal(selecionarQuadroLiving({},{aparencia:{modelo:'modelo-01'}}),null);
 });
+
+import {OLHOS_LIVING,comporPiscadaLiving,catalogarPiscadasLiving} from '../src/comum/piscadaLiving.js';
+test('cada piscada tem arte e altera exclusivamente as pálpebras, nunca alfa ou uniforme',()=>{
+ const glob={};
+ for(let i=1;i<=10;i++){
+  const m='modelo-'+String(i).padStart(2,'0'),nome=m+'/central-piscada.webp';
+  const b=readFileSync(new URL('../arte/jornada/personagens/living-identidades/'+nome,import.meta.url));
+  assert.equal(b.toString('ascii',8,12),'WEBP');assert.equal(b.toString('ascii',12,16),'VP8X');assert(b[20]&16);
+  assert.equal(b.readUIntLE(24,3)+1,720);assert.equal(b.readUIntLE(27,3)+1,768);
+  glob['/living-identidades/'+nome]=nome;
+  const pares=OLHOS_LIVING[m];assert.equal(pares.length,2);
+  const a=new Uint8ClampedArray(720*768*4).fill(255),f=new Uint8ClampedArray(a.length);
+  for(let p=3;p<f.length;p+=4)f[p]=255;
+  const saida=comporPiscadaLiving(a,f,720,768,m);let edits=0;
+  for(let p=0;p<saida.length;p+=4){
+   assert.equal(saida[p+3],a[p+3]);
+   if(saida[p]!==a[p]){const x=p/4%720,y=Math.floor(p/4/720);assert(pares.some(([cx,cy,,,rx,ry])=>Math.hypot((x-cx)/rx,(y-cy)/ry)<1));edits++;}
+  }
+  assert(edits>1000&&edits<4000);
+ }
+ assert.equal(Object.keys(catalogarPiscadasLiving(glob)).length,10);
+});

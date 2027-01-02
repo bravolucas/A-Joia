@@ -1,4 +1,4 @@
-# Living Player 2.5D — lotes 01 e 02
+# Living Player 2.5D — lotes 01, 02 e 03
 
 ## Integração
 - A Central usa os 12 quadros calibrados de cada identidade segundo o evento real em `posesCentral.js`.
@@ -19,3 +19,10 @@
 - `tests/meu-jogador-signature.spec.mjs`: cenário de seleção, pausa, movimento reduzido, número, identidade e persistência. Executar no CI Playwright.
 - CI do lote 01: cinco workflows concluídos com sucesso. Lote 02: 16 testes específicos locais; nova homologação Playwright deve verificar a transição, incluindo movimento reduzido.
 - Sem merge/publicação até homologação. Não confundir presença sintética com rig 3D ou animação articulada.
+
+## Lote 03 — piscadas
+- Dez quadros `central-piscada.webp` individuais, no mesmo diretório de cada identidade.
+- `piscadaLiving.js` alinha os dois olhos de cada modelo com elipses pequenas e bordas suaves; compõe apenas as pálpebras sobre o retrato original. Nada muda fora das regiões; alfa permanece idêntico. A personalização usa a máscara original depois da composição, conservando uniforme, escudo e cor.
+- `usePiscadaLiving.js` prepara o quadro em cache e alterna por 120 ms a cada 4–7 s na pose de braços cruzados. O disparo é independente do motor da carreira e não consome a aleatoriedade da simulação. Pausa, visibilidade e configuração de movimento reduzido interrompem o ciclo.
+- Inspeção local dos dez rostos compostos e dos pixels: 2587–3037 pixels efetivamente alterados por identidade (menos de 0,6% do quadro), zero alterações no alfa. Teste automatizado assegura que nada fora das duas elipses seja modificado.
+- A validação de navegador do último lote é executada pelo CI. As outras poses ainda não possuem quadros de piscada próprios.

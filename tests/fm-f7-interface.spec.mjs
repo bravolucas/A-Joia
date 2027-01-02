@@ -22,21 +22,23 @@ for(const width of [390,1366])test('F7: mercado, comissão pessoal e missão per
  const abrir=()=>page.getByRole('button',{name:/Continuar.*Auditoria Comissao|Modo Treinador.*Auditoria Comissao/}).click();
  const nav=page.getByRole('navigation',{name:'Áreas do treinador'}),painel=page.getByRole('region',{name:'Comissão técnica nominal'});
  const salvo=async()=>{const s=await lerSave(page,SAVE_TREINADOR);return s?.c?.tecnico?.comissaoPessoalF7?.contatos?.some(p=>p.id===id)||false;};
- async function clube(){await abrir();await nav.getByRole('button',{name:'Clube',exact:true}).click();await expect(painel).toBeVisible({timeout:30000});}
+ async function clube(){await abrir();await nav.getByRole('button',{name:'Clube',exact:true}).click();await page.getByRole('navigation',{name:'Áreas do clube'}).getByRole('button',{name:'Comissão'}).click();await expect(painel).toBeVisible({timeout:30000});}
  console.log('[F7] abrir clube e comissão',width);
  await clube();
- await painel.getByRole('button',{name:'Adicionar à lista de confiança'}).click();
- // O painel também tem o status do editor de bolas paradas (F4.6); validar a mensagem da comissão.
+ await painel.getByRole('button',{name:/Olheiro da base/}).click();await painel.getByRole('button',{name:'Adicionar à lista de confiança'}).click();
  await expect(painel.getByRole('status').filter({hasText:'Profissional incluído na lista de confiança.'})).toHaveText('Profissional incluído na lista de confiança.');
  await expect.poll(salvo,{timeout:30000}).toBe(true);
+ if(width===390)await painel.getByRole('button',{name:'Fechar cargo'}).click();
+ await painel.getByRole('navigation',{name:'Comissão'}).getByRole('button',{name:'Contratar'}).click();
  const situacao=painel.getByRole('combobox',{name:'Situação',exact:true});await expect(situacao).toBeVisible({timeout:15000});await situacao.selectOption('equipe',{timeout:15000});
  await painel.getByLabel('Nome ou clube').fill('joao auditor');
- await expect(painel.getByRole('row').filter({hasText:'João Auditor'})).toHaveCount(1);
+ await expect(painel.getByRole('listitem').filter({hasText:'João Auditor'})).toHaveCount(1);
  await page.screenshot({path:info.outputPath('f7-comissao-'+width+'.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  console.log('[F7] recarregar comissão',width);
- await page.reload();await clube();await expect(painel.getByRole('button',{name:'Retirar da lista de confiança'})).toBeVisible();
+ await page.reload();await clube();await painel.getByRole('button',{name:/Olheiro da base/}).click();await expect(painel.getByRole('button',{name:'Retirar da lista de confiança'})).toBeVisible();
  await painel.getByRole('button',{name:'Retirar da lista de confiança'}).click();await expect.poll(salvo,{timeout:30000}).toBe(false);
+ if(width===390)await painel.getByRole('button',{name:'Fechar cargo'}).click();
  console.log('[F7] abrir recrutamento',width);
  await nav.getByRole('button',{name:'Transferências',exact:true}).click();
  const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});

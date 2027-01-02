@@ -46,9 +46,10 @@ for(const width of [320,390,768,1024,1366])test(`central do treinador: próximo 
  await page.evaluate(()=>scrollTo(0,0));
  for(const nome of ['Elenco','Transferências','Calendário','Competições','Estatísticas','Carreira','Clube','Treinadores','Visão geral']){
   await nav.getByRole('button',{name:nome,exact:true}).click();await expect(nav.getByRole('button',{name:nome,exact:true})).toHaveAttribute('aria-current','page');
-  const titulo=page.locator('.ctm-page-heading h1');await expect(titulo).toBeInViewport();
+  // Transferências e Clube têm cabeçalho próprio na História, com as abas.
+  const topo=['Transferências','Clube'].includes(nome)?'.mk-topo':'.ctm-page-heading',titulo=page.locator(topo+' h1');await expect(titulo).toBeInViewport();
   // Uma grade vazando entre áreas espreme o título e cria colunas fantasmas.
-  const larguras=await page.evaluate(()=>{const m=document.querySelector('.ct-manager-main');return [document.querySelector('.ctm-page-heading').getBoundingClientRect().width,m.clientWidth-parseFloat(getComputedStyle(m).paddingLeft)-parseFloat(getComputedStyle(m).paddingRight)];});
+  const larguras=await page.evaluate(topo=>{const m=document.querySelector('.ct-manager-main');return [document.querySelector(topo).getBoundingClientRect().width,m.clientWidth-parseFloat(getComputedStyle(m).paddingLeft)-parseFloat(getComputedStyle(m).paddingRight)];},topo);
   expect(larguras[0],nome).toBeGreaterThan(larguras[1]-2);
   expect(await semEstouro(page),nome).toBe(true);
  }

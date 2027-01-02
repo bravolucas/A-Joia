@@ -37,9 +37,10 @@ for(const width of [390,1366]){
   const nav=page.getByRole('navigation',{name:'Áreas do treinador'});
   await foto(page,'r33-chegada-estadio',width,info);
   await nav.getByRole('button',{name:'Clube',exact:true}).click();
-  await fundo(page,page.getByRole('region',{name:'Imprensa e torcida'}).locator('.ctm-panel-heading'),'r05-sala-imprensa',width,info);
-  await foto(page,'r36-comissao-tecnica',width,info);
-  await foto(page,'r23-categorias-base',width,info,page.locator('.dx-academia-cenario img'));
+  await fundo(page,page.getByRole('region',{name:'Imprensa e torcida'}).locator('.cl-foto'),'r05-sala-imprensa',width,info);
+  const clube=page.getByRole('navigation',{name:'Áreas do clube'});
+  await clube.getByRole('button',{name:'Comissão'}).click();await foto(page,'r36-comissao-tecnica',width,info);
+  await clube.getByRole('button',{name:'Base'}).click();await foto(page,'r23-categorias-base',width,info);
   await nav.getByRole('button',{name:'Transferências',exact:true}).click();
   const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});
   await areas.getByRole('button',{name:/^Planejar/}).click();await page.getByRole('navigation',{name:'Planejar',exact:true}).getByRole('button',{name:'Olheiros'}).click();

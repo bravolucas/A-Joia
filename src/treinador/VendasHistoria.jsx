@@ -47,8 +47,8 @@ function Renovacao({j,g,resumo,pode,ocupado,agir,tipo}){
    <div className="mk-acoes mk-duas"><button type="button" className="mk-principal" disabled={!pode||ocupado||!p.aceita||semLuvas||semTeto} onClick={()=>agir(tipo,j.id,{anos,papel,luvasPct,salario})}>{ocupado?'Assinando…':'Renovar contrato'}</button></div>
    <p className="mk-rodape">Prometer um papel entra na cobrança de minutos dele.</p></div></article>;
 }
-function Contratos({g,aberta,intermediaria,ocupado,agir}){
- const [id,S]=useState(null),resumo=resumoGestaoTecnico(g),renovado=j=>g.movimentos.some(m=>m.tipo==='renovacao'&&m.jogador===j.id&&m.ano===g.ano);
+function Contratos({g,aberta,intermediaria,ocupado,agir,inicial}){
+ const [id,S]=useState(inicial||null),resumo=resumoGestaoTecnico(g),renovado=j=>g.movimentos.some(m=>m.tipo==='renovacao'&&m.jogador===j.id&&m.ano===g.ano);
  const lista=g.elenco.filter(j=>!j.emprestimo&&j.contrato<=2&&!renovado(j)).sort((a,b)=>a.contrato-b.contrato||b.qualidade-a.qualidade),j=lista.find(x=>chave(x)===id)||lista[0];
  if(!j)return <section className="ctm-panel mk-bloco"><h2>Contratos em dia</h2><p>Nenhum contrato chega ao fim nos próximos dois anos.</p></section>;
  return <div role="region" aria-label="Contratos a renovar"><Decisao rotulo="Contratos perto do fim" atual={chave(j)} onEscolher={S} itens={lista.map(x=>({id:chave(x),marca:x.posicao||x.setor,nome:x.nome,detalhe:x.contrato<=1?'Acaba este ano':'Acaba no próximo ano',numero:x.qualidade}))}><Renovacao key={chave(j)} j={j} g={g} resumo={resumo} pode={aberta||intermediaria} tipo={intermediaria?'renovacao-intermediaria':'renovacao'} ocupado={ocupado} agir={agir}/></Decisao></div>;
@@ -61,16 +61,16 @@ function Dispensas({c,onNegociar}){
   {q&&<div className="mk-rescisao"><p>{q.motivo}</p>{Number.isFinite(q.custo)&&<dl className="mk-precos"><div><dt>Você paga agora</dt><dd>{dinheiro(q.custo)}</dd></div><div><dt>Alívio na folha por mês</dt><dd>{dinheiro(q.salario)}</dd></div></dl>}{q.status==='negociavel'&&<button type="button" className="mk-perigo" disabled={ocupado||!onNegociar} onClick={dispensar}>{ocupado?'Salvando…':'Confirmar rescisão e liberar atleta'}</button>}</div>}
   {mensagem&&<p role="status" className="mk-aviso">{mensagem}</p>}</section>;
 }
-export default function VendasHistoria({c,janela,onNegociar}){
+export default function VendasHistoria({c,janela,onNegociar,renovar}){
  const t=c.tecnico,g=t.gestao,pedidos=pedidosSaidaHistoria(t),ofertas=ofertasPendentesTecnico(g).length,vencem=g.elenco.filter(j=>!j.emprestimo&&j.contrato<=1).length;
- const [aba,A]=useState(ofertas?'ofertas':'contratos'),[ocupado,O]=useState(false),[aviso,M]=useState(null),aberta=janela.aberta;
+ const [aba,A]=useState(renovar||!ofertas?'contratos':'ofertas'),[ocupado,O]=useState(false),[aviso,M]=useState(null),aberta=janela.aberta;
  const agir=async(tipo,id,extra)=>{if(ocupado||!onNegociar)return;O(true);M(null);try{const r=await onNegociar(tipo,id,extra);if(r?.texto)M(r);}catch(e){M({erro:true,texto:e.message});}finally{O(false);}};
  return <div className="mk-vendas"><nav className="mk-segmentos" aria-label="Vender e renovar">{[['ofertas','Ofertas',ofertas],['contratos','Renovar',vencem],['elenco','Meu elenco'],['rescisao','Rescindir']].map(([id,nome,n])=><button type="button" key={id} aria-pressed={aba===id} onClick={()=>{A(id);M(null);}}>{nome}{n>0&&<b>{n}</b>}</button>)}</nav>
   {!aberta&&<p className="mk-aviso">{janela.motivo}</p>}
   {aviso&&<p className={aviso.erro?'mk-aviso mk-erro':'mk-aviso'} role={aviso.erro?'alert':'status'}>{aviso.texto}</p>}
   {pedidos.length>0&&aba==='ofertas'&&<section className="ctm-panel mk-bloco" aria-label="Pedidos de saída"><h3>Pediram para sair</h3><p>Jogaram menos do que esperavam. Podem atrair mais ofertas na próxima janela; nenhuma venda é automática.</p><ul className="mk-emprestimos">{pedidos.map(p=><li key={p.id}><b>{p.posicao}</b><span>{p.nome}<small>{p.anoOrigem}</small></span><span>{Math.round(p.proporcao*100)}% dos minutos<small>Esperava {Math.round(p.meta*100)}%</small></span></li>)}</ul></section>}
   {aba==='ofertas'&&<Ofertas g={g} aberta={aberta} ocupado={ocupado} agir={agir}/>}
-  {aba==='contratos'&&<Contratos g={g} aberta={aberta} intermediaria={!!janela.janelaIntermediariaHabilitada} ocupado={ocupado} agir={agir}/>}
+  {aba==='contratos'&&<Contratos inicial={renovar?.id} g={g} aberta={aberta} intermediaria={!!janela.janelaIntermediariaHabilitada} ocupado={ocupado} agir={agir}/>}
   {aba==='elenco'&&<GestaoElenco c={c} onNegociar={onNegociar} integrada soElenco/>}
   {aba==='rescisao'&&<Dispensas c={c} onNegociar={onNegociar}/>}</div>;
 }

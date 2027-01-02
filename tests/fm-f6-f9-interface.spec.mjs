@@ -33,7 +33,7 @@ for(const width of [390,1366])test('F6/F9: promessa e diagnóstico da academia e
  await expect(painel.getByText('Compromisso de minutos · Em acompanhamento',{exact:true})).toBeVisible();
  await nav.getByRole('button',{name:'Transferências',exact:true}).click();
  await page.getByRole('navigation',{name:'Áreas de recrutamento'}).getByRole('button',{name:/^Planejar\b/}).click();
- await page.getByText('Diagnóstico financeiro e institucional',{exact:true}).click();
+ await page.getByRole('button',{name:'Diretoria e finanças',exact:true}).click();
  await expect(page.getByText(/Sem meta de formação pactuada/)).toBeVisible();
  await page.screenshot({path:info.outputPath('f9-formacao-'+width+'.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

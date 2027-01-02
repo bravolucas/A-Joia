@@ -77,9 +77,15 @@ test('proposta recusada mostra a resposta e o ajuste; aceita, fecha a contrataç
 });
 test('planejar leva aos contratos e renovar assina uma única vez',async({page})=>{
  await page.setViewportSize({width:1366,height:844});await abrir(page,carreira());const areas=page.getByRole('navigation',{name:'Áreas de recrutamento'});
- await areas.getByRole('button',{name:/^Planejar/}).click();await expect(page.getByRole('region',{name:'Planejamento de elenco'})).toBeVisible();
- await page.getByRole('region',{name:'Projeção de contratos'}).getByRole('button',{name:'Ver contratos'}).click();await expect(areas.getByRole('button',{name:/^Vender/})).toHaveAttribute('aria-pressed','true');
- await page.getByRole('navigation',{name:'Vender e renovar',exact:true}).getByRole('button',{name:/^Renovar/}).click();
+ const planejar=areas.getByRole('button',{name:/^Planejar/}),plano=page.getByRole('region',{name:'Planejamento de elenco'});await planejar.click();
+ // O quadro risca quem sai no ano escolhido e leva à ação daquela posição.
+ const anos=plano.getByRole('group',{name:'Ano'}).getByRole('button'),riscados=plano.locator('.pla-campo [data-sai]');await expect(anos).toHaveCount(3);
+ await anos.nth(0).click();await expect(riscados).toHaveCount(0);await anos.nth(1).click();const saem=await riscados.count();expect(saem).toBeGreaterThan(0);
+ await anos.nth(2).click();expect(await riscados.count()).toBeGreaterThanOrEqual(saem);await anos.nth(1).click();
+ await plano.getByRole('button',{name:/^Volante:/}).click();await plano.getByRole('button',{name:'Procurar volante'}).click();
+ await expect(page.getByRole('region',{name:'Opções para Volante'})).toBeVisible();await planejar.click();
+ await plano.locator('.pla-campo li:has([data-sai]) button').first().click();const botao=plano.getByRole('button',{name:/^Renovar com /}).first(),nome=(await botao.getAttribute('aria-label')).replace('Renovar com ','');await botao.click();
+ await expect(page.getByRole('article',{name:'Renovação de '+nome})).toBeVisible();await expect(areas.getByRole('button',{name:/^Vender/})).toHaveAttribute('aria-pressed','true');
  const contratos=page.getByRole('region',{name:'Contratos a renovar'}),lista=contratos.getByRole('list',{name:'Contratos perto do fim'}).getByRole('button');const total=await lista.count();expect(total).toBeGreaterThan(0);
  // Escolhe o primeiro contrato cujo aumento cabe no caixa e no limite de salários.
  const renovar=contratos.getByRole('button',{name:'Renovar contrato'});let achou=false;for(let i=0;i<total&&!achou;i++){await lista.nth(i).click();achou=await renovar.isEnabled();}

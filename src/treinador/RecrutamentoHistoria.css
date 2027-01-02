@@ -2,19 +2,19 @@
 .rh{display:grid;gap:16px;min-width:0}.rh>*{min-width:0}
 html body .rp.ct-root .ct.ct-manager.ct-sig{
  /* Botões e campos do planejamento, da base e do histórico */
- :is(.peh,.ctr,[aria-label="Mercado de empréstimos da base"]) button:not(.ajoia-entity-link,.ctm-text-button){min-height:44px;padding:0 16px;border:1px solid var(--linha);border-radius:10px;background:none;color:var(--texto);font:600 14px Inter,sans-serif;cursor:pointer}
- :is(.peh,.ctr,[aria-label="Mercado de empréstimos da base"]) button:not(.ajoia-entity-link):hover:not(:disabled){border-color:var(--gelo)}
- :is(.peh,.ctr,[aria-label="Mercado de empréstimos da base"]) button:disabled{opacity:.5;cursor:not-allowed}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"]) button:not(.ajoia-entity-link,.ctm-text-button){min-height:44px;padding:0 16px;border:1px solid var(--linha);border-radius:10px;background:none;color:var(--texto);font:600 14px Inter,sans-serif;cursor:pointer}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"]) button:not(.ajoia-entity-link):hover:not(:disabled){border-color:var(--gelo)}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"]) button:disabled{opacity:.5;cursor:not-allowed}
  :is(.ctr,[aria-label="Mercado de empréstimos da base"]) :is(select,input:not([type=checkbox])){width:100%;min-width:0;max-width:none;min-height:46px;padding:0 12px;border:1px solid var(--linha);border-radius:10px;background:var(--interno);color:var(--texto);font:500 15px Inter,sans-serif}
  :is(.ctr,[aria-label="Mercado de empréstimos da base"]) label{display:grid;gap:6px;min-width:0;font-size:14px;color:var(--suave)}
  .ctr .ctr-check{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:46px;color:var(--texto);accent-color:var(--gelo)}
 
  /* Base, planejamento, rescisões e negócios do mundo */
- :is(.peh,.ctr,[aria-label="Mercado de empréstimos da base"]){padding:22px;display:grid;gap:16px;align-content:start}
- :is(.peh,.ctr,[aria-label="Mercado de empréstimos da base"])>*{margin:0;min-width:0}
- :is(.peh,.ctr,[aria-label="Mercado de empréstimos da base"])>.ctm-panel-heading{padding:0;min-height:0;border:0;background:none}
- :is(.peh,.ctr,[aria-label="Mercado de empréstimos da base"]) :is(.ctm-panel-heading h2,.ctm-panel-heading h3,&>h3){margin:0;font:700 24px/1.2 Oswald,sans-serif}
- :is(.peh,.ctr,[aria-label="Mercado de empréstimos da base"]) :is(p,li,summary){font-size:15px;line-height:1.5}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"]){padding:22px;display:grid;gap:16px;align-content:start}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"])>*{margin:0;min-width:0}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"])>.ctm-panel-heading{padding:0;min-height:0;border:0;background:none}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"]) :is(.ctm-panel-heading h2,.ctm-panel-heading h3,&>h3){margin:0;font:700 24px/1.2 Oswald,sans-serif}
+ :is(.ctr,[aria-label="Mercado de empréstimos da base"]) :is(p,li,summary){font-size:15px;line-height:1.5}
  [aria-label="Mercado de empréstimos da base"] .sch-filtros{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:12px}
  :is(.ctr,[aria-label="Mercado de empréstimos da base"]) .ctm-table-scroll{margin:0;border:1px solid var(--linha);border-radius:12px;max-height:720px;overflow:auto}
  :is(.ctr,[aria-label="Mercado de empréstimos da base"]) .ctm-table{width:100%;font-size:15px}
@@ -23,23 +23,6 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
  [aria-label="Mercado de empréstimos da base"] .sch-negociacao{display:grid;gap:12px;padding:18px;border:0;border-radius:12px;background:var(--interno)}
  .rh .ge-integrada{margin:0;padding:22px;border:1px solid var(--linha);border-radius:16px;background:var(--painel)}
 
- .peh-metricas{gap:12px}
- .peh-metricas article{padding:16px;border:0;border-radius:12px;background:var(--interno)}
- .peh-metricas :is(small,span),.peh-nota,.peh-linha small{font-size:14px;opacity:1;color:var(--suave)}
- .peh-metricas strong{font:700 30px/1.1 Oswald,sans-serif;color:var(--texto)}
- .peh-alerta{padding:16px 18px;border:0;border-radius:12px;background:var(--interno)}
- .peh-alerta>strong{font-size:16px}
- .peh-alerta p,.peh-detalhe p{font-size:15px}
- .peh-titulo h3{font:700 20px/1.2 Oswald,sans-serif}
- .peh-lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
- .peh-linha{border:0;border-radius:12px;background:var(--interno)}
- .peh-linha>button:not(.ajoia-entity-link,.ctm-text-button){width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:12px;font-weight:500}
- .peh-linha>button{grid-template-columns:44px minmax(0,1fr) 72px 56px 14px}
- .peh-linha>button>b{font:700 20px/1 Oswald,sans-serif;color:var(--gelo)}
- .peh-urgente>button>b{color:#ffb4a8}
- .peh-linha strong{font-size:15px}
- .peh-futuro b{font:700 18px/1.1 Oswald,sans-serif}
- .peh-detalhe{padding:4px 16px 14px}
 
  .ctr .ctm-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .ctr .ctm-metrics strong,.ctr .ctr-dinheiro{font:700 26px/1.2 Oswald,sans-serif;color:var(--texto)}
@@ -55,15 +38,11 @@ html body .rp.ct-root .ct.ct-manager.ct-sig{
  .ctr-vazio{padding:0;color:var(--suave)}
 
  @media(max-width:900px){
-  .peh-lista{grid-template-columns:minmax(0,1fr)}
   .ctr-filtros,[aria-label="Mercado de empréstimos da base"] .sch-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}
  }
  @media(max-width:650px){
-  .peh,.ctr,[aria-label="Mercado de empréstimos da base"]{padding:16px}
+  .ctr,[aria-label="Mercado de empréstimos da base"]{padding:16px}
   .rh .ge-integrada{padding:16px}
-  .peh-linha>button{grid-template-columns:38px minmax(0,1fr) 66px 48px 10px}
-  .peh-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .peh-linha :is(strong,small){font-size:14px}
   .ctr .ctm-table-scroll{border:0;max-height:none}
   .ctr .ctr-tabela tbody{padding:0}
   .ctr .ctr-tabela tr{border:0;border-radius:12px;background:var(--interno)}

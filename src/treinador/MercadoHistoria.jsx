@@ -33,7 +33,7 @@ function Comparacao({atletas,onTirar,onVoltar,onAbrir}){
  return <section className="mk-comparacao ctm-panel" aria-label="Comparação de jogadores"><header><h2>Comparação</h2><button type="button" onClick={onVoltar}>‹ Voltar</button></header><div tabIndex={0} role="region" aria-label="Tabela de comparação"><table><thead><tr><th scope="col"><span className="mk-oculto">Dado</span></th>{atletas.map(j=><th scope="col" key={j.id}>{j.clube&&<Escudo nome={j.clube} size={48}/>}<button type="button" className="mk-nome" onClick={()=>onAbrir(j.id)}>{j.nome}</button><button type="button" onClick={()=>onTirar(j.id)} aria-label={'Retirar '+j.nome}>Retirar</button></th>)}</tr></thead><tbody>{linhas.map(([n,f,forte])=><tr key={n}><th scope="row">{n}</th>{atletas.map(j=><td key={j.id} data-forte={forte&&f(j)!=='?'||undefined}>{f(j)}</td>)}</tr>)}</tbody></table></div><p className="mk-rodape">“?” é o que os relatórios ainda não mostram. Atributos aparecem só no relatório aprofundado.</p></section>;
 }
 /** Contratar: uma busca só, quatro jeitos de procurar e a mesma ficha em todos. */
-export default function MercadoHistoria({c,elenco,plano,financas,onAcao,onNegociar}){
+export default function MercadoHistoria({c,elenco,plano,financas,onAcao,onNegociar,pedido}){
  const s=estadoScoutingHistoria(c),t=c.tecnico;
  const [modo,MO]=useState('reforcos'),[f,F]=useState(FILTROS_VAZIOS),[sel,SEL]=useState(null),[liga,LG]=useState(t.liga),[clube,CL]=useState(null),[timeAberto,TA]=useState(false),[posicao,P]=useState(null),[ids,C]=useState([]),[tela,T]=useState(null),[mensagem,M]=useState(''),raiz=useRef(null);
  const todos=useMemo(()=>pesquisarScoutingHistoria(c,{ordem:'nome'}),[c]),ligas=useMemo(()=>agruparTimesMercado(todos),[todos]),porId=useMemo(()=>new Map(todos.map(j=>[j.id,j])),[todos]);
@@ -45,6 +45,8 @@ export default function MercadoHistoria({c,elenco,plano,financas,onAcao,onNegoci
  const reforcos=useMemo(()=>{if(modo!=='reforcos')return {cabem:true,lista:[],total:0};const nota=j=>j.relatorio?.faixa[0]??-1,ordena=l=>l.sort((a,b)=>nota(b)-nota(a));const dentro=pesquisarScoutingHistoria(c,{posicao:alvoPos,dentroOrcamento:true,ordem:'valor',direcao:'desc'}),total=todos.filter(j=>j.posicao===alvoPos).length;
   return dentro.length?{cabem:true,lista:ordena(dentro).slice(0,6),total}:{cabem:false,lista:pesquisarScoutingHistoria(c,{posicao:alvoPos,ordem:'valor',direcao:'asc'}).slice(0,6),total};},[c,modo,alvoPos,todos]);
  const observados=useMemo(()=>todos.filter(j=>j.observado),[todos]),obsoletos=s.observados.filter(id=>!porId.has(id)),comparados=useMemo(()=>compararScoutingHistoria(c,ids),[c,ids]);
+ // O planejamento abre os reforços já na posição escolhida.
+ useEffect(()=>{if(pedido){mudarModo('reforcos');P(pedido.posicao);}},[pedido]);
  const padrao=modo==='jogadores'?resultados[0]:modo==='observados'?observados[0]:null,atleta=(sel!==null&&porId.get(sel))||padrao||null,aberta=sel!==null&&!!atleta;
  useEffect(()=>{if(tela)raiz.current?.scrollIntoView({block:'start',behavior:'instant'});},[tela]);
  const mudarModo=m=>{MO(m);SEL(null);TA(false);T(null);M('');},abrir=id=>{SEL(id);T(null);M('');},acao=(tipo,id)=>onAcao({tipo,id,clube:s.clube,ano:s.ano});

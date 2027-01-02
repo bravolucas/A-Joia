@@ -48,10 +48,12 @@ function RevelacaoDesafio({ resultado, progresso }) {
   </div>;
 }
 
-export default function DesafioTemporada({ c, resultado, onEscolher, onContinuar }) {
+export default function DesafioTemporada({ c, resultado, onEscolher, onContinuar, onRevelado }) {
   const raiz = useRef(null);
   const { progresso, revelar } = useRevelacao(resultado);
   const animando = progresso < 1;
+  // Sinal exclusivamente visual: somente depois da revelação real, inclusive ao pular.
+  useEffect(() => { if (resultado && !animando) onRevelado?.(resultado); }, [resultado, animando, onRevelado]);
   const contagem = Math.max(0, (progresso - .55) / .45);
   const nivel = resultado ? Math.round(resultado.ovrAntes + (resultado.ovrDepois - resultado.ovrAntes) * (1 - (1 - contagem) ** 3)) : 0;
   useEffect(() => {

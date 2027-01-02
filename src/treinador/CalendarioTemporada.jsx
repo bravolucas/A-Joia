@@ -4,6 +4,8 @@ import ResumoPartida from '../comum/ResumoPartida.jsx';
 import React,{useMemo,useState} from 'react';
 import {Escudo} from './uiTreinador.jsx';
 import LinkEntidade from '../historia/LinkEntidade.jsx';
+import TextoComLinks from '../historia/TextoComLinks.jsx';
+import {corCompeticao} from '../competicoes/corCompeticao.js';
 import {rodadaAutomaticaCopa} from './copasEscolha.js';
 import {rotuloDia,rotuloData} from '../competicoes/calendarioCopas.js';
 import {INTERVENCOES_TECNICO,proximoCompromissoTecnico,agendaCalendarioTecnico,tabelaCalendarioTecnico,forcaClubeTecnico} from './tecnico.js';
@@ -97,9 +99,9 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
    <summary>Calendário · simular até uma data</summary>
    <p className="cal-instrucao">Escolha um dia: tudo antes dele é simulado com a estratégia padrão, sem paradas, e o jogo volta a você nesse dia.</p>
    {meses.map(m=><div key={m.mes} className="cal-mes"><h3>{m.mes}</h3><ol>{m.itens.map((x,i)=>{
-    const primeiro=x===lista[0];
-    return <li key={x.chave} className={x.tipo==='copa'?'cal-item cal-item-copa':'cal-item'}>
-     <time>{rotuloDia(x.data,t.ano).split(' ')[0]}</time>
+    const primeiro=x===lista[0],rival=palco&&jogoDaAgenda(x,clube)?.rival.nome;
+    return <li key={x.chave} className={x.tipo==='copa'?'cal-item cal-item-copa':'cal-item'} style={palco?{'--comp':corCompeticao(compDaData(x),x.tipo==='copa'?null:dados.ligaId,x.campanha?.tipo)}:undefined}>
+     <time>{rotuloDia(x.data,t.ano).split(' ')[0]}</time>{palco&&(rival?<Escudo nome={rival} size={30}/>:<i/>)}
      <span className="cal-item-jogo">{x.tipo==='copa'?<><LinkEntidade tipo="competicao" nome={x.campanha.nome}/>{x.decisao?<> · <LinkEntidade tipo="clube" nome={x.decisao.adversario}/></>:''}</>
       :x.adversario?.folga?<em>Folga · rodada {x.rodada}</em>:<>{x.tipo==='playoff'?`Playoff · ${x.fase}`:x.fase?`${nomeLiga} · ${x.fase}`:`${nomeLiga} ${x.rodada}ª`} · {(x.adversario?.casa??x.casa)?'vs':'em'} <LinkEntidade tipo="clube" nome={x.adversario?.nome??x.adversario}/></>}</span>
      {primeiro?<span className="cal-hoje">Próximo</span>:<button type="button" disabled={ocupado||manualPendente} onClick={()=>acao({modo:'ate',data:x.data})} aria-label={`Simular até ${rotuloDia(x.data,t.ano)}`}>Ir para este dia</button>}
@@ -118,7 +120,7 @@ export default function CalendarioTemporada({dados,ocupado,onAcao,onAbrirCopa,on
  const posicoes=!(palco&&modoJogador)&&tabela.length>0&&<section className="cal-bloco" aria-label="Classificação da liga"><h3>{signature?"Classificação · ":""}{nomeLiga}</h3>{montarTabela()}</section>;
 
  const pelomundo=(noticias.length>0||lideres.length>0)&&<section className="cal-bloco" aria-label="Pelo mundo"><h3>Pelo mundo</h3>
-   {noticias.length>0&&<ul className="cal-noticias">{noticias.map((n,i)=><li key={i}><small>{LIGAS[n.liga]?.nome||n.liga}</small>{n.texto}</li>)}</ul>}
+   {noticias.length>0&&<ul className="cal-noticias">{noticias.map((n,i)=><li key={i}><small>{LIGAS[n.liga]?.nome||n.liga}</small><span><TextoComLinks>{n.texto}</TextoComLinks></span></li>)}</ul>}
    {lideres.length>0&&<ul className="cal-lideres">{lideres.map(x=><li key={x.liga}><small>{LIGAS[x.liga]?.nome||x.liga}{x.progresso>=1?' · encerrada':''}</small><span><LinkEntidade tipo="clube" nome={x.lider.nome}/> <b>{x.lider.pontos} pts</b></span></li>)}</ul>}
   </section>;
  // Na História, o próximo jogo ocupa o palco e o resto fica em duas colunas; o jogador tem também o painel de competições.

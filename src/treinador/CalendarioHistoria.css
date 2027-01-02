@@ -1,0 +1,78 @@
+/* Calendário do treinador na História. --comp é a cor da competição de cada jogo. */
+html body .rp.ct-root .ct.ct-manager.ct-sig .cx{
+ button{font-family:Inter,sans-serif;cursor:pointer;&:disabled{opacity:.5;cursor:not-allowed}}
+ :is(ol,ul){margin:0;padding:0;list-style:none}
+ .ajoia-entity-link{display:inline;min-height:0;padding:0;text-align:inherit;color:inherit;text-decoration:underline #9bdeff80 1px;text-underline-offset:4px;&:hover{color:var(--gelo);text-decoration-color:var(--gelo)}}
+ .cx-botao{min-height:46px;padding:0 16px;border:1px solid var(--linha);border-radius:10px;background:none;color:var(--texto);font-size:15px;font-weight:600;&:hover:not(:disabled){border-color:var(--gelo)}}
+ .cx-principal{min-height:52px;padding:0 20px;border:0;border-radius:10px;background:var(--gelo);color:var(--tinta);font-size:16px;font-weight:700;&:hover:not(:disabled){background:#c8eeff}}
+ .cx-selo{display:inline-grid;flex:none;place-items:center;width:30px;height:30px;border-radius:8px;background:#ffffff2b;font:700 15px Oswald,sans-serif;font-style:normal;color:#fff;&[data-r=V]{background:var(--bom);color:#06281a} &[data-r=D]{background:#ff9d8f;color:#3a0d07}}
+ .cx-nota{font-size:14px;line-height:1.5;color:var(--suave)}
+ .cx-mesa{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start;&[data-visao=temporada]{grid-template-columns:minmax(0,1fr)} &:not(:has(.cx-barra)){grid-template-columns:minmax(0,1fr);.cx-agenda{display:none}}}
+ .cx-agenda{display:grid;gap:18px;min-width:0}
+ .cx-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+ .cx-legenda{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;font-weight:600;span{display:flex;align-items:center;gap:8px;min-height:32px;&:before{content:"";width:14px;height:14px;border-radius:4px;background:var(--comp)}}}
+ .cx-passar{display:flex;justify-content:space-between;gap:12px}
+
+ /* Mês em quadros */
+ .cx-mes{min-width:0;header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:10px;h2{font:700 24px/1.2 Oswald,sans-serif} span{font-size:14px;color:var(--suave)}}
+  ol{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  li{--sessao:#7f93a8;display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:96px;border-radius:10px;background:var(--painel);overflow:hidden;
+   &>small{padding:8px 10px 0;font-size:13px;font-weight:600;color:#8ba0b5} &>span{padding:0 6px 10px 10px;font-size:12px;font-weight:600;color:#c8d6e4;overflow-wrap:anywhere}
+   &[data-sessao]{box-shadow:inset 4px 0 var(--sessao)} &[data-sessao=recuperacao]{--sessao:var(--bom)} &[data-sessao=tecnica]{--sessao:var(--gelo)} &[data-sessao=tatica]{--sessao:#6f9cff} &[data-sessao=fisico]{--sessao:var(--falta)}
+   &[data-jogos]{overflow:visible;gap:4px}}
+  button{position:relative;flex:1;width:100%;min-width:0;min-height:96px;padding:0;border:0;border-top:5px solid var(--comp);border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--comp) 18%,var(--interno)),var(--interno) 75%);color:var(--texto);transition:transform .15s;
+   &:hover{transform:translateY(-2px)} &[aria-pressed=true]{outline:3px solid var(--gelo);outline-offset:-1px}
+   &>*{position:absolute} small{left:10px;top:5px;font-size:13px;font-weight:700;color:#d8e4ef} img,&>span{right:9px;top:7px} small+:is(img,svg,span){left:34px;right:auto;top:4px}
+   b{left:10px;bottom:8px;font:700 19px/1 Oswald,sans-serif;white-space:nowrap} .cx-selo{right:8px;bottom:7px;width:24px;height:24px;border-radius:6px;font-size:13px} &[data-proximo] b{color:var(--gelo);font-size:17px}}}
+
+ /* Jogo selecionado */
+ .cx-painel{min-width:0;border-radius:18px;background:var(--painel);overflow:hidden;scroll-margin-top:84px;
+  &>header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-top:5px solid var(--comp);background:color-mix(in srgb,var(--comp) 17%,var(--painel));h2{font:700 20px/1.2 Oswald,sans-serif} p{margin-top:2px;font-size:14px;color:#d8e4ef}}}
+ .cx-duelo{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;&>div{display:grid;justify-items:center;align-content:start;gap:4px;height:100%;padding:26px 10px 22px} &>div:first-child{background:linear-gradient(90deg,var(--cor,#1b3a55),transparent)} &>div:last-child{background:linear-gradient(-90deg,var(--cor,#1b3a55),transparent)}
+  h3{margin-top:6px;font:700 20px/1.2 Oswald,sans-serif;overflow-wrap:anywhere} small{font-size:13px;text-wrap:balance;color:#d8e4ef} &>b{font:700 28px/1 Oswald,sans-serif;white-space:nowrap}}
+ .cx-folga{padding:28px 20px;font-size:16px}
+ .cx-acoes{display:grid;gap:12px;padding:20px;p{font-size:14px;line-height:1.5;color:var(--suave)} dl{display:grid;grid-template-columns:repeat(3,auto);gap:8px;&>div{padding:11px 10px;border-radius:10px;background:var(--interno)}} dt{font-size:13px;color:var(--suave)} dd{font:700 20px/1.3 Oswald,sans-serif}
+  .cx-final{display:flex;align-items:center;gap:12px;font:700 20px/1.2 Oswald,sans-serif;color:var(--texto)}}
+ .cx-dossie{display:grid;gap:10px;padding:16px;border-radius:12px;background:var(--interno);b{color:var(--texto)} li{position:relative;padding:4px 0 4px 16px;font-size:14px;line-height:1.45;&:before{content:"";position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--gelo)}}}
+ .cx-vazio{display:grid;align-content:end;gap:6px;min-height:280px;padding:28px;background:linear-gradient(0deg,#0b1828f2,#0b182840),var(--dx-cenario-desktop,none) center/cover,var(--painel);h2{font:700 28px/1.2 Oswald,sans-serif} p{font-size:16px;color:#d8e4ef}}
+ .cx-marco{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:20px 24px;border:2px solid var(--gelo);border-radius:18px;background:var(--painel);h2{font:700 24px/1.2 Oswald,sans-serif} p{color:var(--suave)}}
+ .cx-detalhes{display:grid;gap:14px;min-width:0;&>div:first-child{display:flex;flex-wrap:wrap;gap:10px}}
+ .cx-painel .cx-detalhes>div:first-child button{flex:1 1 100%}
+ .cx-escalacao{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;padding:16px;border-radius:12px;background:var(--interno);h4{margin-bottom:6px;font:700 17px/1.2 Oswald,sans-serif} li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;font-size:15px} b{font:600 14px Oswald,sans-serif;color:var(--gelo)} small{font-size:13px;color:var(--suave)}}
+
+ /* Temporada inteira */
+ .cx-antes{justify-self:start}
+ .cx-temporada{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;section{border-radius:18px;background:var(--painel);overflow:hidden} h3{padding:14px 16px 8px;font:700 21px/1.2 Oswald,sans-serif}}
+ .cx-linha{display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto auto;gap:10px;align-items:center;min-height:62px;padding:8px 12px;border-left:5px solid var(--comp);background:linear-gradient(90deg,color-mix(in srgb,var(--comp) 14%,transparent),transparent 60%);&:not(:first-child){border-top:1px solid var(--linha)}
+  &>b{font:700 20px Oswald,sans-serif} strong{display:block;font:700 17px/1.3 Oswald,sans-serif;overflow-wrap:anywhere} small{display:block;font-size:13px;line-height:1.5;color:var(--suave)} em{font:700 18px Oswald,sans-serif;white-space:nowrap} button:not(.ajoia-entity-link){min-height:44px;padding:0 12px;font-size:14px} .cx-vez{border:0;border-radius:10px;background:var(--gelo);color:var(--tinta);font-weight:700}}
+
+ /* Resultados */
+ .cx-resultados{display:grid;gap:16px;ol{border-radius:18px;background:var(--painel);overflow:hidden} ol>li:not(.cx-escalacao li){padding:0;border-left:5px solid var(--comp);background:linear-gradient(90deg,color-mix(in srgb,var(--comp) 12%,transparent),transparent 40%)}
+  &>ol>li{display:grid;grid-template-columns:minmax(0,1fr) 332px;align-items:center;gap:0 16px;padding:12px 18px!important} &>ol>li+li{border-top:1px solid var(--linha)}}
+ .cx-resultados .cx-escalacao ol{border-radius:0;background:none}
+ .cx-resultados .cx-escalacao ol>li{border:0!important;background:none!important}
+ .cx-resultados .cx-detalhes{display:contents;&>div:first-child{justify-content:flex-end} &>:nth-child(2){grid-column:1/-1;margin-top:12px}}
+ .cx-jogo{display:grid;grid-template-columns:200px minmax(0,1fr) auto minmax(0,1fr) 34px;gap:16px;align-items:center;font-size:16px;font-weight:600;strong{display:block;font:700 18px/1.3 Oswald,sans-serif} small{font-size:13px;font-weight:500;line-height:1.5;color:var(--suave)} &>b{min-width:64px;text-align:center;font:700 22px Oswald,sans-serif;white-space:nowrap}
+  &>span{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere} &>span:nth-child(2){justify-content:flex-end;text-align:right}}
+ .cx-filtros{display:flex;flex-wrap:wrap;gap:8px;button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--linha);border-radius:10px;background:none;color:var(--texto);font-size:15px;font-weight:600;&[style]:before{content:"";width:12px;height:12px;border-radius:3px;background:var(--comp)} &:hover{border-color:var(--gelo)} &[aria-pressed=true]{border-color:var(--gelo);background:#183a56}}}
+
+ /* Pelo mundo */
+ .cx-mundo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start;section{display:grid;gap:8px;padding:18px 20px;border-radius:18px;background:var(--painel)} h3{font:700 22px/1.2 Oswald,sans-serif}
+  li{display:grid;align-items:center;gap:14px;min-height:68px;padding:10px 0;&+li{border-top:1px solid var(--linha)}} ol li{grid-template-columns:64px 40px minmax(0,1fr) 40px minmax(0,1fr)} ul li{grid-template-columns:40px minmax(0,1fr) auto}
+  time{font:700 18px Oswald,sans-serif} strong{display:block;font:700 18px/1.3 Oswald,sans-serif;overflow-wrap:anywhere} small{font-size:13px;line-height:1.5;color:var(--suave)} p{font-size:15px;line-height:1.5} em{font:700 22px Oswald,sans-serif;color:var(--gelo)}}
+
+ @media(max-width:1250px){.cx-resultados>ol>li{grid-template-columns:minmax(0,1fr) 180px} .cx-mesa{grid-template-columns:minmax(0,1fr) 330px} .cx-temporada{grid-template-columns:repeat(2,minmax(0,1fr))} .cx-mes button small+:is(img,svg,span){display:none} .cx-jogo{grid-template-columns:150px minmax(0,1fr) auto minmax(0,1fr) 34px;gap:12px} .cx-mes li>span{font-size:12px;padding-left:8px}}
+ @media(max-width:900px){
+  .cx-mesa{grid-template-columns:minmax(0,1fr)} .cx-painel{order:-1} .cx-mundo{grid-template-columns:minmax(0,1fr)}
+  .cx-resultados>ol>li{grid-template-columns:minmax(0,1fr)} .cx-resultados .cx-detalhes>div:first-child{justify-content:flex-start;margin-top:10px}
+ }
+ @media(max-width:650px){
+  .cx-barra .mk-segmentos{width:100%} .cx-temporada{grid-template-columns:minmax(0,1fr)}
+  .cx-mes{ol{gap:4px} li{min-height:62px;&>small{padding:5px 6px 0;font-size:12px} &>span{display:none}}
+   button{min-height:62px;border-radius:8px;small{left:5px;top:2px;font-size:12px} &>img:not(small+img),&>span{top:20px;right:50%;transform:translateX(50%);width:27px!important;height:27px!important} b{display:none} .cx-selo{top:5px;bottom:auto;right:4px;width:10px;height:10px;border-radius:50%;font-size:0;transform:none}}}
+  .cx-jogo{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px 10px;font-size:14px;&>div{grid-column:1/3} .cx-selo{grid-row:1;grid-column:3;justify-self:end} &>span{flex-direction:column;justify-content:flex-start;text-align:center;gap:6px} &>span:nth-child(2){flex-direction:column-reverse;justify-content:flex-end;text-align:center}}
+  .cx-resultados>ol>li{padding:12px 14px!important} .cx-resultados .cx-detalhes>div:first-child button{flex:1;padding:0 10px;font-size:14px}
+  .cx-linha{gap:9px;padding-inline:9px} .cx-mundo{section{padding:16px 14px} ol li{grid-template-columns:38px minmax(0,1fr) 34px minmax(0,1fr);gap:10px} time{grid-column:1/-1;font-size:15px;color:var(--gelo);margin-bottom:-8px} strong{font-size:16px}}
+  .cx-passar button{flex:1;padding:0 8px;font-size:14px}
+ }
+}

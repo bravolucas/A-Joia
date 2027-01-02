@@ -36,3 +36,9 @@ export function avancarPausa(p){return selecionarAgenda({...p,vistos:[...p.visto
 export function contextoAgenda(p){if(!p?.calendarioVersao)return null;return {data:rotuloData(p.dataAtual,p.ano),liga:p.eventos.find(x=>x.tipo==='liga')?.nome,etapa:p.pausa?.titulo};}
 /** Data com dia: "14 MAR 2030". As datas do calendário são meses decimais. */
 export function rotuloDia(valor,ano){if(!Number.isFinite(valor))return '';const mes=Math.floor(valor),dia=Math.min(28,1+Math.floor((valor-mes)*28));return `${dia} ${rotuloData(valor,ano)}`;}
+
+const MESES_EXTENSO=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+// As datas do jogo são meses decimais, com 28 dias por mês; valores abaixo de 1 são do ano anterior.
+export const mesDe=data=>Math.floor(data),diaDoMes=data=>Math.min(28,1+Math.floor((data-mesDe(data))*28)),diaAbsoluto=data=>mesDe(data)*28+diaDoMes(data)-1;
+export function nomeDoMes(mes,ano){const i=((mes-1)%12+12)%12;return MESES_EXTENSO[i]+(mes<1?` de ${ano-1}`:mes>12?` de ${ano+1}`:'');}
+export const dataPorExtenso=data=>`${diaDoMes(data)} de ${MESES_EXTENSO[((mesDe(data)-1)%12+12)%12].toLowerCase()}`;

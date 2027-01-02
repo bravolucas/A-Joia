@@ -21,6 +21,9 @@ import {temaLiga} from '../competicoes/temasLigas.js';
 import {imagemLogoLiga} from '../competicoes/logosLigas.js';
 const logosLocais=import.meta.glob('../../arte/ligas/logos/*.png',{eager:true,query:'?url',import:'default'});
 import './PartidaLiga.css';
+import './JogoTema.css';
+import {corCompeticao} from '../competicoes/corCompeticao.js';
+import {dataPorExtenso} from '../competicoes/calendarioCopas.js';
 import PlanoAtlas from '../jogador/PlanoAtlas.jsx';
 import {cenarioLocalDiamond} from '../comum/diamond/registroCenariosDiamond.js';
 import {idEstadioIlustrativoDiamond} from '../comum/diamond/estadiosDiamond.js';
@@ -75,10 +78,10 @@ export function MiniClassificacao({dados,resultado}){
   {todas.length>linhas.length&&<button type="button" className="liga-tabela-expandir" aria-expanded={completa} onClick={()=>setCompleta(v=>!v)}>{completa?'Ver classificação resumida':'Ver classificação completa'} <span aria-hidden="true">{completa?'−':'→'}</span></button>}
  </section>;
 }
-export default function PartidaLiga({signature=false,dados,resultado,ocupado,onEscolher,onFechar,modoJogador=true,preparoRodada=null,manual=null,manualDisponivel=false,chaveManual=null,onManual=null}){
+export default function PartidaLiga({signature=false,tematica=false,dados,resultado,ocupado,onEscolher,onFechar,modoJogador=true,preparoRodada=null,manual=null,manualDisponivel=false,chaveManual=null,onManual=null}){
  const atlas=signature&&modoJogador;
  const Planos=atlas?PlanoAtlas:CartasEstrategia;
- const {clube,nomeLiga,ano,proximo:p}=dados,tema=temaLiga(nomeLiga,dados.ligaId);
+ const {clube,nomeLiga,ano,proximo:p}=dados,cena=temaLiga(nomeLiga,dados.ligaId),tema=tematica?{...cena,cor:corCompeticao(nomeLiga,dados.ligaId)}:cena;
  const adv=typeof p?.adversario==='string'?{nome:p.adversario,casa:p.casa,forca:p.forca}:p?.adversario,mandante=resultado?.casa||(adv?.casa?clube:adv?.nome),visitante=resultado?.fora||(adv?.casa?adv?.nome:clube);
  const rodada=resultado?.rodada??p?.rodada,data=resultado?.data??p?.data;
  const forcaCasa=resultado?resultado.forcaCasa:mandante===clube?dados.forca:adv?.forca;
@@ -103,10 +106,10 @@ export default function PartidaLiga({signature=false,dados,resultado,ocupado,onE
 
  const escolher=async id=>{if(ocupado||lock.current)return;lock.current=true;try{await onEscolher(id);}finally{lock.current=false;}};
  const titulo=playoff?.confronto?(playoff.confronto.classificado===clube?'ACESSO CONQUISTADO!':'ACESSO NÃO CONQUISTADO'):resultado?.resultado==='V'?'VITÓRIA!':resultado?.resultado==='D'?'DERROTA':'EMPATE';
- return <JanelaTreinador titulo={atlas?(resultado&&!animar?"Pós-jogo":"Dia de jogo"):`Liga em jogo · ${nomeLiga}`} rotulo={`Liga em jogo · ${nomeLiga}`} onFechar={()=>{if(!ocupado&&!animar)onFechar();}} classe={`cce-modal liga-transmissao cce-liga-${tema.id}${signature?" sig-partida":""}${atlas?" atlas-jogo":""}`}>
+ return <JanelaTreinador titulo={atlas?(resultado&&!animar?"Pós-jogo":"Dia de jogo"):`Liga em jogo · ${nomeLiga}`} rotulo={`Liga em jogo · ${nomeLiga}`} onFechar={()=>{if(!ocupado&&!animar)onFechar();}} classe={`cce-modal liga-transmissao cce-liga-${tema.id}${signature?" sig-partida":""}${atlas?" atlas-jogo":""}${tematica?" jogo-tema":""}`}>
   <div className="cce-corpo liga-corpo" style={{'--cce-cor':tema.cor,'--cce-fundo':tema.fundo,'--liga-sec':tema.secundaria,...coresDaPartida(mandante,visitante,resultado?.corCasa,resultado?.corFora)}} data-tema={tema.id} data-motivo={tema.motivo==='orbitas'?'orbita':tema.motivo} data-identidade-liga={tema.motivo} data-resultado={!!resultado} aria-busy={ocupado||animar}>
    <CenaFotografica className="cce-foto" cena={tema.cena}/><div className="cce-ambiente" aria-hidden="true"><i/><i/><i/><i/><i/></div>
-   <div className="liga-luz-cena" aria-hidden="true"/><div className="cce-topo liga-cabecalho"><EmblemaLiga key={tema.id} id={tema.id} nome={nomeLiga}/><div className="liga-identidade"><small>{modoJogador?'MODO HISTÓRIA':'MODO TREINADOR'} · TEMPORADA {ano}</small><h2><LinkEntidade tipo="competicao" nome={nomeLiga}/></h2><p>{rotuloPartida}{signature&&!playoff&&!faseLiga&&(dados.totalJogos||p?.total)?` de ${dados.totalJogos||p.total}`:""}{signature&&playoff?" · Decisão de acesso":""}{Number.isFinite(data)?` · ${rotuloDia(data,ano)}`:''}</p></div><span className="liga-selo-transmissao" aria-hidden="true"><i/> {tema.sigla}</span></div>
+   <div className="liga-luz-cena" aria-hidden="true"/><div className="cce-topo liga-cabecalho">{tematica?<TacaCompeticao nome={nomeLiga} tipo="liga" size={70}/>:<EmblemaLiga key={tema.id} id={tema.id} nome={nomeLiga}/>}<div className="liga-identidade"><small>{modoJogador?'MODO HISTÓRIA':'MODO TREINADOR'} · TEMPORADA {ano}</small><h2><LinkEntidade tipo="competicao" nome={nomeLiga}/></h2><p>{rotuloPartida}{(signature||tematica)&&!playoff&&!faseLiga&&(dados.totalJogos||p?.total)?` de ${dados.totalJogos||p.total}`:""}{signature&&playoff?" · Decisão de acesso":""}{Number.isFinite(data)?` · ${tematica?dataPorExtenso(data):rotuloDia(data,ano)}`:''}</p></div>{tematica?<span className="jogo-tema-selo">{playoff?'Mata-mata':'Liga'}</span>:<span className="liga-selo-transmissao" aria-hidden="true"><i/> {tema.sigla}</span>}</div>
    {resultado&&!animar&&<div className={`liga-placar-topo cce-resultado ${resultado.resultado==='V'?'cce-venceu':resultado.resultado==='D'?'cce-perdeu':'cce-empatou'}`} aria-label="Placar final"><small>FIM DE JOGO · {rotuloPartida}</small><div className="cce-placar"><div className="liga-time-placar" data-lado="casa"><Escudo nome={mandante} size={76}/><small>MANDANTE</small><strong><LinkEntidade tipo="clube" nome={mandante}/></strong><span className="liga-forca" data-lado="casa" aria-label={`Força de ${mandante}`}>Força <strong>{Number.isFinite(forcaCasa)?Math.round(forcaCasa):'—'}</strong></span></div><strong>{resultado.golsCasa}<i>:</i>{resultado.golsFora}</strong><div className="liga-time-placar" data-lado="fora"><Escudo nome={visitante} size={76}/><small>VISITANTE</small><strong><LinkEntidade tipo="clube" nome={visitante}/></strong><span className="liga-forca" data-lado="fora" aria-label={`Força de ${visitante}`}>Força <strong>{Number.isFinite(forcaFora)?Math.round(forcaFora):'—'}</strong></span></div></div><h3>{titulo}</h3></div>}
    {resultado&&!animar&&modoJogador&&!playoff&&<section className="liga-participacao" aria-label="Desempenho individual"><h4>{atlas?'SEU DESEMPENHO':'SUA PARTICIPAÇÃO NA PARTIDA'}</h4><ParticipacaoJogador lances={resultado.lances}/></section>}
    <div className="cce-agenda"><span>Calendário da temporada</span><b>{Number.isFinite(data)?rotuloDia(data,ano):`Rodada ${rodada}`}</b><span>{playoff||faseLiga?rotuloPartida:`Rodada ${rodada}${dados.totalJogos||p?.total?` de ${dados.totalJogos||p.total}`:''}`}</span></div>

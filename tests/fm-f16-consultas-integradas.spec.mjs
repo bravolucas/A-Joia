@@ -23,10 +23,8 @@ for(const width of [390,1366])test('F16: consultas F11/F14/F15 preservam carreir
  await expect.poll(async()=>{const s=await lerSave(page,SAVE_TREINADOR);return !!s?.c?.ajustesCadastro?.fortalezaElenco2026V2&&!!s?.c?.jornada&&Array.isArray(s?.c?.transferencias);},{timeout:30000}).toBe(true);
  const antes=await lerSave(page,SAVE_TREINADOR);expect(antes).toBeTruthy();
  await nav.getByRole('button',{name:'Calendário',exact:true}).click();
- const foto=page.locator('.ctm-hero-image');
- await expect(foto).toBeVisible();
- const variante=width===390?'768':'1280';
- await expect.poll(()=>foto.evaluate(img=>img.complete&&img.naturalWidth>0?img.currentSrc:'')).toContain('r02-area-tecnica-'+variante+'-');
+ await expect(page.getByRole('heading',{level:1,name:'Calendário'})).toBeVisible();
+ await expect(page.locator('.cx-vazio,.cx-mes').first()).toBeVisible();
  await page.screenshot({path:info.outputPath('r02-calendario-'+width+'.png'),fullPage:true});
 
  await nav.getByRole('button',{name:'Estatísticas',exact:true}).click();

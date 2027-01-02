@@ -46,19 +46,24 @@ function adaptar(escolhido,u,idade){
 export default function PersonagemCentral({poseCentral,movimento=true,...props}){
  const elemento=useRef(null);
  const [visivel,setVisivel]=useState(true);
- const escolhido=selecionarPoseCentral(ASSETS,{aparencia:props.aparencia,idade:props.idade,pose:poseCentral});
- const u=escolhido?.calibracao.tecido&&props.clube?uniformeDe(props.clube.nome,props.clube.cor):null;
- const personalizar=!!escolhido&&(escolhido.visual.tom!=='original'||!!escolhido.visual.cabelo||escolhido.grau>0);
- const processar=!!escolhido&&(!!u||personalizar);
- const chave=processar?chaveRetrato(escolhido,u):null;
+ const alvo=selecionarPoseCentral(ASSETS,{aparencia:props.aparencia,idade:props.idade,pose:poseCentral});
+ const u=alvo?.calibracao.tecido&&props.clube?uniformeDe(props.clube.nome,props.clube.cor):null;
+ const personalizar=!!alvo&&(alvo.visual.tom!=='original'||!!alvo.visual.cabelo||alvo.grau>0);
+ const processar=!!alvo&&(!!u||personalizar);
+ const chave=processar?chaveRetrato(alvo,u):null;
+ const contexto=alvo?JSON.stringify([alvo.modelo,alvo.visual.tom,alvo.visual.cabelo,alvo.grau,props.clube?.nome,u?.base,u?.secundaria,u?.detalhe,u?.padrao,props.numero]):null;
  const [resultado,S]=useState(null);
  useEffect(()=>{
-  if(!escolhido||!processar||!chave)return;
+  if(!alvo||!processar||!chave)return;
   let ativo=true;
-  adaptar(escolhido,u,props.idade).then(url=>{if(ativo)S({chave,url})}).catch(()=>{if(ativo)S({chave,url:null})});
+  adaptar(alvo,u,props.idade).then(url=>{if(ativo)S({chave,url,alvo,contexto})}).catch(()=>{if(ativo)S({chave,url:null,alvo,contexto})});
   return()=>{ativo=false};
- },[chave]);
- const imagem=escolhido&&(processar?(resultado?.chave===chave?resultado.url:null):escolhido.imagem);
+ },[chave,contexto]);
+ // Enquanto uma nova pose é processada, mantém somente a imagem já pronta
+ // da mesma identidade e do mesmo uniforme. Nunca reutiliza rosto de outro save.
+ const manter=processar&&resultado?.chave!==chave&&resultado?.contexto===contexto&&!!resultado?.url;
+ const escolhido=manter?resultado.alvo:alvo;
+ const imagem=escolhido&&(processar?(resultado?.chave===chave||manter?resultado.url:null):escolhido.imagem);
  useEffect(()=>{
   const el=elemento.current;if(!el)return;
   let dentro=true;

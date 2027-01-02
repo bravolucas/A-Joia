@@ -1,33 +1,33 @@
 dialog.ms-dialog,dialog.ms-detail{
- --mp-gold:#f1d39c;--mp-ink:#fff5df;--mp-panel:#112b46;
- color:var(--mp-ink);background:#07182a;border:1px solid #e8c88850;border-radius:22px;
- scrollbar-color:#42607d #07182a;box-shadow:0 24px 90px #000a
+ --mp-gold:#9bdeff;--mp-ink:#f3f7fb;--mp-panel:#12233a;
+ color:var(--mp-ink);background:#0b1828;border:1px solid #ffffff1c;border-radius:22px;
+ scrollbar-color:#35516f #0b1828;box-shadow:0 24px 90px #000a
 }
-.ms-dialog .mp-theme-esmeralda{--mp-bg:#07182a;--mp-panel:#122e42;--mp-muted:#bbcee0;--mp-gold:#efd19a;--mp-ink:#fff5df}
+.ms-dialog .mp-theme-esmeralda{--mp-bg:#050d1a;--mp-panel:#0b1828;--mp-muted:#dce7f1;--mp-gold:#9bdeff;--mp-ink:#f3f7fb}
 .ms-dialog .mp{padding:12px clamp(12px,2vw,26px) 24px}
 .ms-dialog .mp-top{padding:0 48px 6px 0}
 .ms-dialog .mp-dialog-close,.ms-detail>header button{
- width:44px;min-height:44px;border-radius:50%;background:#112c45;color:#fff5de;border:1px solid #e7d19a55
+ width:44px;min-height:44px;border-radius:50%;background:#12233a;color:#f3f7fb;border:1px solid #ffffff1c
 }
 .ms-dialog .mp-profile-tabs{justify-content:center;padding:8px 0}
 .ms-dialog .mp-profile-tabs button,.ms-dialog .mp-nav button,.ms-dialog .mp-outline,.ms-detail .mp-pin{
- border-radius:24px;background:#061728aa;color:var(--mp-ink);border:1px solid #c6d9e93b;font-weight:600;font-size:13px
+ border-radius:10px;background:#0b1828aa;color:var(--mp-ink);border:1px solid #ffffff1c;font-weight:600;font-size:13px
 }
 .ms-dialog .mp-profile-tabs button[aria-selected=true],.ms-dialog .mp-nav button[aria-current],.ms-dialog .mp-primary,.ms-detail .mp-primary,.ms-detail .mp-pin[aria-pressed=true]{
- color:#08182b;background:linear-gradient(165deg,#fff1ce,var(--mp-gold));box-shadow:inset 0 -3px #84551530;border-radius:28px;border:0
+ color:#0b1828;background:var(--mp-gold);border-radius:10px;border:0
 }
-.ms-dialog .mp-primary,.ms-detail .mp-primary{font:italic 600 16px/1.2 Oswald,sans-serif;text-transform:uppercase}
+.ms-dialog .mp-primary,.ms-detail .mp-primary{font:600 16px/1.2 Oswald,sans-serif;}
 .ms-dialog .mp-intro{
  padding:24px;gap:14px;align-items:center;border-radius:18px;
- background:linear-gradient(105deg,#061529f5,#07182b75 66%,#071426bc),url('../../arte/museu/mini/sala-museu.png') center 46%/cover;
- box-shadow:inset 0 1px #ffedbc50
+ background:linear-gradient(105deg,#0b1828f5,#0b182875 66%,#0b1828bc),url('../../arte/museu/mini/sala-museu.png') center 46%/cover;
+ box-shadow:inset 0 1px #ffffff1c
 }
 .ms-dialog .mp-intro>div:first-child{min-width:0}
 .ms-dialog .mp-intro h1,.ms-dialog .mp-room-heading h2,.ms-detail .mp-detail-story h2{
- font:italic 700 clamp(28px,4vw,50px)/1.1 Oswald,sans-serif;letter-spacing:0;text-transform:uppercase;
+ font:700 clamp(28px,4vw,50px)/1.1 Oswald,sans-serif;
  color:var(--mp-ink);margin:5px 0;overflow-wrap:anywhere
 }
-.ms-dialog .mp-quote{font:italic 14px/1.4 Georgia,serif;margin:8px 0 0;color:#e2ebf4}
+.ms-dialog .mp-quote{font:14px/1.4 Oswald,sans-serif;margin:8px 0 0;color:#f3f7fb}
 .ms-dialog .mp-intro-actions{gap:8px;flex-shrink:0}
 .ms-dialog .mp-intro-actions button{padding:8px 16px}
 .ms-dialog .mp-nav{padding:10px 0;gap:6px;border-top:none;scrollbar-width:thin}
@@ -37,18 +37,18 @@ dialog.ms-dialog,dialog.ms-detail{
 .ms-dialog .mp-room-heading h2{font-size:25px}
 .ms-dialog .mp-hall,.ms-dialog .mp-exhibit,.ms-dialog .mp-map button,.ms-dialog .mp-guided,.ms-detail .mp-detail-showcase{border-radius:18px;overflow:hidden}
 .ms-dialog .mp-hall-photo{opacity:.7}
-.ms-dialog .mp-architecture:after{background:linear-gradient(#0616269c,transparent 40%,var(--mp-bg))}
-.ms-dialog .mp-stage-exhibits .mp-exhibit{background:linear-gradient(155deg,#132e47bf,#051427ed);border:1px solid #edd49557;box-shadow:0 12px 26px #0005,inset 0 1px #fff2}
+.ms-dialog .mp-architecture:after{background:linear-gradient(#0b18289c,transparent 40%,var(--mp-bg))}
+.ms-dialog .mp-stage-exhibits .mp-exhibit{background:linear-gradient(155deg,#12233abf,#0b1828ed);border:1px solid #ffffff1c;box-shadow:0 12px 26px #0005,inset 0 1px #fff2}
 .ms-dialog .mp-plaque strong{font:600 17px/1.2 Oswald,sans-serif}
-.ms-dialog button:is(:focus-visible,:hover),.ms-detail button:is(:focus-visible,:hover){border-color:var(--mp-gold);box-shadow:0 0 14px #f3cc7a36}
+.ms-dialog button:is(:focus-visible,:hover),.ms-detail button:is(:focus-visible,:hover){border-color:var(--mp-gold);box-shadow:0 0 14px #ffffff1c}
 .ms-detail>header{padding:8px 16px}
-.ms-detail .mp-detail-showcase{background:radial-gradient(ellipse at top,#28526b,#0b2138 70%);gap:14px;padding:15px;box-shadow:inset 0 1px #f5d19850}
+.ms-detail .mp-detail-showcase{background:radial-gradient(ellipse at top,#1a3150,#0b1828 70%);gap:14px;padding:15px;box-shadow:inset 0 1px #ffffff1c}
 .ms-detail .mp-detail-story h2{font-size:clamp(25px,4vw,36px)}
 .ms-detail .mp-detail-date{font:600 22px Oswald,sans-serif;color:var(--mp-gold)}
 .ms-detail .mp-detail-body{gap:20px;padding:20px}
 .ms-detail .mp-pin{padding:8px 15px}
-.ms-detail select{border-radius:12px;background:#15334f;color:var(--mp-ink)}
-.ms-detail .mp-edition{background:#102840;border:1px solid #debf7b40;border-radius:14px;padding:14px}
+.ms-detail select{border-radius:12px;background:#12233a;color:var(--mp-ink)}
+.ms-detail .mp-edition{background:#12233a;border:1px solid #ffffff1c;border-radius:14px;padding:14px}
 .ms-detail>footer{padding:12px 18px}
 @media(max-width:680px){
  dialog.ms-dialog{border-radius:0}

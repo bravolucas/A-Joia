@@ -47,8 +47,10 @@ for(const [width,height] of [[1440,1000],[390,844],[320,640]])test(`central resp
  const depois=await lerSave(page);expect(depois.c).toEqual(antes.c);expect(depois.etapa).toBe(antes.etapa);
 });
 test('decisão existente aparece na central e permanece pendente ao navegar',async({page})=>{
- const c=jogador();c.idade=30;c.ano=2040;c.desafioAno=c.ano;c.flags.impasseAno=c.ano;for(const k of Object.keys(c.attrs)){c.attrs[k]=76;c.potencial[k]=90;}c.temporadas=[2038,2039].map(ano=>({ano,clube:'Santos',jogos:30,titulos:[],nota:7,gols:10,assist:5,ovr:76,ovrDepois:76,idade:28,ligaId:'brasileirao',ligaNome:'Brasileirão',posLiga:5}));const evento=sortearEvento(c,{somente:'propostas'});expect(evento).toBeTruthy();await abrir(page,c,{evento});
+ const c=jogador();c.aparencia={versao:1,modelo:'modelo-08',tom:'escuro',cabelo:'preto'};c.idade=30;c.ano=2040;c.desafioAno=c.ano;c.flags.impasseAno=c.ano;for(const k of Object.keys(c.attrs)){c.attrs[k]=76;c.potencial[k]=90;}c.temporadas=[2038,2039].map(ano=>({ano,clube:'Santos',jogos:30,titulos:[],nota:7,gols:10,assist:5,ovr:76,ovrDepois:76,idade:28,ligaId:'brasileirao',ligaNome:'Brasileirão',posLiga:5}));const evento=sortearEvento(c,{somente:'propostas'});expect(evento).toBeTruthy();await abrir(page,c,{evento});
  const hero=page.getByLabel('Central da carreira');await expect(hero).toContainText('Decisão pendente');
+ await expect(hero.locator('.atlas-atleta')).toHaveAttribute('data-pose','central-contrato',{timeout:15000});
+ await expect(hero.locator('.atlas-atleta')).toHaveAttribute('data-modelo','modelo-08');
  const antes=await lerSave(page);await hero.getByRole('button',{name:'Ver opções',exact:true}).click();
  await expect(page.locator('#csg-proximo-passo')).toBeFocused();await expect(page.locator('.rp-evento')).toBeVisible();
  const depois=await lerSave(page);expect(depois.evento).toEqual(antes.evento);
@@ -99,4 +101,43 @@ for(const width of [320,390,1440])test('Cabeçalho Atlas e atalhos por teclado '
  await page.keyboard.press('Escape');
  await expect(nav.getByRole('button',{name:'Caixa de entrada'})).toBeFocused();
  expect((await lerSave(page)).c).toEqual(antes.c);
+});
+
+// Novas poses: teste do build publicado apenas no servidor efêmero de CI,
+// com saves de teste e a mesma rota do Modo História (sem escrever produção).
+for(const width of [320,390,1440])test('Central: identidade, camisa real e pose contextual '+width,async({page})=>{
+ await page.setViewportSize({width,height:width===1440?1000:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const c=jogador();c.aparencia={versao:1,modelo:'modelo-08',tom:'escuro',cabelo:'loiro'};
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ await abrir(page,c);
+ const antes=await lerSave(page),hero=page.getByLabel('Central da carreira'),atleta=hero.locator('.atlas-atleta');
+ await expect(atleta).toHaveAttribute('data-pose','central-treinamento',{timeout:15000});
+ await expect(atleta).toHaveAttribute('data-modelo','modelo-08');
+ await expect(atleta).toHaveAttribute('data-tom-pele','escuro');
+ await expect(atleta).toHaveAttribute('data-cabelo','loiro');
+ await expect(atleta).toHaveAttribute('data-uniforme-status','adaptado');
+ await expect(hero.getByRole('button',{name:'Ver opções',exact:true})).toBeVisible();
+ await page.screenshot({path:`test-results/central-poses-treino-${width}.png`,animations:'disabled'});
+ await hero.getByRole('button',{name:/Ver atleta/}).click();
+ await hero.getByRole('button',{name:'Ver camisa',exact:true}).click();
+ await expect(atleta).toHaveAttribute('data-pose','central-sobre-o-ombro',{timeout:15000});
+ await expect(atleta).toHaveAttribute('data-modelo','modelo-08');
+ await expect(atleta.locator('[data-numero-uniforme]')).toHaveText(String(antes.c.numero));
+ await expect(hero).toHaveAttribute('data-costas','true');
+ const caixas=await hero.evaluate(el=>{
+  const palco=el.querySelector('.atlas-palco').getBoundingClientRect();
+  const foto=el.querySelector('.atlas-atleta').getBoundingClientRect();
+  const botoes=[...el.querySelectorAll('.atlas-rodape-acoes button')].map(b=>b.getBoundingClientRect());
+  return {overflow:document.documentElement.scrollWidth>innerWidth+1,altura:foto.height,fora:botoes.some(b=>b.left<-1||b.right>innerWidth+1),palco:palco.height};
+ });
+ expect(caixas.overflow).toBe(false);expect(caixas.fora).toBe(false);expect(caixas.altura).toBeGreaterThan(150);expect(caixas.palco).toBeGreaterThan(200);
+ await page.screenshot({path:`test-results/central-poses-costas-${width}.png`,animations:'disabled'});
+ await hero.getByRole('button',{name:'Ver frente',exact:true}).click();
+ await expect(hero).toHaveAttribute('data-costas','false');
+ await expect(atleta).toHaveAttribute('data-pose','drible',{timeout:15000});
+ await hero.getByRole('button',{name:/Voltar à ação/}).click();
+ await expect(atleta).toHaveAttribute('data-pose','central-treinamento',{timeout:15000});
+ const depois=await lerSave(page);expect(depois.c).toEqual(antes.c);expect(depois.etapa).toBe(antes.etapa);
+ expect(erros).toEqual([]);
 });

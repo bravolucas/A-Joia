@@ -29,17 +29,18 @@ export function calibrarPersonalizacaoCentral(modelo,pose,cal){
  const idx=ORDEM.indexOf(pose?.replace(/^central-/,'')),depth=PROFUNDIDADE[modelo]?.[idx];
  if(!depth||!cal?.cabelo)return null;
  const [x0,y0,x1]=cal.cabelo;
- return {cabelo:[Math.max(0,x0-15),y0,Math.min(719,x1+15),Math.min(767,y0+depth)],pele:true,corCabelo:modelo!=='modelo-08',modelo,linha:modelo==='modelo-05'?linhaCabeloCentral(modelo,idx,cal):null,acessorio:acessorioCentral(modelo,pose)};
+ return {cabelo:[Math.max(0,x0-15),y0,Math.min(719,x1+15),Math.min(767,y0+depth)],pele:true,corCabelo:true,modelo,linha:linhaCabeloCentral(modelo,idx,cal),acessorio:acessorioCentral(modelo,pose)};
 }
 export function permitePersonalizacaoCentral(visual,idade,regiao){
  const v=normalizarAparencia(visual);
  const grau=grauGrisalho(idade);
  return !!regiao&&(v.tom==='original'||regiao.pele)&&(!v.cabelo||regiao.corCabelo)&&((!v.cabelo&&!grau)||!!regiao.cabelo);
 }
-export function pesoCabeloCentral(r,g,b,a,x,y,regiao){
+export function pesoCabeloCentral(r,g,b,a,x,y,regiao,limiteColuna){
  if(!regiao?.cabelo||a<220)return 0;
  const [x0,y0,x1,y1]=regiao.cabelo;
- const limite=regiao.linha?limiteCabeloCentral(regiao.linha,x):y1;
+ const ruivo=regiao.modelo==='modelo-08';
+ const limite=regiao.linha?(limiteColuna??limiteCabeloCentral(regiao.linha,x))-(ruivo?5:0):y1;
  if(x<x0-8||x>x1+8||y<y0||y>=limite)return 0;
  const lum=.2126*r+.7152*g+.0722*b,quente=QUENTE.has(regiao.modelo);
  if(lum<12||b>r+7)return 0;
@@ -47,14 +48,17 @@ export function pesoCabeloCentral(r,g,b,a,x,y,regiao){
  const lateral=Math.min(suave(x0,x0+12,x),suave(x1,x1-12,x));
  const fundo=suave(limite,limite-(regiao.linha?12:24),y);
  const intensidade=regiao.modelo==='modelo-09'?.38:regiao.modelo==='modelo-07'?.7:quente ? .96 : 1;
- return lateral*fundo*intensidade;
+ // No ruivo, a transição por luminosidade preserva a pele clara mesmo
+ // onde a linha geométrica passa perto de uma mecha irregular.
+ const transicao=ruivo?1-suave(95,152,lum)*suave(limite-30,limite-4,y):1;
+ return lateral*fundo*intensidade*transicao;
 }
-export function pesoPeleCentral(r,g,b,a,x,y,regiao,cal){
+export function pesoPeleCentral(r,g,b,a,x,y,regiao,cal,limiteColuna){
  if(!regiao?.pele||a<205||pixelProtegidoCentral(cal,x,y))return 0;
  if(protegeAcessorioCentral(regiao.acessorio,x,y))return 0;
  // Nunca escurecer o cabelo da testa ou o núcleo superior, inclusive nas
  // identidades loiras/ruivas. Borda suave evita uma linha de cor no rosto.
- const fim=regiao.linha?Math.max(regiao.cabelo[1]+20,limiteCabeloCentral(regiao.linha,x)):regiao.cabelo[3];
+ const fim=regiao.linha?Math.max(regiao.cabelo[1]+20,(limiteColuna??limiteCabeloCentral(regiao.linha,x))-(regiao.modelo==='modelo-08'?7:0)):regiao.cabelo[3];
  if(y<(regiao.linha?fim-12:fim))return 0;
  // Peso contínuo, incluindo sombras da pele e lábios sem transformar
  // pixels azulados/neutros. Evita manchas de limiares binários nos tons escuros.
@@ -69,11 +73,13 @@ export function camadaPersonalizacaoCentral(p,w,h,visual,idade,regiao,cal){
  const v=normalizarAparencia(visual),grau=grauGrisalho(idade);
  const fator=TONS_PELE.find(t=>t.id===v.tom).fator,cor=regiao?.corCabelo?PIGMENTO[v.cabelo]:null;
  if(!regiao||(!cor&&!grau&&fator===1))return out;
+ // A linha capilar depende somente de x: calcula uma vez por coluna.
+ const limites=regiao.linha?Float64Array.from({length:w},(_,x)=>limiteCabeloCentral(regiao.linha,x*720/w)):null;
  for(let i=0;i<p.length;i+=4){
-  const [r,g,b,a]=p.subarray(i,i+4);if(a<205)continue;
-  const pos=i/4,x=(pos%w)*720/w,y=Math.floor(pos/w)*768/h;
-  const cabelo=(cor||grau)?pesoCabeloCentral(r,g,b,a,x,y,regiao):0;
-  const peso=fator!==1?pesoPeleCentral(r,g,b,a,x,y,regiao,cal):0;
+  const r=p[i],g=p[i+1],b=p[i+2],a=p[i+3];if(a<205)continue;
+  const pos=i/4,col=pos%w,x=col*720/w,y=Math.floor(pos/w)*768/h,limite=limites?.[col];
+  const cabelo=(cor||grau)?pesoCabeloCentral(r,g,b,a,x,y,regiao,limite):0;
+  const peso=fator!==1?pesoPeleCentral(r,g,b,a,x,y,regiao,cal,limite):0;
   const intensidade=fator<1?fator:1+(fator-1)*(1-r/255);
   if(cabelo){
    const lum=.2126*r+.7152*g+.0722*b;

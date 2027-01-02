@@ -51,12 +51,12 @@ test('preserva identidade com personalização e fallback para arquivo ausente',
   assert.equal(selecionarPoseCentral(catalogo,{aparencia:a,idade:24,pose}).modelo,m);
   assert.equal(selecionarPoseCentral(catalogo,{aparencia:{...a,tom:'escuro'},idade:24,pose}).modelo,m);
   const cabelo=selecionarPoseCentral(catalogo,{aparencia:{...a,cabelo:'loiro'},idade:24,pose});
-  if(m==='modelo-08')assert.equal(cabelo,null);else assert.equal(cabelo.modelo,m);
+  assert.equal(cabelo.modelo,m);
   assert.equal(selecionarPoseCentral(catalogo,{aparencia:a,idade:60,pose}).modelo,m);
   for(const p of ['central-contrato','central-capitao']){
    assert.equal(selecionarPoseCentral(catalogo,{aparencia:{...a,tom:'escuro'},idade:24,pose:p}).modelo,m);
    const colorido=selecionarPoseCentral(catalogo,{aparencia:{...a,cabelo:'loiro'},idade:60,pose:p});
-   if(m==='modelo-08')assert.equal(colorido,null);else assert.equal(colorido.modelo,m);
+   assert.equal(colorido.modelo,m);
   }
  }
  assert.equal(selecionarPoseCentral(catalogo,{aparencia:{modelo:'a'},pose}),null);
@@ -116,7 +116,7 @@ test('120 núcleos de cabelo e 120 poses de pele: marcas e região dentro do rec
   assert(x>=0&&y>=0&&x1<720&&y1<768&&x1>x&&y1>y);
   cabelo++;if(r.pele)pele++;if(r.corCabelo)corCabelo++;
  }
- assert.equal(cabelo,120);assert.equal(pele,120);assert.equal(corCabelo,108);
+ assert.equal(cabelo,120);assert.equal(pele,120);assert.equal(corCabelo,120);
 });
 test('máscara cromática contínua: protege alfa, bola, roupa, acessórios e não muda a geometria',()=>{
  const m='modelo-01',pose='central-bola',cal={...CALIBRACAO_CENTRAL[m][pose],...marcasCentral(m,pose)};
@@ -145,7 +145,7 @@ test('camisa de costas elegível preserva o modelo e número calibrado',()=>{
  assert.equal(selecionarPoseCentral(catalogo,{aparencia:{modelo:'a'},pose:'central-sobre-o-ombro'}),null);
 });
 
-test('12 contornos capilares ativos e 20 acessórios protegidos, sem bloquear o restante da pele',()=>{
+test('24 contornos capilares ativos e 20 acessórios protegidos, sem bloquear o restante da pele',()=>{
  let linhas=0,acessorios=0;
  for(const [m,poses] of Object.entries(CALIBRACAO_CENTRAL))for(const [pose,cal] of Object.entries(poses)){
   const r=calibrarPersonalizacaoCentral(m,pose,cal);
@@ -166,5 +166,20 @@ test('12 contornos capilares ativos e 20 acessórios protegidos, sem bloquear o 
   assert.equal(pesoPeleCentral(190,140,68,255,x,y,r,cal),0);
   assert(!protegeAcessorioCentral(ac,360,250));
  }
- assert.equal(linhas,12);assert.equal(acessorios,20);
+ assert.equal(linhas,24);assert.equal(acessorios,20);
+});
+
+test('transição capilar ruiva permite os quatro pigmentos sem colorir a testa',()=>{
+ for(const pose of POSES_CENTRAL){
+  const modelo='modelo-08',cal=CALIBRACAO_CENTRAL[modelo][pose],r=calibrarPersonalizacaoCentral(modelo,pose,cal);
+  for(const cabelo of ['preto','castanho','loiro','ruivo']){
+   const escolhido=selecionarPoseCentral(catalogarPosesCentral(assets),{aparencia:{modelo,tom:'escuro',cabelo},idade:60,pose});
+   assert.equal(escolhido.modelo,modelo);
+  }
+  const [x]=r.linha[Math.floor(r.linha.length/2)],y=limiteCabeloCentral(r.linha,x);
+  assert.equal(pesoCabeloCentral(180,125,95,255,x,y+4,r),0);
+  const escuro=pesoCabeloCentral(90,55,32,255,x,y-10,r);
+  const iluminado=pesoCabeloCentral(175,120,85,255,x,y-10,r);
+  assert(escuro>=iluminado);
+ }
 });

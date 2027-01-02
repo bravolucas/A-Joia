@@ -180,3 +180,8 @@ html body .mjs-dialog .mjs-identidade h2{font:clamp(34px,4.4vw,58px)/1.07 Anton;
  .mjs-topo .mjs-at-linha>span{font-size:12px}
  .mjs-topo .mjs-at-linha strong{font-size:22px}
 }
+
+.mjs-living-controles{position:absolute;z-index:4;right:8px;bottom:42px;display:grid;gap:4px;max-width:52%;text-align:right}
+.mjs-living-controles label{display:grid;gap:3px;color:#dce9fd;font:600 11px/1.2 Inter,sans-serif}
+.mjs-living-controles select,.mjs-living-controles button{min-width:0;max-width:100%;background:#081a36eb;color:#f4e3ba;border:1px solid #9cbce970;border-radius:5px;padding:6px;font:600 11px/1.3 Inter,sans-serif}
+.mjs-living-controles :is(select,button):focus-visible{outline:2px solid #ffdf96;outline-offset:2px}

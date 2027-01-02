@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import PersonagemCinematico from '../comum/PersonagemCinematico.jsx';
+import PersonagemCentral,{poseCentralDisponivel} from '../comum/PersonagemCentral.jsx';
+import {ESTUDIO_LIVING} from '../comum/livingPlayer.js';
 import Icone from '../comum/Icone.jsx';
 import {ClubDot} from '../comum/components.jsx';
 import {bandeiraDe} from '../comum/arte.js';
@@ -45,6 +46,9 @@ function AtributosAtlas({atributos,posicao}){
 
 export default function MeuJogadorSignature({c,onOvr,evolucao,carreira,configuracoes}){
  const raiz=useRef(null),[secao,S]=useState("perfil");
+ const [poseEstudio,setPoseEstudio]=useState(""),[movimento,setMovimento]=useState(true);
+ const poses=ESTUDIO_LIVING.filter(([id])=>!id||poseCentralDisponivel(c.aparencia,c.idade,id));
+ const poseAtual=poses.some(([id])=>id===poseEstudio)?poseEstudio:"";
  useEffect(()=>{const el=raiz.current?.closest(".jr-gaveta-corpo");if(!el)return;const atualizar=()=>{if(!el.clientHeight||!el.getClientRects().length)return;if(el.scrollTop<=2){S("perfil");return;}const limite=el.getBoundingClientRect().top+110;let atual="perfil";for(const id of ["evolucao","carreira","configuracoes"]){const alvo=raiz.current?.querySelector("#mjs-"+id);if(alvo&&alvo.getBoundingClientRect().top<=limite)atual=id;}if(el.scrollTop>0&&el.scrollTop+el.clientHeight>=el.scrollHeight-3)atual="configuracoes";S(atual);};el.addEventListener("scroll",atualizar,{passive:true});const frame=requestAnimationFrame(atualizar);return()=>{cancelAnimationFrame(frame);el.removeEventListener("scroll",atualizar);};},[]);
  const clube=clubeDe(c.emprestimo?.destino||c.clubeNome),nac=nacDe(c.nac),numero=numeroDe(c),posicao=posicaoDe(c.posicao),d=detalharOvr(c),mental=estadoMental(c.moral),torcida=c.torcida?.[clube.nome]??30,flag=bandeiraDe(c.nac),tracos=(c.tracos||[]).map(tracoDe).filter(Boolean);
  const contrato=c.contrato,st=statusNoClube(c,clube.nome);
@@ -59,8 +63,9 @@ export default function MeuJogadorSignature({c,onOvr,evolucao,carreira,configura
    <div className="mjs-estudio">
     <div className="mjs-placa"><span>◆ &nbsp; A JOIA</span><strong>{c.posicao}</strong><small>{posicao.label}</small></div>
     <div className="mjs-camisa-numero" aria-hidden="true">{numero}</div>
-    <PersonagemCinematico className="mjs-personagem" pose="neutro" enquadramento="busto" clube={clube} aparencia={c.aparencia} numero={numero} idade={c.idade} semente={c.nome} permitirLegado={false}/>
+    <PersonagemCentral className="mjs-personagem" poseCentral={poseAtual} movimento={movimento} pose="neutro" enquadramento="busto" clube={clube} aparencia={c.aparencia} numero={numero} idade={c.idade} semente={c.nome} permitirLegado={false}/>
     <button type="button" className="mjs-ovr" onClick={onOvr} aria-label="Detalhar OVR"><span>OVERALL</span><strong>{d.ovr}</strong><small>Detalhar OVR ↗</small></button>
+    {poses.length>1&&<div className="mjs-living-controles"><label><span>Pose</span><select aria-label="Pose do atleta" value={poseAtual} onChange={e=>setPoseEstudio(e.target.value)}>{poses.map(([id,nome])=><option key={id} value={id}>{nome}</option>)}</select></label>{poseAtual&&<button type="button" aria-pressed={!movimento} onClick={()=>setMovimento(v=>!v)}>{movimento?"Pausar movimento":"Retomar movimento"}</button>}</div>}
     <div className="mjs-estudio-rodape"><span>{c.ano}</span><span>◆</span><span>#{numero}</span></div>
    </div>
    <div className="mjs-perfil">

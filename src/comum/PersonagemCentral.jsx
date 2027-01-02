@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import PersonagemCinematico from './PersonagemCinematico.jsx';
 import {catalogarPosesCentral,selecionarPoseCentral} from './posesCentral.js';
 import {camadaUniforme} from './uniformeCinematico.js';
@@ -6,6 +6,8 @@ import {uniformeDe,tintaUniforme} from '../dados/uniformes.js';
 import {escudoDe} from './arte.js';
 import {pixelProtegidoCentral} from './marcasCentral.js';
 import {camadaPersonalizacaoCentral} from './personalizacaoCentral.js';
+import {movimentoLiving} from './livingPlayer.js';
+import './livingPlayer.css';
 
 const ASSETS=catalogarPosesCentral(import.meta.glob('../../arte/jornada/personagens/central-identidades/*/central-*.webp',{eager:true,query:'?url',import:'default'}));
 const cache=new Map();
@@ -39,9 +41,11 @@ function adaptar(escolhido,u,idade){
  return promessa;
 }
 
-// Apenas a Central consome as poses opcionais. A identidade antiga continua sendo
+// Central e estúdio consomem as poses opcionais. A identidade antiga continua sendo
 // responsável por situações não calibradas, falhas e acessórios protegidos.
-export default function PersonagemCentral({poseCentral,...props}){
+export default function PersonagemCentral({poseCentral,movimento=true,...props}){
+ const elemento=useRef(null);
+ const [visivel,setVisivel]=useState(true);
  const escolhido=selecionarPoseCentral(ASSETS,{aparencia:props.aparencia,idade:props.idade,pose:poseCentral});
  const u=escolhido?.calibracao.tecido&&props.clube?uniformeDe(props.clube.nome,props.clube.cor):null;
  const personalizar=!!escolhido&&(escolhido.visual.tom!=='original'||!!escolhido.visual.cabelo||escolhido.grau>0);
@@ -55,11 +59,19 @@ export default function PersonagemCentral({poseCentral,...props}){
   return()=>{ativo=false};
  },[chave]);
  const imagem=escolhido&&(processar?(resultado?.chave===chave?resultado.url:null):escolhido.imagem);
+ useEffect(()=>{
+  const el=elemento.current;if(!el)return;
+  let dentro=true;
+  const atualizar=()=>setVisivel(dentro&&!document.hidden);
+  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(([entry])=>{dentro=entry.isIntersecting;atualizar();}):null;
+  observer?.observe(el);document.addEventListener('visibilitychange',atualizar);atualizar();
+  return()=>{observer?.disconnect();document.removeEventListener('visibilitychange',atualizar);};
+ },[imagem]);
  if(!imagem)return <PersonagemCinematico {...props}/>;
  const marca=escolhido.calibracao;
  const escudo=u&&marca.escudo&&props.clube?.nome?escudoDe(props.clube.nome):null;
  const n=Number(props.numero),numero=u&&marca.numero&&Number.isInteger(n)&&n>=1&&n<=99?n:null;
- return <div aria-hidden="true" className={props.className} data-pose={escolhido.pose} data-modelo={escolhido.modelo} data-enquadramento="inteiro" data-uniforme-status={u?'adaptado':'original'} data-aparencia-status={escolhido.visual.tom!=='original'?'adaptado':'original'} data-cabelo-status={escolhido.visual.cabelo||escolhido.grau?'adaptado':'original'} data-tom-pele={escolhido.visual.tom} data-cabelo={escolhido.visual.cabelo||'original'} data-grisalho={escolhido.grau} style={{filter:'drop-shadow(0 10px 18px #000b)',pointerEvents:'none',...props.style,backgroundImage:`url(${imagem})`,backgroundRepeat:'no-repeat',backgroundSize:'contain',backgroundPosition:'center bottom'}}>{(escudo||numero)&&<svg aria-hidden="true" data-marcas-central="" viewBox="0 0 720 768" preserveAspectRatio="xMidYMax meet" width="100%" height="100%" style={{display:'block',pointerEvents:'none',overflow:'hidden'}}>
+ return <div ref={elemento} key={escolhido.modelo+escolhido.pose} aria-hidden="true" data-living-player={movimentoLiving(escolhido.pose)} data-living-pausado={!movimento} data-living-visivel={visivel} className={props.className} data-pose={escolhido.pose} data-modelo={escolhido.modelo} data-enquadramento="inteiro" data-uniforme-status={u?'adaptado':'original'} data-aparencia-status={escolhido.visual.tom!=='original'?'adaptado':'original'} data-cabelo-status={escolhido.visual.cabelo||escolhido.grau?'adaptado':'original'} data-tom-pele={escolhido.visual.tom} data-cabelo={escolhido.visual.cabelo||'original'} data-grisalho={escolhido.grau} style={{filter:'drop-shadow(0 10px 18px #000b)',pointerEvents:'none',...props.style,backgroundImage:`url(${imagem})`,backgroundRepeat:'no-repeat',backgroundSize:'contain',backgroundPosition:'center bottom'}}>{(escudo||numero)&&<svg aria-hidden="true" data-marcas-central="" viewBox="0 0 720 768" preserveAspectRatio="xMidYMax meet" width="100%" height="100%" style={{display:'block',pointerEvents:'none',overflow:'hidden'}}>
   {escudo&&<image data-escudo-uniforme={props.clube.nome} href={escudo} x={marca.escudo[0]-marca.escudo[2]/2} y={marca.escudo[1]-marca.escudo[3]/2} width={marca.escudo[2]} height={marca.escudo[3]} preserveAspectRatio="xMidYMid meet"/>}
   {numero&&<text data-numero-uniforme={numero} x={marca.numero[0]} y={marca.numero[1]} fontSize={marca.numero[2]} transform={`rotate(${marca.numero[3]} ${marca.numero[0]} ${marca.numero[1]})`} textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="700" fill={tintaUniforme(u)} opacity=".9">{numero}</text>}
  </svg>}</div>;
